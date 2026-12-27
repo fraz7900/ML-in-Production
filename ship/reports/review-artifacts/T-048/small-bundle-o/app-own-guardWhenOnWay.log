@@ -1,0 +1,859 @@
+
+FAIL __tests__/t033-s3e-safety-notice.test.ts (5.904 s)
+  ● 541 the result belongs to the session, not to the screen › a block and two different reports about one person are one notice; Try again sends the Block and one report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "block",
+    -   "report",
+    - ]
+    + Array []
+
+      216 |     expect(unsentText(w.outbox.getSnapshot()[0]!)).toBe("We don't know if Sam is blocked. Try again.\nYour report about Sam may not have been sent. Try again.");
+      217 |     const retry = w.outbox.retry(SAM);
+    > 218 |     expect(w.sent.map((item) => item.kind)).toEqual(["block", "report"]); // one report at a time (D-466)
+          |                                             ^
+      219 |     await w.succeed(0);
+      220 |     await w.fail(1);
+      221 |     await retry;
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:218:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 541 the result belongs to the session, not to the screen › a block sent again from the box goes through the call controller when there is one
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+
+    Number of calls: 0
+
+      315 |     press(box(w.outbox, blockPeer)(), "Try again");
+      316 |     await flush();
+    > 317 |     expect(blockPeer).toHaveBeenCalledWith(SAM);
+          |                       ^
+      318 |     expect(w.api.block).not.toHaveBeenCalled();
+      319 |     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+      320 |   });
+
+      at Object.toHaveBeenCalledWith (__tests__/t033-s3e-safety-notice.test.ts:317:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 541 the result belongs to the session, not to the screen › a block that succeeds from the box does on a screen of that person what a successful block does there
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+    > 95 |     sent[index]!.reply.resolve();
+         |                  ^
+      96 |     await flush();
+      97 |   };
+      98 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:95:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-safety-notice.test.ts:94:16)
+      at Object.succeed (__tests__/t033-s3e-safety-notice.test.ts:330:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 541 the signed-in app › a block that succeeds from the box reads the friends again, whatever screen is shown
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+    > 95 |     sent[index]!.reply.resolve();
+         |                  ^
+      96 |     await flush();
+      97 |   };
+      98 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:95:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-safety-notice.test.ts:94:16)
+      at Object.succeed (__tests__/t033-s3e-safety-notice.test.ts:473:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 581 the server's own word, block.applied › during a Try again it counts as success although the answer is an error
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      89 |   const outbox = safetyOutboxFor(scope)!;
+      90 |   const fail = async (index: number) => {
+    > 91 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      92 |     await flush();
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:91:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-safety-notice.test.ts:90:13)
+      at Object.fail (__tests__/t033-s3e-safety-notice.test.ts:502:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 584 Close during Try again › the call controller's Block fails after it: the box comes back with the name
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "Sam",
+    -     Array [
+    -       "block",
+    -     ],
+    -   ],
+    - ]
+    + Array []
+
+      575 |     reply.resolve("failed");
+      576 |     await retry;
+    > 577 |     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+          |                            ^
+      578 |   });
+      579 | });
+      580 |
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:577:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3f-one-report.test.ts
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}
+    Received: undefined
+
+      159 |   expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(false);
+      160 |   press(w.box(), "Try again");
+    > 161 |   expect(w.sent.map((item) => item.input)[2]).toEqual({ accountId: SAM });
+          |                                               ^
+      162 |   await w.succeed(2);
+      163 |   await w.succeed(1);
+      164 |   press(w.box(), "Try again");
+
+      at Object.toEqual (__tests__/t033-s3f-one-report.test.ts:161:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 861 a Block on its way in the box does not grey out Try again for a report
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      94 |   };
+      95 |   const succeed = async (index: number) => {
+    > 96 |     sent[index]!.reply.resolve();
+         |                  ^
+      97 |     await flush();
+      98 |   };
+      99 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:96:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:95:16)
+      at Object.succeed (__tests__/t033-s3f-one-report.test.ts:230:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 846: block retry › leaves the closed outbox empty after 500
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 400
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after no answer
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3e-opus-r1.test.ts
+  ● 584 Close while Try again is still running › RED the second failure is told
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      59 |   const outbox = safetyOutboxFor(scope)!;
+      60 |   const fail = async (index: number, error = new ApiError("network", 0)) => {
+    > 61 |     sent[index]!.reply.reject(error);
+         |                  ^
+      62 |     await flush();
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+
+      at reply (__tests__/t033-s3e-opus-r1.test.ts:61:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-opus-r1.test.ts:60:13)
+      at Object.fail (__tests__/t033-s3e-opus-r1.test.ts:200:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 585 a success from the box and an older message on the screen › RED on a call: the ended call no longer says that the person could not be blocked
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+    > 65 |     sent[index]!.reply.resolve();
+         |                  ^
+      66 |     await flush();
+      67 |   };
+      68 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-opus-r1.test.ts:65:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-opus-r1.test.ts:64:16)
+      at Object.succeed (__tests__/t033-s3e-opus-r1.test.ts:215:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● checked and fine › Try again sends exactly the same block and report, once each, also when pressed twice
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 14
+    + Received  +  0
+
+    @@ -11,20 +11,6 @@
+            "category": "harassment",
+            "context": "profile",
+            "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        ],
+    -   Array [
+    -     "block",
+    -     Object {
+    -       "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     },
+    -   ],
+    -   Array [
+    -     "report",
+    -     Object {
+    -       "category": "harassment",
+    -       "context": "profile",
+    -       "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     },
+    -   ],
+      ]
+
+      242 |     void w.outbox.retry(SAM);
+      243 |     void w.outbox.retry(SAM);
+    > 244 |     expect(w.sent.map((s) => [s.kind, s.input])).toEqual([0, 1, 0, 1].map((i) => [w.sent[i]!.kind, w.sent[i]!.input]));
+          |                                                  ^
+      245 |     expect(w.sent).toHaveLength(4);
+      246 |   });
+      247 |
+
+      at Object.toEqual (__tests__/t033-s3e-opus-r1.test.ts:244:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● checked and fine › a failure about Kim while Sam's Try again runs does not disturb it
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      59 |   const outbox = safetyOutboxFor(scope)!;
+      60 |   const fail = async (index: number, error = new ApiError("network", 0)) => {
+    > 61 |     sent[index]!.reply.reject(error);
+         |                  ^
+      62 |     await flush();
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+
+      at reply (__tests__/t033-s3e-opus-r1.test.ts:61:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-opus-r1.test.ts:60:13)
+      at Object.fail (__tests__/t033-s3e-opus-r1.test.ts:262:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/t033-s3e-answer-limit.test.ts
+  ● Try again is given up after the limit and can be pressed again; a late answer takes the box away
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      33 |   client.lateSuccess.add(late);
+      34 |   const answer = async (index: number) => {
+    > 35 |     replies[index]!.resolve(new Response(null, { status: 204 }));
+         |                     ^
+      36 |     await jest.advanceTimersByTimeAsync(0);
+      37 |   };
+      38 |   return { client, scope, outbox, late, answer };
+
+      at Object.resolve (__tests__/t033-s3e-answer-limit.test.ts:35:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as answer] (__tests__/t033-s3e-answer-limit.test.ts:34:15)
+      at Object.answer (__tests__/t033-s3e-answer-limit.test.ts:83:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Summary of all failing tests
+FAIL __tests__/t033-s3e-safety-notice.test.ts (5.904 s)
+  ● 541 the result belongs to the session, not to the screen › a block and two different reports about one person are one notice; Try again sends the Block and one report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "block",
+    -   "report",
+    - ]
+    + Array []
+
+      216 |     expect(unsentText(w.outbox.getSnapshot()[0]!)).toBe("We don't know if Sam is blocked. Try again.\nYour report about Sam may not have been sent. Try again.");
+      217 |     const retry = w.outbox.retry(SAM);
+    > 218 |     expect(w.sent.map((item) => item.kind)).toEqual(["block", "report"]); // one report at a time (D-466)
+          |                                             ^
+      219 |     await w.succeed(0);
+      220 |     await w.fail(1);
+      221 |     await retry;
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:218:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 541 the result belongs to the session, not to the screen › a block sent again from the box goes through the call controller when there is one
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "acct_BBBBBBBBBBBBBBBBBBBBBB"
+
+    Number of calls: 0
+
+      315 |     press(box(w.outbox, blockPeer)(), "Try again");
+      316 |     await flush();
+    > 317 |     expect(blockPeer).toHaveBeenCalledWith(SAM);
+          |                       ^
+      318 |     expect(w.api.block).not.toHaveBeenCalled();
+      319 |     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+      320 |   });
+
+      at Object.toHaveBeenCalledWith (__tests__/t033-s3e-safety-notice.test.ts:317:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 541 the result belongs to the session, not to the screen › a block that succeeds from the box does on a screen of that person what a successful block does there
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+    > 95 |     sent[index]!.reply.resolve();
+         |                  ^
+      96 |     await flush();
+      97 |   };
+      98 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:95:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-safety-notice.test.ts:94:16)
+      at Object.succeed (__tests__/t033-s3e-safety-notice.test.ts:330:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 541 the signed-in app › a block that succeeds from the box reads the friends again, whatever screen is shown
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+    > 95 |     sent[index]!.reply.resolve();
+         |                  ^
+      96 |     await flush();
+      97 |   };
+      98 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:95:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-safety-notice.test.ts:94:16)
+      at Object.succeed (__tests__/t033-s3e-safety-notice.test.ts:473:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 581 the server's own word, block.applied › during a Try again it counts as success although the answer is an error
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      89 |   const outbox = safetyOutboxFor(scope)!;
+      90 |   const fail = async (index: number) => {
+    > 91 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      92 |     await flush();
+      93 |   };
+      94 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3e-safety-notice.test.ts:91:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-safety-notice.test.ts:90:13)
+      at Object.fail (__tests__/t033-s3e-safety-notice.test.ts:502:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 584 Close during Try again › the call controller's Block fails after it: the box comes back with the name
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "Sam",
+    -     Array [
+    -       "block",
+    -     ],
+    -   ],
+    - ]
+    + Array []
+
+      575 |     reply.resolve("failed");
+      576 |     await retry;
+    > 577 |     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+          |                            ^
+      578 |   });
+      579 | });
+      580 |
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:577:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3f-one-report.test.ts
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}
+    Received: undefined
+
+      159 |   expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(false);
+      160 |   press(w.box(), "Try again");
+    > 161 |   expect(w.sent.map((item) => item.input)[2]).toEqual({ accountId: SAM });
+          |                                               ^
+      162 |   await w.succeed(2);
+      163 |   await w.succeed(1);
+      164 |   press(w.box(), "Try again");
+
+      at Object.toEqual (__tests__/t033-s3f-one-report.test.ts:161:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 861 a Block on its way in the box does not grey out Try again for a report
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      94 |   };
+      95 |   const succeed = async (index: number) => {
+    > 96 |     sent[index]!.reply.resolve();
+         |                  ^
+      97 |     await flush();
+      98 |   };
+      99 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:96:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:95:16)
+      at Object.succeed (__tests__/t033-s3f-one-report.test.ts:230:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 846: block retry › leaves the closed outbox empty after 500
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 400
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after no answer
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      264 |
+      265 |       const retry = t.box.retry(FRIEND);
+    > 266 |       expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+          |                           ^
+      267 |       const held = () => Object.fromEntries(Object.entries(t.box)
+      268 |         .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+
+      at toHaveBeenCalledTimes (__tests__/f8bReportWords.test.ts:266:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3e-opus-r1.test.ts
+  ● 584 Close while Try again is still running › RED the second failure is told
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      59 |   const outbox = safetyOutboxFor(scope)!;
+      60 |   const fail = async (index: number, error = new ApiError("network", 0)) => {
+    > 61 |     sent[index]!.reply.reject(error);
+         |                  ^
+      62 |     await flush();
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+
+      at reply (__tests__/t033-s3e-opus-r1.test.ts:61:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-opus-r1.test.ts:60:13)
+      at Object.fail (__tests__/t033-s3e-opus-r1.test.ts:200:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 585 a success from the box and an older message on the screen › RED on a call: the ended call no longer says that the person could not be blocked
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+    > 65 |     sent[index]!.reply.resolve();
+         |                  ^
+      66 |     await flush();
+      67 |   };
+      68 |   return { api, scope, outbox, sent, fail, succeed };
+
+      at Object.reply (__tests__/t033-s3e-opus-r1.test.ts:65:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3e-opus-r1.test.ts:64:16)
+      at Object.succeed (__tests__/t033-s3e-opus-r1.test.ts:215:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● checked and fine › Try again sends exactly the same block and report, once each, also when pressed twice
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 14
+    + Received  +  0
+
+    @@ -11,20 +11,6 @@
+            "category": "harassment",
+            "context": "profile",
+            "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        ],
+    -   Array [
+    -     "block",
+    -     Object {
+    -       "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     },
+    -   ],
+    -   Array [
+    -     "report",
+    -     Object {
+    -       "category": "harassment",
+    -       "context": "profile",
+    -       "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     },
+    -   ],
+      ]
+
+      242 |     void w.outbox.retry(SAM);
+      243 |     void w.outbox.retry(SAM);
+    > 244 |     expect(w.sent.map((s) => [s.kind, s.input])).toEqual([0, 1, 0, 1].map((i) => [w.sent[i]!.kind, w.sent[i]!.input]));
+          |                                                  ^
+      245 |     expect(w.sent).toHaveLength(4);
+      246 |   });
+      247 |
+
+      at Object.toEqual (__tests__/t033-s3e-opus-r1.test.ts:244:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● checked and fine › a failure about Kim while Sam's Try again runs does not disturb it
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      59 |   const outbox = safetyOutboxFor(scope)!;
+      60 |   const fail = async (index: number, error = new ApiError("network", 0)) => {
+    > 61 |     sent[index]!.reply.reject(error);
+         |                  ^
+      62 |     await flush();
+      63 |   };
+      64 |   const succeed = async (index: number) => {
+
+      at reply (__tests__/t033-s3e-opus-r1.test.ts:61:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3e-opus-r1.test.ts:60:13)
+      at Object.fail (__tests__/t033-s3e-opus-r1.test.ts:262:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/t033-s3e-answer-limit.test.ts
+  ● Try again is given up after the limit and can be pressed again; a late answer takes the box away
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      33 |   client.lateSuccess.add(late);
+      34 |   const answer = async (index: number) => {
+    > 35 |     replies[index]!.resolve(new Response(null, { status: 204 }));
+         |                     ^
+      36 |     await jest.advanceTimersByTimeAsync(0);
+      37 |   };
+      38 |   return { client, scope, outbox, late, answer };
+
+      at Object.resolve (__tests__/t033-s3e-answer-limit.test.ts:35:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as answer] (__tests__/t033-s3e-answer-limit.test.ts:34:15)
+      at Object.answer (__tests__/t033-s3e-answer-limit.test.ts:83:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 5 failed, 43 passed, 48 total
+Tests:       18 failed, 630 passed, 648 total
+Snapshots:   0 total
+Time:        16.376 s
+Ran all test suites matching safetyOutboxClose|t033-s3|reportWords|ReportWords|a7|suspended|chatDraft.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

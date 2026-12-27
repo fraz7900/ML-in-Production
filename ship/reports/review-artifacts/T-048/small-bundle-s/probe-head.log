@@ -1,0 +1,93 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"26d5bd38b36b27bdf8a36335ef9c425fed4c85c5","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb-s/jest.config.cjs","-t","^S ","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"probe-head","status":1}
+  console.log
+    loaded probe-head src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:579:9)
+
+  console.log
+    after stale action report [] false
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    after stale action block [] false
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    during retry [] false
+
+      at Object.log (__tests__/f8bReportWords.test.ts:420:11)
+
+  console.log
+    drain retry false 2 true
+
+      at Object.log (__tests__/f8bReportWords.test.ts:525:10)
+
+  console.log
+    started toBox 1 [ 'written' ]
+
+      at Object.log (__tests__/f8bReportWords.test.ts:533:10)
+
+  console.log
+    attempt sends 1
+
+      at Object.log (__tests__/f8bReportWords.test.ts:538:47)
+
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● S stale submit during drain with an outstanding report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+
+
+      at Object.toBe (__tests__/f8bReportWords.test.ts:528:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S close at started toBox
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at Object.empty (__tests__/f8bReportWords.test.ts:533:56)
+
+  ● S close at attempt publication
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"category": "harassment", "context": "chat", "messageId": "msg_AAAAAAAAAAAAAAAAAAAAAA", "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB", "text": "The first report."}
+
+
+
+      at Object.toHaveBeenCalled (__tests__/f8bReportWords.test.ts:539:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 36 skipped, 21 passed, 60 total
+Snapshots:   0 total
+Time:        1.979 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

@@ -1,0 +1,69 @@
+cd54558a472464e23e3e06483d5f2bb8
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.installGlobal = installGlobal;
+var BUILTIN_SYMBOL = Symbol.for('expo.builtin');
+function defineLazyObjectProperty(object, name, descriptor) {
+  var get = descriptor.get;
+  var enumerable = descriptor.enumerable !== false;
+  var writable = descriptor.writable !== false;
+  var value;
+  var valueSet = false;
+  function getValue() {
+    if (!valueSet) {
+      valueSet = true;
+      setValue(get());
+    }
+    return value;
+  }
+  function setValue(newValue) {
+    value = newValue;
+    valueSet = true;
+    Object.defineProperty(object, name, {
+      value: newValue,
+      configurable: true,
+      enumerable,
+      writable
+    });
+  }
+  Object.defineProperty(object, name, {
+    get: getValue,
+    set: setValue,
+    configurable: true,
+    enumerable
+  });
+}
+function installGlobal(name, getValue) {
+  var object = typeof global !== 'undefined' ? global : globalThis;
+  var descriptor = Object.getOwnPropertyDescriptor(object, name);
+  if (__DEV__ && descriptor && !descriptor.get) {
+    var backupName = `original${name[0] ?? ''.toUpperCase()}${name.slice(1)}`;
+    Object.defineProperty(object, backupName, Object.assign({}, descriptor, {
+      enumerable: false
+    }));
+  }
+  var _ref = descriptor || {},
+    enumerable = _ref.enumerable,
+    writable = _ref.writable,
+    _ref$configurable = _ref.configurable,
+    configurable = _ref$configurable === void 0 ? false : _ref$configurable;
+  if (descriptor && !configurable) {
+    console.error('Failed to set polyfill. ' + name + ' is not configurable.');
+    return;
+  }
+  defineLazyObjectProperty(object, name, {
+    get() {
+      var value = getValue();
+      Object.defineProperty(value, BUILTIN_SYMBOL, {
+        value: true,
+        enumerable: false,
+        configurable: false
+      });
+      return value;
+    },
+    enumerable: enumerable !== false,
+    writable: writable !== false
+  });
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJCVUlMVElOX1NZTUJPTCIsIlN5bWJvbCIsImZvciIsImRlZmluZUxhenlPYmplY3RQcm9wZXJ0eSIsIm9iamVjdCIsIm5hbWUiLCJkZXNjcmlwdG9yIiwiZ2V0IiwiZW51bWVyYWJsZSIsIndyaXRhYmxlIiwidmFsdWUiLCJ2YWx1ZVNldCIsImdldFZhbHVlIiwic2V0VmFsdWUiLCJuZXdWYWx1ZSIsIk9iamVjdCIsImRlZmluZVByb3BlcnR5IiwiY29uZmlndXJhYmxlIiwic2V0IiwiaW5zdGFsbEdsb2JhbCIsImdsb2JhbCIsImdsb2JhbFRoaXMiLCJnZXRPd25Qcm9wZXJ0eURlc2NyaXB0b3IiLCJfX0RFVl9fIiwiYmFja3VwTmFtZSIsInRvVXBwZXJDYXNlIiwic2xpY2UiLCJhc3NpZ24iLCJfcmVmIiwiX3JlZiRjb25maWd1cmFibGUiLCJjb25zb2xlIiwiZXJyb3IiXSwic291cmNlcyI6WyJ3aW50ZXIvaW5zdGFsbEdsb2JhbC50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7OztBQWNBLElBQU1BLGNBQUEsR0FBaUJDLE1BQUEsQ0FBT0MsR0FBRyxDQUFDO0FBR2xDLFNBQVNDLHlCQUNQQyxNQUFjLEVBQ2RDLElBQVksRUFDWkMsVUFJQztFQUVELElBQVFDLEdBQUcsR0FBS0QsVUFBQSxDQUFSQyxHQUFHO0VBQ1gsSUFBTUMsVUFBQSxHQUFhRixVQUFBLENBQVdFLFVBQVUsS0FBSztFQUM3QyxJQUFNQyxRQUFBLEdBQVdILFVBQUEsQ0FBV0csUUFBUSxLQUFLO0VBRXpDLElBQUlDLEtBQUE7RUFDSixJQUFJQyxRQUFBLEdBQVc7RUFDZixTQUFTQyxTQUFBO0lBSVAsSUFBSSxDQUFDRCxRQUFBLEVBQVU7TUFNYkEsUUFBQSxHQUFXO01BQ1hFLFFBQUEsQ0FBU04sR0FBQTtJQUNYO0lBQ0EsT0FBT0csS0FBQTtFQUNUO0VBQ0EsU0FBU0csU0FBU0MsUUFBVztJQUMzQkosS0FBQSxHQUFRSSxRQUFBO0lBQ1JILFFBQUEsR0FBVztJQUNYSSxNQUFBLENBQU9DLGNBQWMsQ0FBQ1osTUFBQSxFQUFRQyxJQUFBLEVBQU07TUFDbENLLEtBQUEsRUFBT0ksUUFBQTtNQUNQRyxZQUFBLEVBQWM7TUFDZFQsVUFBQTtNQUNBQztJQUNGO0VBQ0Y7RUFFQU0sTUFBQSxDQUFPQyxjQUFjLENBQUNaLE1BQUEsRUFBUUMsSUFBQSxFQUFNO0lBQ2xDRSxHQUFBLEVBQUtLLFFBQUE7SUFDTE0sR0FBQSxFQUFLTCxRQUFBO0lBQ0xJLFlBQUEsRUFBYztJQUNkVDtFQUNGO0FBQ0Y7QUFlTyxTQUFTVyxjQUFnQ2QsSUFBWSxFQUFFTyxRQUFpQjtFQUU3RSxJQUFNUixNQUFBLEdBQVMsT0FBT2dCLE1BQUEsS0FBVyxjQUFjQSxNQUFBLEdBQVNDLFVBQUE7RUFDeEQsSUFBTWYsVUFBQSxHQUFhUyxNQUFBLENBQU9PLHdCQUF3QixDQUFDbEIsTUFBQSxFQUFRQyxJQUFBO0VBSzNELElBQUlrQixPQUFBLElBQVdqQixVQUFBLElBQWMsQ0FBQ0EsVUFBQSxDQUFXQyxHQUFHLEVBQUU7SUFDNUMsSUFBTWlCLFVBQUEsR0FBYSxXQUFXbkIsSUFBSSxDQUFDLEVBQUUsSUFBSSxHQUFHb0IsV0FBVyxLQUFLcEIsSUFBQSxDQUFLcUIsS0FBSyxDQUFDLElBQUk7SUFFM0VYLE1BQUEsQ0FBT0MsY0FBYyxDQUFDWixNQUFBLEVBQVFvQixVQUFBLEVBQUFULE1BQUEsQ0FBQVksTUFBQSxLQUFpQnJCLFVBQVU7TUFBRUUsVUFBQSxFQUFZO0lBQUEsRUFBTTtFQUMvRTtFQUVBLElBQUFvQixJQUFBLEdBQXVEdEIsVUFBQSxJQUFjLENBQUM7SUFBOURFLFVBQVUsR0FBQW9CLElBQUEsQ0FBVnBCLFVBQVU7SUFBRUMsUUFBUSxHQUFBbUIsSUFBQSxDQUFSbkIsUUFBUTtJQUFBb0IsaUJBQUEsR0FBQUQsSUFBQSxDQUFFWCxZQUFBO0lBQUFBLFlBQUEsR0FBQVksaUJBQUEsY0FBZSxLQUFLLEdBQUFBLGlCQUFBO0VBQ2xELElBQUl2QixVQUFBLElBQWMsQ0FBQ1csWUFBQSxFQUFjO0lBQy9CYSxPQUFBLENBQVFDLEtBQUssQ0FBQyw2QkFBNkIxQixJQUFBLEdBQU87SUFDbEQ7RUFDRjtFQUVBRix3QkFBQSxDQUF5QkMsTUFBQSxFQUFRQyxJQUFBLEVBQU07SUFDckNFLElBQUE7TUFDRSxJQUFNRyxLQUFBLEdBQVFFLFFBQUE7TUFDZEcsTUFBQSxDQUFPQyxjQUFjLENBQUNOLEtBQUEsRUFBT1YsY0FBQSxFQUFnQjtRQUMzQ1UsS0FBQSxFQUFPO1FBQ1BGLFVBQUEsRUFBWTtRQUNaUyxZQUFBLEVBQWM7TUFDaEI7TUFFQSxPQUFPUCxLQUFBO0lBQ1Q7SUFDQUYsVUFBQSxFQUFZQSxVQUFBLEtBQWU7SUFDM0JDLFFBQUEsRUFBVUEsUUFBQSxLQUFhO0VBQ3pCO0FBQ0YiLCJpZ25vcmVMaXN0IjpbXX0=

@@ -1,0 +1,28 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"26d5bd38b36b27bdf8a36335ef9c425fed4c85c5","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb-s/jest.config.cjs","-t","^S stale submit","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"probe-reset","status":0}
+  console.log
+    loaded probe-reset src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:578:9)
+
+  console.log
+    fault_ran reset true
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+          at Array.map (<anonymous>)
+
+  console.log
+    drain retry true 1 false
+
+      at Object.log (__tests__/f8bReportWords.test.ts:525:10)
+
+  console.log
+    fault_ran reset true
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       59 skipped, 1 passed, 60 total
+Snapshots:   0 total
+Time:        2.368 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

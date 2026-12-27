@@ -1,0 +1,39 @@
+c961384c2689b7720b8f24594d5a05e7
+'use client';
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = void 0;
+var _reactNative = require("react-native");
+var LegacyNativeProxy = _reactNative.NativeModules?.NativeUnimoduleProxy;
+var ExpoNativeProxy = global.expo?.modules?.NativeModulesProxy;
+var modulesConstantsKey = 'modulesConstants';
+var exportedMethodsKey = 'exportedMethods';
+var NativeModulesProxy = {};
+if (LegacyNativeProxy) {
+  var NativeProxy = ExpoNativeProxy ?? LegacyNativeProxy;
+  Object.keys(NativeProxy[exportedMethodsKey]).forEach(moduleName => {
+    NativeModulesProxy[moduleName] = NativeProxy[modulesConstantsKey][moduleName] || {};
+    NativeProxy[exportedMethodsKey][moduleName].forEach(methodInfo => {
+      if (NativeModulesProxy[moduleName]) {
+        NativeModulesProxy[moduleName][methodInfo.name] = function () {
+          for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+            args[_key] = arguments[_key];
+          }
+          if (ExpoNativeProxy?.callMethod) {
+            return ExpoNativeProxy.callMethod(moduleName, methodInfo.name, args);
+          }
+          var key = methodInfo.key,
+            argumentsCount = methodInfo.argumentsCount;
+          if (argumentsCount !== args.length) {
+            return Promise.reject(new Error(`Native method ${moduleName}.${methodInfo.name} expects ${argumentsCount} ${argumentsCount === 1 ? 'argument' : 'arguments'} but received ${args.length}`));
+          }
+          return LegacyNativeProxy.callMethod(moduleName, key, args);
+        };
+      }
+    });
+  });
+}
+var _default = exports.default = NativeModulesProxy;
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJPYmplY3QiLCJkZWZpbmVQcm9wZXJ0eSIsImV4cG9ydHMiLCJ2YWx1ZSIsImRlZmF1bHQiLCJfcmVhY3ROYXRpdmUiLCJyZXF1aXJlIiwiTGVnYWN5TmF0aXZlUHJveHkiLCJOYXRpdmVNb2R1bGVzIiwiTmF0aXZlVW5pbW9kdWxlUHJveHkiLCJFeHBvTmF0aXZlUHJveHkiLCJnbG9iYWwiLCJleHBvIiwibW9kdWxlcyIsIk5hdGl2ZU1vZHVsZXNQcm94eSIsIm1vZHVsZXNDb25zdGFudHNLZXkiLCJleHBvcnRlZE1ldGhvZHNLZXkiLCJOYXRpdmVQcm94eSIsImtleXMiLCJmb3JFYWNoIiwibW9kdWxlTmFtZSIsIm1ldGhvZEluZm8iLCJuYW1lIiwiX2xlbiIsImFyZ3VtZW50cyIsImxlbmd0aCIsImFyZ3MiLCJBcnJheSIsIl9rZXkiLCJjYWxsTWV0aG9kIiwia2V5IiwiYXJndW1lbnRzQ291bnQiLCJQcm9taXNlIiwicmVqZWN0IiwiRXJyb3IiLCJfZGVmYXVsdCJdLCJzb3VyY2VzIjpbIk5hdGl2ZU1vZHVsZXNQcm94eS5uYXRpdmUudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiJBQUdBOztBQUFBQSxNQUFBLENBQUFDLGNBQUEsQ0FBQUMsT0FBQTtFQUFBQyxLQUFBO0FBQUE7QUFBQUQsT0FBQSxDQUFBRSxPQUFBO0FBRUEsSUFBQUMsWUFBQSxHQUFBQyxPQUFBO0FBSUEsSUFBTUMsaUJBQUEsR0FBb0JDLDBCQUFBLEVBQWVDLG9CQUFBO0FBR3pDLElBQU1DLGVBQUEsR0FBa0JDLE1BQUEsQ0FBT0MsSUFBSSxFQUFFQyxPQUFBLEVBQVNDLGtCQUFBO0FBRTlDLElBQU1DLG1CQUFBLEdBQXNCO0FBQzVCLElBQU1DLGtCQUFBLEdBQXFCO0FBTTNCLElBQU1GLGtCQUFBLEdBQXdELENBQUM7QUFFL0QsSUFBSVAsaUJBQUEsRUFBbUI7RUFFckIsSUFBTVUsV0FBQSxHQUFjUCxlQUFBLElBQW1CSCxpQkFBQTtFQUV2Q1AsTUFBQSxDQUFPa0IsSUFBSSxDQUFDRCxXQUFXLENBQUNELGtCQUFBLENBQW1CLEVBQUVHLE9BQU8sQ0FBRUMsVUFBQTtJQUVwRE4sa0JBQWtCLENBQUNNLFVBQUEsQ0FBVyxHQUFHSCxXQUFXLENBQUNGLG1CQUFBLENBQW9CLENBQUNLLFVBQUEsQ0FBVyxJQUFJLENBQUM7SUFJbEZILFdBQVcsQ0FBQ0Qsa0JBQUEsQ0FBbUIsQ0FBQ0ksVUFBQSxDQUFXLENBQUNELE9BQU8sQ0FBRUUsVUFBQTtNQUNuRCxJQUFJUCxrQkFBa0IsQ0FBQ00sVUFBQSxDQUFXLEVBQUU7UUFDbENOLGtCQUFrQixDQUFDTSxVQUFBLENBQVcsQ0FBQ0MsVUFBQSxDQUFXQyxJQUFJLENBQUMsR0FBRyxZQUFJO1VBQUEsU0FBQUMsSUFBQSxHQUFBQyxTQUFBLENBQUFDLE1BQUEsRUFBQUMsSUFBQSxPQUFBQyxLQUFBLENBQUFKLElBQUEsR0FBQUssSUFBQSxNQUFBQSxJQUFBLEdBQUFMLElBQUEsRUFBQUssSUFBQTtZQUFBRixJQUFBLENBQUFFLElBQUEsSUFBQUosU0FBQSxDQUFBSSxJQUFBO1VBQUE7VUFFcEQsSUFBSWxCLGVBQUEsRUFBaUJtQixVQUFBLEVBQVk7WUFDL0IsT0FBT25CLGVBQUEsQ0FBZ0JtQixVQUFVLENBQUNULFVBQUEsRUFBWUMsVUFBQSxDQUFXQyxJQUFJLEVBQUVJLElBQUE7VUFDakU7VUFJQSxJQUFRSSxHQUFHLEdBQXFCVCxVQUFBLENBQXhCUyxHQUFHO1lBQUVDLGNBQWMsR0FBS1YsVUFBQSxDQUFuQlUsY0FBYztVQUMzQixJQUFJQSxjQUFBLEtBQW1CTCxJQUFBLENBQUtELE1BQU0sRUFBRTtZQUNsQyxPQUFPTyxPQUFBLENBQVFDLE1BQU0sQ0FDbkIsSUFBSUMsS0FBQSxDQUNGLGlCQUFpQmQsVUFBQSxJQUFjQyxVQUFBLENBQVdDLElBQUksWUFBWVMsY0FBQSxJQUN4REEsY0FBQSxLQUFtQixJQUFJLGFBQWEsNEJBQ3JCTCxJQUFBLENBQUtELE1BQU0sRUFBRTtVQUdwQztVQUNBLE9BQU9sQixpQkFBQSxDQUFrQnNCLFVBQVUsQ0FBQ1QsVUFBQSxFQUFZVSxHQUFBLEVBQUtKLElBQUE7UUFDdkQ7TUFDRjtJQUNGO0VBQ0Y7QUFDRjtBQUFBLElBQUFTLFFBQUEsR0FBQWpDLE9BQUEsQ0FBQUUsT0FBQSxHQUVlVSxrQkFBQSIsImlnbm9yZUxpc3QiOltdfQ==

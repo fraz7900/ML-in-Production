@@ -1,0 +1,55 @@
+1cf3d0b7bd20a519185da02eeae1424c
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+var _exportNames = {
+  installExpoGlobalPolyfill: true
+};
+exports.installExpoGlobalPolyfill = installExpoGlobalPolyfill;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _uuid = _interopRequireDefault(require("../uuid/uuid.web"));
+var _CoreModule = require("./CoreModule");
+var _global = require("../ts-declarations/global");
+Object.keys(_global).forEach(function (key) {
+  if (key === "default" || key === "__esModule") return;
+  if (Object.prototype.hasOwnProperty.call(_exportNames, key)) return;
+  if (key in exports && exports[key] === _global[key]) return;
+  Object.defineProperty(exports, key, {
+    enumerable: true,
+    get: function () {
+      return _global[key];
+    }
+  });
+});
+function installExpoGlobalPolyfill() {
+  if (globalThis.expo) return;
+  globalThis.expo = {
+    EventEmitter: _CoreModule.EventEmitter,
+    NativeModule: _CoreModule.NativeModule,
+    SharedObject: _CoreModule.SharedObject,
+    SharedRef: _CoreModule.SharedRef,
+    modules: globalThis.ExpoDomWebView?.expoModulesProxy ?? {},
+    uuidv4: _uuid.default.v4,
+    uuidv5: _uuid.default.v5,
+    getViewConfig: () => {
+      throw new Error('Method not implemented.');
+    },
+    reloadAppAsync: function () {
+      var _ref = (0, _asyncToGenerator2.default)(function* () {
+        window.location.reload();
+      });
+      return function reloadAppAsync() {
+        return _ref.apply(this, arguments);
+      };
+    }(),
+    expoModulesCoreVersion: undefined,
+    cacheDir: undefined,
+    documentsDir: undefined,
+    isRunningOnQuest: false,
+    installOnUIRuntime: _uiRuntimeHolder => {
+      throw new Error('Method not implemented.');
+    }
+  };
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfdXVpZCIsIl9pbnRlcm9wUmVxdWlyZURlZmF1bHQiLCJyZXF1aXJlIiwiX0NvcmVNb2R1bGUiLCJfZ2xvYmFsIiwiT2JqZWN0Iiwia2V5cyIsImZvckVhY2giLCJrZXkiLCJwcm90b3R5cGUiLCJoYXNPd25Qcm9wZXJ0eSIsImNhbGwiLCJfZXhwb3J0TmFtZXMiLCJleHBvcnRzIiwiZGVmaW5lUHJvcGVydHkiLCJlbnVtZXJhYmxlIiwiZ2V0IiwiaW5zdGFsbEV4cG9HbG9iYWxQb2x5ZmlsbCIsImdsb2JhbFRoaXMiLCJleHBvIiwiRXZlbnRFbWl0dGVyIiwiTmF0aXZlTW9kdWxlIiwiU2hhcmVkT2JqZWN0IiwiU2hhcmVkUmVmIiwibW9kdWxlcyIsIkV4cG9Eb21XZWJWaWV3IiwiZXhwb01vZHVsZXNQcm94eSIsInV1aWR2NCIsInV1aWQiLCJ2NCIsInV1aWR2NSIsInY1IiwiZ2V0Vmlld0NvbmZpZyIsIkVycm9yIiwicmVsb2FkQXBwQXN5bmMiLCJfcmVmIiwiX2FzeW5jVG9HZW5lcmF0b3IyIiwiZGVmYXVsdCIsIndpbmRvdyIsImxvY2F0aW9uIiwicmVsb2FkIiwiYXBwbHkiLCJhcmd1bWVudHMiLCJleHBvTW9kdWxlc0NvcmVWZXJzaW9uIiwidW5kZWZpbmVkIiwiY2FjaGVEaXIiLCJkb2N1bWVudHNEaXIiLCJpc1J1bm5pbmdPblF1ZXN0IiwiaW5zdGFsbE9uVUlSdW50aW1lIiwiX3VpUnVudGltZUhvbGRlciJdLCJzb3VyY2VzIjpbInBvbHlmaWxsL2Rhbmdlcm91cy1pbnRlcm5hbC50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7O0FBQUEsSUFBQUEsS0FBQSxHQUFBQyxzQkFBQSxDQUFBQyxPQUFBO0FBQ0EsSUFBQUMsV0FBQSxHQUFBRCxPQUFBO0FBSUEsSUFBQUUsT0FBQSxHQUFBRixPQUFBO0FBQUFHLE1BQUEsQ0FBQUMsSUFBQSxDQUFBRixPQUFBLEVBQUFHLE9BQUEsV0FBQUMsR0FBQTtFQUFBLElBQUFBLEdBQUEsa0JBQUFBLEdBQUE7RUFBQSxJQUFBSCxNQUFBLENBQUFJLFNBQUEsQ0FBQUMsY0FBQSxDQUFBQyxJQUFBLENBQUFDLFlBQUEsRUFBQUosR0FBQTtFQUFBLElBQUFBLEdBQUEsSUFBQUssT0FBQSxJQUFBQSxPQUFBLENBQUFMLEdBQUEsTUFBQUosT0FBQSxDQUFBSSxHQUFBO0VBQUFILE1BQUEsQ0FBQVMsY0FBQSxDQUFBRCxPQUFBLEVBQUFMLEdBQUE7SUFBQU8sVUFBQTtJQUFBQyxHQUFBLFdBQUFBLENBQUE7TUFBQSxPQUFBWixPQUFBLENBQUFJLEdBQUE7SUFBQTtFQUFBO0FBQUE7QUFFTyxTQUFTUywwQkFBQTtFQUNkLElBQUlDLFVBQUEsQ0FBV0MsSUFBSSxFQUFFO0VBRXJCRCxVQUFBLENBQVdDLElBQUksR0FBRztJQUNoQkMsWUFBQSxFQUFBQSx3QkFBQTtJQUNBQyxZQUFBLEVBQUFBLHdCQUFBO0lBQ0FDLFlBQUEsRUFBQUEsd0JBQUE7SUFDQUMsU0FBQSxFQUFBQSxxQkFBQTtJQUNBQyxPQUFBLEVBQVNOLFVBQUEsQ0FBV08sY0FBYyxFQUFFQyxnQkFBQSxJQUFvQixDQUFDO0lBQ3pEQyxNQUFBLEVBQVFDLGFBQUEsQ0FBS0MsRUFBRTtJQUNmQyxNQUFBLEVBQVFGLGFBQUEsQ0FBS0csRUFBRTtJQUNmQyxhQUFBLEVBQWVBLENBQUE7TUFDYixNQUFNLElBQUlDLEtBQUEsQ0FBTTtJQUNsQjtJQUNBQyxjQUFBO01BQUEsSUFBQUMsSUFBQSxPQUFBQyxrQkFBQSxDQUFBQyxPQUFBLEVBQWdCO1FBQ2RDLE1BQUEsQ0FBT0MsUUFBUSxDQUFDQyxNQUFNO01BQ3hCO01BQUEsZ0JBRkFOLGVBQUE7UUFBQSxPQUFBQyxJQUFBLENBQUFNLEtBQUEsT0FBQUMsU0FBQTtNQUFBO0lBQUEsR0FFQTtJQUVBQyxzQkFBQSxFQUF3QkMsU0FBQTtJQUN4QkMsUUFBQSxFQUFVRCxTQUFBO0lBQ1ZFLFlBQUEsRUFBY0YsU0FBQTtJQUNkRyxnQkFBQSxFQUFrQjtJQUVsQkMsa0JBQUEsRUFBcUJDLGdCQUFBO01BQ25CLE1BQU0sSUFBSWhCLEtBQUEsQ0FBTTtJQUNsQjtFQUNGO0FBQ0YiLCJpZ25vcmVMaXN0IjpbXX0=

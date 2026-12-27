@@ -1,0 +1,143 @@
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● a stale report start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+        "since": 0,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+      37 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+  ● a stale block start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+        "since": 0,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+      37 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+Summary of all failing tests
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● a stale report start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+        "since": 0,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+      37 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+  ● a stale block start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+        "since": 0,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+      37 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+
+Test Suites: 1 failed, 47 passed, 48 total
+Tests:       2 failed, 646 passed, 648 total
+Snapshots:   0 total
+Time:        14.065 s
+Ran all test suites matching safetyOutboxClose|t033-s3|reportWords|ReportWords|a7|suspended|chatDraft.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

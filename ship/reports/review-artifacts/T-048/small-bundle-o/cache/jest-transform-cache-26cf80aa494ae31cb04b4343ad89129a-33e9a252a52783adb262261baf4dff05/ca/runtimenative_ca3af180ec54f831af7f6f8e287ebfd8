@@ -1,0 +1,23 @@
+8327a0200629acd44ec846853f678a80
+var _env2 = require("expo/virtual/env");
+require("./setupReactNativeEnvironment");
+require("../../types");
+var _FormData = require("./FormData");
+var _installGlobal = require("./installGlobal");
+(0, _installGlobal.installGlobal)('TextDecoderStream', () => require('./TextDecoderStream').TextDecoderStream);
+(0, _installGlobal.installGlobal)('TextEncoderStream', () => require('./TextDecoderStream').TextEncoderStream);
+(0, _installGlobal.installGlobal)('URL', () => require('./url').URL);
+(0, _installGlobal.installGlobal)('URLSearchParams', () => require('./url').URLSearchParams);
+(0, _installGlobal.installGlobal)('DOMException', () => require('./DOMException').DOMException);
+(0, _installGlobal.installGlobal)('__ExpoImportMetaRegistry', () => require('./ImportMetaRegistry').ImportMetaRegistry);
+(0, _installGlobal.installGlobal)('structuredClone', () => require('@ungap/structured-clone').default);
+(0, _FormData.installFormDataPatch)(FormData);
+Symbol.asyncIterator ??= Symbol.for('Symbol.asyncIterator');
+var useRnFetch = _env2.env.EXPO_PUBLIC_USE_RN_FETCH === '1' || _env2.env.EXPO_PUBLIC_USE_RN_FETCH === 'true';
+if (!useRnFetch) {
+  if (!globalThis.Headers) {
+    throw new Error("expo/fetch expected `globalThis.Headers` to be installed by React Native's fetch polyfill.");
+  }
+  (0, _installGlobal.installGlobal)('fetch', () => require('./fetch').fetch);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJyZXF1aXJlIiwiX0Zvcm1EYXRhIiwiX2luc3RhbGxHbG9iYWwiLCJpbnN0YWxsIiwiVGV4dERlY29kZXJTdHJlYW0iLCJUZXh0RW5jb2RlclN0cmVhbSIsIlVSTCIsIlVSTFNlYXJjaFBhcmFtcyIsIkRPTUV4Y2VwdGlvbiIsIkltcG9ydE1ldGFSZWdpc3RyeSIsImRlZmF1bHQiLCJpbnN0YWxsRm9ybURhdGFQYXRjaCIsIkZvcm1EYXRhIiwiU3ltYm9sIiwiYXN5bmNJdGVyYXRvciIsImZvciIsInVzZVJuRmV0Y2giLCJfZW52MiIsImVudiIsIkVYUE9fUFVCTElDX1VTRV9STl9GRVRDSCIsImdsb2JhbFRoaXMiLCJIZWFkZXJzIiwiRXJyb3IiLCJmZXRjaCJdLCJzb3VyY2VzIjpbIndpbnRlci9ydW50aW1lLm5hdGl2ZS50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6IjtBQUtBQSxPQUFBO0FBQ0FBLE9BQUE7QUFDQSxJQUFBQyxTQUFBLEdBQUFELE9BQUE7QUFDQSxJQUFBRSxjQUFBLEdBQUFGLE9BQUE7QUFHQSxJQUFBRyw0QkFBQSxFQUFRLHFCQUFxQixNQUFNSCxPQUFBLENBQVEsdUJBQXVCSSxpQkFBaUI7QUFFbkYsSUFBQUQsNEJBQUEsRUFBUSxxQkFBcUIsTUFBTUgsT0FBQSxDQUFRLHVCQUF1QkssaUJBQWlCO0FBRW5GLElBQUFGLDRCQUFBLEVBQVEsT0FBTyxNQUFNSCxPQUFBLENBQVEsU0FBU00sR0FBRztBQUV6QyxJQUFBSCw0QkFBQSxFQUFRLG1CQUFtQixNQUFNSCxPQUFBLENBQVEsU0FBU08sZUFBZTtBQUVqRSxJQUFBSiw0QkFBQSxFQUFRLGdCQUFnQixNQUFNSCxPQUFBLENBQVEsa0JBQWtCUSxZQUFZO0FBSXBFLElBQUFMLDRCQUFBLEVBQVEsNEJBQTRCLE1BQU1ILE9BQUEsQ0FBUSx3QkFBd0JTLGtCQUFrQjtBQUc1RixJQUFBTiw0QkFBQSxFQUFRLG1CQUFtQixNQUFNSCxPQUFBLENBQVEsMkJBQTJCVSxPQUFPO0FBRTNFLElBQUFDLDhCQUFBLEVBQXFCQyxRQUFBO0FBSXJCQyxNQUFBLENBQU9DLGFBQWEsS0FBS0QsTUFBQSxDQUFPRSxHQUFHLENBQUM7QUFFcEMsSUFBTUMsVUFBQSxHQUNKQyxLQUFBLENBQUFDLEdBQUEsQ0FBQUMsd0JBQUEsS0FBeUMsT0FBT0YsS0FBQSxDQUFBQyxHQUFBLENBQUFDLHdCQUFBLEtBQXlDO0FBRTNGLElBQUksQ0FBQ0gsVUFBQSxFQUFZO0VBR2YsSUFBSSxDQUFDSSxVQUFBLENBQVdDLE9BQU8sRUFBRTtJQUN2QixNQUFNLElBQUlDLEtBQUEsQ0FDUjtFQUVKO0VBQ0EsSUFBQW5CLDRCQUFBLEVBQVEsU0FBUyxNQUFNSCxPQUFBLENBQVEsV0FBV3VCLEtBQUs7QUFDakQiLCJpZ25vcmVMaXN0IjpbXX0=

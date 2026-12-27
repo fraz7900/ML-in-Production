@@ -1,0 +1,35 @@
+dd523d6efe91f26ffc839a60d1c8ff1c
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.FetchError = void 0;
+var _classCallCheck2 = _interopRequireDefault(require("@babel/runtime/helpers/classCallCheck"));
+var _createClass2 = _interopRequireDefault(require("@babel/runtime/helpers/createClass"));
+var _callSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/callSuper"));
+var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
+var _wrapNativeSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/wrapNativeSuper"));
+var FetchError = exports.FetchError = function (_Error) {
+  function FetchError(message) {
+    var _this;
+    var _ref = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {},
+      cause = _ref.cause,
+      stack = _ref.stack;
+    (0, _classCallCheck2.default)(this, FetchError);
+    _this = (0, _callSuper2.default)(this, FetchError, [`fetch failed: ${message}`]);
+    _this.cause = cause;
+    _this.stack = stack;
+    return _this;
+  }
+  (0, _inherits2.default)(FetchError, _Error);
+  return (0, _createClass2.default)(FetchError, null, [{
+    key: "createFromError",
+    value: function createFromError(error) {
+      return new FetchError(error.message, {
+        cause: error.cause,
+        stack: error.stack
+      });
+    }
+  }]);
+}((0, _wrapNativeSuper2.default)(Error));
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJGZXRjaEVycm9yIiwiZXhwb3J0cyIsIl9FcnJvciIsIm1lc3NhZ2UiLCJfdGhpcyIsIl9yZWYiLCJhcmd1bWVudHMiLCJsZW5ndGgiLCJ1bmRlZmluZWQiLCJjYXVzZSIsInN0YWNrIiwiX2NsYXNzQ2FsbENoZWNrMiIsImRlZmF1bHQiLCJfY2FsbFN1cGVyMiIsIl9pbmhlcml0czIiLCJfY3JlYXRlQ2xhc3MyIiwia2V5IiwidmFsdWUiLCJjcmVhdGVGcm9tRXJyb3IiLCJlcnJvciIsIl93cmFwTmF0aXZlU3VwZXIyIiwiRXJyb3IiXSwic291cmNlcyI6WyJ3aW50ZXIvZmV0Y2gvRmV0Y2hFcnJvcnMudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7SUFBYUEsVUFBQSxHQUFBQyxPQUFBLENBQUFELFVBQUEsYUFBQUUsTUFBQTtFQUNYLFNBQUFGLFdBQVlHLE9BQWUsRUFBOEQ7SUFBQSxJQUFBQyxLQUFBO0lBQUEsSUFBQUMsSUFBQSxHQUFBQyxTQUFBLENBQUFDLE1BQUEsUUFBQUQsU0FBQSxRQUFBRSxTQUFBLEdBQUFGLFNBQUEsTUFBSixDQUFDLENBQUM7TUFBeERHLEtBQUssR0FBQUosSUFBQSxDQUFMSSxLQUFLO01BQUVDLEtBQUssR0FBQUwsSUFBQSxDQUFMSyxLQUFLO0lBQUEsSUFBQUMsZ0JBQUEsQ0FBQUMsT0FBQSxRQUFBWixVQUFBO0lBQ3pDSSxLQUFBLE9BQUFTLFdBQUEsQ0FBQUQsT0FBQSxRQUFBWixVQUFBLEdBQU0saUJBQWlCRyxPQUFBLEVBQVM7SUFDaENDLEtBQUEsQ0FBS0ssS0FBSyxHQUFHQSxLQUFBO0lBQ2JMLEtBQUEsQ0FBS00sS0FBSyxHQUFHQSxLQUFBO0lBQUEsT0FBQU4sS0FBQTtFQUNmO0VBQUEsSUFBQVUsVUFBQSxDQUFBRixPQUFBLEVBQUFaLFVBQUEsRUFBQUUsTUFBQTtFQUFBLFdBQUFhLGFBQUEsQ0FBQUgsT0FBQSxFQUFBWixVQUFBO0lBQUFnQixHQUFBO0lBQUFDLEtBQUEsRUFFQSxTQUFPQyxnQkFBZ0JDLEtBQVksRUFBYztNQUMvQyxPQUFPLElBQUluQixVQUFBLENBQVdtQixLQUFBLENBQU1oQixPQUFPLEVBQUU7UUFBRU0sS0FBQSxFQUFPVSxLQUFBLENBQU1WLEtBQUs7UUFBRUMsS0FBQSxFQUFPUyxLQUFBLENBQU1UO01BQU07SUFDaEY7RUFBQTtBQUFBLE1BQUFVLGlCQUFBLENBQUFSLE9BQUEsRUFUOEJTLEtBQUEiLCJpZ25vcmVMaXN0IjpbXX0=

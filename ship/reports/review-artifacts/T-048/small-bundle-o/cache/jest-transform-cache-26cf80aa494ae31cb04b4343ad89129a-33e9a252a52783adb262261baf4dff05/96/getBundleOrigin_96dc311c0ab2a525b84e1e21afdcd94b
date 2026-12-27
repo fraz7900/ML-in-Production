@@ -1,0 +1,27 @@
+5f16df8af6c9892e6326c32eafdc25ac
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.getBundleOrigin = getBundleOrigin;
+Object.defineProperty(exports, "getBundleUrl", {
+  enumerable: true,
+  get: function () {
+    return _getBundleUrl.getBundleUrl;
+  }
+});
+var _getBundleUrl = require("./getBundleUrl");
+function getBundleOrigin() {
+  var bundleUrl = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : (0, _getBundleUrl.getBundleUrl)();
+  if (!bundleUrl) {
+    return null;
+  }
+  try {
+    var _URL = new URL(bundleUrl),
+      protocol = _URL.protocol,
+      origin = _URL.origin;
+    return protocol === 'http:' || protocol === 'https:' ? origin : null;
+  } catch {
+    return null;
+  }
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfZ2V0QnVuZGxlVXJsIiwicmVxdWlyZSIsImdldEJ1bmRsZU9yaWdpbiIsImJ1bmRsZVVybCIsImFyZ3VtZW50cyIsImxlbmd0aCIsInVuZGVmaW5lZCIsImdldEJ1bmRsZVVybCIsIl9VUkwiLCJVUkwiLCJwcm90b2NvbCIsIm9yaWdpbiJdLCJzb3VyY2VzIjpbInV0aWxzL2dldEJ1bmRsZU9yaWdpbi50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7OztBQUVBLElBQUFBLGFBQUEsR0FBQUMsT0FBQTtBQVlPLFNBQVNDLGdCQUFBLEVBQTBDO0VBQUEsSUFBMUJDLFNBQUEsR0FBQUMsU0FBQSxDQUFBQyxNQUFBLFFBQUFELFNBQUEsUUFBQUUsU0FBQSxHQUFBRixTQUFBLE1BQVksSUFBQUcsMEJBQUEsR0FBYztFQUN4RCxJQUFJLENBQUNKLFNBQUEsRUFBVztJQUNkLE9BQU87RUFDVDtFQUNBLElBQUk7SUFDRixJQUFBSyxJQUFBLEdBQTZCLElBQUlDLEdBQUEsQ0FBSU4sU0FBQTtNQUE3Qk8sUUFBUSxHQUFBRixJQUFBLENBQVJFLFFBQVE7TUFBRUMsTUFBTSxHQUFBSCxJQUFBLENBQU5HLE1BQU07SUFFeEIsT0FBT0QsUUFBQSxLQUFhLFdBQVdBLFFBQUEsS0FBYSxXQUFXQyxNQUFBLEdBQVM7RUFDbEUsRUFBRSxNQUFNO0lBQ04sT0FBTztFQUNUO0FBQ0YiLCJpZ25vcmVMaXN0IjpbXX0=

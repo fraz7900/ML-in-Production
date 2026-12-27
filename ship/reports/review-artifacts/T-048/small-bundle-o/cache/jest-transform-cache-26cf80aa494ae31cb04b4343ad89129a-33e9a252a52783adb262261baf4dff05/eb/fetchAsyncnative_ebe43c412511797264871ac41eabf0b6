@@ -1,0 +1,111 @@
+01e96ab5cde61d5ccf53d3d6a96581f1
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.fetchAsync = fetchAsync;
+var _slicedToArray2 = _interopRequireDefault(require("@babel/runtime/helpers/slicedToArray"));
+var _createClass2 = _interopRequireDefault(require("@babel/runtime/helpers/createClass"));
+var _classCallCheck2 = _interopRequireDefault(require("@babel/runtime/helpers/classCallCheck"));
+var _assertThisInitialized2 = _interopRequireDefault(require("@babel/runtime/helpers/assertThisInitialized"));
+var _callSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/callSuper"));
+var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
+var _wrapNativeSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/wrapNativeSuper"));
+var _reactNative = require("react-native");
+var LoadBundleFromServerError = function (_Error) {
+  function LoadBundleFromServerError(message, url, isTimeout, options) {
+    var _this;
+    (0, _classCallCheck2.default)(this, LoadBundleFromServerError);
+    _this = (0, _callSuper2.default)(this, LoadBundleFromServerError, [message, options]), _this.name = 'LoadBundleFromServerError', (0, _assertThisInitialized2.default)(_this), _this.url = url, _this.isTimeout = isTimeout;
+    return _this;
+  }
+  (0, _inherits2.default)(LoadBundleFromServerError, _Error);
+  return (0, _createClass2.default)(LoadBundleFromServerError);
+}((0, _wrapNativeSuper2.default)(Error));
+var LoadBundleFromServerRequestError = function (_LoadBundleFromServer) {
+  function LoadBundleFromServerRequestError() {
+    var _this2;
+    (0, _classCallCheck2.default)(this, LoadBundleFromServerRequestError);
+    for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+      args[_key] = arguments[_key];
+    }
+    _this2 = (0, _callSuper2.default)(this, LoadBundleFromServerRequestError, [...args]);
+    _this2.name = 'LoadBundleFromServerRequestError';
+    return _this2;
+  }
+  (0, _inherits2.default)(LoadBundleFromServerRequestError, _LoadBundleFromServer);
+  return (0, _createClass2.default)(LoadBundleFromServerRequestError);
+}(LoadBundleFromServerError);
+function fetchAsync(url) {
+  var id = null;
+  var statusCode = null;
+  var responseText = null;
+  var headers = {};
+  var dataListener = null;
+  var completeListener = null;
+  var responseListener = null;
+  var incrementalDataListener = null;
+  return new Promise((resolve, reject) => {
+    var addListener = _reactNative.Networking.addListener.bind();
+    dataListener = addListener('didReceiveNetworkData', _ref => {
+      var _ref2 = (0, _slicedToArray2.default)(_ref, 2),
+        requestId = _ref2[0],
+        response = _ref2[1];
+      if (requestId === id) {
+        responseText = response;
+      }
+    });
+    incrementalDataListener = addListener('didReceiveNetworkIncrementalData', _ref3 => {
+      var _ref4 = (0, _slicedToArray2.default)(_ref3, 2),
+        requestId = _ref4[0],
+        data = _ref4[1];
+      if (requestId === id) {
+        if (responseText != null) {
+          responseText += data;
+        } else {
+          responseText = data;
+        }
+      }
+    });
+    responseListener = addListener('didReceiveNetworkResponse', _ref5 => {
+      var _ref6 = (0, _slicedToArray2.default)(_ref5, 3),
+        requestId = _ref6[0],
+        status = _ref6[1],
+        responseHeaders = _ref6[2];
+      if (requestId === id) {
+        statusCode = status;
+        headers = responseHeaders;
+      }
+    });
+    completeListener = addListener('didCompleteNetworkResponse', _ref7 => {
+      var _ref8 = (0, _slicedToArray2.default)(_ref7, 3),
+        requestId = _ref8[0],
+        error = _ref8[1],
+        isTimeout = _ref8[2];
+      if (requestId === id) {
+        if (error) {
+          reject(new LoadBundleFromServerRequestError('Could not load bundle', url, isTimeout, {
+            cause: error
+          }));
+        } else {
+          resolve({
+            body: responseText,
+            status: statusCode,
+            headers
+          });
+        }
+      }
+    });
+    _reactNative.Networking.sendRequest('GET', 'asyncRequest', url, {
+      'expo-platform': "ios"
+    }, '', 'text', true, 0, requestId => {
+      id = requestId;
+    }, true);
+  }).finally(() => {
+    dataListener?.remove();
+    completeListener?.remove();
+    responseListener?.remove();
+    incrementalDataListener?.remove();
+  });
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfcmVhY3ROYXRpdmUiLCJyZXF1aXJlIiwiTG9hZEJ1bmRsZUZyb21TZXJ2ZXJFcnJvciIsIl9FcnJvciIsIm1lc3NhZ2UiLCJ1cmwiLCJpc1RpbWVvdXQiLCJvcHRpb25zIiwiX3RoaXMiLCJfY2xhc3NDYWxsQ2hlY2syIiwiZGVmYXVsdCIsIl9jYWxsU3VwZXIyIiwibmFtZSIsIl9hc3NlcnRUaGlzSW5pdGlhbGl6ZWQyIiwiX2luaGVyaXRzMiIsIl9jcmVhdGVDbGFzczIiLCJfd3JhcE5hdGl2ZVN1cGVyMiIsIkVycm9yIiwiTG9hZEJ1bmRsZUZyb21TZXJ2ZXJSZXF1ZXN0RXJyb3IiLCJfTG9hZEJ1bmRsZUZyb21TZXJ2ZXIiLCJfdGhpczIiLCJfbGVuIiwiYXJndW1lbnRzIiwibGVuZ3RoIiwiYXJncyIsIkFycmF5IiwiX2tleSIsImZldGNoQXN5bmMiLCJpZCIsInN0YXR1c0NvZGUiLCJyZXNwb25zZVRleHQiLCJoZWFkZXJzIiwiZGF0YUxpc3RlbmVyIiwiY29tcGxldGVMaXN0ZW5lciIsInJlc3BvbnNlTGlzdGVuZXIiLCJpbmNyZW1lbnRhbERhdGFMaXN0ZW5lciIsIlByb21pc2UiLCJyZXNvbHZlIiwicmVqZWN0IiwiYWRkTGlzdGVuZXIiLCJOZXR3b3JraW5nIiwiYmluZCIsIl9yZWYiLCJfcmVmMiIsIl9zbGljZWRUb0FycmF5MiIsInJlcXVlc3RJZCIsInJlc3BvbnNlIiwiX3JlZjMiLCJfcmVmNCIsImRhdGEiLCJfcmVmNSIsIl9yZWY2Iiwic3RhdHVzIiwicmVzcG9uc2VIZWFkZXJzIiwiX3JlZjciLCJfcmVmOCIsImVycm9yIiwiY2F1c2UiLCJib2R5Iiwic2VuZFJlcXVlc3QiLCJmaW5hbGx5IiwicmVtb3ZlIl0sInNvdXJjZXMiOlsiYXN5bmMtcmVxdWlyZS9mZXRjaEFzeW5jLm5hdGl2ZS50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7Ozs7O0FBU0EsSUFBQUEsWUFBQSxHQUFBQyxPQUFBO0FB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

@@ -1,0 +1,27 @@
+bf5f6d08891bc6621b9c5a2dd2eab666
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.loadBundleAsync = loadBundleAsync;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _buildUrlForBundle = require("./buildUrlForBundle");
+var _fetchThenEval = require("./fetchThenEval");
+function loadBundleAsync(_x) {
+  return _loadBundleAsync.apply(this, arguments);
+}
+function _loadBundleAsync() {
+  _loadBundleAsync = (0, _asyncToGenerator2.default)(function* (bundlePath) {
+    var requestUrl = (0, _buildUrlForBundle.buildUrlForBundle)(bundlePath);
+    if (process.env.NODE_ENV === 'production') {
+      return (0, _fetchThenEval.fetchThenEvalAsync)(requestUrl);
+    } else {
+      return (0, _fetchThenEval.fetchThenEvalAsync)(requestUrl).then(() => {
+        var HMRClient = require('./hmr').default;
+        HMRClient.registerBundle(requestUrl);
+      });
+    }
+  });
+  return _loadBundleAsync.apply(this, arguments);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfYnVpbGRVcmxGb3JCdW5kbGUiLCJyZXF1aXJlIiwiX2ZldGNoVGhlbkV2YWwiLCJsb2FkQnVuZGxlQXN5bmMiLCJfeCIsIl9sb2FkQnVuZGxlQXN5bmMiLCJhcHBseSIsImFyZ3VtZW50cyIsIl9hc3luY1RvR2VuZXJhdG9yMiIsImRlZmF1bHQiLCJidW5kbGVQYXRoIiwicmVxdWVzdFVybCIsImJ1aWxkVXJsRm9yQnVuZGxlIiwicHJvY2VzcyIsImVudiIsIk5PREVfRU5WIiwiZmV0Y2hUaGVuRXZhbEFzeW5jIiwidGhlbiIsIkhNUkNsaWVudCIsInJlZ2lzdGVyQnVuZGxlIl0sInNvdXJjZXMiOlsiYXN5bmMtcmVxdWlyZS9sb2FkQnVuZGxlLnRzIl0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiOzs7Ozs7QUFNQSxJQUFBQSxrQkFBQSxHQUFBQyxPQUFBO0FBQ0EsSUFBQUMsY0FBQSxHQUFBRCxPQUFBO0FBQXFELFNBTy9CRSxnQkFBQUMsRUFBQTtFQUFBLE9BQUFDLGdCQUFBLENBQUFDLEtBQUEsT0FBQUMsU0FBQTtBQUFBO0FBQUEsU0FBQUYsaUJBQUE7RUFBQUEsZ0JBQUEsT0FBQUcsa0JBQUEsQ0FBQUMsT0FBQSxFQUFmLFdBQStCQyxVQUFrQjtJQUN0RCxJQUFNQyxVQUFBLEdBQWEsSUFBQUMsb0NBQUEsRUFBa0JGLFVBQUE7SUFFckMsSUFBSUcsT0FBQSxDQUFRQyxHQUFHLENBQUNDLFFBQVEsS0FBSyxjQUFjO01BQ3pDLE9BQU8sSUFBQUMsaUNBQUEsRUFBbUJMLFVBQUE7SUFDNUIsT0FBTztNQUNMLE9BQU8sSUFBQUssaUNBQUEsRUFBbUJMLFVBQUEsRUFBWU0sSUFBSSxDQUFDO1FBQ3pDLElBQU1DLFNBQUEsR0FBWWpCLE9BQUEsQ0FBUSxTQUFTUSxPQUFPO1FBQzFDUyxTQUFBLENBQVVDLGNBQWMsQ0FBQ1IsVUFBQTtNQUMzQjtJQUNGO0VBQ0Y7RUFBQSxPQUFBTixnQkFBQSxDQUFBQyxLQUFBLE9BQUFDLFNBQUE7QUFBQSIsImlnbm9yZUxpc3QiOltdfQ==

@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+  "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f9faa299-1cdb-4e0d-b04a-3c821340bda2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T21:49:32.889452+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+    "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+    "verdict": "FAIL",
+    "summary": "FAIL. All five original reproductions are fixed. Two MAJOR regressions remain, a healthy timeout test failing after a pause and duplicate report submission through a retained callback during drain. Two other synchronous close cases predate this change. Focused runs only. See REPLAY.md.",
+    "findings": [
+      {
+        "id": "F-T-048-850",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 324,
+        "title": "A delayed Send or Block tap restores a key in the closed outbox",
+        "evidence": "[ordinary mistake] The closed entry guard returns zero for report and Block. Settlement and keep leave no entries. Retained actions after full drain fetch nothing and leave no keys.",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base head base",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-851",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 514,
+        "title": "Closing synchronously during retry notification allows temporary report state to return",
+        "evidence": "[ordinary mistake] Closing during either setSending or reportUnderWay prevents the corresponding retry from attempting or sending. Both initial notices and the mixed sequence pass. The later attempt publication is separate (863).",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base head base",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-855",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 324,
+        "title": "started() still writes into a closed outbox when a panel that is still mounted sends",
+        "evidence": "[missing context] The closed entry guard returns zero for report and Block. Settlement and keep leave no entries. Retained actions after full drain fetch nothing and leave no keys.",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base head base",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-860",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 156,
+        "title": "A pause after arming the correct timeout makes the new test fail",
+        "evidence": "[ordinary mistake] Criterion 5 requires retaining tolerance of pauses survived by an earlier test. app.ts:143 arms the 3000 ms timer in an earlier listener on the same upgrade event. Pause the worker for 600 ms immediately after that call. The test listener only then records upgradedAt. The timer fired 2999.55 ms after arming, but line 163 measured 2414.53 ms and required >2500. Identical controls passed on 2ab2f00a (same test as base), faa74ed4 and 3087b4e9. b07e5ae7 failed. This is a false failure in the test. Consider observing upgrade at listener entry with prependOnceListener and rerunning both stall placements.",
+        "test": "node data/smallb-s/server.cjs afterArm — data/smallb-s/gap.mjs and afterArm-*.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-861",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 499,
+        "title": "Clearing the busy flag admits a duplicate report while sign-out drains",
+        "evidence": "[ordinary mistake] Criterion 3 forbids duplicate sends. With a real openScope, a mounted SafetyPanel and mock fetch, retain an enabled Send callback, send once and leave its answer pending. Hold another owned object's finish() open and drain. The outbox closes while the pinned client can still POST. Invoke the callback again after the tap guard. Base refused it. Head made two fetch calls with identical bodies. started() returning zero does not stop ReportPanel.tsx:411. Removing just the reset restores one call but fails the synchronous notice test. Keeping the reset and refusing reportUnderWay(true) when closed also restores one call. This requires a retained callback. Normal UI reachability and duplicate server storage are unproven.",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base probe-reset guardClosed — data/smallb-s/extra.ts:136 and corresponding .log files",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-862",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 336,
+        "title": "Closing during started’s synchronous toBox publication restores report text",
+        "evidence": "[ordinary mistake] On base and head, enter started with an open box and close from a one-shot subscriber triggered at line 332. Execution resumes and writes the report key after close. After settled and keep, written still holds the words. This differs from an already closed box at entry. No cross-account display observed.",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base — data/smallb-s/extra.ts:157, probe-head.log and probe-base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-863",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 520,
+        "title": "A later message-ID notification can close the outbox before the retry calls the API",
+        "evidence": "[ordinary mistake] On base and head, close from a subscriber when messageReported first becomes true during retry. attempt publishes at line 351 after the entry guard. The maps clear but sendAgain still invokes api.report once. This is a separate notification after reportUnderWay. Observed at a fake API boundary only. A fully closed session independently prevents network sends.",
+        "test": "node data/smallb-s/app.cjs probe-head probe-base — data/smallb-s/extra.ts:162, probe-head.log and probe-base.log",
+        "decision": null
+      }
+    ]
+  }
+}

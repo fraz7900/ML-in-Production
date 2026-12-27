@@ -6,4 +6,4 @@
 
 The four new mobile tests reproduced their respective defects before the fixes and passed afterward. Removing each of the four mobile protections independently reproduced its corresponding failure with caching off. The full mobile suite passed with 4,257 tests across 293 suites, with 10 tests marked todo.
 
-The backend timing test rejected a 2.2 s timeout with and without a 600 ms connection-to-upgrade stall and also with a stall 200 ms into the pause. The healthy timer passed all tested stall schedules, including an upgrade observed after the pause. Suppressing only the test's event observation produced the explicit missing-upgrade error. Typecheck and lint passed.
+The backend timing test rejected a 2.2 s timeout with and without a 600 ms connection-to-upgrade stall and also with a stall 200 ms into the pause. The healthy timer passed all tested stall schedules, including an upgrade observed after the pause. Suppressing only the test's event observation produced the explicit missing-upgrade error. The full upgrade test file passed all 38 tests in three runs, including two concurrent runs on the same core. Typecheck and lint passed.

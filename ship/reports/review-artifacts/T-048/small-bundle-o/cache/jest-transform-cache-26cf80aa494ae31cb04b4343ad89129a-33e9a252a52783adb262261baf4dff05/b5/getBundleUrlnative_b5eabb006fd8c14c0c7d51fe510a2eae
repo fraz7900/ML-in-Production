@@ -1,0 +1,24 @@
+89d88c1e4c5165afa4b902ffd3ff0688
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.getBundleUrl = getBundleUrl;
+function getBundleUrl() {
+  var scriptURL;
+  try {
+    var _require = require('react-native/unstable-internals-do-not-use'),
+      NativeSourceCode = _require.NativeSourceCode;
+    scriptURL = NativeSourceCode.getConstants().scriptURL;
+  } catch {
+    return null;
+  }
+  if (scriptURL == null) {
+    return null;
+  }
+  if (scriptURL.startsWith('/')) {
+    scriptURL = `file://${scriptURL}`;
+  }
+  var url = new URL(scriptURL);
+  return url.toString();
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJnZXRCdW5kbGVVcmwiLCJzY3JpcHRVUkwiLCJfcmVxdWlyZSIsInJlcXVpcmUiLCJOYXRpdmVTb3VyY2VDb2RlIiwiZ2V0Q29uc3RhbnRzIiwic3RhcnRzV2l0aCIsInVybCIsIlVSTCIsInRvU3RyaW5nIl0sInNvdXJjZXMiOlsidXRpbHMvZ2V0QnVuZGxlVXJsLm5hdGl2ZS50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7OztBQUVPLFNBQVNBLGFBQUE7RUFFZCxJQUFJQyxTQUFBO0VBQ0osSUFBSTtJQUNGLElBQUFDLFFBQUEsR0FBNkJDLE9BQUEsQ0FBUTtNQUE3QkMsZ0JBQWdCLEdBQUFGLFFBQUEsQ0FBaEJFLGdCQUFnQjtJQUN4QkgsU0FBQSxHQUFZRyxnQkFBQSxDQUFpQkMsWUFBWSxHQUFHSixTQUFTO0VBQ3ZELEVBQUUsTUFBTTtJQUNOLE9BQU87RUFDVDtFQUNBLElBQUlBLFNBQUEsSUFBYSxNQUFNO0lBQ3JCLE9BQU87RUFDVDtFQUNBLElBQUlBLFNBQUEsQ0FBVUssVUFBVSxDQUFDLE1BQU07SUFDN0JMLFNBQUEsR0FBWSxVQUFVQSxTQUFBLEVBQVc7RUFDbkM7RUFDQSxJQUFNTSxHQUFBLEdBQU0sSUFBSUMsR0FBQSxDQUFJUCxTQUFBO0VBQ3BCLE9BQU9NLEdBQUEsQ0FBSUUsUUFBUTtBQUNyQiIsImlnbm9yZUxpc3QiOltdfQ==

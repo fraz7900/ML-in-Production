@@ -1,0 +1,52 @@
+860431c45ec96bc22781ee04c9802361
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.SealedData = exports.EncryptionKey = void 0;
+exports.decryptAsync = decryptAsync;
+exports.default = void 0;
+exports.encryptAsync = encryptAsync;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _createClass2 = _interopRequireDefault(require("@babel/runtime/helpers/createClass"));
+var _classCallCheck2 = _interopRequireDefault(require("@babel/runtime/helpers/classCallCheck"));
+var EncryptionKey = exports.EncryptionKey = (0, _createClass2.default)(function EncryptionKey() {
+  (0, _classCallCheck2.default)(this, EncryptionKey);
+});
+var SealedData = exports.SealedData = function () {
+  function SealedData() {
+    (0, _classCallCheck2.default)(this, SealedData);
+  }
+  return (0, _createClass2.default)(SealedData, null, [{
+    key: "fromParts",
+    value: function fromParts() {
+      return new SealedData();
+    }
+  }, {
+    key: "fromCombined",
+    value: function fromCombined() {
+      return new SealedData();
+    }
+  }]);
+}();
+function encryptAsync() {
+  return _encryptAsync.apply(this, arguments);
+}
+function _encryptAsync() {
+  _encryptAsync = (0, _asyncToGenerator2.default)(function* () {});
+  return _encryptAsync.apply(this, arguments);
+}
+function decryptAsync() {
+  return _decryptAsync.apply(this, arguments);
+}
+function _decryptAsync() {
+  _decryptAsync = (0, _asyncToGenerator2.default)(function* () {});
+  return _decryptAsync.apply(this, arguments);
+}
+var _default = exports.default = {
+  EncryptionKey,
+  SealedData,
+  encryptAsync,
+  decryptAsync
+};
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJFbmNyeXB0aW9uS2V5IiwiZXhwb3J0cyIsIl9jcmVhdGVDbGFzczIiLCJkZWZhdWx0IiwiX2NsYXNzQ2FsbENoZWNrMiIsIlNlYWxlZERhdGEiLCJrZXkiLCJ2YWx1ZSIsImZyb21QYXJ0cyIsImZyb21Db21iaW5lZCIsImVuY3J5cHRBc3luYyIsIl9lbmNyeXB0QXN5bmMiLCJhcHBseSIsImFyZ3VtZW50cyIsIl9hc3luY1RvR2VuZXJhdG9yMiIsImRlY3J5cHRBc3luYyIsIl9kZWNyeXB0QXN5bmMiLCJfZGVmYXVsdCJdLCJzb3VyY2VzIjpbIkV4cG9DcnlwdG9BRVMudHMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBBdXRvbWF0aWNhbGx5IGdlbmVyYXRlZCBieSBleHBvLW1vZHVsZXMtdGVzdC1jb3JlLlxuICpcbiAqIFRoaXMgYXV0b2dlbmVyYXRlZCBmaWxlIHByb3ZpZGVzIGEgbW9jayBmb3IgbmF0aXZlIEV4cG8gbW9kdWxlLFxuICogYW5kIHdvcmtzIG91dCBvZiB0aGUgYm94IHdpdGggdGhlIGV4cG8gamVzdCBwcmVzZXQuXG4gKlxuICogTm90ZTogZXhwby1tb2R1bGVzLXRlc3QtY29yZSBjYW5ub3QgY3VycmVudGx5IHBhcnNlIHRoZSBDbGFzcygpIGRlZmluaXRpb25zXG4gKiBpbiBBZXNDcnlwdG9Nb2R1bGUuc3dpZnQsIHNvIHRoZSBFbmNyeXB0aW9uS2V5IGFuZCBTZWFsZWREYXRhIGNsYXNzZXMgaGF2ZVxuICogYmVlbiBhZGRlZCBtYW51YWxseS5cbiAqICAqL1xuXG5leHBvcnQgY2xhc3MgRW5jcnlwdGlvbktleSB7fVxuXG5leHBvcnQgY2xhc3MgU2VhbGVkRGF0YSB7XG4gIHN0YXRpYyBmcm9tUGFydHMoLi4uYXJnczogYW55W10pOiBTZWFsZWREYXRhIHtcbiAgICByZXR1cm4gbmV3IFNlYWxlZERhdGEoKTtcbiAgfVxuXG4gIHN0YXRpYyBmcm9tQ29tYmluZWQoLi4uYXJnczogYW55W10pOiBTZWFsZWREYXRhIHtcbiAgICByZXR1cm4gbmV3IFNlYWxlZERhdGEoKTtcbiAgfVxufVxuXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZW5jcnlwdEFzeW5jKCk6IFByb21pc2U8dm9pZD4ge31cblxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGRlY3J5cHRBc3luYygpOiBQcm9taXNlPHZvaWQ+IHt9XG5cbi8vIEV4cG9ydCBkZWZhdWx0IG9iamVjdCB0byBtYXRjaCBob3cgdGhlIG1vZHVsZSBpcyBpbXBvcnRlZFxuZXhwb3J0IGRlZmF1bHQge1xuICBFbmNyeXB0aW9uS2V5LFxuICBTZWFsZWREYXRhLFxuICBlbmNyeXB0QXN5bmMsXG4gIGRlY3J5cHRBc3luYyxcbn07XG4iXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7O0lBV2FBLGFBQWEsR0FBQUMsT0FBQSxDQUFBRCxhQUFBLE9BQUFFLGFBQUEsQ0FBQUMsT0FBQSxXQUFBSCxjQUFBO0VBQUEsSUFBQUksZ0JBQUEsQ0FBQUQsT0FBQSxRQUFBSCxhQUFBO0FBQUE7QUFBQSxJQUViSyxVQUFVLEdBQUFKLE9BQUEsQ0FBQUksVUFBQTtFQUFBLFNBQUFBLFdBQUE7SUFBQSxJQUFBRCxnQkFBQSxDQUFBRCxPQUFBLFFBQUFFLFVBQUE7RUFBQTtFQUFBLFdBQUFILGFBQUEsQ0FBQUMsT0FBQSxFQUFBRSxVQUFBO0lBQUFDLEdBQUE7SUFBQUMsS0FBQSxFQUNyQixTQUFPQyxTQUFTQSxDQUFBLEVBQTZCO01BQzNDLE9BQU8sSUFBSUgsVUFBVSxDQUFDLENBQUM7SUFDekI7RUFBQztJQUFBQyxHQUFBO0lBQUFDLEtBQUEsRUFFRCxTQUFPRSxZQUFZQSxDQUFBLEVBQTZCO01BQzlDLE9BQU8sSUFBSUosVUFBVSxDQUFDLENBQUM7SUFDekI7RUFBQztBQUFBO0FBQUEsU0FHbUJLLFlBQVlBLENBQUE7RUFBQSxPQUFBQyxhQUFBLENBQUFDLEtBQUEsT0FBQUMsU0FBQTtBQUFBO0FBQUEsU0FBQUYsY0FBQTtFQUFBQSxhQUFBLE9BQUFHLGtCQUFBLENBQUFYLE9BQUEsRUFBM0IsYUFBNkMsQ0FBQyxDQUFDO0VBQUEsT0FBQVEsYUFBQSxDQUFBQyxLQUFBLE9BQUFDLFNBQUE7QUFBQTtBQUFBLFNBRWhDRSxZQUFZQSxDQUFBO0VBQUEsT0FBQUMsYUFBQSxDQUFBSixLQUFBLE9BQUFDLFNBQUE7QUFBQTtBQUFBLFNBQUFHLGNBQUE7RUFBQUEsYUFBQSxPQUFBRixrQkFBQSxDQUFBWCxPQUFBLEVBQTNCLGFBQTZDLENBQUMsQ0FBQztFQUFBLE9BQUFhLGFBQUEsQ0FBQUosS0FBQSxPQUFBQyxTQUFBO0FBQUE7QUFBQSxJQUFBSSxRQUFBLEdBQUFoQixPQUFBLENBQUFFLE9BQUEsR0FHdkM7RUFDYkgsYUFBYTtFQUNiSyxVQUFVO0VBQ1ZLLFlBQVk7RUFDWks7QUFDRixDQUFDIiwiaWdub3JlTGlzdCI6W119

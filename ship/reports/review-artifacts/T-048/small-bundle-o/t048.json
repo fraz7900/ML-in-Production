@@ -1,0 +1,63 @@
+{
+  "head": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+  "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, small bundle, round 1. 850, 851, 855, F-T-051-780 and 785 are fixed. Closed box: started() gives 0 and nothing is kept for a report with and without a message and for a Block, also through failed, show, keep, settled and sent. Close at the Block's or the report's own notice in retry(): nothing marked, nothing sent. Open box: the new guards act only when `closed` is set; 648 of 648 tests in the nearby files are green, and at the base only the 4 new ones are red. Every one of six faults planted at the new lines turns the right new test red. The reset of reportOnWay in close() is not needed for what 851 is about: without it nothing is marked or sent, only the flag itself reads true until the retry unwinds; it does a small harm (870). Upgrade test: a limit of 2.2 s is red without a stand-still and with 600 ms at the acceptance, in the request's own turn, behind a neighbour's data, and at 200, 450 and 1,850 ms; the healthy server is green at the acceptance, in the request's turn, behind a neighbour, and at 0, 200, 450 and 2,700 ms. A server without upgrade listeners is a red in bounded time. Four MINOR, none reachable in ordinary use: 870 and 873 regressions, 871 and 872 pre-existing. Simulated app only.",
+  "previous": {
+    "F-T-048-850": "fixed",
+    "F-T-048-851": "fixed",
+    "F-T-048-855": "fixed",
+    "F-T-051-780": "fixed",
+    "F-T-051-785": "fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-048-870",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 499,
+      "title": "The reset of reportOnWay in close() lets a panel that is still mounted send a second report while the first is under way",
+      "evidence": "[missing context] The flag is also the lock 'one report of the session at a time' (D-466). With a panel's report under way, close() now frees it, and reportUnderWay(true) does not look at `closed`. R4, real scope and real client: press 'Send report', the sign-out begins to drain (a report may still leave then), press the same drawn button again: two requests with the same words; the base sends one. R2: the same with close() alone. R3: a button drawn again after the close is enabled and sends a report without the words; at the base it is off. After scope.close() (401) nothing leaves (R5). MINOR: the box is closed, not open, and by reading no press can come, because the controller publishes 'signingOut' before it drains and App.tsx then leaves the signed-in screens. Is the reset needed? Not for 851: without it (noReset) nothing is marked or sent in any of my cases; only the flag reads true until the retry's finally, and only the builder's own `reportOnWay: false` assertion is red. Repair, tried in memory (advice2): keep the reset and write `if (onWay && (this.closed || this.reportOnWay)) return false;` in reportUnderWay().",
+      "test": "node data/smallb-o/run-app.mjs mine smallb-o/closed none base noReset advice2 (R2, R3, R4); app-mine-*.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-871",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 515,
+      "title": "A close during the retry's third notice, inside attempt(), still sends the report",
+      "evidence": "[missing context] For a report with a message, attempt() publishes once more after the new guard in sendAgain(). If a listener closes the box at that notice, api.report is still called: one request after the close, at the head and at the base alike. Nothing stays marked. The builder's brief names only the notices of reportUnderWay(true) and setSending(true), and both of those are covered. No listener in the app closes the box. Repair, tried in memory (advice2): `if (this.closed) return;` also after `const since = this.attempt(request);`.",
+      "test": "node data/smallb-o/run-app.mjs mine smallb-o/closed none base advice2 (P2 'report with a message' at notice 2, 'both' at notice 3)",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-872",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 332,
+      "title": "A listener that closes the box inside started() itself still leaves the report's words in it",
+      "evidence": "[missing context] started() publishes through toBox() after its new guard. If a listener closes the box there, the lines after it write the key with the words into `written`, and it stays after settled(). The same at the base. Astra's 850 already advised a check after the notice as well; the brief took only the first half. No listener in the app closes the box. Repair, tried in memory (advice2): `if (this.closed) return 0;` before `this.older.delete(key)`. With all three repairs my 26 cases and the 648 nearby tests are green.",
+      "test": "node data/smallb-o/run-app.mjs mine smallb-o/closed none base advice2 (P1b)",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-873",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+      "line": 156,
+      "title": "A stand-still between the server arming its limit and the test's stamp, in the same event, is red without a fault",
+      "evidence": "[missing context] Belongs to T-051. The test's listener runs after the one in app.ts. With 600 ms of stand-still between the two the healthy server lets go after 3000 ms, but the test measures 2416 and is red; 2ab2f00a is green there. Read by the letter this breaks point 5 of the brief. MINOR, and I advise to leave it: the two listeners run in one event, about 0.11 ms apart (measured once), and at least 500 ms would have to fall exactly there. By reasoning, not run: stamping before the server's listener only turns it round, because the same stand-still would then hide a limit of 2.2 s.",
+      "test": "node data/smallb-o/run-up.mjs new::armgap 2ab2f00a::armgap new::window",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"26d5bd38b36b27bdf8a36335ef9c425fed4c85c5","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"reportOnly","status":1}
+  console.log
+    loaded reportOnly src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:579:9)
+
+  console.log
+    fault_ran block
+
+      at SafetyOutbox.log [as started] (src/viewmodel/safetyOutbox.ts:324:83)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● a stale block start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+      37 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        1.586 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

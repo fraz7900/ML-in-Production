@@ -1,0 +1,24 @@
+82f5bf3ff12cc98a333227baae403dfb
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.useAssets = useAssets;
+var _slicedToArray2 = _interopRequireDefault(require("@babel/runtime/helpers/slicedToArray"));
+var _react = require("react");
+var _Asset = require("./Asset");
+function useAssets(moduleIds) {
+  var _useState = (0, _react.useState)(),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    assets = _useState2[0],
+    setAssets = _useState2[1];
+  var _useState3 = (0, _react.useState)(),
+    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
+    error = _useState4[0],
+    setError = _useState4[1];
+  (0, _react.useEffect)(() => {
+    _Asset.Asset.loadAsync(moduleIds).then(setAssets).catch(setError);
+  }, []);
+  return [assets, error];
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfcmVhY3QiLCJyZXF1aXJlIiwiX0Fzc2V0IiwidXNlQXNzZXRzIiwibW9kdWxlSWRzIiwiX3VzZVN0YXRlIiwidXNlU3RhdGUiLCJfdXNlU3RhdGUyIiwiX3NsaWNlZFRvQXJyYXkyIiwiZGVmYXVsdCIsImFzc2V0cyIsInNldEFzc2V0cyIsIl91c2VTdGF0ZTMiLCJfdXNlU3RhdGU0IiwiZXJyb3IiLCJzZXRFcnJvciIsInVzZUVmZmVjdCIsIkFzc2V0IiwibG9hZEFzeW5jIiwidGhlbiIsImNhdGNoIl0sInNvdXJjZXMiOlsiQXNzZXRIb29rcy50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7O0FBQUEsSUFBQUEsTUFBQSxHQUFBQyxPQUFBO0FBRUEsSUFBQUMsTUFBQSxHQUFBRCxPQUFBO0FBdUJPLFNBQVNFLFVBQVVDLFNBQTRCO0VBQ3BELElBQUFDLFNBQUEsR0FBNEIsSUFBQUMsZUFBQTtJQUFBQyxVQUFBLE9BQUFDLGVBQUEsQ0FBQUMsT0FBQSxFQUFBSixTQUFBO0lBQXJCSyxNQUFBLEdBQUFILFVBQUE7SUFBUUksU0FBQSxHQUFBSixVQUFBO0VBQ2YsSUFBQUssVUFBQSxHQUEwQixJQUFBTixlQUFBO0lBQUFPLFVBQUEsT0FBQUwsZUFBQSxDQUFBQyxPQUFBLEVBQUFHLFVBQUE7SUFBbkJFLEtBQUEsR0FBQUQsVUFBQTtJQUFPRSxRQUFBLEdBQUFGLFVBQUE7RUFFZCxJQUFBRyxnQkFBQSxFQUFVO0lBQ1JDLFlBQUEsQ0FBTUMsU0FBUyxDQUFDZCxTQUFBLEVBQVdlLElBQUksQ0FBQ1IsU0FBQSxFQUFXUyxLQUFLLENBQUNMLFFBQUE7RUFDbkQsR0FBRyxFQUFFO0VBRUwsT0FBTyxDQUFDTCxNQUFBLEVBQVFJLEtBQUEsQ0FBTTtBQUN4QiIsImlnbm9yZUxpc3QiOltdfQ==

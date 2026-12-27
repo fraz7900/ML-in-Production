@@ -1,0 +1,70 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"26d5bd38b36b27bdf8a36335ef9c425fed4c85c5","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"noReset","status":1}
+  console.log
+    loaded noReset src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:578:9)
+
+  console.log
+    fault_ran reset false
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+
+  console.log
+    fault_ran reset false
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+
+  console.log
+    fault_ran reset false
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+
+  console.log
+    fault_ran reset true
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:498:31)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during the report retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+    Received:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": true}, "reportCalls": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+        "blockCalls": 0,
+        "closedAtNotice": true,
+        "duringRetry": Object {
+          "entries": Array [],
+    -     "reportOnWay": false,
+    +     "reportOnWay": true,
+        },
+        "reportCalls": 0,
+      }
+
+      55 |   await retry;
+      56 |
+    > 57 |   assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+         |          ^
+      58 |     closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+      59 |   });
+      60 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:57:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        1.087 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

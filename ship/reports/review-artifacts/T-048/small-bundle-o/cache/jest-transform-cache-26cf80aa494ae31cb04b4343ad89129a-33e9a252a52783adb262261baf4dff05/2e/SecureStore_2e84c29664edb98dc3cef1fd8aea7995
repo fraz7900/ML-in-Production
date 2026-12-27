@@ -1,0 +1,101 @@
+c46e099d0a6ff46a5f3b8e9f60bbc8a1
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.WHEN_UNLOCKED_THIS_DEVICE_ONLY = exports.WHEN_UNLOCKED = exports.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY = exports.ALWAYS_THIS_DEVICE_ONLY = exports.ALWAYS = exports.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY = exports.AFTER_FIRST_UNLOCK = void 0;
+exports.canUseBiometricAuthentication = canUseBiometricAuthentication;
+exports.deleteItemAsync = deleteItemAsync;
+exports.getItem = getItem;
+exports.getItemAsync = getItemAsync;
+exports.isAvailableAsync = isAvailableAsync;
+exports.setItem = setItem;
+exports.setItemAsync = setItemAsync;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _ExpoSecureStore = _interopRequireDefault(require("./ExpoSecureStore"));
+var AFTER_FIRST_UNLOCK = exports.AFTER_FIRST_UNLOCK = _ExpoSecureStore.default.AFTER_FIRST_UNLOCK;
+var AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY = exports.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY = _ExpoSecureStore.default.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY;
+var ALWAYS = exports.ALWAYS = _ExpoSecureStore.default.ALWAYS;
+var WHEN_PASSCODE_SET_THIS_DEVICE_ONLY = exports.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY = _ExpoSecureStore.default.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY;
+var ALWAYS_THIS_DEVICE_ONLY = exports.ALWAYS_THIS_DEVICE_ONLY = _ExpoSecureStore.default.ALWAYS_THIS_DEVICE_ONLY;
+var WHEN_UNLOCKED = exports.WHEN_UNLOCKED = _ExpoSecureStore.default.WHEN_UNLOCKED;
+var WHEN_UNLOCKED_THIS_DEVICE_ONLY = exports.WHEN_UNLOCKED_THIS_DEVICE_ONLY = _ExpoSecureStore.default.WHEN_UNLOCKED_THIS_DEVICE_ONLY;
+function isAvailableAsync() {
+  return _isAvailableAsync.apply(this, arguments);
+}
+function _isAvailableAsync() {
+  _isAvailableAsync = (0, _asyncToGenerator2.default)(function* () {
+    return !!_ExpoSecureStore.default.getValueWithKeyAsync;
+  });
+  return _isAvailableAsync.apply(this, arguments);
+}
+function deleteItemAsync(_x) {
+  return _deleteItemAsync.apply(this, arguments);
+}
+function _deleteItemAsync() {
+  _deleteItemAsync = (0, _asyncToGenerator2.default)(function (key) {
+    var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+    return function* () {
+      ensureValidKey(key);
+      yield _ExpoSecureStore.default.deleteValueWithKeyAsync(key, options);
+    }();
+  });
+  return _deleteItemAsync.apply(this, arguments);
+}
+function getItemAsync(_x2) {
+  return _getItemAsync.apply(this, arguments);
+}
+function _getItemAsync() {
+  _getItemAsync = (0, _asyncToGenerator2.default)(function (key) {
+    var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+    return function* () {
+      ensureValidKey(key);
+      return yield _ExpoSecureStore.default.getValueWithKeyAsync(key, options);
+    }();
+  });
+  return _getItemAsync.apply(this, arguments);
+}
+function setItemAsync(_x3, _x4) {
+  return _setItemAsync.apply(this, arguments);
+}
+function _setItemAsync() {
+  _setItemAsync = (0, _asyncToGenerator2.default)(function (key, value) {
+    var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+    return function* () {
+      ensureValidKey(key);
+      if (!isValidValue(value)) {
+        throw new Error(`Invalid value provided to SecureStore. Values must be strings; consider JSON-encoding your values if they are serializable.`);
+      }
+      yield _ExpoSecureStore.default.setValueWithKeyAsync(value, key, options);
+    }();
+  });
+  return _setItemAsync.apply(this, arguments);
+}
+function setItem(key, value) {
+  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  ensureValidKey(key);
+  if (!isValidValue(value)) {
+    throw new Error(`Invalid value provided to SecureStore. Values must be strings; consider JSON-encoding your values if they are serializable.`);
+  }
+  return _ExpoSecureStore.default.setValueWithKeySync(value, key, options);
+}
+function getItem(key) {
+  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+  ensureValidKey(key);
+  return _ExpoSecureStore.default.getValueWithKeySync(key, options);
+}
+function canUseBiometricAuthentication() {
+  return _ExpoSecureStore.default.canUseBiometricAuthentication();
+}
+function ensureValidKey(key) {
+  if (!isValidKey(key)) {
+    throw new Error(`Invalid key provided to SecureStore. Keys must not be empty and contain only alphanumeric characters, ".", "-", and "_".`);
+  }
+}
+function isValidKey(key) {
+  return typeof key === 'string' && /^[\w.-]+$/.test(key);
+}
+function isValidValue(value) {
+  return typeof value === 'string';
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfRXhwb1NlY3VyZVN0b3JlIiwiX2ludGVyb3BSZXF1aXJlRGVmYXVsdCIsInJlcXVpcmUiLCJBRlRFUl9GSVJTVF9VTkxPQ0siLCJleHBvcnRzIiwiRXhwb1NlY3VyZVN0b3JlIiwiQUZURVJfRklSU1RfVU5MT0NLX1RISVNfREVWSUNFX09OTFkiLCJBTFdBWVMiLCJXSEVOX1BBU1NDT0RFX1NFVF9USElTX0RFVklDRV9PTkxZIiwiQUxXQVlTX1RISVNfREVWSUNFX09OTFkiLCJXSEVOX1VOTE9DS0VEIiwiV0hFTl9VTkxPQ0tFRF9USElTX0RFVklDRV9PTkxZIiwiaXNBdmFpbGFibGVBc3luYyIsIl9pc0F2YWlsYWJsZUFzeW5jIiwiYXBwbHkiLCJhcmd1bWVudHMiLCJfYXN5bmNUb0dlbmVyYXRvcjIiLCJkZWZhdWx0IiwiZ2V0VmFsdWVXaXRoS2V5QXN5bmMiLCJkZWxldGVJdGVtQXN5bmMiLCJfeCIsIl9kZWxldGVJdGVtQXN5bmMiLCJrZXkiLCJvcHRpb25zIiwibGVuZ3RoIiwidW5kZWZpbmVkIiwiZW5zdXJlVmFsaWRLZXkiLCJkZWxldGVWYWx1ZVdpdGhLZXlBc3luYyIsImdldEl0ZW1Bc3luYyIsIl94MiIsIl9nZXRJdGVtQXN5bmMiLCJzZXRJdGVtQXN5bmMiLCJfeDMiLCJfeDQiLCJfc2V0SXRlbUFzeW5jIiwidmFsdWUiLCJpc1ZhbGlkVmFsdWUiLCJFcnJvciIsInNldFZhbHVlV2l0aEtleUFzeW5jIiwic2V0SXRlbSIsInNldFZhbHVlV2l0aEtleVN5bmMiLCJnZXRJdGVtIiwiZ2V0VmFsdWVXaXRoS2V5U3luYyIsImNhblVzZUJpb21ldHJpY0F1dGhlbnRpY2F0aW9uIiwiaXNWYWxpZEtleSIsInRlc3QiXSwic291cmNlcyI6WyJTZWN1cmVTdG9yZS50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7Ozs7OztBQUFBLElBQUFBLGdCQUFBLEdBQUFDLHNCQUFBLENBQUFDLE9BQUE7QUFVTyxJQUFNQyxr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

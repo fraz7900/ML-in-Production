@@ -1,0 +1,853 @@
+
+FAIL __tests__/reportWordsCall.test.ts
+  ● thanks and marks, the ways nobody tried (61, 65) › nothing keeps the words of a report that was sent, dropped or closed
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /They said|Sent\.|Closed in/
+    Received string:      "[[],[],[],[],[],[[\"acct_BBBBBBBBBBBBBBBBBBBBBB\",{\"words\":\"Closed in the box.\"}]],[[\"acct_BBBBBBBBBBBBBBBBBBBBBB\\u0000chat\\u0000\",{\"words\":\"Closed in the box.\"}]],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"They said something to me.\\\"}\",true]],[],[],[]]"
+
+      227 |     t.outbox.dismiss(FRIEND as AccountId);
+      228 |     const kept = Object.entries(t.outbox).filter(([, value]) => value instanceof Map || value instanceof Set);
+    > 229 |     expect(JSON.stringify(kept.map(([, value]) => [...(value as Set<unknown>)]))).not.toMatch(/They said|Sent\.|Closed in/);
+          |                                                                                       ^
+      230 |   });
+      231 |
+      232 |   const chatForm = (outbox: SafetyOutbox, report: unknown) => {
+
+      at Object.toMatch (__tests__/reportWordsCall.test.ts:229:87)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks and marks, the ways nobody tried (61, 65) › closed in the box during 'Try again', it fails, a newer one is sent: still an earlier version (108)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "An earlier version"
+    Received string:    "Your report about this person may not have been sent. Try again."
+
+      274 |     form.press("Send report");
+      275 |     await settle();
+    > 276 |     expect(outbox.getSnapshot().map(unsentText)[0]).toContain("An earlier version");
+          |                                                     ^
+      277 |   });
+      278 |
+      279 |   it("an older version arrives late while the changed one is on its way and fails: the changed one is not lost (109)", async () => {
+
+      at Object.toContain (__tests__/reportWordsCall.test.ts:276:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words that have arrived are not sent again (62) › the first sending arrives late while the second fails: nothing says that it was not sent
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "Thanks, we received your report."
+    Received array: [undefined, undefined, undefined, undefined, null, "Can't reach Yaarian. Check your connection."]
+
+      374 |     failSecond(network());
+      375 |     await settle();
+    > 376 |     expect(tree().map(({ props }) => props.text)).toContain("Thanks, we received your report.");
+          |                                                   ^
+      377 |     mount.unmount();
+      378 |     expect(outbox.getSnapshot().map(unsentText)).toEqual([]);
+      379 |   });
+
+      at Object.toContain (__tests__/reportWordsCall.test.ts:376:51)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/reportWordsFixes.test.ts
+  ● an older report when a newer one was sent (43) › stays when nobody knows what became of it, says so, and only then goes again
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "An earlier version may not have been sent."
+    Received string:    ""
+
+      148 |     await t.send(one, WORDS);
+      149 |     await t.send(one, "Other words.");
+    > 150 |     expect(t.lines().join()).toContain("An earlier version may not have been sent.");
+          |                              ^
+      151 |     await t.outbox.retry(FRIEND);
+      152 |     expect([(t.report.mock.calls.at(-1)![0] as { text?: string }).text, t.lines()]).toEqual([WORDS, []]);
+      153 |   });
+
+      at Object.toContain (__tests__/reportWordsFixes.test.ts:150:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● older and late reports, the other ways (43, 44) › one that nobody knew about stays, also when its second try was refused
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      305 |     await t.send(one, WORDS);
+      306 |     await t.send(one, "Other words.");
+    > 307 |     expect(t.lines()).toHaveLength(1);
+          |                       ^
+      308 |   });
+      309 |
+      310 |   it("one that was refused and then met no answer in the box stays too", async () => {
+
+      at Object.toHaveLength (__tests__/reportWordsFixes.test.ts:307:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/reportWords.test.ts
+  ● when the words are gone › at Close of the box's line for that report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "They said zebra-1234 to me."
+
+      223 |     form.unmount();
+      224 |     t.outbox.dismiss(FRIEND);
+    > 225 |     expect(t.outbox.draft(FRIEND)).toBe("");
+          |                                    ^
+      226 |   });
+      227 |
+      228 |   const panel = () => {
+
+      at Object.toBe (__tests__/reportWords.test.ts:225:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3f-one-report.test.ts
+  ● 821, 841 sending another report does not make a failed one vanish: the box has both and shows each
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your report about Sam may not have been sent. Try again."
+    Received: ""
+
+      132 |   expect(chat.lines()).toEqual([null, OFFLINE]);
+      133 |   chat.report("Someone under 18");
+    > 134 |   expect(w.boxText()).toBe(UNSENT); // the first left the panel's line for the box
+          |                       ^
+      135 |   await w.fail(1);
+      136 |   chat.report("Hate");
+      137 |   await w.succeed(2);
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:134:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      153 |   await w.fail(0);
+      154 |   chat.report("Hate"); // on its way, with the first one in the box
+    > 155 |   expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(true);
+          |                                       ^
+      156 |   press(w.box(), "Try again");
+      157 |   expect(w.sent).toHaveLength(2);
+      158 |   w.outbox.keep({ kind: "block", accountId: SAM }, "Sam");
+
+      at Object.<anonymous> (__tests__/t033-s3f-one-report.test.ts:155:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 864 a report closed in the box does not come back after Back, also if the panel says it
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      42 | }
+      43 | const byLabel = (tree: unknown, ...labels: string[]) => find(tree, (element) => labels.includes(element.props.label as string))[0];
+    > 44 | const press = (tree: unknown, label: string) => (byLabel(tree, label)!.props.onPress as () => void)();
+         |                                                                      ^
+      45 |
+      46 | function world(client?: ApiClient) {
+      47 |   const sent: { input: unknown; reply: ReturnType<typeof deferred<void>> }[] = [];
+
+      at press (__tests__/t033-s3f-one-report.test.ts:44:70)
+      at Object.press (__tests__/t033-s3f-one-report.test.ts:270:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 831: inherited report (late: false, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 831: inherited report (late: true, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 838 I1: a receipt clears the fallback that the sending form inherited
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "",
+    -   "",
+    +   "The first report.",
+        "The first report.",
+      ]
+
+      220 |   await t.timeout();
+      221 |   await t.answer(0);
+    > 222 |   expect([t.draft("m1"), t.box.draft(FRIEND), t.draft("profile")]).toEqual(["", "", WORDS]);
+          |                                                                    ^
+      223 | });
+      224 |
+      225 | test("838 X1: an on-time call report is thanked by its open form exactly once", async () => {
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:222:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 500
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 400
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after no answer
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3e-opus-r1.test.ts
+  ● 583 the same report a second time in one session › RED the first was accepted, a later one fails after leaving: the person is told
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      187 |     await w.fail(1);
+      188 |     expect(w.sent).toHaveLength(2);
+    > 189 |     expect(w.outbox.getSnapshot()).toHaveLength(1);
+          |                                    ^
+      190 |   });
+      191 | });
+      192 |
+
+      at Object.toHaveLength (__tests__/t033-s3e-opus-r1.test.ts:189:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 732/743: Close preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |
+      167 |   expect(t.box.getSnapshot()).toEqual([]);
+    > 168 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+          |                                        ^
+      169 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+      170 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+      171 | });
+
+      at toBe (__tests__/f8ReportWords.test.ts:168:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 743: a superseded refusal drops its submitted draft record
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 19
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "earlier": undefined,
+    +     "name": null,
+    +     "requests": Array [
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +     "sending": false,
+    +   },
+    + ]
+
+      234 |   replacement.press("Send report");
+      235 |   await t.accept(1);
+    > 236 |   expect(t.box.getSnapshot()).toEqual([]);
+          |                               ^
+      237 |   expect(heldWords(t.box)).not.toContain(WORDS);
+      238 | });
+      239 |
+
+      at Object.toEqual (__tests__/f8ReportWords.test.ts:236:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Summary of all failing tests
+FAIL __tests__/reportWordsCall.test.ts
+  ● thanks and marks, the ways nobody tried (61, 65) › nothing keeps the words of a report that was sent, dropped or closed
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /They said|Sent\.|Closed in/
+    Received string:      "[[],[],[],[],[],[[\"acct_BBBBBBBBBBBBBBBBBBBBBB\",{\"words\":\"Closed in the box.\"}]],[[\"acct_BBBBBBBBBBBBBBBBBBBBBB\\u0000chat\\u0000\",{\"words\":\"Closed in the box.\"}]],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"They said something to me.\\\"}\",true]],[],[],[]]"
+
+      227 |     t.outbox.dismiss(FRIEND as AccountId);
+      228 |     const kept = Object.entries(t.outbox).filter(([, value]) => value instanceof Map || value instanceof Set);
+    > 229 |     expect(JSON.stringify(kept.map(([, value]) => [...(value as Set<unknown>)]))).not.toMatch(/They said|Sent\.|Closed in/);
+          |                                                                                       ^
+      230 |   });
+      231 |
+      232 |   const chatForm = (outbox: SafetyOutbox, report: unknown) => {
+
+      at Object.toMatch (__tests__/reportWordsCall.test.ts:229:87)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks and marks, the ways nobody tried (61, 65) › closed in the box during 'Try again', it fails, a newer one is sent: still an earlier version (108)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "An earlier version"
+    Received string:    "Your report about this person may not have been sent. Try again."
+
+      274 |     form.press("Send report");
+      275 |     await settle();
+    > 276 |     expect(outbox.getSnapshot().map(unsentText)[0]).toContain("An earlier version");
+          |                                                     ^
+      277 |   });
+      278 |
+      279 |   it("an older version arrives late while the changed one is on its way and fails: the changed one is not lost (109)", async () => {
+
+      at Object.toContain (__tests__/reportWordsCall.test.ts:276:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words that have arrived are not sent again (62) › the first sending arrives late while the second fails: nothing says that it was not sent
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "Thanks, we received your report."
+    Received array: [undefined, undefined, undefined, undefined, null, "Can't reach Yaarian. Check your connection."]
+
+      374 |     failSecond(network());
+      375 |     await settle();
+    > 376 |     expect(tree().map(({ props }) => props.text)).toContain("Thanks, we received your report.");
+          |                                                   ^
+      377 |     mount.unmount();
+      378 |     expect(outbox.getSnapshot().map(unsentText)).toEqual([]);
+      379 |   });
+
+      at Object.toContain (__tests__/reportWordsCall.test.ts:376:51)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/reportWordsFixes.test.ts
+  ● an older report when a newer one was sent (43) › stays when nobody knows what became of it, says so, and only then goes again
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "An earlier version may not have been sent."
+    Received string:    ""
+
+      148 |     await t.send(one, WORDS);
+      149 |     await t.send(one, "Other words.");
+    > 150 |     expect(t.lines().join()).toContain("An earlier version may not have been sent.");
+          |                              ^
+      151 |     await t.outbox.retry(FRIEND);
+      152 |     expect([(t.report.mock.calls.at(-1)![0] as { text?: string }).text, t.lines()]).toEqual([WORDS, []]);
+      153 |   });
+
+      at Object.toContain (__tests__/reportWordsFixes.test.ts:150:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● older and late reports, the other ways (43, 44) › one that nobody knew about stays, also when its second try was refused
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      305 |     await t.send(one, WORDS);
+      306 |     await t.send(one, "Other words.");
+    > 307 |     expect(t.lines()).toHaveLength(1);
+          |                       ^
+      308 |   });
+      309 |
+      310 |   it("one that was refused and then met no answer in the box stays too", async () => {
+
+      at Object.toHaveLength (__tests__/reportWordsFixes.test.ts:307:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/reportWords.test.ts
+  ● when the words are gone › at Close of the box's line for that report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "They said zebra-1234 to me."
+
+      223 |     form.unmount();
+      224 |     t.outbox.dismiss(FRIEND);
+    > 225 |     expect(t.outbox.draft(FRIEND)).toBe("");
+          |                                    ^
+      226 |   });
+      227 |
+      228 |   const panel = () => {
+
+      at Object.toBe (__tests__/reportWords.test.ts:225:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3f-one-report.test.ts
+  ● 821, 841 sending another report does not make a failed one vanish: the box has both and shows each
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Your report about Sam may not have been sent. Try again."
+    Received: ""
+
+      132 |   expect(chat.lines()).toEqual([null, OFFLINE]);
+      133 |   chat.report("Someone under 18");
+    > 134 |   expect(w.boxText()).toBe(UNSENT); // the first left the panel's line for the box
+          |                       ^
+      135 |   await w.fail(1);
+      136 |   chat.report("Hate");
+      137 |   await w.succeed(2);
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:134:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      153 |   await w.fail(0);
+      154 |   chat.report("Hate"); // on its way, with the first one in the box
+    > 155 |   expect(byLabel(w.box(), "Try again")!.props.disabled).toBe(true);
+          |                                       ^
+      156 |   press(w.box(), "Try again");
+      157 |   expect(w.sent).toHaveLength(2);
+      158 |   w.outbox.keep({ kind: "block", accountId: SAM }, "Sam");
+
+      at Object.<anonymous> (__tests__/t033-s3f-one-report.test.ts:155:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 864 a report closed in the box does not come back after Back, also if the panel says it
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      42 | }
+      43 | const byLabel = (tree: unknown, ...labels: string[]) => find(tree, (element) => labels.includes(element.props.label as string))[0];
+    > 44 | const press = (tree: unknown, label: string) => (byLabel(tree, label)!.props.onPress as () => void)();
+         |                                                                      ^
+      45 |
+      46 | function world(client?: ApiClient) {
+      47 |   const sent: { input: unknown; reply: ReturnType<typeof deferred<void>> }[] = [];
+
+      at press (__tests__/t033-s3f-one-report.test.ts:44:70)
+      at Object.press (__tests__/t033-s3f-one-report.test.ts:270:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 831: inherited report (late: false, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 831: inherited report (late: true, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 838 I1: a receipt clears the fallback that the sending form inherited
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "",
+    -   "",
+    +   "The first report.",
+        "The first report.",
+      ]
+
+      220 |   await t.timeout();
+      221 |   await t.answer(0);
+    > 222 |   expect([t.draft("m1"), t.box.draft(FRIEND), t.draft("profile")]).toEqual(["", "", WORDS]);
+          |                                                                    ^
+      223 | });
+      224 |
+      225 | test("838 X1: an on-time call report is thanked by its open form exactly once", async () => {
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:222:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 500
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 400
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after no answer
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toHaveProperty(path)
+
+    Expected path: "written"
+    Received path: []
+
+    Received value: {"drafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB", {"words": "The first report."}]], "flying": [[1, "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}"]], "refused": [["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}", false]], "scopedDrafts": [["acct_BBBBBBBBBBBBBBBBBBBBBB chat ", {"words": "The first report."}]]}
+
+      269 |           (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+      270 |         .map(([name, entries]) => [name, [...entries]]));
+    > 271 |       expect(held()).toHaveProperty("written");
+          |                      ^
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+      274 |       expect(held()).toEqual({});
+
+      at toHaveProperty (__tests__/f8bReportWords.test.ts:271:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/t033-s3e-opus-r1.test.ts
+  ● 583 the same report a second time in one session › RED the first was accepted, a later one fails after leaving: the person is told
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      187 |     await w.fail(1);
+      188 |     expect(w.sent).toHaveLength(2);
+    > 189 |     expect(w.outbox.getSnapshot()).toHaveLength(1);
+          |                                    ^
+      190 |   });
+      191 | });
+      192 |
+
+      at Object.toHaveLength (__tests__/t033-s3e-opus-r1.test.ts:189:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 732/743: Close preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |
+      167 |   expect(t.box.getSnapshot()).toEqual([]);
+    > 168 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+          |                                        ^
+      169 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+      170 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+      171 | });
+
+      at toBe (__tests__/f8ReportWords.test.ts:168:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 743: a superseded refusal drops its submitted draft record
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 19
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +     "earlier": undefined,
+    +     "name": null,
+    +     "requests": Array [
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +     "sending": false,
+    +   },
+    + ]
+
+      234 |   replacement.press("Send report");
+      235 |   await t.accept(1);
+    > 236 |   expect(t.box.getSnapshot()).toEqual([]);
+          |                               ^
+      237 |   expect(heldWords(t.box)).not.toContain(WORDS);
+      238 | });
+      239 |
+
+      at Object.toEqual (__tests__/f8ReportWords.test.ts:236:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 7 failed, 41 passed, 48 total
+Tests:       20 failed, 628 passed, 648 total
+Snapshots:   0 total
+Time:        16.125 s
+Ran all test suites matching safetyOutboxClose|t033-s3|reportWords|ReportWords|a7|suspended|chatDraft.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

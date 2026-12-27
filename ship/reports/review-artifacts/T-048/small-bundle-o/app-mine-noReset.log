@@ -1,0 +1,93 @@
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (../../../../data/smallb-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb-o/closed.test.ts:169:11)
+
+
+FAIL ../../../../data/smallb-o/closed.test.ts
+  ● P2 retry of report with a message › closed at notice 2
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 3
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P1b a listener closes the box inside started() itself: nothing with words stays
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "{\"written\":[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"messageId\\\":\\\"msg_AAAAAAAAAAAAAAAAAAAAAA\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]}"
+
+      102 |   const since = t.box.started(report);
+      103 |   t.box.settled(since);
+    > 104 |   expect(JSON.stringify(dump(t.box))).not.toContain(W);
+          |                                           ^
+      105 | });
+      106 |
+      107 | // The reset in close(): a panel whose report is under way.
+
+      at Object.toContain (../../../../data/smallb-o/closed.test.ts:104:43)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 23 passed, 26 total
+Snapshots:   0 total
+Time:        2.515 s
+Ran all test suites matching smallb-o/closed.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

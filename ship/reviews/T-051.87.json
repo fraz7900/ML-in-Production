@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+  "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f9faa299-1cdb-4e0d-b04a-3c821340bda2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T21:49:32.991369+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+    "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+    "verdict": "FAIL",
+    "summary": "FAIL. All five original reproductions are fixed. Two MAJOR regressions remain, a healthy timeout test failing after a pause and duplicate report submission through a retained callback during drain. Two other synchronous close cases predate this change. Focused runs only. See REPLAY.md.",
+    "findings": [
+      {
+        "id": "F-T-051-780",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 156,
+        "title": "Time before the upgrade timer is armed can hide a 2.2 s timeout that b07e5ae7 detected",
+        "evidence": "[missing context] The original 600 ms gap before upgrade plus 2200 ms timeout now fails at 2204 ms. The matched 3000 ms control passes. See 860 for a distinct stall.",
+        "test": "node data/smallb-s/server.cjs gapEarly gapClean",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-785",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 156,
+        "title": "A stand-still between the acceptance and the reading of the request can hide a server that lets go too early",
+        "evidence": "[missing context] The original 600 ms gap before upgrade plus 2200 ms timeout now fails at 2204 ms. The matched 3000 ms control passes. See 860 for a distinct stall.",
+        "test": "node data/smallb-s/server.cjs gapEarly gapClean",
+        "decision": null
+      }
+    ]
+  },
+  "gate_disagrees": true
+}

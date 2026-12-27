@@ -1,0 +1,21 @@
+3216b4ba42250eaf38ef5ee2fdd116af
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.UnavailabilityError = void 0;
+var _createClass2 = _interopRequireDefault(require("@babel/runtime/helpers/createClass"));
+var _classCallCheck2 = _interopRequireDefault(require("@babel/runtime/helpers/classCallCheck"));
+var _callSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/callSuper"));
+var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
+var _Platform = _interopRequireDefault(require("../Platform"));
+var _CodedError2 = require("./CodedError");
+var UnavailabilityError = exports.UnavailabilityError = function (_CodedError) {
+  function UnavailabilityError(moduleName, propertyName) {
+    (0, _classCallCheck2.default)(this, UnavailabilityError);
+    return (0, _callSuper2.default)(this, UnavailabilityError, ['ERR_UNAVAILABLE', `The method or property ${moduleName}.${propertyName} is not available on ${_Platform.default.OS}, are you sure you've linked all the native dependencies properly?`]);
+  }
+  (0, _inherits2.default)(UnavailabilityError, _CodedError);
+  return (0, _createClass2.default)(UnavailabilityError);
+}(_CodedError2.CodedError);
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfUGxhdGZvcm0iLCJfaW50ZXJvcFJlcXVpcmVEZWZhdWx0IiwicmVxdWlyZSIsIl9Db2RlZEVycm9yMiIsIlVuYXZhaWxhYmlsaXR5RXJyb3IiLCJleHBvcnRzIiwiX0NvZGVkRXJyb3IiLCJtb2R1bGVOYW1lIiwicHJvcGVydHlOYW1lIiwiX2NsYXNzQ2FsbENoZWNrMiIsImRlZmF1bHQiLCJfY2FsbFN1cGVyMiIsIlBsYXRmb3JtIiwiT1MiLCJfaW5oZXJpdHMyIiwiX2NyZWF0ZUNsYXNzMiIsIkNvZGVkRXJyb3IiXSwic291cmNlcyI6WyJlcnJvcnMvVW5hdmFpbGFiaWxpdHlFcnJvci50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7O0FBQUEsSUFBQUEsU0FBQSxHQUFBQyxzQkFBQSxDQUFBQyxPQUFBO0FBQ0EsSUFBQUMsWUFBQSxHQUFBRCxPQUFBO0FBQTBDLElBTzdCRSxtQkFBQSxHQUFBQyxPQUFBLENBQUFELG1CQUFBLGFBQUFFLFdBQUE7RUFDWCxTQUFBRixvQkFBWUcsVUFBa0IsRUFBRUMsWUFBb0IsRUFBRTtJQUFBLElBQUFDLGdCQUFBLENBQUFDLE9BQUEsUUFBQU4sbUJBQUE7SUFBQSxXQUFBTyxXQUFBLENBQUFELE9BQUEsUUFBQU4sbUJBQUEsR0FFbEQsbUJBQ0EsMEJBQTBCRyxVQUFBLElBQWNDLFlBQUEsd0JBQW9DSSxpQkFBQSxDQUFTQyxFQUFFLG9FQUFvRTtFQUUvSjtFQUFBLElBQUFDLFVBQUEsQ0FBQUosT0FBQSxFQUFBTixtQkFBQSxFQUFBRSxXQUFBO0VBQUEsV0FBQVMsYUFBQSxDQUFBTCxPQUFBLEVBQUFOLG1CQUFBO0FBQUEsRUFOdUNZLHVCQUFBIiwiaWdub3JlTGlzdCI6W119
