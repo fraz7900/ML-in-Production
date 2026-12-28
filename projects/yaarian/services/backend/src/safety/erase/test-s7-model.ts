@@ -5,6 +5,7 @@
 // replica mode and whose times the job does not read. Redis limits do not move either and are mocked off; the loop's memory
 // (queue marks, once-a-minute words) is met by a fresh loop after a big step, the same one after a small.
 // NOT COVERED: practice calls, which stay switched off (no practice row is made, and any that appeared would be red).
+import { readFileSync } from "node:fs";
 import type { Pool, PoolClient } from "pg";
 import { expect } from "vitest";
 
@@ -20,61 +21,17 @@ export const H = {
   smallLate: 48,      // §1: and 24 h more
   late: 60,           // the design's words in the log: erase_late for "a chat 60 hours after its end"
   accountLate: 696,   // the same sentence: "an account 24 hours before its day"
+  linked: 25,         // ledger, F-T-052-906 and 940: a code naming an account holds it once its end is more than this ago
 } as const;
 
-// §6, every table and column: how a row may go (first word), then for each column the only change the job may make.
-const VERDICTS: Record<string, string> = {
-  accounts: "never keep: id install_id handle lock_seq line_id status created_at closed_at suspended_until status_reason"
-    + " install_hash barred_at shell: interests languages bio quiet_hours client_version email_confirmed_at terms_version"
-    + " fixed: declared_adult age_assurance receive_calls practice_requests call_settings_revision profile_set"
-    + " used: used profiled: profile_erased_at finished: erased_at",
-  friendships: "bare keep: id account_a account_b since removed_at stamp: chat_erased_at opener: opener_asked_by"
-    + " opener_prompt_id opener_language opener_interest consent: warmed_up_at consent_confirmed_revision_a"
-    + " consent_confirmed_revision_b consent_confirmed_value_a consent_confirmed_value_b consent_generation_a"
-    + " consent_generation_b consent_write_stamp_a consent_write_stamp_b",
-  messages: "chat id friendship_id sender text sent_at",
-  consent_ops: "pair friendship_id account_id writer op",
-  consent_writers: "pair friendship_id account_id writer high last_off",
-  consent_owners: "pair friendship_id account_id own_version write_stamp confirmed_revision confirmed_value generation"
-    + " reply_seen_a reply_seen_b",
-  consents: "pair friendship_id account_id",
-  pair_notice: "pair friendship_id announced_a announced_b",
-  calls: "call id friendship_id caller callee state created_at ring_expires_at accepted_at room_ready_at room_retry_at"
-    + " room_provisioned_once latest_token_exp_at room_nonce room_sid accept_session_digest kind talk_request_id"
-    + " talk_request_expected_status planned_end_at ended_at end_kind",
-  call_participants: "call call_id account_id identity",
-  friend_requests: "request id sender recipient intro_prompt_id intro_language intro_interest status created_at"
-    + " expires_at held",
-  invitations: "code code_hash created_at expires_at after_account_id",
-  account_erasures: "never account_id asked_at due_at hash: sign_in_hash sign_in_kept_until",
-  erase_line: "never id line: line",
-  reports: "never id reporter target context category text message_id call_id created_at preserved preserved_at"
-    + " retain_until evidence_text evidence_sent_at opened_at closed_at closed_by outcome note bio call_kind call_at"
-    + " call_answered call_caller",
-  sessions: "never token_hash account_id expires_at",
-  blocks: "never blocker target",
-  call_kind_restrictions: "never account_id kind restricted_until",
-  staff_log: "never n at staff action account_id report_id reason suspended_until",
-  call_refs: "never id",
-  call_kind_switches: "never kind enabled updated_at",
-  consent_era: "never singleton era changed_at",
-  schema_migrations: "never filename",
-  livekit_sweep_cursor: "never singleton last_room",
-  livekit_inbox: "never event_id kind event_created_at state attempts room_name room_sid identity participant_sid"
-    + " received_at completed_at work retry_at alerted",
-  room_cleanup: "never call_id attempts retry_at created_at alerted stale_sid",
-  room_provisioning: "never call_id nonce kind started_at state updated_at released_at attempts alerted",
-  // Not in §6 (written at migration 041): no practice here, and no route writes a file yet. Any change is red.
-  call_attendance: "never call_id account_id room_sid participant_sid joined_at left_at left_source",
-  talk_requests: "never id kind requester recipient language prompt_id status idempotency_key created_at expires_at"
-    + " closed_at held",
-  files: "never id owner_id kind upload_key digest size made_at removed_at replaced_at taken_down_at",
-  file_bytes: "never file_id bytes",
-  file_days: "never owner_id kind day n",
-  report_copies: "never file_id kind size bytes",
-};
-const verdicts = new Map(Object.entries(VERDICTS).map(([table, text]) => {
-  const [row, ...words] = text.split(" ");
+// §6, every table and column, in s7-verdicts.json: how a row may go (first word), then for each column the only change
+// the job may make. It is data that names columns and decides nothing, kept out of the .ts files that the static guards
+// on the one definition of `ended` read. Not in §6 (written at migration 041): call_attendance, talk_requests, files,
+// file_bytes, file_days, report_copies: no practice here and no route writes a file yet, so any change is red.
+const VERDICTS = JSON.parse(readFileSync(new URL("./s7-verdicts.json", import.meta.url), "utf8")) as
+  Record<string, string[]>;
+const verdicts = new Map(Object.entries(VERDICTS).map(([table, lines]) => {
+  const [row, ...words] = lines.join(" ").split(" ");
   let rule = "keep";
   const columns = new Map<string, string>();
   for (const word of words) if (word.endsWith(":")) rule = word.slice(0, -1); else columns.set(word, rule);
@@ -136,7 +93,10 @@ export class Model {
     const stays = ["accounts", "blocks", "reports", "staff_log", "call_kind_restrictions", "account_erasures"];
     const ids = [account, ...[...this.pairs].filter(([, p]) => p.a === account || p.b === account).map(([id]) => id)];
     const found = [...snap].filter(([table]) => !stays.includes(table)).flatMap(([table, rows]) =>
-      [...rows.values()].filter((row) => Object.values(row).some((x) => ids.includes(x as string))).map(() => table));
+      [...rows.values()].filter((row) => Object.values(row).some((x) => ids.includes(x as string))
+        // A linked code still in its time, or just ended, does not hold its account (F-T-052-906, 940).
+        && (table !== "invitations" || this.v > this.codes.get(row.code_hash as string)!.expires + H.linked))
+        .map(() => table));
     if (snap.get("account_erasures")!.get(account)?.sign_in_hash) found.push("account_erasures.sign_in_hash");
     return found;
   }
@@ -256,9 +216,12 @@ export class Model {
         // §5: from 48 h before the day ("measured by the line") to the day itself.
         if (table === "accounts" && this.deleted.has(key)) {
           must(over(key) && row.profile_erased_at === null, this.profileDue(key) && row.profile_erased_at === null, what);
-          const code = [...snap.get("invitations")!.values()].some((c) => c.after_account_id === key);
-          const free = row.erased_at === null && !this.held(key) && !code;     // what holds it is not an "either"
-          must(over(key) && free, row.profile_erased_at !== null && free, `${what}: erased_at`);
+          const ago = [...snap.get("invitations")!.values()].filter((c) => c.after_account_id === key)
+            .map((c) => this.v - this.codes.get(c.code_hash as string)!.expires);       // hours since each code's end
+          const recent = ago.some((h) => h >= 0 && h <= H.linked);                      // then either, up to H.linked
+          const free = row.erased_at === null && !this.held(key) && !ago.some((h) => h > H.linked);
+          must(over(key) && free && !recent, row.profile_erased_at !== null && free,    // what holds it is not "either"
+            `${what}: erased_at${recent ? ", a code naming it just ended (F-T-052-906, 940)" : ""}`);
         }
       }
     }

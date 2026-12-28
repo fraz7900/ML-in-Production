@@ -205,16 +205,28 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
     }
   }, 600_000);
 
-  // §5.5: "every table that the map marks goes is counted. Only at zero: erased_at"; §6: invitations, with
-  // after_account_id, "go with their use, else a day after their end". So a code that names the account holds erased_at.
-  it("does not finish an account while an invitation code that names it is still there", async () => {
+  // Ledger, F-T-052-906 and 940 (for codes it replaces design §5.5): a code still in its time does not hold up the end of
+  // the erasing; one whose end is more than 25 hours ago does. A code itself goes a day after its end, never before (§6).
+  it("finishes an account beside a code in its time, and not beside one that ended over 25 hours ago", async () => {
     const w = await world(0);
     try {
-      const [A] = w.everyone as [Person];
+      const [A, B] = w.everyone as [Person, Person];
+      const stored = async (who: Person) => (await w.eyes.query(`SELECT a.erased_at IS NOT NULL AS done,
+        (SELECT count(*)::int FROM invitations i WHERE i.after_account_id = a.id) AS codes
+        FROM accounts a WHERE a.id = $1`, [who.accountId])).rows[0];
+      const at = w.m.v;
       await w.remove(A);
-      await w.code(A, 40);
-      await w.advance(w.m.v + H.day30 + 1);    // every commit is judged on the way
+      await w.remove(B);
+      await w.code(A, 40);                      // still in its time on day 30
+      await w.code(B, 27);                      // ends a day before the profile step of its account
+      await w.advance(at + H.profile - 0.5);    // B's code ended 23.5 h ago and is not yet cleared away
+      expect((await stored(B)).codes, w.say()).toBe(1);
+      // 25.5 h after its end, at the first round that could finish B, the code is still there: it is judged commit by commit.
+      await w.advance(at + H.profile + 1.5);
+      await w.advance(at + H.day30 + 1);
+      expect([await stored(A), await stored(B)], w.say()).toEqual([{ done: true, codes: 1 }, { done: true, codes: 0 }]);
       await w.runOut();
+      expect(await stored(A), w.say()).toEqual({ done: true, codes: 0 });
     } finally {
       await w.close();
     }
