@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED late safety/erase/ended.ts interval '672 hours'
+ ❯ src/safety/erase/profile-step.test.ts (23 tests | 2 failed | 19 skipped) 524ms
+   ❯ profile erasure step (23)
+     × starts at 672 hours by closed_at (1 minutes off) 8ms
+     × starts at 672 hours by asked_at (1 minutes off) 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off)
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:64:30
+     62|       const id = await seed(end === "closed_at" ? "closed" : "suspende…
+     63|       if (end === "asked_at") await asked(id, hours);
+     64|       expect(await step(id)).toBe(minutes > 0);
+       |                              ^
+     65|     });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 19 skipped (23)
+   Start at  10:42:47
+   Duration  1.53s (transform 45%, tests 36%, import 18%)
+

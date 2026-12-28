@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED declined safety/erase/call-step.ts c WHERE ${friendCalls(`${friendship}.id`)}
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 1 failed | 15 skipped) 1065ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × waits while the call step is not done 235ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the call step is not done
+error: update or delete on table "friendships" violates foreign key constraint "calls_friendship_id_fkey" on table "calls"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ src/safety/erase/last-step.ts:32:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/last-step.test.ts:55:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  11:15:02
+   Duration  2.31s (tests 48%, transform 39%, import 13%)
+

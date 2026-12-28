@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED mix safety/erase/call-step.ts if (error.code === "57014" && batchSize > 1)
+LOADED mix safety/erase/call-step.ts lockFailures++;
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts (13 tests | 3 failed) 2436ms
+   × second error 55P03 168ms
+   × second error 40P01 104ms
+   × between attempts key 313ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6c-a/retry.test.ts > second error 55P03
+ FAIL  ../../../../data/t052-s6c-a/retry.test.ts > second error 40P01
+AssertionError: expected { status: 'retry_later', deleted: +0 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
+-   "status": "deleted_batch",
++   "deleted": 0,
++   "status": "retry_later",
+  }
+
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:79:36
+     77|  const body=timeout+"IF currval('s6c_tries')=2 THEN RAISE SQLSTATE '"+…
+     78|  const n=await attempts(body,async()=>{
+     79|   if(lock)expect(await step(p.id)).toEqual({status:"deleted_batch",del…
+       |                                    ^
+     80|   else if(code==="23503")expect(await step(p.id)).toEqual({status:"wai…
+     81|   else await expect(step(p.id)).rejects.toMatchObject({code});
+ ❯ attempts ../../../../data/t052-s6c-a/retry.test.ts:61:5
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:78:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s6c-a/retry.test.ts > between attempts key
+AssertionError: expected 2 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:116:19
+    114|  }else expect((await go()).status).toEqual({race:"nothing_left",room:"…
+    115|  });
+    116|  expect(connects).toBe(which==="key"?3:2);
+       |                   ^
+    117|  if(which!=="race")expect(await snapshot(ids)).toEqual(before);
+    118|  if(which==="stop")expect((await step(p.id)).deleted).toBe(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 10 passed (13)
+   Start at  10:43:04
+   Duration  3.33s (tests 75%, transform 17%, import 8%)
+

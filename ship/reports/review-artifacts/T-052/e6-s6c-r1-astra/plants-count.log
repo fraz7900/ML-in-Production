@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED count safety/erase/call-step.ts deleted.rowCount !== rows.length
+ ❯ src/safety/erase/call-step.test.ts (21 tests | 2 failed | 19 skipped) 1018ms
+   × takes nothing when room work for the only call arrives after the choice 176ms
+   × takes nothing when room work for one of two calls arrives after the choice 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:288:18
+    286|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    287|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    288|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    289|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    290|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:288:18
+    286|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    287|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    288|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    289|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    290|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 19 skipped (21)
+   Start at  10:45:03
+   Duration  1.90s (tests 56%, transform 31%, import 14%)
+

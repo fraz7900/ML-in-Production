@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "c5d0b7b24add19af4900cb3b5dc86f1517a0f37e",
+  "base": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9c1f1827-58ba-491e-949f-ace170931e10"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts"
+  ],
+  "written_at": "2026-12-28T16:16:30.754071+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1620",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 278,
+      "title": "The single-call retry can lose the final count check without a test failure",
+      "evidence": "[ordinary mistake] All 21 call-step tests pass with the comparison conditional on batchSize > 1. A 57014 followed by a cutoff change after the participant DELETE on the smaller attempt then reports deleted_batch 1, leaves both calls and only two of four participants. Unchanged code returns not_due and keeps all four. Only the guard is missing.",
+      "test": "data/t052-s6c-a/{faults.mjs,retry.test.ts,extra.sh,count.sh}, logs extra-retryCount.log, count-retryCount.log, detail-retry.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1621",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 266,
+      "title": "The mixed failure test covers lock then timeout but misses timeout then lock",
+      "evidence": "[ordinary mistake] Charging a lock failure twice only on the smaller batch passes all 21 tests. With 57014 then 55P03 or 40P01 the mutant stops at retry_later instead of committing one call on attempt three. The unchanged step succeeds in both orders tested.",
+      "test": "data/t052-s6c-a/{faults.mjs,retry.test.ts,plants.sh,probe.sh}, logs plants-mix.log, probe-mix.log, detail-retry.log",
+      "decision": null
+    }
+  ]
+}

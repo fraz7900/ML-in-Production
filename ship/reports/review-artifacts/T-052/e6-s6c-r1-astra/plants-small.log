@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED small safety/erase/call-step.ts batchSize = 1;
+ ❯ src/safety/erase/call-step.test.ts (21 tests | 1 failed | 20 skipped) 1763ms
+   × takes one call when a batch of 50 does not fit in its time 1204ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
++   "deleted": 2,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:251:55
+    249|     CREATE TRIGGER s6c_slow AFTER DELETE ON calls FOR EACH ROW EXECUTE…
+    250|   try {
+    251|     expect(await attempts("", () => expect(step(p.id)).resolves.toEqua…
+       |                                                       ^
+    252|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    253|   } finally {
+ ❯ attempts src/safety/erase/call-step.test.ts:236:11
+ ❯ src/safety/erase/call-step.test.ts:251:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Start at  10:44:26
+   Duration  2.46s (tests 74%, transform 17%, import 9%)
+

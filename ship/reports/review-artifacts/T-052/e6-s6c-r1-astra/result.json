@@ -1,0 +1,77 @@
+{
+  "S6c": {
+    "head": "c5d0b7b24add19af4900cb3b5dc86f1517a0f37e",
+    "base": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+    "verdict": "PASS",
+    "summary": "PASS. No gating defect. One timeout changes the batch to one, independent of the two lock failures. Fresh transactions recheck the pair and due state. The 13 retry probes passed twice, including 20 advances on 2,000 calls with simulated batch cancellation. Two MINOR gaps in tests only. The S5 scan has the previously recorded F-T-052-1604 limitations.",
+    "findings": [
+      {
+        "id": "F-T-052-1620",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+        "line": 278,
+        "title": "The single-call retry can lose the final count check without a test failure",
+        "evidence": "[ordinary mistake] All 21 call-step tests pass with the comparison conditional on batchSize > 1. A 57014 followed by a cutoff change after the participant DELETE on the smaller attempt then reports deleted_batch 1, leaves both calls and only two of four participants. Unchanged code returns not_due and keeps all four. Only the guard is missing.",
+        "test": "data/t052-s6c-a/{faults.mjs,retry.test.ts,extra.sh,count.sh}, logs extra-retryCount.log, count-retryCount.log, detail-retry.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+        "line": 266,
+        "title": "The mixed failure test covers lock then timeout but misses timeout then lock",
+        "evidence": "[ordinary mistake] Charging a lock failure twice only on the smaller batch passes all 21 tests. With 57014 then 55P03 or 40P01 the mutant stops at retry_later instead of committing one call on attempt three. The unchanged step succeeds in both orders tested.",
+        "test": "data/t052-s6c-a/{faults.mjs,retry.test.ts,plants.sh,probe.sh}, logs plants-mix.log, probe-mix.log, detail-retry.log",
+        "decision": null
+      }
+    ],
+    "checks": {
+      "tests": "88 files 1322 passed, repeat with README readers 65 passed",
+      "typecheck": 0,
+      "lint": 0,
+      "probes": "plants.sh, extra.sh, probe.sh, count.sh, detail.sh"
+    }
+  },
+  "S5": {
+    "head": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+    "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+    "verdict": "PASS",
+    "summary": "PASS. All ten file deltas match the old review. No overlap with main's intervening files. The final DELETE checks due and ready and checks its count. S6c only changes the retry policy. Both lock scan files are already identical to old S6c.",
+    "findings": [],
+    "checks": {
+      "tests": "21 files, 550 passed, 77 lock sites, zero violations",
+      "typecheck": 0,
+      "lint": 0
+    }
+  },
+  "S6a1": {
+    "head": "ff8bb957b2336c668f367923ad9292d87a571fb1",
+    "base": "c5d0b7b24add19af4900cb3b5dc86f1517a0f37e",
+    "verdict": "PASS",
+    "summary": "PASS. Four file deltas identical. The bare DELETE tests the same clock-independent work predicate with outer f and inner consent_erase_row. A rollback leaves work visible, while an already clean row requires no new clock decision. No dependency on the final account stamp.",
+    "findings": [],
+    "checks": {
+      "tests": "2 files, 38 passed",
+      "typecheck": 0,
+      "lint": 0
+    }
+  },
+  "S6a2": {
+    "head": "769f9c269472d1438670c522f579db0bd4b7b116",
+    "base": "ff8bb957b2336c668f367923ad9292d87a571fb1",
+    "verdict": "PASS",
+    "summary": "PASS. Seven identical file deltas. The route history showed five not_due, three waits, erased then already_done. A bare row waits for profile erasure, then needs a repeat. Real receipt cleaning and a SQL stand-in for S3. Moving the line held the pair through S4 rollback. Three join faults caught. No new join findings.",
+    "findings": [],
+    "checks": {
+      "tests": "58 files, 887 passed. 12 additional migration cases and 2 history probes passed. Built-server case excluded because it clears dist and creates another database.",
+      "typecheck": 0,
+      "lint": 0,
+      "evidence": "joins.log, joins.sh, joins-*.log, history.test.ts, review-notes.md"
+    }
+  }
+}

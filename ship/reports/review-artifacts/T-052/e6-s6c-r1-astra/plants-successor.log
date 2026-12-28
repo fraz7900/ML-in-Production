@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED successor staff/report.ts ...profile.erased &&
+ ❯ src/staff/asked-erased.test.ts (27 tests | 1 failed | 26 skipped) 693ms
+   ❯ staff are asked when what was there may be erased (27)
+     × says of the reported account's interests, not of its successor's, that they are not stored 145ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests, not of its successor's, that they are not stored
+AssertionError: expected [ false, false ] to deeply equal [ true, false ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    false,
+  ]
+
+ ❯ src/staff/asked-erased.test.ts:172:56
+    170|     const says = async (id: string) => reportScreen(await t.shown(read…
+    171|       .includes("Interests and languages of the reported account: not …
+    172|     expect([await says(ids[0]!), await says(ids[1]!)]).toEqual([true, …
+       |                                                        ^
+    173|   });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 skipped (27)
+   Start at  10:45:21
+   Duration  1.41s (tests 52%, transform 32%, import 17%)
+

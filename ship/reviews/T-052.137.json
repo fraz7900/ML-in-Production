@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "769f9c269472d1438670c522f579db0bd4b7b116",
+  "base": "ff8bb957b2336c668f367923ad9292d87a571fb1",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9c1f1827-58ba-491e-949f-ace170931e10"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T16:16:30.928738+00:00",
+  "gate": null,
+  "findings": []
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+  "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9c1f1827-58ba-491e-949f-ace170931e10"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.test.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts"
+  ],
+  "written_at": "2026-12-28T16:16:30.642699+00:00",
+  "gate": null,
+  "findings": []
+}

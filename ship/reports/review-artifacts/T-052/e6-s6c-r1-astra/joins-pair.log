@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED pair safety/erase/last-step.ts accountKeys.map(
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 2 failed | 28 skipped) 1719ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × does not finish while friendships.account_a names the account 447ms
+     × does not finish while friendships.account_b names the account 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_a names the account
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_b names the account
+AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:152:29
+    150|     const d = await ready();
+    151|     await write(table, column, d.accountId);
+    152|     expect(await finish(d)).toBe("waits");
+       |                             ^
+    153|     await sql(`DELETE FROM ${table} WHERE ${column} = $1`, [d.accountI…
+    154|     expect(await finish(d)).toBe("erased");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 skipped (30)
+   Start at  11:15:15
+   Duration  3.52s (tests 52%, transform 32%, import 17%)
+

@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED retryCount safety/erase/call-step.ts if (deleted.rowCount !== rows.length)
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts (13 tests | 1 failed | 12 skipped) 606ms
+   × retry checks final count if line moves after deleting participants 152ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6c-a/retry.test.ts > retry checks final count if line moves after deleting participants
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'not_due', deleted: +0 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "not_due",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:127:22
+    125|  await attempts(timeout,async()=>{
+    126|  const answer=await step(p.id);
+    127|  expect.soft(answer).toEqual({status:"not_due",deleted:0});
+       |                      ^
+    128|  expect((await snapshot(ids)).map(a=>a.length)).toEqual([2,4,2])
+    129|  });
+ ❯ attempts ../../../../data/t052-s6c-a/retry.test.ts:61:5
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:125:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s6c-a/retry.test.ts > retry checks final count if line moves after deleting participants
+AssertionError: expected [ 2, 2, 2 ] to deeply equal [ 2, 4, 2 ]
+
+- Expected
++ Received
+
+  [
+    2,
+-   4,
++   2,
+    2,
+  ]
+
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:128:49
+    126|  const answer=await step(p.id);
+    127|  expect.soft(answer).toEqual({status:"not_due",deleted:0});
+    128|  expect((await snapshot(ids)).map(a=>a.length)).toEqual([2,4,2])
+       |                                                 ^
+    129|  });
+    130|  }finally{await sql("DROP TRIGGER move_line ON call_participants; DROP…
+ ❯ attempts ../../../../data/t052-s6c-a/retry.test.ts:61:5
+ ❯ ../../../../data/t052-s6c-a/retry.test.ts:125:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  10:44:02
+   Duration  1.57s (transform 44%, tests 40%, import 16%)
+

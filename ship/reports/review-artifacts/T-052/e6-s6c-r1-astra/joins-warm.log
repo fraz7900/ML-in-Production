@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED warm safety/erase/consent-step.ts columnsLeftSql(friendship),
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 1 failed | 15 skipped) 1622ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × waits for a warm-up time that arrives just before the row would go 528ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:69:47
+     67|     const { id } = await ready();
+     68|     const late = justBefore(/DELETE FROM friendships/, () => sql(arriv…
+     69|     expect(await eraseBarePairStep(late, id)).toBe("waits");
+       |                                               ^
+     70|     await sql(leave, [id]);
+     71|     expect(await bare(id)).toBe("deleted");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  11:06:45
+   Duration  3.51s (tests 48%, transform 40%, import 12%)
+

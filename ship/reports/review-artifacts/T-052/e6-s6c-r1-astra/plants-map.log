@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED map safety/erase/map.ts ["bio"], "emptied"
+ ❯ src/safety/erase/profile-step.test.ts (23 tests | 1 failed | 22 skipped) 410ms
+   ❯ profile erasure step (23)
+     × leaves each column that the map calls emptied or reset with its erased value 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+AssertionError: expected [ 'age_assurance', 'bio', …(13) ] to deeply equal [ 'age_assurance', 'bio', …(12) ]
+
+- Expected
++ Received
+
+@@ -3,10 +3,11 @@
+    "bio",
+    "call_settings_revision",
+    "client_version",
+    "declared_adult",
+    "email_confirmed_at",
++   "handle",
+    "install_id",
+    "interests",
+    "languages",
+    "practice_requests",
+    "profile_set",
+
+ ❯ src/safety/erase/profile-step.test.ts:79:32
+     77|     const marked = eraseMap.accounts!.columns.filter(([, word]) => wor…
+     78|       .flatMap(([columns]) => columns);
+     79|     expect([...marked].sort()).toEqual(Object.keys(erased).sort());
+       |                                ^
+     80|     const id = await seed("closed", 673, true);
+     81|     const before = await accountRow(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 skipped (23)
+   Start at  10:43:46
+   Duration  1.25s (transform 46%, tests 35%, import 19%)
+

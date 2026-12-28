@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED budget safety/erase/consent-step.ts transactionTimeoutMs: CONSENT_ERASE_BUDGET_MS
+ ❯ src/safety/erase/consent-step.test.ts (22 tests | 1 failed | 21 skipped) 2004ms
+   ❯ eraseConsentStep (T-052 S4) (22)
+     × gives the whole call one second, not every statement 2003ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement
+AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "status": "erased",
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:147:27
+    145|     await sql("CREATE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql…
+    146|     for (const table of TABLES) await sql(`CREATE TRIGGER slow BEFORE …
+    147|     await expect(step(id)).rejects.toThrow(/statement timeout|Query re…
+       |                           ^
+    148|     expect(await everything(id)).toEqual(before);
+    149|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  10:41:56
+   Duration  2.89s (tests 71%, transform 21%, import 7%)
+
