@@ -1,0 +1,30 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | edges.check.ts > one call of every state with every room work
+single calls 24 wrong []
+
+stdout | edges.check.ts > two calls of one pair, and of two pairs
+two calls 27 wrong []
+
+stdout | edges.check.ts > says every age as of the clock it prints, whichever table it waited for
+{"lockTable":"friend_requests","statements":12,"timed":1,"foreign":0,"hours":"100.0","oldest":["100.0","100.0","100.0"]}
+
+stdout | edges.check.ts > says every age as of the clock it prints, whichever table it waited for
+{"lockTable":"calls","statements":12,"timed":1,"foreign":0,"hours":"100.0","oldest":["100.0","100.0","100.0"]}
+
+stdout | edges.check.ts > says every age as of the clock it prints, whichever table it waited for
+{"lockTable":"account_erasures","statements":12,"timed":1,"foreign":0,"hours":"100.0","oldest":["100.0","100.0","100.0"]}
+
+stdout | edges.check.ts > says every age as of the clock it prints, whichever table it waited for
+{"lockTable":"erase_line","statements":12,"timed":1,"foreign":0,"hours":"100.0","oldest":["100.0","100.0","100.0"]}
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:45:32
+   Duration  13.40s (tests 93%, transform 5%, import 2%)
+

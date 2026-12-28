@@ -1,0 +1,72 @@
+GREEN m1 loaded=1 report.ts: the clock that is behind is not said
+   Tests  27 passed (27)
+GREEN m2 loaded=1 report.ts: would_move_hours is always 0
+   Tests  27 passed (27)
+RED   m3 loaded=1 report.ts: a late account does not fail the check
+   × finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 116ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: late: expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]
+RED   m4 loaded=1 report.ts: an old hash does not fail the check
+   × counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 603ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected +0 to be 1 // Object.is equality
+GREEN m5 loaded=1 report.ts: JIT is switched off for the connection, not the transaction
+   Tests  27 passed (27)
+GREEN m6 loaded=1 report.ts: a call that two rooms hold is counted twice
+   Tests  27 passed (27)
+RED   m7 loaded=1 report.ts: the oldest age looks at what is due alone, not at what is late
+   × writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 537ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected 'clock=2026-12-28T18:51:32.055Z line=2…' to match /oldest_hours=100\./
+RED   m8 loaded=1 report.ts: the age of a call is counted from the call
+   × counts each kind from its own rows, and says how old the oldest of each is 109ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+GREEN m9 loaded=1 ended.ts: an old hash counts from its end, not an hour after
+   Tests  27 passed (27)
+RED   m10 loaded=1 ended.ts: an erased chat stays late
+   × finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 288ms
+   × finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 290ms
+   × counts a call as waiting for a room once a room has held it an hour, and never as late 161ms
+   × counts a declined call that young room work holds in late=0 85ms
+   × counts each kind from its own rows, and says how old the oldest of each is 134ms
+   Tests  5 failed | 22 passed (27)
+   AssertionError: late: expected [ 1, 1, 1 ] to deeply equal [ +0, +0, 1 ]
+   AssertionError: 59 minutes: expected 1 to be +0 // Object.is equality
+   AssertionError: expected [ 1, 'result=late' ] to deeply equal [ +0, 'result=ok' ]
+RED   m11 loaded=1 report.ts: a missing line does not fail the check
+   × says if the loop waits for the clock, and fails for a missing line 124ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected +0 to be 1 // Object.is equality
+RED   m12 loaded=1 report.ts: due= of chats counts erased ones
+   × counts each kind from its own rows, and says how old the oldest of each is 125ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected 'clock=2026-12-28T18:52:16.013Z line=2…' to match / due=2 late=2 old_hashes=0 waiting_fo…/
+RED   m13 loaded=1 report.ts: the statement that holds the time stands outside the late requests: a second time
+   × judges every count of one report at one time 4074ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected [ '0', '1' ] to deeply equal [ '0', '0' ]
+GREEN m14 loaded=1 report.ts: the time of the report is the transaction's start
+   Tests  27 passed (27)
+RED   m15 loaded=1 call-step.ts: a declined call is not over
+   × counts a call as waiting for a room once a room has held it an hour, and never as late 73ms
+   × counts a declined call that young room work holds in late=0 71ms
+   Tests  2 failed | 25 passed (27)
+   AssertionError: 59 minutes: expected 1 to be +0 // Object.is equality
+   AssertionError: expected 'kind=calls due=1 late=1 waiting_for_r…' to contain 'kind=calls due=1 late=0 waiting_for_r…'
+GREEN m16 loaded=1 call-step.ts: an expired call is not over
+   Tests  27 passed (27)
+GREEN m17 loaded=1 report.ts: the days count finished accounts
+   Tests  27 passed (27)
+RED   p1 loaded=2 main.ts: no listener on the client
+   × ends check in erase_failed alone when its connection is cut as it reads 690ms
+   Tests  1 failed | 26 passed (27)
+   AssertionError: expected [ 1, '', …(1) ] to deeply equal [ 1, '', 'erase_failed\n' ]
+   + Error: Connection terminated unexpectedly
+RED   p2 loaded=2 main.ts: the failure ends with exit 0
+   × ends check in erase_failed alone when its connection is cut as it reads 780ms
+   × ends dry-run in erase_failed alone when its connection is cut as it reads 621ms
+   Tests  2 failed | 25 passed (27)
+   AssertionError: expected [ +0, '', 'erase_failed\n' ] to deeply equal [ 1, '', 'erase_failed\n' ]
+GREEN p3 loaded=2 main.ts: no listener on the pool
+   Tests  27 passed (27)

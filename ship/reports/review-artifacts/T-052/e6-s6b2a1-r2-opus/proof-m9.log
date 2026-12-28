@@ -1,0 +1,45 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | check-worlds.check.ts > says of random worlds what the README's words say
+worlds 5 in how many a number was above zero {"chats.due":3,"chats.late":4,"chats.oldest":4,"requests.due":3,"requests.late":4,"requests.oldest":4,"consents.due":4,"consents.late":4,"consents.oldest":4,"calls.due":4,"calls.late":3,"calls.oldest":5,"profiles.due":0,"profiles.late":0,"profiles.oldest":0,"accounts.due":1,"accounts.late":0,"accounts.oldest":1,"liveHeldLate":0,"waiting":3,"friendships":0,"ok":0,"late":5} wrong 0
+
+ ❯ check-worlds.check.ts (2 tests | 1 failed) 1626ms
+   × counts an old hash and a held session of nothing else 64ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  check-worlds.check.ts > counts an old hash and a held session of nothing else
+AssertionError: expected [ 1, '1', 'result=late' ] to deeply equal [ +0, '0', 'result=ok' ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   "0",
+-   "result=ok",
++   1,
++   "1",
++   "result=late",
+  ]
+
+ ❯ check-worlds.check.ts:71:87
+     69|     await sql(`UPDATE account_erasures SET sign_in_hash = ${value}, si…
+     70|     const said = await erase("check", { erasing: "off" });
+     71|     expect([said.code, /old_hashes=(\d+)/.exec(said.lines[0])[1], said…
+       |                                                                                       ^
+     72|   }
+     73| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:59:27
+   Duration  2.83s (tests 60%, transform 30%, import 10%)
+

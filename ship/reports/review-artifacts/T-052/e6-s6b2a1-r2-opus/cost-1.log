@@ -1,0 +1,61 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | cost.check.ts > JIT, read-only and the isolation level end with the transaction, on the same connection
+{"before":{"jit":"on","ro":"off","level":"read committed","pid":144844},"after":{"jit":"on","ro":"off","level":"read committed","pid":144844}}
+
+stdout | cost.check.ts > cost with the share 0.05 ended and due, statistics true
+share 0.05 statistics true: 420/326/384 ms, exit 1
+  clock=2026-12-28T18:46:43.821Z line=2026-12-26T18:46:35.192Z would_move_hours=0.0 due=1509 late=1509 old_hashes=0 waiting_for_clock=false oldest_hours=710.0
+  erasing=all
+  kind=requests due=6350 late=5800 oldest_hours=175.0
+  kind=consents due=1509 late=1509 oldest_hours=710.0
+  kind=calls due=1509 late=1327 waiting_for_room=182 oldest_hours=710.0
+  kind=profiles due=500 oldest_hours=710.0
+  kind=friendships due=0
+  kind=accounts due=500 late=500 oldest_hours=710.0
+  account_day=2026-12-29 accounts=500
+  result=late
+
+stdout | cost.check.ts > cost with the share 1 ended and due, statistics true
+share 1 statistics true: 2357/2007/1951 ms, exit 1
+  clock=2026-12-28T18:46:57.996Z line=2026-12-26T18:46:44.257Z would_move_hours=0.0 due=20000 late=20000 old_hashes=0 waiting_for_clock=false oldest_hours=710.0
+  erasing=all
+  kind=requests due=6350 late=5800 oldest_hours=175.0
+  kind=consents due=20000 late=20000 oldest_hours=710.0
+  kind=calls due=20000 late=19800 waiting_for_room=200 oldest_hours=710.0
+  kind=profiles due=10000 oldest_hours=710.0
+  kind=friendships due=0
+  kind=accounts due=10000 late=10000 oldest_hours=710.0
+  account_day=2026-12-29 accounts=10000
+  result=late
+
+ ❯ cost.check.ts (4 tests | 1 failed) 32476ms
+   × cost with the share 1 ended and due, statistics false 7066ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cost.check.ts > cost with the share 1 ended and due, statistics false
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ seed cost.check.ts:37:3
+ ❯ cost.check.ts:48:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:46:33
+   Duration  33.83s (tests 96%, transform 3%, import 1%)
+

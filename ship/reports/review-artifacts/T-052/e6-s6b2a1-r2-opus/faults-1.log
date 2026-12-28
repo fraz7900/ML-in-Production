@@ -1,0 +1,58 @@
+RED   r1820 loaded=1 call-step.ts: the state is not asked in the late rule
+   × counts a accepted call that young room work holds in late=1 80ms
+   × keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 91ms
+   × keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 92ms
+   × keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 80ms
+   × asks the state of a call that young room work holds: ringing says ["erase_late"] 71ms
+   × says erase_late for a pair whose finished held call stands beside a live held one 70ms
+   Tests  6 failed | 48 passed (54)
+   AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+RED   r1960a loaded=1 call-step.ts: the brackets around the OR are lost
+   × finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 89ms
+   × counts each kind from its own rows, and says how old the oldest of each is 132ms
+   × says no erase_late for a late pair whose only call is over and held, beside a free call not yet late 93ms
+   Tests  3 failed | 51 passed (54)
+   AssertionError: expected [ 'erase_late' ] to deeply equal []
+   AssertionError: early: expected '1' to be '0' // Object.is equality
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   r1960b loaded=1 call-step.ts: one finished held call excuses the pair's other calls
+   × says erase_late for a pair whose finished held call stands beside a live held one 130ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+RED   r1920a loaded=1 report.ts: due= of profiles is always 0
+   × counts each kind from its own rows, and says how old the oldest of each is 115ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   r1920b loaded=1 report.ts: the age is always none
+   × counts each kind from its own rows, and says how old the oldest of each is 95ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected 'clock=2026-12-28T18:48:20.252Z line=2…' to match / due=2 late=2 old_hashes=0 waiting_fo…/
+RED   a2 loaded=1 report.ts: an account is due two days too late
+   × counts each kind from its own rows, and says how old the oldest of each is 122ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   a3 loaded=1 report.ts: due= of consents counts pairs that are not due
+   × counts each kind from its own rows, and says how old the oldest of each is 119ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   a4 loaded=1 report.ts: due= and age of requests are always nothing
+   × counts each kind from its own rows, and says how old the oldest of each is 185ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   a5 loaded=1 report.ts: due= of profiles counts erased ones
+   × counts each kind from its own rows, and says how old the oldest of each is 110ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   a7 loaded=1 report.ts: the friendships that can go inverted
+   × counts each kind from its own rows, and says how old the oldest of each is 442ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+RED   r1924 loaded=1 ended.ts: a late chat is judged by the running clock
+   × judges every count of one report at one time 4099ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+RED   jit0 loaded=1 report.ts: JIT stays on
+   × reads with JIT off 78ms
+   Tests  1 failed | 53 passed (54)
+   AssertionError: expected [ { jit: 'on' } ] to deeply equal [ { jit: 'off' } ]

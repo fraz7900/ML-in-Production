@@ -1,0 +1,21 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | cut-points.check.ts > check: cut anywhere
+check server blocks 15 {"end-inside erase_failed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"end-inside whole answer, 0":[15],"end-between erase_failed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"end-between whole answer, 0":[15],"reset-inside erase_failed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"reset-inside whole answer, 0":[15]}
+
+stdout | cut-points.check.ts > dry-run: cut anywhere
+dry-run server blocks 4 {"end-inside erase_failed":[0,1,2,3],"end-inside whole answer, 0":[4],"end-between erase_failed":[0,1,2,3],"end-between whole answer, 0":[4],"reset-inside erase_failed":[0,1,2,3],"reset-inside whole answer, 0":[4]}
+
+stdout | cut-points.check.ts > go-on --yes: cut anywhere
+go-on --yes server blocks 7 {"end-inside erase_failed":[0,1,2,3,4,5,6],"end-inside whole answer, 0":[7],"end-between erase_failed":[0,1,2,3,4,5,6],"end-between whole answer, 0":[7],"reset-inside erase_failed":[0,1,2,3,4,5,6],"reset-inside whole answer, 0":[7]}
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:45:57
+   Duration  35.45s (tests 98%, transform 1%, import 1%)
+

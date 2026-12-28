@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+  "base": "9269e00e131e6ed92ce21462e99d5577200d266e",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "9da4d599-b632-4ee2-8bf9-64da38640e40"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T19:05:48.896781+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1820",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 74,
+      "title": "A live call that a room holds counts as late in the report",
+      "evidence": "[ordinary mistake] The report and the loop both use callNotExcusedSql (call-step.ts:35). Severity and class as in record T-052.149; here only the part in the report is judged. Without the state in the rule 6 tests are red.",
+      "test": "faults-1.log r1820; edges-1.log; worlds-1.log; worlds-2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1880",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 144,
+      "title": "due= and oldest_hours= of every kind are held by real rows",
+      "evidence": "[ordinary mistake] a2, a3, a4, a5 and a7 of round 1 are all red now.",
+      "test": "faults-1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1920",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 144,
+      "title": "Positive due counts and oldest ages are protected",
+      "evidence": "[ordinary mistake] 'profile count always 0' and 'age always none' are red.",
+      "test": "faults-1.log r1920a, r1920b",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1881",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+      "line": 130,
+      "title": "A cut connection ends in erase_failed alone",
+      "evidence": "[ordinary mistake] Red without the listener on the client, and red if the failure ends with exit 0. The listener hides no fault: the running or the next query still fails.",
+      "test": "faults-2.log p1, p2; cut-1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1924",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 117,
+      "title": "One report is judged at one database time",
+      "evidence": "[ordinary mistake] Red with clock_timestamp() in the late chats and in the late requests. lateChatSql has one other user, loop.ts:76, a single statement through the pool outside any transaction; oldHashCountSql has none. SET LOCAL jit = off ends with the transaction, seen on the same connection.",
+      "test": "faults-1.log r1924, jit0; faults-2.log m13; edges-1.log; cost-1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1960",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+      "line": 331,
+      "title": "The late question with two calls is held by tests",
+      "evidence": "[ordinary mistake] Red for the lost brackets and for a finished held call that excuses the pair's live one.",
+      "test": "faults-1.log r1960a, r1960b",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2000",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 176,
+      "title": "Some words of check are still held by no test: a clock that is behind, would_move_hours, the hour of old_hashes, now() as the report's time, finished accounts in the days",
+      "evidence": "[ordinary mistake] The code is right; these planted faults were loaded and pass report, f6b, loop, loop-all, call-step, closings, f6d, f7-clock and ended: m1 waiting_for_clock not true for a clock that is behind (only 30 days ahead is tested); m2 would_move_hours always 0.0; m9 a hash counts as old at its end, not an hour after; m14 clock= from now(), the transaction's start (report.test.ts:226 looks for clock_timestamp() alone); m17 account_day counts finished accounts; m6 count without DISTINCT, so a call held by two rooms counts twice. My own checks are red for m1 and m9; m6, m2, m14 and m17 are known from reading. The gaps of m1, m2 and m9 were there on the base too, but their expressions were rewritten here. No exit code depends on m1, m2, m6, m14 or m17; m9 would only alarm an hour early. A few lines in the existing cases close it, and it can go with S6b2a2, which judges clock_behind anyway.",
+      "test": "FAULT=m1|m2|m6|m9|m14|m17 through run-faults.mjs, faults-2.log and faults-3.log (green); proof-m1.log and proof-m9.log (red)",
+      "decision": null
+    }
+  ]
+}

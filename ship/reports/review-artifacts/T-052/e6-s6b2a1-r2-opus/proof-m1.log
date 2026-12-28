@@ -1,0 +1,192 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | check-worlds.check.ts > says of random worlds what the README's words say
+worlds 40 in how many a number was above zero {"chats.due":16,"chats.late":19,"chats.oldest":19,"requests.due":20,"requests.late":25,"requests.oldest":25,"consents.due":18,"consents.late":19,"consents.oldest":20,"calls.due":25,"calls.late":23,"calls.oldest":27,"profiles.due":4,"profiles.late":0,"profiles.oldest":4,"accounts.due":12,"accounts.late":9,"accounts.oldest":14,"liveHeldLate":2,"waiting":11,"friendships":3,"ok":4,"late":36} wrong 21
+{
+ "n": 11,
+ "mode": "off",
+ "code": 1,
+ "got": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=721.0",
+  "erasing=off",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ],
+ "lines": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=721.0",
+  "erasing=off",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ]
+}
+{
+ "n": 11,
+ "mode": "chats",
+ "code": 1,
+ "got": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=721.0",
+  "erasing=chats",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ],
+ "lines": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=721.0",
+  "erasing=chats",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ]
+}
+{
+ "n": 11,
+ "mode": "all",
+ "code": 1,
+ "got": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=721.0",
+  "erasing=all",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ],
+ "lines": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=721.0",
+  "erasing=all",
+  "kind=requests due=1 late=1 oldest_hours=695.0",
+  "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=2 late=1 waiting_for_room=1 oldest_hours=721.0",
+  "kind=profiles due=1 oldest_hours=721.0",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=721.0",
+  "account_day=2026-12-28 accounts=2",
+  "result=late"
+ ]
+}
+{
+ "n": 15,
+ "mode": "off",
+ "code": 1,
+ "got": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=800.0",
+  "erasing=off",
+  "kind=requests due=1 late=1 oldest_hours=719.0",
+  "kind=consents due=1 late=1 oldest_hours=800.0",
+  "kind=calls due=3 late=2 waiting_for_room=0 oldest_hours=800.0",
+  "kind=profiles due=0 oldest_hours=none",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=800.0",
+  "account_day=2026-12-25 accounts=1",
+  "account_day=2026-12-28 accounts=1",
+  "account_day=2027-01-02 accounts=1",
+  "result=late"
+ ],
+ "lines": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=800.0",
+  "erasing=off",
+  "kind=requests due=1 late=1 oldest_hours=719.0",
+  "kind=consents due=1 late=1 oldest_hours=800.0",
+  "kind=calls due=3 late=2 waiting_for_room=0 oldest_hours=800.0",
+  "kind=profiles due=0 oldest_hours=none",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=800.0",
+  "account_day=2026-12-25 accounts=1",
+  "account_day=2026-12-28 accounts=1",
+  "account_day=2027-01-02 accounts=1",
+  "result=late"
+ ]
+}
+{
+ "n": 15,
+ "mode": "chats",
+ "code": 1,
+ "got": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=800.0",
+  "erasing=chats",
+  "kind=requests due=1 late=1 oldest_hours=719.0",
+  "kind=consents due=1 late=1 oldest_hours=800.0",
+  "kind=calls due=3 late=2 waiting_for_room=0 oldest_hours=800.0",
+  "kind=profiles due=0 oldest_hours=none",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=800.0",
+  "account_day=2026-12-25 accounts=1",
+  "account_day=2026-12-28 accounts=1",
+  "account_day=2027-01-02 accounts=1",
+  "result=late"
+ ],
+ "lines": [
+  "due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=800.0",
+  "erasing=chats",
+  "kind=requests due=1 late=1 oldest_hours=719.0",
+  "kind=consents due=1 late=1 oldest_hours=800.0",
+  "kind=calls due=3 late=2 waiting_for_room=0 oldest_hours=800.0",
+  "kind=profiles due=0 oldest_hours=none",
+  "kind=friendships due=0",
+  "kind=accounts due=2 late=2 oldest_hours=800.0",
+  "account_day=2026-12-25 accounts=1",
+  "account_day=2026-12-28 accounts=1",
+  "account_day=2027-01-02 accounts=1",
+  "result=late"
+ ]
+}
+
+ ❯ check-worlds.check.ts (2 tests | 1 failed) 13211ms
+   × says of random worlds what the README's words say 12035ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  check-worlds.check.ts > says of random worlds what the README's words say
+AssertionError: expected 21 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 21
+
+ ❯ check-worlds.check.ts:58:24
+     56|   console.log("worlds", WORLDS, "in how many a number was above zero",…
+     57|   for (const w of wrong.slice(0, 5)) console.log(JSON.stringify(w, nul…
+     58|   expect(wrong.length).toBe(0);
+       |                        ^
+     59| });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:59:00
+   Duration  14.92s (tests 89%, transform 8%, import 3%)
+

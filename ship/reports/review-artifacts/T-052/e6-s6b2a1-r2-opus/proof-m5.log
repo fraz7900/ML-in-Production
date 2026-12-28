@@ -1,0 +1,44 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-o/vitest.config.ts:3:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2a1r2-o
+
+stdout | cost.check.ts > JIT, read-only and the isolation level end with the transaction, on the same connection
+{"before":{"jit":"on","ro":"off","level":"read committed","pid":147303},"after":{"jit":"off","ro":"off","level":"read committed","pid":147303}}
+
+ ❯ cost.check.ts (4 tests | 1 failed | 3 skipped) 623ms
+   × JIT, read-only and the isolation level end with the transaction, on the same connection 140ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cost.check.ts > JIT, read-only and the isolation level end with the transaction, on the same connection
+AssertionError: expected { jit: 'off', ro: 'off', …(2) } to deeply equal { jit: 'on', ro: 'off', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "jit": "on",
++   "jit": "off",
+    "level": "read committed",
+    "pid": 147303,
+    "ro": "off",
+  }
+
+ ❯ cost.check.ts:28:19
+     26|     console.log(JSON.stringify({ before, after }));
+     27|     expect(before.jit).toBe("on");
+     28|     expect(after).toEqual(before);
+       |                   ^
+     29|   } finally { await pool.end(); }
+     30| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  13:59:30
+   Duration  1.66s (transform 44%, tests 40%, import 16%)
+

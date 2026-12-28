@@ -1,0 +1,20 @@
+GREEN m1 loaded=1 report.ts: the clock that is behind is not said
+   Tests  85 passed (85)
+GREEN m2 loaded=1 report.ts: would_move_hours is always 0
+   Tests  85 passed (85)
+GREEN m5 loaded=1 report.ts: JIT is switched off for the connection, not the transaction
+   Tests  85 passed (85)
+GREEN m6 loaded=1 report.ts: a call that two rooms hold is counted twice
+   Tests  85 passed (85)
+GREEN m9 loaded=1 ended.ts: an old hash counts from its end, not an hour after
+   Tests  85 passed (85)
+GREEN m14 loaded=1 report.ts: the time of the report is the transaction's start
+   Tests  85 passed (85)
+RED   m16 loaded=1 call-step.ts: an expired call is not over
+   × asks the state of a call that young room work holds: expired says [] 152ms
+   × takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 800ms
+   Tests  2 failed | 83 passed (85)
+   AssertionError: expected { Object (status, deleted) } to deeply equal { Object (status, deleted) }
+   AssertionError: expected [ 'erase_late' ] to deeply equal []
+GREEN m17 loaded=1 report.ts: the days count finished accounts
+   Tests  85 passed (85)
