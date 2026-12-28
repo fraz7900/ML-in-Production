@@ -7307,3 +7307,9 @@ S1 at `997675bb9a956f23bce69dc1532e12d3e8bf08cb`: fresh Opus delta review PASS, 
 A2's Opus reviewer `972169d2` (claude3) had its go at `4ff86f332fbcd2b11c7f2619babf85100228d065` and was stopped at once by the seat's 5-hour limit (new window Dec 28 00:20). It counts as not run; the same agent goes on then. No extra usage is bought.
 
 **D-596, 22:44 EST 2026-12-27, question 79 = a. Answer of the user, relayed by the operator session.** It showed the user both options, said that deleted databases cannot be recovered and that these hold only that review's test data, and asked: "May the orchestrator delete those six `yaarian_t052s1r4o_` test databases from your local test server?" Answer, verbatim as relayed: "yes". Done by the orchestrator: a look at their users (none) and, for five of them, their contents (only the review's test leftovers; the first was dropped before that look), then one plain command for each with its name written out. All six are gone. The guard stopped nothing, code 346879 was not used.
+
+### Log 2026-12-27 22:52 (T-052 T3 repaired; S2a whole suite green)
+T3's five MINOR are repaired by Sonnet `de67214b`, head `af04d736895ae4d3a5662838da7ee02ad01f6cec` (one more commit follows that only moves a README block), evidence `T-052/e6-t3-fix1/`; I read the whole diff. Pass order now: one check, seven removals, two checks, the rest; joins before old rooms. Size of T3 511 added lines, 399 of them tests: accepted. S2a at `4a271561ee249080401f25be70235ce1a3e04e5a`: my full run green, 3,663 passed, 10 skipped, typecheck and lint clean; its Opus round 2 (`90d3849e`) is running.
+
+### Log 2026-12-27 22:56 (T-052 T3 round 2 begun)
+T3's head is `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6` (README block moved, nothing else). A fresh Opus delta review `ef7a8454` (claude5) is started, brief `T-052/e6-t3-r2-review-brief.md`; my full run is queued.

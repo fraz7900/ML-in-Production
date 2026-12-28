@@ -1,0 +1,44 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3683[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(18)[22m
+[31m     [31m×[31m stores a swept participant of an erased call that cannot be removed[39m[32m 26[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 22:41:05
+[2m   Duration [22m 4.59s[2m (tests 82%, transform 13%, import 5%)[22m
+
+
+LOADED swept-404: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mstores a swept participant of an erased call that cannot be removed
+[31m[1mAssertionError[22m: expected [ { …(5) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "id": "swp_b1770a11-a3b2-48aa-b8ec-29d9e6a6144b",[39m
+[31m+     "identity": "cp_eTrXQH2zNT5KwU5hn1Y9bjUA",[39m
+[31m+     "participantSid": "PA_swept",[39m
+[31m+     "roomName": "call_PEmYVEJ68AL6DQpjMOAnFTx9",[39m
+[31m+     "roomSid": "RM_bf4396f4-d131-4a81-905f-ff337e848cd0",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m230:22[22m[39m
+    [90m228|[39m     [35mconst[39m retained[33m:[39m unknown[] [33m=[39m [][33m;[39m
+    [90m229|[39m     await removeUncheckable(services(fake), item, undefined, (kept) =>…
+    [90m230|[39m     [34mexpect[39m(retained)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m231|[39m     expect(await state(item.id)).toMatchObject({ state: "pending", wor…
+    [90m232|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

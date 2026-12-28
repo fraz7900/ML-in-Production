@@ -1,0 +1,36 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 4339[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(18)[22m
+[31m     [31m×[31m decides joins before older erased rooms, behind 0 refused removals[39m[33m 389[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 22:42:38
+[2m   Duration [22m 5.18s[2m (tests 85%, transform 10%, import 5%)[22m
+
+
+LOADED no-kind-rest: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mdecides joins before older erased rooms, behind 0 refused removals
+[31m[1mAssertionError[22m: expected 5 to be 10 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 5[39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m285:33[22m[39m
+    [90m283|[39m       [35mfor[39m ([35mconst[39m pass [35mof[39m [[34m1[39m[33m,[39m [34m2[39m]) {
+    [90m284|[39m         [35mawait[39m [34mretryInbox[39m([34mservices[39m(fake))[33m;[39m
+    [90m285|[39m         [34mexpect[39m([35mawait[39m [34mdecided[39m())[33m.[39m[34mtoBe[39m(pass [33m*[39m perPass)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m286|[39m         // The failed removals are due again, as after a pass that las…
+    [90m287|[39m         await db.pool.query("UPDATE livekit_inbox SET retry_at = clock…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

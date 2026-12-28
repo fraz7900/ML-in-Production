@@ -1,0 +1,40 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3462[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(18)[22m
+[31m     [31m×[31m stores the refused removal of an erased call's participant and makes it after a restart[39m[32m 43[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 22:41:09
+[2m   Duration [22m 4.64s[2m (tests 76%, transform 17%, import 6%)[22m
+
+
+LOADED no-mark: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mstores the refused removal of an erased call's participant and makes it after a restart
+[31m[1mAssertionError[22m: expected { state: 'pending', …(2) } to match object { state: 'pending', …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "attempts": 1,[22m
+[2m    "state": "pending",[22m
+[32m-   "work": "remove",[39m
+[31m+   "work": "check",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m212:34[22m[39m
+    [90m210|[39m     [35mconst[39m web [33m=[39m [35mawait[39m [34mlistener[39m([34mservices[39m(fake))[33m;[39m
+    [90m211|[39m     try { expect((await web.send(join)).status).toBe(204); } finally {…
+    [90m212|[39m     expect(await state(join.id)).toMatchObject({ state: "pending", wor…
+    [90m   |[39m                                  [31m^[39m
+    [90m213|[39m     // The room stays listed, so that the removal itself has to be mad…
+    [90m214|[39m     fake[33m.[39mclose [33m=[39m [35masync[39m () [33m=>[39m undefined[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

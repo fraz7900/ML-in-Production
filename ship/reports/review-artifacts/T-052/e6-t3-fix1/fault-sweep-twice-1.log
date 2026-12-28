@@ -1,0 +1,64 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 4325[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(18)[22m
+[31m     [31m×[31m in own_calls, ignores unknown names and budgets erased rooms in the sweep[39m[32m 96[2mms[22m[39m
+[31m     [31m×[31m in exclusive, ignores unknown names and budgets erased rooms in the sweep[39m[32m 71[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 22:41:15
+[2m   Duration [22m 5.49s[2m (tests 80%, transform 14%, import 6%)[22m
+
+
+LOADED sweep-twice: /rooms/sweep.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22min own_calls, ignores unknown names and budgets erased rooms in the sweep
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "name": "call_L6WlGFDL6YHKBrGk22qPHgUY",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m306:20[22m[39m
+    [90m304|[39m     [35mconst[39m names [33m=[39m [a[33m.[39mid[33m,[39m b[33m.[39mid][33m.[39m[34msort[39m()[33m;[39m
+    [90m305|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m306|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m([{ name[33m:[39m names[[34m0[39m] }])[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m307|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m308|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m(names[33m.[39m[34mmap[39m((name) [33m=>[39m ({ name })))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22min exclusive, ignores unknown names and budgets erased rooms in the sweep
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "name": "call_XNMWdnhgZcJDAjzVXFANpYc6",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m306:20[22m[39m
+    [90m304|[39m     [35mconst[39m names [33m=[39m [a[33m.[39mid[33m,[39m b[33m.[39mid][33m.[39m[34msort[39m()[33m;[39m
+    [90m305|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m306|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m([{ name[33m:[39m names[[34m0[39m] }])[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m307|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m308|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m(names[33m.[39m[34mmap[39m((name) [33m=>[39m ({ name })))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
