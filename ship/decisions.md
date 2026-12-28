@@ -7396,3 +7396,5 @@ T-052 S2b has its Opus PASS at f8c48e07 (T-052.105), evidence `T-052/e6-s2b-r1-o
 
 ### 2026-12-28 01:23 Note (orchestrator): #225 merged
 Pull request #225 (T-052 T3, head 24f89a4a) was merged by the standing merge rule (D-261) as dcf1dc73; main's tree equals the expected one.
+
+**D-598 ANSWERED, 01:23 EST 2026-12-28 (question 81): a, by the operator session under D-593 (its own answer, not the user's words; second answer of this batch of ten).** Quoted: "branches starting agent/T-052- or agent/T-056- get `--merge`; all others still squash. Guards are unchanged (both reviews PASS at the exact head, no FAIL, checks green, no conflict, deny list, human paths)". Effect: only #228 needed a joined head; #229 and the later slices can be merged at their reviewed heads.
