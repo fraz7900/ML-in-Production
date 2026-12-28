@@ -33,8 +33,7 @@ const loose: Kind = { ...trial, name: "trial2", parties: async () => [], rule: a
 
 function gate() {
   let open!: () => void;
-  const opened = new Promise<void>((resolve) => { open = resolve; });
-  return { open, opened };
+  return { opened: new Promise<void>((resolve) => { open = resolve; }), open: () => open() };
 }
 // Waits for a pause, and fails at once when the save ends without reaching it.
 const until = (reached: Promise<void>, ended: Promise<unknown>) => Promise.race([reached,
@@ -93,11 +92,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       return Object.create(client, { query: { value: hooked, writable: true } }) as PoolClient;
     } } as unknown as Pool;
   }
-  const after = (effect: () => Promise<unknown>): Action => async (run) => {
-    const result = await run();
-    await effect();
-    return result;
-  };
+  const after = (effect: () => Promise<unknown>): Action =>
+    async (run) => { const result = await run(); await effect(); return result; };
   // A save that stops at that statement, before or after it has run.
   function paused(match: RegExp, when: "before" | "after", end?: "ROLLBACK") {
     const reached = gate(), go = gate();
@@ -107,10 +103,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       const result = when === "after" ? await run() : undefined;
       reached.open();
       await go.opened;
-      if (end) {
-        await client.query(end);
-        throw new Error("ended by the test");
-      }
+      if (end) await client.query(end).then(() => { throw new Error("ended by the test"); });
       return when === "after" ? result : run();
     }]));
     return { store, reached: reached.opened, go: go.open, pid: () => pid };
@@ -175,13 +168,9 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const winner = outcome(() => save(p, first.store));
     await until(first.reached, winner);
     const second = outcome(() => save(p));
-    try {
-      await expect.poll(async () => (await suite.pool.query<{ query: string }>(
-        "SELECT query FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [first.pid()])).rows[0]?.query,
-      { timeout: 800, interval: 20 }).toMatch(/INSERT INTO file_days/);
-    } finally {
-      first.go();
-    }
+    await expect.poll(async () => (await suite.pool.query<{ query: string }>(
+      "SELECT query FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [first.pid()])).rows[0]?.query,
+    { timeout: 800, interval: 20 }).toMatch(/INSERT INTO file_days/).finally(first.go);
     const [a, b] = [await winner, await second];
     expect(b).toMatch(/^fil_/);
     expect(a).toBe(end === "COMMIT" ? b : "503 internal");
@@ -279,9 +268,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   it("ends after 5 s in all", async () => {
     const p = await people();
     // Four short statements: each is within its own cap, and together they are longer than the whole save may take.
-    const slow: Kind = { ...trial, use: async (db) => {
-      for (let i = 0; i < 4; i++) await db.query("SELECT pg_sleep(1.8)");
-    } };
+    const slow: Kind = { ...trial, use: async (db) => { for (const s of [2, 2, 2]) await db.query(`SELECT pg_sleep(${s})`); } };
     const began = performance.now();
     expect(await outcome(() => save(p, storeOn(suite.pool, slow)))).toBe("503 internal");
     expect(performance.now() - began).toBeLessThan(6_500);
@@ -311,9 +298,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   it("keeps only what its own take made, with the bytes as they were taken", async () => {
     const p = await people();
     const elsewhere = storeOn().take("trial", { target: p.friendship, key: KEY, bytes: CONTENT });
-    for (const forged of [{ bytes: CONTENT } as unknown as Held, elsewhere]) {
+    for (const forged of [{ bytes: CONTENT } as unknown as Held, elsewhere])
       expect(await outcome(() => storeOn().keep(forged, p.session))).toBe("503 internal");
-    }
     expect(await stored()).toEqual(NOTHING);
     const store = storeOn(), bytes = Buffer.from(CONTENT);
     const held = store.take("trial", { target: p.friendship, key: KEY, bytes });
