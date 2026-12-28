@@ -12,6 +12,7 @@ export const SMALL_CLEAN_INTERVAL_MS = 5 * 60_000;
 export const SMALL_CLEAN_FIRST_DELAY_MS = 60_000;
 export const SMALL_CLEAN_BATCH_SIZE = 500;
 export const SMALL_CLEAN_FILE_BATCH_SIZE = 50;
+export const SMALL_CLEAN_FILE_RETRY_SIZE = 5;
 export const SMALL_CLEAN_BUDGET_MS = 1_000;
 export const SMALL_CLEAN_LOCK_TIMEOUT_MS = 250;
 
@@ -65,8 +66,8 @@ const inShortTransaction = <T>(pool: Pool, operation: (db: PoolClient) => Promis
     return operation(db);
   }, { statementTimeoutMs: SMALL_CLEAN_BUDGET_MS });
 
-/** Deletes files that are due, those due longest first. Their bytes go by the foreign key. */
-const deleteDueFiles = (pool: Pool) => inShortTransaction(pool, (db) => db.query(
+/** Deletes up to `limit` files that are due, those due longest first. Their bytes go by the foreign key. */
+const deleteDueFiles = (pool: Pool, limit: number) => inShortTransaction(pool, (db) => db.query(
   `WITH due AS MATERIALIZED (
      SELECT f.id FROM files f
      WHERE ${fileDueSql("f")}
@@ -76,7 +77,7 @@ const deleteDueFiles = (pool: Pool) => inShortTransaction(pool, (db) => db.query
      FOR UPDATE SKIP LOCKED
    )
    DELETE FROM files f USING due WHERE f.id = due.id`,
-  [SMALL_CLEAN_FILE_BATCH_SIZE],
+  [limit],
 ));
 
 /** Says when a file has been due for more than a day, then deletes day counters older than yesterday (UTC). */
@@ -99,7 +100,9 @@ const sayLateAndDeleteCounters = (pool: Pool, warn: (code: NoticeCode) => void) 
 
 /**
  * Runs the steps independently: a failure to get a connection stops the pass (F-T-052-622); any other failure logs and
- * continues. The file step says `file_clean_failed` at most once a pass.
+ * continues. The file step says `file_clean_failed` at most once a pass. A batch of files that fails is followed by one
+ * small try (F-T-056-200), so that slow files cannot keep the whole batch for ever; a file that can never be deleted
+ * still stops the small try when it is among those due longest.
  */
 export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => void): Promise<void> {
   let connectFailed = false;
@@ -127,10 +130,12 @@ export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => 
   if (connectFailed) return;
   let filesFailed = false;
   try {
-    await deleteDueFiles(checked);
+    await deleteDueFiles(checked, SMALL_CLEAN_FILE_BATCH_SIZE);
   } catch {
     filesFailed = true;
     warn("file_clean_failed");
+    // The word is said, also when the small try succeeds; its own failure adds nothing to it.
+    if (!connectFailed) await deleteDueFiles(checked, SMALL_CLEAN_FILE_RETRY_SIZE).catch(() => {});
   }
   if (connectFailed) return;
   try {
