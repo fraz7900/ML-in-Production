@@ -17,6 +17,7 @@ import {
   confirmRoomCleanup, markProvisioningAmbiguous, noteUncertainProvisioning, pendingProvisioning, queueRoomCleanup,
   recordRoomCleanup, reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
 } from "../rooms/media.js";
+import { callKnownSql } from "../safety/erase/ended.js";
 import type { Services } from "../services.js";
 import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
 // end.ts imports this file too: each side takes only functions and types, and calls them after both have loaded.
@@ -133,7 +134,7 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
 // The call read class (design section 3, H-150): one plain statement, no key and no row lock. A ringing row past its window reads
 // as expired and an accepted one past its deadline as ended; the sweeps and the next mutation persist both.
 export async function readCall(db: Db, id: string, requester: string, maxDurationMinutes: number) {
-  const row = await one<CallRow & { projected_state: Call["state"]; requester_status: Account["status"] | null }>(db, `
+  const row = await one<CallRow & { projected_state: Call["state"]; requester_status: Account["status"] | null; known: boolean }>(db, `
     SELECT c.*, CASE
         WHEN c.kind = 'friend' AND c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
         WHEN c.state = 'accepted' AND CASE
@@ -142,10 +143,10 @@ export async function readCall(db: Db, id: string, requester: string, maxDuratio
           ELSE '-infinity'::timestamptz
         END <= clock_timestamp() THEN 'ended'
         ELSE c.state END AS projected_state,
-      (SELECT status FROM accounts WHERE id = $2) AS requester_status
+      (SELECT status FROM accounts WHERE id = $2) AS requester_status, ${callKnownSql("c", "$2")} AS known
     FROM calls c WHERE c.id = $1
   `, [id, requester, maxDurationMinutes]);
-  if (!row || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
+  if (!row || !row.known || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
   if (row.requester_status !== "active") throw new HttpError(401, "unauthorized");
   return { ...row, state: row.projected_state } as CallRow;
 }

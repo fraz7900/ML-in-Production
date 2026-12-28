@@ -70,6 +70,7 @@ Event E names room R (the exact `CallId`), room SID Rs, identity I, participant 
 
 1. **Scope** (§5): if R is not a call in this database, `own_calls` mode ignores E (204, count); `exclusive` mode
    treats R as an orphan room (§4.4) and removes the participant.
+   (Note 2026-12-27 in §5: an erased call's id is in scope.)
 2. **Probe before locks**: read the call's retained generation (`room_nonce`, `room_sid`, pending rows) without a
    lock, then `rooms([R])` (§4.1) returns the current room's SID and metadata, absence, or an error. An error is a
    check error (§1). Under the lock (step 3), if the retained generation differs from that snapshot, the probe is
@@ -182,6 +183,7 @@ step 3 can be removed. That is an availability cost only: the replacement rejoin
 A room whose name is no call in this database cannot satisfy migration 004's foreign key. A pending inbox row is its
 cleanup record, with the same close, probe, backoff and alert rules. Recheck under lock that no call appeared before
 delete; never fabricate a call. In `own_calls` scope orphans are ignored (§5).
+(Note 2026-12-27 in §5: the room of an erased call is not an orphan.)
 
 ### 4.5 Retry, alert and inventory sweep (F-T-019-105, F-T-019-103)
 - Retry uncertain work with T-016's increasing delay capped at 30 s. Raise fixed `room_cleanup_stuck` at the
@@ -212,6 +214,11 @@ forward remains, release, delete, confirm absence; without proof retain and esca
 for resolved targets and a clean sweep.
 
 ## 5. Scoping and local Compose (F-T-019-106, F-T-019-2)
+
+**Note 2026-12-27 (T-052).** "A call in this database" now includes an erased call, whose id `call_refs` keeps and never
+gives again. In both scopes its room must go: a join is refused, the participant removed and a `room_started` check
+stored; `room_started` and the sweep, where it runs, close the room by its name, and the inbox row stays pending until a
+probe finds no such room.
 
 - **Scope rule in the backend.** `LIVEKIT_ROOM_SCOPE` is `own_calls` or `exclusive`. Config validation requires
   `exclusive` in staging and production, where each environment has a dedicated LiveKit (§1); dev and test default

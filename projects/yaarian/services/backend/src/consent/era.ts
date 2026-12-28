@@ -82,10 +82,13 @@ async function resetConsent(db: PoolClient, deadline: number): Promise<void> {
   `);
   // The stamp pairs restart at zero, so what was announced and seen must too (S2b): no new pair can equal an old one.
   await db.query("UPDATE pair_notice SET announced_a = 0, announced_b = 0");
+  // Migration 018 gives every friendship its two owner rows by a trigger, so only a pair whose consent step is done
+  // (safety/erase/consent-step.ts) has none: its generations stay at zero.
   await db.query(`
     UPDATE friendships SET consent_confirmed_revision_a = NULL, consent_confirmed_value_a = NULL,
       consent_generation_a = consent_generation_a + 1, consent_confirmed_revision_b = NULL,
       consent_confirmed_value_b = NULL, consent_generation_b = consent_generation_b + 1
+    WHERE EXISTS (SELECT 1 FROM consent_owners WHERE friendship_id = friendships.id)
   `);
 }
 

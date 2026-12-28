@@ -24,6 +24,10 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_b)
 )`;
 
+/** T-052 S6a (F-T-052-941): the receipt's sign-in hash counts as left while it stands, expired or not. */
+export const receiptHashLeftSql = (account: string): string =>
+  `EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = ${account} AND e.sign_in_hash IS NOT NULL)`;
+
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
@@ -31,6 +35,18 @@ const requestUnknownSql = (request: string): string => `${request}.expires_at < 
 export const requestKnownSql = (request: string): string => `(${requestUnknownSql(request)}) IS NOT TRUE`;
 export const dueForRequestEraseSql = (request: string): string =>
   `(${requestUnknownSql(request)} AND ${request}.expires_at <= statement_timestamp() - interval '48 hours')`;
+
+/**
+ * True while a call is still known to the viewer (T-052 T2): not a friend call, or its pair is open for the viewer, or
+ * the pair ended at or after `erase_line`. `call` is a calls table alias; the other person is the party who is not the
+ * viewer. Without a line row, the call of an ended pair is not known, as for reports.
+ */
+export const callKnownSql = (call: string, viewer: string): string => {
+  const other = `CASE WHEN ${call}.caller = ${viewer} THEN ${call}.callee ELSE ${call}.caller END`;
+  return `(${call}.kind <> 'friend' OR EXISTS (SELECT 1 FROM
+    (SELECT ${endedAtSql("f", other)} AS at FROM friendships f WHERE f.id = ${call}.friendship_id) ended
+    WHERE ended.at IS NULL OR ended.at >= ${eraseLineSql}))`;
+};
 
 /**
  * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock

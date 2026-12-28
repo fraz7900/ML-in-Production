@@ -13,9 +13,10 @@ type Queryable = Pick<Pool, "query">;
 const privateColumns = new Set([
   "accounts.handle", "accounts.bio", "accounts.install_hash", "messages.text", "reports.text", "reports.evidence_text",
   "reports.note", "reports.bio", "sessions.token_hash", "invitations.code_hash", "account_erasures.sign_in_hash", "calls.accept_session_digest",
+  "files.upload_key", "files.digest", "file_bytes.bytes", "report_copies.bytes",
 ]);
 const sampleKinds: readonly SampleKind[] = ["vocabulary", "opaque-id", "staff-code", "number-time", "external-id", "empty"];
-const eraseOrder: readonly Step[] = ["closing", "receipts", "chat", "profile", "consent", "calls", "requests", "practice", "final"];
+const eraseOrder: readonly Step[] = ["closing", "receipts", "chat", "profile", "consent", "calls", "requests", "practice", "files", "final"];
 
 function checkStatistics(name: string, statistics: Statistics | undefined, reason: string, target: number | undefined) {
   expect(statistics === "off" || (statistics?.[0] === "sampled" && sampleKinds.includes(statistics[1])),

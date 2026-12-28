@@ -207,6 +207,8 @@ Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kill
 
 REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
 
+The public REST server caps request bodies at 16 KiB and replies with HTTP 413 and `{"error":"bad_request"}` when the body exceeds that size.
+
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/health`, `/healthz` | Health status |
@@ -306,6 +308,8 @@ All LiveKit requests for provisioning and cleanup refuse redirects. Only a faile
 
 There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end answers 503 for the request that queued it, a block answers 204, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
 
+A room for an erased call is still owned through its retained `call_refs` ID, so the webhook and the enabled sweep retry closing it through the inbox until a probe confirms it is gone.
+
 ### Operator recovery
 
 When `room_cleanup_stuck` appears, list the stuck records:
@@ -345,6 +349,15 @@ UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id F
 Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+The room of an erased call is not in that view. If it stays, it is here:
+
+```sql
+SELECT room_name AS call_id, kind, work, attempts, received_at FROM livekit_inbox i
+WHERE state = 'pending' AND alerted AND NOT EXISTS (SELECT 1 FROM calls WHERE id = i.room_name) ORDER BY received_at;
+```
+
+Make LiveKit reachable, or delete the room `call_id` on the LiveKit server (that name is never used again); leave the row, which ends by itself at a later try.
 
 ### Practice calls: switching them on and off
 
@@ -443,6 +456,8 @@ The requests that a suspension or ban ends are told to the others by the running
 Run the staff command in a real terminal beside the running server with the same settings. In a checkout, run it from `projects/yaarian/services/backend` with `STAFF_NAME=s1 node --import tsx src/staff/main.ts` or, after building, `STAFF_NAME=s1 node dist/staff/main.js`. With the image, where `server.env` holds the server's settings, run `docker run --rm -it --network host --read-only --env-file server.env -e STAFF_NAME=s1 yaarian-backend:<tag> node dist/staff/main.js` using the same image as the running server. It takes two database connections and needs `STAFF_NAME` (`s1` to `s999`). Run one at a time. It may be given `STAFF_ACCOUNT`, the reader's own account id (`SELECT id FROM accounts WHERE lower(handle) = lower('…')`), so that reports about the reader are not shown and nothing is decided about that account; without it the command says at every start that this protection is off. `STAFF_ADULTS_ONLY=on` offers the reason `adults_only` for a child-safety report; leave it unset until the legal work has decided. It runs no migration, and refuses a database of another version than its own. It ends with 0 when left, 1 when it refused to start or lost its terminal, and 130 on Ctrl-C.
 
 **It can** list the open reports, show one, and show the suspensions and bans in force; preserve a report; suspend (only until lifted: nothing ends a suspension at a time yet), ban and lift; empty a bio; close a report with a result and one sentence; make a plain invitation code; and close a living account for a lost phone and issue a linked invitation code (while `INVITATION_REQUIRED` is on). Each decision shows what it does and is taken only when the word shown is typed. **It cannot** search, run a query, reopen a closed report, or read a report about the reader. The running server ends the calls and tells the others, so it must be running; a lift is refused while a call of the person is still being ended. If closing an account for a lost phone returns unknown and the account turns out to be closed, no code was made: use "Somebody lost their phone" with the same handle to make a linked code.
+
+Somebody who deleted their account and comes back gets a linked code, not a plain one ("Somebody lost their phone" with the old handle, which stays theirs after the profile is erased). With a plain code the old and the new account are not known as one person's, and blocks do not carry over. An account deleted while suspended or banned gets no linked code until that is lifted; do not give a plain one instead.
 
 **Bios.** A report shows the bio kept with it (a report from a profile) and the one the person has now, and says whether they differ. **Empty the bio** when the text on the screen breaks the rules and taking it away is enough: a phone number or a link, a rude or misleading line. Only the text shown is emptied; a text written meanwhile stays and is answered with "It changed meanwhile". The person is not told and can write a new one. **Suspend** (or ban) when they do it again (the report lists "empty bio" under earlier decisions), or at once when the text is grave: a child, a threat, self-harm. Then empty the bio as well, because a suspension leaves it stored. The log line names the account and the reader, never the text or who reported. The bio of a person who deleted the account is not shown, only the copy in a report.
 

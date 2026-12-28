@@ -26,12 +26,16 @@ import { z } from "zod";
 import { UtcTimestamp } from "./common.js";
 
 /**
- * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system. The server chooses it,
- * and an app shows this time and no number of its own. What stays longer: reports by and about the person, each with the message
- * it is about, for the time of reports, and one that must be preserved for longer; the handle for a while, so that nobody else takes it; after a
- * suspension or ban what is needed to refuse the phone; what staff did about the account, in their log, without a name; and
- * encrypted backups until they are overwritten. The answer carries no id and no name. This field stays for good; a later one
- * may come beside it.
+ * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system; chats go earlier. This is
+ * what the finished erasing does (T-052); the backend README says which part of it runs today. The server chooses the time, and
+ * an app takes the date from here. What stays longer:
+ * - the bare account with its dates and its handle, so that nobody else takes the handle; and who blocked whom;
+ * - reports by and about the person, for the time of reports, each with its copy of the message or the bio it is about, or of
+ *   four facts of the call: its kind, when, whether it was answered and who called. One that must be preserved stays for longer;
+ * - the record that a call took place, if that call was not closed properly;
+ * - after a suspension or ban what is needed to refuse the phone; and what staff decided about the account, without a name.
+ *
+ * The answer carries no id and no name. This field stays for good; a later one may come beside it.
  */
 export const AccountDeleted = z.strictObject({ eraseBy: UtcTimestamp });
 export type AccountDeleted = z.infer<typeof AccountDeleted>;
