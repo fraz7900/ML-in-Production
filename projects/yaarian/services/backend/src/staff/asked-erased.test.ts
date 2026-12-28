@@ -166,8 +166,7 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
     const socket = `t052t4_${randomUUID()}`;
     const tmux = (...args: string[]) => execFileSync("tmux", ["-L", socket, "-f", "/dev/null", ...args], { encoding: "utf8" });
     const type = (line: string) => { tmux("send-keys", "-t", "t", "-l", line); tmux("send-keys", "-t", "t", "Enter"); };
-    // -J joins the lines that the terminal has wrapped.
-    const pane = () => tmux("capture-pane", "-p", "-J", "-t", "t");
+    const pane = () => tmux("capture-pane", "-p", "-J", "-t", "t"); // -J joins the lines that the terminal has wrapped.
     const waitFor = (text: string) => expect.poll(pane, { timeout: 8_000 }).toContain(text);
     tmux("new-session", "-d", "-s", "t", "-x", String(columns), "-y", "30", "-c", backend, "env", "-i",
       `PATH=${process.env.PATH}`, "TERM=tmux-256color", "DEPLOY_ENV=test", `DATABASE_URL=${t.url}`,

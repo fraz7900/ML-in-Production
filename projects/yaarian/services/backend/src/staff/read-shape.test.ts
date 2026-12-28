@@ -109,7 +109,7 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     // The reading writes its own lines, which need the database's number and time.
     await sql("ALTER TABLE staff_log ENABLE ALWAYS TRIGGER staff_log_stamp");
     const reader = { staff: "s1", account: me! };
-    const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report),
+    const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report, { confirmed: true }),
       await inForce(db.pool, reader), await findByHandle(db.pool, reader, "the_reported")];
     expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown", "shown"]);
     const out = JSON.stringify(answers);
