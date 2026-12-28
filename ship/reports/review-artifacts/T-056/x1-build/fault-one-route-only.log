@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/app-body-limit.test.ts (4 tests | 1 failed | 3 skipped) 84ms
+   × applies the 16 KiB limit to every registered body-capable route 83ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  20:13:55
+   Duration  886ms (transform 59%, import 31%, tests 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+AssertionError: POST /v1/session/renew: expected 1048576 to be 16384 // Object.is equality
+
+- Expected
++ Received
+
+- 16384
++ 1048576
+
+ ❯ src/app-body-limit.test.ts:36:63
+     34|     await app.ready();
+     35|     expect(routes.size).toBeGreaterThan(1);
+     36|     for (const [route, limit] of routes) expect(limit, route).toBe(LIM…
+       |                                                               ^
+     37|   } finally { await app.close(); }
+     38| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

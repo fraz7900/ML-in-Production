@@ -1,0 +1,44 @@
+LOADED snapshot: calls/routes.ts
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look
+AssertionError: expected 'Error: unauthorized\n    at checkedFr…' to contain 'calls/routes.ts:498'
+      Tests  5 failed | 117 skipped (122)
+LOADED nonLive: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+TypeError: Cannot destructure property 'call' of '(intermediate value)' as it is undefined.
+      Tests  1 failed | 40 skipped (41)
+LOADED liveFirst: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone
+AssertionError: promise rejected "Error: not_found { status: 404, …(3) }" instead of resolving
+      Tests  1 failed | 40 skipped (41)
+LOADED terminal: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 40 skipped (41)
+LOADED consent404: consent/facts.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 500, '{"error":"internal"}' ]
+      Tests  3 failed | 38 skipped (41)
+LOADED catchGone: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+Error: not_found
+      Tests  1 failed | 40 skipped (41)
+LOADED catchAll: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+AssertionError: promise resolved "undefined" instead of rejecting
+      Tests  1 failed | 40 skipped (41)
+LOADED own404: friends.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 403, '{"error":"suspended"}' ]
+      Tests  1 failed | 40 skipped (41)
+LOADED viewerGone: calls/routes.ts
+      Tests  1 passed | 40 skipped (41)
+LOADED viewerGoneAnd409: calls/routes.ts
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1)
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 40 skipped (41)

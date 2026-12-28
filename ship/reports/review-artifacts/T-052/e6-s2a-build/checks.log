@@ -1,0 +1,216 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/staff/report.test.ts (9 tests | 1 failed) 6600ms
+   ❯ one report, as staff see it (9)
+     × shows what a fair decision needs, over all accounts of a phone 433ms
+ ❯ src/staff/rest.test.ts (9 tests | 1 failed) 6207ms
+   ❯ the rest of what a reader is told (9)
+     × tells of one report over every account of the phones, with what was decided and found 369ms
+ ❯ src/report-evidence-migration.test.ts (1 test | 1 failed) 2448ms
+   ❯ report evidence migration (1)
+     × fills existing and preserved reports from their message and leaves the rest of each row alone 2447ms
+ ❯ src/staff/store-migration.test.ts (1 test | 1 failed) 2045ms
+   ❯ report results migration (1)
+     × leaves every stored report as it was, preserved ones too 2042ms
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/report-evidence-migration.test.ts > report evidence migration > fills existing and preserved reports from their message and leaves the rest of each row alone
+AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,14 @@
+  [
+    {
+      "row": {
+        "bio": null,
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "closed_at": null,
+        "closed_by": null,
+        "context": "chat",
+        "created_at": "2025-01-01T00:00:00+00:00",
+@@ -22,11 +26,15 @@
+      },
+    },
+    {
+      "row": {
+        "bio": null,
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "closed_at": null,
+        "closed_by": null,
+        "context": "chat",
+        "created_at": "2026-12-05T00:00:00+00:00",
+@@ -44,11 +52,15 @@
+      },
+    },
+    {
+      "row": {
+        "bio": null,
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "closed_at": null,
+        "closed_by": null,
+        "context": "chat",
+        "created_at": "2026-12-05T00:00:00+00:00",
+@@ -66,11 +78,15 @@
+      },
+    },
+    {
+      "row": {
+        "bio": null,
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "closed_at": null,
+        "closed_by": null,
+        "context": "profile",
+        "created_at": "2026-12-05T00:00:00+00:00",
+
+ ❯ src/report-evidence-migration.test.ts:56:28
+     54|       // Migration 037 adds five columns (T-053 K1), 040 the kept bio …
+     55|       const added = { opened_at: null, closed_at: null, closed_by: nul…
+     56|       expect(await rows()).toEqual(before.map(({ row }) => ({ row: { .…
+       |                            ^
+     57|       const filled = await pool.query(`
+     58|         SELECT r.id, r.evidence_text AS text, r.evidence_sent_at = m.s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone
+AssertionError: expected { …(19) } to match object { …(16) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,11 +1,7 @@
+  {
+-   "call": {
+-     "answered": true,
+-     "by": "reported",
+-     "kind": "friend",
+-   },
++   "call": "not_stored",
+    "category": "harassment",
+    "context": "call",
+    "decisions": [
+      {
+        "action": "suspend",
+
+ ❯ src/staff/report.test.ts:32:18
+     30|
+     31|     const view = await t.shown(readReport(t.pool, staff, id));
+     32|     expect(view).toMatchObject({
+       |                  ^
+     33|       reportId: id, category: "harassment", context: "call", words: { …
+     34|       openedBefore: false, result: null, youKnowThem: false, reporterB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+AssertionError: expected { …(19) } to match object { preserved: true, …(7) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,10 +1,7 @@
+  {
+-   "call": {
+-     "answered": false,
+-     "by": "reporter",
+-   },
++   "call": "not_stored",
+    "decisions": [
+      {
+        "action": "suspend",
+        "until": 2030-01-01T00:00:00.000Z,
+      },
+
+ ❯ src/staff/rest.test.ts:111:80
+    109|     expect(await readReport(t.pool, reader, id)).toEqual({ answer: "yo…
+    110|     expect(await declineReport(t.pool, reader, id)).toEqual({ answer: …
+    111|     expect(await t.shown(readReport(t.pool, reader, id, { confirmed: t…
+       |                                                                                ^
+    112|       preserved: true, reporterBlocked: false, call: { answered: false…
+    113|       result: { outcome: "passed_on", by: "s2", note: { unframed: "see…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/staff/store-migration.test.ts > report results migration > leaves every stored report as it was, preserved ones too
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,14 @@
+  [
+    {
+      "filled": 0,
+      "row": {
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "context": "profile",
+        "created_at": "2025-01-01T00:00:00+00:00",
+        "evidence_sent_at": null,
+        "evidence_text": null,
+@@ -19,11 +23,15 @@
+      },
+    },
+    {
+      "filled": 0,
+      "row": {
++       "call_answered": null,
++       "call_at": null,
++       "call_caller": null,
+        "call_id": null,
++       "call_kind": null,
+        "category": "other",
+        "context": "profile",
+        "created_at": "2026-12-05T00:00:00+00:00",
+        "evidence_sent_at": null,
+        "evidence_text": null,
+
+ ❯ src/staff/store-migration.test.ts:40:28
+     38|       await migrate(pool);
+     39|
+     40|       expect(await rows()).toEqual(before);
+       |                            ^
+     41|       await pool.query("INSERT INTO staff_log (staff, action) VALUES (…
+     42|       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 101 passed (105)
+      Tests  4 failed | 1513 passed (1517)
+   Start at  19:55:26
+   Duration  446.94s (tests 97%, import 3%)
+
