@@ -86,11 +86,13 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     // The reader's friend is an older account of the reported person's phone.
     await t.friends(me, mate);
     const call = newOpaqueId("call");
+    const callAt = new Date();
     const friendship = await t.friends(senderNow, person);
     await t.sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
-      VALUES ($1, $2, $3, $4, 'expired', now(), now())`, [call, friendship, senderNow.id, person.id]);
+      VALUES ($1, $2, $3, $4, 'expired', $5, $5)`, [call, friendship, senderNow.id, person.id, callAt]);
     await t.block(person, senderNow);
     const id = await t.report(senderNow, person, { context: "call", call_id: call, preserved: true, preserved_at: ago(0),
+      call_kind: "friend", call_at: callAt, call_answered: false, call_caller: senderNow.id,
       retain_until: ago(-9000), opened_at: ago(2), closed_at: ago(1), closed_by: "s2", outcome: "passed_on", note: "seen" });
     const third = await t.account(OTHER_PHONE.replace("4", "6"), "closed");
     const thirdNow = await t.account(OTHER_PHONE.replace("4", "6"));

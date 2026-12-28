@@ -18,9 +18,11 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     const friendship = await t.friends(reporter, before);
     await t.block(reporter, newer);
     const call = newOpaqueId("call");
+    const callAt = ago(5);
     await t.sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
-      VALUES ($1, $2, $3, $4, 'ended', $5, $5, $5)`, [call, friendship, before.id, reporter.id, ago(5)]);
-    const id = await t.report(reporter, before, { context: "call", category: "harassment", text: "rude words", call_id: call });
+      VALUES ($1, $2, $3, $4, 'ended', $5, $5, $5)`, [call, friendship, before.id, reporter.id, callAt]);
+    const id = await t.report(reporter, before, { context: "call", category: "harassment", text: "rude words", call_id: call,
+      call_kind: "friend", call_at: callAt, call_answered: true, call_caller: before.id });
     await t.report(reporter, other, { opened_at: ago(3), closed_at: ago(2), closed_by: "s1", outcome: "false_report" });
     await t.report(other, newer, { category: "spam_or_scam" });
     await t.report(other, before, { category: "spam_or_scam" });
