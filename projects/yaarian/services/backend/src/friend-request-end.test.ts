@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import { buildApp } from "./app.js";
 import { accountUsage } from "./auth/replace.js";
+import * as database from "./db.js";
 import { lockPairKeys, shown, transact } from "./db.js";
 import { Delivery } from "./delivery.js";
 import { expireRequests } from "./friends.js";
@@ -165,6 +166,29 @@ describe.skipIf(skipDbTests)("friend requests end by the stored line", () => {
     });
     expect(await step()).toBe("nothing_due");
     expect(await marks(ids)).toEqual(["reached", "reached"]);
+  });
+
+  it("retries a concurrent deletion of a different due request sharing an unmarked account", async () => {
+    await line();
+    const first = await seed("accepted", false, 50);
+    const second = await seed("accepted", false, 49, [first.sender, await people.person()]);
+    const younger = (await sql("SELECT * FROM friend_requests WHERE id = $1", [(await seed("pending", false, 1)).id])).rows;
+    let resume = false;
+    const read = database.one;
+    const spy = vi.spyOn(database, "one").mockImplementation(async (db, statement, args) => {
+      if (args?.[0] === first.id && statement.endsWith("FOR UPDATE NOWAIT")) await vi.waitUntil(() => resume, { interval: 5 });
+      return read(db, statement, args);
+    });
+    const running = step();
+    try {
+      await vi.waitUntil(() => spy.mock.calls.some(([, , args]) => args?.[0] === first.id), { interval: 5 });
+      expect(await marks([...first.ids, second.ids[1]!])).toEqual(["no", "no", "no"]);
+      await sql("UPDATE friend_requests SET expires_at = now() - interval '51 hours' WHERE id = $1", [second.id]);
+      expect(await step()).toBe("try_again");
+    } finally { resume = true; spy.mockRestore(); }
+    expect(await running).toBe("erased");
+    expect(await step()).toBe("erased");
+    expect((await sql("SELECT * FROM friend_requests")).rows).toEqual(younger);
   });
 
   it("rolls back the usage mark when the final delete loses eligibility", async () => {
