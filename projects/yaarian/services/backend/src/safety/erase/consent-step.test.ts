@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 
 import type { HTTPMethods } from "fastify";
+import type { Pool, PoolClient } from "pg";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../../app.js";
@@ -218,15 +219,27 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     expect(await step("fshp_unknown")).toEqual({ status: "nothing_left", deleted: 0 });
   });
 
-  // A backend waits for another one which waits itself.
-  const chained = async () => (await sql(`SELECT 1 FROM pg_stat_activity s JOIN pg_stat_activity f
-    ON f.pid = ANY(pg_blocking_pids(s.pid)) WHERE cardinality(pg_blocking_pids(f.pid)) > 0 AND s.datname = current_database()`)).length;
+  // The second session waits for the first, and the first waits for the holder.
+  const chained = async (holder: number, first: number, second: number) => (await sql(`SELECT 1
+    WHERE $1 = ANY(pg_blocking_pids($2)) AND $2 = ANY(pg_blocking_pids($3))`, [holder, first, second])).length;
   // `first` stops at what `hold` takes, keeping its own locks; `second` then waits for `first`; then the hold goes.
   async function inOrder<A, B>(hold: string, values: unknown[], first: () => Promise<A>, second: () => Promise<B>): Promise<[A, B]> {
     let two: Promise<B> | undefined;
-    const one = await people.whileHeld((db) => db.query(hold, values), first, async () => {
+    let holder = 0;
+    const one = await people.whileHeld(async (db) => {
+      holder = (await db.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      await db.query(hold, values);
+    }, first, async () => {
+      const waiting = await sql<{ pid: number }>(`SELECT pid FROM pg_stat_activity
+        WHERE application_name = $1 AND $2 = ANY(pg_blocking_pids(pid))`, [suite.redisPrefix, holder]);
+      expect(waiting).toHaveLength(1);
+      const checkouts = vi.spyOn(suite.pool, "connect");
       two = second();
-      await expect.poll(chained, { interval: 5 }).toBeGreaterThan(0);
+      await expect.poll(async () => {
+        const checkout: unknown = checkouts.mock.results.findLast(({ value }: { value: unknown }) => value instanceof Promise)?.value;
+        const client = await (checkout as Promise<PoolClient & { processID: number }> | undefined);
+        return chained(holder, waiting[0]!.pid, client?.processID ?? 0);
+      }, { interval: 5 }).toBeGreaterThan(0).finally(() => { checkouts.mockRestore(); });
     });
     return [one, await two!];
   }
@@ -375,6 +388,72 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     const before = await everything(id);
     expect((await step(id)).status).toBe("not_due");
     expect(await everything(id)).toEqual(before);
+  });
+
+  it.each([
+    ["DELETE FROM consent_owners"], ["DELETE FROM consents"], ["DELETE FROM pair_notice"], ["SELECT 1 WHERE EXISTS"],
+    ["SELECT 1 WHERE EXISTS", 1], ["DELETE FROM consent_ops", 0],
+  ])("rolls back when the clock retreats after %s (operations per side: %s)", async (marker, ops?: number) => {
+    const { id, b, keys } = await pair();
+    if (ops !== undefined) await fill(id, keys, 2, ops);
+    expect((await people.send("DELETE", "/v1/account", b)).statusCode).toBe(200);
+    await age(b);
+    await lineNow("-48 hours");
+    const before = await everything(id);
+    await sql(`CREATE FUNCTION statement_timestamp() RETURNS timestamptz LANGUAGE sql STABLE AS
+      $$ SELECT pg_catalog.statement_timestamp() + COALESCE(NULLIF(current_setting('test.clock_delta', true), ''), '0')::interval $$`);
+    let moved = false;
+    const pool = { connect: async () => {
+      const client = await suite.pool.connect();
+      return Object.assign(Object.create(null) as PoolClient, {
+        release: client.release.bind(client),
+        query: async (text: string, values?: unknown[]) => {
+          const result = await client.query(text, values);
+          if (text === "BEGIN")
+            await client.query("SELECT set_config('search_path', quote_ident(current_schema()) || ',pg_catalog', true)");
+          if (!moved && text.includes(marker)) {
+            await client.query("SET LOCAL test.clock_delta = '-2 hours'");
+            moved = (await client.query<{ moved: boolean }>(`SELECT statement_timestamp() -
+              pg_catalog.statement_timestamp() = interval '-2 hours' AS moved`)).rows[0]!.moved;
+          }
+          return result;
+        },
+      });
+    } } as Pool;
+    const result = await eraseConsentStep(pool, id, await era());
+    expect({ moved, result, rows: await everything(id) })
+      .toEqual({ moved: true, result: { status: "not_due", deleted: 0 }, rows: before });
+    await gone(id);
+  });
+
+  it("accepts t as the outer friendship alias", async () => {
+    const { id } = await endedPair();
+    const result = await sql(`SELECT ${consentEraseWorkSql("t")} AS work FROM friendships t WHERE t.id = $1`, [id])
+      .catch((error: unknown) => error);
+    expect(result).toEqual([{ work: true }]);
+  });
+
+  it("ignores an unrelated lock chain", async () => {
+    const other = await isolatedDatabase();
+    let first: Promise<unknown> | undefined, second: Promise<unknown> | undefined;
+    const [holder, one, two] = await Promise.all([other.pool.connect(), other.pool.connect(), other.pool.connect()]);
+    const lock = "LOCK TABLE pair_notice IN ACCESS EXCLUSIVE MODE";
+    const waiting = async () => (await sql(`SELECT 1 FROM pg_stat_activity
+      WHERE application_name = $1 AND cardinality(pg_blocking_pids(pid)) > 0`, [other.redisPrefix])).length;
+    try {
+      await Promise.all([holder, one, two].map((client) => client.query("BEGIN")));
+      await holder.query(lock);
+      first = one.query(lock);
+      await expect.poll(waiting).toBe(1);
+      second = two.query(lock);
+      await expect.poll(waiting).toBe(2);
+      expect(await chained(0, 0, 0)).toBe(0);
+    } finally {
+      await holder.query("ROLLBACK"); await first;
+      await one.query("ROLLBACK"); await second; await two.query("ROLLBACK");
+      for (const client of [holder, one, two]) client.release();
+      await other.close();
+    }
   });
 
   it("has the loop of the mode `all` as its only caller in src/", async () => {
