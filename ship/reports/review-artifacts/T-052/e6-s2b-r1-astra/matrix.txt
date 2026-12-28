@@ -1,0 +1,46 @@
+it("Astra: compare against original usage on lines, after deleting requests and reports and after lift",async()=>{
+ const original=async(id)=>{
+   const u="(a.profile_set OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender=a.id) OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient=a.id AND NOT r.held AND (r.status='accepted' OR (r.status='declined' AND a.status<>'closed'))) OR EXISTS (SELECT 1 FROM reports p WHERE p.reporter=a.id))";
+   return (await query("SELECT bool_or(a.id=$1 AND "+u+") AS used,(count(*) FILTER(WHERE a.created_at>now()-interval '30 days' AND "+u+"))::int AS recent FROM accounts a WHERE a.id=$1 OR a.line_id=(SELECT line_id FROM accounts WHERE id=$1)",[id])).rows[0];
+ };
+ const other=await seed("active");
+ let n=0;
+ for(const state of ["closed","banned","suspended"])for(const kind of ["none","profile","report","target","pending","accepted","declined","cancelled","expired"])for(const held of [false,true])for(const sent of [false,true]){
+  const id=await seed(state,673,kind==="profile");
+  if(state!=="closed")await asked(id,673);
+  const prior=await seed("closed",680,true);
+  await query("UPDATE accounts SET line_id=(SELECT line_id FROM accounts WHERE id=$1) WHERE id=$2",[id,prior]);
+  const old=await seed("closed",1000,true);
+  await query("UPDATE accounts SET line_id=(SELECT line_id FROM accounts WHERE id=$1),created_at=now()-interval '31 days' WHERE id=$2",[id,old]);
+  const report=["report","target"].includes(kind);
+  if(report)await query("INSERT INTO reports(id,reporter,target,context,category,created_at,retain_until) VALUES($1,$2,$3,'profile','other',now(),now()+interval '1 day')",[randomUUID(),kind==="report"?id:other,kind==="report"?other:id]);
+  else if(!["none","profile"].includes(kind))await query("INSERT INTO friend_requests(id,sender,recipient,status,held,intro_prompt_id,created_at,expires_at) VALUES ($1,$2,$3,$4,$5,'hello',now()-interval '29 days',now()-interval '15 days')",[randomUUID(),sent?id:other,sent?other:id,kind,held]);
+  const expected=await original(id);
+  const check=async(value)=>expect(await accountUsage(suite.pool,id),JSON.stringify({state,kind,held,sent})).toEqual(value);
+  await check(expected);
+  expect(await step(id)).toBe(true);
+  await check(expected);
+  await query("DELETE FROM friend_requests WHERE sender=$1 OR recipient=$1",[id]);
+  await check(expected);
+  await query("DELETE FROM reports WHERE reporter=$1 OR target=$1",[id]);
+  await check(report?{used:false,recent:1}:expected);
+  if(state!=="closed"){
+    expect(await lift({pool:suite.pool,delivery:new Delivery(undefined)},"s1",id)).toMatchObject({answer:"done"});
+    await check(report||(!sent&&kind==="declined")?{used:false,recent:1}:expected);
+  }
+  n++;
+ }
+ console.log("original-rule comparisons",n);
+},60000);
+it("Astra: marks survive or advance without requests, old rows excluded",async()=>{
+ for(const mark of ["answered","reached"])for(const state of ["closed","banned"])for(const profile of [false,true]){
+  const id=await seed(state,673,profile);
+  if(state!=="closed")await asked(id,673);
+  await query("UPDATE accounts SET used=$2,created_at=NULL WHERE id=$1",[id,mark]);
+  const expected={used:profile||mark==="reached"||state!=="closed",recent:0};
+  expect(await accountUsage(suite.pool,id)).toEqual(expected);
+  expect(await step(id)).toBe(true);
+  expect((await accountRow(id)).used).toBe(profile?"reached":mark);
+  expect(await accountUsage(suite.pool,id)).toEqual(expected);
+ }
+});

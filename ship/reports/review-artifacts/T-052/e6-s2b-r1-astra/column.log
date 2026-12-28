@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/map.test.ts > erase map against fresh migrations
+044 added astra_extra
+
+stdout | src/safety/erase/map.test.ts
+LOADED column ["/src/db.ts","await db.query(await readFile(new URL(file, directory), \"utf8\"));","await db.query(await readFile(new URL(file,directory),\"utf8\"));\n   if(file.startsWith(\"044\")){await db.query(\"ALTER TABLE accounts ADD COLUMN astra_extra int\");console.log(\"044 added astra_extra\")}"]
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed | 41 skipped) 3091ms
+   ❯ erase map against fresh migrations (12)
+     × names exactly the migrated columns and prevents sensitive text samples 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.astra_extra' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts.astra_extra",
++ ]
+
+ ❯ checkColumns src/safety/erase/map.test.ts:311:80
+    309|       }
+    310|     }
+    311|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+    312|   }
+    313|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 skipped (42)
+   Start at  05:45:36
+   Duration  5.34s (tests 60%, transform 23%, import 17%)
+

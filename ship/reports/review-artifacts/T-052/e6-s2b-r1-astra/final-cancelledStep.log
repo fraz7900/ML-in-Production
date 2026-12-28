@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED cancelledStep ["/safety/erase/profile-step.ts","${observedUseRankSql}","${observedUseRankSql.replace(\"r.status = 'accepted'\",\"r.status IN ('accepted','cancelled')\")}"]
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 34ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 28ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 22ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 17ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 11ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 282ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 27ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 14ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 17ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 20ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 16ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 17ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 25ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 19ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 17ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 18ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 13ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 124ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: compare both answers after removing the request, then after lift 34ms
+ × src/safety/erase/profile-step.test.ts > profile erasure step > Astra: cancelled incoming is not accepted 19ms
+   → expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: refuse 1 microsecond before the line threshold, accept at equality 19ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: a long bar alone still has no permanent end 10ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: clock also refuses at 671.5 hours with line ahead 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > Astra: cancelled incoming is not accepted
+AssertionError: expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+
+- Expected
++ Received
+
+  {
+-   "recent": 0,
+-   "used": false,
++   "recent": 1,
++   "used": true,
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:175:45
+    155|     await expect(query("UPDATE accounts SET erased_at = now() WHERE id…
+    156|   });
+    157| });
+       |    ^
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  05:48:42
+   Duration  3.92s (tests 76%, transform 16%, import 8%)
+

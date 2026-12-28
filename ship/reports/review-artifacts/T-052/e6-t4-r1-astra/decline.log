@@ -1,0 +1,89 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/asked-erased.test.ts
+LOADED decline report
+
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one 594ms
+ × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one 492ms
+   → expected [] to deeply equal [ { action: 'refused', …(1) } ]
+ × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one 598ms
+   → expected [] to deeply equal [ { action: 'refused', …(1) } ]
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one
+AssertionError: expected [] to deeply equal [ { action: 'refused', …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "action": "refused",
+-     "report_id": "rpt_dd_BhqMQFZNeVVdmVAA01vZq",
+-   },
+- ]
++ []
+
+ ❯ src/staff/asked-erased.test.ts:134:74
+    132|       expect(screen).toContain(`${QUESTION} `);
+    133|       expect(screen.includes(NOT_STORED)).toBe(typed === "yes");
+    134|       expect((await t.lines()).filter((line) => line.action !== "list"…
+       |                                                                          ^
+    135|     });
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one
+AssertionError: expected [] to deeply equal [ { action: 'refused', …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "action": "refused",
+-     "report_id": "rpt_kbocTMasxuQn6MCdVW4A9lOH",
+-   },
+- ]
++ []
+
+ ❯ src/staff/asked-erased.test.ts:134:74
+    132|       expect(screen).toContain(`${QUESTION} `);
+    133|       expect(screen.includes(NOT_STORED)).toBe(typed === "yes");
+    134|       expect((await t.lines()).filter((line) => line.action !== "list"…
+       |                                                                          ^
+    135|     });
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 20 skipped (23)
+   Start at  05:47:50
+   Duration  5.26s (tests 76%, transform 17%, import 7%)
+
+Check test count and assertion for decline

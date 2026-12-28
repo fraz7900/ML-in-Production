@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED replay ["/safety/erase/profile-step.ts","AND a.profile_erased_at IS NULL",""]
+
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 2 failed) 2970ms
+   ❯ profile erasure step (18)
+     × keeps a barred account's shell and allows staff to lift it into closed 56ms
+     × keeps an existing usage mark and does nothing on replay 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:82:28
+     80|       call_settings_revision: "1", profile_set: false,
+     81|     });
+     82|     expect(await step(id)).toBe(false);
+       |                            ^
+     83|     expect(await accountRow(id)).toEqual(after);
+     84|     const delivery = new Delivery(undefined);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+AssertionError: expected { …(28) } to deeply equal { …(28) }
+
+- Expected
++ Received
+
+@@ -16,11 +16,11 @@
+    "interests": [],
+    "languages": [],
+    "line_id": "f36974a4-b171-4aab-b1f4-655f46542f53",
+    "lock_seq": 189000026,
+    "practice_requests": false,
+-   "profile_erased_at": 2026-12-28T10:45:19.861Z,
++   "profile_erased_at": 2026-12-28T10:45:19.883Z,
+    "profile_set": false,
+    "quiet_hours": null,
+    "receive_calls": false,
+    "status": "closed",
+    "status_reason": null,
+
+ ❯ src/safety/erase/profile-step.test.ts:137:34
+    135|     expect(erased.used).toBe("reached");
+    136|     const replayed = await step(id);
+    137|     expect(await accountRow(id)).toEqual(erased);
+       |                                  ^
+    138|     expect(replayed).toBe(false);
+    139|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  05:45:16
+   Duration  4.07s (tests 75%, transform 17%, import 8%)
+

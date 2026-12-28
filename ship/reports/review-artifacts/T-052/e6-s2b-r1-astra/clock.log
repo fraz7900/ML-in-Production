@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED clock ["/safety/erase/ended.ts","LEAST(line + interval '48 hours', statement_timestamp())","statement_timestamp()"]
+
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 1 failed) 3043ms
+   ❯ profile erasure step (18)
+     × waits for the line 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:44:30
+     42|       if (offset === null) await query("DELETE FROM erase_line");
+     43|       else await line(offset);
+     44|       expect(await step(id)).toBe(false);
+       |                              ^
+     45|       expect((await accountRow(id)).bio).toBe("Profile to clear");
+     46|       await query("UPDATE accounts SET closed_at = now() - interval '6…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:44:56
+   Duration  4.84s (tests 64%, transform 26%, import 9%)
+

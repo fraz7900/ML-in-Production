@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/asked-erased.test.ts
+LOADED next menu
+
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 619ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 474ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account 350ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter 1026ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person 935ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone 446ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone 536ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody 465ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader 316ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false) 445ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true) 469ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 424ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one 569ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one 1662ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one 520ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends 488ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier 513ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends 483ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased 469ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false) 480ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 362ms
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns
+stdout | src/staff/k3e-repro.test.ts
+LOADED next menu
+
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 386ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 572ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 772ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 557ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 545ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 467ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 590ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 416ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 512ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 423ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 430ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 557ms
+
+ Test Files  2 passed (2)
+      Tests  33 passed | 2 skipped (35)
+   Start at  05:48:42
+   Duration  23.30s (tests 93%, transform 4%, import 3%)
+

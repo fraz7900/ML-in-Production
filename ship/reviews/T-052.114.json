@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f",
+  "base": "4a271561ee249080401f25be70235ce1a3e04e5a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "158e455f-6c8e-4982-9f4c-eb6594bff46c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts"
+  ],
+  "written_at": "2026-12-28T10:52:40.598547+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1420",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts",
+      "line": 39,
+      "title": "The clock tests allow erasure one hour early",
+      "evidence": "[ordinary mistake] Changing 672 hours to 671 left all 18 profile tests green. The supplied negative cases have two hours of slack. A line one microsecond short and a clock 671.5 hours past closure both permitted premature erasure with the mutant. Both refused on the head, which also accepted equality on the line.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s2b-r1-astra/ — proof.sh and final.sh with proof.config.mjs, final-probes.txt and final-baseline.log. proof-early.log (18 passed), final-early.log (2 AssertionError failures of 23).",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1421",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts",
+      "line": 68,
+      "title": "The bar-only case never ages the bar past the cutoff",
+      "evidence": "[ordinary mistake] The seed's 673 hours only applies to closed_at for a closed account. Migration 042 stamps a fresh bar on the suspended fixture. Including barred_at in the earliest end incorrectly erases a long-barred account without any deletion, but passes all 18 tests. Insert an 800-hour-old ban and assert its age before expecting refusal. Updating the timestamp later is ineffective under 042.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s2b-r1-astra/ — proof.sh and final.sh with proof.config.mjs, final-probes.txt and final-baseline.log. proof-barred.log (18 passed), final-barred.log (1 AssertionError failure of 23).",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts",
+      "line": 117,
+      "title": "The usage test leaves declined evidence in place and omits incoming cancellations",
+      "evidence": "[ordinary mistake] Removing the read of stored answered passes all 18 because the declined row is still visible until lift. Removing that request before lift reveals false and 0 instead of true and 1. Independently, treating incoming cancellations as accepted only when writing the stored mark also passes all 18. The added comparison catches true and 1 instead of false and 0 after erasure. Both cases give the correct answer and count on the actual head.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s2b-r1-astra/ — proof.sh and final.sh with proof.config.mjs, final-probes.txt and final-baseline.log. proof-answer.log and proof-cancelledStep.log (18 passed each), final-answer.log and final-cancelledStep.log (1 AssertionError failure of 23 each).",
+      "decision": null
+    }
+  ]
+}

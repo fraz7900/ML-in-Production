@@ -1,0 +1,41 @@
+it("Astra: compare both answers after removing the request, then after lift",async()=>{
+  const id=await seed('suspended'),other=await seed('active');
+  await asked(id,673);
+  await query("INSERT INTO friend_requests(id,sender,recipient,status,held,intro_prompt_id,created_at,expires_at) VALUES($1,$2,$3,'declined',false,'hello',now()-interval '29 days',now()-interval '15 days')",[randomUUID(),other,id]);
+  const answer={used:true,recent:1};
+  expect(await accountUsage(suite.pool,id)).toEqual(answer);
+  expect(await step(id)).toBe(true);
+  expect((await accountRow(id)).used).toBe("answered");
+  expect((await query("DELETE FROM friend_requests WHERE recipient=$1",[id])).rowCount).toBe(1);
+  expect(await accountUsage(suite.pool,id)).toEqual(answer);
+  expect(await lift({pool:suite.pool,delivery:new Delivery(undefined)},"s1",id)).toMatchObject({answer:"done"});
+  expect(await accountUsage(suite.pool,id)).toEqual({used:false,recent:0});
+});
+it("Astra: cancelled incoming is not accepted",async()=>{
+  const id=await seed('closed'),other=await seed('active');
+  await query("INSERT INTO friend_requests(id,sender,recipient,status,held,intro_prompt_id,created_at,expires_at) VALUES($1,$2,$3,'cancelled',false,'hello',now()-interval '29 days',now()-interval '15 days')",[randomUUID(),other,id]);
+  expect(await accountUsage(suite.pool,id)).toEqual({used:false,recent:0});
+  expect(await step(id)).toBe(true);
+  expect(await accountUsage(suite.pool,id)).toEqual({used:false,recent:0});
+});
+it("Astra: refuse 1 microsecond before the line threshold, accept at equality",async()=>{
+ const id=await seed();
+ await query("UPDATE accounts SET closed_at=(SELECT line FROM erase_line)-interval '624 hours'+interval '1 microsecond' WHERE id=$1",[id]);
+ expect(await step(id)).toBe(false);
+ await query("UPDATE erase_line SET line=line+interval '1 microsecond'");
+ expect(await step(id)).toBe(true);
+});
+
+it("Astra: a long bar alone still has no permanent end",async()=>{
+ const id=newOpaqueId("acct");
+ await query("INSERT INTO accounts(id,handle,terms_version,declared_adult,status,bio,created_at,barred_at) VALUES ($1,$1,current_date,true,'banned','Profile to clear',now()-interval '840 hours',now()-interval '800 hours')",[id]);
+ expect((await query("SELECT barred_at < now()-interval '799 hours' AS aged FROM accounts WHERE id=$1",[id])).rows[0].aged).toBe(true);
+ expect(await step(id)).toBe(false);
+ expect((await accountRow(id)).bio).toBe("Profile to clear");
+});
+it("Astra: clock also refuses at 671.5 hours with line ahead",async()=>{
+ const id=await seed("closed",671.5);
+ await line(4);
+ expect(await step(id)).toBe(false);
+});
+

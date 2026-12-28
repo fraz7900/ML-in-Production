@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED lower ["/safety/erase/profile-step.ts","array_position(ARRAY['no', 'answered', 'reached'], a.used)","1"]
+
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 1 failed) 3481ms
+   ❯ profile erasure step (18)
+     × keeps an existing usage mark and does nothing on replay 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+AssertionError: expected 'no' to be 'reached' // Object.is equality
+
+Expected: "reached"
+Received: "no"
+
+ ❯ src/safety/erase/profile-step.test.ts:135:25
+    133|     expect(await step(id)).toBe(true);
+    134|     const erased = await accountRow(id);
+    135|     expect(erased.used).toBe("reached");
+       |                         ^
+    136|     const replayed = await step(id);
+    137|     expect(await accountRow(id)).toEqual(erased);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:45:21
+   Duration  4.88s (tests 73%, transform 18%, import 8%)
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago)
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago)
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+ ↓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: queue real lift, ban, second eraser both orders, step first=true 324ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: queue real lift, ban, second eraser both orders, step first=false 225ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: line advances while waiting for key, clock threshold crosses during wait 186ms
+shared 55P03 254.3595690000002
+row 55P03 255.40560200000073
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: shared key and independent row wait timeouts reject, no change and retry 581ms
+slow statement 57014 canceling statement due to statement timeout 1001.6170860000002
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: slow statement rolls back; later run succeeds 1041ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: all stale active-only writes and old transaction begun before erasure 31ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 18 skipped (24)
+   Start at  05:46:17
+   Duration  6.38s (tests 77%, transform 16%, import 7%)
+

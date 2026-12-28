@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED replayDrops ["/safety/erase/profile-step.ts","if (!await lockAccountForStatus(db, accountId)) return false;","if (!await lockAccountForStatus(db, accountId)) return false;\n    if ((await db.query(\"UPDATE accounts SET used='no' WHERE id=$1 AND profile_erased_at IS NOT NULL\",[accountId])).rowCount) return false;"]
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 43ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 34ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 25ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 17ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 18ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 291ms
+ × src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 44ms
+   → expected { …(28) } to deeply equal { …(28) }
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 33ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 30ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 29ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 28ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 25ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 50ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 33ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 30ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 37ms
+ × src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 29ms
+   → expected { …(28) } to deeply equal { …(28) }
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 287ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+AssertionError: expected { …(28) } to deeply equal { …(28) }
+
+- Expected
++ Received
+
+@@ -24,7 +24,7 @@
+    "receive_calls": false,
+    "status": "suspended",
+    "status_reason": "rules",
+    "suspended_until": 2026-12-29T10:47:31.497Z,
+    "terms_version": null,
+-   "used": "reached",
++   "used": "no",
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:83:34
+     81|     });
+     82|     expect(await step(id)).toBe(false);
+     83|     expect(await accountRow(id)).toEqual(after);
+       |                                  ^
+     84|     const delivery = new Delivery(undefined);
+     85|     expect(await lift({ pool: suite.pool, delivery }, "s1", id)).toMat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+AssertionError: expected { …(28) } to deeply equal { …(28) }
+
+- Expected
++ Received
+
+@@ -24,7 +24,7 @@
+    "receive_calls": false,
+    "status": "closed",
+    "status_reason": null,
+    "suspended_until": null,
+    "terms_version": null,
+-   "used": "reached",
++   "used": "no",
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:137:34
+    135|     expect(erased.used).toBe("reached");
+    136|     const replayed = await step(id);
+    137|     expect(await accountRow(id)).toEqual(erased);
+       |                                  ^
+    138|     expect(replayed).toBe(false);
+    139|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  05:47:28
+   Duration  3.84s (tests 69%, transform 22%, import 10%)
+

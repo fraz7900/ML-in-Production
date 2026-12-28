@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED answer ["/auth/replace.ts","OR (a.used = 'answered' AND a.status <> 'closed')",""]
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 50ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 30ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 57ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 19ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 15ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 317ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 68ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 72ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 20ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 34ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 51ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 26ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 78ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 22ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 29ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 51ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 25ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 457ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  05:47:01
+   Duration  5.70s (tests 75%, transform 17%, import 8%)
+

@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED cancel ["/auth/replace.ts","r.status = 'accepted'","r.status IN ('accepted','cancelled')"]
+
+ ❯ src/safety/erase/profile-step.test.ts (21 tests | 1 failed) 3714ms
+   ❯ profile erasure step (21)
+     × Astra: cancelled incoming is not accepted 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > Astra: cancelled incoming is not accepted
+AssertionError: expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+
+- Expected
++ Received
+
+  {
+-   "recent": 0,
+-   "used": false,
++   "recent": 1,
++   "used": true,
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:173:45
+    155|     await expect(query("UPDATE accounts SET erased_at = now() WHERE id…
+    156|   });
+    157| });
+       |    ^
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  05:46:16
+   Duration  5.36s (tests 71%, transform 19%, import 9%)
+

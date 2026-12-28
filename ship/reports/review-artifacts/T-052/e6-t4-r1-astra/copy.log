@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read before
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read after
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read between
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read rollback
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline before
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline between
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline rollback
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > linked replacements, erased reader, preserved report, incoming and outgoing block, failed log
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > m decline, m accept, preserve, Enter and changed question with no duplicate open
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after the cause was withdrawn
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > retained friend call alongside missing row
+[
+  'Report: other, from a call, 2026-11-29 02:39 UTC (1 of 2)',
+  'Words of the reporter:',
+  '(no text)',
+  'Call: friend call, 2026-11-29 01:39 UTC, answered, the reporter called',
+  'Whether the two were friends is not stored any more.',
+  'The reporter has blocked the reported person: no.',
+  '',
+  'Reported person:',
+  'This account is closed. If the person has registered again, that is not seen here.',
+  'Interests and languages of the reported account: not stored any more.',
+  'Bio now: not shown.',
+  'Reported account made: 29 days ago',
+  'Now: closed',
+  'Other reports about this person: 1, by 0 other people; 1 by this reporter.',
+  'Of the other reports, closed as no breach: 0, as false: 0.',
+  '  other: 1 by 1 person',
+  'Earlier decisions: none',
+  '',
+  'Reporter:',
+  '│ h2_llvJkO',
+  'Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.'
+]
+
+ × ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > retained friend call alongside missing row 611ms
+   → expected [ …(21) ] to not include 'Whether the two were friends is not s…'
+ ↓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > erasure and row removal both commit immediately before relationship lookup
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > retained friend call alongside missing row
+AssertionError: expected [ …(21) ] to not include 'Whether the two were friends is not s…'
+ ❯ ../../../../data/t052-t4-a/probe.test.ts:141:50
+    139|     expect(v.friendship).toBe('not_stored')
+    140|     expect(screen).toContainEqual(expect.stringMatching(/^Call: friend…
+    141|     if(process.env.CHECK_COPY)expect(screen).not.toContain('Whether th…
+       |                                                  ^
+    142|  })
+    143|  it('erasure and row removal both commit immediately before relationsh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  05:39:55
+   Duration  4.35s (tests 60%, transform 26%, import 14%)
+

@@ -1,0 +1,136 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read before
+barrier before FROM friendships WHERE 1261907 1261916
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read before 282ms
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read after
+barrier after FROM friendships WHERE 1261907 1261916
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read after 328ms
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read between
+barrier after FROM friendships WHERE 1261907 1261916
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read between 413ms
+ × ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read rollback 1604ms
+   → new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline before
+barrier before FROM friendships WHERE 1261907 1261927
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline before 276ms
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after
+barrier after FROM friendships WHERE 1261907 1261927
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after 260ms
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline between
+barrier after FROM friendships WHERE 1261907 1261927
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline between 389ms
+ × ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline rollback 251ms
+   → new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > linked replacements, erased reader, preserved report, incoming and outgoing block, failed log 323ms
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > m decline, m accept, preserve, Enter and changed question with no duplicate open
+[
+  [
+    'You know one of these two people. Read it anyway? Type yes: ',
+    true
+  ],
+  [
+    "What was between you and these people may be erased, so we can't tell whether you knew them. Do you want to open it? Type yes: ",
+    true
+  ],
+  [
+    "What was between you and these people may be erased, so we can't tell whether you knew them. Do you want to open it? Type yes: ",
+    true
+  ]
+] [
+  [ false, 1 ],
+  [ false, 1 ],
+  [ false, 1 ],
+  [ false, 1 ],
+  [ true, 2 ],
+  [ true, 2 ],
+  [ true, 2 ]
+] [
+  { action: 'list', report_id: null },
+  { action: 'open_report', report_id: 'rpt_oHi4pTdW5qD1WH7DEBgnbafH' },
+  { action: 'refused', report_id: 'rpt_g0Aeujf--XeGgt6VVpRyXAsC' },
+  { action: 'open_report', report_id: 'rpt_g0Aeujf--XeGgt6VVpRyXAsC' },
+  { action: 'preserve', report_id: 'rpt_g0Aeujf--XeGgt6VVpRyXAsC' },
+  { action: 'list', report_id: null }
+]
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > m decline, m accept, preserve, Enter and changed question with no duplicate open 471ms
+ × ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after the cause was withdrawn 227ms
+   → new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+stdout | ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > retained friend call alongside missing row
+[
+  'Report: other, from a call, 2026-11-29 02:39 UTC (1 of 2)',
+  'Words of the reporter:',
+  '(no text)',
+  'Call: friend call, 2026-11-29 01:39 UTC, answered, the reporter called',
+  'Whether the two were friends is not stored any more.',
+  'The reporter has blocked the reported person: no.',
+  '',
+  'Reported person:',
+  'This account is closed. If the person has registered again, that is not seen here.',
+  'Interests and languages of the reported account: not stored any more.',
+  'Bio now: not shown.',
+  'Reported account made: 29 days ago',
+  'Now: closed',
+  'Other reports about this person: 1, by 0 other people; 1 by this reporter.',
+  'Of the other reports, closed as no breach: 0, as false: 0.',
+  '  other: 1 by 1 person',
+  'Earlier decisions: none',
+  '',
+  'Reporter:',
+  '│ h37_cKuOhx',
+  'Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.'
+]
+
+ ✓ ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > retained friend call alongside missing row 286ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > read rollback
+ FAIL  ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline rollback
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ ../../../../data/t052-t4-a/probe.test.ts:59:35
+ ❯ go ../../../../data/t052-t4-a/probe.test.ts:37:10
+ ❯ Client.value ../../../../data/t052-t4-a/probe.test.ts:40:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 495, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_06hHBfBqixDftUGqyhpZzMIY, null, h11_pZzMIY, null, 2026-12-16, t, declared, active, {music}, {en}, t, null, f, 1, 2000011, 2026-11-28 20:39:14.047205+00, null, null, null, null, t, null, null, , null, no, 2026-12-28 10:39:14.079359+00, null).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_w__c2uh2mrcgsladxwixygvk', table: 'accounts', dataType: undefined, constraint: 'accounts_profile_erased_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-t4-a/probe.test.ts > Astra T4 > decline after the cause was withdrawn
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ ../../../../data/t052-t4-a/probe.test.ts:122:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 514, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_cH8gCzON1XtJtgBaLhsFuPAl, null, h35_sFuPAl, null, null, f, declared, closed, {}, {}, f, null, f, 1, 2000035, 2026-11-28 20:39:16.263428+00, null, null, daca5c67-e698-45b5-9356-5568c0cc278d, 2026-11-29 05:39:16.270057+00, f, null, null, , null, no, null, null).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_w__c2uh2mrcgsladxwixygvk', table: 'accounts', dataType: undefined, constraint: 'accounts_profile_erased_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)
+   Start at  05:39:09
+   Duration  6.94s (tests 87%, transform 9%, import 4%)
+

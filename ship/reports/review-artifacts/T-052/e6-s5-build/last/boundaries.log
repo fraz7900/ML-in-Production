@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s5
+
+ ❯ boundaries.probe.test.ts (10 tests | 3 failed) 6603ms
+   × a signed room webhook overlaps erasure (erase reaches DELETE first false) 270ms
+   × rolls back a killed database session mid-batch and restarts from each preceding commit 244ms
+   × propagates PostgreSQL 57014 and leaves the batch intact when the one-second budget expires 1250ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  boundaries.probe.test.ts > a signed room webhook overlaps erasure (erase reaches DELETE first false)
+AssertionError: expected 'waits_for_room' to be 'deleted_batch' // Object.is equality
+
+Expected: "deleted_batch"
+Received: "waits_for_room"
+
+ ❯ boundaries.probe.test.ts:97:57
+     95|     expect((await sent)?.status).toBe(204);
+     96|     await retryInbox(on);
+     97|     if (!eraseFirst) expect((await call.step()).status).toBe("deleted_…
+       |                                                         ^
+     98|     await expectGone(call.id);
+     99|     expect(rooms).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  boundaries.probe.test.ts > rolls back a killed database session mid-batch and restarts from each preceding commit
+AssertionError: expected { calls: 120, participants: +0 } to deeply equal { calls: 120, participants: 240 }
+
+- Expected
++ Received
+
+  {
+    "calls": 120,
+-   "participants": 240,
++   "participants": 0,
+  }
+
+ ❯ boundaries.probe.test.ts:162:35
+    160|         expect((await pool.query("SELECT pg_terminate_backend($1) AS t…
+    161|         await killed;
+    162|         expect(await remaining()).toEqual({ calls: before, participant…
+       |                                   ^
+    163|       } finally { await gate.query("ROLLBACK"); gate.release(); }
+    164|       expect(await call.step()).toEqual({ status: "deleted_batch", del…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  boundaries.probe.test.ts > propagates PostgreSQL 57014 and leaves the batch intact when the one-second budget expires
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ boundaries.probe.test.ts:180:112
+    178|     await expect(call.step()).rejects.toMatchObject({ code: "57014" });
+    179|     expect((await suite.pool.query("SELECT 1 FROM calls WHERE id = $1"…
+    180|     expect((await suite.pool.query("SELECT 1 FROM call_participants WH…
+       |                                                                                                                ^
+    181|   } finally { await suite.pool.query("DROP TRIGGER s5_expire ON call_p…
+    182|   expect((await call.step()).status).toBe("deleted_batch");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+   Start at  01:29:33
+   Duration  8.05s (tests 83%, transform 11%, import 6%)
+

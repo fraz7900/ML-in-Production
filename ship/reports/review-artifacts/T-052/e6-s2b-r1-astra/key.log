@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED key ["/safety/erase/profile-step.ts","if (!await lockAccountForStatus(db, accountId)) return false;",""]
+
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 1 failed) 3767ms
+   ❯ profile erasure step (18)
+     × holds the account key before attempting the write 39ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write
+AssertionError: promise resolved "true" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+true
+
+ ❯ src/safety/erase/profile-step.test.ts:61:29
+     59|     await transact(suite.pool, async (db) => {
+     60|       expect(await lockAccountForStatus(db, id)).toBeDefined();
+     61|       await expect(step(id)).rejects.toMatchObject({ code: "55P03" });
+       |                             ^
+     62|     });
+     63|     expect((await accountRow(id)).bio).toBe("Profile to clear");
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:59:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:45:26
+   Duration  5.00s (tests 77%, transform 15%, import 8%)
+

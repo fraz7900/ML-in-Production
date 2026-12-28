@@ -1,0 +1,151 @@
+async function withApp(fn){
+ const {buildApp}=await import("../../app.js");
+ const {idleMedia}=await import("../../pair-lock-harness.js");
+ const {callPeople}=await import("../../test-call-ends.js");
+ const {RateLimiter}=await import("../../limits.js");
+ const {vi}=await import("vitest");
+ const mock=vi.spyOn(RateLimiter.prototype,"check").mockResolvedValue();
+ const app=buildApp({config:suite.config,pool:suite.pool,redisPrefix:suite.redisPrefix,media:idleMedia,log:()=>{}});
+ try{await app.ready();await fn(callPeople(app,suite.pool),mock,app)}
+ finally{await app.close();mock.mockRestore()}
+}
+const services=()=>({pool:suite.pool,delivery:new Delivery(undefined),config:suite.config});
+const profile={interests:["music"],languages:["en"],bio:"Blue skies"};
+it("Astra: call settings authorized before closure, queued on both sides of step",async()=>withApp(async({person,send})=>{
+ const {closeAccount}=await import("../../auth/close-account.js");
+ for(const first of [true,false]){
+  const who=await person(),id=who.accountId;
+  const settings=()=>send("PUT","/v1/me/call-settings",who,{receiveCalls:true,quietHours:{startUtcMinute:30,endUtcMinute:90}});
+  expect((await settings()).statusCode).toBe(200);
+  const seq=(await accountRow(id)).lock_seq;
+  const wait=async(n)=>{
+    for(let i=0;i<90;i++){
+      const r=await query("SELECT pid FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND classid=0 AND objid=$1 AND objsubid=2 AND NOT granted",[seq]);
+      if(r.rowCount===n)return;
+      await new Promise(r=>setTimeout(r,2));
+    }
+    throw Error("did not observe wait "+n);
+  };
+  let erasure,request;
+  await transact(suite.pool,async db=>{
+    const key=await lockAccountForStatus(db,id);
+    const close=await closeAccount({db,services:services(),deliver:Object.assign(()=>{},{required:()=>{}})},key,{onlyIf:"not-closed",heldCall:"leave",mark:"none",erase:"nothing",between:"nothing"});
+    expect(close).toBeDefined();
+    await db.query("UPDATE accounts SET closed_at=now()-interval '673 hours' WHERE id=$1",[id]);
+    if(first)erasure=step(id).catch(e=>e);
+    else request=Promise.resolve(settings());
+    await wait(1);
+    if(first)request=Promise.resolve(settings());
+    else erasure=step(id).catch(e=>e);
+    await wait(2);
+  });
+  expect(await erasure).toBe(true);
+  expect((await request).statusCode).toBe(401);
+  expect(await accountRow(id)).toMatchObject({receive_calls:false,quiet_hours:null,call_settings_revision:"1"});
+ }
+}));
+async function age(id){
+ await query("UPDATE accounts SET created_at=now()-interval '700 hours',closed_at=closed_at-interval '673 hours',barred_at=barred_at-interval '673 hours' WHERE id=$1",[id]);
+ await query("UPDATE account_erasures SET asked_at=asked_at-interval '673 hours',due_at=due_at-interval '673 hours',sign_in_kept_until=sign_in_kept_until-interval '673 hours' WHERE account_id=$1",[id]);
+}
+it("Astra: aged real closures, old requests, staff report and reads",async()=>withApp(async({person,send,enabled,block,closing})=>{
+ const {ban,suspend,emptyBio}=await import("../../staff/decide.js");
+ const {readReport}=await import("../../staff/report.js");
+ const {reportScreen}=await import("../../staff/screens.js");
+ const {closeForPerson}=await import("../../staff/codes.js");
+ for(const how of ["active","suspended","banned","staff","replacement"]){
+   const who=await person(),id=who.accountId,other=await person();
+   expect((await send("PUT","/v1/me/profile",who,profile)).statusCode).toBe(200);
+   const f=await enabled(who,other);
+   const ring=await send("POST","/v1/calls",who,{friendshipId:f});
+   expect(ring.statusCode).toBe(201);
+   const callId=ring.json().id;
+   expect((await send("POST","/v1/calls/"+callId+"/actions",other,{callId,action:"decline"})).statusCode).toBe(200);
+   const register=await closing(who);
+   expect((await send("POST","/v1/reports",other,{targetAccountId:id,context:"profile",category:"other"})).statusCode).toBe(204);
+   const report=(await query("SELECT id FROM reports WHERE target=$1",[id])).rows[0].id;
+   if(how==="suspended")expect((await suspend(services(),"s1",id,{reason:"rules",until:"until_lifted"})).answer).toBe("done");
+   if(how==="banned")expect((await ban(services(),"s1",id,{reason:"rules"})).answer).toBe("done");
+   expect(await step(id)).toBe(false);
+   if(how==="staff")expect((await closeForPerson(services(),"s1",id)).answer).toBe("done");
+   else if(how==="replacement")expect((await register()).statusCode).toBe(201);
+   else {
+    expect((await send("DELETE","/v1/account",who)).statusCode).toBe(200);
+    expect((await send("DELETE","/v1/account",who)).statusCode).toBe(200);
+   }
+   expect(await step(id)).toBe(false);
+   await age(id);
+   const views=async()=>{
+    const res=[];
+    for(const path of ["/v1/profiles/"+id,"/v1/friendships","/v1/friendships/"+f+"/messages","/v1/discovery?languages=en","/v1/calls/"+callId]){
+     const response=await send("GET",path,other);
+     res.push([response.statusCode,response.body]);
+    }
+    const refused=await send("POST","/v1/calls",other,{friendshipId:f});
+    res.push([refused.statusCode,refused.body]);
+    return res;
+   };
+   const before=await views();
+   expect(before.map(x=>x[0])).toEqual([404,200,404,200,200,404]);
+   expect(await step(id)).toBe(true);
+   expect(await views()).toEqual(before);
+   expect((await accountRow(id)).used).toBe("reached");
+   expect((await send("DELETE","/v1/account",who)).statusCode).toBe(401);
+   for(const [name,payload] of [["profile",profile],["practice",{requestsOn:true}],["call-settings",{receiveCalls:true,quietHours:null}]]){
+     expect((await send("PUT","/v1/me/"+name,who,payload)).statusCode).toBe(401);
+   }
+   const seen=await readReport(suite.pool,{staff:"s1"},report);
+   expect(seen.answer).toBe("shown");
+   expect(seen.view.reported).toMatchObject({interests:[],languages:[],bio:null});
+   expect(reportScreen(seen.view,80).join(" ")).toContain("Blue skies");
+   expect((await block(other,who)).statusCode).toBe(204);
+   if(how==="banned"||how==="suspended"){
+    expect((await register()).statusCode).toBe(403);
+    expect((await emptyBio(services(),"s1",id,profile.bio)).answer).toBe("already");
+    expect((await lift(services(),"s1",id)).answer).toBe("done");
+    expect((await register()).statusCode).toBe(201);
+   }
+   expect((await accountRow(id)).bio).toBe("");
+   console.log(how,"reader statuses",before.map(x=>x[0]));
+ }
+}),60000);
+it("Astra: authenticated profile and practice writes resume after erasure",async()=>withApp(async({person,send},mock)=>{
+ for(const [path,tag,payload] of [["profile","bioWrites",profile],["practice","talkSettings",{requestsOn:true}]]){
+  const who=await person(),id=who.accountId;
+  const gate=Promise.withResolvers(),ready=Promise.withResolvers();
+  mock.mockImplementation(async name=>{if(name===tag){ready.resolve();await gate.promise}});
+  const pending=Promise.resolve(send("PUT","/v1/me/"+path,who,payload));
+  try{
+    await Promise.race([ready.promise,pending.then(r=>{throw Error("never paused "+r.statusCode)})]);
+    expect((await send("DELETE","/v1/account",who)).statusCode).toBe(200);
+    await age(id);
+    expect(await step(id)).toBe(true);
+  }finally{gate.resolve()}
+  expect((await pending).statusCode).toBe(401);
+  expect(await accountRow(id)).toMatchObject({bio:"",profile_set:false,practice_requests:false});
+ }
+}));
+it("Astra: same-line handle reuse before and after step and real rate limit",async()=>withApp(async({person,send,closing})=>{
+ for(const before of [false,true]){
+  const first=await person();
+  const used=async who=>expect((await send("PUT","/v1/me/profile",who,profile)).statusCode).toBe(200);
+  await used(first);
+  const second=(await (await closing(first))()).json();
+  await used(second);
+  await age(first.accountId);
+  const replace=await closing(second,first.handle);
+  if(before)expect(await step(first.accountId)).toBe(true);
+  const r=await replace();
+  expect(r.statusCode).toBe(201);
+  const third=r.json();
+  await used(third);
+  const refuse=await closing(third);
+  expect((await refuse()).statusCode).toBe(429);
+  if(!before)expect(await step(first.accountId)).toBe(true);
+  expect((await refuse()).statusCode).toBe(429);
+  expect(await accountUsage(suite.pool,third.accountId)).toEqual({used:true,recent:3});
+  expect(await accountRow(first.accountId)).toMatchObject({handle:"closed."+first.accountId,bio:"",used:"reached"});
+  expect(await accountRow(third.accountId)).toMatchObject({handle:first.handle,bio:profile.bio});
+ }
+}));
+

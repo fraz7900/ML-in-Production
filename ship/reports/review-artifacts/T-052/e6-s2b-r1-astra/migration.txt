@@ -1,0 +1,45 @@
+it("Astra: filled upgrade from 001 through 043 and lock duration of 044",async()=>{
+ const {Pool}=await import("pg");
+ const {readFile}=await import("node:fs/promises");
+ const {migrationFiles}=await import("../../db.js");
+ const {testDatabaseUrl}=await import("../../test-db.js");
+ const url=await testDatabaseUrl();
+ const schema="astra_"+randomUUID().replaceAll("-","");
+ await query("CREATE SCHEMA "+schema);
+ url.searchParams.set("options","-c search_path="+schema);
+ const pool=new Pool({connectionString:url.href,max:3});
+ const db=await pool.connect();
+ const dir=new URL("../../../migrations/",import.meta.url);
+ const heap=async()=> (await db.query("SELECT pg_relation_filenode('accounts') AS heap")).rows[0].heap;
+ try {
+  for(const name of await migrationFiles(dir)){
+   const sql=await readFile(new URL(name,dir),"utf8");
+   if(name.startsWith("044")){
+    await db.query("UPDATE accounts SET status='closed',line_id=gen_random_uuid(), closed_at=now()-interval '673 hours',install_hash=NULL WHERE id='legacy'");
+    await db.query("INSERT INTO account_erasures(account_id,asked_at,due_at) SELECT id,now()-interval '673 hours',now()+interval '47 hours' FROM accounts WHERE id IN ('ban','susp')");
+    await db.query("INSERT INTO accounts(id,handle,terms_version,declared_adult,status,line_id,closed_at,profile_set,bio) SELECT 'u'||i,'person'||i,current_date,true,'closed',gen_random_uuid(),now()-interval '700 hours',true,repeat('a',120) FROM generate_series(1,50000) i");
+    const original=await heap();
+    const [alter,index]=sql.split(/(?=CREATE INDEX accounts_pending)/);
+    await db.query("BEGIN");
+    const t0=performance.now();
+    await db.query(alter);
+    const t1=performance.now();
+    await db.query(index);
+    const t2=performance.now();
+    const lock=(await db.query("SELECT mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation='accounts'::regclass AND granted")).rows;
+    await db.query("COMMIT");
+    const t3=performance.now();
+    console.log({rows:50003,alter:t1-t0,index:t2-t1,throughCommit:t3-t0,lock,original,after:await heap()});
+    expect(lock).toContainEqual({mode:"AccessExclusiveLock"});
+    expect(await heap()).toBe(original);
+    expect((await db.query("SELECT count(*)::int AS n FROM accounts WHERE used='no' AND profile_erased_at IS NULL AND erased_at IS NULL AND install_id IS NULL")).rows[0].n).toBe(50003);
+    for(const id of ["legacy","susp","ban","u50000"]){
+     expect(await eraseProfileStep(pool,id)).toBe(true);
+     expect(await eraseProfileStep(pool,id)).toBe(false);
+     expect((await db.query("SELECT * FROM accounts WHERE id=$1",[id])).rows[0]).toMatchObject({terms_version:null,bio:"",profile_erased_at:expect.any(Date)});
+    }
+   } else await db.query(sql);
+   if(name.startsWith("001"))await db.query("INSERT INTO accounts(id,handle,terms_version,declared_adult,status,install_id,interests) SELECT id,id,current_date,true,s,gen_random_uuid(),'{music}' FROM (VALUES('legacy','active'),('susp','suspended'),('ban','banned')) v(id,s)");
+  }
+ } finally {db.release(true);await pool.end();await query("DROP SCHEMA "+schema+" CASCADE");}
+},60000);

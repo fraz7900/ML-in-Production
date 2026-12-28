@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts > profile erasure step
+044 minus practice_requests -- The constant default and nullable columns do not rewrite accounts. The checks scan existing rows.
+ALTER TABLE accounts
+  ADD COLUMN used text NOT NULL DEFAULT 'no' CHECK (used IN ('no', 'answered', 'reached')),
+  ADD COLUMN profile_erased_at timestamptz,
+  ADD COLUMN erased_at timestamptz,
+  ALTER COLUMN terms_version DROP NOT NULL,
+  ADD CONSTRAINT accounts_profile_erased_check CHECK (
+    (terms_version IS NULL) = (profile_erased_at IS NOT NULL)
+    AND (profile_erased_at IS NULL OR (
+      install_id IS NULL AND client_version IS NULL AND email_confirmed_at IS NULL AND quiet_hours IS NULL
+      AND interests = '{}' AND languages = '{}' AND bio = ''
+      AND NOT declared_adult AND age_assurance = 'declared' AND NOT receive_calls
+       AND call_settings_revision = 1 AND NOT profile_set
+    ))
+  ),
+  ADD CONSTRAINT accounts_erased_check CHECK (erased_at IS NULL OR profile_erased_at IS NOT NULL);
+
+-- Read accounts once to build the partial index; the heap is not rewritten.
+CREATE INDEX accounts_pending_erasure ON accounts (closed_at, id) WHERE erased_at IS NULL;
+
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED check ["/src/db.ts","await db.query(await readFile(new URL(file, directory), \"utf8\"));","let content=await readFile(new URL(file,directory),\"utf8\");\n   if(file.startsWith(\"044\")) {\n      if(!content.includes(\"AND NOT practice_requests\")) throw Error(\"missing check\");\n      content=content.replace(\"AND NOT practice_requests\",\"\");\n      console.log(\"044 minus practice_requests\",content);\n   } await db.query(content);"]
+
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 1 failed) 2949ms
+   ❯ profile erasure step (18)
+     × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row
+AssertionError: promise resolved "{ …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "assignment": "practice_requests = true",
++   "rowCount": 1,
+  }
+
+ ❯ violates src/safety/erase/profile-step.test.ts:144:128
+    142|     const id = await seed();
+    143|     const violates = (assignment: string, constraint: string) =>
+    144|       expect(query(`UPDATE accounts SET ${assignment} WHERE id = $1`, …
+       |                                                                                                                                ^
+    145|         .rejects.toMatchObject({ code: "23514", constraint });
+    146|     await violates("terms_version = NULL", "accounts_profile_erased_ch…
+ ❯ src/safety/erase/profile-step.test.ts:154:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:45:31
+   Duration  3.83s (tests 79%, transform 14%, import 7%)
+

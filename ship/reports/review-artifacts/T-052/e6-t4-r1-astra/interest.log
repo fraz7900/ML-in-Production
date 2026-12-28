@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/asked-erased.test.ts
+LOADED interest screens
+
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true)
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false) 423ms
+ × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 482ms
+   → expected false to be true // Object.is equality
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns
+ ↓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/staff/asked-erased.test.ts:158:102
+    156|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+    157|     const screen = reportScreen(view, 80);
+    158|     expect(screen.includes("Interests and languages of the reported ac…
+       |                                                                                                      ^
+    159|     expect(screen.some((line) => line.includes("(no text)"))).toBe(!er…
+    160|     expect(view.keptBio).toEqual({ unframed: "Kept words." });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 21 skipped (23)
+   Start at  05:48:02
+   Duration  3.53s (tests 62%, transform 26%, import 12%)
+
+Check test count and assertion for interest

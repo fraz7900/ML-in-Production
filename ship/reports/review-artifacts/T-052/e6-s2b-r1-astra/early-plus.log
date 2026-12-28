@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/profile-step.test.ts
+LOADED early ["/safety/erase/ended.ts","'672 hours'","'671 hours'"]
+
+ ❯ src/safety/erase/profile-step.test.ts (21 tests | 1 failed) 7370ms
+   ❯ profile erasure step (21)
+     × Astra: refuse 1 microsecond before the line threshold, accept at equality 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > Astra: refuse 1 microsecond before the line threshold, accept at equality
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:180:25
+    155|     await expect(query("UPDATE accounts SET erased_at = now() WHERE id…
+    156|   });
+    157| });
+       |    ^
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  05:46:02
+   Duration  8.64s (tests 87%, transform 9%, import 4%)
+

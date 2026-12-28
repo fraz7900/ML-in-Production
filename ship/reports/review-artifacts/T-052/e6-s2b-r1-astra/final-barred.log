@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED barred ["/safety/erase/ended.ts","${account}.closed_at,","${account}.barred_at, ${account}.closed_at,"]
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 158ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 233ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 290ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 34ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 24ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 301ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 72ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 47ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 31ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 29ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 60ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 38ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 78ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 35ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 34ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 42ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 26ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 288ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: compare both answers after removing the request, then after lift 79ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: cancelled incoming is not accepted 27ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: refuse 1 microsecond before the line threshold, accept at equality 20ms
+ × src/safety/erase/profile-step.test.ts > profile erasure step > Astra: a long bar alone still has no permanent end 21ms
+   → expected true to be false // Object.is equality
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > Astra: clock also refuses at 671.5 hours with line ahead 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > Astra: a long bar alone still has no permanent end
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:189:25
+    155|     await expect(query("UPDATE accounts SET erased_at = now() WHERE id…
+    156|   });
+    157| });
+       |    ^
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  05:48:27
+   Duration  5.93s (tests 77%, transform 16%, import 7%)
+

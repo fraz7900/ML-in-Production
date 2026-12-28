@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/truth.test.ts
+LOADED cast report
+
+ ↓ src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it
+ ↓ src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows
+ ↓ src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+ ↓ src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter
+ × src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 217ms
+   → Cannot read properties of undefined (reading 'getTime')
+ ↓ src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored
+ ↓ src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question
+ ↓ src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first
+TypeError: Cannot read properties of undefined (reading 'getTime')
+ ❯ src/staff/truth.test.ts:172:78
+    170|       [newOpaqueId("fshp"), c.accountId, other.accountId, since]);
+    171|     }
+    172|     expect(Date.now() - ((await view(about)).friendship as Friendship)…
+       |                                                                              ^
+    173|   });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  05:48:14
+   Duration  3.26s (tests 73%, transform 19%, import 8%)
+
+Check test count and assertion for cast

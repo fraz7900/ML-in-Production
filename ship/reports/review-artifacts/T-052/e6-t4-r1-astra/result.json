@@ -1,0 +1,44 @@
+{
+  "head": "9378616eb92c4ff133825aa52eef09637aca84f5",
+  "base": "f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f",
+  "verdict": "PASS",
+  "summary": "PASS. Astra round 1, T-052 E6 part 2 T4. The clock reversal reproduction now gives you_know_them before removal and cannot_tell afterwards. The result depends on S6 removing rows only after profile erasure. The 13 independent probes passed. Staff, safety and lock sites passed 1222 tests across 83 files with the idle connection termination test excluded. Backend typecheck and Yaarian lint passed. See review.md and faults.md for evidence and exclusions.",
+  "findings": [
+    {
+      "id": "F-T-052-1500",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+      "line": 74,
+      "title": "The missing friendship sentence overstates what was erased on a retained friend call",
+      "evidence": "[ordinary mistake] After the real profile step and deletion of the call and friendship, migration 043 keeps call_kind = friend. The same screen prints 'Call: friend call' followed by 'Whether the two were friends is not stored any more.' The kind still establishes that fact under the friend call rules. Say 'The friendship record is not stored any more.' This is a wording refinement to the requested missing-row message. The warning, evidence and storage rule all work. copy.log has the screen and one AssertionError in one selected test.",
+      "test": "CHECK_COPY=1 bash data/t052-t4-a/probe.sh (retained friend call, copy.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1501",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/asked-erased.test.ts",
+      "line": 91,
+      "title": "The concurrent deletion test misses a reversal of the two reads",
+      "evidence": "[ordinary mistake] The test starts with an erased profile and reads a still-present friendship, so the first question wins without needing the fallback. Moving the flag read ahead of the relationship read left all 21 in-process T4 cases green. With that fault, committing profile erasure and then removal immediately before the relationship lookup returned shown. The extra two-connection probe expected cannot_tell and produced one AssertionError in one selected test. The unchanged head passes. Pin this schedule with a previously unmarked profile.",
+      "test": "bash data/t052-t4-a/faults.sh (order.log and order-probe.log, control probe2.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/asked-erased.test.ts",
+      "line": 116,
+      "title": "Next-report navigation lacks a test for the erased-history question",
+      "evidence": "[ordinary mistake] Bypassing only cannot_tell on m left all 33 selected in-process T4 and K3e tests green. The menu probe deleted the row as the reader answered the original prompt. It then expected two fallback prompts on m, one declined and one accepted. The mutant produced neither, logged a second opening instead of a refusal and failed one assertion in one selected test. The unchanged head passes. Include this changed-question path and its log in the menu tests.",
+      "test": "bash data/t052-t4-a/faults.sh (next.log and next-probe.log, control probe2.log)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/profile-step.test.ts (22 tests | 1 failed | 18 skipped) 4027ms
+   ❯ profile erasure step (22)
+     × Astra: aged real closures, old requests, staff report and reads 583ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > Astra: aged real closures, old requests, staff report and reads
+AssertionError: expected [ 404, 200, 404, 400, 200, 404 ] to deeply equal [ 404, 200, 404, 200, 200, 404 ]
+
+- Expected
++ Received
+
+  [
+    404,
+    200,
+    404,
+-   200,
++   400,
+    200,
+    404,
+  ]
+
+ ❯ src/safety/erase/profile-step.test.ts:245:32
+    155|     await expect(query("UPDATE accounts SET erased_at = now() WHERE id…
+    156|   });
+    157| });
+       |    ^
+    158|
+ ❯ withApp src/safety/erase/profile-step.test.ts:165:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 18 skipped (22)
+   Start at  05:44:48
+   Duration  5.50s (tests 75%, transform 17%, import 8%)
+
