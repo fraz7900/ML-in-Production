@@ -227,8 +227,9 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
       return { rows: [...inbox.values()].filter((row) => row.state === "pending" && (!args.length || row.event_id === args[0])) };
     }
     if (sql.startsWith("SELECT c.room_nonce")) {
-      return { rows: decision === "ignored" ? [] : [{ sid: SID, nonce: NONCE, provisioning: null, cleanup: retryAt !== undefined }] };
+      return { rows: decision === "ignored" ? [{ state: null, known: false }] : [{ state: call.state, known: true, sid: SID, nonce: NONCE, provisioning: null, cleanup: retryAt !== undefined }] };
     }
+    if (sql === "SELECT 1 FROM calls WHERE id = $1 FOR UPDATE") return { rows: [{}], rowCount: 1 };
     if (sql.startsWith("SELECT caller, callee") || sql.startsWith("SELECT * FROM calls")) return { rows: [call] };
     // The S0b pair helper (D-164): it reads the two accounts' lock_seq, then takes the transaction-scoped advisory keys.
     if (sql.startsWith("SELECT lock_seq FROM accounts")) return { rows: accounts.map(({ lock_seq }) => ({ lock_seq })) };

@@ -11,8 +11,7 @@ import type { RoomInfo } from "./media.js";
 // LIVEKIT_INVENTORY_ROOMS_PER_PASS in-scope rooms in name order after a persisted cursor, sends each through the
 // room_started rules and every listed participant through the section 2 decision.
 //
-// Scope (design 5, own_calls): only rooms whose name is a call in this database. Orphan rooms (exclusive scope, 4.4)
-// and the scope setting come with T-019.1g.
+// Scope (D-188): calls in this database, including erased calls whose names are still reserved.
 //
 // Deletion: the sweep never calls DeleteRoom itself. A room goes through the room_started rules of slice 1e, so an
 // ended call's room is closed by `cleanRoom` and a stale room of a live call only through the repair bound to the SID
@@ -33,12 +32,14 @@ const eventTime = "floor(extract(epoch FROM clock_timestamp()))";
 
 async function inScopeRooms(services: Services, listed: RoomInfo[]): Promise<RoomInfo[]> {
   if (listed.length === 0) return [];
-  const { rows } = await services.pool.query<{ id: string }>("SELECT id FROM calls WHERE id = ANY($1)", [listed.map((room) => room.name)]);
-  const calls = new Set(rows.map((row) => row.id));
+  const { rows } = await services.pool.query<{ id: string }>(`
+    SELECT id FROM calls WHERE id = ANY($1)
+    UNION SELECT id FROM call_refs WHERE id = ANY($1)`, [listed.map((room) => room.name)]);
+  const owned = new Set(rows.map((row) => row.id));
   // Two rooms with one name cannot be told apart by name (an uncertain listing): neither is touched this pass.
   const counts = new Map<string, number>();
   for (const room of listed) counts.set(room.name, (counts.get(room.name) ?? 0) + 1);
-  return listed.filter((room) => calls.has(room.name) && counts.get(room.name) === 1)
+  return listed.filter((room) => owned.has(room.name) && counts.get(room.name) === 1)
     .sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 

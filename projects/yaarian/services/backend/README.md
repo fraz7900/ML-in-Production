@@ -304,6 +304,8 @@ All LiveKit requests for provisioning and cleanup refuse redirects. Only a faile
 
 There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end answers 503 for the request that queued it, a block answers 204, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
 
+A room for an erased call is still owned through its retained `call_refs` ID, so the webhook and the enabled sweep retry closing it through the inbox until a probe confirms it is gone.
+
 ### Operator recovery
 
 When `room_cleanup_stuck` appears, list the stuck records:

@@ -3,8 +3,9 @@ import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as database from "../db.js";
 import { Delivery } from "../delivery.js";
 import { createWorld, insertJoin, joinedEvent, postSigned, type World } from "../join-fixtures.js";
 import { idleMedia } from "../pair-lock-harness.js";
@@ -74,12 +75,21 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
     const fake = media();
     const list = fake.rooms;
     fake.rooms = async (names) => {
-      if (!erased) {
+      if (kind === "participant_joined" && !erased) {
         await erase(w.id);
         erased = true;
       }
       return list(names);
     };
+    const original = database.one;
+    const hook = vi.spyOn(database, "one").mockImplementation(async (client, sql, args) => {
+      const row = await original(client, sql, args);
+      if (kind === "room_started" && !erased && args?.[0] === w.id && sql.startsWith("SELECT caller, callee FROM calls")) {
+        await erase(w.id);
+        erased = true;
+      }
+      return row as never;
+    });
     fake.participants = async () => present ? [join.participant] : [];
     fake.remove = async () => { present = false; };
     const web = await listener(services(fake));
@@ -89,7 +99,10 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
       expect(await state(event.id)).toMatchObject({ state: "done" });
       if (kind === "participant_joined") expect(present).toBe(false);
       else expect(rooms).toEqual([]);
-    } finally { await web.app.close(); }
+    } finally {
+      hook.mockRestore();
+      await web.app.close();
+    }
   });
 
   it("removes a signed join to an already erased call", async () => {
@@ -188,18 +201,63 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
     const fake = media();
     const list = fake.rooms;
     let present = true;
+    const order: string[] = [];
     fake.rooms = async (requested) => {
       if (requested[0] !== w.id) {
+        order.push("erased");
         await delay(40);
         throw new Error("LiveKit unavailable for erased rooms");
       }
       return list(requested);
     };
     fake.participants = async () => present ? [{ identity: w.identity.callee, sid: join.participantSid }] : [];
-    fake.remove = async () => { present = false; };
+    fake.remove = async () => { order.push("remove"); present = false; };
     await retryInbox(services(fake));
     expect(present).toBe(false);
+    expect(order.slice(0, 2)).toEqual(["remove", "erased"]);
     expect(await state(join.id)).toMatchObject({ state: "done" });
+  });
+
+  it("cannot mistake a newly committed live call for an erased one between ownership reads", async () => {
+    const donor = await createWorld(db.pool, "ended");
+    const room = { ...listed(donor), name: newOpaqueId("call") };
+    rooms.push(room);
+    const web = await listener(services());
+    const original = database.one;
+    let inserted = false;
+    const hook = vi.spyOn(database, "one").mockImplementation(async (client, sql, args) => {
+      const row = await original(client, sql, args);
+      if (!inserted && args?.[0] === room.name && /\b(?:FROM|JOIN) calls c\b/.test(sql)) {
+        await db.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at,
+          room_ready_at, room_provisioned_once, room_nonce, room_sid)
+          SELECT $1, friendship_id, caller, callee, 'accepted', created_at, ring_expires_at, accepted_at,
+            room_ready_at, room_provisioned_once, room_nonce, room_sid FROM calls WHERE id = $2`, [room.name, donor.id]);
+        inserted = true;
+      }
+      return row as never;
+    });
+    try {
+      expect((await web.send(started(room))).status).toBe(204);
+      expect(inserted).toBe(true);
+      expect(closed).toEqual([]);
+      expect(rooms).toEqual([room]);
+    } finally {
+      hook.mockRestore();
+      await web.app.close();
+    }
+  });
+
+  it("checks a due join in the same pass as ten failing removals", async () => {
+    const w = await world(false);
+    const join = await insertJoin(db.pool, w);
+    await db.pool.query(`INSERT INTO livekit_inbox (event_id, kind, work, event_created_at, room_name, room_sid, identity, participant_sid)
+      SELECT 'fail_' || n, 'participant_joined', 'remove', 0, $1, $2, 'member_' || n, 'sid_' || n FROM generate_series(1, 10) n`, [w.id, w.sid]);
+    const fake = media();
+    fake.participants = async () => Array.from({ length: 10 }, (_, i) => ({ identity: `member_${i + 1}`, sid: `sid_${i + 1}` }));
+    fake.remove = async () => { throw new Error("removal refused"); };
+    await retryInbox(services(fake));
+    expect(await state(join.id)).toMatchObject({ state: "done" });
+    expect((await db.pool.query("SELECT 1 FROM livekit_inbox WHERE work = 'remove' AND state = 'pending' AND attempts = 1")).rowCount).toBe(9);
   });
 
   it("closes an erased call's name in the real LiveKit container", async () => {

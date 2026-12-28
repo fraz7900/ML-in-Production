@@ -52,7 +52,7 @@ function append(file: string, code: string): Map<string, string> {
   const sources = production();
   return new Map(sources).set(file, `${sources.get(file)!}\n${code}`);
 }
-const ROW = 'await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);';
+const ROW = 'const call = await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);';
 
 describe("S0-10: join check prelock and mint probe", () => {
   it("the real sources pass, and both judged functions exist", () => {
