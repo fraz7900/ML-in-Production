@@ -1,14 +1,17 @@
 // T-052 F4: periodic small cleaning of expired account_erasures sign-in hashes (after 24 h)
 // and expired invitations (1 day after expires_at, including linked codes). Independent of ERASING.
-import type { Pool } from "pg";
+// T-056 A4: then the stored files that are due, and old day counters.
+import type { Pool, PoolClient } from "pg";
 
 import { transact } from "../db.js";
 import type { NoticeCode } from "../logging.js";
+import { eraseLineSql } from "../safety/erase/ended.js";
 import { deleteExpiredInvitations } from "./invitations.js";
 
 export const SMALL_CLEAN_INTERVAL_MS = 5 * 60_000;
 export const SMALL_CLEAN_FIRST_DELAY_MS = 60_000;
 export const SMALL_CLEAN_BATCH_SIZE = 500;
+export const SMALL_CLEAN_FILE_BATCH_SIZE = 50;
 export const SMALL_CLEAN_BUDGET_MS = 1_000;
 export const SMALL_CLEAN_LOCK_TIMEOUT_MS = 250;
 
@@ -43,7 +46,61 @@ export async function cleanExpiredErasureHashes(
   }, { statementTimeoutMs: budgetMs });
 }
 
-/** Runs both steps independently: a failure to get a connection stops the pass (F-T-052-622); any other failure logs and continues. */
+/**
+ * True for a row of `files`, named `file`, whose time is over: its mark lies before the erase line (less 24 h for a
+ * takedown) and is old enough by the database clock. Each mark stands alone, so that its partial index serves, and one
+ * is enough. Without a mark or without a line nothing is true. `lateBy` moves only the clock.
+ */
+export const fileDueSql = (file: string, lateBy = "0 hours"): string => {
+  const due = (mark: string, hours: number, behind = 0) =>
+    `(${file}.${mark} < ${eraseLineSql} - interval '${behind} hours'
+      AND ${file}.${mark} <= statement_timestamp() - interval '${hours} hours' - interval '${lateBy}')`;
+  return `(${due("removed_at", 48)} OR ${due("replaced_at", 48)} OR ${due("taken_down_at", 72, 24)})`;
+};
+
+/** One transaction with the lock limit and the time budget of the other steps. */
+const inShortTransaction = <T>(pool: Pool, operation: (db: PoolClient) => Promise<T>): Promise<T> =>
+  transact(pool, async (db) => {
+    await db.query(`SET LOCAL lock_timeout = ${SMALL_CLEAN_LOCK_TIMEOUT_MS}`);
+    return operation(db);
+  }, { statementTimeoutMs: SMALL_CLEAN_BUDGET_MS });
+
+/** Deletes files that are due, those due longest first. Their bytes go by the foreign key. */
+const deleteDueFiles = (pool: Pool) => inShortTransaction(pool, (db) => db.query(
+  `WITH due AS MATERIALIZED (
+     SELECT f.id FROM files f
+     WHERE ${fileDueSql("f")}
+     ORDER BY LEAST(f.removed_at + interval '48 hours', f.replaced_at + interval '48 hours',
+       f.taken_down_at + interval '72 hours')
+     LIMIT $1
+     FOR UPDATE SKIP LOCKED
+   )
+   DELETE FROM files f USING due WHERE f.id = due.id`,
+  [SMALL_CLEAN_FILE_BATCH_SIZE],
+));
+
+/** Says when a file has been due for more than a day, then deletes day counters older than yesterday (UTC). */
+const sayLateAndDeleteCounters = (pool: Pool, warn: (code: NoticeCode) => void) => inShortTransaction(pool, async (db) => {
+  const late = await db.query(`SELECT 1 FROM files f WHERE ${fileDueSql("f", "24 hours")} LIMIT 1`);
+  // Said at once, so that trouble with a counter cannot take the word away.
+  if (late.rowCount) warn("files_clean_late");
+  await db.query(
+    `WITH old AS MATERIALIZED (
+       SELECT owner_id, kind, day FROM file_days
+       WHERE day < (statement_timestamp() AT TIME ZONE 'UTC')::date - 1
+       LIMIT $1
+       FOR UPDATE SKIP LOCKED
+     )
+     DELETE FROM file_days d USING old
+     WHERE d.owner_id = old.owner_id AND d.kind = old.kind AND d.day = old.day`,
+    [SMALL_CLEAN_BATCH_SIZE],
+  );
+});
+
+/**
+ * Runs the steps independently: a failure to get a connection stops the pass (F-T-052-622); any other failure logs and
+ * continues. The file step says `file_clean_failed` at most once a pass.
+ */
 export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => void): Promise<void> {
   let connectFailed = false;
   const checked = {
@@ -63,9 +120,23 @@ export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => 
   }
   if (connectFailed) return;
   try {
-    await deleteExpiredInvitations(pool, SMALL_CLEAN_BATCH_SIZE, SMALL_CLEAN_LOCK_TIMEOUT_MS, SMALL_CLEAN_BUDGET_MS);
+    await deleteExpiredInvitations(checked, SMALL_CLEAN_BATCH_SIZE, SMALL_CLEAN_LOCK_TIMEOUT_MS, SMALL_CLEAN_BUDGET_MS);
   } catch {
     warn("small_clean_failed");
+  }
+  if (connectFailed) return;
+  let filesFailed = false;
+  try {
+    await deleteDueFiles(checked);
+  } catch {
+    filesFailed = true;
+    warn("file_clean_failed");
+  }
+  if (connectFailed) return;
+  try {
+    await sayLateAndDeleteCounters(checked, warn);
+  } catch {
+    if (!filesFailed) warn("file_clean_failed");
   }
 }
 
