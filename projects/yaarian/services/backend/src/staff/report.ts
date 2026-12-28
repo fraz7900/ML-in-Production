@@ -109,11 +109,17 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
   Promise<ReadAnswer> {
   return logged<ReadAnswer>(pool, async (db) => {
     const mine = await ownIds(db, reader);
-    const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
-      context, created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
+    // The four facts of the call come from its row while that is there, else all four from the report's copy. One
+    // statement, so that a deletion in between cannot show a mixture.
+    const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT r.id, reporter, target, category,
+      context, r.created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
       call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore",
-      bio AS "keptBio", call_kind AS "callKind", call_at AS "callAt", call_answered AS "callAnswered", call_caller AS "callCaller"
-      FROM reports WHERE id = $1`, [id]);
+      bio AS "keptBio",
+      CASE WHEN c.id IS NULL THEN call_kind ELSE c.kind END AS "callKind",
+      CASE WHEN c.id IS NULL THEN call_at ELSE COALESCE(c.accepted_at, c.created_at) END AS "callAt",
+      CASE WHEN c.id IS NULL THEN call_answered ELSE c.accepted_at IS NOT NULL END AS "callAnswered",
+      CASE WHEN c.id IS NULL THEN call_caller ELSE c.caller END AS "callCaller"
+      FROM reports r LEFT JOIN calls c ON c.id = r.call_id WHERE r.id = $1`, [id]);
     const seen = await select();
     if (!seen) return { answer: "not_found" };
     if (mine.includes(seen.target)) return { answer: "about_you" };
