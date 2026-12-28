@@ -263,6 +263,36 @@ it.skipIf(skipDbTests)("does not try a smaller batch after another error", async
   expect((await snapshot(ids))[0]).toHaveLength(2);
 });
 
+// F-T-052-1362: room work that arrives between the step's choice and its last DELETE. With one call the DELETE's room
+// check keeps it; with two, the other one is deleted and only the count brings it back.
+it.skipIf(skipDbTests).each([["the only call", 1], ["one of two calls", 2]])(
+  "takes nothing when room work for %s arrives after the choice", async (_which, count) => {
+    const p = await pair(), ids = (await seed(p, "ended", count)).sort();
+    await removed(p.id, 49);
+    await line(-48);
+    const held = await people.whileHeld((db) => db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [ids.at(-1)]),
+      () => step(p.id),
+      () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity, participant_sid, retry_at)
+        VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', 'ident', 'PA_s6c', now() + interval '1 day')`, [ids[0]]));
+    expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+    expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([count, count * 2, count]);
+  });
+
+// The second is for a whole attempt: two statements of 0.6 s are each inside it, and together are not.
+it.skipIf(skipDbTests)("gives an attempt one second in all, and throws what does not fit twice", async () => {
+  const p = await pair(), ids = await seed(p, "ended", 2);
+  await removed(p.id, 49);
+  await line(-48);
+  await sql(`CREATE FUNCTION s6c_slow() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.6); RETURN NULL; END $$;
+    CREATE TRIGGER s6c_slow AFTER DELETE ON calls FOR EACH STATEMENT EXECUTE FUNCTION s6c_slow()`);
+  try {
+    expect(await attempts("PERFORM pg_sleep(0.6);", () => expect(step(p.id)).rejects.toMatchObject({ code: "57014" }))).toBe(2);
+    expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([2, 4, 2]);
+  } finally {
+    await sql("DROP TRIGGER s6c_slow ON calls; DROP FUNCTION s6c_slow()");
+  }
+});
+
 it.skipIf(skipDbTests)("rechecks due before deleting any participant when the line changes during a lock wait", async () => {
   const p = await pair(), ids = await seed(p, "ended");
   await removed(p.id, 49);
