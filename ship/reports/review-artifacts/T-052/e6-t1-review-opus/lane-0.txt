@@ -1,0 +1,33 @@
+== f-keyedNoSecond: exit 1
+LOADED FAULT keyedNoSecond in friends.ts
+AssertionError: expected [ 200, '{"items":[]}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+chat GET answers 404 when its friendship vanishes during the wait 493ms
+chat POST answers 404 when its friendship vanishes during the wait 594ms
+v2 confirm answers 404 when its friendship vanishes during the wait 182ms
+v1 GET answers 404 when S4 clears consent during the wait 213ms
+== f-offNoSecond: exit 1
+LOADED FAULT offNoSecond in consent/off.ts
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  4 failed | 30 passed (34)
+v1 PUT answers 404 when its friendship vanishes during the wait 306ms
+v2 PUT answers 404 when its friendship vanishes during the wait 308ms
+v1 PUT answers 404 when S4 clears consent during the wait 395ms
+v2 PUT answers 404 when S4 clears consent during the wait 409ms
+== f-own404: exit 0
+LOADED FAULT own404 in friends.ts
+      Tests  34 passed (34)
+== f-catchGone: exit 0
+LOADED FAULT catchGone in calls/routes.ts
+      Tests  34 passed (34)
+== f-catchAll: exit 1
+LOADED FAULT catchAll in calls/routes.ts
+AssertionError: call create: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 33 passed (34)
+call create waits for an open pair and skips the key for an ended pair 378ms
+== f-liveFirstGone: exit 0
+LOADED FAULT liveFirstGone in calls/routes.ts
+      Tests  34 passed (34)

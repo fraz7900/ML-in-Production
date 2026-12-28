@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT own404 in friends.ts
+ ↓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing
+ × src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing 4405ms
+   → chat GET suspendMe: expected '404 {"error":"not_found"}' to be '403 {"error":"suspended"}' // Object.is equality
+ ↓ src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+ ↓ src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing
+AssertionError: chat GET suspendMe: expected '404 {"error":"not_found"}' to be '403 {"error":"suspended"}' // Object.is equality
+
+Expected: "403 {"error":"suspended"}"
+Received: "404 {"error":"not_found"}"
+
+ ❯ src/t1-ended-pair.test.ts:105:48
+    103|       else if (end === "block") expect((await people.block(caller, cal…
+    104|       else {
+    105|         if (!friendshipId) throw new Error("test ring has no friendshi…
+       |                                                ^
+    106|         await unfriend(friendshipId);
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  19:55:31
+   Duration  6.08s (tests 74%, transform 18%, import 8%)
+

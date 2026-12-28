@@ -1,0 +1,170 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED FAULT createSnapshotGone in calls/routes.ts
+ ✓ src/auth/suspended.test.ts > finds the 401 in reply.header("link", "https://example.org").code(401); 2ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in if (error.status !== 401) return reply.code(401).send(body); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized"); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in return send("//x", 401); // why 0ms
+ ✓ src/auth/suspended.test.ts > has a case for every place that can answer 401 1ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is suspended at the second look 24ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is active again at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is not to be read at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is signed out at the second look 21ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is suspended at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is active again at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is not to be read at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is closed at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is signed out at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is suspended at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is active again at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is not to be read at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is closed at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is signed out at the second look 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is suspended at the second look 24ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is active again at the second look 22ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is not to be read at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is closed at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is signed out at the second look 26ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is suspended at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is active again at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is not to be read at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is closed at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is signed out at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is suspended at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is active again at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is not to be read at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is closed at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is signed out at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is active again at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is not to be read at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is closed at the second look 73ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is signed out at the second look 28ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is suspended at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is active again at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is not to be read at the second look 46ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is closed at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is suspended at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is active again at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is not to be read at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is suspended at the second look 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is active again at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is not to be read at the second look 37ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is closed at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is suspended at the second look 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is active again at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is not to be read at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is closed at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is signed out at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look 20ms
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is suspended at the second look 30ms
+   → expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is active again at the second look 21ms
+   → expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is not to be read at the second look 17ms
+   → expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look 26ms
+   → expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look 22ms
+   → expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is suspended at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is active again at the second look 20ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is not to be read at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is closed at the second look 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is signed out at the second look 20ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is suspended at the second look 45ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is active again at the second look 34ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is not to be read at the second look 28ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is closed at the second look 39ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is signed out at the second look 38ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is suspended at the second look 36ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is active again at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is closed at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is signed out at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is suspended at the second look 66ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is active again at the second look 26ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is not to be read at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is closed at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is active again at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is closed at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is signed out at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is suspended at the second look 20ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is active again at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is not to be read at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is closed at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is signed out at the second look 20ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is suspended at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is active again at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is not to be read at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is closed at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is signed out at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is suspended at the second look 22ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is active again at the second look 26ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is not to be read at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is closed at the second look 24ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is signed out at the second look 26ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is suspended at the second look 34ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is active again at the second look 31ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is not to be read at the second look 29ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is closed at the second look 37ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is signed out at the second look 33ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a suspended person > may renew and sign out, and is told nothing else than that 25ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a banned person > may renew and sign out, and is told nothing else than that 28ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a closed account, on renewal and sign-out too 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session ends under it 32ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session runs out under it 21ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > never takes the second look for a request that did not sign in 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > refuses a new socket with 403 and closes an open one, without ending the sign-in 59ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is suspended at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is active again at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is not to be read at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look
+AssertionError: expected 'Error: unauthorized\n    at /home/fra…' to contain 'calls/routes.ts:616'
+
+- Expected
++ Received
+
+- calls/routes.ts:616
++ Error: unauthorized
++     at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/calls/routes.ts:615:56
++     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
++     at async whileRunning (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/db.ts:81:12)
++     at async transact (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/db.ts:196:16)
++     at async change (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/delivery.ts:325:9)
++     at async Object.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/calls/routes.ts:610:31)
++     at async around (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/admission.ts:88:14)
+
+ ❯ src/auth/suspended.test.ts:233:35
+    231|         expect(hooks.happened()).toBe(true);
+    232|         // The reply came from this place: its line is in the stack of…
+    233|         expect(stacks.join("\n")).toContain(thrownBy ?? sites.get(site…
+       |                                   ^
+    234|       } finally {
+    235|         vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 117 passed (122)
+   Start at  19:42:22
+   Duration  7.18s (tests 85%, transform 10%, import 5%)
+

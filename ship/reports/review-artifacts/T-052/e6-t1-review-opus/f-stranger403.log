@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED FAULT stranger403 in friends.ts
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships 10236ms
+   → chat GET, stranger: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block 1800ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair 470ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair 561ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair 451ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair 756ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair 523ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair 391ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair 318ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair 4382ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair 4562ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair 4423ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair 1202ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe 676ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait 600ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait 824ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait 689ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait 495ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait 594ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait 594ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait 497ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait 2454ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait 2553ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait 2236ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait 461ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when S4 clears consent during the wait 230ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when S4 clears consent during the wait 370ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when S4 clears consent during the wait 442ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when S4 clears consent during the wait 599ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when S4 clears consent during the wait 292ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when S4 clears consent during the wait 2311ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when S4 clears consent during the wait 2568ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when S4 clears consent during the wait 2527ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait 569ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships
+AssertionError: chat GET, stranger: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   200,
++   "{\"items\":[{\"id\":\"msg_dy1dEb_FKVniC4bKRK-Gycp4\",\"friendshipId\":\"fshp_VgDHb3sbYI-Vro5WwL3ovNRy\",\"from\":\"acct_bH3mdvRqEP1paQjGkLLcGdfi\",\"text\":\"hello\",\"sentAt\":\"2026-12-28T00:52:20.142Z\"},{\"id\":\"msg_wGQRNjRQ5Y9fdD8JFOtbivyh\",\"friendshipId\":\"fshp_VgDHb3sbYI-Vro5WwL3ovNRy\",\"from\":\"acct_5LbxgOuGuUq4X5_RWiPabaMQ\",\"text\":\"hello\",\"sentAt\":\"2026-12-28T00:52:20.241Z\"}]}",
+  ]
+
+ ❯ src/t1-ended-pair.test.ts:92:44
+     90|     await save("friendship-replies", table);
+     91|     for (const { reason, route, reply, elapsed } of table) {
+     92|       expect(reply, `${route}, ${reason}`).toEqual(missing);
+       |                                            ^
+     93|       if (route.startsWith("v3 ")) expect(elapsed, `${route}, ${reason…
+     94|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  19:52:10
+   Duration  62.27s (tests 96%, transform 2%, import 2%)
+

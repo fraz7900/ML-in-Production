@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED FAULT confirmBang in consent/v3.ts
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships 11132ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block 2257ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair 408ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair 443ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair 458ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair 337ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair 290ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair 658ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair 318ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair 4283ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair 4738ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair 4468ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair 1071ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe 1616ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait 635ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait 635ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait 1240ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait 1535ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait 1250ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait 1204ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait 890ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait 2824ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait 2805ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait 2348ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait 990ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when S4 clears consent during the wait 374ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when S4 clears consent during the wait 473ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when S4 clears consent during the wait 716ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when S4 clears consent during the wait 462ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when S4 clears consent during the wait 519ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when S4 clears consent during the wait 2726ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when S4 clears consent during the wait 2396ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when S4 clears consent during the wait 2674ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait 1105ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  19:51:00
+   Duration  69.24s (tests 98%, transform 1%, import 1%)
+

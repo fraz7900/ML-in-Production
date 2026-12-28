@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 11 skipped) 1856ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations
+error: planted and present: rename
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ transact.statementTimeoutMs src/db.ts:242:7
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ migrate src/db.ts:238:5
+ ❯ isolatedDatabase src/test-db.ts:74:5
+ ❯ src/safety/erase/map.test.ts:108:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 passed | 11 skipped (16)
+   Start at  19:56:32
+   Duration  4.01s (tests 50%, transform 30%, import 21%)
+

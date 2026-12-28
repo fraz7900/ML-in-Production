@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 1786ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated columns and prevents sensitive text samples 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.erased_at', …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts.erased_at",
++   "accounts.profile_erased_at",
++   "accounts.used",
++   "reports.call_answered",
++   "reports.call_at",
++   "reports.call_by",
++   "reports.call_kind",
++ ]
+
+ ❯ checkColumns src/safety/erase/map.test.ts:156:80
+    154|       }
+    155|     }
+    156|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+    157|   }
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:57:05
+   Duration  7.00s (transform 41%, import 33%, tests 26%)
+

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED priority: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/rooms/join-check.ts
+ ❯ src/rooms/erased-call.test.ts (12 tests | 1 failed | 11 skipped) 4746ms
+   ❯ rooms whose calls were erased (12)
+     × serves a pending live-call removal in the first pass despite 50 slow erased-room rows 924ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > serves a pending live-call removal in the first pass despite 50 slow erased-room rows
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/rooms/erased-call.test.ts:214:21
+    212|     fake.remove = async () => { order.push("remove"); present = false;…
+    213|     await retryInbox(services(fake));
+    214|     expect(present).toBe(false);
+       |                     ^
+    215|     expect(order.slice(0, 2)).toEqual(["remove", "erased"]);
+    216|     expect(await state(join.id)).toMatchObject({ state: "done" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  19:52:30
+   Duration  6.49s (tests 75%, transform 18%, import 7%)
+

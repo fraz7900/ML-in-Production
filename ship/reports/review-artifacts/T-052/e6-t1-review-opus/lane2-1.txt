@@ -1,0 +1,46 @@
+== p-catchGone: exit 1
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT catchGone in calls/routes.ts
+PROBE: P4 vanished first, good second {"loop":"threw Error not_found","state":"accepted"}
+PROBE: P4 real fault {"fault":"threw real fault","bad":true}
+ × src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 4675ms
+AssertionError: expected 'threw Error not_found' to be 'done' // Object.is equality
+AssertionError: expected 'accepted' to be 'ended' // Object.is equality
+      Tests  1 failed | 10 skipped (11)
+
+== p-catchAll: exit 1
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT catchAll in calls/routes.ts
+PROBE: P4 vanished first, good second {"loop":"done","state":"ended"}
+PROBE: P4 real fault {"fault":"done","bad":true}
+ × src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 3507ms
+AssertionError: expected 'done' to be 'threw real fault' // Object.is equality
+      Tests  1 failed | 10 skipped (11)
+
+== p-own404: exit 1
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT own404 in friends.ts
+ × src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing 4405ms
+AssertionError: chat GET suspendMe: expected '404 {"error":"not_found"}' to be '403 {"error":"suspended"}' // Object.is equality
+      Tests  1 failed | 10 skipped (11)
+
+== p-repair: exit 0
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT createSnapshotGone in calls/routes.ts
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 48: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 6: chat GET/own suspended, v1 GET/own suspended, v1 PUT/own suspended, v2 GET/own suspended, v2 PUT/own suspended, v2 confirm/own suspended
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 16: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 2: chat POST/own suspended, call create/own suspended
+PROBE: P1 v3 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 24: ...
+PROBE: P1 v3 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 3: v3 GET/own suspended, v3 PUT/own suspended, v3 confirm/own suspended
+PROBE: P7 ringing accept -> 404 {"error":"not_found"}
+PROBE: P7 ringing decline -> 404 {"error":"not_found"}
+PROBE: P7 ringing cancel -> 404 {"error":"not_found"}
+PROBE: P7 accepted end -> 404 {"error":"not_found"}
+PROBE: P7 accepted token -> 404 {"error":"not_found"}
+PROBE: P7 accepted accept -> 404 {"error":"not_found"}
+      Tests  6 passed | 5 skipped (11)
+
+== extra: exit 0
+      Tests  156 passed (156)
+

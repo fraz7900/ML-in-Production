@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 1089ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated columns and prevents sensitive text samples 7ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:58:37
+   Duration  2.23s (tests 52%, transform 29%, import 20%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: messages.text statistics must be off: expected [ 'sampled', 'vocabulary' ] to be 'off' // Object.is equality
+
+- Expected:
+"off"
+
++ Received:
+[
+  "sampled",
+  "vocabulary",
+]
+
+ ❯ checkColumns src/safety/erase/map.test.ts:151:94
+    149|           if (!row) throw new Error(`Remove absent or duplicate column…
+    150|           actual.delete(name);
+    151|           if (privateColumns.has(name)) expect(statistics, `${name} st…
+       |                                                                                              ^
+    152|           if (row.sampleable || statistics !== undefined) checkStatist…
+    153|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

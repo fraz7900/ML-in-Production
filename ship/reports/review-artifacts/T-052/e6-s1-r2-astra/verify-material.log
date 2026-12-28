@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 3 failed) 1537ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated tables 8ms
+     × rejects materialized view 12ms
+     × rejects extended statistics 4ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 13 passed (16)
+   Start at  19:58:31
+   Duration  2.83s (tests 56%, transform 24%, import 19%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables
+Error: review_notes: extend the map first for this schema object
+ ❯ checkTables src/safety/erase/map.test.ts:118:52
+    116|         WHERE current_schema()::regnamespace IN (s.stxnamespace, c.rel…
+    117|     `);
+    118|     for (const { name } of unsupported.rows) throw new Error(`${name}:…
+       |                                                    ^
+    119|     const { rows } = await db.query<{ name: string }>(`
+    120|       SELECT c.relname AS name FROM pg_class c
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > rejects materialized view
+AssertionError: expected [Function] to throw error matching /fault_archive.*extend the map/i but got 'review_notes: extend the map first fo…'
+
+- Expected:
+/fault_archive.*extend the map/i
+
++ Received:
+"review_notes: extend the map first for this schema object"
+
+ ❯ src/safety/erase/map.test.ts:243:30
+    241|       await db.query("BEGIN");
+    242|       await db.query(sql);
+    243|       await expect(guard(db)).rejects.toThrow(diagnostic);
+       |                              ^
+    244|     } finally {
+    245|       try { await db.query("ROLLBACK"); } finally { db.release(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > rejects extended statistics
+AssertionError: expected [Function] to throw error matching /fault_stats.*extend the map/i but got 'review_notes: extend the map first fo…'
+
+- Expected:
+/fault_stats.*extend the map/i
+
++ Received:
+"review_notes: extend the map first for this schema object"
+
+ ❯ src/safety/erase/map.test.ts:243:30
+    241|       await db.query("BEGIN");
+    242|       await db.query(sql);
+    243|       await expect(guard(db)).rejects.toThrow(diagnostic);
+       |                              ^
+    244|     } finally {
+    245|       try { await db.query("ROLLBACK"); } finally { db.release(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

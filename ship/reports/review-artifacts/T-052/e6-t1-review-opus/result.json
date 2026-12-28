@@ -1,0 +1,69 @@
+{
+ "head": "8db07ae89f347a52a39a858c05a3db571eba9e9b",
+ "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+ "verdict": "FAIL",
+ "summary": "FAIL. Opus, T-052 T1, round 1, full. The production code does what the brief asks: no wrong reply, no grant on the look before the key, no key held for an ended pair, no deadlock in 15 rounds of races. The gate fails on tests: F-T-052-970 (the accept test does not reliably wait on the accept, green on the base in 12 of 25 runs) and F-T-052-961 (the orchestrator's, reproduced here: 5 red cases in src/auth/suspended.test.ts). The candidate repair for 961 was tried: 122 of 122 green there, 34 of 34 in the T1 test, and my reply, wait and vanish probes unchanged. Four MINOR. While looking up F-T-052-961 in decisions.md the reviewer saw a cut-off line of the Astra result for this head, with the title of a finding on the same accept test; the reviewer had found that fault, with its cause, before, but had held it for MINOR and raised it to MAJOR after rereading point 5 of the builder's brief.",
+ "previous": { "F-T-052-961": "open" },
+ "findings": [
+  {
+   "id": "F-T-052-970",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+   "line": 195,
+   "title": "The accept test often lets the call go before the accept has waited, so it is green on the base by luck",
+   "evidence": "[ordinary mistake] whileHeld commits as soon as ANY session waits on the holder. After friendCall(\"ringing\") that is often the ring's own delivery (deliverRing takes the same pair key), so the call is gone before the accept reads it and the 404 comes from isTerminalCall. On the base modules the case is green in 12 of 25 runs and red in 13 (409 conflict). With the delivery let finish first (P8): base 409, head 404, so the production code is right. Breaks point 5 of the builder's brief: the row disappears while the request waits. Repair: wait until the delivery is done, or wait for the backend of the accept itself.",
+   "test": "data/t052-t1-o: node run.mjs rep-base BASE=1 REPEAT=25 -- -t \"call vanishes,\" ; node run.mjs p8-base BASE=1 PROBE=probe.ts -- -t P8",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-971",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+   "line": 127,
+   "title": "withoutWait counts a foreign waiter, so the call create case is sometimes red with right code",
+   "evidence": "[ordinary mistake] The same cause: the ring made by the first half of the case is still being delivered and waits on the holder, and the test reads that as 'waited' for the ended pair. Red in 1 of 25 runs at the unchanged head on a loaded machine (rep-head.log), and once more in a fault run whose fault cannot touch it (f-catchAll.log).",
+   "test": "data/t052-t1-o: node run.mjs rep-head REPEAT=25 -- -t \"call create waits|call vanishes,\"",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-972",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+   "line": 50,
+   "title": "A consent row missing on an OPEN pair is now a quiet 404 instead of a server error",
+   "evidence": "[ordinary mistake] These reads run under the pair key and after the fresh open check, so the erasing job cannot have taken the row: a missing one is a real fault of an open pair. Without consent_owners: v3 GET and PUT gave 500 internal on the base, 404 not_found now (also v3.ts:123, 137, 202). Without pair_notice: the old PUT that makes consent mutual gave 200 on the base and gives 404 now, with the change rolled back (consent/routes.ts:214). The log has only not_found. Triggers and backfills make both rows and nothing deletes them for an open pair, so not reachable today. The PR text calls them 'Can be missing'.",
+   "test": "data/t052-t1-o: node run.mjs base-p1245 BASE=1 PROBE=probe.ts -- -t P5 ; the same without BASE=1",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-973",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+   "line": 356,
+   "title": "No test covers the catch of the accepted-call loop or two of the new exits of lockCall",
+   "evidence": "[ordinary mistake] Green in all 34 cases with: the catch taken out (catchGone), the non-live 404 of lockCall turned back into undefined (nonLiveUndefined), the early undefined for jobs taken out (liveFirstGone), and 404 instead of 401 for the own barred account (own404). My P4 is red for catchGone and for a catch without its filter, P2 for own404. The skipped call leaves no log line.",
+   "test": "data/t052-t1-o: node faults.mjs 0 ; node faults.mjs 1 ; node lanes2.mjs 1",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-974",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+   "line": 191,
+   "title": "The eight cases 'S4 clears consent' are green on the base and do not reach the changed consent reads",
+   "evidence": "[ordinary mistake] The second open check refuses the ended pair before any consent row is read. All eight pass with the base modules, and the 404 of confirmOrdered put back to an Error stays green (confirmBang). They do catch a missing second check (keyedNoSecond, offNoSecond), so they are worth keeping as that.",
+   "test": "data/t052-t1-o: node run.mjs base-t1 BASE=1 ; node run.mjs f-confirmBang FAULT=confirmBang",
+   "decision": null
+  }
+ ]
+}

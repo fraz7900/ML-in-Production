@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 1638ms
+   × keeps migrations inside the active schema 33ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:58:24
+   Duration  3.29s (tests 52%, transform 26%, import 22%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps migrations inside the active schema
+AssertionError: 043_review.sql: extend the map before using another schema: expected 'CREATE   SCHEMA review_only_again;' not to match /\bcreate\s+schema\b|\bset\s+(?:(?:lo…/i
+
+- Expected:
+/\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?search_path"?|schema)\b|\bset_config\s*\(\s*'search_path'/i
+
++ Received:
+"CREATE   SCHEMA review_only_again;"
+
+ ❯ src/safety/erase/map.test.ts:100:76
+     98|     );
+     99|     expect(sql, `${file}: extend the map before using another schema`)…
+    100|     expect(sql, `${file}: extend the map before using another schema`)…
+       |                                                                            ^
+    101|       /\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?searc…
+    102|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

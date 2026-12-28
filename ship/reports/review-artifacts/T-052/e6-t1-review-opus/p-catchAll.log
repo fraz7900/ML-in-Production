@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT catchAll in calls/routes.ts
+ ↓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 vanished first, good second {"loop":"done","state":"ended"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 real fault {"fault":"done","bad":true}
+
+ × src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 3507ms
+   → expected 'done' to be 'threw real fault' // Object.is equality
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+ ↓ src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+AssertionError: expected 'done' to be 'threw real fault' // Object.is equality
+
+Expected: "threw real fault"
+Received: "done"
+
+ ❯ src/t1-ended-pair.test.ts:132:24
+    132|         }
+    133|       };
+    134|       return await Promise.race([running.then(wire), blocked()]);
+       |     ^
+    135|     } finally {
+    136|       release.abort();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  19:55:25
+   Duration  5.36s (tests 68%, transform 23%, import 9%)
+

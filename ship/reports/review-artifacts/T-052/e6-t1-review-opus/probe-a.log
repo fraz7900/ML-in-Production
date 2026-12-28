@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+stdout | src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 48: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 6: chat GET/own suspended, v1 GET/own suspended, v1 PUT/own suspended, v2 GET/own suspended, v2 PUT/own suspended, v2 confirm/own suspended
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 16: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 2: chat POST/own suspended, call create/own suspended
+PROBE: P1 v3 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 24: ...
+PROBE: P1 v3 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 3: v3 GET/own suspended, v3 PUT/own suspended, v3 confirm/own suspended
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal 10325ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing 12597ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing 9620ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing 8354ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing 9833ms
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 vanished first, good second {"loop":"done","state":"ended"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 real fault {"fault":"threw real fault","bad":true}
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 1081ms
+stdout | src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+PROBE: P5 consent_owners v3 GET -> 404 {"error":"not_found"} | log undefined 404 not_found
+PROBE: P5 consent_owners v3 PUT -> 404 {"error":"not_found"} | log undefined 404 not_found
+PROBE: P5 consent_owners v3 confirm -> 404 {"error":"not_found"} | log undefined 404 not_found
+PROBE: P5 consent_owners v1 GET -> 200 {"friendshipId":"fshp_uCuyfazDtCkzEIAc8zU1XHiT","mine":true,"mutual":true,"warmedUp":true} | log undefined 200 undefined
+PROBE: P5 consent_owners v1 PUT -> 200 {"friendshipId":"fshp_XxsKUpPep7yjmBb24IWuSn7B","mine":true,"mutual":true,"warmedUp":true} | log undefined 200 undefined
+PROBE: P5 consent_owners v2 confirm -> 409 {"error":"conflict"} | log undefined 409 conflict
+PROBE: P5 pair_notice v1 PUT -> 404 {"error":"not_found"} | log undefined 404 not_found
+PROBE: P5 pair_notice v2 PUT -> 404 {"error":"not_found"} | log undefined 404 not_found
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log 8165ms
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 3 skipped (10)
+   Start at  19:43:34
+   Duration  62.43s (tests 96%, transform 2%, import 1%)
+

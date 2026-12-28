@@ -1,0 +1,50 @@
+== susp-head: exit 1
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look 39ms
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look 18ms
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look 11ms
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look 18ms
+ × src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look 20ms
+AssertionError: expected 'Error: unauthorized\n    at checkedFr…' to contain 'calls/routes.ts:498'
+      Tests  5 failed | 117 passed (122)
+
+== susp-repair2: exit 0
+LOADED FAULT createSnapshotGone in calls/routes.ts
+      Tests  122 passed (122)
+
+== forced-new: exit 0
+LOADED FORCED new test
+LOADED HOLD
+PROBE: seen [" SELECT f.*, a.status AS status_a, b.status AS status_b, EXI"]
+      Tests  1 passed | 29 skipped (30)
+
+== forced-old: exit 1
+LOADED FORCED old test
+LOADED HOLD
+PROBE: seen [" SELECT f.*, a.status AS status_a, b.status AS status_b, EXI","COMMIT"]
+ × src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement 2911ms
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+      Tests  1 failed | 29 skipped (30)
+
+== forced-second: exit 1
+LOADED FORCED new test
+LOADED FAULT second read
+LOADED HOLD
+PROBE: seen [" SELECT f.*, a.status AS status_a, b.status AS status_b, EXI"," SELECT f.*, a.status AS status_a, b.status AS status_b, EXI","COMMIT","BEGIN"]
+ × src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement 2463ms
+AssertionError: expected [ …(4) ] to have a length of 1 but got 4
+      Tests  1 failed | 29 skipped (30)
+
+== p8-head: exit 0
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+PROBE: P8 {"settle":false,"waitersBeforeTheAcceptWasSent":1,"reply":"404 {\"error\":\"not_found\"}"}
+PROBE: P8 {"settle":true,"waitersBeforeTheAcceptWasSent":0,"reply":"404 {\"error\":\"not_found\"}"}
+      Tests  1 passed | 10 skipped (11)
+
+== p8-base: exit 1
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+PROBE: P8 {"settle":false,"waitersBeforeTheAcceptWasSent":1,"reply":"404 {\"error\":\"not_found\"}"}
+PROBE: P8 {"settle":true,"waitersBeforeTheAcceptWasSent":0,"reply":"409 {\"error\":\"conflict\"}"}
+ × src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first 5275ms
+AssertionError: expected '409 {"error":"conflict"}' to be '404 {"error":"not_found"}' // Object.is equality
+      Tests  1 failed | 10 skipped (11)
+

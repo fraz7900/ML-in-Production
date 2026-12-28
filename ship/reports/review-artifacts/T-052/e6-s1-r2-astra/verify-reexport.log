@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 1256ms
+   × keeps the erasure map as plain data 22ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:58:47
+   Duration  2.33s (tests 56%, transform 25%, import 19%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps the erasure map as plain data
+AssertionError: Export only literal eraseMap data and its types: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ checkSource src/safety/erase/map.test.ts:54:54
+     52|   expect(Boolean(!other.length && declaration && ts.isIdentifier(decla…
+     53|     && declaration.initializer && ts.isObjectLiteralExpression(declara…
+     54|   "Export only literal eraseMap data and its types").toBe(true);
+       |                                                      ^
+     55| }
+     56|
+ ❯ src/safety/erase/map.test.ts:57:55
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

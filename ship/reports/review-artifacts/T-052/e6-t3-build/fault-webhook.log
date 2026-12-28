@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED webhook: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/rooms/join-check.ts
+ ❯ src/rooms/erased-call.test.ts (12 tests | 1 failed | 11 skipped) 5798ms
+   ❯ rooms whose calls were erased (12)
+     × removes a signed join to an already erased call 1687ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > removes a signed join to an already erased call
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "identity": "cp_-7DJcdks1LbI1K4c1ALRdsss",
++     "sid": "PA_b6f3ea49-f530-43c5-9dae-2a73cab1cb9d",
++   },
++ ]
+
+ ❯ src/rooms/erased-call.test.ts:118:23
+    116|     try {
+    117|       expect((await web.send(event)).status).toBe(204);
+    118|       expect(present).toEqual([]);
+       |                       ^
+    119|     } finally { await web.app.close(); }
+    120|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  19:51:52
+   Duration  9.04s (tests 66%, import 17%, transform 16%)
+

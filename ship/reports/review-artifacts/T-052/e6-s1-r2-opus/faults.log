@@ -1,0 +1,28 @@
+930-public-table: red (as expected) | 1 failed | 15 passed (16) | AssertionError: 042_erase_ground.sql: extend the map before using another schema: expected ' \n \n\n \n \nALTER TABLE accounts AD…' not to match /\b(?:create|alter)\s+(?:(?:global|lo…/i
+930-schema-in-do: red (as expected) | 1 failed | 15 passed (16) | AssertionError: 042_erase_ground.sql: extend the map before using another schema: expected ' \n \n\n \n \nALTER TABLE accounts AD…' not to match /\bcreate\s+schema\b|\bset\s+(?:(?:lo…/i
+930-set-schema: red (as expected) | 1 failed | 15 passed (16) | AssertionError: 042_erase_ground.sql: extend the map before using another schema: expected ' \n \n\n \n \nALTER TABLE accounts AD…' not to match /\bcreate\s+schema\b|\bset\s+(?:(?:lo…/i
+930-select-into: green (as expected) | 16 passed (16) | -
+930-select-into-proof: red (as expected) | 5 passed | 11 skipped (16) | error: planted and present: into
+931-matview-of-messages: red (as expected) | 3 failed | 13 passed (16) | Error: chat_copy: extend the map first for this schema object
+931-foreign-table: red (as expected) | 3 failed | 13 passed (16) | Error: far: extend the map first for this schema object
+932-ndistinct: red (as expected) | 2 failed | 14 passed (16) | Error: words: extend the map first for this schema object
+935-bio-sampled: red (as expected) | 3 failed | 13 passed (16) | AssertionError: accounts.bio statistics must be off: expected [ 'sampled', 'vocabulary' ] to be 'off' // Object.is equality
+935-bio-on-again: red (as expected) | 3 failed | 13 passed (16) | AssertionError: Disable statistics for accounts.bio in a migration per safety/erase/map.ts: expected -1 to be +0 // Object.is equality
+935-new-text-no-word: red (as expected) | 3 failed | 13 passed (16) | AssertionError: Give accounts.real_name a statistics word in safety/erase/map.ts: off or sampled with a sampling category: expected false to be true // Object.is equality
+935-renamed-private: green (as expected) | 16 passed (16) | -
+935-renamed-proof: red (as expected) | 5 passed | 11 skipped (16) | error: planted and present: rename
+933-one-argument: red (as expected) | 1 failed | 15 passed (16) | AssertionError: Review the changed expression calls.active_call_pair.1 in safety/erase/map.ts: expected 'LEAST(caller, id)' to be 'LEAST(caller, callee)' // Object.is equality
+937-set-null: red (as expected) | 2 failed | 14 passed (16) | AssertionError: Correct or remove foreign key invitations.invitations_after_account_id_fkey in safety/erase/map.ts: expected { …(2) } to deeply equal { …(2) }
+902-types: red (as expected) | 3 failed | 13 passed (16) | AssertionError: Give accounts.m a statistics word in safety/erase/map.ts: off or sampled with a sampling category: expected false to be true // Object.is equality
+902-empty-reason: green (as expected) | 16 passed (16) | -
+904-cleared-after-the-row: green (as expected) | 16 passed (16) | -
+900-second-export: red (as expected) | 1 failed | 15 passed (16) | AssertionError: Export only literal eraseMap data and its types: expected false to be true // Object.is equality
+900-default-export: red (as expected) | 1 failed | 15 passed (16) | AssertionError: Export only literal eraseMap data and its types: expected false to be true // Object.is equality
+s2-without-map: red (as expected) | 1 failed | 15 passed (16) | AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.erased_at', …(6) ] to deeply equal []
+s2-with-map: green (as expected) | 16 passed (16) | -
+s2-proof: red (as expected) | 5 passed | 11 skipped (16) | error: planted and present: s2
+function-with-search-path: red (as expected) | 1 failed | 15 passed (16) | AssertionError: 042_erase_ground.sql: extend the map before using another schema: expected ' \n \n\n \n \nALTER TABLE accounts AD…' not to match /\bcreate\s+schema\b|\bset\s+(?:(?:lo…/i
+composite-type: red (as expected) | 3 failed | 13 passed (16) | Error: pair_of_ids: extend the map first for this schema object
+temp-table: green (as expected) | 16 passed (16) | -
+scan-other-file: red (as expected) | 2 failed | 26 passed (28) | AssertionError: safety/erase/ended.ts: expected '// T-052 F1: the single SQL definitio…' not to match /accept_session_digest|acceptedByThisS…/
+scan-map-imports: red (as expected) | 1 failed | 15 passed (16) | AssertionError: Export only literal eraseMap data and its types: expected false to be true // Object.is equality

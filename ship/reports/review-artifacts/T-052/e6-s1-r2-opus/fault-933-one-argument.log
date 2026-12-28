@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 2031ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated index expressions and checks their statistics 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics
+AssertionError: Review the changed expression calls.active_call_pair.1 in safety/erase/map.ts: expected 'LEAST(caller, id)' to be 'LEAST(caller, callee)' // Object.is equality
+
+Expected: "LEAST(caller, callee)"
+Received: "LEAST(caller, id)"
+
+ ❯ checkExpressions src/safety/erase/map.test.ts:202:101
+    200|         const name = `${table}.${slot}`;
+    201|         expect(actual.has(name), `Correct or remove absent index expre…
+    202|         expect(actual.get(name)?.expression, `Review the changed expre…
+       |                                                                                                     ^
+    203|         checkStatistics(name, statistics, reason, actual.get(name)?.ta…
+    204|         actual.delete(name);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:56:37
+   Duration  3.70s (tests 57%, transform 25%, import 18%)
+

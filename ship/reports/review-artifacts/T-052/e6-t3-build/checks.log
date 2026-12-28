@@ -1,0 +1,634 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.rooms-s4.test.ts (40 tests) 7153ms
+   ✓ S0-10: join check prelock and mint probe (23)
+     ✓ the real sources pass, and both judged functions exist 348ms
+ ✓ src/safety/erase/f6c.test.ts (4 tests) 25759ms
+   ✓ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     ✓ 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 2140ms
+     ✓ 546: preserves exact microseconds across two consecutive 24-hour advances 2171ms
+     ✓ 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 2449ms
+     ✓ 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 18995ms
+ ✓ src/safety/erase/f7-story.test.ts (18 tests) 43940ms
+   ✓ F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1965ms
+   ✓ F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1947ms
+   ✓ F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1798ms
+   ✓ F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 2556ms
+   ✓ F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 2862ms
+   ✓ F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 2723ms
+   ✓ F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1863ms
+   ✓ F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1723ms
+   ✓ F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 2109ms
+   ✓ F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1863ms
+   ✓ F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1684ms
+   ✓ F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1253ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1640ms
+   ✓ F7 case 3: a block outlasts a suspension and starts its own report window 1536ms
+   ✓ F7 case 8: no pair writes before or after erasure 12200ms
+   ✓ F7 case 8: blocking stops tokens for a previously accepted call 1419ms
+   ✓ F7 case 9: two rounds preserve an unrelated chat byte for byte 1502ms
+   ✓ F7 case 10: off moves the line without erasing messages or opener 1289ms
+ ✓ src/join-db-expiry.test.ts (3 tests) 34283ms
+   ✓ join database expiry and retention (3)
+     ✓ AT-silent-call: ten silent U calls expire, discard their clients and retain the targets 2613ms
+     ✓ AT-silent-call: the server ends a held idle intake and lets the next U commit 30048ms
+ ✓ src/calls-end-races.test.ts (28 tests) 70542ms
+   ✓ T-041 S5 a block and the loop beside the other writers (requires compose) (28)
+     ✓ counts a deadlock made on purpose 1022ms
+     ✓ a block beside a hang-up: one end, one event for each person, no deadlock 1151ms
+     ✓ a block beside an accept: one end, one event for each person, no deadlock 3087ms
+     ✓ a block beside the ring sweep: one end, one event for each person, no deadlock 3191ms
+     ✓ a block beside the clean-up pass: one end, one event for each person, no deadlock 1330ms
+     ✓ a block beside a third person's call: one end, one event for each person, no deadlock 5979ms
+     ✓ the loop beside a hang-up: one end, one event for each person, no deadlock 1431ms
+     ✓ the loop beside an accept: one end, one event for each person, no deadlock 4361ms
+     ✓ the loop beside the ring sweep: one end, one event for each person, no deadlock 3058ms
+     ✓ the loop beside the clean-up pass: one end, one event for each person, no deadlock 1337ms
+     ✓ the loop beside a third person's call: one end, one event for each person, no deadlock 6082ms
+     ✓ the loop beside a block: one end, one event for each person, no deadlock 1074ms
+     ✓ the loop beside the 30-second loop: one end, one event for each person, no deadlock 1030ms
+     ✓ the closing beside a hang-up: one end, one event for each person, no deadlock 2075ms
+     ✓ the closing beside an accept: one end, one event for each person, no deadlock 5760ms
+     ✓ the closing beside the ring sweep: one end, one event for each person, no deadlock 5938ms
+     ✓ the closing beside the clean-up pass: one end, one event for each person, no deadlock 2211ms
+     ✓ the closing beside a third person's call: one end, one event for each person, no deadlock 7092ms
+     ✓ the closing beside a block: one end, one event for each person, no deadlock 1794ms
+     ✓ the closing beside the 30-second loop: one end, one event for each person, no deadlock 3711ms
+     ✓ the closing beside a second registration of the same phone: one end, one event for each person, no deadlock 3112ms
+     ✓ the closing beside the must-end loop: one end, one event for each person, no deadlock 2825ms
+ ✓ src/attendance.test.ts (27 tests) 36221ms
+   ✓ T-041 S4c: attendance of a practice call (27)
+     ✓ S4c-3: the maintenance pass closes such a row 1275ms
+     ✓ S4c-7: an allowed person stays when the record would have to wait for the account row 337ms
+     ✓ S4c-7: an allowed person stays when the record would have to wait for the attendance table 317ms
+     ✓ S4c-7: an allowed person stays when the record is slow 610ms
+     ✓ S4c-7: leaves that wait do not cost a friend's join its check 677ms
+     ✓ S4c-7: rows close although an earlier step of the maintenance pass keeps failing 1390ms
+     ✓ S4c-8: a join with 200 ms left and a locked table skips the record: the person stays, one log line, no row 4862ms
+     ✓ S4c-8: a join with 400 ms left and a slow record skips the record: the person stays, one log line, no row 4734ms
+     ✓ S4c-8: a join with 900 ms left and a locked table skips the record: the person stays, one log line, no row 4200ms
+     ✓ S4c-8: a join with 600 ms left and a free table skips the record: the person stays, one log line, no row 4492ms
+     ✓ S4c-8: a join with 900 ms left and a free table skips the record: the person stays, one log line, no row 4169ms
+     ✓ S4c-8: a join with plenty of time left still writes its row 3069ms
+     ✓ S4c-8: the record, the leave and the closing pass give up a locked table by the lock limit 805ms
+     ✓ S4c-8: a locked attendance table does not delay the next maintenance pass 2192ms
+ ✓ src/calls-held-row.test.ts (23 tests) 24252ms
+   ✓ T-041 S5c2 a block and a held call row (requires compose) (23)
+     ✓ a block beside the ring sweep, which has written the row and not committed: one ending 512ms
+     ✓ a block beside a hang-up that waits for the held row: the hang-up's ending, one only 398ms
+     ✓ a held row: the block is stored and says nothing to the other; then an accepted call reads as a hang-up 609ms
+     ✓ a held row: the block is stored and says nothing to the other; then a ring blocked by its caller reads as a cancel 512ms
+     ✓ a held row: the block is stored and says nothing to the other; then a ring blocked by its callee reads as a decline 520ms
+     ✓ [needs S5b] after the block the token is refused while the row is held, and so is the accept 589ms
+     ✓ test 9a: a block while a repair holds the row is stored at once, and the loop ends the call afterwards 4992ms
+     ✓ test 9b: a block behind the other's waiting hang-up gets through, as the repair lets go before DeleteRoom 4900ms
+     ✓ does not ask for DeleteRoom when the database's reply is 600 ms late 4264ms
+     ✓ does not ask for DeleteRoom when the signing is 600 ms late 4118ms
+ ✓ src/safety/erase/closings.test.ts (3 tests) 6397ms
+   ✓ F6 closings (3)
+     ✓ moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1965ms
+     ✓ handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 1453ms
+     ✓ runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 2975ms
+ ✓ src/calls-keyed-lockcall.test.ts (20 tests) 32249ms
+   ✓ T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ✓ H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked (7)
+       ✓ V's v3 GET completes at its own commit, equal to its idle twin 6672ms
+       ✓ V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall) 2509ms
+       ✓ (ii) F's own call-settings PUT completes while F's mint is parked 2394ms
+       ✓ (iii) V's chat to F completes while F's mint is parked, with its idle twin's status 2475ms
+       ✓ a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c) 2651ms
+       ✓ positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03 2450ms
+       ✓ positive control: a conflicting lock held by F's side makes V wait 4363ms
+     ✓ a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key 303ms
+     ✓ join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it 389ms
+     ✓ H-150: GET call is a projection (4)
+       ✓ completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin 469ms
+       ✓ projects expired for a stale ringing row and writes nothing 304ms
+       ✓ projects ended for an accepted call past its deadline and writes nothing (the sweep persists it) 398ms
+       ✓ positive control: a mutation of the same call (V's hang-up) waits for F's mint 493ms
+     ✓ H-111: cleanRoom is parked at close (4)
+       ✓ F's GET call completes 402ms
+       ✓ V's chat completes 449ms
+       ✓ a V-F block completes 422ms
+       ✓ a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it 508ms
+     ✓ H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused 2445ms
+     ✓ P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks 487ms
+ ✓ src/safety/erase/f6d.test.ts (6 tests) 8403ms
+   ✓ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     ✓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 3792ms
+     ✓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1005ms
+     ✓ 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1858ms
+     ✓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 685ms
+     ✓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 821ms
+ ✓ src/sweep.test.ts (21 tests) 26961ms
+   ✓ inventory sweep (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ✓ F-T-019-2025 reaches a suspended participant within one default interval plus removal 20504ms
+     ✓ runs at startup and then every interval, and close stops it 2501ms
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:236941) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts (17 tests) 19559ms
+   ✓ T-041 S5a twin: a block reads like an ordinary end (requires compose) (17)
+     ✓ friend ringing, the caller cancels or blocks: the other person gets the same 866ms
+     ✓ friend ringing, the callee declines or blocks: the other person gets the same 631ms
+     ✓ friend call, the caller hangs up or blocks: the other person gets the same 679ms
+     ✓ friend call, the callee hangs up or blocks: the other person gets the same 711ms
+     ✓ practice call, the caller hangs up or blocks: the other person gets the same 481ms
+     ✓ practice call, the callee hangs up or blocks: the other person gets the same 593ms
+     ✓ friend ringing, the caller cancels or closes the account: the other person gets the same 1403ms
+     ✓ friend ringing, the callee declines or closes the account: the other person gets the same 1370ms
+     ✓ friend call, the caller hangs up or closes the account: the other person gets the same 1638ms
+     ✓ friend call, the callee hangs up or closes the account: the other person gets the same 1664ms
+     ✓ practice call, the caller hangs up or closes the account: the other person gets the same 1215ms
+     ✓ practice call, the callee hangs up or closes the account: the other person gets the same 1106ms
+     ✓ practice call with the blocker's open friend request: the block also shows it as cancelled 798ms
+     ✓ practice call with the other person's open friend request: the block also shows it as declined 797ms
+     ✓ a ring that runs out as the caller blocks reads like one that runs out by itself 2284ms
+     ✓ a ring that runs out as the callee blocks reads like one that runs out by itself 2264ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts (134 tests) 27040ms
+   ✓ S5d-2 (P-static): backend-wide no account row lock (44)
+     ✓ the real production sources pass with zero violations 507ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE 360ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541) 355ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541) 325ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 328ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with comma join (2521) 351ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521) 377ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with upsert (2521) 359ms
+     ✓ F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 564ms
+     ✓ rejects deleted helper lockAccounts anywhere, including aliased 330ms
+     ✓ rejects deleted helper lockFriendship anywhere, including aliased 332ms
+     ✓ rejects deleted helper lockActiveFriendship anywhere, including aliased 392ms
+     ✓ rejects deleted helper activeFriendship anywhere, including aliased 362ms
+     ✓ rejects deleted helper shareAccountRows anywhere, including aliased 374ms
+     ✓ rejects shareAccountRows restored in safety/routes.ts or lockMembership 344ms
+     ✓ F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 370ms
+   ✓ S5d-2 (P-static): a lock that mentions accounts is refused (25)
+     ✓ F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 523ms
+   ✓ T-048 S3a: the replacement key and the exclusive account key (65)
+     ✓ reads the one media send fence in any letter case too 308ms
+     ✓ rejects the replacement key in the status helper, and allows the shared account key anywhere 326ms
+ ✓ src/calls-closing.test.ts (16 tests) 15612ms
+   ✓ T-041 S5c3 the closing of an account ends its call (requires compose) (16)
+     ✓ ends a ringing friend call, by the caller as that person's own act, told to the other person only 971ms
+     ✓ ends a ringing friend call, by the callee as that person's own act, told to the other person only 891ms
+     ✓ ends an accepted friend call, by the caller as that person's own act, told to the other person only 1012ms
+     ✓ ends an accepted friend call, by the callee as that person's own act, told to the other person only 952ms
+     ✓ ends a practice call, by the caller as that person's own act, told to the other person only 720ms
+     ✓ ends a practice call, by the callee as that person's own act, told to the other person only 706ms
+     ✓ expires a ring that ran out, and pushes no missed call to a closed callee 796ms
+     ✓ pushes one missed call to the callee of a closed caller whose ring ran out 812ms
+     ✓ pushes no missed call to a closed callee when the sweep expires the held row later 801ms
+     ✓ still pushes a missed call exactly once when nobody is closed 754ms
+     ✓ still pushes the missed call to a suspended callee 719ms
+     ✓ pushes the missed call while the requests' pool is used up, and none to a closed callee 2158ms
+     ✓ takes the call's row only after the friend requests are ended 572ms
+     ✓ does not wait for a held call row, and the loop ends that call 820ms
+     ✓ leaves the call as it was when the handle of the new account is taken 776ms
+     ✓ leaves the call as it was, and tells nobody, when the commit fails after the call was ended 836ms
+ ✓ src/safety/erase/f6e.test.ts (5 tests) 10574ms
+   ✓ F6e: deferred constraints before COMMIT, UTC mark, and guards (5)
+     ✓ 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 2192ms
+     ✓ 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 5421ms
+     ✓ 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 950ms
+     ✓ 753: fresh unmarked list with only a too-young pair tries no step at all 949ms
+     ✓ 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 1059ms
+ ✓ src/join-removal.test.ts (29 tests) 19998ms
+   ✓ join removal (requires compose; YAARIAN_DB_TESTS=0 skips) (29)
+     ✓ postcommit cleanup cannot hold up a committed denial indefinitely 544ms
+     ✓ AT-late-commit (c): a late allowed COMMIT stands and the webhook removes fail closed 2477ms
+     ✓ AT-late-commit (a: rooms() fails and P5 waits behind a call-lock holder): the late denial stands and the fail-closed chain waits for its row 2627ms
+     ✓ AT-late-commit (b: an absent room): the late denial stands and the fail-closed chain waits for its row 2572ms
+     ✓ webhook with the join checker (4)
+       ✓ on a check error (lock budget exhausted) removes the participant fail closed, answers 503 and counts 323ms
+     ✓ timeout with an uncertain listing retains removal work despite a late decision 742ms
+     ✓ F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate 4051ms
+     ✓ a slow fallback cannot permanently consume an alert without warning 2976ms
+     ✓ the app's maintenance loop retries due removal items 1407ms
+ ✓ src/webhook-era-barrier.test.ts (5 tests) 18289ms
+   ✓ webhook startup and the consent era barrier (requires compose; YAARIAN_DB_TESTS=0 skips) (5)
+     ✓ binds no listener while the barrier waits, and checks the join against the reset consents after it 2328ms
+     ✓ runs the barrier exactly once with the webhook enabled 1162ms
+     ✓ runs the barrier exactly once with the webhook disabled 1209ms
+     ✓ does not run the barrier when maintenance is off 1545ms
+     ✓ never binds, and leaves no listener, when close() follows the plugin timeout while the barrier is pending 12044ms
+ ✓ src/calls-off.test.ts (21 tests) 19629ms
+   ✓ T-051 J2a friend calls switched off (requires compose) (15)
+     ✓ refuses a new call with one answer and the same statements for every id, before anything about a pair 1249ms
+     ✓ refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 709ms
+     ✓ ends friend calls in the loop when they are off, and leaves practice, which is on 302ms
+     ✓ has a script that reaches a room, a token and a ring while calls are on 3059ms
+     ✓ leads from no route to a room, a token or a ring with both kinds off 2778ms
+     ✓ accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 1514ms
+   ✓ T-051 J2a: the friend-calls setting (6)
+     ✓ stops the start of staging with a fixed code when unsaid 3159ms
+     ✓ stops the start of production with a fixed code when unsaid 3287ms
+ ✓ src/safety/erase/line.test.ts (7 tests) 8196ms
+   ✓ erase_line (7)
+     ✓ throws when the singleton row is missing 1013ms
+     ✓ persists across reads and advances normally within 24h 1277ms
+     ✓ waits on first start when migration is older than 24h, and goOnLine clears it 860ms
+     ✓ clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 1062ms
+     ✓ clock ahead by 23h moves the line; ahead by 25h waits 1258ms
+     ✓ enforces exact microsecond boundary on both sides of the 24h guard 1234ms
+     ✓ serializes two concurrent ticks without moving the line backward 1490ms
+ ✓ src/join-check.test.ts (42 tests) 18415ms
+   ✓ join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) (39)
+     ✓ postcommit cleanup cannot hold up a committed denial indefinitely 845ms
+     ✓ fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget 1512ms
+     ✓ F-T-019-1201 no late completion after two waits exhaust the budget 918ms
+     ✓ S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget 1430ms
+     ✓ F-T-019-1201 successive pair-key and call waits share one budget 4042ms
+     ✓ waits for a lock holder within the budget (a token mint holding lockCall across a 1.9 s probe, F-T-019-107) 1963ms
+     ✓ treats an exhausted lock budget as a check error, deciding nothing 1532ms
+   ✓ F-T-019-1209 migration 015 on a database that already has inbox rows (1)
+     ✓ keeps every pre-existing pending and completed row field for field, adds defaults, and a second migrate() is a no-op 1196ms
+ ✓ src/calls-must-end-app.test.ts (4 tests) 15249ms
+   ✓ T-041 S5c1 the loop in the app (requires compose) (4)
+     ✓ the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12236ms
+     ✓ a close of the app waits for the loop's pass that is under way 1175ms
+ ✓ src/occupancy.test.ts (80 tests) 23885ms
+   ✓ occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) (73)
+     ✓ two people for an hour are never ended; one identity listed twice is one person 470ms
+     ✓ an hour of errors, of any kind, ends nothing 360ms
+     ✓ holds at most one connection, none while asking, and asks eight calls at a time 474ms
+     ✓ a visit before the first look (5)
+       ✓ two visitors, both back: ended at 30 312ms
+       ✓ a first arrival after the first look still begins the 30 s anew 305ms
+     ✓ a wait that no answer has carried for 10 s is none, however long it was 404ms
+     ✓ people who are back while the deciding look is on its way (12)
+       ✓ B back between the question and the answer: the call lives 313ms
+       ✓ both back between the question and the answer: the call lives 304ms
+       ✓ A back between the answer and the lock: the call lives 305ms
+       ✓ B back between the answer and the lock: the call lives 343ms
+       ✓ both back between the answer and the lock: the call lives 306ms
+       ✓ A back while the lock is awaited: the call lives 472ms
+       ✓ B back while the lock is awaited: the call lives 368ms
+       ✓ both back while the lock is awaited: the call lives 471ms
+     ✓ after the last wait (parked behind a lock) (11)
+       ✓ ends the call when only a token was issued 327ms
+       ✓ leaves the call to the next look when the row stays locked for 2 s 2220ms
+       ✓ a row that stayed locked is not logged as a failed pass 2191ms
+       ✓ does not end it when the other person's join was just allowed 344ms
+       ✓ the hook is what delays it: without it, or for somebody the look showed, the call ends 694ms
+     ✓ with real calls and tokens (2)
+       ✓ A alone from second 2, B asks for a token at 5, 12, 20 and 29 s: ended by second 38 1036ms
+       ✓ after the loop ended it, a valid token's join is denied and removed and a new token is 403 525ms
+ ✓ src/rooms-kind.test.ts (50 tests) 10150ms
+   ✓ T-041 S4b: token and join check by the kind of the call (50)
+     ✓ S4b-1: the caller and the accepting session get a token, and both joins stay 306ms
+     ✓ S4b-6: every refusal of an ended call runs the same statements and waits for nothing, whoever asks 1484ms
+     ✓ S4b-6: a running call refuses for the other person's state along one path, without a wait 634ms
+ ✓ src/webhook-close.test.ts (2 tests) 15164ms
+   ✓ close while the webhook plugin awaits a slow migration (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     ✓ leaves no webhook listener when app.close() is issued during the migration 2643ms
+     ✓ leaves no webhook listener when ready() timed out on the migration and close() was issued afterwards 12518ms
+ ✓ src/rooms-s4.test.ts (13 tests) 10230ms
+   ✓ T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) (13)
+     ✓ mint: the probe RPC runs before the locks (parked probe holds nothing) (4)
+       ✓ V's chat to F completes while F's mint is parked in its probe 1068ms
+       ✓ V's report of F completes while F's mint is parked in its probe 641ms
+       ✓ V's block of F completes while F's mint is parked in its probe 382ms
+       ✓ F's own call-settings PUT completes while F's mint is parked in its probe 370ms
+     ✓ mint: one-step decision with a recheck of the snapshot the probe was taken against (3)
+       ✓ a generation rotated while the probe is parked is rechecked: one retry from the probe, then a token for the new room 393ms
+       ✓ a generation that moves again on the retry is refused with 503 internal and no token 372ms
+       ✓ a call ended while the probe is parked is refused (403) without a second probe 402ms
+     ✓ join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) (4)
+       ✓ F's own call-settings PUT completes while the join check is parked after its prelock 412ms
+       ✓ a FOR UPDATE probe on both account rows is granted while the join check is parked, and fails on the call row 415ms
+       ✓ H-102d: the join allow holds the call, F's OFF waits; the call stays accepted and no join is allowed after the OFF commits 2444ms
+       ✓ a pair warm only by the age rule is allowed without persisting the edge; a cold pair is denied 426ms
+     ✓ mint: warm-up is read through the one projection (2)
+       ✓ a pair warm only by the age rule (edge not persisted) mints like main, and the mint does not persist the edge 407ms
+       ✓ a cold pair (younger than the age rule, edge not persisted) is refused not_warmed_up and gets no token 347ms
+ ✓ src/calls-s3a-round1.test.ts (5 tests) 17715ms
+   ✓ 1641 first mint and create must serialize without deadlock 2559ms
+   ✓ 1641 first mint and report must serialize without deadlock 3950ms
+   ✓ 1641 first mint and join must serialize without deadlock 5031ms
+   ✓ 1641 first mint and end must serialize without deadlock 3245ms
+   ✓ 1643 socket ring authorization holds A,A,P before waiting on the recipient session 2926ms
+ ✓ src/webhook-close-barrier.test.ts (1 test) 13581ms
+   ✓ close after the plugin timeout inside the migration (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     ✓ F-T-019-2521: close() after ready() timed out inside the migration does not go on to run the consent era reset 13580ms
+ ✓ src/safety/erase/f7-clock.test.ts (12 tests) 33089ms
+   ✓ F7 case 6: a 25-hour rollback keeps refusals and erases nothing 2574ms
+   ✓ F7 case 6: a 23-hour rollback protects a 30-hour-old chat 3174ms
+   ✓ F7 case 6: forward jump of 23 hours 3901ms
+   ✓ F7 case 6: forward jump of 25 hours 4557ms
+   ✓ F7 case 7: after three days idle, go-on erases only the due chats 3563ms
+   ✓ F7 case 7: a chat that cannot be erased does not stop the next due chat 3444ms
+   ✓ F7 case 4: a block before the last update goes through 1668ms
+   ✓ F7 case 4: a block during the last update goes through 2200ms
+   ✓ F7 case 4: a block after the last update goes through 1912ms
+   ✓ F7 case 5: report wins the race with complete evidence or refusal 2093ms
+   ✓ F7 case 5: erase wins the race with complete evidence or refusal 2075ms
+   ✓ F7 case 4: the last update checks again for messages 1923ms
+ ✓ src/safety/erase/f6b-hold.test.ts (5 tests) 10318ms
+   ✓ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     ✓ enforces exact microsecond boundary for report (message and call) and chat step (556/563) 3867ms
+     ✓ keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 2348ms
+     ✓ refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 2104ms
+     ✓ erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1944ms
+ ✓ src/calls-must-end.test.ts (38 tests) 20674ms
+   ✓ T-041 S5c1 the loop ends what may not go on (requires compose) (38)
+     ✓ a ring ends when the callee blocked: declined 555ms
+     ✓ a ring ends when both blocked each other: cancelled 401ms
+     ✓ a ring ends when the callee is suspended: declined 386ms
+     ✓ a ring ends when both are suspended: cancelled 509ms
+     ✓ calls that may go on stay: no consent, no friendship, a past or other restriction, blocks of other people 927ms
+     ✓ a cause that changed under the locks counts as it is then 483ms
+     ✓ a held row is skipped without a failure, the next one ends in the same pass, and the held one comes again 374ms
+     ✓ one pass ends 51 calls, over three pages, with one connection at a time 2832ms
+     ✓ a failing call and a held row are tried once in a pass and keep nobody out 2721ms
+     ✓ 25 calls that fail do not keep a 26th out of their pass, and the next pass starts at the beginning 2095ms
+     ✓ a stop between two pages ends the pass with no further call 1575ms
+     ✓ a database that is down between two pages ends the pass with no further call 1201ms
+     ✓ with LiveKit silent a pass ends, also for a call whose time is over and a ring that ran out 313ms
+ ✓ src/safety/erase/loop.test.ts (4 tests) 7354ms
+   ✓ erase loop and CLI (T-052 F6) (3)
+     ✓ advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 2534ms
+     ✓ erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 2199ms
+     ✓ handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 2578ms
+ ✓ src/safety/erase/f6b.test.ts (9 tests) 21064ms
+   ✓ F6b start settings and logger clock (588, 594) (3)
+     ✓ refuses to start staging without ERASING and with ERASING=all (588) 4971ms
+     ✓ refuses to start production without ERASING and with ERASING=all (588) 3409ms
+   ✓ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     ✓ writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 2119ms
+     ✓ counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 2455ms
+     ✓ refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 1446ms
+     ✓ does not start a step if closed while dueCandidates is in flight (605) 2473ms
+     ✓ createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 2055ms
+     ✓ leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 2128ms
+ ✓ src/safety/erase/f6c-ab.test.ts (3 tests) 6987ms
+   ✓ F6c A & B: transact deadline fixes (3)
+     ✓ A: releases client exactly once with the expiry error when an answer arrives after the deadline 2132ms
+     ✓ B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 2485ms
+     ✓ 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 2366ms
+ ✓ src/calls-end.test.ts (25 tests) 9640ms
+   ✓ T-041 S5a one way to end a call (requires compose) (25)
+     ✓ a staff cause on a ringing call, concerning callee: declined 527ms
+     ✓ closeRoom: a ringing call keeps its clean-up record, and only `now` closes behind the commit 556ms
+     ✓ closeRoom: a accepted call keeps its clean-up record, and only `now` closes behind the commit 590ms
+     ✓ closeRoom: a ring run out call keeps its clean-up record, and only `now` closes behind the commit 474ms
+     ✓ a ring that runs out between the look and the write is expired, one missed call (now) 336ms
+     ✓ cancel of a ring that runs out under the request still answers 409 ring_expired 1442ms
+     ✓ decline of a ring that runs out under the request still answers 409 ring_expired 1248ms
+ ✓ src/lock-sites.one-live-call.test.ts (55 tests) 10916ms
+   ✓ S0-12: calls INSERT and state UPDATE sites (13)
+     ✓ accepts the real sources 318ms
+ ✓ src/safety/erase/f6c-d.test.ts (1 test) 7141ms
+   ✓ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     ✓ ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 7140ms
+ ✓ src/lock-sites.talk.test.ts (39 tests) 13125ms
+   ✓ talk keys in the lock-site scan (S0-13) (37)
+     ✓ accepts the create: pair keys, talk keys, then the rows 599ms
+     ✓ reads a statement kept in a constant, and follows calls and other names 1930ms
+     ✓ keeps them out of a notice job and out of the path that ends a call 402ms
+     ✓ follows the callers of a function that takes them 707ms
+     ✓ refuses them outside talk/, and the key shape outside its helper 553ms
+ ✓ src/calls-end-neutral.test.ts (16 tests) 10524ms
+   ✓ T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) (16)
+     ✓ 5: while the call lives, every cause refuses the token with one and the same reply 1851ms
+     ✓ 5: while it rings, every cause refuses the accept with one and the same reply 1797ms
+     ✓ 5: before the first reading, own suspension reads suspended 330ms
+     ✓ 5: before the first reading, the friend's suspension reads not_accepted 310ms
+     ✓ 5: before the reading under the locks, own suspension reads suspended 380ms
+     ✓ 5: before the reading under the locks, the friend's suspension reads not_accepted 304ms
+     ✓ 4: after a hang-up the event arrives and the token answers while the clean-up is still held 301ms
+     ✓ 4: a token asked before a hang-up answers while the clean-up is still held 351ms
+     ✓ 4: a token asked before a block answers while the clean-up is still held 621ms
+     ✓ a ring that ran out reads ring_expired, also with: nothing 442ms
+     ✓ a ring that ran out reads ring_expired, also with: blocked 439ms
+ ✓ src/rooms-s4-refusal.test.ts (3 tests) 9772ms
+   ✓ T-029 S4 mint refusal before the probe and the locks (3)
+     ✓ 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates 2371ms
+     ✓ 1822: an already-OFF requester does not wait on the friend's parked v3 revoke 4705ms
+     ✓ 1843: a mint refused because the pair is blocked makes no probe call 2694ms
+ ✓ src/rooms-s4-deadline.test.ts (2 tests) 4122ms
+   ✓ expires an overdue call without probing for an unknown accepting session, rotate=false 2544ms
+   ✓ expires an overdue call without probing for an unknown accepting session, rotate=true 1576ms
+ ✓ src/lock-sites.calls-s5c.test.ts (34 tests) 7219ms
+   ✓ S0-9: POST /v1/calls and lockCall take no account row lock (25)
+     ✓ the real sources pass, and the judged route and function exist 687ms
+ ✓ src/room-generation.test.ts (6 tests) 3718ms
+   ✓ F-T-019-452 migration 010 on a database that already has calls and cleanup rows (1)
+     ✓ keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 1591ms
+ ✓ src/safety/erase/ended.test.ts (2 tests) 3114ms
+   ✓ ended and endedForGood (real routes & staff functions) (1)
+     ✓ handles all 7 end reasons and bar transitions 3067ms
+ ✓ src/stale-room.test.ts (22 tests) 6991ms
+   ✓ stale room repair and room_started (requires compose; YAARIAN_DB_TESTS=0 skips) (22)
+     ✓ F-T-019-1924 a failed room_started retry stops waiting at Dw during postpone and alert 3383ms
+ ✓ src/media.test.ts (35 tests) 6286ms
+   ✓ LiveKit media transport (35)
+     ✓ F-T-019-456 rooms, participants and remove give up on a server that never answers 2003ms
+     ✓ F-T-019-502 all five methods give up on a stalled body after about 2 s, not sooner and not later 2006ms
+     ✓ F-T-019-456 rooms gives up on a reply whose body stalls after the headers 2006ms
+ ✓ src/rooms-arrivals.test.ts (10 tests) 6271ms
+   ✓ T-041 S5c3 who has arrived in a call (8)
+     ✓ ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 406ms
+   ✓ T-041 S5c3 the loop's memory needs the loop (requires compose) (2)
+     ✓ with maintenance false it is made 0 times (1321) 1693ms
+     ✓ with maintenance true it is made 1 times (1321) 4164ms
+ ✓ src/rooms-token-signin.test.ts (7 tests) 8371ms
+   ✓ T-041 S5c3 a token needs a sign-in that still holds (requires compose) (7)
+     ✓ gives a token to a sign-in that holds 691ms
+     ✓ gives no token when the sign-in is signed out while the room is looked up 415ms
+     ✓ gives no token when the sign-in runs out while the room is looked up 618ms
+     ✓ gives no token when the sign-in is signed out while the call row is waited for 621ms
+     ✓ gives no token when the sign-in runs out while the call row is waited for 485ms
+     ✓ gives no token when the sign-in is signed out and the room has to be made first 594ms
+     ✓ gives no token when the sign-in runs out and the room has to be made first 884ms
+ ✓ src/safety/erase/f6d-guards.test.ts (4 tests) 10778ms
+   ✓ F6d guards: 753, 538, 564, 570 (4)
+     ✓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 3961ms
+     ✓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 2533ms
+     ✓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 2072ms
+     ✓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 2206ms
+ ✓ src/lock-sites.aliases.test.ts (27 tests) 7883ms
+   ✓ S0-10 and S5d-1: an account row lock is found however it is named or written (17)
+     ✓ the real sources pass 327ms
+     ✓ F-T-029-2642: rejects a lock written with a JOIN after a table without an alias 317ms
+   ✓ S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only (8)
+     ✓ through every alias form: a plain account read 1322ms
+     ✓ through every alias form: a lock on calls only 1243ms
+     ✓ leaves to S5d-2 alone a JOIN locking OF calls only 330ms
+ ✓ src/rooms/erased-call.test.ts (11 tests) 13014ms
+   ✓ rooms whose calls were erased (11)
+     ✓ reclassifies a call erased after the first read of participant_joined 1408ms
+     ✓ reclassifies a call erased after the first read of room_started 362ms
+     ✓ retries after a restart when LiveKit unreachable 840ms
+     ✓ in own_calls, ignores unknown names and budgets erased rooms in the sweep 658ms
+     ✓ in exclusive, ignores unknown names and budgets erased rooms in the sweep 621ms
+     ✓ serves a pending live-call removal in the first pass despite 50 slow erased-room rows 1817ms
+     ✓ closes an erased call's name in the real LiveKit container 575ms
+ ✓ src/calls-keyed-create.test.ts (6 tests) 20703ms
+   ✓ T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     ✓ H-110: F's POST call with a previous accepted call, parked inside the occupied RPC (3)
+       ✓ V's chat to F completes 3721ms
+       ✓ V's report of F completes 3065ms
+       ✓ V's block of F completes 1904ms
+     ✓ recheck under the locks and the POST warm-up edge (D-215 flag) (2)
+       ✓ a previous call that turned accepted after the decision's probe is refused 409 conflict and left untouched 1363ms
+       ✓ an accept of the pair's ringing call completes while F's POST waits on the warm-up edge write 1166ms
+     ✓ H-102a: creation holds C X and F's OFF is parked behind it (1)
+       ✓ the OFF commits after the call row exists, and the call stays live (an OFF never ends a call) 3177ms
+ ✓ src/call-refs-reports.test.ts (11 tests) 13821ms
+   ✓ T-029 S5a report path and call_refs (requires compose; YAARIAN_DB_TESTS=0 skips) (11)
+     ✓ H-104: F's call report is parked after its INSERT (its foreign keys are held) (1)
+       ✓ V's GET call and V's token both complete, and equal their idle twins 2707ms
+     ✓ report FK (2)
+       ✓ does not wait on the call row's FOR UPDATE: the report of a call held by a mint, action or cleanup completes 1166ms
+       ✓ positive control: a conflicting pair key held by F's side makes V's report wait 745ms
+     ✓ party check (preserved) (4)
+       ✓ accepts a call of the pair from either party, and stores the report against it 547ms
+       ✓ refuses 404 a call of another pair, and an unknown call id, and stores nothing 1006ms
+       ✓ refuses a third account's report of a pair's call even when it is a friend of both 987ms
+       ✓ keeps the replies for a missing target (404) and a suspended reporter (403) 927ms
+     ✓ no account row lock (4)
+       ✓ a parked report of F by V leaves both account rows free for FOR NO KEY UPDATE 508ms
+       ✓ a report parked before its INSERT leaves both account rows free for FOR UPDATE NOWAIT 563ms
+       ✓ a membership change (accept) parked under its locks leaves both account rows free for FOR UPDATE NOWAIT 439ms
+       ✓ an ascending A(x) exclusive holder that goes on to the higher account key does not deadlock with a report by the higher account 763ms
+ ✓ src/calls-kind.test.ts (15 tests) 9612ms
+   ✓ T-041 S3b: practice and friend calls (12)
+     ✓ answers 404, never 500, for a practice call without a planned end, and a stored end stays (F-T-041-641, 662) 488ms
+     ✓ one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663) 1818ms
+     ✓ ends practice calls by planned end (time_up) and by block (blocked), freeing both people 1484ms
+     ✓ keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL) 1087ms
+     ✓ ringing the same friend while a practice call is live leaves the practice call alone 520ms
+ ✓ src/webhook-intake.test.ts (28 tests) 6314ms
+   ✓ webhook intake (requires compose; YAARIAN_DB_TESTS=0 skips) (28)
+     ✓ bounds a blocked insert with the 2 s statement timeout, rolls back, and a retry succeeds 2020ms
+ ✓ src/safety/erase/reports-by-line.test.ts (3 tests) 6581ms
+   ✓ POST /v1/reports by erase_line (T-052 F2) (3)
+     ✓ refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 3779ms
+     ✓ refuses ended chat reports when erase_line row is missing (unknown is not allowed) 1400ms
+     ✓ keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 1400ms
+ ✓ src/lock-sites.staff.test.ts (21 tests) 4394ms
+   ✓ T-053: the staff store's locks (21)
+     ✓ passes the real sources, and the file it judges locks a report 365ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 334ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 338ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await lockPairKeys(db, ["a"], "shared"); 342ms
+ ✓ src/call-refs-migration.test.ts (2 tests) 7208ms
+   ✓ call_refs migration (2)
+     ✓ backfills one row per existing call, writes one per later call, and re-points reports.call_id 4503ms
+     ✓ is a plain table of ids with no other column (nothing to update, so nothing to lock) 2703ms
+(node:272258) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:272258) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:272258) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/occupancy-start.test.ts (14 tests) 11752ms
+   ✓ occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) (10)
+     ✓ an ordinary start: the first look comes 3 s after it, not at it 649ms
+     ✓ the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed 565ms
+     ✓ with the flag off LiveKit is never asked 1060ms
+     ✓ a close waits for the pass of the loop that is under way 659ms
+     ✓ closing stops the loop at once, not only after the sweep has finished 1338ms
+     ✓ closing stops the loop before the server drains its open requests 1557ms
+     ✓ closing stops the loop although an older preClose hook is still waiting 327ms
+     ✓ a close called while onReady waits for Redis: the loop asks nothing 2403ms
+     ✓ a close called before the onReady hook has run: the loop asks nothing 328ms
+     ✓ a loop that a late onReady hook reaches after the close does not start 488ms
+ ✓ src/lock-sites.c-key.test.ts (8 tests) 5054ms
+   ✓ C key in the lock-site scan (D-182) (7)
+     ✓ accepts the real sources and a keyed caller 772ms
+     ✓ rejects F-T-030-1204 only exclusive C collides with P 302ms
+ ✓ src/rooms-s4-recheck.test.ts (15 tests) 9158ms
+   ✓ F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked (5)
+     ✓ provisioning alone (the pending attempt is replaced; nonce and SID are NULL) 1092ms
+     ✓ a pending attempt that appears with the retained nonce and SID unchanged 1211ms
+     ✓ the nonce alone 931ms
+     ✓ the SID alone 891ms
+     ✓ a room_cleanup row that appears is refused with 503 internal and no token 744ms
+ ✓ src/safety/erase/chat-step.test.ts (5 tests) 16437ms
+   ✓ eraseChatStep (T-052 F3) (4)
+     ✓ erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 2821ms
+     ✓ returns not_due when erase_line row is missing 3855ms
+     ✓ handles two steps at once and a report in flight cleanly 3506ms
+     ✓ handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 6208ms
+ ✓ src/calls-warmup-consumer.test.ts (4 tests) 8459ms
+   ✓ F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) (4)
+     ✓ an age-warm pair whose edge is not persisted rings the callee, accepts and mints like main 2049ms
+     ✓ a cold pair is refused not_warmed_up by POST 770ms
+     ✓ a cold pair is refused not_warmed_up by accept of a ringing call 786ms
+ ✓ src/lock-sites.alias-sides.test.ts (16 tests) 3810ms
+   ✓ control: the real sources pass 343ms
+   ✓ F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys (6)
+     ✓ a local function and an aliased import elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 402ms
+     ✓ a member call and an aliased export elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 478ms
+   ✓ F-T-029-2681: a member call is not the function another file exports under its name (2)
+     ✓ S0-6, with and without the export elsewhere 404ms
+     ✓ S0-2, with and without the export elsewhere 380ms
+ ✓ src/lock-sites.consent-s5b.test.ts (13 tests) 2592ms
+   ✓ S5b-1: consent/** takes no account row lock (13)
+     ✓ the real sources pass, and no consent file names a legacy account-lock helper 322ms
+ ✓ src/r13-caps.test.ts (6 tests) 7372ms
+   ✓ transact() bounds every client, not only pg Clients (F-T-019-1564) (3)
+     ✓ expires a silent SELECT 1 on a SQL-string-only client and destroys it 545ms
+     ✓ expires a silent COMMIT on a SQL-string-only client and destroys it 542ms
+   ✓ join caps and alert clock on a real database (3)
+     ✓ F-T-019-1562 the decision COMMIT uses the decision transaction's own cap, not the app default 396ms
+ ✓ src/join-retention.test.ts (7 tests) 6748ms
+   ✓ F-T-019-1501 an entry stays while the replacement's write keeps failing 1020ms
+ ✓ src/lock-sites.notice.test.ts (13 tests) 3661ms
+   ✓ notice key R in the lock-site scan (S0-7) (13)
+     ✓ accepts the real sources and a job that takes only R 764ms
+ ✓ src/lock-sites.calls-lockcall.test.ts (13 tests) 3008ms
+   ✓ S0-9: call mutation, read and terminal classes (13)
+     ✓ the real sources pass, and every function the rule judges exists 381ms
+ ✓ src/lock-sites.safety-s5a.test.ts (11 tests) 2282ms
+   ✓ S0-11: report route (11)
+     ✓ the real sources pass, and the judged route exists 424ms
+ ✓ src/calls-s3b-1642.test.ts (1 test) 4446ms
+   ✓ F-T-029-1642 (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     ✓ 1642 a concurrent end that read accepted must not pin P while waiting on committed cleanup 1246ms
+ ✓ src/safety/erase/f6f.test.ts (1 test) 5726ms
+   ✓ F-T-052-731: warns when the query for due chats fails 5724ms
+ ✓ src/webhook-startup.test.ts (5 tests) 5679ms
+   ✓ own_calls scope through the bound listener (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     ✓ answers 204, counts the event and touches no LiveKit room for a room that is no call of this database 5517ms
+ ✓ src/lock-sites.calls-modes.test.ts (5 tests) 1403ms
+   ✓ S0-8: row-lock modes on calls (5)
+     ✓ the real sources pass: grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE 417ms
+ ✓ src/sweep-lock-order.test.ts (1 test) 3782ms
+   ✓ sweep fail-closed lock order (1)
+     ✓ F-T-019-2121 late sweep insert and retry do not deadlock 417ms
+ ✓ src/lock-sites.s2a.test.ts (3 tests) 700ms
+   ✓ own-row class in the lock-site scan (S0-1) (3)
+     ✓ accepts the real sources 303ms
+ ✓ src/safety/erase/app-wiring.test.ts (1 test) 572ms
+   ✓ app.ts wires createEraseLoop (behavioral, 589/606) (1)
+     ✓ creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 570ms
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts (70 tests) 376ms
+   ✓ T-029 S0a static lock-site scan (P-static) (70)
+     ✓ reports the S0 rules against the backend sources (enforced once the fence lands) 303ms
+ ✓ src/occupancy-orders.test.ts (2 tests) 232ms
+ ✓ src/lock-sites.round2-astra.test.ts (10 tests) 86ms
+ ✓ src/webhook-stack-env.test.ts (34 tests) 14ms
+ ✓ src/join-check-doc.test.ts (2 tests) 9ms
+ ↓ src/webhook-stack.test.ts (7 tests | 7 skipped)

@@ -1,0 +1,133 @@
+[
+  [
+    "before",
+    1,
+    "Tests  9 failed | 6 passed (15)",
+    "AssertionError: expected [Function] to throw an error",
+    "AssertionError: expected [Function] to throw an error",
+    "AssertionError: promise resolved \"undefined\" instead of rejecting",
+    "AssertionError: promise resolved \"undefined\" instead of rejecting"
+  ],
+  [
+    "select-into",
+    0,
+    "Tests  16 passed (16)",
+    [
+      {
+        "bio": "review sample"
+      }
+    ]
+  ],
+  [
+    "nested",
+    0,
+    "Tests  16 passed (16)",
+    [
+      {
+        "bio": "review sample"
+      }
+    ]
+  ],
+  [
+    "qualified",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: 043_review.sql: extend the map before using another schema: expected 'CREATE   TABLE IF NOT EXISTS \"public\"…' not to match /\\b(?:create|alter)\\s+(?:(?:global|lo…/i"
+  ],
+  [
+    "schema",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: 043_review.sql: extend the map before using another schema: expected 'CREATE   SCHEMA review_only_again;' not to match /\\bcreate\\s+schema\\b|\\bset\\s+(?:(?:lo…/i"
+  ],
+  [
+    "path",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: 043_review.sql: extend the map before using another schema: expected 'SET LOCAL \"search_path\" TO public; RE…' not to match /\\bcreate\\s+schema\\b|\\bset\\s+(?:(?:lo…/i"
+  ],
+  [
+    "material",
+    1,
+    "Tests  3 failed | 13 passed (16)",
+    "Error: review_notes: extend the map first for this schema object",
+    "AssertionError: expected [Function] to throw error matching /fault_archive.*extend the map/i but got 'review_notes: extend the map first fo…'",
+    "AssertionError: expected [Function] to throw error matching /fault_stats.*extend the map/i but got 'review_notes: extend the map first fo…'"
+  ],
+  [
+    "extended",
+    1,
+    "Tests  2 failed | 14 passed (16)",
+    "Error: review_stats: extend the map first for this schema object",
+    "AssertionError: expected [Function] to throw error matching /fault_stats.*extend the map/i but got 'review_stats: extend the map first fo…'"
+  ],
+  [
+    "sampled",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: messages.text statistics must be off: expected [ 'sampled', 'vocabulary' ] to be 'off' // Object.is equality"
+  ],
+  [
+    "handle",
+    1,
+    "Tests  2 failed | 14 passed (16)",
+    "AssertionError: lower(handle) statistics must be off: expected [ 'sampled', 'opaque-id' ] to be 'off' // Object.is equality",
+    "AssertionError: expected [Function] to throw error matching /active_call_pair\\.1/ but got 'lower(handle) statistics must be off:…'"
+  ],
+  [
+    "predicate",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "Error: Keep the end condition out of the erasure map"
+  ],
+  [
+    "reexport",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: Export only literal eraseMap data and its types: expected false to be true // Object.is equality"
+  ],
+  [
+    "blank",
+    0,
+    "Tests  16 passed (16)"
+  ],
+  [
+    "late",
+    0,
+    "Tests  16 passed (16)"
+  ],
+  [
+    "s2",
+    0,
+    "Tests  16 passed (16)"
+  ],
+  [
+    "s2-unmapped",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.erased_at', …(6) ] to deeply equal []"
+  ],
+  [
+    "s2-comment",
+    1,
+    "Tests  1 failed | 15 passed (16)",
+    "AssertionError: 043_review.sql: extend the map before using another schema: expected 'ALTER TABLE reports ADD COLUMN call_k…' not to match /\\b(?:create|alter)\\s+(?:(?:global|lo…/i"
+  ],
+  [
+    "digest",
+    1,
+    "Tests  1 failed | 1 passed | 26 skipped (28)",
+    "AssertionError: safety/erase/map-copy.ts: expected 'export const field = \"accept_session_…' not to match /accept_session_digest|acceptedByThisS…/"
+  ],
+  [
+    "email",
+    1,
+    "Tests  1 failed | 1 passed | 26 skipped (28)",
+    "AssertionError: expected [ 'safety/erase/map-copy.ts' ] to deeply equal []"
+  ],
+  [
+    "clean",
+    0,
+    "Tests  44 passed (44)"
+  ]
+]

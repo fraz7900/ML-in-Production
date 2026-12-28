@@ -1,0 +1,89 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED BASE calls/routes.ts
+LOADED BASE consent/routes.ts
+LOADED BASE friends.ts
+LOADED BASE consent/confirmation.ts
+LOADED BASE consent/facts.ts
+LOADED BASE consent/off.ts
+LOADED BASE consent/v3.ts
+LOADED BASE consent/ordering.ts
+stdout | src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 48: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 6: chat GET/own suspended, v1 GET/own suspended, v1 PUT/own suspended, v2 GET/own suspended, v2 PUT/own suspended, v2 confirm/own suspended
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 16: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 2: chat POST/own suspended, call create/own suspended
+PROBE: P1 v3 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 24: ...
+PROBE: P1 v3 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 3: v3 GET/own suspended, v3 PUT/own suspended, v3 confirm/own suspended
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal 8877ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing 8467ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing 10147ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing 8782ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing 8414ms
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 vanished first, good second {"loop":"threw TypeError Cannot destructure property 'call' of '(intermediate value)' as it is undefined.","state":"accepted"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 real fault {"fault":"threw real fault","bad":true}
+
+ × src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 1091ms
+   → expected 'threw TypeError Cannot destructure pr…' to be 'done' // Object.is equality
+   → expected 'accepted' to be 'ended' // Object.is equality
+stdout | src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+PROBE: P5 consent_owners v3 GET -> 500 {"error":"internal"} | log undefined 500 internal
+PROBE: P5 consent_owners v3 PUT -> 500 {"error":"internal"} | log undefined 500 internal
+PROBE: P5 consent_owners v3 confirm -> 409 {"error":"conflict"} | log undefined 409 conflict
+PROBE: P5 consent_owners v1 GET -> 200 {"friendshipId":"fshp_61sNhjId3s4JG96Qpuh3WPUa","mine":true,"mutual":true,"warmedUp":true} | log undefined 200 undefined
+PROBE: P5 consent_owners v1 PUT -> 200 {"friendshipId":"fshp_9mjLBU_W-6qaO6GIabXygipq","mine":true,"mutual":true,"warmedUp":true} | log undefined 200 undefined
+PROBE: P5 consent_owners v2 confirm -> 409 {"error":"conflict"} | log undefined 409 conflict
+PROBE: P5 pair_notice v1 PUT -> 200 {"friendshipId":"fshp_SYahdY6SLlajG5ZWGZBn7cm5","mine":true,"mutual":true,"warmedUp":true} | log undefined 200 undefined
+PROBE: P5 pair_notice v2 PUT -> 200 {"friendshipId":"fshp_3fQ67bhF4b2-8nyuA_GjZsWW","mine":true,"mutual":true,"warmedUp":true,"receipt":"cr1_oCDIRe9A-3w_NcRZbgy0dfS5bpGfCM3lAF1q0mfToXGze-sjwenvpSIS0IdsGioRnn2Poqxr-PgkwDICX127IaaCZzljk1gvsxtUo-Xv5WTT4kdRDutqewj8pBVH_pQ9CS2pKKyFP94B4Q-iahSNflnum08gUhNHQRSUFPLdRPxV_kqNt5WfrbkNqjtDuPCSX0K4dv7j8A6oMFolKJ4nrnEk3gu8_qmu_PkoPe_MlHNEGbGPkq-2cCOUtXNbbMG5y-lstJ20hxqotx9-u3KWZcyWfmldt3oO7X1BD-7IT5n3UZbehwmCSdDUKYD-JR8JLG-B8cB0cU9a6bcH0359kg"} | log undefined 200 undefined
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log 7885ms
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+AssertionError: expected 'threw TypeError Cannot destructure pr…' to be 'done' // Object.is equality
+
+Expected: "done"
+Received: "threw TypeError Cannot destructure property 'call' of '(intermediate value)' as it is undefined."
+
+ ❯ src/t1-ended-pair.test.ts:129:23
+    127|       const blocked = async () => {
+    128|         while (!release.signal.aborted) {
+    129|           const wait = await suite.pool.query("SELECT 1 FROM pg_stat_a…
+       |                       ^
+    130|           if (wait.rowCount) return "waited";
+    131|           await delay(10);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+AssertionError: expected 'accepted' to be 'ended' // Object.is equality
+
+Expected: "ended"
+Received: "accepted"
+
+ ❯ src/t1-ended-pair.test.ts:130:24
+    128|         while (!release.signal.aborted) {
+    129|           const wait = await suite.pool.query("SELECT 1 FROM pg_stat_a…
+    130|           if (wait.rowCount) return "waited";
+       |                        ^
+    131|           await delay(10);
+    132|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed | 3 skipped (10)
+   Start at  19:44:45
+   Duration  54.78s (tests 98%, transform 1%, import 1%)
+

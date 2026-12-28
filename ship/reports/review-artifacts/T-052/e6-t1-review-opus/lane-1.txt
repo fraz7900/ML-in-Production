@@ -1,0 +1,24 @@
+== f-viewerGone: exit 1
+LOADED FAULT viewerGone in calls/routes.ts
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 33 passed (34)
+accept answers 404 when the call vanishes during the wait 456ms
+== f-nonLiveUndefined: exit 0
+LOADED FAULT nonLiveUndefined in calls/routes.ts
+      Tests  34 passed (34)
+== f-confirmBang: exit 0
+LOADED FAULT confirmBang in consent/v3.ts
+      Tests  34 passed (34)
+== f-stranger403: exit 1
+LOADED FAULT stranger403 in friends.ts
+AssertionError: chat GET, stranger: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 33 passed (34)
+answers with the same status and body for all unavailable friendships 10236ms
+== f-createSnapshotGone: exit 0
+LOADED FAULT createSnapshotGone in calls/routes.ts
+      Tests  34 passed (34)
+== f-waitFirst: exit 1
+LOADED FAULT waitFirst in calls/routes.ts
+AssertionError: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 33 passed (34)
+call create skips the key when the pair ends during the media probe 556ms

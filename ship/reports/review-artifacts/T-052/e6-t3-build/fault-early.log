@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED early: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/rooms/join-check.ts
+ ❯ src/rooms/erased-call.test.ts (12 tests | 1 failed | 11 skipped) 3890ms
+   ❯ rooms whose calls were erased (12)
+     × retries after a restart when LiveKit keeps room 470ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit keeps room
+AssertionError: expected { state: 'done', work: 'check', …(1) } to match object { state: 'pending', attempts: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "attempts": 1,
+-   "state": "pending",
++   "attempts": 0,
++   "state": "done",
+  }
+
+ ❯ src/rooms/erased-call.test.ts:130:35
+    128|     const web = await listener(services(fake));
+    129|     try { expect((await web.send(event)).status).toBe(204); } finally …
+    130|     expect(await state(event.id)).toMatchObject({ state: "pending", at…
+       |                                   ^
+    131|     await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_tim…
+    132|     const onRestart = services();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  19:52:18
+   Duration  5.47s (tests 73%, transform 20%, import 7%)
+

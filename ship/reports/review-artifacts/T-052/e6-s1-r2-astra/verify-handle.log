@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 2 failed) 1909ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated index expressions and checks their statistics 21ms
+     × rejects changed expression 21ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  19:58:40
+   Duration  3.18s (tests 62%, transform 23%, import 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics
+AssertionError: lower(handle) statistics must be off: expected [ 'sampled', 'opaque-id' ] to be 'off' // Object.is equality
+
+- Expected:
+"off"
+
++ Received:
+[
+  "sampled",
+  "opaque-id",
+]
+
+ ❯ checkExpressions src/safety/erase/map.test.ts:197:112
+    195|     `);
+    196|     const actual = new Map(rows.map((row) => [row.name, row]));
+    197|     expect(eraseMap.accounts?.expressions?.["accounts_handle.1"]?.[0],…
+       |                                                                                                                ^
+    198|     for (const [table, entry] of Object.entries(eraseMap)) {
+    199|       for (const [slot, [statistics, reason, expression]] of Object.en…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed expression
+AssertionError: expected [Function] to throw error matching /active_call_pair\.1/ but got 'lower(handle) statistics must be off:…'
+
+- Expected:
+/active_call_pair\.1/
+
++ Received:
+"lower(handle) statistics must be off: expected [ 'sampled', 'opaque-id' ] to be 'off' // Object.is equality"
+
+ ❯ src/safety/erase/map.test.ts:243:30
+    241|       await db.query("BEGIN");
+    242|       await db.query(sql);
+    243|       await expect(guard(db)).rejects.toThrow(diagnostic);
+       |                              ^
+    244|     } finally {
+    245|       try { await db.query("ROLLBACK"); } finally { db.release(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

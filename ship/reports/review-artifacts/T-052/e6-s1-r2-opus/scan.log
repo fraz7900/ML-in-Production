@@ -1,0 +1,44 @@
+MUST BE REFUSED
+  ok  refused CREATE TABLE archive.people (id text)
+  ok  refused create table if not exists "Archive"."people" (id text)
+  ok  refused CREATE UNLOGGED TABLE\n archive\n.\n people (id text)
+  ok  refused CREATE TABLE /* here */ archive -- there\n .people (id text)
+  ok  refused CREATE SCHEMA archive
+  ok  refused CREATE SCHEMA IF NOT EXISTS archive AUTHORIZATION x
+  ok  refused SET search_path = archive
+  ok  refused SET LOCAL search_path TO archive
+  ok  refused SET SESSION "search_path" TO archive
+  ok  refused SELECT set_config('search_path', 'archive', true)
+  ok  refused ALTER TABLE people SET SCHEMA archive
+  ok  refused ALTER TABLE IF EXISTS ONLY archive.people ADD COLUMN x text
+  ok  refused CREATE MATERIALIZED VIEW IF NOT EXISTS archive.m AS SELECT 1
+  ok  refused CREATE FOREIGN TABLE archive.f (t text) SERVER s
+  ok  refused CREATE TABLE public.people (id text)
+  NOT passed  SELECT id, bio INTO archive.people FROM accounts
+  NOT passed  SELECT id, bio INTO TABLE public.people FROM accounts
+  ok  refused DO $$ BEGIN EXECUTE 'CREATE TABLE archive.people (id text)'; END $$
+  NOT passed  DO $$ BEGIN EXECUTE format('CREATE TABLE %I.people (id text)', 'archive'); END $$
+  ok  refused SELECT pg_catalog.set_config( 'search_path', 'archive', false)
+  ok  refused ALTER ROLE yaarian SET search_path = archive
+  ok  refused -- it's here\nCREATE TABLE archive.people (note text DEFAULT 'it''s')
+  ok  refused INSERT INTO t VALUES ('/*'); CREATE TABLE archive.people (id text); INSERT INTO t VALUES ('*/')
+SHOULD PASS
+  ok  passed  CREATE TABLE voice_notes (id text PRIMARY KEY, account_id text NOT NULL REFERENCES accounts(id))
+  ok  passed  ALTER TABLE accounts ADD COLUMN used text NOT NULL DEFAULT 'no'
+  ok  passed  CREATE INDEX i ON accounts (closed_at) WHERE erased_at IS NULL
+  ok  passed  CREATE INDEX CONCURRENTLY IF NOT EXISTS i ON accounts (lower(accounts.handle))
+  ok  passed  UPDATE reports SET call_kind = c.kind FROM calls c WHERE c.id = reports.call_id
+  ok  passed  ALTER TABLE accounts ADD CONSTRAINT x CHECK (accounts.bio = '' AND accounts.closed_at IS NOT NULL) NOT VALID
+  ok  passed  SET LOCAL lock_timeout = '2s'
+  ok  passed  CREATE TEMP TABLE todo AS SELECT a.id FROM accounts a
+  ok  passed  -- never create schema archive here\nSELECT 1
+  ok  passed  /* ALTER TABLE x SET SCHEMA y */ SELECT 1
+  ok  passed  ALTER TABLE accounts ALTER COLUMN used SET STATISTICS 0
+  ok  passed  CREATE VIEW v AS SELECT a.id FROM accounts a
+  ok  passed  CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA public
+  ok  passed  UPDATE accounts SET schema_version = 2
+  NOT refused CREATE FUNCTION f() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$ BEGIN RETURN NEW; END; $$
+  NOT refused CREATE FUNCTION f() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$ BEGIN RETURN NEW; END; $$
+  NOT refused COMMENT ON TABLE accounts IS 'Never create schema archive'
+  ok  passed  ALTER SEQUENCE staff_log_n OWNED BY staff_log.n
+  ok  passed  CREATE SEQUENCE staff_log_n OWNED BY staff_log.n

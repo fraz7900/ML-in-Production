@@ -1,0 +1,187 @@
+{
+  "head": "e85fae779c538dcc113a0a72e092ad4c4da52215",
+  "base": "078b74bf28f63b364670fa6b16882e7dbe0a8eab",
+  "bundle_base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "verdict": "FAIL",
+  "summary": "FAIL. T-052 E6 part 2 S1 Astra round 2. F-T-052-930 remains MAJOR. In two migrations all 16 tests passed while an unmapped public table retained a synthetic account bio after teardown. Scoped checks passed (651 tests in 39 files, 72 lock sites and zero S0 violations), as did typecheck and lint. I did not run the whole server suite. The orchestrator owns that run. See verified.json and verify-*.log in data/t052-s1r2-a/.",
+  "previous": [
+    {
+      "id": "F-T-052-900",
+      "status": "fixed",
+      "evidence": "The literal-only export rule rejects a re-export, and the mixed-case end predicate inside a reason failed."
+    },
+    {
+      "id": "F-T-052-901",
+      "status": "fixed",
+      "evidence": "The guard requires a closed sampling category and independently protects the current private fields. The choice of category for a future field remains a human judgment."
+    },
+    {
+      "id": "F-T-052-902",
+      "status": "not fixed",
+      "evidence": "Unfamiliar types and extended statistics are covered. An empty reason on the asked_at and due_at timestamp group still passes because neither has a statistics word."
+    },
+    {
+      "id": "F-T-052-903",
+      "status": "not fixed",
+      "evidence": "The materialized view and delete action checks work. The cross-schema part remains open under 930."
+    },
+    {
+      "id": "F-T-052-904",
+      "status": "fixed",
+      "evidence": "A stays group in messages fails. Removing count exemptions preserves all 14 counted tables. See 1051 for the new ordering check."
+    },
+    {
+      "id": "F-T-052-905",
+      "status": "moved",
+      "evidence": "S6 owns the decision on residual samples of opaque IDs and times."
+    },
+    {
+      "id": "F-T-052-906",
+      "status": "moved",
+      "evidence": "S6 owns the cap on the lifetime of linked invitations."
+    },
+    {
+      "id": "F-T-052-907",
+      "status": "fixed",
+      "evidence": "Step and EraseTable are exported and the inheritance rule is beside them."
+    },
+    {
+      "id": "F-T-052-908",
+      "status": "fixed",
+      "evidence": "The two staff fields now use staff-code, matching migration 037."
+    },
+    {
+      "id": "F-T-052-930",
+      "status": "not fixed",
+      "evidence": "Two independent migrations each left an unmapped public table holding the synthetic bio after 16 passing tests and suite teardown."
+    },
+    {
+      "id": "F-T-052-931",
+      "status": "fixed",
+      "evidence": "A materialized copy of reports.note failed by name in checkTables."
+    },
+    {
+      "id": "F-T-052-932",
+      "status": "fixed",
+      "evidence": "Extended statistics on upper(messages.text) failed by name in checkTables."
+    },
+    {
+      "id": "F-T-052-933",
+      "status": "fixed",
+      "evidence": "All eight slots match pg_get_indexdef. A replacement in active_call_pair is rejected."
+    },
+    {
+      "id": "F-T-052-934",
+      "status": "fixed",
+      "evidence": "The re-export and a mixed-case predicate in a map literal each failed checkSource."
+    },
+    {
+      "id": "F-T-052-935",
+      "status": "fixed",
+      "evidence": "Relabeling messages.text and raising its target failed, as did enabling lower(handle). The protected list matches migration 042."
+    },
+    {
+      "id": "F-T-052-936",
+      "status": "fixed",
+      "evidence": "The exception list is limited to built-in booleans, integers, dates and timestamps. The JSONB domain and inet cases are red before and green after."
+    },
+    {
+      "id": "F-T-052-937",
+      "status": "fixed",
+      "evidence": "The 33 no-action links and one cascade match the migrations. The changed messages_sender_fkey action is caught."
+    },
+    {
+      "id": "F-T-052-938",
+      "status": "fixed",
+      "evidence": "The inbox entries now identify external values and state the exclusive-use assumption."
+    },
+    {
+      "id": "F-T-052-939",
+      "status": "fixed",
+      "evidence": "Both staff fields use short linkable codes, consistent with the checks in 037."
+    },
+    {
+      "id": "F-T-052-940",
+      "status": "moved",
+      "evidence": "S6 owns the linked invitation deadline, also tracked by 906."
+    },
+    {
+      "id": "F-T-052-941",
+      "status": "moved",
+      "evidence": "S6 owns the separate expired receipt and pending inbox checks, now documented beside the types."
+    },
+    {
+      "id": "F-T-052-960",
+      "status": "fixed",
+      "evidence": "Only safety/erase/map.ts is exempt. Both scans caught their own violation in a sibling file. The map itself only exports data and types."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-T-052-930",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 94,
+      "title": "A migration can add an unmapped table in another schema",
+      "evidence": "[ordinary mistake] S1 point 2 and fix item 2 require an unmapped table to fail. SELECT bio INTO public.review_snapshot_again FROM accounts creates a table without CREATE or ALTER. Separately, a nested block comment between CREATE and TABLE is valid PostgreSQL, but the scanner stops at the inner terminator. Both ran as 043_review.sql. Each passed 16/16, and a fresh connection after teardown returned the synthetic bio from the public table. Plain qualified CREATE, CREATE SCHEMA and quoted SET LOCAL search_path failed as expected. Check actual storage changes across migration execution in isolation or use a PostgreSQL-aware check for table creation.",
+      "test": "node data/t052-s1r2-a/verify.mjs select-into nested qualified schema path (fresh assigned database, see verified.json and verify-*.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 152,
+      "title": "Some columns still accept an empty reason",
+      "evidence": "[ordinary mistake] The new type policy catches inet and domains. Removing the entire reason for account_erasures.asked_at and due_at still passes all 16 tests. The trim check runs only for columns requiring or declaring a statistics word. All current entries do have reasons.",
+      "test": "node data/t052-s1r2-a/verify.mjs blank (fresh assigned database, see verified.json and verify-*.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 94,
+      "title": "The cross-schema part remains open under 930",
+      "evidence": "[ordinary mistake] Materialized storage and changed ON DELETE actions are now detected. The two cross-schema table cases remain green. This overlaps 930 and does not add a separate gating defect.",
+      "test": "node data/t052-s1r2-a/verify.mjs select-into nested material (fresh assigned database, see verified.json and verify-*.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1050",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 96,
+      "title": "Quoted documentation triggers the new schema guard",
+      "evidence": "[ordinary mistake] The mapped S2 example with four report facts, three account fields, checks, backfill SQL and a partial account index passes all 16 tests. Adding only COMMENT ON COLUMN accounts.used containing the words CREATE TABLE archive.accounts fails the source scan and asks for a map extension. The replacement retains quoted prose. No such table is created.",
+      "test": "node data/t052-s1r2-a/verify.mjs s2 s2-comment (fresh assigned database, see verified.json and verify-*.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1051",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 66,
+      "title": "A different step can be later than the removal of the row",
+      "evidence": "[ordinary mistake] The new check requires only inequality with the table step. Marking messages.text as emptied by final, after chat already deleted the message, passes all 16 tests. The current map has no such assignment. Check allowed earlier steps for the specific table.",
+      "test": "node data/t052-s1r2-a/verify.mjs late (fresh assigned database, see verified.json and verify-*.log)",
+      "decision": null
+    }
+  ],
+  "checks": [
+    "git diff --check 078b74bf HEAD passed",
+    "node data/t052-s1r2-a/compare.mjs passed",
+    "bash data/t052-s1r2-a/checks.sh passed",
+    "node data/t052-s1r2-a/faults.mjs and node data/t052-s1r2-a/verify.mjs ran sequentially. See review.md for scope, verified.json for counts, diagnostics and post-teardown rows. Clean rerun 44/44."
+  ]
+}

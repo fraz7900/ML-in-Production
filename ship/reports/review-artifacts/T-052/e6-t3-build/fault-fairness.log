@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED fairness: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/rooms/join-check.ts
+ ❯ src/rooms/erased-call.test.ts (12 tests | 1 failed | 11 skipped) 3946ms
+   ❯ rooms whose calls were erased (12)
+     × checks a due join in the same pass as ten failing removals 418ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > checks a due join in the same pass as ten failing removals
+AssertionError: expected { state: 'pending', …(2) } to match object { state: 'done' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "state": "done",
++   "state": "pending",
+  }
+
+ ❯ src/rooms/erased-call.test.ts:256:34
+    254|     fake.remove = async () => { throw new Error("removal refused"); };
+    255|     await retryInbox(services(fake));
+    256|     expect(await state(join.id)).toMatchObject({ state: "done" });
+       |                                  ^
+    257|     expect((await db.pool.query("SELECT 1 FROM livekit_inbox WHERE wor…
+    258|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  19:52:36
+   Duration  5.50s (tests 74%, transform 17%, import 9%)
+

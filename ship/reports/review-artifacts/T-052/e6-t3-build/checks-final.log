@@ -1,0 +1,157 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.rooms-s4.test.ts (40 tests) 7989ms
+   ✓ S0-10: join check prelock and mint probe (23)
+     ✓ the real sources pass, and both judged functions exist 334ms
+     ✓ rejects a prelock with lockMembership (account key share) 303ms
+ ✓ src/sweep.test.ts (21 tests) 34919ms
+   ✓ inventory sweep (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ✓ F-T-019-2081 a sweep decision that fails closed adds no second pending removal 344ms
+     ✓ F-T-019-2023 still expires a call in section 2 when a removal is pending 306ms
+     ✓ F-T-019-2024 respects a two-pass cycle even when the tail room leaves 306ms
+     ✓ F-T-019-2025 reaches a suspended participant within one default interval plus removal 21004ms
+     ✓ F-T-019-2026 fails closed if inserting an already listed participant fails 345ms
+     ✓ F-T-019-2027 bounds pending room_started work when a named probe stays unavailable 358ms
+     ✓ F-T-019-7 does not queue a second removal while one is pending 305ms
+     ✓ runs at startup and then every interval, and close stops it 2504ms
+     ✓ works through the in-scope rooms in name order from a persisted cursor, wrapping after a full cycle 1115ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts (134 tests) 32910ms
+   ✓ S5d-2 (P-static): backend-wide no account row lock (44)
+     ✓ the real production sources pass with zero violations 499ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE 420ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541) 356ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541) 383ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 355ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with comma join (2521) 341ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521) 360ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with upsert (2521) 337ms
+     ✓ F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 548ms
+     ✓ rejects deleted helper lockAccounts anywhere, including aliased 394ms
+     ✓ rejects deleted helper lockFriendship anywhere, including aliased 453ms
+     ✓ rejects deleted helper lockActiveFriendship anywhere, including aliased 432ms
+     ✓ rejects deleted helper activeFriendship anywhere, including aliased 398ms
+     ✓ rejects deleted helper shareAccountRows anywhere, including aliased 529ms
+     ✓ rejects shareAccountRows restored in safety/routes.ts or lockMembership 460ms
+     ✓ F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 426ms
+   ✓ S5d-2 (P-static): a lock that mentions accounts is refused (25)
+     ✓ F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 788ms
+   ✓ T-048 S3a: the replacement key and the exclusive account key (65)
+     ✓ refuses PG_ADVISORY_XACT_LOCK(0, 0) in another file 332ms
+     ✓ refuses PG_ADVISORY_XACT_LOCK(0, $1) in another file 319ms
+     ✓ reads the one media send fence in any letter case too 420ms
+     ✓ rejects the replacement key in the status helper, and allows the shared account key anywhere 465ms
+ ✓ src/join-removal.test.ts (29 tests) 24793ms
+   ✓ join removal (requires compose; YAARIAN_DB_TESTS=0 skips) (29)
+     ✓ postcommit cleanup cannot hold up a committed denial indefinitely 730ms
+     ✓ AT-late-commit (c): a late allowed COMMIT stands and the webhook removes fail closed 2574ms
+     ✓ AT-late-commit (a: rooms() fails and P5 waits behind a call-lock holder): the late denial stands and the fail-closed chain waits for its row 2767ms
+     ✓ AT-late-commit (b: an absent room): the late denial stands and the fail-closed chain waits for its row 2612ms
+     ✓ 4.2 step 1: a room that is absent or has another SID completes the item without listing or removing 338ms
+     ✓ raises the fixed-code alert once per item at the configured attempts and no clock settles the record (D-001) 316ms
+     ✓ webhook with the join checker (4)
+       ✓ on a check error (lock budget exhausted) removes the participant fail closed, answers 503 and counts 349ms
+     ✓ timeout with an uncertain listing retains removal work despite a late decision 796ms
+     ✓ F-T-019-1221 fallback insert is bounded when intake times out on an uncommitted duplicate 4102ms
+     ✓ a slow fallback cannot permanently consume an alert without warning 2993ms
+     ✓ F-T-019-1204 overlapping attempts claim the warning only once 306ms
+     ✓ the app's maintenance loop retries due removal items 1550ms
+ ✓ src/join-check.test.ts (42 tests) 21851ms
+   ✓ join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) (39)
+     ✓ postcommit cleanup cannot hold up a committed denial indefinitely 900ms
+     ✓ fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget 1547ms
+     ✓ F-T-019-1201 no late completion after two waits exhaust the budget 939ms
+     ✓ S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget 1428ms
+     ✓ F-T-019-1201 successive pair-key and call waits share one budget 4088ms
+     ✓ waits for a lock holder within the budget (a token mint holding lockCall across a 1.9 s probe, F-T-019-107) 1983ms
+     ✓ treats an exhausted lock budget as a check error, deciding nothing 1542ms
+   ✓ F-T-019-1209 migration 015 on a database that already has inbox rows (1)
+     ✓ keeps every pre-existing pending and completed row field for field, adds defaults, and a second migrate() is a no-op 1583ms
+ ✓ src/rooms-kind.test.ts (50 tests) 12166ms
+   ✓ T-041 S4b: token and join check by the kind of the call (50)
+     ✓ S4b-1: the caller and the accepting session get a token, and both joins stay 606ms
+     ✓ S4b-6: every refusal of an ended call runs the same statements and waits for nothing, whoever asks 1565ms
+     ✓ S4b-6: a running call refuses for the other person's state along one path, without a wait 1046ms
+     ✓ S4b-7: after a call has ended the log calls no session of the callee another session 383ms
+     ✓ S4b-8: the sweep's check of a removal still pending is not logged again 306ms
+ ✓ src/lock-sites.one-live-call.test.ts (55 tests) 11645ms
+   ✓ S0-12: calls INSERT and state UPDATE sites (13)
+     ✓ accepts the real sources 383ms
+ ✓ src/lock-sites.talk.test.ts (39 tests) 12167ms
+   ✓ talk keys in the lock-site scan (S0-13) (37)
+     ✓ accepts the create: pair keys, talk keys, then the rows 623ms
+     ✓ reads a statement kept in a constant, and follows calls and other names 1467ms
+     ✓ keeps them out of a notice job and out of the path that ends a call 365ms
+     ✓ follows the callers of a function that takes them 557ms
+     ✓ refuses them outside talk/, and the key shape outside its helper 566ms
+ ✓ src/lock-sites.calls-s5c.test.ts (34 tests) 7464ms
+   ✓ S0-9: POST /v1/calls and lockCall take no account row lock (25)
+     ✓ the real sources pass, and the judged route and function exist 596ms
+     ✓ rejects POST with a raw FOR KEY SHARE 323ms
+ ✓ src/stale-room.test.ts (22 tests) 10367ms
+   ✓ stale room repair and room_started (requires compose; YAARIAN_DB_TESTS=0 skips) (22)
+     ✓ room_started for a expired call makes its cleanup due now, keeping attempts, age and alert, and needs no probe 386ms
+     ✓ F-T-019-1924 a failed room_started retry stops waiting at Dw during postpone and alert 3485ms
+ ✓ src/lock-sites.aliases.test.ts (27 tests) 7784ms
+   ✓ S0-10 and S5d-1: an account row lock is found however it is named or written (17)
+     ✓ the real sources pass 325ms
+   ✓ S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only (8)
+     ✓ through every alias form: a plain account read 1435ms
+     ✓ through every alias form: a lock on calls only 1431ms
+ ✓ src/rooms/erased-call.test.ts (12 tests) 4775ms
+   ✓ rooms whose calls were erased (12)
+     ✓ serves a pending live-call removal in the first pass despite 50 slow erased-room rows 728ms
+ ✓ src/lock-sites.staff.test.ts (21 tests) 5210ms
+   ✓ T-053: the staff store's locks (21)
+     ✓ passes the real sources, and the file it judges locks a report 407ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 404ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 418ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await lockPairKeys(db, ["a"], "shared"); 432ms
+ ✓ src/lock-sites.c-key.test.ts (8 tests) 3964ms
+   ✓ C key in the lock-site scan (D-182) (7)
+     ✓ accepts the real sources and a keyed caller 502ms
+ ✓ src/lock-sites.alias-sides.test.ts (16 tests) 3915ms
+   ✓ control: the real sources pass 360ms
+   ✓ F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys (6)
+     ✓ a local function and an aliased import elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 387ms
+     ✓ a member call and an aliased export elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 382ms
+   ✓ F-T-029-2681: a member call is not the function another file exports under its name (2)
+     ✓ S0-6, with and without the export elsewhere 384ms
+     ✓ S0-2, with and without the export elsewhere 386ms
+ ✓ src/lock-sites.consent-s5b.test.ts (13 tests) 2851ms
+   ✓ S5b-1: consent/** takes no account row lock (13)
+     ✓ the real sources pass, and no consent file names a legacy account-lock helper 336ms
+ ✓ src/join-retention.test.ts (7 tests) 2519ms
+   ✓ F-T-019-1501 an entry stays while the replacement's write keeps failing 1020ms
+ ✓ src/lock-sites.notice.test.ts (13 tests) 3105ms
+   ✓ notice key R in the lock-site scan (S0-7) (13)
+     ✓ accepts the real sources and a job that takes only R 570ms
+ ✓ src/lock-sites.calls-lockcall.test.ts (13 tests) 2734ms
+   ✓ S0-9: call mutation, read and terminal classes (13)
+     ✓ the real sources pass, and every function the rule judges exists 351ms
+ ✓ src/lock-sites.safety-s5a.test.ts (11 tests) 2924ms
+   ✓ S0-11: report route (11)
+     ✓ the real sources pass, and the judged route exists 657ms
+ ✓ src/sweep-lock-order.test.ts (1 test) 1645ms
+ ✓ src/lock-sites.calls-modes.test.ts (5 tests) 1331ms
+   ✓ S0-8: row-lock modes on calls (5)
+     ✓ the real sources pass: grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE 371ms
+ ✓ src/join-schedule.test.ts (133 tests) 1148ms
+ ✓ src/lock-sites.s2a.test.ts (3 tests) 777ms
+   ✓ own-row class in the lock-site scan (S0-1) (3)
+     ✓ accepts the real sources 335ms
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts (70 tests) 405ms
+   ✓ T-029 S0a static lock-site scan (P-static) (70)
+     ✓ reports the S0 rules against the backend sources (enforced once the fence lands) 322ms
+ ✓ src/lock-sites.round2-astra.test.ts (10 tests) 124ms
+
+ Test Files  26 passed (26)
+      Tests  829 passed (829)
+   Start at  19:53:13
+   Duration  231.51s (tests 97%, import 2%, transform 1%)
+

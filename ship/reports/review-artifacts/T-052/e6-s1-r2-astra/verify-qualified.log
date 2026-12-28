@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed) 1396ms
+   × keeps migrations inside the active schema 18ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  19:58:21
+   Duration  2.73s (tests 53%, transform 27%, import 20%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps migrations inside the active schema
+AssertionError: 043_review.sql: extend the map before using another schema: expected 'CREATE   TABLE IF NOT EXISTS "public"…' not to match /\b(?:create|alter)\s+(?:(?:global|lo…/i
+
+- Expected:
+/\b(?:create|alter)\s+(?:(?:global|local|temp|temporary|unlogged|foreign|unique)\s+)*(?:table|materialized\s+view|view|sequence|statistics|index)\s+(?:(?:if\s+(?:not\s+)?exists|only|concurrently)\s+)*(?:"(?:[^"]|"")*"|[\w$]+)\s*\.\s*(?:"(?:[^"]|"")*"|[\w$]+)/i
+
++ Received:
+"CREATE   TABLE IF NOT EXISTS \"public\" . \"review_check_again\" AS SELECT bio FROM accounts;"
+
+ ❯ src/safety/erase/map.test.ts:99:76
+     97|       /("(?:[^"]|"")*"|'(?:[^']|'')*')|\/\*[\s\S]*?\*\/|--[^\n]*/g, (_…
+     98|     );
+     99|     expect(sql, `${file}: extend the map before using another schema`)…
+       |                                                                            ^
+    100|     expect(sql, `${file}: extend the map before using another schema`)…
+    101|       /\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?searc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,352 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED BASE calls/routes.ts
+LOADED BASE consent/routes.ts
+LOADED BASE friends.ts
+LOADED BASE consent/confirmation.ts
+LOADED BASE consent/facts.ts
+LOADED BASE consent/off.ts
+LOADED BASE consent/v3.ts
+LOADED BASE consent/ordering.ts
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships 8675ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block 656ms
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair 217ms
+   → chat GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair 206ms
+   → chat POST: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair 164ms
+   → v1 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair 173ms
+   → v1 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair 186ms
+   → v2 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair 202ms
+   → v2 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair 158ms
+   → v2 confirm: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair 4144ms
+   → v3 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair 4193ms
+   → v3 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair 4458ms
+   → v3 confirm: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair 158ms
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe 260ms
+   → expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait 172ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait 133ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait 127ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait 133ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait 132ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait 160ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait 170ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait 2173ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait 2134ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait 2138ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait 155ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when S4 clears consent during the wait 111ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when S4 clears consent during the wait 99ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when S4 clears consent during the wait 115ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when S4 clears consent during the wait 98ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when S4 clears consent during the wait 96ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when S4 clears consent during the wait 2091ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when S4 clears consent during the wait 2098ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when S4 clears consent during the wait 2151ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait 124ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair
+AssertionError: chat GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair
+AssertionError: chat POST: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair
+AssertionError: v1 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair
+AssertionError: v1 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair
+AssertionError: v2 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair
+AssertionError: v2 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair
+AssertionError: v2 confirm: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair
+AssertionError: v3 GET: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair
+AssertionError: v3 PUT: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair
+AssertionError: v3 confirm: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:149:57
+    147|     expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : r…
+    148|     await unfriend(id);
+    149|     expect(await withoutWait(accounts, request), route).toEqual(missin…
+       |                                                         ^
+    150|   }, 12_000);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe
+AssertionError: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t1-ended-pair.test.ts:163:119
+    161|     };
+    162|     try {
+    163|       expect(await withoutWait([caller.accountId, callee.accountId], (…
+       |                                                                                                                       ^
+    164|       expect(probed).toBe(true);
+    165|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   500,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ eraseWhileWaiting src/t1-ended-pair.test.ts:186:25
+    184|       };
+    185|     }, () => ask(route, viewer, id), () => remove());
+    186|     expect(wire(reply)).toEqual(missing);
+       |                         ^
+    187|   };
+    188|   it.each(routes)("%s answers 404 when its friendship vanishes during …
+ ❯ src/t1-ended-pair.test.ts:189:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  22 failed | 12 passed (34)
+   Start at  19:44:45
+   Duration  41.51s (tests 98%, transform 2%, import 1%)
+

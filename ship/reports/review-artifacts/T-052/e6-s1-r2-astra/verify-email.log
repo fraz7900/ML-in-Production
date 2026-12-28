@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s1r2-a/services/backend
+
+ ❯ src/email-confirmed-at.test.ts (5 tests | 1 failed | 4 skipped) 112ms
+   ❯ nothing under src/ names email_confirmed_at (4)
+     × finds no writer in the sources 109ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 26 skipped (28)
+   Start at  19:59:10
+   Duration  2.79s (tests 48%, transform 31%, import 21%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > finds no writer in the sources
+AssertionError: expected [ 'safety/erase/map-copy.ts' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "safety/erase/map-copy.ts",
++ ]
+
+ ❯ src/email-confirmed-at.test.ts:39:29
+     37|       [file, await readFile(new URL(file, root), "utf8")] as const)));
+     38|     expect(Object.keys(sources)).toEqual(expect.arrayContaining(["db.t…
+     39|     expect(naming(sources)).toEqual([]);
+       |                             ^
+     40|   });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

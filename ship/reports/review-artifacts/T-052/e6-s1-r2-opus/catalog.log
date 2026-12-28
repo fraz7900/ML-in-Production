@@ -1,0 +1,132 @@
+columns before / after 211 211
+statistics word: accounts.line_id - -> sampled opaque-id
+statistics word: accounts.install_id - -> sampled empty
+statistics word: consent_ops.writer - -> sampled opaque-id
+statistics word: consent_ops.op - -> sampled opaque-id
+statistics word: consent_writers.writer - -> sampled opaque-id
+
+column | type | target | category | reason | checks
+account_erasures.account_id | text | -1 | opaque-id | Opaque account id identifies the deletion receipt. | 
+account_erasures.sign_in_hash | text | 0 | off | Receipt authentication hash expires after one day. | CHECK (((sign_in_hash IS NULL) = (sign_in_kept_until IS NULL)))
+accounts.age_assurance | text | -1 | vocabulary | Fixed age-assurance vocabulary. | CHECK ((age_assurance = ANY (ARRAY['declared'::text, 'estimated'::text, 'verified'::text])))
+accounts.bio | text | 0 | off | Clear personal prose to the empty string required by NOT NULL. | CHECK ((char_length(bio) <= 320)) NOT VALID
+accounts.client_version | text | -1 | number-time | Validated numeric app version. | 
+accounts.handle | text | 0 | off | Keep the chosen handle taken. | 
+accounts.id | text | -1 | opaque-id | Opaque account id anchors the shell. | 
+accounts.install_hash | text | 0 | off | Keep the installation hash while barred; clear on closure. | CHECK ((((status = 'closed'::text) = (closed_at IS NOT NULL)) AND ((status <> 'closed'::text) OR ((line_id IS NOT NULL) AND (install_hash IS NULL) AND (install_
+accounts.install_id | uuid | -1 | empty | Already constrained to be null. | CHECK ((((status = 'closed'::text) = (closed_at IS NOT NULL)) AND ((status <> 'closed'::text) OR ((line_id IS NOT NULL) AND (install_hash IS NULL) AND (install_
+accounts.interests | text[] | -1 | vocabulary | Empty arrays of fixed catalog codes. | 
+accounts.languages | text[] | -1 | vocabulary | Empty arrays of fixed catalog codes. | 
+accounts.line_id | uuid | -1 | opaque-id | Random UUID links replacement accounts in one lineage. | CHECK ((((status = 'closed'::text) = (closed_at IS NOT NULL)) AND ((status <> 'closed'::text) OR ((line_id IS NOT NULL) AND (install_hash IS NULL) AND (install_
+accounts.quiet_hours | jsonb | -1 | number-time | Strict object of two UTC minute values; no text or identifiers. | 
+accounts.status | text | -1 | vocabulary | Fixed account status vocabulary. | CHECK ((((status = 'closed'::text) = (closed_at IS NOT NULL)) AND ((status <> 'closed'::text) OR ((line_id IS NOT NULL) AND (install_hash IS NULL) AND (install_
+accounts.status_reason | text | -1 | vocabulary | Fixed staff reason vocabulary until the bar is lifted. | CHECK ((((status_reason IS NULL) OR (status_reason = ANY (ARRAY['rules'::text, 'review'::text, 'harassment'::text, 'spam'::text, 'adults_only'::text]))) AND ((s
+blocks.blocker | text | -1 | opaque-id | Opaque account ids preserve the block. | CHECK ((blocker <> target))
+blocks.target | text | -1 | opaque-id | Opaque account ids preserve the block. | CHECK ((blocker <> target))
+call_attendance.account_id | text | -1 | opaque-id | Opaque account, call and LiveKit ids. | CHECK ((account_id ~ '^acct_[A-Za-z0-9_-]{22,64}$'::text))
+call_attendance.call_id | text | -1 | opaque-id | Opaque account, call and LiveKit ids. | CHECK ((call_id ~ '^call_[A-Za-z0-9_-]{22,64}$'::text))
+call_attendance.left_source | text | -1 | vocabulary | Fixed departure-source vocabulary. | CHECK (((left_at IS NULL) = (left_source IS NULL))) ;; CHECK ((left_source = ANY (ARRAY['event'::text, 'reconciled'::text, 'unknown'::text])))
+call_attendance.participant_sid | text | -1 | opaque-id | Opaque account, call and LiveKit ids. | CHECK ((participant_sid ~ '^PA_[A-Za-z0-9_-]{1,253}$'::text))
+call_attendance.room_sid | text | -1 | opaque-id | Opaque account, call and LiveKit ids. | CHECK ((room_sid ~ '^RM_[A-Za-z0-9_-]{1,253}$'::text))
+call_kind_restrictions.account_id | text | -1 | opaque-id | Opaque account id of the restricted person. | CHECK ((account_id ~ '^acct_[A-Za-z0-9_-]{22,64}$'::text))
+call_kind_restrictions.kind | text | -1 | vocabulary | Fixed call-kind vocabulary. | CHECK ((kind = ANY (ARRAY['practice'::text, 'open'::text])))
+call_kind_switches.kind | text | -1 | vocabulary | Fixed call-kind vocabulary. | CHECK ((kind = ANY (ARRAY['practice'::text, 'open'::text])))
+call_participants.account_id | text | -1 | opaque-id | Opaque account, call and media participant ids. | 
+call_participants.call_id | text | -1 | opaque-id | Opaque account, call and media participant ids. | 
+call_participants.identity | text | -1 | opaque-id | Opaque account, call and media participant ids. | 
+call_refs.id | text | -1 | opaque-id | Opaque call id without a person. | 
+calls.accept_session_digest | text | 0 | off | Digest binds acceptance to a session. | CHECK (((accept_session_digest IS NULL) OR (state = 'accepted'::text))) ;; CHECK ((accept_session_digest ~ '^[0-9a-f]{64}$'::text)) ;; CHECK (((kind = 'friend':
+calls.callee | text | -1 | opaque-id | Opaque call, account, friendship and request ids. | CHECK ((caller <> callee))
+calls.caller | text | -1 | opaque-id | Opaque call, account, friendship and request ids. | CHECK ((caller <> callee))
+calls.end_kind | text | -1 | vocabulary | Fixed call and request state vocabulary. | CHECK ((end_kind = ANY (ARRAY['hangup'::text, 'time_up'::text, 'blocked'::text, 'lost'::text, 'staff'::text, 'legacy'::text]))) ;; CHECK (((state = 'ended'::tex
+calls.friendship_id | text | -1 | opaque-id | Opaque call, account, friendship and request ids. | CHECK (((kind = 'friend'::text) = (friendship_id IS NOT NULL)))
+calls.id | text | -1 | opaque-id | Opaque call, account, friendship and request ids. | CHECK (((kind = 'friend'::text) OR (id ~ '^call_[A-Za-z0-9_-]{22,64}$'::text)))
+calls.kind | text | -1 | vocabulary | Fixed call and request state vocabulary. | CHECK (((kind = 'friend'::text) = (friendship_id IS NOT NULL))) ;; CHECK ((kind = ANY (ARRAY['friend'::text, 'practice'::text, 'open'::text]))) ;; CHECK (((kind
+calls.room_nonce | text | -1 | opaque-id | Opaque room nonce and LiveKit id. | CHECK (((kind = 'friend'::text) OR (room_nonce IS NULL) OR (room_nonce ~ '^room_[A-Za-z0-9_-]{22,64}$'::text)))
+calls.room_sid | text | -1 | opaque-id | Opaque room nonce and LiveKit id. | CHECK (((kind = 'friend'::text) OR (room_sid IS NULL) OR (room_sid ~ '^RM_[A-Za-z0-9_-]{1,253}$'::text)))
+calls.state | text | -1 | vocabulary | Fixed call and request state vocabulary. | CHECK (((accept_session_digest IS NULL) OR (state = 'accepted'::text))) ;; CHECK (((state = 'ended'::text) OR ((ended_at IS NULL) AND (end_kind IS NULL)))) ;; C
+calls.talk_request_expected_status | text | -1 | vocabulary | Fixed call and request state vocabulary. | 
+calls.talk_request_id | text | -1 | opaque-id | Opaque call, account, friendship and request ids. | CHECK (((kind = 'friend'::text) = (talk_request_id IS NULL)))
+consent_ops.account_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_ops.friendship_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_ops.op | uuid | -1 | opaque-id | Random writer and operation UUIDs. | 
+consent_ops.writer | uuid | -1 | opaque-id | Random writer and operation UUIDs. | 
+consent_owners.account_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_owners.friendship_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_writers.account_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_writers.friendship_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consent_writers.writer | uuid | -1 | opaque-id | Random writer UUID. | 
+consents.account_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+consents.friendship_id | text | -1 | opaque-id | Opaque friendship and account ids. | 
+friend_requests.id | text | -1 | opaque-id | Opaque request and account ids. | 
+friend_requests.intro_interest | text | -1 | vocabulary | Fixed language, interest, prompt and status codes. | 
+friend_requests.intro_language | text | -1 | vocabulary | Fixed language, interest, prompt and status codes. | 
+friend_requests.intro_prompt_id | text | -1 | vocabulary | Fixed language, interest, prompt and status codes. | 
+friend_requests.recipient | text | -1 | opaque-id | Opaque request and account ids. | CHECK ((sender <> recipient))
+friend_requests.sender | text | -1 | opaque-id | Opaque request and account ids. | CHECK ((sender <> recipient))
+friend_requests.status | text | -1 | vocabulary | Fixed language, interest, prompt and status codes. | CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text, 'cancelled'::text, 'expired'::text])))
+friendships.account_a | text | -1 | opaque-id | Opaque friendship and account ids for final removal. | CHECK (((account_a COLLATE "C") < (account_b COLLATE "C"))) ;; CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NU
+friendships.account_b | text | -1 | opaque-id | Opaque friendship and account ids for final removal. | CHECK (((account_a COLLATE "C") < (account_b COLLATE "C"))) ;; CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NU
+friendships.id | text | -1 | opaque-id | Opaque friendship and account ids for final removal. | 
+friendships.opener_asked_by | text | -1 | opaque-id | Opaque account id from the accepted question. | CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NULL) OR ((opener_language IS NULL) AND (opener_interest IS NULL)
+friendships.opener_interest | text | -1 | vocabulary | Fixed catalog codes for the question. | CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NULL) OR ((opener_language IS NULL) AND (opener_interest IS NULL)
+friendships.opener_language | text | -1 | vocabulary | Fixed catalog codes for the question. | CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NULL) OR ((opener_language IS NULL) AND (opener_interest IS NULL)
+friendships.opener_prompt_id | text | -1 | vocabulary | Fixed catalog codes for the question. | CHECK ((((opener_asked_by IS NULL) = (opener_prompt_id IS NULL)) AND ((opener_prompt_id IS NOT NULL) OR ((opener_language IS NULL) AND (opener_interest IS NULL)
+invitations.after_account_id | text | -1 | opaque-id | Opaque account id for a linked invitation. | 
+invitations.code_hash | text | 0 | off | Invitation credential hash. | CHECK ((code_hash ~ '^[0-9a-f]{64}$'::text))
+livekit_inbox.event_id | text | -1 | external-id | LiveKit values are stored before Yaarian checks their identifier shape; assumes exclusive Yaarian use of LiveKit. | CHECK (((event_id <> ''::text) AND (octet_length(event_id) <= 128)))
+livekit_inbox.identity | text | -1 | external-id | LiveKit values are stored before Yaarian checks their identifier shape; assumes exclusive Yaarian use of LiveKit. | CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid IS NOT NULL) AND ((kind <> 'participant_joined'::text) OR ((identity IS NOT NULL) A
+livekit_inbox.kind | text | -1 | vocabulary | Fixed event and work vocabulary. | CHECK ((kind = ANY (ARRAY['participant_joined'::text, 'room_started'::text]))) ;; CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid I
+livekit_inbox.participant_sid | text | -1 | external-id | LiveKit values are stored before Yaarian checks their identifier shape; assumes exclusive Yaarian use of LiveKit. | CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid IS NOT NULL) AND ((kind <> 'participant_joined'::text) OR ((identity IS NOT NULL) A
+livekit_inbox.room_name | text | -1 | external-id | LiveKit values are stored before Yaarian checks their identifier shape; assumes exclusive Yaarian use of LiveKit. | CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid IS NOT NULL) AND ((kind <> 'participant_joined'::text) OR ((identity IS NOT NULL) A
+livekit_inbox.room_sid | text | -1 | external-id | LiveKit values are stored before Yaarian checks their identifier shape; assumes exclusive Yaarian use of LiveKit. | CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid IS NOT NULL) AND ((kind <> 'participant_joined'::text) OR ((identity IS NOT NULL) A
+livekit_inbox.state | text | -1 | vocabulary | Fixed event and work vocabulary. | CHECK ((state = ANY (ARRAY['pending'::text, 'done'::text]))) ;; CHECK ((((state = 'pending'::text) AND (room_name IS NOT NULL) AND (room_sid IS NOT NULL) AND ((
+livekit_inbox.work | text | -1 | vocabulary | Fixed event and work vocabulary. | CHECK ((work = ANY (ARRAY['check'::text, 'remove'::text])))
+livekit_sweep_cursor.last_room | text | -1 | opaque-id | Opaque room id or initial empty cursor. | 
+messages.friendship_id | text | -1 | opaque-id | Opaque message, friendship and account ids. | 
+messages.id | text | -1 | opaque-id | Opaque message, friendship and account ids. | 
+messages.sender | text | -1 | opaque-id | Opaque message, friendship and account ids. | 
+messages.text | text | 0 | off | Personal message text. | 
+pair_notice.friendship_id | text | -1 | opaque-id | Opaque friendship id. | 
+reports.bio | text | 0 | off | Personal text kept as report evidence or notes. | CHECK (((bio IS NULL) OR ((context = 'profile'::text) AND ((char_length(bio) >= 1) AND (char_length(bio) <= 320))))) NOT VALID
+reports.call_id | text | -1 | opaque-id | Opaque report, account, message and call ids. | 
+reports.category | text | -1 | vocabulary | Fixed report and decision vocabulary. | 
+reports.closed_by | text | -1 | staff-code | Short staff code links and counts an operator’s decisions. | CHECK ((((closed_at IS NULL) = (closed_by IS NULL)) AND ((closed_at IS NULL) = (outcome IS NULL)) AND ((closed_by IS NULL) OR (closed_by ~ '^s[0-9]{1,3}$'::text
+reports.context | text | -1 | vocabulary | Fixed report and decision vocabulary. | CHECK (((bio IS NULL) OR ((context = 'profile'::text) AND ((char_length(bio) >= 1) AND (char_length(bio) <= 320))))) NOT VALID
+reports.evidence_text | text | 0 | off | Personal text kept as report evidence or notes. | CHECK ((((evidence_text IS NULL) = (evidence_sent_at IS NULL)) AND ((evidence_text IS NULL) OR (message_id IS NOT NULL))))
+reports.id | text | -1 | opaque-id | Opaque report, account, message and call ids. | 
+reports.message_id | text | -1 | opaque-id | Opaque report, account, message and call ids. | CHECK ((((evidence_text IS NULL) = (evidence_sent_at IS NULL)) AND ((evidence_text IS NULL) OR (message_id IS NOT NULL))))
+reports.note | text | 0 | off | Personal text kept as report evidence or notes. | CHECK ((((closed_at IS NULL) = (closed_by IS NULL)) AND ((closed_at IS NULL) = (outcome IS NULL)) AND ((closed_by IS NULL) OR (closed_by ~ '^s[0-9]{1,3}$'::text
+reports.outcome | text | -1 | vocabulary | Fixed report and decision vocabulary. | CHECK ((((closed_at IS NULL) = (closed_by IS NULL)) AND ((closed_at IS NULL) = (outcome IS NULL)) AND ((closed_by IS NULL) OR (closed_by ~ '^s[0-9]{1,3}$'::text
+reports.reporter | text | -1 | opaque-id | Opaque report, account, message and call ids. | CHECK ((reporter <> target))
+reports.target | text | -1 | opaque-id | Opaque report, account, message and call ids. | CHECK ((reporter <> target))
+reports.text | text | 0 | off | Personal text kept as report evidence or notes. | 
+room_cleanup.call_id | text | -1 | opaque-id | Opaque call and LiveKit room ids. | 
+room_cleanup.stale_sid | text | -1 | opaque-id | Opaque call and LiveKit room ids. | 
+room_provisioning.call_id | text | -1 | opaque-id | Opaque call and room ids. | 
+room_provisioning.kind | text | -1 | vocabulary | Fixed provisioning vocabulary. | CHECK ((kind = ANY (ARRAY['accept'::text, 'repair'::text])))
+room_provisioning.nonce | text | -1 | opaque-id | Opaque call and room ids. | 
+room_provisioning.state | text | -1 | vocabulary | Fixed provisioning vocabulary. | CHECK ((state = ANY (ARRAY['sending'::text, 'ambiguous'::text, 'released'::text])))
+schema_migrations.filename | text | -1 | vocabulary | Version-controlled migration filename. | 
+sessions.account_id | text | -1 | opaque-id | Opaque account id. | 
+sessions.token_hash | text | 0 | off | Session credential hash. | 
+staff_log.account_id | text | -1 | opaque-id | Opaque account and report ids. | CHECK ((account_id ~ '^acct_[A-Za-z0-9_-]{24}$'::text)) ;; CHECK (
+CASE
+    WHEN (action = ANY (ARRAY['suspend'::text, 'ban'::text, 'lift'::text, 'close_account
+staff_log.action | text | -1 | vocabulary | Fixed staff action and reason vocabulary. | CHECK ((action = ANY (ARRAY['list'::text, 'open_report'::text, 'close_report'::text, 'reopen_report'::text, 'preserve'::text, 'suspend'::text, 'ban'::text, 'lif
+staff_log.reason | text | -1 | vocabulary | Fixed staff action and reason vocabulary. | CHECK (((reason IS NULL) OR ((action = ANY (ARRAY['suspend'::text, 'ban'::text])) AND (reason = ANY (ARRAY['rules'::text, 'review'::text, 'harassment'::text, 's
+staff_log.report_id | text | -1 | opaque-id | Opaque account and report ids. | CHECK (
+CASE
+    WHEN (action = ANY (ARRAY['suspend'::text, 'ban'::text, 'lift'::text, 'close_account'::text, 'empty_bio'::text])) THEN ((account_id IS NOT NULL
+staff_log.staff | text | -1 | staff-code | Short staff code links and counts an operator’s actions. | CHECK ((staff ~ '^s[0-9]{1,3}$'::text))
+talk_requests.id | text | -1 | opaque-id | Opaque request and account ids and validated random UUID key. | CHECK ((id ~ '^treq_[A-Za-z0-9_-]{22,64}$'::text))
+talk_requests.idempotency_key | text | -1 | opaque-id | Opaque request and account ids and validated random UUID key. | CHECK ((idempotency_key ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'::text))
+talk_requests.kind | text | -1 | vocabulary | Fixed kind, state, language and prompt codes. | CHECK ((kind = ANY (ARRAY['practice'::text, 'open'::text])))
+talk_requests.language | text | -1 | vocabulary | Fixed kind, state, language and prompt codes. | CHECK ((language ~ '^[a-z]{2,3}$'::text))
+talk_requests.prompt_id | text | -1 | vocabulary | Fixed kind, state, language and prompt codes. | CHECK ((prompt_id = ANY (ARRAY['practice_together'::text, 'practice_beginner'::text, 'practice_short'::text])))
+talk_requests.recipient | text | -1 | opaque-id | Opaque request and account ids and validated random UUID key. | CHECK ((requester <> recipient)) ;; CHECK ((recipient ~ '^acct_[A-Za-z0-9_-]{22,64}$'::text))
+talk_requests.requester | text | -1 | opaque-id | Opaque request and account ids and validated random UUID key. | CHECK ((requester <> recipient)) ;; CHECK ((requester ~ '^acct_[A-Za-z0-9_-]{22,64}$'::text))
+talk_requests.status | text | -1 | vocabulary | Fixed kind, state, language and prompt codes. | CHECK (((status <> 'accepted'::text) OR (closed_at < expires_at))) ;; CHECK (((status = 'pending'::text) = (closed_at IS NULL))) ;; CHECK ((status = ANY (ARRAY[
+off in the database: account_erasures.sign_in_hash, accounts.bio, accounts.handle, accounts.install_hash, calls.accept_session_digest, invitations.code_hash, messages.text, reports.bio, reports.evidence_text, reports.note, reports.text, sessions.token_hash
+foreign keys with an action: [{"name":"consent_ops.consent_ops_friendship_id_account_id_writer_fkey","confdeltype":"c","confupdtype":"a"}]
+server 16.16

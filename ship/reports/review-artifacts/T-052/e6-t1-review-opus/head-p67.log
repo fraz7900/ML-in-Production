@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+ ↓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 5xx {"name":"v1 PUT","out":"503 {\"error\":\"internal\"}","ms":2001,"round":1}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 5xx {"name":"v1 PUT","out":"503 {\"error\":\"internal\"}","ms":2001,"round":2}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 5xx {"name":"v1 PUT","out":"503 {\"error\":\"internal\"}","ms":1999,"round":9}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 5xx {"name":"v2 PUT","out":"503 {\"error\":\"internal\"}","ms":2000,"round":14}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 {"block 204":15,"chat 201":5,"chat 404 {\"error\":\"not_found\"}":10,"create 201":3,"create 404 {\"error\":\"not_found\"}":19,"create 409 {\"error\":\"conflict\"}":2,"create 409 {\"error\":\"no_mutual_consent\"}":6,"v1 GET 200":4,"v1 GET 404 {\"error\":\"not_found\"}":11,"v1 PUT 200":11,"v1 PUT 404 {\"error\":\"not_found\"}":16,"v1 PUT 503 {\"error\":\"internal\"}":3,"v2 PUT 200":5,"v2 PUT 404 {\"error\":\"not_found\"}":9,"v2 PUT 503 {\"error\":\"internal\"}":1,"v3 GET 200":5,"v3 GET 404 {\"error\":\"not_found\"}":10,"v3 PUT 200":12,"v3 PUT 404 {\"error\":\"not_found\"}":18,"v3 confirm 404 {\"error\":\"not_found\"}":11,"v3 confirm 409 {\"error\":\"conflict\"}":4}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+PROBE: P6 deadlocks 0
+
+ × src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair 36778ms
+   → expected [ …(2) ] to deeply equal []
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing accept -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing decline -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing cancel -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted end -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted token -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted accept -> 404 {"error":"not_found"}
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait 5199ms
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "v1 PUT 503 {\"error\":\"internal\"}",
++   "v2 PUT 503 {\"error\":\"internal\"}",
++ ]
+
+ ❯ src/t1-ended-pair.test.ts:181:67
+    179|         }
+    180|         if (eraseFriendship) {
+    181|           await db.query("DELETE FROM messages WHERE friendship_id = $…
+       |                                                                   ^
+    182|           await db.query("DELETE FROM friendships WHERE id = $1", [id]…
+    183|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 8 skipped (10)
+   Start at  19:46:02
+   Duration  44.12s (tests 96%, transform 4%, import 1%)
+

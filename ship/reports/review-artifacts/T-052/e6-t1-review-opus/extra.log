@@ -1,0 +1,165 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > friend call, nobody there: alive at 29 s, ended at 30 s, both free 151ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > practice call, nobody there: alive at 29 s, ended at 30 s, both free 154ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > answers of 20 ms: ended with the 11th look, not the 10th 142ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the limit has 250 ms of tolerance and no more 165ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an answer that takes 2 s does not count its own delay: the next look ends the call 135ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow first answer is counted from its arrival 130ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > friend call past its deadline is left to the deadline's own rule 141ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > practice call past its deadline is left to the deadline's own rule 138ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a failed pass is logged at most once a minute while it lasts, and once when it is over 148ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > failing and working in turn logs no more than one failure a minute 135ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > slow passes are logged at most once a minute while they last, and once when they are over 152ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the log keeps the four fixed codes 110ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two people for an hour are never ended; one identity listed twice is one person 452ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > the first arrival starts the 30 s again: A at 20 s is alive at 49 s and ended at 50 s 203ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a person who leaves and returns starts no new 30 s 461ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two people delete the count: after one drops, 30 s more 322ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > one failed look changes nothing 166ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > 10 s between two looks keeps the wait; 11 s starts it again 221ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an hour of errors, of any kind, ends nothing 507ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > two rooms of one name are no answer 142ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a new room and a new loop object each start the wait again 176ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit down until the deadline: ended by the deadline, the clean-up record kept 166ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an uncertain create is ended and its provisioning record kept 165ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > holds at most one connection, none while asking, and asks eight calls at a time 605ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass of more than 10 s ends nothing, warns once, and every wait starts again 171ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an end that was right can be followed by the slow warning 173ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a slow pass breaks the count also of a call that answered late in it 167ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > an end does not rest on a picture of the room that was asked for more than 3 s ago 190ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > asks a call that may be due last, so other rooms' slow answers do not keep it open for good 199ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass without accepted calls changes neither state 178ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > closing starts no new end 193ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed at 21.1 s, two looks after it, B has left: lives at 30 241ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed at 21.1 s, two looks after it, B stays: lives at 30 176ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed at 21.1 s, two looks after it, one look shows B: lives at 30 184ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed while a later question is on its way: the wait starts with a later answer 164ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed while the call's very first question is on its way: the wait starts with a later answer 165ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > allowed while the first question about a new room is on its way: the wait starts with a later answer 192ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > somebody new to the call, whom no answer shows > a return of somebody seen before does not start the wait again 179ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a visit before the first look > one visitor, back once: ended at 30 192ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a visit before the first look > one visitor, back twice: ended at 30 209ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a visit before the first look > two visitors, both back: ended at 30 252ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a visit before the first look > by the person who stays: their next join starts nothing, ended at 30 241ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a visit before the first look > a first arrival after the first look still begins the 30 s anew 244ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > rooms that had one person and then hang do not keep an empty call open 254ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a wait that no answer has carried for 10 s is none, however long it was 264ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a younger wait is asked before an older one, so a young room that hangs does not keep the older one open 211ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass of 9001 ms: the warning is ["call_occupancy_slow"] 173ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > a pass of 9000 ms: the warning is [] 196ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > A back before the question: the call lives 188ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > B back before the question: the call lives 179ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > both back before the question: the call lives 207ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > A back between the question and the answer: the call lives 229ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > B back between the question and the answer: the call lives 298ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > both back between the question and the answer: the call lives 206ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > A back between the answer and the lock: the call lives 318ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > B back between the answer and the lock: the call lives 232ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > both back between the answer and the lock: the call lives 237ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > A back while the lock is awaited: the call lives 388ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > B back while the lock is awaited: the call lives 303ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > people who are back while the deciding look is on its way > both back while the lock is awaited: the call lives 350ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > ends the call when nothing changed (also 3 s later) 176ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > ends the call when only a token was issued 250ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it after a hang-up 163ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it after a new room 141ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the last look is more than 3 s old 221ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > leaves the call to the next look when the row stays locked for 2 s 2206ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the server began to close during the lock wait 303ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > a row that stayed locked is not logged as a failed pass 2367ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > does not end it when the other person's join was just allowed 502ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > the hook is what delays it: without it, or for somebody the look showed, the call ends 637ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > after the last wait (parked behind a lock) > keeps a join that was allowed while LiveKit was being asked 162ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > with real calls and tokens > A alone from second 2, B asks for a token at 5, 12, 20 and 29 s: ended by second 38 975ms
+ ✓ src/occupancy.test.ts > occupancy loop (requires compose; YAARIAN_DB_TESTS=0 skips) > with real calls and tokens > after the loop ended it, a valid token's join is denied and removed and a new token is 403 758ms
+ ✓ src/occupancy.test.ts > occupancy timer > logs a failed end behind a locked row 1ms
+ ✓ src/occupancy.test.ts > occupancy timer > forgets a call that is no longer accepted 0ms
+ ✓ src/occupancy.test.ts > occupancy timer > an arrival before a read that does not have the call: forgotten 0ms
+ ✓ src/occupancy.test.ts > occupancy timer > an arrival while that read is under way, so the call may be newer than it: kept 0ms
+ ✓ src/occupancy.test.ts > occupancy timer > once closing, a pass puts no further question, starts no second end and logs nothing 1ms
+ ✓ src/occupancy.test.ts > occupancy timer > closing with 48 hanging rooms asks no more and waits only for the eight answers on their way 8ms
+ ✓ src/occupancy.test.ts > occupancy timer > asks every 3 s and never runs two passes at once 2ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > postcommit cleanup cannot hold up a committed denial indefinitely 899ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > adds the work, retry and alert columns in migration 015 without touching the 1c rows 19ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > defaults the lock budget to 2 x the RPC timeout + 1 s and bounds it 3ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > allows an eligible join of the current generation and completes the row, dropping its targets 59ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > ignores a room that is not a call in this database (own_calls scope) and completes the row 23ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > completes a room_started row on the current generation: its handler is T-019.1e (stale-room.test.ts) 44ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an identity that is no party of the call: commits a removal item bound to the joined generation and keeps the call 99ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a room SID of an older generation while the current room matches: commits a removal item bound to the joined generation and keeps the call 52ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a call with no retained room SID (legacy): commits a removal item bound to the joined generation and keeps the call 81ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a call whose room is not ready: commits a removal item bound to the joined generation and keeps the call 68ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a pending provisioning row: commits a removal item bound to the joined generation and keeps the call 41ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a pending cleanup row on a live call: commits a removal item bound to the joined generation and keeps the call 44ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a probed room with another SID: commits a removal item bound to the joined generation and keeps the call 67ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a probed room with another nonce: commits a removal item bound to the joined generation and keeps the call 50ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an absent room: commits a removal item bound to the joined generation and keeps the call 53ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a block in either direction: commits a removal item bound to the joined generation and keeps the call 58ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a suspended account: commits a removal item bound to the joined generation and keeps the call 72ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies an account no longer declared 18+: commits a removal item bound to the joined generation and keeps the call 48ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies withdrawn consent: commits a removal item bound to the joined generation and keeps the call 46ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a removed friendship: commits a removal item bound to the joined generation and keeps the call 43ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a friendship that is not warmed up: commits a removal item bound to the joined generation and keeps the call 58ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a ended call and makes its room cleanup due now 48ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a expired call and makes its room cleanup due now 57ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a declined call and makes its room cleanup due now 48ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a cancelled call and makes its room cleanup due now 59ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > denies a join into a ringing call and makes its room cleanup due now 94ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > queues cleanup for an ended call that has no cleanup row yet 53ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > expires an accepted call past its deadline with fresh DB time, queues cleanup and denies 76ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > treats a probe error, or two rooms with one name, as a check error: nothing decided, row still a pending check 40ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > runs no RPC under the call lock (F-T-019-108) 57ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > retries from the probe when the retained generation changed under the snapshot, and never denies on the outdated probe (F-T-019-203) 83ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget 1521ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1201 no late completion after two waits exhaust the budget 930ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > S1D-OD-OPUS-PROBE two waits inside the decision cannot commit after the budget 1429ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1201 successive pair-key and call waits share one budget 4059ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1202 a blocked initial inbox read is bounded 275ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > waits for a lock holder within the budget (a token mint holding lockCall across a 1.9 s probe, F-T-019-107) 1970ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an exhausted lock budget as a check error, deciding nothing 1536ms
+ ✓ src/join-check.test.ts > join check decision (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes duplicate processing of one event id: one decision, the other acknowledges 86ms
+ ✓ src/join-check.test.ts > webhook intake runs the join check when given one > answers 204 after the decision commits, counting an ignored room under a fixed code 51ms
+ ✓ src/join-check.test.ts > webhook intake runs the join check when given one > answers 503 with a fixed-code count when the check fails, and keeps the stored event 17ms
+ ✓ src/join-check.test.ts > F-T-019-1209 migration 015 on a database that already has inbox rows > keeps every pre-existing pending and completed row field for field, adds defaults, and a second migrate() is a no-op 1404ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's chat to F completes while F's mint is parked in its probe 661ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's report of F completes while F's mint is parked in its probe 457ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's block of F completes while F's mint is parked in its probe 713ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > F's own call-settings PUT completes while F's mint is parked in its probe 419ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a generation rotated while the probe is parked is rechecked: one retry from the probe, then a token for the new room 444ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a generation that moves again on the retry is refused with 503 internal and no token 452ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a call ended while the probe is parked is refused (403) without a second probe 432ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > F's own call-settings PUT completes while the join check is parked after its prelock 501ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > a FOR UPDATE probe on both account rows is granted while the join check is parked, and fails on the call row 498ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > H-102d: the join allow holds the call, F's OFF waits; the call stays accepted and no join is allowed after the OFF commits 2546ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > a pair warm only by the age rule is allowed without persisting the edge; a cold pair is denied 518ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: warm-up is read through the one projection > a pair warm only by the age rule (edge not persisted) mints like main, and the mint does not persist the edge 640ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: warm-up is read through the one projection > a cold pair (younger than the age rule, edge not persisted) is refused not_warmed_up and gets no token 382ms
+ ✓ src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A block completes while B-C and A-B wait on A(b) 3427ms
+ ✓ src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A request completes while B-C and A-B wait on A(b) 2610ms
+ ✓ src/pair-lock-deadlock.test.ts > P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive 2306ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle 2764ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects on timeout does not drop the next push to the same recipient 1535ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves on timeout does not drop the next push to the same recipient 1514ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient 1563ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient 1561ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient 1568ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes 3089ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes 3080ms
+ ✓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > never runs more than its limit at once and still completes every task 31ms
+ ✓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > releases a slot when a task throws 1ms
+ ✓ src/occupancy-orders.test.ts > occupancy orders > never ends with two present at the decision, across swaps, a failed look, a restart, a new room and lock waits 703ms
+ ✓ src/occupancy-orders.test.ts > occupancy orders > never ends within 30 s of somebody's first arrival, whatever looks fail around it 160ms
+ ✓ src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's call-settings PUT completes while F's legacy OFF meets a held live call (H-2081b, legacy) 792ms
+ ✓ src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's v2 consent GET gets its idle twin's status while F's legacy OFF meets a held live call (2044 class) 975ms
+ ✓ src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates 2034ms
+ ✓ src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1822: an already-OFF requester does not wait on the friend's parked v3 revoke 3618ms
+ ✓ src/rooms-s4-refusal.test.ts > T-029 S4 mint refusal before the probe and the locks > 1843: a mint refused because the pair is blocked makes no probe call 1486ms
+ ✓ src/pr111-opus-cleanroom-lock-wait.test.ts > cleanRoom lock hold vs the 7 s default statement cap > a second hang-up waiting on the call lock held by cleanRoom is not cut off at 7 s 8796ms
+
+ Test Files  9 passed (9)
+      Tests  156 passed (156)
+   Start at  19:56:45
+   Duration  105.96s (tests 96%, import 3%, transform 1%)
+

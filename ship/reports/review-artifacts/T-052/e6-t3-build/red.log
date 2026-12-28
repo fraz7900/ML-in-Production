@@ -1,0 +1,202 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/rooms/erased-call.test.ts (10 tests | 10 failed) 5146ms
+   ❯ rooms whose calls were erased (10)
+     × reclassifies a call erased after the first read of participant_joined 388ms
+     × reclassifies a call erased after the first read of room_started 76ms
+     × removes a signed join to an already erased call 76ms
+     × retries after a restart when LiveKit unreachable 62ms
+     × retries after a restart when LiveKit keeps room 55ms
+     × two servers leave both rows pending until the same room is absent 1050ms
+     × in own_calls, ignores unknown names and budgets erased rooms in the sweep 84ms
+     × in exclusive, ignores unknown names and budgets erased rooms in the sweep 56ms
+     × serves a pending live-call removal in the first pass despite 50 slow erased-room rows 121ms
+     × closes an erased call's name in the real LiveKit container 95ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of participant_joined
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of room_started
+AssertionError: expected 503 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 503
+
+ ❯ src/rooms/erased-call.test.ts:87:46
+     85|     const web = await listener(services(fake));
+     86|     try {
+     87|       expect((await web.send(event)).status).toBe(204);
+       |                                              ^
+     88|       expect(erased).toBe(true);
+     89|       expect(await state(event.id)).toMatchObject({ state: "done" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > removes a signed join to an already erased call
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "identity": "cp_YqljqviV8d_gue8UiKAqgMtf",
++     "sid": "PA_71528104-fb9a-4c59-9734-732853d61fd4",
++   },
++ ]
+
+ ❯ src/rooms/erased-call.test.ts:105:23
+    103|     try {
+    104|       expect((await web.send(event)).status).toBe(204);
+    105|       expect(present).toEqual([]);
+       |                       ^
+    106|       expect(await state(event.id)).toMatchObject({ state: "done" });
+    107|     } finally { await web.app.close(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit unreachable
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit keeps room
+AssertionError: expected { state: 'done', work: 'check', …(1) } to match object { state: 'pending', attempts: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "attempts": 1,
+-   "state": "pending",
++   "attempts": 0,
++   "state": "done",
+  }
+
+ ❯ src/rooms/erased-call.test.ts:118:35
+    116|     const web = await listener(services(fake));
+    117|     try { expect((await web.send(event)).status).toBe(204); } finally …
+    118|     expect(await state(event.id)).toMatchObject({ state: "pending", at…
+       |                                   ^
+    119|     expect(rooms.map((room) => room.name)).toEqual([w.id]);
+    120|     await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_tim…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > two servers leave both rows pending until the same room is absent
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/rooms/erased-call.test.ts:146:40
+    144|     const running = [a.send(events[0]), b.send(events[1])];
+    145|     try {
+    146|       await expect.poll(() => entered).toBe(2);
+       |                                        ^
+    147|       for (const event of events) {
+    148|         expect(await state(event.id)).toMatchObject({ state: "pending"…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/rooms/erased-call.test.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > in own_calls, ignores unknown names and budgets erased rooms in the sweep
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "name": "call_8oW56wh-RL-DZtrq-aq38V8O",
+-   },
+- ]
++ []
+
+ ❯ src/rooms/erased-call.test.ts:173:20
+    171|     const names = [a.id, b.id].sort();
+    172|     await pass();
+    173|     expect(closed).toEqual([{ name: names[0] }]);
+       |                    ^
+    174|     await pass();
+    175|     expect(closed).toEqual(names.map((name) => ({ name })));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > in exclusive, ignores unknown names and budgets erased rooms in the sweep
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "name": "call_Szv6iZrgXKP1suA3yCHsBROV",
+-   },
+- ]
++ []
+
+ ❯ src/rooms/erased-call.test.ts:173:20
+    171|     const names = [a.id, b.id].sort();
+    172|     await pass();
+    173|     expect(closed).toEqual([{ name: names[0] }]);
+       |                    ^
+    174|     await pass();
+    175|     expect(closed).toEqual(names.map((name) => ({ name })));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > serves a pending live-call removal in the first pass despite 50 slow erased-room rows
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/rooms/erased-call.test.ts:200:21
+    198|     fake.remove = async () => { present = false; };
+    199|     await retryInbox(services(fake));
+    200|     expect(present).toBe(false);
+       |                     ^
+    201|     expect(await state(join.id)).toMatchObject({ state: "done" });
+    202|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's name in the real LiveKit container
+AssertionError: expected { nonce: 'late-create', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "nonce": "late-create",
+  "sid": "RM_XFyiMpC7myDn",
+}
+
+ ❯ src/rooms/erased-call.test.ts:211:38
+    209|       expect(await live.probe(w.id)).not.toBeNull();
+    210|       await sweepPass(services(live));
+    211|       expect(await live.probe(w.id)).toBeNull();
+       |                                      ^
+    212|     } finally { await live.close(w.id, []); }
+    213|   }, 30_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+   Start at  19:35:10
+   Duration  7.48s (tests 70%, transform 16%, import 13%)
+

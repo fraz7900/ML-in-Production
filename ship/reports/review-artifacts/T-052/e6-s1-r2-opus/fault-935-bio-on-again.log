@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 3 failed) 2996ms
+   ❯ erase map against fresh migrations (11)
+     × names exactly the migrated columns and prevents sensitive text samples 14ms
+     × rejects inet 9ms
+     × rejects domain over jsonb 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Disable statistics for accounts.bio in a migration per safety/erase/map.ts: expected -1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -1
+
+ ❯ checkStatistics src/safety/erase/map.test.ts:22:108
+     20|     `Give ${name} a statistics word in ${mapPath}: off or sampled with…
+     21|   expect(reason.trim(), `Explain the statistics decision for ${name} i…
+     22|   if (statistics === "off") expect(target, `Disable statistics for ${n…
+       |                                                                                                            ^
+     23| }
+     24|
+ ❯ checkColumns src/safety/erase/map.test.ts:152:59
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > rejects inet
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > rejects domain over jsonb
+AssertionError: expected [Function] to throw error matching /accounts\.fault_column.*statistics wo…/ but got 'Disable statistics for accounts.bio i…'
+
+- Expected:
+/accounts\.fault_column.*statistics word/
+
++ Received:
+"Disable statistics for accounts.bio in a migration per safety/erase/map.ts: expected -1 to be +0 // Object.is equality"
+
+ ❯ src/safety/erase/map.test.ts:243:30
+    241|       await db.query("BEGIN");
+    242|       await db.query(sql);
+    243|       await expect(guard(db)).rejects.toThrow(diagnostic);
+       |                              ^
+    244|     } finally {
+    245|       try { await db.query("ROLLBACK"); } finally { db.release(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 13 passed (16)
+   Start at  19:56:17
+   Duration  5.22s (tests 59%, transform 25%, import 16%)
+

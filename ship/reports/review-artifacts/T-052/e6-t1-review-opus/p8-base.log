@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED BASE calls/routes.ts
+LOADED BASE consent/routes.ts
+LOADED BASE friends.ts
+LOADED BASE consent/confirmation.ts
+LOADED BASE consent/facts.ts
+LOADED BASE consent/off.ts
+LOADED BASE consent/v3.ts
+LOADED BASE consent/ordering.ts
+ ↓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+stdout | src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+PROBE: P8 {"settle":false,"waitersBeforeTheAcceptWasSent":1,"reply":"404 {\"error\":\"not_found\"}"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+PROBE: P8 {"settle":true,"waitersBeforeTheAcceptWasSent":0,"reply":"409 {\"error\":\"conflict\"}"}
+
+ × src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first 5275ms
+   → expected '409 {"error":"conflict"}' to be '404 {"error":"not_found"}' // Object.is equality
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+AssertionError: expected '409 {"error":"conflict"}' to be '404 {"error":"not_found"}' // Object.is equality
+
+Expected: "404 {"error":"not_found"}"
+Received: "409 {"error":"conflict"}"
+
+ ❯ src/t1-ended-pair.test.ts:221:39
+    201|     expect(wire(reply)).toEqual(missing);
+    202|   });
+    203| });
+       |    ^
+    204|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  19:56:11
+   Duration  7.18s (tests 75%, transform 17%, import 8%)
+

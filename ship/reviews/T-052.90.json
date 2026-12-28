@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e85fae779c538dcc113a0a72e092ad4c4da52215",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "c3be228a-a4b9-413a-8395-c5f77e27483a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T01:00:23.024498+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1030",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 94,
+      "title": "SELECT ... INTO public.x makes a table in another schema unseen",
+      "evidence": "[ordinary mistake] The scan knows CREATE and ALTER only. SELECT id, bio INTO public.t052s1r2o_people FROM accounts in a migration leaves all 16 tests green, and the table is there (proof run). A name built with format('CREATE TABLE %I.people') passes too. MINOR: no migration uses either form, a schema other than public would first need CREATE SCHEMA, which is refused, and in the full run the second suite would stop with 'already exists'. Repair: add INTO [TABLE] with a qualified name after a SELECT to the scan, or accept it in a comment.",
+      "test": "python3 data/t052-s1r2-o/faults.py 930-select-into 930-select-into-proof; node data/t052-s1r2-o/scan.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1031",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 101,
+      "title": "A harmless function with its own search_path is refused, with a message that misleads",
+      "evidence": "[ordinary mistake] CREATE FUNCTION ... SET search_path = pg_catalog, pg_temp is the usual safe form for a trigger function and stores nothing. It is red with 'extend the map before using another schema', which no map entry can cure; the same for SET search_path FROM CURRENT and for the words 'create schema' inside a string. The failure prints the start of the file and the pattern, not the statement. None of the 13 functions of today has the clause, and the S2 draft is not touched. Repair: leave out the clause of a function, and put the matched text into the message.",
+      "test": "python3 data/t052-s1r2-o/faults.py function-with-search-path; node data/t052-s1r2-o/scan.mjs, SHOULD PASS",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1032",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 12,
+      "title": "The fixed list of private columns is not compared with the database, so a rename loses the protection",
+      "evidence": "[ordinary mistake] reports.note renamed to staff_note, its statistics set to 100 and its map entry changed to sampled/vocabulary: all 16 tests green, although 'reports.note' in the list names nothing any more. It takes a wrong word by a person as well, which is why it is MINOR. Repair: one line that every name in privateColumns was met in the map; a rename or a removal then forces a look at the list.",
+      "test": "python3 data/t052-s1r2-o/faults.py 935-renamed-private 935-renamed-proof",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1033",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 66,
+      "title": "'Cleared in an earlier step' accepts a later step",
+      "evidence": "[ordinary mistake] The check asks only for a step other than the table's own. messages.text as 'emptied' by 'final' is green, although the rows go in the step 'chat' long before. The message promises 'an earlier step'. The entries of today are right: friendships is cleared by 'chat' and 'consent' and goes in 'final'. Repair: name the allowed pairs or the order of the steps, or say 'another step' in the message.",
+      "test": "python3 data/t052-s1r2-o/faults.py 904-cleared-after-the-row",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1034",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 152,
+      "title": "A column of a harmless type may still have an empty reason",
+      "evidence": "[missing context] What is left of F-T-052-902. Design section 6 gives every column one word and a reason; accounts.phone bigint with the word 'stays' and the reason '' is green, because the reason is asked only together with the statistics word. The fix brief freed these seven types from the statistics word and did not speak of the reason. No entry at this head has an empty reason. Repair: ask reason.trim() for every column, table and foreign key.",
+      "test": "python3 data/t052-s1r2-o/faults.py 902-empty-reason",
+      "decision": null
+    }
+  ]
+}

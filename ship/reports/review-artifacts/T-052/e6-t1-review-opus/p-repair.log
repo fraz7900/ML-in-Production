@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT createSnapshotGone in calls/routes.ts
+stdout | src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 48: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 6: chat GET/own suspended, v1 GET/own suspended, v1 PUT/own suspended, v2 GET/own suspended, v2 PUT/own suspended, v2 confirm/own suspended
+PROBE: P1 other 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 16: ...
+PROBE: P1 other 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","vary":"Client-Version","cache-control":"no-store","content-length":"21","connection":"keep-alive"} <- 2: chat POST/own suspended, call create/own suspended
+PROBE: P1 v3 404 {"error":"not_found"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 24: ...
+PROBE: P1 v3 403 {"error":"suspended"} {"content-type":"application/json; charset=utf-8","content-length":"21","connection":"keep-alive"} <- 3: v3 GET/own suspended, v3 PUT/own suspended, v3 confirm/own suspended
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal 11115ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing 11504ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing 15297ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing 11513ms
+ ✓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing 11026ms
+ ↓ src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing accept -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing decline -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 ringing cancel -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted end -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted token -> 404 {"error":"not_found"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+PROBE: P7 accepted accept -> 404 {"error":"not_found"}
+
+ ✓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait 4447ms
+ ↓ src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 5 skipped (11)
+   Start at  19:55:38
+   Duration  66.38s (tests 98%, transform 1%, import 1%)
+

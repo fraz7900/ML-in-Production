@@ -1,0 +1,92 @@
+{
+ "head": "e85fae779c538dcc113a0a72e092ad4c4da52215",
+ "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+ "verdict": "PASS",
+ "summary": "PASS. Opus O, T-052 E6 part 2 slice S1, round 2, delta 078b74bf..e85fae77. No BLOCKER, no MAJOR, 5 MINOR. The five MAJOR findings of round 1 (930, 931, 932, 935, 960) are repaired, tried in forms other than the builder's. The map: all 211 columns keep their disposition and step, 'goes' is exactly the old countBeforeFinish, and every sampling category, delete action and index expression agrees with the migrated database (PostgreSQL 16.16). A draft of S2's migration is refused only for its seven missing columns, all named, and is green with map entries. 649 scoped tests, backend typecheck and lint are green. The whole server suite was not run by this reviewer.",
+ "previous": {
+  "F-T-052-900": "fixed",
+  "F-T-052-901": "fixed; a wrong category for a new column is accepted by the fix brief",
+  "F-T-052-902": "fixed for types and extended statistics; date and bigint are exempt by the fix brief; the empty reason is left, see F-T-052-1034",
+  "F-T-052-903": "fixed",
+  "F-T-052-904": "fixed; the order of steps is not checked, see F-T-052-1033",
+  "F-T-052-905": "moved to S6 by the orchestrator",
+  "F-T-052-906": "moved to S6 by the orchestrator",
+  "F-T-052-907": "fixed",
+  "F-T-052-908": "fixed",
+  "F-T-052-930": "fixed; one rare form is left, see F-T-052-1030",
+  "F-T-052-931": "fixed",
+  "F-T-052-932": "fixed",
+  "F-T-052-933": "fixed",
+  "F-T-052-934": "fixed",
+  "F-T-052-935": "fixed; a rename loses the protection, see F-T-052-1032",
+  "F-T-052-936": "fixed",
+  "F-T-052-937": "fixed",
+  "F-T-052-938": "fixed",
+  "F-T-052-939": "fixed",
+  "F-T-052-940": "moved to S6 by the orchestrator",
+  "F-T-052-941": "moved to S6 by the orchestrator; the map now says it beside the types",
+  "F-T-052-960": "fixed"
+ },
+ "findings": [
+  {
+   "id": "F-T-052-1030",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 94,
+   "title": "SELECT ... INTO public.x makes a table in another schema unseen",
+   "evidence": "[ordinary mistake] The scan knows CREATE and ALTER only. SELECT id, bio INTO public.t052s1r2o_people FROM accounts in a migration leaves all 16 tests green, and the table is there (proof run). A name built with format('CREATE TABLE %I.people') passes too. MINOR: no migration uses either form, a schema other than public would first need CREATE SCHEMA, which is refused, and in the full run the second suite would stop with 'already exists'. Repair: add INTO [TABLE] with a qualified name after a SELECT to the scan, or accept it in a comment.",
+   "test": "python3 data/t052-s1r2-o/faults.py 930-select-into 930-select-into-proof; node data/t052-s1r2-o/scan.mjs",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1031",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 101,
+   "title": "A harmless function with its own search_path is refused, with a message that misleads",
+   "evidence": "[ordinary mistake] CREATE FUNCTION ... SET search_path = pg_catalog, pg_temp is the usual safe form for a trigger function and stores nothing. It is red with 'extend the map before using another schema', which no map entry can cure; the same for SET search_path FROM CURRENT and for the words 'create schema' inside a string. The failure prints the start of the file and the pattern, not the statement. None of the 13 functions of today has the clause, and the S2 draft is not touched. Repair: leave out the clause of a function, and put the matched text into the message.",
+   "test": "python3 data/t052-s1r2-o/faults.py function-with-search-path; node data/t052-s1r2-o/scan.mjs, SHOULD PASS",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1032",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 12,
+   "title": "The fixed list of private columns is not compared with the database, so a rename loses the protection",
+   "evidence": "[ordinary mistake] reports.note renamed to staff_note, its statistics set to 100 and its map entry changed to sampled/vocabulary: all 16 tests green, although 'reports.note' in the list names nothing any more. It takes a wrong word by a person as well, which is why it is MINOR. Repair: one line that every name in privateColumns was met in the map; a rename or a removal then forces a look at the list.",
+   "test": "python3 data/t052-s1r2-o/faults.py 935-renamed-private 935-renamed-proof",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1033",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 66,
+   "title": "'Cleared in an earlier step' accepts a later step",
+   "evidence": "[ordinary mistake] The check asks only for a step other than the table's own. messages.text as 'emptied' by 'final' is green, although the rows go in the step 'chat' long before. The message promises 'an earlier step'. The entries of today are right: friendships is cleared by 'chat' and 'consent' and goes in 'final'. Repair: name the allowed pairs or the order of the steps, or say 'another step' in the message.",
+   "test": "python3 data/t052-s1r2-o/faults.py 904-cleared-after-the-row",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1034",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 152,
+   "title": "A column of a harmless type may still have an empty reason",
+   "evidence": "[missing context] What is left of F-T-052-902. Design section 6 gives every column one word and a reason; accounts.phone bigint with the word 'stays' and the reason '' is green, because the reason is asked only together with the statistics word. The fix brief freed these seven types from the statistics word and did not speak of the reason. No entry at this head has an empty reason. Repair: ask reason.trim() for every column, table and foreign key.",
+   "test": "python3 data/t052-s1r2-o/faults.py 902-empty-reason",
+   "decision": null
+  }
+ ]
+}

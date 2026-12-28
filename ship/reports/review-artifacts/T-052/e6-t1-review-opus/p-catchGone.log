@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-t1-o/probe.ts
+LOADED FAULT catchGone in calls/routes.ts
+ ↓ src/t1-ended-pair.test.ts > review probes > P1 status, body and headers are one reply for every refusal
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 end while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 block while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendOther while the request waits refuses and writes nothing
+ ↓ src/t1-ended-pair.test.ts > review probes > P2 suspendMe while the request waits refuses and writes nothing
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 vanished first, good second {"loop":"threw Error not_found","state":"accepted"}
+
+stdout | src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+PROBE: P4 real fault {"fault":"threw real fault","bad":true}
+
+ × src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault 4675ms
+   → expected 'threw Error not_found' to be 'done' // Object.is equality
+   → expected 'accepted' to be 'ended' // Object.is equality
+ ↓ src/t1-ended-pair.test.ts > review probes > P5 a consent row that is missing on an OPEN pair: reply and log
+ ↓ src/t1-ended-pair.test.ts > review probes > P6 legacy PUT, v3, create, chat and a block race on one pair
+ ↓ src/t1-ended-pair.test.ts > review probes > P7 actions and the token when the call vanishes in the wait
+ ↓ src/t1-ended-pair.test.ts > review probes > P8 accept whose call vanishes while the ACCEPT waits, with the ring's own delivery done first
+ ↓ src/t1-ended-pair.test.ts > review probes > P3 time of an ended pair against an unknown id and a stranger, in turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+AssertionError: expected 'threw Error not_found' to be 'done' // Object.is equality
+
+Expected: "done"
+Received: "threw Error not_found"
+
+ ❯ src/t1-ended-pair.test.ts:130:23
+    128|         while (!release.signal.aborted) {
+    129|           const wait = await suite.pool.query("SELECT 1 FROM pg_stat_a…
+    130|           if (wait.rowCount) return "waited";
+       |                       ^
+    131|           await delay(10);
+    132|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > review probes > P4 the loop passes a call that vanishes in the wait and still throws a real fault
+AssertionError: expected 'accepted' to be 'ended' // Object.is equality
+
+Expected: "ended"
+Received: "accepted"
+
+ ❯ src/t1-ended-pair.test.ts:131:24
+    129|           const wait = await suite.pool.query("SELECT 1 FROM pg_stat_a…
+    130|           if (wait.rowCount) return "waited";
+    131|           await delay(10);
+       |                        ^
+    132|         }
+    133|       };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  19:55:17
+   Duration  6.29s (tests 76%, transform 14%, import 9%)
+

@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED FORCED new test
+LOADED FAULT second read
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 queued: friend-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 queued: viewer-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 queued: single friend-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 queued: single viewer-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 control: nothing changed sends the legacy rise with mutual=true
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v1 queued: confirm in between does NOT drop the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 queued: friend-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 queued: viewer-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 queued: single friend-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 queued: single viewer-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 control: nothing changed sends the legacy rise with mutual=true
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v2 queued: confirm in between does NOT drop the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 queued: friend-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 queued: viewer-off-on through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 queued: single friend-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 queued: single viewer-off through v3 drops the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 control: nothing changed sends the legacy rise with mutual=true
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 queued: confirm in between does NOT drop the legacy rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > reversed account ordering (viewer=b, friend=a): friend OFF-ON and viewer OFF-ON both drop the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 straddle (OFF before facts, ON between facts and verdict): friend-off-on drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 straddle (OFF before facts, ON between facts and verdict): viewer-off-on drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 between facts and verdict: friend-off-on through v3 drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 between facts and verdict: viewer-off-on through v3 drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 between facts and verdict: friend-off through v3 drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 between facts and verdict: viewer-off through v3 drops the rise
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > yaarian.v3 between facts and verdict: confirm keeps generation=0 and does NOT drop the rise
+LOADED HOLD
+stdout | src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement
+PROBE: seen [" SELECT f.*, a.status AS status_a, b.status AS status_b, EXI"," SELECT f.*, a.status AS status_a, b.status AS status_b, EXI","COMMIT","BEGIN"]
+
+ × src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement 2463ms
+   → expected [ …(4) ] to have a length of 1 but got 4
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > push path (consent.mutual): none through v3 allows send
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > push path (consent.mutual): friend-off-on through v3 refuses send
+ ↓ src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > push path (consent.mutual): viewer-off-on through v3 refuses send
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement
+AssertionError: expected [ …(4) ] to have a length of 1 but got 4
+
+- Expected
++ Received
+
+- 1
++ 4
+
+ ❯ src/consent-legacy-rise-stamps.test.ts:360:128
+    360|       expect(sqlSeen[0]).toMatch(/write_stamp/);
+    361|       expect(sqlSeen[0]).toMatch(/consents/);
+    362|       expect(rawSent.map(raw => decode("yaarian.v2", id, v.accountId, …
+       |                                 ^
+    363|         { protocol: "yaarian.v2", mine: true, mutual: true, warmedUp: …
+    364|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+   Start at  19:55:54
+   Duration  7.00s (tests 80%, transform 13%, import 6%)
+
