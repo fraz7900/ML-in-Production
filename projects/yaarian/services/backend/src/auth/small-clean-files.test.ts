@@ -81,14 +81,18 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     BEGIN PERFORM pg_sleep(${seconds}); RETURN OLD; END $$;
     CREATE TRIGGER zz_slow BEFORE DELETE ON file_bytes FOR EACH ROW EXECUTE FUNCTION slow()`);
   // A pool that shows each statement to `seen` first, which may hold or refuse it; from connect `full` on there is none.
-  const tapped = (seen: (sql: string, db: PoolClient) => unknown = () => {}, full = Infinity) => {
+  const tapped = (seen: (sql: string, db: PoolClient) => unknown = () => {}, full = Infinity,
+    answered: (sql: string) => unknown = () => {}) => {
     const tap = { connects: 0, connect: async () => {
       if (++tap.connects >= full) throw new Error("no connection");
       const client = await pool.connect();
       const db = Object.create(client) as PoolClient;
       db.query = (async (...args: [string | { text: string }, unknown[]?]) => {
-        await seen(typeof args[0] === "string" ? args[0] : args[0].text, client);
-        return client.query(...(args as [string, unknown[]?]));
+        const sql = typeof args[0] === "string" ? args[0] : args[0].text;
+        await seen(sql, client);
+        const result = await client.query(...(args as [string, unknown[]?]));
+        await answered(sql);
+        return result;
       }) as unknown as PoolClient["query"];
       db.release = (error) => client.release(error);
       return db;
@@ -277,6 +281,29 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     await add("behind", { removed: "110 hours" });
     await hold("behind");
     expect(await run()).toEqual(["files_clean_late"]);
+  });
+
+  const lost = () => Object.assign(new Error("connection lost"), { code: "08006" });
+
+  it("takes no second batch when the answer to the COMMIT of the first is lost (F-T-056-350)", async () => {
+    await many(60);
+    const through: Pool & { connects: number } = tapped(undefined, Infinity, (sql) => {
+      if (sql === "COMMIT" && through.connects === 3) throw lost();
+    });
+    expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 4]);
+    expect(await left()).toHaveLength(10);
+  });
+
+  it("makes no small try when the COMMIT fails before it is sent; the next pass takes the files", async () => {
+    await many(8);
+    const through: Pool & { connects: number } = tapped((sql) => {
+      if (sql === "COMMIT" && through.connects === 3) throw lost();
+    });
+    expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 4]);
+    // The server lets the locks go once it sees the connection gone.
+    await expect.poll(async () => (await pool.query("SELECT 1 FROM files FOR UPDATE SKIP LOCKED")).rowCount).toBe(8);
+    expect(await run()).toEqual([]);
+    expect(await left()).toEqual([]);
   });
 
   // A pass that also keeps the code of each statement that failed; `zone` sets the time zone inside each transaction.
