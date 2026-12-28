@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+S4 longest step: 13 ms
+ ❯ src/talk-schema.test.ts (17 tests | 1 failed) 12872ms
+   ❯ 026 constraints (14)
+     × matches the catalog nullability, data type and index list (F-T-041-346, F-T-041-381) 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk-schema.test.ts > 026 constraints > matches the catalog nullability, data type and index list (F-T-041-346, F-T-041-381)
+AssertionError: expected [ { …(4) }, { …(4) }, { …(4) }, …(23) ] to deeply equal [ { …(4) }, { …(4) }, { …(4) }, …(21) ]
+
+- Expected
++ Received
+
+@@ -67,10 +67,26 @@
+      "predicate": "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))",
+      "table_name": "calls",
+    },
+    {
+      "cols": [
++       "callee",
++     ],
++     "index_name": "calls_by_callee",
++     "predicate": null,
++     "table_name": "calls",
++   },
++   {
++     "cols": [
++       "caller",
++     ],
++     "index_name": "calls_by_caller",
++     "predicate": null,
++     "table_name": "calls",
++   },
++   {
++     "cols": [
+        "ring_expires_at",
+      ],
+      "index_name": "calls_expiry",
+      "predicate": "(state = 'ringing'::text)",
+      "table_name": "calls",
+
+ ❯ src/talk-schema.test.ts:394:26
+    392|          AND t.relname IN ('talk_requests', 'call_kind_switches', 'cal…
+    393|        ORDER BY t.relname, ic.relname`);
+    394|     expect(indexes.rows).toEqual([
+       |                          ^
+    395|       { table_name: "call_attendance", index_name: "call_attendance_by…
+    396|       { table_name: "call_attendance", index_name: "call_attendance_op…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 49 passed (50)
+      Tests  1 failed | 478 passed (479)
+   Start at  03:38:54
+   Duration  220.59s (tests 97%, import 2%)
+

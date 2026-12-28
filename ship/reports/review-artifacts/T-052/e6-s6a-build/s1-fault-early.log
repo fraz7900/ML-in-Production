@@ -1,0 +1,72 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 3 failed) 3804ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × waits for a message that arrives just before the row would go 174ms
+     × waits for a warm-up time that arrives just before the row would go 167ms
+     × twice at once: once deleted, once nothing there 175ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a message that arrives just before the row would go
+error: update or delete on table "friendships" violates foreign key constraint "messages_friendship_id_fkey" on table "messages"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ src/safety/erase/last-step.ts:33:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/last-step.test.ts:69:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:69:47
+     67|     const { id } = await ready();
+     68|     const late = justBefore(/DELETE FROM friendships/, () => sql(arriv…
+     69|     expect(await eraseBarePairStep(late, id)).toBe("waits");
+       |                                               ^
+     70|     await sql(leave, [id]);
+     71|     expect(await bare(id)).toBe("deleted");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > twice at once: once deleted, once nothing there
+AssertionError: expected [ 'deleted', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+
+- Expected
++ Received
+
+  [
+    "deleted",
+-   "nothing_left",
++   "waits",
+  ]
+
+ ❯ src/safety/erase/last-step.test.ts:159:62
+    157|   it("twice at once: once deleted, once nothing there", async () => {
+    158|     const { id } = await ready();
+    159|     expect((await Promise.all([bare(id), bare(id)])).sort()).toEqual([…
+       |                                                              ^
+    160|   });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 13 passed (16)
+   Start at  03:05:31
+   Duration  4.55s (tests 85%, transform 10%, import 5%)
+

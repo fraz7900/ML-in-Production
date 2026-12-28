@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (29 tests | 2 failed) 3745ms
+   ❯ the last step of an erasing (T-052 S6a2) (29)
+     × a returning person's code still in its time: 1 day 30ms
+     × a returning person's code just ended: -1 second 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > a returning person's code still in its time: 1 day
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > a returning person's code just ended: -1 second
+AssertionError: expected 'waits' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:192:29
+    190|     await createInvitation(world.pool, 3600, d.accountId);
+    191|     await sql("UPDATE invitations SET expires_at = now() + $2::interva…
+    192|     expect(await finish(d)).toBe(result);
+       |                             ^
+    193|     if (result === "erased") return;
+    194|     await deleteExpiredInvitations(world.pool);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 27 passed (29)
+   Start at  03:06:21
+   Duration  4.53s (tests 84%, transform 11%, import 5%)
+

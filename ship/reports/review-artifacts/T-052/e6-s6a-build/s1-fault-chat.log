@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 1 failed) 4036ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × waits while the chat step is not done 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the chat step is not done
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:55:30
+     53|       await erased(d);
+     54|       for (const [name, step] of Object.entries(STEPS)) if (name !== s…
+     55|       expect(await bare(id)).toBe("waits");
+       |                              ^
+     56|       expect(await rowThere(id)).toBe(true);
+     57|       await STEPS[skipped](id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  03:04:11
+   Duration  4.69s (tests 87%, transform 8%, import 5%)
+

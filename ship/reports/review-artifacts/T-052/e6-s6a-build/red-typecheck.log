@@ -1,0 +1,35 @@
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/safety/erase/last-step.test.ts(22,93): error TS2307: Cannot find module './last-step.js' or its corresponding type declarations.
+src/safety/erase/last-step.test.ts(353,35): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+src/safety/erase/last-step.test.ts(353,66): error TS2550: Property 'withResolvers' does not exist on type 'PromiseConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

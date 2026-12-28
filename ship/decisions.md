@@ -7455,3 +7455,9 @@ Builder Sonnet on claude3 instead of Helium (D-237, D-281): the Gemini week stan
 
 ### 2026-12-28 02:51 Note (orchestrator): T-052 S6a becomes S6a1 and S6a2
 Built at f6f7da49 with 521 added lines (87 source, 434 tests), over the limit of 400. Cut by act, each with its own proof: S6a1 deletes the bare friendship row, S6a2 counts and sets erased_at. Two stacked branches; the first branch agent/T-052-s6a-last-step stays unused. The builder ran "npx --version" once against its work rules; it printed a version and installed nothing.
+
+- **T-052 S6a2, note (2026-12-28 03:24, orchestrator):** the final count of an erasing reads six columns that have no index. Measured by the builder with 0.5 M messages: 0.24 to 0.48 s; with 4 M messages always over the 1 s limit, so an account would never finish. Decision: migration 047 with the six indexes comes into S6a2 now (nothing to build on an empty database), with a test that asks an index for every counted key. Kept for later: `call_attendance` hangs on `call_refs`, not on `calls`: whoever erases practice calls (P1) must allow for it.
+
+- **T-056 A4, note (2026-12-28 03:27, orchestrator):** Opus round 1 PASS at `a3d7a013` (T-056.8), three MINOR (F-T-056-200, 201, 202), all for the next change of the file clean: with A5 if A4 is in main by then, else with A7, in any case before a kind of file is allowed. Astra follows (ids 220 to 239).
+
+- **T-052 S6a, note (2026-12-28 03:47, orchestrator):** built and read whole: S6a1 `96d00d4ce51a674bdd2295e6eb530c913b82f40b` (base 3856cd4b, 316 added), S6a2 `be5f65ddb667abc1edb3946ce528f59356a1f28c` (on S6a1, 342 added, migration 047). Real step with 4 M messages: 6 to 32 ms (before the indexes: over 1 s). Reviews with `e6-s6a-review-brief.md` once S2b, T4, S4 and S5 have both passes. Evidence `e6-s6a-build/`.

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 1 failed | 29 skipped) 1117ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × finds by an index every column the count asks 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finds by an index every column the count asks
+AssertionError: index it, with this column first, or name it in READ_WHOLE: expected [ Array(7) ] to deeply equal [ 'invitations.after_account_id' ]
+
+- Expected
++ Received
+
+  [
++   "call_participants.account_id",
++   "calls.callee",
++   "calls.caller",
++   "consent_owners.account_id",
++   "consents.account_id",
+    "invitations.after_account_id",
++   "messages.sender",
+  ]
+
+ ❯ src/safety/erase/last-step-finish.test.ts:181:8
+    179|     const asked = [...COLUMNS.map(([table, column]) => `${table}.${col…
+    180|     expect(asked.filter((name) => !led.has(name)), "index it, with thi…
+    181|       .toEqual(Object.keys(READ_WHOLE));
+       |        ^
+    182|   });
+    183|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+   Start at  03:25:15
+   Duration  2.20s (tests 53%, transform 33%, import 13%)
+

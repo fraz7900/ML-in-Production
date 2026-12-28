@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "a3d7a0135d572a4fcb8d1831d74fc0d62236746d",
+  "base": "4388550f1455b35c4ced7575abcd1376f2fe5636",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "393121f5-3aea-49c1-9916-129112c7676e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-28T08:27:45.605690+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-200",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+      "line": 69,
+      "title": "A batch that fails is tried again with the same 50 files, so it can stand for ever",
+      "evidence": "[missing context] Evidence kept locally with the design of T-056.",
+      "test": "data/t056-a4-o/stuck.mts, log stuck-3.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 226,
+      "title": "The one-second limit, the lock limit and the UTC day of the file step have no test",
+      "evidence": "[ordinary mistake] Evidence kept locally with the design of T-056.",
+      "test": "data/t056-a4-o/gaps.test.ts, logs gaps-none.log, gaps-F_no_budget.log, gaps-G_no_lock_limit.log, gaps-H_local_day.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 84,
+      "title": "files_clean_late is also said when the line has only just gone on after standing still",
+      "evidence": "[missing context] Evidence kept locally with the design of T-056.",
+      "test": "data/t056-a4-o/hang.mts, log hang-1.log",
+      "decision": null
+    }
+  ]
+}

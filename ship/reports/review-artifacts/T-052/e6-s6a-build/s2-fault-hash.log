@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (29 tests | 1 failed) 4527ms
+   ❯ the last step of an erasing (T-052 S6a2) (29)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 504ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all
+AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:77:29
+     75|     expect(await asked()).toEqual({ answer: "cannot_tell" });
+     76|     await requestsGone(d);
+     77|     expect(await finish(d)).toBe("waits"); // the receipt's sign-in ha…
+       |                             ^
+     78|     await hashesGone();
+     79|     expect(await finish(d)).toBe("erased");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  03:06:31
+   Duration  5.20s (tests 88%, transform 8%, import 4%)
+

@@ -1,0 +1,174 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+UPDATE accounts a SET erased_at = statement_timestamp()
+      WHERE a.id = $1 AND (a.profile_erased_at IS NOT NULL AND a.erased_at IS NULL) AND NOT (EXISTS (SELECT 1 FROM call_attendance x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM call_participants x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.callee = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.caller = a.id) OR EXISTS (SELECT 1 FROM consent_owners x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM consents x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM file_days x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM files x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_a = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_b = a.id) OR EXISTS (SELECT 1 FROM invitations i
+  WHERE i.after_account_id = a.id AND i.expires_at < statement_timestamp() - interval '25 hours') OR EXISTS (SELECT 1 FROM messages x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM sessions x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.requester = a.id) OR EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id AND e.sign_in_hash IS NOT NULL))
+
+(node:2091961) DeprecationWarning: Client.activeQuery is deprecated and will be removed in pg@9.0
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2091961) DeprecationWarning: Client.queryQueue is deprecated and will be removed in pg@9.0.
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+FIRST ON A NEW CONNECTION
+Update on accounts a  (cost=0.00..2730.23 rows=0 width=0) (actual time=94.142..94.155 rows=0 loops=1)
+  Buffers: shared hit=11108 read=14232 dirtied=5 written=1658
+  ->  Seq Scan on accounts a  (cost=0.00..2730.23 rows=1 width=14) (actual time=92.389..92.402 rows=1 loops=1)
+        Filter: ((profile_erased_at IS NOT NULL) AND (erased_at IS NULL) AND (NOT (SubPlan 1)) AND (NOT (SubPlan 12)) AND (NOT (SubPlan 14)) AND (NOT (SubPlan 16)) AND (NOT (SubPlan 18)) AND (NOT (SubPlan 24)) AND (NOT (SubPlan 29)) AND (NOT (SubPlan 31)) AND (id = 'acct_KfX8EWtXEV3kWOpJZ2l7__L4'::text) AND (NOT (SubPlan 22)) AND (NOT (SubPlan 4)) AND (NOT (hashed SubPlan 28)) AND (NOT (hashed SubPlan 34)) AND (NOT (SubPlan 20)) AND (NOT (SubPlan 10)) AND (NOT (SubPlan 3)) AND (NOT (SubPlan 8)) AND (NOT (SubPlan 26)) AND (NOT (SubPlan 6)))
+        Buffers: shared hit=10957 read=14221 written=1647
+        SubPlan 1
+          ->  Seq Scan on call_attendance x  (cost=0.00..0.00 rows=1 width=0) (actual time=0.001..0.002 rows=0 loops=1)
+                Filter: (account_id = a.id)
+        SubPlan 12
+          ->  Seq Scan on file_days x_6  (cost=0.00..0.00 rows=1 width=0) (actual time=0.005..0.006 rows=0 loops=1)
+                Filter: (owner_id = a.id)
+        SubPlan 14
+          ->  Seq Scan on files x_7  (cost=0.00..0.00 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=1)
+                Filter: (owner_id = a.id)
+        SubPlan 16
+          ->  Seq Scan on friend_requests x_8  (cost=0.00..0.00 rows=1 width=0) (actual time=0.001..0.002 rows=0 loops=1)
+                Filter: (recipient = a.id)
+        SubPlan 18
+          ->  Seq Scan on friend_requests x_9  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                Filter: (sender = a.id)
+        SubPlan 24
+          ->  Seq Scan on invitations i  (cost=0.00..0.00 rows=1 width=0) (actual time=0.003..0.004 rows=0 loops=1)
+                Filter: ((after_account_id = a.id) AND (expires_at < (statement_timestamp() - '25:00:00'::interval)))
+        SubPlan 29
+          ->  Seq Scan on talk_requests x_14  (cost=0.00..0.00 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=1)
+                Filter: (recipient = a.id)
+        SubPlan 31
+          ->  Seq Scan on talk_requests x_15  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=1)
+                Filter: (requester = a.id)
+        SubPlan 22
+          ->  Seq Scan on friendships x_11  (cost=0.00..1737.00 rows=16667 width=0) (actual time=16.523..16.523 rows=0 loops=1)
+                Filter: (account_b = a.id)
+                Rows Removed by Filter: 50000
+                Buffers: shared read=1112 written=1006
+        SubPlan 4
+          ->  Seq Scan on calls x_2  (cost=0.00..3953.00 rows=33333 width=0) (actual time=8.368..8.369 rows=0 loops=1)
+                Filter: (callee = a.id)
+                Rows Removed by Filter: 100000
+                Buffers: shared hit=2098 read=605 written=605
+        SubPlan 28
+          ->  Seq Scan on sessions x_13  (cost=0.00..1.00 rows=1 width=32) (actual time=0.012..0.013 rows=0 loops=1)
+                Buffers: shared read=1 written=1
+        SubPlan 34
+          ->  Seq Scan on account_erasures e  (cost=0.00..1.01 rows=1 width=30) (actual time=0.003..0.003 rows=0 loops=1)
+                Filter: (sign_in_hash IS NOT NULL)
+                Rows Removed by Filter: 1
+                Buffers: shared hit=1
+        SubPlan 20
+          ->  Index Only Scan using friendships_account_a on friendships x_10  (cost=0.41..16.39 rows=3 width=0) (actual time=1.035..1.035 rows=0 loops=1)
+                Index Cond: (account_a = a.id)
+                Heap Fetches: 0
+                Buffers: shared read=3 written=3
+        SubPlan 10
+          ->  Seq Scan on consents x_5  (cost=0.00..2485.00 rows=7 width=0) (actual time=4.581..4.582 rows=0 loops=1)
+                Filter: (account_id = a.id)
+                Rows Removed by Filter: 100000
+                Buffers: shared hit=1235
+        SubPlan 3
+          ->  Seq Scan on call_participants x_1  (cost=0.00..5779.00 rows=14 width=0) (actual time=10.386..10.386 rows=0 loops=1)
+                Filter: (account_id = a.id)
+                Rows Removed by Filter: 200000
+                Buffers: shared hit=3279
+        SubPlan 8
+          ->  Seq Scan on consent_owners x_4  (cost=0.00..2890.00 rows=7 width=0) (actual time=4.079..4.079 rows=0 loops=1)
+                Filter: (account_id = a.id)
+                Rows Removed by Filter: 100000
+                Buffers: shared hit=1640
+        SubPlan 26
+          ->  Seq Scan on messages x_12  (cost=0.00..18750.00 rows=25 width=0) (actual time=41.495..41.496 rows=0 loops=1)
+                Filter: (sender = a.id)
+                Rows Removed by Filter: 500000
+                Buffers: shared read=12500 written=32
+        SubPlan 6
+          ->  Seq Scan on calls x_3  (cost=0.00..3953.00 rows=5 width=0) (actual time=5.850..5.850 rows=0 loops=1)
+                Filter: (caller = a.id)
+                Rows Removed by Filter: 100000
+                Buffers: shared hit=2703
+Planning:
+  Buffers: shared hit=1130 read=58
+Planning Time: 11.962 ms
+Execution Time: 94.796 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+WARM 1 Planning Time: 0.529 ms / Execution Time: 78.274 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+WARM 2 Planning Time: 0.740 ms / Execution Time: 80.241 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+WARM 3 Planning Time: 0.586 ms / Execution Time: 94.098 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+WARM 4 Planning Time: 0.560 ms / Execution Time: 87.113 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+WARM 5 Planning Time: 0.721 ms / Execution Time: 93.292 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+REAL STEP, 1x erased in 122 ms | erased in 96 ms | erased in 96 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+REAL STEP, 2x erased in 198 ms | erased in 132 ms | erased in 163 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+REAL STEP, 3x erased in 673 ms | erased in 289 ms | erased in 292 ms
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+REAL STEP, 4x erased in 831 ms | erased in 654 ms | erased in 375 ms
+
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 1 failed | 29 skipped) 78163ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × TEMPORARY MEASURE 71867ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > TEMPORARY MEASURE
+Error: Query read timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ seed src/safety/erase/last-step-finish.test.ts:279:37
+    277|           `INSERT INTO consents SELECT ${fid("g / 2")}, CASE WHEN g % …
+    278|         ];
+    279|         for (const text of inserts) await db.query(text);
+       |                                     ^
+    280|         await db.query("ANALYZE");
+    281|       } finally {
+ ❯ src/safety/erase/last-step-finish.test.ts:309:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+error: terminating connection due to administrator command
+ ❯ parseErrorMessage ../../node_modules/pg-protocol/dist/parser.js:306:11
+ ❯ Parser.handlePacket ../../node_modules/pg-protocol/dist/parser.js:143:27
+ ❯ Parser.parse ../../node_modules/pg-protocol/dist/parser.js:37:38
+ ❯ Socket.<anonymous> ../../node_modules/pg-protocol/dist/index.js:12:42
+ ❯ Socket.emit node:events:514:28
+ ❯ addChunk node:internal/streams/readable:568:12
+ ❯ readableAddChunkPushByteMode node:internal/streams/readable:519:3
+ ❯ Readable.push node:internal/streams/readable:399:5
+ ❯ TCP.onStreamRead node:internal/stream_base_commons:189:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 116, severity: 'FATAL', code: '57P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts', client: { _events: [Object], _eventsCount: 1, _maxListeners: undefined, connectionParameters: [Object], user: 'yaarian', database: 'yaarian_t052s6a_test', port: 5432, host: '127.0.0.1', password: 'yaarian_dev_only', replication: undefined, _Promise: 'Function<Promise>', _types: [Object], _ending: true, _ended: false, _connecting: false, _connected: true, _connectionError: false, _queryable: false, _activeQuery: null, _txStatus: 'I', enableChannelBinding: false, scramMaxIterations: 100000, connection: [Object], _queryQueue: [Array], _sentQueryQueue: [Array], pipeline: false, binary: false, processID: 1208200, secretKey: 910980969, ssl: false, sslNegotiation: 'postgres', _connectionTimeoutMillis: 2500, _connectionCallback: null, connectionTimeoutHandle: [Object], saslSession: null, release: 'Function<anonymous>', readyForQuery: true, hasExecuted: true, _poolUseCount: 1, constructor: 'Function<Client>', activeQuery: null, _getActiveQuery: 'Function<_getActiveQuery>', _errorAllQueries: 'Function<_errorAllQueries>', _connect: 'Function<_connect>', connect: 'Function<connect>', _attachListeners: 'Function<_attachListeners>', _getPassword: 'Function<_getPassword>', _handleAuthCleartextPassword: 'Function<_handleAuthCleartextPassword>', _handleAuthMD5Password: 'Function<_handleAuthMD5Password>', _handleAuthSASL: 'Function<_handleAuthSASL>', _handleAuthSASLContinue: 'Function<_handleAuthSASLContinue>', _handleAuthSASLFinal: 'Function<_handleAuthSASLFinal>', _handleBackendKeyData: 'Function<_handleBackendKeyData>', _handleReadyForQuery: 'Function<_handleReadyForQuery>', _handleErrorWhileConnecting: 'Function<_handleErrorWhileConnecting>', _handleErrorEvent: 'Function<_handleErrorEvent>', _handleErrorMessage: 'Function<_handleErrorMessage>', _handleRowDescription: 'Function<_handleRowDescription>', _handleDataRow: 'Function<_handleDataRow>', _handlePortalSuspended: 'Function<_handlePortalSuspended>', _handleEmptyQuery: 'Function<_handleEmptyQuery>', _handleCommandComplete: 'Function<_handleCommandComplete>', _handleParseComplete: 'Function<_handleParseComplete>', _handleCopyInResponse: 'Function<_handleCopyInResponse>', _handleCopyData: 'Function<_handleCopyData>', _handleNotification: 'Function<_handleNotification>', _handleNotice: 'Function<_handleNotice>', getStartupConf: 'Function<getStartupConf>', cancel: 'Function<cancel>', setTypeParser: 'Function<setTypeParser>', getTypeParser: 'Function<getTypeParser>', escapeIdentifier: 'Function<escapeIdentifier>', escapeLiteral: 'Function<escapeLiteral>', _pulseQueryQueue: 'Function<_pulseQueryQueue>', _pulsePipelinedQueryQueue: 'Function<_pulsePipelinedQueryQueue>', query: 'Function<query>', ref: 'Function<ref>', unref: 'Function<unref>', getTransactionStatus: 'Function<getTransactionStatus>', end: 'Function<end>', queryQueue: [Array], setMaxListeners: 'Function<setMaxListeners>', getMaxListeners: 'Function<getMaxListeners>', emit: 'Function<emit>', addListener: 'Function<addListener>', on: 'Function<addListener>', prependListener: 'Function<prependListener>', once: 'Function<once>', prependOnceListener: 'Function<prependOnceListener>', removeListener: 'Function<removeListener>', off: 'Function<removeListener>', removeAllListeners: 'Function<removeAllListeners>', listeners: 'Function<listeners>', rawListeners: 'Function<rawListeners>', listenerCount: 'Function<listenerCount>', eventNames: 'Function<eventNames>' } }
+This error originated in "src/safety/erase/last-step-finish.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "TEMPORARY MEASURE". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+     Errors  1 error
+   Start at  02:57:46
+   Duration  79.18s (tests 99%, transform 1%)
+

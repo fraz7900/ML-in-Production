@@ -1,0 +1,319 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (41 tests | 21 failed) 380840ms
+   ❯ the last step of an erasing (T-052 S6a) (41)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 633ms
+     × never takes the row of two people whose profiles are both there 278ms
+     × waits while the consent step is not done 159ms
+     × waits while the call step is not done 166ms
+     × waits for a message that arrives just before the row would go 170ms
+     × waits for a warm-up time that arrives just before the row would go 178ms
+     × does not finish while call_attendance.account_id names the account 188ms
+     × does not finish while friendships.account_a names the account 46ms
+     × does not finish while friendships.account_b names the account 51ms
+     × finishes only an erased profile, past no writer, and asks inside the statement that stamps 310ms
+     × names the work that is left for the two steps 268ms
+     × ends an account that was closed 242ms
+     × ends an account that was deleted while suspended 249ms
+     × a block of the other person and the step, the action holding first 60005ms
+     × a block of the other person and the step, the step holding first 60052ms
+     × a report of the other person and the step, the action holding first 60050ms
+     × a report of the other person and the step, the step holding first 60051ms
+     × a unfriending of the other person and the step, the action holding first 60023ms
+     × a unfriending of the other person and the step, the step holding first 60051ms
+     × ends both of a pair, in either order and at once 358ms
+     × ends right after a stop behind every statement of each step 228ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/safety/erase/last-step.test.ts:60:3
+     58|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+     59|   });
+     60|   afterAll(async () => { try { await app?.close(); } finally { await s…
+       |   ^
+     61|
+     62|   const sql = async <T = Record<string, unknown>>(text: string, values…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:145:28
+    143|     expect(await finish(d)).toBe("waits");
+    144|     expect(await asked()).toEqual({ answer: "you_know_them" });
+    145|     expect(await bare(dl)).toBe("deleted");
+       |                            ^
+    146|     expect(await asked()).toEqual({ answer: "cannot_tell" });
+    147|     await requestsGone(d);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:169:28
+    167|     expect(await bare(id)).toBe("waits");
+    168|     await profile(d);
+    169|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+    170|   });
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > waits while the consent step is not done
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > waits while the call step is not done
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:188:30
+    186|       expect(await rowThere(id)).toBe(true);
+    187|       await STEPS[skipped](id);
+    188|       expect(await bare(id)).toBe("deleted");
+       |                              ^
+    189|     });
+    190|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > waits for a message that arrives just before the row would go
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > waits for a warm-up time that arrives just before the row would go
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ src/safety/erase/last-step.test.ts:202:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > does not finish while call_attendance.account_id names the account
+error: new row for relation "call_attendance" violates check constraint "call_attendance_participant_sid_shape"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/last-step.test.ts:63:6
+     61|
+     62|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     63|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     64|   const two = async () => [await people.person(), await people.person(…
+     65|   const bare = (id: string) => eraseBarePairStep(suite.pool, id);
+ ❯ write src/safety/erase/last-step.test.ts:253:5
+ ❯ src/safety/erase/last-step.test.ts:266:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > does not finish while friendships.account_a names the account
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > does not finish while friendships.account_b names the account
+error: update or delete on table "friendships" violates foreign key constraint "pair_notice_friendship_id_fkey" on table "pair_notice"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/last-step.test.ts:63:6
+     61|
+     62|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     63|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     64|   const two = async () => [await people.person(), await people.person(…
+     65|   const bare = (id: string) => eraseBarePairStep(suite.pool, id);
+ ❯ src/safety/erase/last-step.test.ts:268:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > finishes only an erased profile, past no writer, and asks inside the statement that stamps
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ src/safety/erase/last-step.test.ts:299:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > names the work that is left for the two steps
+AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/safety/erase/last-step.test.ts:328:53
+    326|     await hashesGone();
+    327|     await finish(d);
+    328|     expect([await bareWork(), await accountWork()]).toEqual([0, 0]);
+       |                                                     ^
+    329|   });
+    330|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > ends an account that was closed
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > ends an account that was deleted while suspended
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:345:28
+    343|     await profile(d);
+    344|     await pairSteps(id);
+    345|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+    346|     await requestsGone(d);
+    347|     await hashesGone();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a block of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a block of the other person and the step, the step holding first
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a report of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a report of the other person and the step, the step holding first
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a unfriending of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > a unfriending of the other person and the step, the step holding first
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/safety/erase/last-step.test.ts:394:109
+    392|   }
+    393|
+    394|   it.each(["block", "report", "unfriending"].flatMap((kind) => [[kind,…
+       |                                                                                                             ^
+    395|     "a %s of the other person and the step, the %s holding first", asy…
+    396|       const [d, l] = await two();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > ends both of a pair, in either order and at once
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:428:32
+    426|       } else {
+    427|         for (const who of both) expect(await finish(who)).toBe("waits"…
+    428|         expect(await bare(id)).toBe("deleted");
+       |                                ^
+    429|         for (const who of both) expect(await finish(who)).toBe("erased…
+    430|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the last step of an erasing (T-052 S6a) > ends right after a stop behind every statement of each step
+AssertionError: expected 'Cannot assign to read only property \…' to be 'stop' // Object.is equality
+
+Expected: "stop"
+Received: "Cannot assign to read only property 'query' of object '#<Client>'"
+
+ ❯ stopped src/safety/erase/last-step.test.ts:451:42
+    449|         return { stops, result: await run(pool) };
+    450|       } catch (error) {
+    451|         expect((error as Error).message).toBe("stop");
+       |                                          ^
+    452|       }
+    453|     }
+ ❯ src/safety/erase/last-step.test.ts:463:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 4 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "src/safety/erase/last-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a block of the other person and the step, the step holding first". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "src/safety/erase/last-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a report of the other person and the step, the step holding first". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "src/safety/erase/last-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a unfriending of the other person and the step, the action holding first". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot assign to read only property 'query' of object '#<Client>'
+ ❯ transact src/db.ts:162:33
+    160|     return res;
+    161|   }
+    162|   const db: PoolClient = Object.assign(Object.create(client) as PoolCl…
+       |                                 ^
+    163|   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, h…
+    164|   async function commit(result?: T) {
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "src/safety/erase/last-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a unfriending of the other person and the step, the step holding first". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 20 passed (41)
+     Errors  4 errors
+   Start at  02:41:21
+   Duration  381.68s (tests 100%)
+

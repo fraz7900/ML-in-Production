@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 1 failed) 4155ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 249ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:34:28
+     32|     await sql("UPDATE friendships SET removed_at = removed_at - interv…
+     33|     await pairSteps(id);
+     34|     expect(await bare(id)).toBe("waits");
+       |                            ^
+     35|     await remove(d); // closed, asked and due, the profile step not ye…
+     36|     expect(await bare(id)).toBe("waits");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  03:04:02
+   Duration  4.86s (tests 87%, transform 8%, import 5%)
+

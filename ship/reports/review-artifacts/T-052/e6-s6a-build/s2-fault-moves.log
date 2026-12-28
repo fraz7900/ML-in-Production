@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (29 tests | 4 failed) 3604ms
+   ❯ the last step of an erasing (T-052 S6a2) (29)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 510ms
+     × names an account as work from the erased profile until it is stamped 33ms
+     × twice at once: one stamps, the other finds it done 33ms
+     × ends right after a stop behind every statement 42ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all
+AssertionError: expected 'erased' to be 'already_done' // Object.is equality
+
+Expected: "already_done"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:83:29
+     81|     expect(await others()).toEqual(before);
+     82|     const [stamp] = await sql("SELECT erased_at, profile_erased_at FRO…
+     83|     expect(await finish(d)).toBe("already_done");
+       |                             ^
+     84|     expect(await sql("SELECT erased_at, profile_erased_at FROM account…
+     85|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > names an account as work from the erased profile until it is stamped
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/last-step-finish.test.ts:208:26
+    206|     await hashesGone();
+    207|     await finish(d);
+    208|     expect(await work()).toBe(0);
+       |                          ^
+    209|   });
+    210|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > twice at once: one stamps, the other finds it done
+AssertionError: expected [ 'erased', 'erased' ] to deeply equal [ 'already_done', 'erased' ]
+
+- Expected
++ Received
+
+  [
+-   "already_done",
++   "erased",
+    "erased",
+  ]
+
+ ❯ src/safety/erase/last-step-finish.test.ts:253:64
+    251|   it("twice at once: one stamps, the other finds it done", async () =>…
+    252|     const d = await ready();
+    253|     expect((await Promise.all([finish(d), finish(d)])).sort()).toEqual…
+       |                                                                ^
+    254|   });
+    255|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends right after a stop behind every statement
+AssertionError: expected 'erased' to be 'already_done' // Object.is equality
+
+Expected: "already_done"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:260:20
+    258|     const { stops, result } = await stopped((pool) => finishAccountSte…
+    259|     // The last stop is behind the COMMIT: the run after it finds the …
+    260|     expect(result).toBe("already_done");
+       |                    ^
+    261|     expect(stops).toBeGreaterThan(3);
+    262|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 25 passed (29)
+   Start at  03:06:52
+   Duration  4.31s (tests 85%, transform 9%, import 5%)
+

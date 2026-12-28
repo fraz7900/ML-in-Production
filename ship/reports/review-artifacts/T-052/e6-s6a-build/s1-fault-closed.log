@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 2 failed) 3302ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 237ms
+     × names the pair as work from the erased profile on, also while earlier steps are still to do 88ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:36:28
+     34|     expect(await bare(id)).toBe("waits");
+     35|     await remove(d); // closed, asked and due, the profile step not ye…
+     36|     expect(await bare(id)).toBe("waits");
+       |                            ^
+     37|     await profile(d);
+     38|     expect(await bare(id)).toBe("deleted");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > names the pair as work from the erased profile on, also while earlier steps are still to do
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/last-step.test.ts:93:26
+     91|     const work = async () => (await sql(`SELECT 1 FROM friendships f W…
+     92|     await remove(d);
+     93|     expect(await work()).toBe(0);
+       |                          ^
+     94|     await profile(d);
+     95|     expect(await work()).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  03:04:50
+   Duration  3.94s (tests 85%, transform 9%, import 5%)
+

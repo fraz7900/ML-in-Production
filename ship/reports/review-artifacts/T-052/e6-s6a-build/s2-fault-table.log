@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (29 tests | 1 failed) 3358ms
+   ❯ the last step of an erasing (T-052 S6a2) (29)
+     × does not finish while call_attendance.account_id names the account 126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while call_attendance.account_id names the account
+AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:152:29
+    150|     const d = await ready();
+    151|     await write(table, column, d.accountId);
+    152|     expect(await finish(d)).toBe("waits");
+       |                             ^
+    153|     await sql(`DELETE FROM ${table} WHERE ${column} = $1`, [d.accountI…
+    154|     expect(await finish(d)).toBe("erased");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  03:05:47
+   Duration  4.09s (tests 84%, transform 11%, import 6%)
+

@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (29 tests | 1 failed) 5076ms
+   ❯ the last step of an erasing (T-052 S6a2) (29)
+     × finishes only an erased profile, past no writer, and asks inside the statement that stamps 340ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finishes only an erased profile, past no writer, and asks inside the statement that stamps
+AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:184:56
+    182|     });
+    183|     const late = justBefore(/SET erased_at/, () => write("sessions", "…
+    184|     expect(await finishAccountStep(late, d.accountId)).toBe("waits");
+       |                                                        ^
+    185|   });
+    186|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  03:05:58
+   Duration  5.77s (tests 89%, transform 7%, import 4%)
+
