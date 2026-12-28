@@ -222,9 +222,8 @@ describe.skipIf(skipDbTests)("T-053 K3c1b: linked codes and closing during a cal
     const socket = await app.injectWS("/v1/events",
       { headers: { "sec-websocket-protocol": `yaarian.v1, ${viewer.sessionToken}` } });
     socket.on("message", (data: Buffer) => heard.push((JSON.parse(data.toString()) as { type: string }).type));
-    await delay(200);
-    heard.length = 0;
-    return { calls: () => heard.filter((type) => type.startsWith("call.")), stop: () => socket.terminate() };
+    return { calls: () => heard.filter((type) => type.startsWith("call.")), forget: () => { heard.length = 0; },
+      stop: () => socket.terminate() };
   }
   const ways = {
     "staff close": closed,
@@ -240,9 +239,16 @@ describe.skipIf(skipDbTests)("T-053 K3c1b: linked codes and closing during a cal
 
   it.each(cases)("tells the other person once: $state call, the $leaves leaves by $way (532, 533)",
     async ({ state, leaves, way }) => {
-      const call = await people.friendCall(state);
-      const ear = await hears(leaves === "caller" ? call.callee : call.caller);
+      // The ear is there before the call is, so what the making of the call says can be waited for and put aside: it
+      // comes when the program gets to it, which on a busy machine is late.
+      let ear!: Awaited<ReturnType<typeof hears>>;
+      const call = await people.friendCall(state, async (caller, callee) => {
+        ear = await hears(leaves === "caller" ? callee : caller);
+      });
       try {
+        const made = state === "accepted" ? "call.accepted" : leaves === "caller" ? "call.ringing" : undefined;
+        if (made) await expect.poll(ear.calls, { timeout: 10_000 }).toContain(made);
+        ear.forget();
         await ways[way](call[leaves]);
         const [event, stored] = EXPECTED[state][leaves];
         // Must wake the loop promptly, before a 3 s periodic pass (F-T-053-602).

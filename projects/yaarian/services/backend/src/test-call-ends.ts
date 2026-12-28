@@ -63,9 +63,12 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
     return friendshipId;
   };
   // A ring, which the callee may accept.
-  const friendCall = async (state: "ringing" | "accepted"): Promise<TestCall> => {
+  // `before` runs when the two are ready and nothing rings yet: a test that wants to hear the ring listens here.
+  const friendCall = async (state: "ringing" | "accepted",
+    before: (caller: Person, callee: Person) => Promise<unknown> = async () => undefined): Promise<TestCall> => {
     const [caller, callee] = await two();
     const friendshipId = await enabled(caller, callee);
+    await before(caller, callee);
     const { id } = (await send("POST", "/v1/calls", caller, { friendshipId })).json<{ id: string }>();
     if (state === "accepted" && (await action(callee, id, "accept")).statusCode !== 200) throw new Error("accept failed");
     return { id, caller, callee, friendshipId };

@@ -15,6 +15,7 @@ import type { Media } from "./rooms/media.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const ERA = 1;
+const TRIES = 5;
 type Reply = { statusCode: number; json: () => unknown };
 type Statements = Array<string | [string, unknown[]]>;
 interface Gate { entered: Promise<void>; release: () => void }
@@ -145,14 +146,21 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const [holder, friend, viewer, idleViewer] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle")];
       const twinRequest = v3Get(vf, v, idleViewer);
       const twin = shape(await twinRequest.send());
-      await s.hold(holder, ownerRow(vf, f));
-      await s.park(friend, v3Off(friend, vf, f), holder);
+      // The mint first: parking it is the slow step, and the program lets F's revoke wait 1 s at its lock and no longer.
       // The mint runs on its own role so that `friendBlocked` still counts only F's parked revoke (a blocked mint would make it 2).
       await parkMintWithLocks(s.role("minter"), callId, f);
-      const request = v3Get(vf, v, viewer, twinRequest.released());
-      const verdict = await s.observe(viewer, friend, request.send, request.committed);
-      expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
-      if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
+      await s.hold(holder, ownerRow(vf, f));
+      for (let tries = 1; ; tries++) {
+        const revoking = await s.park(friend, v3Off(friend, vf, f), holder);
+        const request = v3Get(vf, v, viewer, twinRequest.released());
+        const verdict = await s.observe(viewer, friend, request.send, request.committed);
+        // On a busy machine that 1 s can still run out before V commits. Such a try says nothing: again.
+        if (tries < TRIES && verdict.kind === "completed" && !verdict.friendBlocked
+          && (await revoking.promise).statusCode === 503) continue;
+        expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
+        if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
+        break;
+      }
     });
 
     // F-T-029-1661 (Opus repro pr158-opus-item1-no-account-fu): scope item 1 is "lockCall takes no account FOR UPDATE". The v3 GET above
