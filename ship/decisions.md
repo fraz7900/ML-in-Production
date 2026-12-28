@@ -7350,3 +7350,6 @@ Since 00:28 the Codex seats work again. Resumed from their intact sessions: Astr
 
 ### Log 2026-12-28 00:33 (T-056 X1: both reviews PASS)
 Astra round 1 (`bdc3e495`, codex-personal; paused by the usage limit with its session intact, then completed) at `0f32ac3d021b49d272e772fb431dfeca245d2bf5`: PASS, evidence `T-056/x1-review-astra/`. Two MINOR to the backlog: F-T-056-110 (same as 90) and F-T-056-111 (README: which refusal comes first). Opus is PASS (T-056.1), GitHub's checks are green, no conflicts, no package: PR #221 is ready for the standing merge rule (D-261).
+
+### Log 2026-12-28 00:34 (PR #221 merged by the standing merge rule: T-056 X1)
+The standing merge rule (D-261) merged head `0f32ac3d021b49d272e772fb431dfeca245d2bf5` as `a77d2b51b1ac5de14602397a276cff57e0fc57cd`. The orchestrator compared main's tree with the expected one, `5bfaa6f8d4d74351f2d6c97a133d9241ec2f3899`. A fresh Astra review of T-056 A1 at `b87021e422a2a1777498963d73a2a89fee60dc4e` begins (`b65b9126`, codex-personal).
