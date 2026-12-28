@@ -30,7 +30,9 @@ class Recheck extends Error {
 
 /** Each attempt commits one batch at most. A failed attempt leaves the participants and calls together. */
 export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<CallStepResult> {
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  let batchSize = BATCH_SIZE;
+  let lockFailures = 0;
+  while (lockFailures < ATTEMPTS) {
     try {
       return await transact(pool, async (db) => {
         await db.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
@@ -39,7 +41,7 @@ export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<C
         if (!await isDue()) return result("not_due");
 
         const { rows } = await db.query<{ id: string }>(`SELECT c.id FROM ${calls} c
-          WHERE ${friendCalls("$1")} AND ${ready} ORDER BY c.id LIMIT $2 FOR UPDATE OF c`, [friendshipId, BATCH_SIZE]);
+          WHERE ${friendCalls("$1")} AND ${ready} ORDER BY c.id LIMIT $2 FOR UPDATE OF c`, [friendshipId, batchSize]);
         if (!rows.length) {
           const left = await one(db, `SELECT 1 FROM friendships f WHERE f.id = $1 AND ${callEraseWorkSql("f")}`, [friendshipId]);
           return result(left ? "waits_for_room" : "nothing_left");
@@ -59,7 +61,16 @@ export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<C
         (error.constraint === "room_cleanup_call_id_fkey" || error.constraint === "room_provisioning_call_id_fkey")) {
         return result("waits_for_room");
       }
+      // 57014: the batch did not fit in its time (every report of a deleted call is written inside it). One more try, of
+      // one call; a second 57014 is thrown. So one call of this function makes at most three attempts (one time-out and up
+      // to two lock failures, or two time-outs and one lock failure): about three times BUDGET_MS (measured 2.9 s), waits
+      // for a connection not counted.
+      if (error.code === "57014" && batchSize > 1) {
+        batchSize = 1;
+        continue;
+      }
       if (error.code !== "55P03" && error.code !== "40P01") throw error;
+      lockFailures++;
     }
   }
   return result("retry_later");
