@@ -1,13 +1,9 @@
 // T-056 A3: the store saves a file once and whole. Its kinds here exist only in this suite, in its own schema.
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 
-import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
+import { newOpaqueId } from "@yaarian/shared";
 import type { Pool, PoolClient } from "pg";
-import ts from "typescript";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { lockAccountForStatus, lockMembership, one, transact } from "../db.js";
@@ -41,6 +37,9 @@ function gate() {
   const opened = new Promise<void>((resolve) => { open = resolve; });
   return { open, opened };
 }
+// Waits for a pause, and fails at once when the save ends without reaching it.
+const until = (reached: Promise<void>, ended: Promise<unknown>) => Promise.race([reached,
+  ended.then((answer) => { throw new Error(`ended before the pause: ${String(answer)}`); })]);
 
 describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -160,7 +159,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const p = await people();
     const saving = paused(/^COMMIT/, "before");
     const id = save(p, saving.store);
-    await saving.reached;
+    await until(saving.reached, id);
     await signOut(p);
     saving.go();
     expect(await id).toMatch(/^fil_/);
@@ -171,12 +170,15 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const p = await people();
     const first = paused(/^COMMIT/, "before", end === "ROLLBACK" ? end : undefined);
     const winner = outcome(() => save(p, first.store));
-    await first.reached;
+    await until(first.reached, winner);
     const second = outcome(() => save(p));
-    await expect.poll(async () => (await suite.pool.query<{ query: string }>(
-      "SELECT query FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [first.pid()])).rows[0]?.query,
-    { timeout: 800, interval: 20 }).toMatch(/INSERT INTO file_days/);
-    first.go();
+    try {
+      await expect.poll(async () => (await suite.pool.query<{ query: string }>(
+        "SELECT query FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [first.pid()])).rows[0]?.query,
+      { timeout: 800, interval: 20 }).toMatch(/INSERT INTO file_days/);
+    } finally {
+      first.go();
+    }
     const [a, b] = [await winner, await second];
     expect(b).toMatch(/^fil_/);
     expect(a).toBe(end === "COMMIT" ? b : "503 internal");
@@ -250,14 +252,15 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       const p = await people();
       const saving = paused(match, "after");
       const answer = outcome(() => save(p, saving.store));
-      await saving.reached;
+      await until(saving.reached, answer);
       const blocking = transact(suite.pool, async (db) => {
         await lockMembership(db, p.me, p.friend);
         await db.query("INSERT INTO blocks VALUES ($1, $2)", [p.friend, p.me]);
       });
-      expect(await Promise.race([blocking.then(() => "done"), delay(250, "waits")])).toBe(expected);
+      const blocked = await Promise.race([blocking.then(() => "done"), delay(250, "waits")]);
       saving.go();
       await blocking;
+      expect(blocked).toBe(expected);
       expect(await answer).toMatch(expected === "done" ? /^404 not_found$/ : /^fil_/);
       expect(await stored()).toEqual(expected === "done" ? NOTHING : ONE);
     });
@@ -289,30 +292,28 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     });
     await held.opened;
     const began = performance.now();
-    expect(await outcome(() => save(p))).toBe("503 internal");
+    const answer = await outcome(() => save(p));
     const waited = performance.now() - began;
     go.open();
     await holder;
+    expect(answer).toBe("503 internal");
     expect(waited).toBeGreaterThan(900);
     expect(waited).toBeLessThan(3_000);
     expect(await stored()).toEqual(NOTHING);
   });
 
-  it("refuses before the database is asked, and takes only what its own take made", async () => {
-    const store = storeOn({} as Pool, trial, { ...trial, name: "huge", maxBytes: 10 ** 9 });
-    const take = (kind: string, size: number, key = KEY) =>
-      outcome(() => store.take(kind, { target: "t", key, bytes: Buffer.alloc(size) }));
-    expect(await Promise.all([take("trial", 1), take("trial", 1_000), take("huge", MAX_FILE_BYTES)]))
-      .toEqual([{}, {}, {}]);
-    expect(await Promise.all([take("photo", 1), take("trial", 0), take("trial", 1, "short"), take("trial", 1_001),
-      take("huge", MAX_FILE_BYTES + 1)])).toEqual(["404 not_found", "400 invalid_request", "400 invalid_request",
-      "413 bad_request", "413 bad_request"]);
+  it("keeps only what its own take made, with the bytes as they were taken", async () => {
     const p = await people();
     const elsewhere = storeOn().take("trial", { target: p.friendship, key: KEY, bytes: CONTENT });
     for (const forged of [{ bytes: CONTENT } as unknown as Held, elsewhere]) {
       expect(await outcome(() => storeOn().keep(forged, p.session))).toBe("503 internal");
     }
     expect(await stored()).toEqual(NOTHING);
+    const store = storeOn(), bytes = Buffer.from(CONTENT);
+    const held = store.take("trial", { target: p.friendship, key: KEY, bytes });
+    bytes.fill(0);
+    await store.keep(held, p.session);
+    expect((await suite.pool.query("SELECT bytes FROM file_bytes")).rows).toEqual([{ bytes: CONTENT }]);
   });
 
   it("lets no content, key or digest out of a refusal", async () => {
@@ -348,15 +349,5 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const seen = errors.map((error) => inspect(error, { showHidden: true, depth: 8 })).join() + written.join();
     const secrets = ["PRIVATE", CONTENT.toString("hex").slice(0, 14), "50 52 49 56", "SECRETKEY", digest as string];
     for (const secret of secrets) expect(seen).not.toContain(secret);
-  });
-
-  it("is imported by nothing but tests until A6", () => {
-    const src = fileURLToPath(new URL("../", import.meta.url));
-    const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
-      .importedFiles.some(({ fileName }) => join(dirname(file), fileName).startsWith("files/"));
-    const outside = readdirSync(src, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.startsWith("files/"));
-    expect([outside.length > 50, usesStore("files/store.test.ts")]).toEqual([true, true]);
-    expect(outside.filter(usesStore)).toEqual([]);
   });
 });

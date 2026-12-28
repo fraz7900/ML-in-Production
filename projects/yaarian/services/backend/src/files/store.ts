@@ -41,5 +41,8 @@ export function createFileStore({ kinds = KINDS }: { pool: Pool; kinds?: readonl
       takenBy.set(held, { kind, target, key, bytes: copy, digest });
       return held;
     },
+    async keep(_held: Held, _session: { accountId: string; tokenHash: string }): Promise<string> {
+      throw new Error("not built");
+    },
   };
 }
