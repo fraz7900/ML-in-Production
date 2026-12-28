@@ -1,0 +1,68 @@
+{
+  chunked: false,
+  mode: 'complete',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: true
+}
+{ chunked: false, mode: 'complete', reused: false, health: 200 }
+{
+  chunked: true,
+  mode: 'complete',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: true
+}
+{ chunked: true, mode: 'complete', reused: false, health: 200 }
+{
+  chunked: false,
+  mode: 'late',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: false
+}
+{ chunked: false, mode: 'late', reused: false, health: 200 }
+{
+  chunked: true,
+  mode: 'late',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: false
+}
+{ chunked: true, mode: 'late', reused: false, health: 200 }
+{
+  chunked: false,
+  mode: 'idle',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: false
+}
+{ chunked: false, closeMs: 2 }
+{
+  chunked: true,
+  mode: 'idle',
+  status: 413,
+  text: '{"error":"bad_request"}',
+  connection: 'close',
+  keep: undefined,
+  finished: false
+}
+{ chunked: true, closeMs: 0 }
+[
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":9.46,"error":"bad_request"}\n',
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":0.89,"error":"bad_request"}\n',
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":0.54,"error":"bad_request"}\n',
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":0.85,"error":"bad_request"}\n',
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":0.66,"error":"bad_request"}\n',
+  '{"method":"PUT","route":"/v1/me/profile","status":413,"duration":0.49,"error":"bad_request"}\n'
+]

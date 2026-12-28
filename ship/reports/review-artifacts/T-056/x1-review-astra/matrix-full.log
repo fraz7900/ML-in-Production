@@ -1,0 +1,186 @@
+base
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED base
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+stdout | src/app-body-limit.test.ts > X1 matrix
+EFFECTIVE [["POST /v1/accounts",400,"{\"error\":\"invalid_request\"}"],["POST /v1/session/renew",400,"{\"error\":\"invalid_request\"}"],["DELETE /v1/session",400,"{\"error\":\"invalid_request\"}"],["DELETE /v1/account",400,"{\"error\":\"invalid_request\"}"],["PUT /v1/me/profile",401,"{\"error\":\"unauthorized\"}"],["POST /v1/friend-requests",401,"{\"error\":\"unauthorized\"}"],["POST /v1/friend-requests/:id/actions",401,"{\"error\":\"unauthorized\"}"],["POST /v1/friendships/:id/messages",401,"{\"error\":\"unauthorized\"}"],["PUT /v1/friendships/:id/call-consent",401,"{\"error\":\"unauthorized\"}"],["PUT /v2/friendships/:id/call-consent",401,"{\"error\":\"unauthorized\"}"],["POST /v2/friendships/:id/call-consent/confirm",401,"{\"error\":\"unauthorized\"}"],["PUT /v1/me/call-settings",401,"{\"error\":\"unauthorized\"}"],["PUT /v3/friendships/:id/call-consent",401,"{\"error\":\"unauthorized\"}"],["POST /v3/friendships/:id/call-consent/confirm",401,"{\"error\":\"unauthorized\"}"],["POST /v1/blocks",401,"{\"error\":\"unauthorized\"}"],["POST /v1/reports",401,"{\"error\":\"unauthorized\"}"],["POST /v1/talk-requests",401,"{\"error\":\"unauthorized\"}"],["PUT /v1/me/practice",401,"{\"error\":\"unauthorized\"}"],["POST /v1/talk-requests/:id/actions",401,"{\"error\":\"unauthorized\"}"],["POST /v1/calls",401,"{\"error\":\"unauthorized\"}"],["POST /v1/calls/:callId/actions",401,"{\"error\":\"unauthorized\"}"],["POST /v1/calls/:callId/token",401,"{\"error\":\"unauthorized\"}"]] entered 22
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile undefined  undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 0 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 1 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16384 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 text/plain undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 2 application/json 0.9.0 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 text/plain undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 16385 application/json 0.9.0 401 {"error":"unauthorized"}
+
+ ✓ src/app-body-limit.test.ts > X1 matrix 2141ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  21:06:27
+   Duration  3.43s (tests 64%, transform 24%, import 12%)
+
+exit 0
+late
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED late
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+LATE SET /v1/reports 32768
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+stdout | src/app-body-limit.test.ts > X1 matrix
+EFFECTIVE [["POST /v1/accounts",413,"{\"error\":\"bad_request\"}"],["POST /v1/session/renew",413,"{\"error\":\"bad_request\"}"],["DELETE /v1/session",413,"{\"error\":\"bad_request\"}"],["DELETE /v1/account",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/profile",413,"{\"error\":\"bad_request\"}"],["POST /v1/friend-requests",413,"{\"error\":\"bad_request\"}"],["POST /v1/friend-requests/:id/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/friendships/:id/messages",413,"{\"error\":\"bad_request\"}"],["PUT /v1/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["PUT /v2/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["POST /v2/friendships/:id/call-consent/confirm",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/call-settings",413,"{\"error\":\"bad_request\"}"],["PUT /v3/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["POST /v3/friendships/:id/call-consent/confirm",413,"{\"error\":\"bad_request\"}"],["POST /v1/blocks",413,"{\"error\":\"bad_request\"}"],["POST /v1/reports",401,"{\"error\":\"unauthorized\"}"],["POST /v1/talk-requests",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/practice",413,"{\"error\":\"bad_request\"}"],["POST /v1/talk-requests/:id/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls/:callId/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls/:callId/token",413,"{\"error\":\"bad_request\"}"]] entered 1
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile undefined  undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 0 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 1 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16384 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 text/plain undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 2 application/json 0.9.0 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 text/plain undefined 413 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 16385 application/json 0.9.0 401 {"error":"unauthorized"}
+
+ ✓ src/app-body-limit.test.ts > X1 matrix 2145ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  21:06:31
+   Duration  3.67s (tests 60%, transform 28%, import 11%)
+
+exit 0
+head
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED head
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+stdout | src/app-body-limit.test.ts > X1 matrix
+EFFECTIVE [["POST /v1/accounts",413,"{\"error\":\"bad_request\"}"],["POST /v1/session/renew",413,"{\"error\":\"bad_request\"}"],["DELETE /v1/session",413,"{\"error\":\"bad_request\"}"],["DELETE /v1/account",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/profile",413,"{\"error\":\"bad_request\"}"],["POST /v1/friend-requests",413,"{\"error\":\"bad_request\"}"],["POST /v1/friend-requests/:id/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/friendships/:id/messages",413,"{\"error\":\"bad_request\"}"],["PUT /v1/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["PUT /v2/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["POST /v2/friendships/:id/call-consent/confirm",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/call-settings",413,"{\"error\":\"bad_request\"}"],["PUT /v3/friendships/:id/call-consent",413,"{\"error\":\"bad_request\"}"],["POST /v3/friendships/:id/call-consent/confirm",413,"{\"error\":\"bad_request\"}"],["POST /v1/blocks",413,"{\"error\":\"bad_request\"}"],["POST /v1/reports",413,"{\"error\":\"bad_request\"}"],["POST /v1/talk-requests",413,"{\"error\":\"bad_request\"}"],["PUT /v1/me/practice",413,"{\"error\":\"bad_request\"}"],["POST /v1/talk-requests/:id/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls/:callId/actions",413,"{\"error\":\"bad_request\"}"],["POST /v1/calls/:callId/token",413,"{\"error\":\"bad_request\"}"]] entered 0
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile undefined  undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 0 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 1 undefined undefined 400 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16384 undefined undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 text/plain undefined 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 2 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 2 application/json 0.9.0 401 {"error":"unauthorized"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/json 0.9.0 403 {"error":"client_too_old"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 application/octet-stream undefined 415 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/me/profile 16385 text/plain undefined 413 {"error":"bad_request"}
+
+stdout | src/app-body-limit.test.ts > X1 matrix
+ORDER /v1/reports 16385 application/json 0.9.0 413 {"error":"bad_request"}
+
+ ✓ src/app-body-limit.test.ts > X1 matrix 2124ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  21:06:35
+   Duration  3.13s (tests 70%, transform 20%, import 10%)
+
+exit 0

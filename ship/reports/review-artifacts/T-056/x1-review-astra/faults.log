@@ -1,0 +1,174 @@
+base
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED base
+
+ ❯ src/app-body-limit.test.ts (4 tests | 3 failed) 6662ms
+   × applies the 16 KiB limit to every registered body-capable route 162ms
+   ❯ public REST request bodies (3)
+     × enforces the byte boundary with content-length before EOF and sign-in 2159ms
+     × enforces the byte boundary with transfer-encoding before EOF and sign-in 2051ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+AssertionError: POST /v1/accounts: expected 1048576 to be 16384 // Object.is equality
+
+- Expected
++ Received
+
+- 16384
++ 1048576
+
+ ❯ src/app-body-limit.test.ts:36:63
+     34|     await app.ready();
+     35|     expect(routes.size).toBeGreaterThan(1);
+     36|     for (const [route, limit] of routes) expect(limit, route).toBe(LIM…
+       |                                                               ^
+     37|   } finally { await app.close(); }
+     38| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+Error: no response before the request body ended
+ ❯ ClientRequest.<anonymous> src/app-body-limit.test.ts:78:47
+     76|       });
+     77|       req.on("error", reject);
+     78|       req.setTimeout(2_000, () => req.destroy(new Error("no response b…
+       |                                               ^
+     79|       if (complete) req.end(json.padEnd(size));
+     80|       else if (chunked) req.write(json.padEnd(size));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  21:05:05
+   Duration  8.05s (tests 84%, transform 11%, import 5%)
+
+exit 1
+byte
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED byte
+
+ ❯ src/app-body-limit.test.ts (4 tests | 3 failed) 5871ms
+   × applies the 16 KiB limit to every registered body-capable route 94ms
+   ❯ public REST request bodies (3)
+     × enforces the byte boundary with content-length before EOF and sign-in 2181ms
+     × enforces the byte boundary with transfer-encoding before EOF and sign-in 2051ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+AssertionError: POST /v1/accounts: expected 16385 to be 16384 // Object.is equality
+
+- Expected
++ Received
+
+- 16384
++ 16385
+
+ ❯ src/app-body-limit.test.ts:36:63
+     34|     await app.ready();
+     35|     expect(routes.size).toBeGreaterThan(1);
+     36|     for (const [route, limit] of routes) expect(limit, route).toBe(LIM…
+       |                                                               ^
+     37|   } finally { await app.close(); }
+     38| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+Error: no response before the request body ended
+ ❯ ClientRequest.<anonymous> src/app-body-limit.test.ts:78:47
+     76|       });
+     77|       req.on("error", reject);
+     78|       req.setTimeout(2_000, () => req.destroy(new Error("no response b…
+       |                                               ^
+     79|       if (complete) req.end(json.padEnd(size));
+     80|       else if (chunked) req.write(json.padEnd(size));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  21:05:14
+   Duration  6.82s (tests 87%, transform 9%, import 4%)
+
+exit 1
+code
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED code
+
+ ❯ src/app-body-limit.test.ts (4 tests | 2 failed) 1701ms
+   ❯ public REST request bodies (3)
+     × enforces the byte boundary with content-length before EOF and sign-in 120ms
+     × enforces the byte boundary with transfer-encoding before EOF and sign-in 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+AssertionError: expected { status: 413, …(1) } to deeply equal { status: 413, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"bad_request\"}",
++   "body": "{\"error\":\"invalid_request\"}",
+    "status": 413,
+  }
+
+ ❯ src/app-body-limit.test.ts:89:42
+     87|     lines.length = 0;
+     88|     for (const spy of [entered, connect, rate]) spy.mockClear();
+     89|     expect(await send(LIMIT + 1, false)).toEqual({ status: 413, body: …
+       |                                          ^
+     90|     for (const spy of [entered, connect, rate]) expect(spy).not.toHave…
+     91|     expect(lines.map((line) => JSON.parse(line))).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  21:05:21
+   Duration  2.71s (tests 65%, transform 23%, import 12%)
+
+exit 1
+late
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:05:24
+   Duration  2.42s (tests 55%, transform 32%, import 13%)
+
+exit 0
+head
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:05:27
+   Duration  2.49s (tests 57%, transform 28%, import 15%)
+
+exit 0

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "0f32ac3d021b49d272e772fb431dfeca245d2bf5",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bdc3e495-efe5-46b1-ba92-2f330c8dc0a0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-28T05:33:11.908789+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app-body-limit.test.ts",
+      "line": 24,
+      "title": "The route test records the limit before later onRoute hooks have run",
+      "evidence": "[ordinary mistake] An in-memory later hook set POST /v1/reports to 32768. The four submitted tests stayed green. A 16,385-byte JSON request then returned 401 instead of the head's 413. No production hook changes that limit at this head. Keep references to the route options and inspect them after ready(), or check each registered route by injection.",
+      "test": "data/t056x1-a/reproduce.sh with review.config.mjs and matrix.ts. See late.log and matrix-full.log for LOADED late, LATE SET and EFFECTIVE.",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-111",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 208,
+      "title": "REST documentation leaves the order of 400, 403, 413 and 415 ambiguous",
+      "evidence": "[ordinary mistake] The previous paragraph promises 400 for any body on session renewal and sign-out. With 16,385 bytes of JSON both gave 400 on base and the intended 413 at head. An outdated profile client still gets 403 first and unsupported media still gets 415. Qualify 413 as a parser response after version and media checks, and 400 as the session handler's response to a parsed body.",
+      "test": "data/t056x1-a/reproduce.sh with review.config.mjs and matrix.ts. See matrix-full.log, EFFECTIVE and ORDER for base and head.",
+      "decision": null
+    }
+  ]
+}

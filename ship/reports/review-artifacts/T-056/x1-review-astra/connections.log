@@ -1,0 +1,12 @@
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend/src/config.ts:33
+  if (env.DEPLOY_ENV === undefined && env.NODE_ENV !== "test") throw new DeployEnvRequired();
+                                                                     ^
+
+DeployEnvRequired [Error]: deploy_env_required
+    at readConfig (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend/src/config.ts:33:70)
+    at <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t056x1-a/connections.mts:8:14)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0

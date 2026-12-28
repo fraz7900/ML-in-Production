@@ -1,0 +1,109 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED CHAT_MESSAGE_MAX_LENGTH 1000 -> 2800
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ × src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio 280ms
+   → expected 413 to be 201 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+AssertionError: expected 413 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 413
+
+ ❯ src/app-body-limit.test.ts:109:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:07:12
+   Duration  3.26s (tests 72%, transform 19%, import 8%)
+
+exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED REPORT_TEXT_MAX_LENGTH 1000 -> 2800
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ × src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio 472ms
+   → expected 413 to be 204 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+AssertionError: expected 413 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 413
+
+ ❯ src/app-body-limit.test.ts:111:139
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:07:16
+   Duration  4.67s (tests 79%, transform 13%, import 8%)
+
+exit 1
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED BIO_MAX_LENGTH 160 -> 1400
+
+ ↓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+ ↓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+ × src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio 490ms
+   → expected 413 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+AssertionError: expected 413 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 413
+
+ ❯ src/app-body-limit.test.ts:113:102
+    108|       languages: LANGUAGES.slice(0, MAX_LANGUAGES), bio: "𐐀".repeat(B…
+    109|   });
+    110| });
+       |    ^
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:07:21
+   Duration  5.62s (tests 82%, transform 12%, import 6%)
+
+exit 1

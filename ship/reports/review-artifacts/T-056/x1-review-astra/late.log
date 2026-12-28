@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/app-body-limit.test.ts
+LOADED late
+
+stdout | src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route
+LATE SET /v1/reports 32768
+
+ ✓ src/app-body-limit.test.ts > applies the 16 KiB limit to every registered body-capable route 75ms
+stdout | src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+LATE SET /v1/reports 32768
+
+stdout | src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in
+LATE SET /v1/reports 32768
+
+stdout | src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in
+LATE SET /v1/reports 32768
+
+ ✓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with content-length before EOF and sign-in 140ms
+ ✓ src/app-body-limit.test.ts > public REST request bodies > enforces the byte boundary with transfer-encoding before EOF and sign-in 66ms
+stdout | src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio
+LATE SET /v1/reports 32768
+
+ ✓ src/app-body-limit.test.ts > public REST request bodies > accepts fully escaped maximum message text, report text and profile bio 401ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:07:27
+   Duration  4.64s (tests 82%, transform 12%, import 6%)
+
