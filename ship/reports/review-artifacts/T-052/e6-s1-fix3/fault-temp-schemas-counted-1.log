@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 31973ms
+   ❯ migration schema isolation (21)
+     × allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo 1182ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo
+AssertionError: Extend the map for migration objects outside the test schema: pg_temp_5, pg_toast_temp_5: expected [ 'pg_temp_5', 'pg_toast_temp_5' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "pg_temp_5",
++   "pg_toast_temp_5",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:157:104
+    155|       }
+    156|       const made = await outsideObjects(db, schema);
+    157|       expect(made, `Extend the map for migration objects outside the t…
+       |                                                                                                        ^
+    158|       const path = await db.query<{ search_path: string }>("SHOW searc…
+    159|       expect(path.rows[0]?.search_path, "Migrations must leave search_…
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  21:54:29
+   Duration  34.04s (tests 94%, transform 4%, import 2%)
+

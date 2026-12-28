@@ -1,0 +1,140 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 15070ms
+   ❯ migration schema isolation (21)
+     × stops at a migration that commits, and drops its own schema 771ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema
+AssertionError: expected [ …(105) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "guard_f326cdb0876a4ef8a435fb959797fac2",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accepted_calls_age",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accepted_calls_pending_m",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.account_erasures",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.account_erasures_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.account_erasures_sign_in",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_by_line",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_handle",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_install_hash",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_install_id_key",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_living_line",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_lock_seq_key",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_lock_seq_seq",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.accounts_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.active_call_pair",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.active_friendship_pair",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.blocks",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.blocks_by_target",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.blocks_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_attendance",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_attendance_by_accou",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_attendance_open",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_attendance_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_kind_restrictions",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_kind_restrictions_p",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_kind_switches",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_kind_switches_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_participants",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_participants_identi",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_participants_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_refs",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.call_refs_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_expiry",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_friendship_id",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_id_kind_key",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_one_live_per_perso",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.calls_talk_request_id_ke",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_era",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_era_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_ops",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_ops_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_owners",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_owners_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_writers",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consent_writers_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consents",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.consents_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.ended_talk_requests",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.erase_line",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.erase_line_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friend_requests",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friend_requests_by_recip",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friend_requests_by_sende",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friend_requests_expiry",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friend_requests_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships_account_a",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships_account_b",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships_by_account_b",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships_pending_chat",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.friendships_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.invitations",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.invitations_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_inbox",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_inbox_pending",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_inbox_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_inbox_retry",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_sweep_cursor",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.livekit_sweep_cursor_pke",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.messages",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.messages_by_friendship",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.messages_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pair_notice",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pair_notice_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pending_request_pair",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pending_talk_request_pai",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pending_talk_request_rec",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.pending_talk_request_req",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.reports",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.reports_expiry",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.reports_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_cleanup",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_cleanup_due",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_cleanup_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_provisioning",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_provisioning_nonce_",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_provisioning_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.room_reconciliation",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.sessions",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.sessions_by_account",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.sessions_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.staff_log",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.staff_log_n",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.staff_log_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.t052_commit",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_by_recipie",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_by_request",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_call_bindi",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_expiry",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_pkey",
++   "guard_f326cdb0876a4ef8a435fb959797fac2.talk_requests_requester_",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:232:63
+    230|       ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commi…
+    231|       ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rej…
+    232|     expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual(…
+       |                                                               ^
+    233|   });
+    234| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:01:08
+   Duration  16.16s (tests 94%, transform 4%, import 3%)
+

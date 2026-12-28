@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 20260ms
+   × names the guard's database, and refuses a name that PostgreSQL would cut 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > names the guard's database, and refuses a name that PostgreSQL would cut
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:240:69
+    238|   expect(guardDatabaseName("yaarian_t009_test")).toBe("yaarian_t009_gu…
+    239|   expect(guardDatabaseName(`yaarian_${"a".repeat(44)}_test`)).toHaveLe…
+    240|   expect(() => guardDatabaseName(`yaarian_${"a".repeat(45)}_test`)).to…
+       |                                                                     ^
+    241| });
+    242|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:18:14
+   Duration  24.69s (tests 82%, transform 14%, import 4%)
+

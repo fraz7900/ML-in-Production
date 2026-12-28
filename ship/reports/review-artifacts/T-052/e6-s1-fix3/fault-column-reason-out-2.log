@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 15505ms
+   × rejects a blank reason on a disappearing table's column 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > rejects a blank reason on a disappearing table's column
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:255:91
+    253|   ["a later clearing step", [[["text"], "emptied", "Too late.", "off",…
+    254| ] as const)("rejects %s on a disappearing table's column", (_label, co…
+    255|   expect(() => checkSteps({ ...eraseMap, messages: { ...eraseMap.messa…
+       |                                                                                           ^
+    256| });
+    257|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:19:15
+   Duration  16.62s (tests 94%, transform 4%, import 3%)
+

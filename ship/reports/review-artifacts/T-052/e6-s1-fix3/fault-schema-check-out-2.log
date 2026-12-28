@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 2 failed) 17169ms
+   ❯ migration schema isolation (21)
+     × rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object 969ms
+     × rejects extra schema and leaves no object behind 722ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:191:58
+    189|     await shared.query(sql);
+    190|     try {
+    191|       await expect(checkMigrationScope(pool, after(sql))).rejects.toTh…
+       |                                                          ^
+    192|     } finally {
+    193|       await shared.query(`DROP ${object.replaceAll("guard_fault", outs…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects extra schema and leaves no object behind
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:219:91
+    217|   ])("rejects %s and leaves no object behind", async (_label, sql) => {
+    218|     const diagnostic = sql.includes("guard_fault") ? outside : "search…
+    219|     await expect(checkMigrationScope(pool, after(sql.replaceAll("guard…
+       |                                                                                           ^
+    220|     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to…
+    221|       .toEqual([{ schema: null, relation: null }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 passed (42)
+   Start at  22:16:14
+   Duration  19.16s (tests 90%, transform 7%, import 3%)
+

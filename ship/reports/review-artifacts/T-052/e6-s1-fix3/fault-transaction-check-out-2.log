@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 19661ms
+   ❯ migration schema isolation (21)
+     × stops at a migration that commits, and drops its own schema 45ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema
+AssertionError: expected [Function] to throw error matching /^900_commit\.sql: a migration must no…/ but got 'Extend the map for migration objects …'
+
+- Expected:
+/^900_commit\.sql: a migration must not commit/
+
++ Received:
+"Extend the map for migration objects outside the test schema: public.guard_fault_4cd73f02d1dd417da88cc8f3135960c0_next: expected [ Array(1) ] to deeply equal []"
+
+ ❯ src/safety/erase/map.test.ts:232:67
+    230|     await expect(checkMigrationScope(pool, [
+    231|       ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commi…
+    232|       ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rej…
+       |                                                                   ^
+    233|     expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual(…
+    234|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:04:20
+   Duration  21.17s (tests 93%, transform 4%, import 3%)
+

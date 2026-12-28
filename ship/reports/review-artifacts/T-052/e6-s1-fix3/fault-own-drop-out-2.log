@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 1 failed) 18328ms
+   ❯ migration schema isolation (21)
+     × stops at a migration that commits, and drops its own schema 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "guard_5178d1e590b04672bed995b3f2e09ce3",
++   "guard_5178d1e590b04672bed995b3f2e09ce3.t052_commit",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:233:63
+    231|       ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commi…
+    232|       ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rej…
+    233|     expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual(…
+       |                                                               ^
+    234|   });
+    235| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  22:05:59
+   Duration  20.45s (tests 90%, transform 7%, import 3%)
+

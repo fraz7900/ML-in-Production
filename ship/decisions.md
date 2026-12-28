@@ -7283,3 +7283,6 @@ A1 at `cda2c02115d9050ca69e2967e2373357bd0992cf`: fresh Opus review PASS, record
 
 ### Log 2026-12-27 22:16 (T-056 A1 delta: Opus PASS)
 A1 at `b87021e422a2a1777498963d73a2a89fee60dc4e`: fresh Opus delta review PASS, record T-056.3, evidence `T-056/a1-r2-opus/`. F-T-056-130 to 134 fixed. New MINOR F-T-056-135 (the test of a file id does not notice a dot, + or = at the end; `FileId` itself refuses them): backlog, three ids more in the list at the next change of `files.test.ts` (slice A3), so that this head keeps its record. It waits for the Astra review after Dec 28 00:28.
+
+### Log 2026-12-27 22:21 (T-052 S1: last narrow repair built)
+S1's repair under D-594 is built by Sonnet `8e8676c4` (claude3), head `997675bb9a956f23bce69dc1532e12d3e8bf08cb` on `agent/T-052-s1-map` (red tests `9497e7d2`), evidence `T-052/e6-s1-fix3/`: the guard runs in a database of its own that must be empty, names the file of a failing migration, stops at one that commits, and lets one guard run at a time (advisory lock, the builder's own addition, right). I read the whole diff. My full run has begun; a fresh Opus delta review follows at once, the Astra one after Dec 28 00:28, brief `T-052/e6-s1-r4-review-brief.md`. If a serious finding is left, the slice stops and the human decides (D-594).

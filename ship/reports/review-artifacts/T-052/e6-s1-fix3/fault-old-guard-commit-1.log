@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (41 tests | 7 failed) 24762ms
+   ❯ migration schema isolation (21)
+     × rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object 1239ms
+     × rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object 1398ms
+     × rejects CREATE OR REPLACE VIEW although another suite has saved the object 1349ms
+     × refuses a database that is not empty, naming five objects 1133ms
+     × names the file of a migration that fails 1190ms
+     × allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo 1288ms
+     × stops at a migration that commits, and drops its own schema 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:175:58
+    173|     await shared.query(sql);
+    174|     try {
+    175|       await expect(checkMigrationScope(pool, after(sql))).rejects.toTh…
+       |                                                          ^
+    176|     } finally {
+    177|       await shared.query(`DROP ${object.replaceAll("guard_fault", outs…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > refuses a database that is not empty, naming five objects
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:183:60
+    181|     await shared.query([`CREATE SCHEMA ${outside}`, ...[1, 2, 3, 4, 5,…
+    182|     try {
+    183|       await expect(checkMigrationScope(shared, migrations)).rejects.to…
+       |                                                            ^
+    184|         `^Database ${testDatabaseName()} is not empty: it holds ([^ ]+…
+    185|     } finally { await shared.query(`DROP SCHEMA ${outside} CASCADE`); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > names the file of a migration that fails
+AssertionError: expected [Function] to throw error matching /^900_fault\.sql \(the guard runs all …/ but got 'division by zero'
+
+- Expected:
+/^900_fault\.sql \(the guard runs all migrations in one transaction\): division by zero/
+
++ Received:
+"division by zero"
+
+ ❯ src/safety/erase/map.test.ts:187:110
+    185|     } finally { await shared.query(`DROP SCHEMA ${outside} CASCADE`); }
+    186|   });
+    187|   it("names the file of a migration that fails", () => expect(checkMig…
+       |                                                                                                              ^
+    188|     .rejects.toThrow(/^900_fault\.sql \(the guard runs all migrations …
+    189|   it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo
+AssertionError: Extend the map for migration objects outside the test schema: pg_temp_10, pg_toast_temp_10: expected [ 'pg_temp_10', 'pg_toast_temp_10' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "pg_temp_10",
++   "pg_toast_temp_10",
++ ]
+
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:144:102
+    142|     const last = await catalog(db);
+    143|     const made = [...last].filter(([key]) => first.has(key) && !observ…
+    144|     expect(made, `Extend the map for migration objects outside the tes…
+       |                                                                                                      ^
+    145|     const path = await db.query<{ search_path: string }>("SHOW search_…
+    146|     expect(path.rows[0]?.search_path, "Migrations must leave search_pa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema
+AssertionError: expected [Function] to throw error matching /^900_commit\.sql: a migration must no…/ but got 'Migrations must leave search_path set…'
+
+- Expected:
+/^900_commit\.sql: a migration must not commit/
+
++ Received:
+"Migrations must leave search_path set to the test schema: expected '\"$user\", public' to be 'guard_fd1f99fe99974b749f7d8e7e616420a9' // Object.is equality"
+
+ ❯ src/safety/erase/map.test.ts:215:67
+    213|     await expect(checkMigrationScope(pool, [
+    214|       ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commi…
+    215|       ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rej…
+       |                                                                   ^
+    216|     expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual(…
+    217|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 34 passed (41)
+   Start at  22:03:53
+   Duration  26.49s (tests 94%, transform 4%, import 2%)
+

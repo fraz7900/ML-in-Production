@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (42 tests | 2 failed) 12763ms
+   ❯ migration schema isolation (21)
+     × rejects a temporary table that stays and leaves no object behind 597ms
+     × rejects a temporary table dropped on commit and leaves no object behind 588ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table that stays and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table dropped on commit and leaves no object behind
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:219:91
+    217|   ])("rejects %s and leaves no object behind", async (_label, sql) => {
+    218|     const diagnostic = sql.includes("guard_fault") ? outside : "search…
+    219|     await expect(checkMigrationScope(pool, after(sql.replaceAll("guard…
+       |                                                                                           ^
+    220|     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to…
+    221|       .toEqual([{ schema: null, relation: null }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 passed (42)
+   Start at  22:17:17
+   Duration  13.84s (tests 93%, transform 4%, import 3%)
+
