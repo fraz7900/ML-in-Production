@@ -14,7 +14,17 @@ const DB_CONNECTION_RESERVE = 10;
 export const READY_POOL_SIZE = 1;
 // And so has the staff command (staff/main.ts), a second process beside the server; one of it at a time is counted.
 export const STAFF_POOL_SIZE = 2;
+// The pool of the file store (T-056), which the server has only while FILES is on (app.ts).
+export const FILES_POOL_SIZE = 3;
 export const DEFAULT_WEBHOOK_PORT = 3001;
+
+type PoolSettings = Record<"DB_FOREGROUND_POOL_SIZE" | "DB_MAINTENANCE_POOL_SIZE" | "DB_DELIVERY_POOL_SIZE"
+  | "DB_PRE_AUTH_POOL_SIZE", number> & { FILES: "off" | "on" };
+
+// The least DB_MAX_CONNECTIONS that fits: the server's pools, the staff command's and the reserve.
+export const connectionsNeeded = (config: PoolSettings): number => config.DB_FOREGROUND_POOL_SIZE +
+  config.DB_MAINTENANCE_POOL_SIZE + config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE +
+  STAFF_POOL_SIZE + (config.FILES === "on" ? FILES_POOL_SIZE : 0) + DB_CONNECTION_RESERVE;
 export class DeployEnvRequired extends Error {
   constructor() { super("deploy_env_required"); }
 }
@@ -102,6 +112,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
     // T-052 F6: whether the erasing loop deletes ended chats. Staging and production must say it; `all` is not built yet.
     ERASING: z.enum(["off", "chats", "all"]).optional(),
+    // T-056: the file store and its two limits. Not built yet, so `on` never starts (below).
+    FILES: z.enum(["off", "on"]).default("off"),
+    FILES_MAX_TOTAL_MB: integer(1).optional(),
+    FILES_MAX_EVIDENCE_MB: integer(1).optional(),
     // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
     MIN_CLIENT_VERSION: ClientVersion.optional(),
     PORT: integer(0, 65535).default(3000),
@@ -128,9 +142,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
       context.addIssue({ code: "custom", path: ["CALL_OCCUPANCY_ENABLED"],
         message: occupancyProven ? "call_occupancy_required" : "call_occupancy_unproven" });
     }
-  }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
-    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE + STAFF_POOL_SIZE
-    <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
+  }).refine((config) => connectionsNeeded(config) <= config.DB_MAX_CONNECTIONS,
   { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
     .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
       FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,
@@ -144,6 +156,12 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   // Unsaid, erasing stays off; `all` is not built yet and is refused everywhere.
   const erasing = values.ERASING;
   if (erasing === "all") throw Object.assign(new Error("erasing_all_not_built"), { startupCode: "erasing_all_not_built" });
+  // A missing limit is said first; with both there, the store itself is still missing.
+  if (values.FILES === "on") {
+    const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined
+      ? "files_limit_setting_required" : "files_not_built";
+    throw Object.assign(new Error(code), { startupCode: code });
+  }
   return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
     ERASING: (erasing ?? "off") as "off" | "chats" | "all",

@@ -20,8 +20,8 @@ vi.mock("fastify", async (original) => {
     app.addHook("onRoute", (route) => {
       routes.push(route.url);
       for (const method of [route.method].flat()) {
-        if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
-          takingBody.push({ method, url: route.url });
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+          takingBody.push({ method: method as "POST" | "PUT" | "PATCH" | "DELETE", url: route.url });
         }
       }
     });

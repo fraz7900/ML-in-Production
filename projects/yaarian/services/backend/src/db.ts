@@ -9,6 +9,7 @@ export interface AppPools {
   maintenance: Pool;
   delivery: Pool;
   preAuth: Pool;
+  files?: Pool; // only while the file store is on (T-056); the key is left out otherwise
 }
 
 // Must exceed the longest legitimate row-lock hold in the backend: T-016 cleanRoom holds a call row across up to five
