@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "b87021e422a2a1777498963d73a2a89fee60dc4e",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b65b9126-7536-4f65-bee8-b99a262db5ad"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/files.test.ts",
+    "projects/yaarian/packages/shared/src/files.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-28T05:39:11.954626+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-150",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/files.test.ts",
+      "line": 27,
+      "title": "The key tests miss both extra punctuation and rejected valid keys",
+      "evidence": "[ordinary mistake] All 686 tests stayed green separately with a dot allowed, zero excluded, or only g allowed as the last character. The single good fixture ends in g and has no zero. Exercise the alphabet at an interior position, reject a dot there, and accept keys from fixed byte sequences covering all four generated endings A, Q, g and w. The production schema passed these checks.",
+      "test": "data/t056a1-a/replay.md (dot, digits, last) and check.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-151",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/files.test.ts",
+      "line": 16,
+      "title": "FileId tests miss coercion and invalid punctuation inside the body",
+      "evidence": "[ordinary mistake] All 686 tests passed with a coerced string piped into opaqueId, accepting a single-element array containing an id. They also passed separately with ! and . allowed inside a correctly sized body. Add [validId] and a valid body with one interior character replaced by a dot. Both are refused at this head.",
+      "test": "data/t056a1-a/replay.md (coerce, punctuation) and check.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-152",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/files.test.ts",
+      "line": 36,
+      "title": "The shortest-ID comment is true only for opaque IDs",
+      "evidence": "[ordinary mistake] IntroPromptId and TalkPromptId are exported IDs too. Their current values span 7 to 17 characters, including ask_day. They cannot match a 22-character key today. Qualify the comment with opaque so future additions to prompt enums are not assumed disjoint by construction. This concerns the stated invariant, separate from the known F-T-056-135 table expansion.",
+      "test": "node data/t056a1-a/check.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-153",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/deletion.ts",
+      "line": 33,
+      "title": "Reports can have none of the listed evidence copies",
+      "evidence": "[ordinary mistake] The base already said each report had a message. The revised list still implies each report has one of three copies. Report permits chat and call reports without messageId or callId (safety.ts:51-56). Backend safety/routes.ts:96-121 only copies a referenced message, and stores NULL for an empty profile bio. T-052 section 5 describes copying facts for a reported call. Say the report retains the applicable evidence when present.",
+      "test": "node data/t056a1-a/check.mjs (three valid contexts without a reference)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-154",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/deletion.ts",
+      "line": 35,
+      "title": "An unsettled room also delays erasure of the bare friendship",
+      "evidence": "[ordinary mistake] The base omitted this exception entirely. The new text covers the call record, matching the short app wording, but T-052 e6-design sections 5 and 6 also retain its participants and the bare friendship while cleanup is unresolved. The latter preserves who was friends and when, beyond the fact a call took place. Include that qualifier in the developer contract or point directly to section 5.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}
