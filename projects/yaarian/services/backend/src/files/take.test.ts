@@ -1,0 +1,79 @@
+// T-056 A3: what `take` refuses before the database is asked, and that nothing but tests uses the store yet.
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { inspect } from "node:util";
+
+import { MAX_FILE_BYTES } from "@yaarian/shared";
+import type { Pool } from "pg";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+import { HttpError } from "../http.js";
+import { KINDS, type Kind } from "./kinds.js";
+import { createFileStore } from "./store.js";
+
+const KEY = "SECRETKEY_SECRETKEY_01";
+const kind = (name: string, maxBytes: number): Kind => ({ name, maxBytes, perDay: 10, lastTenth: false,
+  parties: async () => [], rule: async () => {}, use: async () => {} });
+// Any use of this pool would throw.
+const pool = {} as Pool;
+
+describe("T-056 A3: take", () => {
+  const store = createFileStore({ pool, kinds: [kind("small", 1_000), kind("huge", 10 ** 9)] });
+  // What `take` answers: what it gave back, or the error it threw.
+  function take(name: string, bytes: Buffer, key = KEY, from = store): unknown {
+    try {
+      return from.take(name, { target: "t", key, bytes });
+    } catch (error) {
+      return error;
+    }
+  }
+  const word = (answer: unknown) => answer instanceof HttpError ? `${answer.status} ${answer.code}`
+    : answer instanceof Error ? answer.message : "taken";
+  const sized = (name: string, size: number, key = KEY) => word(take(name, Buffer.alloc(size), key));
+
+  it("takes from one byte to the kind's largest, and never above the largest of any file", () => {
+    expect([sized("small", 1), sized("small", 1_000), sized("huge", MAX_FILE_BYTES)])
+      .toEqual(["taken", "taken", "taken"]);
+    expect([sized("small", 0), sized("small", 1_001), sized("huge", MAX_FILE_BYTES + 1)])
+      .toEqual(["400 invalid_request", "413 bad_request", "413 bad_request"]);
+  });
+
+  it("refuses an unknown kind and a key of the wrong form", () => {
+    expect(sized("photo", 1)).toBe("404 not_found");
+    for (const key of ["", KEY.slice(1), `${KEY}x`, `${KEY.slice(1)}=`]) {
+      expect(sized("small", 1, key), key).toBe("400 invalid_request");
+    }
+  });
+
+  it("knows no kind of its own", () => {
+    expect(KINDS).toEqual([]);
+    expect(word(take("small", Buffer.alloc(1), KEY, createFileStore({ pool })))).toBe("404 not_found");
+  });
+
+  it("gives back nothing that shows what it took", () => {
+    const held = take("small", Buffer.from("PRIVATE-BYTES"));
+    expect([held, Object.isFrozen(held)]).toEqual([{}, true]);
+  });
+
+  it("lets no content or key out of a refusal", () => {
+    const content = Buffer.from("PRIVATE-BYTES".repeat(100));
+    const errors = [take("small", content), take("photo", content), take("small", content, `${KEY}x`)];
+    expect(errors.map(word)).toEqual(["413 bad_request", "404 not_found", "400 invalid_request"]);
+    const seen = errors.map((error) => inspect(error, { showHidden: true, depth: 8 })).join();
+    for (const secret of ["PRIVATE", "50 52 49 56", "SECRETKEY"]) expect(seen).not.toContain(secret);
+  });
+
+  it("is imported by nothing but tests until A6", () => {
+    const src = fileURLToPath(new URL("../", import.meta.url));
+    const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
+      .importedFiles.some(({ fileName }) => fileName.startsWith(".")
+        && join(dirname(file), fileName).startsWith("files/"));
+    const outside = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.startsWith("files/"));
+    // The controls: the list is the server's sources, and the check does see an import of the store.
+    expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
+    expect(outside.filter(usesStore)).toEqual([]);
+  });
+});
