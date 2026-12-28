@@ -1,0 +1,28 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+ ❯ cost.check.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cost.check.ts [ cost.check.ts ]
+Error: Cannot find package 'pg' imported from /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o/cost.check.ts
+ ❯ cost.check.ts:6:1
+      4| // @ts-nocheck
+      5| import { spawn } from "node:child_process";
+      6| import { Pool } from "pg";
+       | ^
+      7| import { makeKit } from "./kit.ts";
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:32:05
+   Duration  128ms (worker 98%, environment 2%)
+

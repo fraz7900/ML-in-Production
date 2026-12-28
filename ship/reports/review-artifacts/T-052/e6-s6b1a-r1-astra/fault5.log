@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+Injected 5 ended WHERE account_b IN => WHERE account_a IN
+ ❯ src/safety/erase/loop-all.test.ts (11 tests | 1 failed | 10 skipped) 539ms
+   ❯ the erase loop, mode all (T-052 S6b1) (11)
+     × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+AssertionError: expected [ 'f_acct_m_b1', 'f_acct_n_b1', …(1) ] to deeply equal [ 'f_acct_m_b1', 'f_acct_n_b1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "f_acct_m_b1",
+    "f_acct_n_b1",
+-   "f_acct_n_b2",
+-   "f_acct_n_b3",
+-   "f_acct_n_b4",
+    "f_acct_n_b5",
+  ]
+
+ ❯ same src/safety/erase/loop-all.test.ts:227:103
+    225|       await sql("UPDATE erase_line SET line = now() - make_interval(ho…
+    226|       const pairs = await ids("friendships", dueForChatEraseSql("t"));
+    227|       expect(await ids("friendships", `${endableFriendshipSql("t")} AN…
+       |                                                                                                       ^
+    228|       const accounts = await ids("accounts", dueForProfileEraseSql("t"…
+    229|       expect(await ids("accounts", `${endableAccountSql("t")} AND ${du…
+ ❯ src/safety/erase/loop-all.test.ts:232:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  11:40:52
+   Duration  1.81s (transform 45%, tests 32%, import 22%)
+

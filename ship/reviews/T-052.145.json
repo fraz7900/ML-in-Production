@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "af0d20de982cf93dc2b99a358b2e6407258f94c0",
+  "base": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "194fd61a-4f77-4514-ba83-874ae8361ffd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts"
+  ],
+  "written_at": "2026-12-28T16:53:42.905821+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1882",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 157,
+      "title": "dry-run counts calls that the loop does not take: held by a room for less than an hour, or not over",
+      "evidence": "[ordinary mistake] `going` leaves out only waitingCallsSql, the calls held for an hour or more. The loop takes a call only when no room holds it at all and it is over. In 80 worlds with room work of 5 and 30 minutes and with live calls dry-run says 181 calls and 192 participants, the loop takes 112 and 120; always too high, never too low, no other kind is wrong. The comment above it ('that no room holds: those the loop takes') and the README ('what the mode all would erase now') are untrue for them, and report.test.ts:201 expects calls=1 for a call held 59 minutes. MINOR as an unlikely edge case: the pair ended at least 48 h ago, so room work younger than an hour, or a live call, on it is rare and passes within the hour; nothing is erased by it. Fix: callFreeSql and the ended states in `going`, or a word for them in the output.",
+      "test": "HELD=young LIVE=1 WORLDS=80 dry-worlds.check.ts (red, only calls and participants), log h2-probe-2.log; without them green",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1883",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 214,
+      "title": "Two faults of dry-run pass its tests: the line's next place for every kind but chats, and a forgotten consent table",
+      "evidence": "[ordinary mistake] b1: requests, consents, calls and profiles counted to the stored line and only the chats to counted_to; all 14 tests green. b3: the first consent table (consent_ops) left out of rows=; green, because no pair of the tests has an operation. My worlds are red for both (78 and 38 wrong answers). The code itself is right in both.",
+      "test": "node data/t052-s6b2a-o/faults.mjs b1 b3 (green); the same with PROOF=dry-worlds.check.ts WORLDS=80 (red)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1884",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 484,
+      "title": "README does not say that dry-run's counts are for after go-on when waiting_for_clock=true, nor that a missing line now fails",
+      "evidence": "[missing context] 'What the mode all would erase now, counted to where its next turn puts the line' is not so while the clock waits: the next turn then moves no line and erases nothing (seen in every such world), and the counts are those of the turn after `go-on --yes` (exactly equal when the line had stood still). The output does say waiting_for_clock=true. dry-run without a line row now exits 1, which the README says for check only. One half sentence each.",
+      "test": "dry-worlds.check.ts, the worlds whose line is more than 24 h behind the target",
+      "decision": null
+    }
+  ]
+}

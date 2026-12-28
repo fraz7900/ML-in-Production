@@ -1,0 +1,48 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | check-worlds.check.ts > says of random worlds what the README's words say
+worlds 150 in how many a number was above zero {"chats.due":69,"chats.late":82,"chats.oldest":84,"requests.due":89,"requests.late":102,"requests.oldest":107,"consents.due":72,"consents.late":82,"consents.oldest":84,"calls.due":90,"calls.late":79,"calls.oldest":99,"profiles.due":25,"profiles.late":0,"profiles.oldest":25,"accounts.due":47,"accounts.late":43,"accounts.oldest":58,"waiting":39,"friendships":10,"ok":10,"late":140} wrong 1
+{
+ "n": 41,
+ "words": [
+  "erase_late",
+  "erase_waits_for_room"
+ ],
+ "late": true,
+ "waiting": 0
+}
+
+ ❯ check-worlds.check.ts (2 tests | 1 failed) 25813ms
+   × says of random worlds what the README's words say 25186ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  check-worlds.check.ts > says of random worlds what the README's words say
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ check-worlds.check.ts:55:24
+     53|   console.log("worlds", WORLDS, "in how many a number was above zero",…
+     54|   for (const w of wrong.slice(0, 5)) console.log(JSON.stringify(w, nul…
+     55|   expect(wrong.length).toBe(0);
+       |                        ^
+     56| });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:23:20
+   Duration  26.92s (tests 96%, transform 3%, import 1%)
+

@@ -1,0 +1,110 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | cost.check.ts > takes how long, with the share 0 of all ended and due
+share 0 check: process 1394 ms exit 0 ; without start, jit off 947/854/925 ms; looks 1245 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.0/2.0/26.3 (n 2437) beside 0.9/1.3/27.9 (n 1255)
+  clock=2026-12-28T16:37:20.789Z line=2026-12-26T16:37:10.515Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+  erasing=chats
+  kind=requests due=6350 late=5800 oldest_hours=175.0
+  kind=consents due=0 late=0 oldest_hours=none
+  kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+  kind=profiles due=0 oldest_hours=none
+  kind=friendships due=0
+  kind=accounts due=0 late=0 oldest_hours=none
+  result=ok
+
+stdout | cost.check.ts > takes how long, with the share 0 of all ended and due
+share 0 dry-run: process 1876 ms exit 0 ; without start, jit off 1322/1600/1329 ms; looks 1754 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.0/2.0/26.3 (n 2437) beside 1.0/1.3/19.6 (n 1670)
+  due_chats=0 due_messages=0
+  line=2026-12-26T16:37:10.515Z counted_to=2026-12-26T16:37:24.056Z waiting_for_clock=false
+  erasing=chats
+  kind=requests rows=6400
+  kind=consents pairs=0 rows=0
+  kind=calls calls=0 participants=0 waiting_for_room=0
+  kind=profiles accounts=0
+  kind=friendships rows=0 after_the_others=0
+  kind=finished accounts=0 after_the_others=0
+
+stdout | cost.check.ts > takes how long, with the share 0 of all ended and due
+  jit on check 723 ms
+
+stdout | cost.check.ts > takes how long, with the share 0 of all ended and due
+  jit on dry-run 1096 ms
+
+stdout | cost.check.ts > takes how long, with the share 0.05 of all ended and due
+share 0.05 check: process 1511 ms exit 1 ; without start, jit off 871/807/812 ms; looks 1394 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.4/2.0/20.5 (n 2111) beside 0.9/1.4/18.3 (n 1379)
+  clock=2026-12-28T16:37:42.582Z line=2026-12-26T16:37:31.632Z would_move_hours=0.0 due=1509 late=1509 old_hashes=0 waiting_for_clock=false oldest_hours=710.0
+  erasing=chats
+  kind=requests due=6350 late=5800 oldest_hours=175.0
+  kind=consents due=1509 late=1509 oldest_hours=710.0
+  kind=calls due=1509 late=1509 waiting_for_room=0 oldest_hours=710.0
+  kind=profiles due=500 oldest_hours=710.0
+  kind=friendships due=0
+  kind=accounts due=500 late=500 oldest_hours=710.0
+  account_day=2026-12-29 accounts=500
+  result=late
+
+stdout | cost.check.ts > takes how long, with the share 0.05 of all ended and due
+share 0.05 dry-run: process 4971 ms exit 0 ; without start, jit off 2379/2317/2349 ms; looks 1638 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.4/2.0/20.5 (n 2111) beside 2.5/3.8/59.5 (n 1577)
+  due_chats=1509 due_messages=1509
+  line=2026-12-26T16:37:31.632Z counted_to=2026-12-26T16:37:45.738Z waiting_for_clock=false
+  erasing=chats
+  kind=requests rows=6400
+  kind=consents pairs=1509 rows=4527
+  kind=calls calls=1509 participants=1509 waiting_for_room=0
+  kind=profiles accounts=500
+  kind=friendships rows=0 after_the_others=1009
+  kind=finished accounts=0 after_the_others=500
+
+stdout | cost.check.ts > takes how long, with the share 0.05 of all ended and due
+  jit on check 2482 ms
+
+stdout | cost.check.ts > takes how long, with the share 0.05 of all ended and due
+  jit on dry-run 2592 ms
+
+stdout | cost.check.ts > takes how long, with the share 1 of all ended and due
+share 1 check: process 3224 ms exit 1 ; without start, jit off 2295/3015/4005 ms; looks 2989 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.6/2.4/20.2 (n 1784) beside 1.0/1.9/31.7 (n 2471)
+  clock=2026-12-28T16:38:17.361Z line=2026-12-26T16:38:02.479Z would_move_hours=0.0 due=20000 late=20000 old_hashes=0 waiting_for_clock=false oldest_hours=710.0
+  erasing=chats
+  kind=requests due=6350 late=5800 oldest_hours=175.0
+  kind=consents due=20000 late=20000 oldest_hours=710.0
+  kind=calls due=20000 late=20000 waiting_for_room=0 oldest_hours=710.0
+  kind=profiles due=10000 oldest_hours=710.0
+  kind=friendships due=0
+  kind=accounts due=10000 late=10000 oldest_hours=710.0
+  account_day=2026-12-29 accounts=10000
+  result=late
+
+stdout | cost.check.ts > takes how long, with the share 1 of all ended and due
+share 1 dry-run: process 6707 ms exit 0 ; without start, jit off 3362/2730/2690 ms; looks 4694 locks virtualxid:ExclusiveLock relation:AccessShareLock writes 0 left []
+  server work ms p50/p95/max: quiet 1.6/2.4/20.2 (n 1784) beside 1.2/2.2/56.5 (n 3639)
+  due_chats=20000 due_messages=24612
+  line=2026-12-26T16:38:02.479Z counted_to=2026-12-26T16:38:29.204Z waiting_for_clock=false
+  erasing=chats
+  kind=requests rows=6400
+  kind=consents pairs=20000 rows=60000
+  kind=calls calls=20000 participants=20000 waiting_for_room=0
+  kind=profiles accounts=10000
+  kind=friendships rows=0 after_the_others=20000
+  kind=finished accounts=0 after_the_others=10000
+
+stdout | cost.check.ts > takes how long, with the share 1 of all ended and due
+  jit on check 2991 ms
+
+stdout | cost.check.ts > takes how long, with the share 1 of all ended and due
+  jit on dry-run 2934 ms
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  11:37:08
+   Duration  101.23s (tests 99%, transform 1%)
+

@@ -1,0 +1,57 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+ ❯ only-read.check.ts (0 test)
+stdout | dry-worlds.check.ts > says what the next turns of the loop erase
+worlds 80 clock behind 13 said and erased {"chats":[67,67],"messages":[92,92],"requests":[93,93],"consent rows":[282,282],"calls":[181,112],"participants":[192,120],"profiles":[17,17],"friendships":["3+67",45],"finished":["0+38",15]} after_the_others that could not go 36 tables changed that it does not name [] wrong 70 {"calls":38,"participants":32}
+{"n":0,"kind":"calls","says":5,"went":4,"lines":["due_chats=3 due_messages=5","line=2026-12-24T12:31:44.638Z counted_to=2026-12-26T16:31:44.661Z waiting_for_clock=true","erasing=all","kind=requests rows=0","kind=consents pairs=2 rows=6","kind=calls calls=5 participants=2 waiting_for_room=0","kind=profiles accounts=1","kind=friendships rows=0 after_the_others=3","kind=finished accounts=0 after_the_others=2"]}
+{"n":1,"kind":"calls","says":4,"went":3,"lines":["due_chats=0 due_messages=0","line=2026-11-21T04:31:45.023Z counted_to=2026-12-26T16:31:45.041Z waiting_for_clock=true","erasing=all","kind=requests rows=2","kind=consents pairs=0 rows=0","kind=calls calls=4 participants=6 waiting_for_room=0","kind=profiles accounts=1","kind=friendships rows=0 after_the_others=2","kind=finished accounts=0 after_the_others=1"]}
+{"n":1,"kind":"participants","says":6,"went":4,"lines":["due_chats=0 due_messages=0","line=2026-11-21T04:31:45.023Z counted_to=2026-12-26T16:31:45.041Z waiting_for_clock=true","erasing=all","kind=requests rows=2","kind=consents pairs=0 rows=0","kind=calls calls=4 participants=6 waiting_for_room=0","kind=profiles accounts=1","kind=friendships rows=0 after_the_others=2","kind=finished accounts=0 after_the_others=1"]}
+{"n":4,"kind":"calls","says":4,"went":2,"lines":["due_chats=1 due_messages=1","line=2026-12-26T04:31:45.798Z counted_to=2026-12-26T16:31:45.817Z waiting_for_clock=false","erasing=all","kind=requests rows=1","kind=consents pairs=1 rows=3","kind=calls calls=4 participants=4 waiting_for_room=0","kind=profiles accounts=1","kind=friendships rows=0 after_the_others=1","kind=finished accounts=0 after_the_others=1"]}
+
+stdout | dry-worlds.check.ts > consent rows of every table are counted, by table
+{"consent_ops":["friendship_id","account_id","writer","op"],"consent_owners":["friendship_id","account_id","own_version","write_stamp","confirmed_revision","confirmed_value","generation","reply_seen_a","reply_seen_b"],"consent_writers":["friendship_id","account_id","writer","high","last_off"],"consents":["friendship_id","account_id"],"pair_notice":["friendship_id","announced_a","announced_b"]}
+
+ ❯ dry-worlds.check.ts (2 tests | 1 failed) 21435ms
+   × says what the next turns of the loop erase 20883ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  only-read.check.ts [ only-read.check.ts ]
+Error: Cannot find package 'pg' imported from /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o/only-read.check.ts
+ ❯ only-read.check.ts:5:1
+      3| // @ts-nocheck
+      4| import { spawn } from "node:child_process";
+      5| import { Pool } from "pg";
+       | ^
+      6| import { makeKit } from "./kit.ts";
+      7|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  dry-worlds.check.ts > says what the next turns of the loop erase
+AssertionError: expected 70 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 70
+
+ ❯ dry-worlds.check.ts:66:24
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:31:43
+   Duration  22.32s (tests 96%, transform 3%, import 1%)
+

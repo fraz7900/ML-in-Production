@@ -32,3 +32,10 @@ the state left out of the late rule and out of the going rule; the hour put back
 ## Checks and size
 All of `src/safety/erase/**`, config tests, `src/lock-sites*.test.ts`, README readers, typecheck and lint at each of the three heads. I do the full run at the top. About 60 lines in S6b2a1, 150 in S6b2a2, 50 in S6b2b, merges not counted; past half as much again stop and tell me.
 At the end: the three full heads with their bases, what changed in each, the table of faults with messages, what you did not run, and the texts for the pull requests brought up to date.
+
+## Added after the Opus review (194fd61a, T-052.144 and 145, both PASS; evidence `e6-s6b2a-r1-opus/`)
+11. **S6b2a1, F-T-052-1881 (MINOR, regression):** a database connection cut while `check` or `dry-run` reads ends in a Node stack trace; before it was `erase_failed`. The pool in `main.ts` needs the listener that `createAppPool` has (or use that). Red first: `cut.check.ts`, in this repository's style. Exit 1, `erase_failed`, nothing else on stderr.
+12. **S6b2a1, F-T-052-1880** is the same gap as 1920 (point 3), measured with five faults: a2, a3, a4, a5, a7 in `faults.mjs`. All five must turn red.
+13. **S6b2a2, F-T-052-1883 (MINOR):** b1 (requests, consents, calls and profiles counted to the stored line, only the chats to `counted_to`) and b3 (`consent_ops` left out of `rows=`) must turn red.
+14. **S6b2a2, F-T-052-1884** (README) is part of points 6 and 8; F-T-052-1882 is the same fault as 1922 (point 4).
+The reviewer's `dry-worlds.check.ts` and `check-worlds.check.ts` (random worlds against the real loop) are a good last check of your own: run both once at the final heads with `HELD=young LIVE=1`; copy them into your scratch with the Write tool or run them from their place, do not commit them.

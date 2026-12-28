@@ -1,0 +1,94 @@
+{
+ "task": "T-052",
+ "reviewer": "Opus second reviewer, fresh",
+ "S6b2a1": {
+  "head": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "base": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+  "verdict": "PASS",
+  "summary": "PASS with two MINOR findings. The loop is unchanged: 4,538 statements of the new loop over 40 random worlds in each of the three modes leave the same rows, words and number of statements as the base; the texts differ only in brackets and one alias. `check` equals a model written from the README's words in 150 random worlds x 3 modes (every number, day, result line and exit code), with real rows above zero for every due, late and oldest_hours; its late equals the word erase_late of the loop. Suite 50 files, 856 tests green; lint 0; typecheck errors only in the ignored leftover src/data/dressfix3-o.",
+  "findings": [
+   {
+    "id": "F-T-052-1880",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "line": 86,
+    "title": "No test expects check's due= above zero for requests, consents, profiles, friendships or accounts, nor any oldest_hours",
+    "evidence": "[ordinary mistake] The known gap of the brief, measured. The code is right: with real rows every one of these numbers agrees with my model in 150 worlds x 3 modes. But five planted faults leave all tests of the slice green, at this head and at af0d20de: a2 an account due 2 days too late, a3 due= of consents counts pairs that are not due, a4 due= and oldest of requests always nothing, a5 due= of profiles counts erased profiles, a7 the friendships that can go inverted. My world check is red for each (109, 81, 321, 93 and 99 wrong answers), so each was loaded. Not MAJOR: the exit code and late=, on which the operator acts, are tested and hold. One case with one row of each kind and the exact lines would close it.",
+    "test": "node data/t052-s6b2a-o/faults.mjs a2 a3 a4 a5 a7 (green); the same with PROOF=check-worlds.check.ts (red); check-worlds.check.ts without a fault (green)",
+    "decision": null
+   },
+   {
+    "id": "F-T-052-1881",
+    "severity": "MINOR",
+    "class": "regression",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "line": 127,
+    "title": "A database connection cut while check or dry-run reads ends in a Node stack trace, no longer in erase_failed",
+    "evidence": "[ordinary mistake] The base asked through pool.query, which listens for the error of a lost connection. The report now holds a client from transact, main.ts's own Pool has no error listener on its clients (createAppPool has one), so the 'error' event is unhandled and the process dies with 21 lines on stderr. Same cut, real processes side by side: base check and base dry-run print erase_failed; the new check and dry-run print 'node:events:505 throw er; // Unhandled error event ... Connection terminated unexpectedly' with paths of the installation. MINOR and not MAJOR because the exit code stays 1, stdout stays empty, nothing of a person (no id, name, text, no database address) is in the trace, and it needs the database to go away within the few seconds of a run. It does break the README's 'counts, fixed words and times only'. Fix: pool.on('connect', (client) => client.on('error', () => {})) or createAppPool in main.ts. dry-run gets it with af0d20de.",
+    "test": "data/t052-s6b2a-o/cut.check.ts (base green, head red), log h2-cut-2.log",
+    "decision": null
+   }
+  ]
+ },
+ "S6b2a2": {
+  "head": "af0d20de982cf93dc2b99a358b2e6407258f94c0",
+  "base": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "verdict": "PASS",
+  "summary": "PASS with three MINOR findings. In 300 random worlds (two seeds, the line standing still, behind and jumped, rows in all five consent tables) what dry-run says equals what four minutes of the loop in the mode all erase, kind by kind, and no table changes that it does not name. It is too high only for calls that a room has held for less than an hour or that are not over. One read-only snapshot, AccessShareLock only, no transaction id, nothing left open; 60 s end in erase_timed_out, exit 1. With 10,000 accounts and 20,000 friendships check takes at most 3.2 s and dry-run at most 6.7 s, and the server's work beside them is not slowed. Suite 50 files, 859 tests green; lint 0; typecheck errors only in the ignored leftover.",
+  "findings": [
+   {
+    "id": "F-T-052-1882",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+    "line": 157,
+    "title": "dry-run counts calls that the loop does not take: held by a room for less than an hour, or not over",
+    "evidence": "[ordinary mistake] `going` leaves out only waitingCallsSql, the calls held for an hour or more. The loop takes a call only when no room holds it at all and it is over. In 80 worlds with room work of 5 and 30 minutes and with live calls dry-run says 181 calls and 192 participants, the loop takes 112 and 120; always too high, never too low, no other kind is wrong. The comment above it ('that no room holds: those the loop takes') and the README ('what the mode all would erase now') are untrue for them, and report.test.ts:201 expects calls=1 for a call held 59 minutes. MINOR as an unlikely edge case: the pair ended at least 48 h ago, so room work younger than an hour, or a live call, on it is rare and passes within the hour; nothing is erased by it. Fix: callFreeSql and the ended states in `going`, or a word for them in the output.",
+    "test": "HELD=young LIVE=1 WORLDS=80 dry-worlds.check.ts (red, only calls and participants), log h2-probe-2.log; without them green",
+    "decision": null
+   },
+   {
+    "id": "F-T-052-1883",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "line": 214,
+    "title": "Two faults of dry-run pass its tests: the line's next place for every kind but chats, and a forgotten consent table",
+    "evidence": "[ordinary mistake] b1: requests, consents, calls and profiles counted to the stored line and only the chats to counted_to; all 14 tests green. b3: the first consent table (consent_ops) left out of rows=; green, because no pair of the tests has an operation. My worlds are red for both (78 and 38 wrong answers). The code itself is right in both.",
+    "test": "node data/t052-s6b2a-o/faults.mjs b1 b3 (green); the same with PROOF=dry-worlds.check.ts WORLDS=80 (red)",
+    "decision": null
+   },
+   {
+    "id": "F-T-052-1884",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/README.md",
+    "line": 484,
+    "title": "README does not say that dry-run's counts are for after go-on when waiting_for_clock=true, nor that a missing line now fails",
+    "evidence": "[missing context] 'What the mode all would erase now, counted to where its next turn puts the line' is not so while the clock waits: the next turn then moves no line and erases nothing (seen in every such world), and the counts are those of the turn after `go-on --yes` (exactly equal when the line had stood still). The output does say waiting_for_clock=true. dry-run without a line row now exits 1, which the README says for check only. One half sentence each.",
+    "test": "dry-worlds.check.ts, the worlds whose line is more than 24 h behind the target",
+    "decision": null
+   }
+  ]
+ },
+ "joinS3": {
+  "head": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+  "base": "769f9c269472d1438670c522f579db0bd4b7b116",
+  "verdict": "PASS",
+  "summary": "PASS, no finding. git merge-tree of 8c382763 and 769f9c26 gives tree 4e8b82dd in both orders, the tree of dc635630; 027bbe14 adds one test line to it (await lineNow() in consent-step.test.ts). S3's own patch and its effect in the join are byte-identical (13 files). No migration number twice. src/safety/erase, src/friend*, src/lock-sites and two more: 51 files, 857 tests green, the consent case that was red among them; 45 further test files that touch requests, the line or the README, given in s3-wide-files.txt, are green too. Lint 0; typecheck errors only in the ignored leftover. No other test that passes on both sides and fails in the join was found.",
+  "findings": []
+ },
+ "joinS6b1a": {
+  "head": "67dcd35bb6d8c86c3176c98913b527dd45f027ca",
+  "base": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+  "verdict": "PASS",
+  "summary": "PASS, no finding. The remade merge of bf1585b3 and 027bbe14, the head and cf54e45b all have the tree c7fd146fdc52858efb29d30db17fe53e1a1668a9, so its files are the ones already tested; I ran nothing again at this head.",
+  "findings": []
+ }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "67dcd35bb6d8c86c3176c98913b527dd45f027ca",
+  "base": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "26968511-5e52-4628-a58c-605a22f47961"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T16:46:21.859037+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1741",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+      "line": 69,
+      "title": "A rejected pause now rejects the chats tick and leaves the same pair first",
+      "evidence": "[ordinary mistake] The old try/catch covered both the chat step and its pause. In ten scripts a rejecting injected pause now escapes without erase_failed or advancing the mark. The interval calls void runTick(), so such a rejection would be unhandled. The default production pause resolves, which limits the impact to injected implementations. Restore the catch around the pause if the option must retain the old failure behavior.",
+      "test": "From projects/yaarian/services/backend run node ../../../../data/t052-s6b1a-a/compare.cjs. See parity-verified.log, chats fail=6 with and without delay.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1742",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+      "line": 55,
+      "title": "A nonmandatory step can start after the budget expired during a pause",
+      "evidence": "[ordinary mistake] In all mode the loop checks time before paying the previous pause. After the await it checks only stopped. With a 10 ms deadline, 1 ms work and a 20 ms pause, a second item in the same queue starts at 21 ms. This is outside the first-step guarantee. A fresh time check for nonmandatory work would avoid spending another transaction after a turn expires. The tick still serializes work and the overrun is bounded under normal clocks.",
+      "test": "From the worktree root at the review head run node data/t052-s6b1a-a/minute.mjs. See minute.log, start times [0, 21].",
+      "decision": null
+    }
+  ]
+}

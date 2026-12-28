@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+Injected 4 all-queues options.consentEra); => 1);
+ ❯ src/safety/erase/loop-all.test.ts (11 tests | 1 failed | 10 skipped) 943ms
+   ❯ the erase loop, mode all (T-052 S6b1) (11)
+     × gives the consent step its era: with another one nothing of consent goes, and it says so 158ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+AssertionError: expected { chats: +0, consents: +0, calls: +0 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+    "chats": 0,
+-   "consents": 1,
++   "consents": 0,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:170:29
+    168|     const run = await loop("all", { consentEra: 999 });
+    169|     await run.minute();
+    170|     expect(await left("e")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    171|     expect(run.words).toContain("erase_failed");
+    172|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  11:40:20
+   Duration  2.11s (tests 47%, transform 35%, import 18%)
+

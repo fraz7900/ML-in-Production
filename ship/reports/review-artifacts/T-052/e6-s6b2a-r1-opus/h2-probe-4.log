@@ -1,0 +1,126 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | check-worlds.check.ts > says of random worlds what the README's words say
+worlds 150 in how many a number was above zero {"chats.due":69,"chats.late":83,"chats.oldest":84,"requests.due":87,"requests.late":105,"requests.oldest":108,"consents.due":84,"consents.late":96,"consents.oldest":97,"calls.due":92,"calls.late":93,"calls.oldest":105,"profiles.due":19,"profiles.late":0,"profiles.oldest":19,"accounts.due":44,"accounts.late":39,"accounts.oldest":52,"waiting":48,"friendships":7,"ok":9,"late":141,"room word only after the line moved":1} wrong 0
+
+stdout | cut.check.ts > head check: a cut connection ends in erase_failed
+head check cut 1 exit 1 stdout "" stderr "node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-tri" lines 21
+
+stdout | cut.check.ts > head dry-run: a cut connection ends in erase_failed
+head dry-run cut 1 exit 1 stdout "" stderr "node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-tri" lines 21
+
+ ❯ cut.check.ts (4 tests | 4 failed) 2712ms
+   × base check: a cut connection ends in erase_failed 165ms
+   × base dry-run: a cut connection ends in erase_failed 153ms
+   × head check: a cut connection ends in erase_failed 948ms
+   × head dry-run: a cut connection ends in erase_failed 940ms
+stdout | dry-worlds.check.ts > says what the next turns of the loop erase
+worlds 150 clock behind 28 said and erased {"chats":[133,133],"messages":[211,211],"requests":[165,165],"consent rows":[1264,1264],"calls":[156,156],"participants":[158,158],"profiles":[35,35],"friendships":["13+113",89],"finished":["1+73",36]} after_the_others that could not go 59 tables changed that it does not name [] wrong 0 {}
+
+stdout | dry-worlds.check.ts > consent rows of every table are counted, by table
+{"consent_ops":["friendship_id","account_id","writer","op"],"consent_owners":["friendship_id","account_id","own_version","write_stamp","confirmed_revision","confirmed_value","generation","reply_seen_a","reply_seen_b"],"consent_writers":["friendship_id","account_id","writer","high","last_off"],"consents":["friendship_id","account_id"],"pair_notice":["friendship_id","announced_a","announced_b"]}
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cut.check.ts > base check: a cut connection ends in erase_failed
+ FAIL  cut.check.ts > base dry-run: a cut connection ends in erase_failed
+AssertionError: expected [ 1, …(1) ] to deeply equal [ +0, '' ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   "",
++   1,
++   "node:internal/modules/cjs/loader:1564
++   const err = new Error(message);
++               ^
++
++ Error: Cannot find module 'pg'
++ Require stack:
++ - /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o/old/projects/yaarian/services/backend/src/safety/erase/main.ts
++     at node:internal/modules/cjs/loader:1564:15
++     at nextResolveSimple (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:23:1046)
++     at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:22:4616
++     at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:22:2934
++     at resolveTsPaths (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:23:798)
++     at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-DMa41sX9.cjs:23:1287
++     at L._resolveFilename (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/tsx/dist/register-BhlKhLvV.mjs:2:19343)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
++     at defaultResolve (node:internal/modules/cjs/loader:1199:20) {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: [
++     '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o/old/projects/yaarian/services/backend/src/safety/erase/main.ts'
++   ]
++ }
++
++ Node.js v24.21.0",
+  ]
+
+ ❯ cut.check.ts:22:33
+     20| for (const which of ["base", "head"]) for (const command of ["check", …
+     21|   const free = await cli(which, command);
+     22|   expect([free.code, free.err]).toEqual([0, ""]); // the process itsel…
+       |                                 ^
+     23|   const holder = await world.pool.connect();
+     24|   try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  cut.check.ts > head check: a cut connection ends in erase_failed
+ FAIL  cut.check.ts > head dry-run: a cut connection ends in erase_failed
+AssertionError: expected [ 1, '', …(1) ] to deeply equal [ 1, '', 'erase_failed' ]
+
+- Expected
++ Received
+
+  [
+    1,
+    "",
+-   "erase_failed",
++   "node:events:505
++     throw er; // Unhandled 'error' event
++     ^
++
++ Error: Connection terminated unexpectedly
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:204:73)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++ Emitted 'error' event on Client instance at:
++     at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:422:10)
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:222:16)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++
++ Node.js v24.21.0",
+  ]
+
+ ❯ cut.check.ts:34:45
+     32|     const said = await running;
+     33|     console.log(which, command, "cut", cut, "exit", said.code, "stdout…
+     34|     expect([said.code, said.out, said.err]).toEqual([1, "", "erase_fai…
+       |                                             ^
+     35|   } finally { await holder.query("ROLLBACK"); holder.release(); }
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 4 passed (8)
+   Start at  11:38:53
+   Duration  36.05s (tests 97%, transform 2%, import 1%)
+

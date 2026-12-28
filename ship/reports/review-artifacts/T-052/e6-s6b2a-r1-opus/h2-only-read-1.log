@@ -1,0 +1,81 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | only-read.check.ts > ends in its word and in exit 1 after 60 s, and leaves nothing open
+check {"code":1,"out":"erase_timed_out","err":"","ms":60449}
+dry-run {"code":1,"out":"erase_timed_out","err":"","ms":60445}
+
+stdout | only-read.check.ts > ends in its word and in exit 1 after 60 s, and leaves nothing open
+left []
+
+stdout | only-read.check.ts > says only a fixed word when its connection is cut or a table is gone
+cut check 1 {"code":1,"out":"","err":"node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:204:73)\n    at Connection.wrapper (node:events:639:12)\n    at Connection.emit (node:events:514:28)\n    at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)\n    at Socket.emit (node:events:514:28)\n    at TCP.<anonymous> (node:net:362:12)\nEmitted 'error' event on Client instance at:\n    at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:422:10)\n    at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:222:16)\n    at Connection.wrapper (node:events:639:12)\n    at Connection.emit (node:events:514:28)\n    at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)\n    at Socket.emit (node:events:514:28)\n    at TCP.<anonymous> (node:net:362:12)\n\nNode.js v24.21.0","ms":493}
+
+stdout | only-read.check.ts > says only a fixed word when its connection is cut or a table is gone
+cut dry-run 1 {"code":1,"out":"","err":"node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:204:73)\n    at Connection.wrapper (node:events:639:12)\n    at Connection.emit (node:events:514:28)\n    at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)\n    at Socket.emit (node:events:514:28)\n    at TCP.<anonymous> (node:net:362:12)\nEmitted 'error' event on Client instance at:\n    at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:422:10)\n    at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:222:16)\n    at Connection.wrapper (node:events:639:12)\n    at Connection.emit (node:events:514:28)\n    at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)\n    at Socket.emit (node:events:514:28)\n    at TCP.<anonymous> (node:net:362:12)\n\nNode.js v24.21.0","ms":429}
+
+stdout | only-read.check.ts > says only a fixed word when its connection is cut or a table is gone
+no table check {"code":1,"out":"","err":"erase_failed","ms":372}
+
+stdout | only-read.check.ts > says only a fixed word when its connection is cut or a table is gone
+no table dry-run {"code":1,"out":"","err":"erase_failed","ms":367}
+
+stdout | only-read.check.ts > holds up no writer, no step of the loop and no raise of the era while it stands open in the middle
+check looked true AccessShareLock; ExclusiveLock; 144 ms beside it; xid null same counts as before the writers: true after them others: true
+
+stdout | only-read.check.ts > holds up no writer, no step of the loop and no raise of the era while it stands open in the middle
+dry-run looked true AccessShareLock; ExclusiveLock; 188 ms beside it; xid null same counts as before the writers: true after them others: true
+
+ ❯ only-read.check.ts (3 tests | 1 failed) 63598ms
+   × says only a fixed word when its connection is cut or a table is gone 1735ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  only-read.check.ts > says only a fixed word when its connection is cut or a table is gone (2 times)
+AssertionError: expected 'node:events:505\n    throw er; // Unh…' to be 'erase_failed' // Object.is equality
+
+- Expected
++ Received
+
+- erase_failed
++ node:events:505
++     throw er; // Unhandled 'error' event
++     ^
++
++ Error: Connection terminated unexpectedly
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:204:73)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++ Emitted 'error' event on Client instance at:
++     at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:422:10)
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:222:16)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++
++ Node.js v24.21.0
+
+ ❯ only-read.check.ts:50:26
+     48|       console.log("cut", command, cut.length, JSON.stringify(r));
+     49|       expect([r.code, r.out]).toEqual([1, ""]);
+     50|       expect.soft(r.err).toBe("erase_failed");
+       |                          ^
+     51|     }
+     52|   } finally { await holder.query("ROLLBACK"); holder.release(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  11:36:03
+   Duration  64.72s (tests 98%, transform 1%)
+

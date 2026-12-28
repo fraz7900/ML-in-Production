@@ -1,0 +1,27 @@
+RED   a1 report.ts: a call that a room holds is late
+   × counts a call as waiting for a room once a room has held it an hour, and never as late 80ms
+   Tests  1 failed | 10 passed (11)
+   AssertionError: 59 minutes: expected 1 to be +0 // Object.is equality
+GREEN a2 report.ts: an account of the check is due 2 days too late (its day, not 48 h before)
+   Tests  11 passed (11)
+GREEN a3 report.ts: due= of consents counts pairs that are not due
+   Tests  11 passed (11)
+GREEN a4 report.ts: due= and the oldest of requests are always nothing
+   Tests  11 passed (11)
+GREEN a5 report.ts: due= of profiles counts erased ones too
+   Tests  11 passed (11)
+RED   a6 all-queues.ts: a pair is late for the word and for check by its due time, not after 60 hours
+   × finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 244ms
+   × finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 259ms
+   × says erase_failed for a request and for a call that must be tried again, each by itself 269ms
+   × takes the consent step's not_due as nothing done and never as finished 281ms
+   × takes a pair's further batches of consent in the same minute 229ms
+   × stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 426ms
+   × stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 378ms
+   × stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 453ms
+   × reaches the same end with two loops at once 340ms
+   × says erase_late for a consent from its time on, and not before 84ms
+   × says erase_late for a call from its time on, and not before 94ms
+   × says erase_late for a friend request from its time on, and not before 87ms
+GREEN a7 report.ts: the friendships that can go are those that have work left
+   Tests  11 passed (11)

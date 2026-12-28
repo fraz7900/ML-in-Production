@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "base": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "194fd61a-4f77-4514-ba83-874ae8361ffd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T16:53:42.835938+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1880",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 86,
+      "title": "No test expects check's due= above zero for requests, consents, profiles, friendships or accounts, nor any oldest_hours",
+      "evidence": "[ordinary mistake] The known gap of the brief, measured. The code is right: with real rows every one of these numbers agrees with my model in 150 worlds x 3 modes. But five planted faults leave all tests of the slice green, at this head and at af0d20de: a2 an account due 2 days too late, a3 due= of consents counts pairs that are not due, a4 due= and oldest of requests always nothing, a5 due= of profiles counts erased profiles, a7 the friendships that can go inverted. My world check is red for each (109, 81, 321, 93 and 99 wrong answers), so each was loaded. Not MAJOR: the exit code and late=, on which the operator acts, are tested and hold. One case with one row of each kind and the exact lines would close it.",
+      "test": "node data/t052-s6b2a-o/faults.mjs a2 a3 a4 a5 a7 (green); the same with PROOF=check-worlds.check.ts (red); check-worlds.check.ts without a fault (green)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1881",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+      "line": 127,
+      "title": "A database connection cut while check or dry-run reads ends in a Node stack trace, no longer in erase_failed",
+      "evidence": "[ordinary mistake] The base asked through pool.query, which listens for the error of a lost connection. The report now holds a client from transact, main.ts's own Pool has no error listener on its clients (createAppPool has one), so the 'error' event is unhandled and the process dies with 21 lines on stderr. Same cut, real processes side by side: base check and base dry-run print erase_failed; the new check and dry-run print 'node:events:505 throw er; // Unhandled error event ... Connection terminated unexpectedly' with paths of the installation. MINOR and not MAJOR because the exit code stays 1, stdout stays empty, nothing of a person (no id, name, text, no database address) is in the trace, and it needs the database to go away within the few seconds of a run. It does break the README's 'counts, fixed words and times only'. Fix: pool.on('connect', (client) => client.on('error', () => {})) or createAppPool in main.ts. dry-run gets it with af0d20de.",
+      "test": "data/t052-s6b2a-o/cut.check.ts (base green, head red), log h2-cut-2.log",
+      "decision": null
+    }
+  ]
+}

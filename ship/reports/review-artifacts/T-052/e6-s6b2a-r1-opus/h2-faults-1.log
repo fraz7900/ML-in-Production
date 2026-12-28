@@ -1,0 +1,29 @@
+GREEN b1 report.ts: requests, consents, calls and profiles are counted to the stored line, only chats to the next
+   Tests  14 passed (14)
+RED   b2 report.ts: a finished account is one whose profile is erased, whatever is left
+   × counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 773ms
+   Tests  1 failed | 13 passed (14)
+   AssertionError: expected { due_chats: 5, due_messages: 6, …(8) } to deeply equal { due_chats: 5, due_messages: 6, …(8) }
+GREEN b3 report.ts: one table of the consents is forgotten
+   Tests  14 passed (14)
+RED   b4 last-step.ts: the stamp and the dry run forget the receipt's hash
+   × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 370ms
+   Tests  1 failed | 44 passed (45)
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+RED   b5 report.ts: participants of a held call are counted as going
+   × counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 683ms
+   Tests  1 failed | 13 passed (14)
+   AssertionError: expected { due_chats: 5, due_messages: 6, …(8) } to deeply equal { due_chats: 5, due_messages: 6, …(8) }
+RED   b6 report.ts: the clock waits is never said
+   × counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 111ms
+   Tests  1 failed | 13 passed (14)
+GREEN a2 report.ts: an account of the check is due 2 days too late (its day, not 48 h before)
+   Tests  14 passed (14)
+GREEN a3 report.ts: due= of consents counts pairs that are not due
+   Tests  14 passed (14)
+GREEN a4 report.ts: due= and the oldest of requests are always nothing
+   Tests  14 passed (14)
+GREEN a5 report.ts: due= of profiles counts erased ones too
+   Tests  14 passed (14)
+GREEN a7 report.ts: the friendships that can go are those that have work left
+   Tests  14 passed (14)

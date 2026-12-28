@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+  "base": "769f9c269472d1438670c522f579db0bd4b7b116",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "26968511-5e52-4628-a58c-605a22f47961"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/use-mark.ts"
+  ],
+  "written_at": "2026-12-28T16:46:21.794828+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1740",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 192,
+      "title": "S3 request expiry broke the next consent fixture after the future-clock case",
+      "evidence": "[ordinary mistake] At dc635630 the previous case left erase_line a year ahead. The next request was hidden at acceptance, leaving no friendship for test-call-ends.ts:56. This broke the required Yaarian test check. 027bbe14 resets the line before building each pair, retaining the subsequent boundary assertions. Confirmed green on the final S3 head.",
+      "test": "See join.log at dc635630 and join-fixed.log at 027bbe14, commands in checks.md. The failing case is 'is due only when the pair ended for good, by the line and by the database’s clock'.",
+      "decision": null
+    }
+  ]
+}

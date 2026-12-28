@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+Injected 2 queue let must = first && turns.everyKind => let must = false
+ ❯ src/safety/erase/loop-all.test.ts (11 tests | 1 failed | 10 skipped) 934ms
+   ❯ the erase loop, mode all (T-052 S6b1) (11)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 304ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [] to deeply equal [ 'chat', 'request', 'consent', …(4) ]
+
+- Expected
++ Received
+
+- [
+-   "chat",
+-   "request",
+-   "consent",
+-   "call",
+-   "profile",
+-   "bare",
+-   "finish",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:73:35
+     71|     expect(await wrote("off")).toEqual([]);
+     72|     expect(await wrote("chats", 0)).toEqual([]);
+     73|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+       |                                   ^
+     74|     expect(await wrote("chats")).toEqual(["chat"]);
+     75|     await wrote("all");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  11:38:50
+   Duration  1.89s (tests 51%, transform 33%, import 15%)
+

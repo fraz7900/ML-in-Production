@@ -1,0 +1,54 @@
+{
+  "S6b1a": {
+    "head": "67dcd35bb6d8c86c3176c98913b527dd45f027ca",
+    "base": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+    "verdict": "PASS",
+    "summary": "PASS. Two additional MINOR findings. Rebuilding the join gave c7fd146fdc52858efb29d30db17fe53e1a1668a9, identical to bf1585b3. 950 scoped tests passed on that tree. Typecheck passed. Lint passed excluding only the pre-existing backend/data folder responsible for five errors. All six faults failed by assertion. The 232 parity scripts found three skipped reads on shutdown and ten rejected injected pauses. Two loops converged after a committed batch lost its reply. All 502 tied requests were reachable. Idle and due query execution totaled 869.056 and 947.511 ms, with 589.898 ms of idle chat JIT. See checks.md for answers 1–8, commands, conditions and limits. No verdict disagreement with Opus. I qualify the any-kind fairness claim for synthetic endless chat batches and the shutdown bound for the line transaction.",
+    "findings": [
+      {
+        "id": "F-T-052-1741",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+        "line": 69,
+        "title": "A rejected pause now rejects the chats tick and leaves the same pair first",
+        "evidence": "[ordinary mistake] The old try/catch covered both the chat step and its pause. In ten scripts a rejecting injected pause now escapes without erase_failed or advancing the mark. The interval calls void runTick(), so such a rejection would be unhandled. The default production pause resolves, which limits the impact to injected implementations. Restore the catch around the pause if the option must retain the old failure behavior.",
+        "test": "From projects/yaarian/services/backend run node ../../../../data/t052-s6b1a-a/compare.cjs. See parity-verified.log, chats fail=6 with and without delay.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1742",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+        "line": 55,
+        "title": "A nonmandatory step can start after the budget expired during a pause",
+        "evidence": "[ordinary mistake] In all mode the loop checks time before paying the previous pause. After the await it checks only stopped. With a 10 ms deadline, 1 ms work and a 20 ms pause, a second item in the same queue starts at 21 ms. This is outside the first-step guarantee. A fresh time check for nonmandatory work would avoid spending another transaction after a turn expires. The tick still serializes work and the overrun is bounded under normal clocks.",
+        "test": "From the worktree root at the review head run node data/t052-s6b1a-a/minute.mjs. See minute.log, start times [0, 21].",
+        "decision": null
+      }
+    ]
+  },
+  "joinS3": {
+    "head": "027bbe14d364d8c6ba6d91ca676763c32403cf3b",
+    "base": "769f9c269472d1438670c522f579db0bd4b7b116",
+    "verdict": "PASS",
+    "summary": "PASS after the one-line fixture fix. The independent merge of 8c382763 and 769f9c26 exactly matched dc635630 (tree 4e8b82dda746f9c0b658982f8858fa6b87fde0d8). That join was red, 938 passed and one failed. 027bbe14 adds only await lineNow() before each pair. At this corrected head, 837 tests passed in 49 files across erasure, friends and lock sites, with zero S0 violations. Shared edits to README, lock-sites.ts, ended.ts, map.ts and map.test.ts retain both sides. No open findings.",
+    "findings": [
+      {
+        "id": "F-T-052-1740",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+        "line": 192,
+        "title": "S3 request expiry broke the next consent fixture after the future-clock case",
+        "evidence": "[ordinary mistake] At dc635630 the previous case left erase_line a year ahead. The next request was hidden at acceptance, leaving no friendship for test-call-ends.ts:56. This broke the required Yaarian test check. 027bbe14 resets the line before building each pair, retaining the subsequent boundary assertions. Confirmed green on the final S3 head.",
+        "test": "See join.log at dc635630 and join-fixed.log at 027bbe14, commands in checks.md. The failing case is 'is due only when the pair ended for good, by the line and by the database’s clock'.",
+        "decision": null
+      }
+    ]
+  }
+}

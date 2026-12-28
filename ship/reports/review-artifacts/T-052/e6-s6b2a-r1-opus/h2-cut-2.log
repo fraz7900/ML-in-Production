@@ -1,0 +1,74 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | cut.check.ts > base check: a cut connection ends in erase_failed
+base check cut 1 exit 1 stdout "" stderr "erase_failed" lines 1
+
+stdout | cut.check.ts > base dry-run: a cut connection ends in erase_failed
+base dry-run cut 1 exit 1 stdout "" stderr "erase_failed" lines 1
+
+stdout | cut.check.ts > head check: a cut connection ends in erase_failed
+head check cut 1 exit 1 stdout "" stderr "node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-tri" lines 21
+
+stdout | cut.check.ts > head dry-run: a cut connection ends in erase_failed
+head dry-run cut 1 exit 1 stdout "" stderr "node:events:505\n    throw er; // Unhandled 'error' event\n    ^\n\nError: Connection terminated unexpectedly\n    at Connection.<anonymous> (/home/fraz79/.paseo-tri" lines 21
+
+ ❯ cut.check.ts (4 tests | 2 failed) 4680ms
+   × head check: a cut connection ends in erase_failed 1083ms
+   × head dry-run: a cut connection ends in erase_failed 1298ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cut.check.ts > head check: a cut connection ends in erase_failed
+ FAIL  cut.check.ts > head dry-run: a cut connection ends in erase_failed
+AssertionError: expected [ 1, '', …(1) ] to deeply equal [ 1, '', 'erase_failed' ]
+
+- Expected
++ Received
+
+  [
+    1,
+    "",
+-   "erase_failed",
++   "node:events:505
++     throw er; // Unhandled 'error' event
++     ^
++
++ Error: Connection terminated unexpectedly
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:204:73)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++ Emitted 'error' event on Client instance at:
++     at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:422:10)
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/client.js:222:16)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++
++ Node.js v24.21.0",
+  ]
+
+ ❯ cut.check.ts:34:45
+     32|     const said = await running;
+     33|     console.log(which, command, "cut", cut, "exit", said.code, "stdout…
+     34|     expect([said.code, said.out, said.err]).toEqual([1, "", "erase_fai…
+       |                                             ^
+     35|   } finally { await holder.query("ROLLBACK"); holder.release(); }
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  11:41:10
+   Duration  5.69s (tests 83%, transform 12%, import 4%)
+

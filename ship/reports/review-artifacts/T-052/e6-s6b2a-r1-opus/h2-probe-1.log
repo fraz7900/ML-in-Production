@@ -1,0 +1,96 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a-o/vitest.config.ts:7:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b2a-o
+
+stdout | check-worlds.check.ts > says of random worlds what the README's words say
+worlds 150 in how many a number was above zero {"chats.due":69,"chats.late":82,"chats.oldest":84,"requests.due":89,"requests.late":102,"requests.oldest":107,"consents.due":72,"consents.late":82,"consents.oldest":84,"calls.due":90,"calls.late":79,"calls.oldest":99,"profiles.due":25,"profiles.late":0,"profiles.oldest":25,"accounts.due":47,"accounts.late":43,"accounts.oldest":58,"waiting":39,"friendships":10,"ok":10,"late":140,"room word only after the line moved":1} wrong 0
+
+stdout | dry-worlds.check.ts > says what the next turns of the loop erase
+worlds 150 clock behind 22 said and erased {"chats":[143,143],"messages":[227,227],"requests":[173,173],"consent rows":[489,489],"calls":[174,174],"participants":[181,181],"profiles":[36,36],"friendships":["12+129",97],"finished":["2+81",45]} after_the_others that could not go 61 tables changed that it does not name [] wrong 0 {}
+
+stdout | dry-worlds.check.ts > consent rows of every table are counted, by table
+{"consent_ops":["friendship_id","account_id","writer","op"],"consent_owners":["friendship_id","account_id","own_version","write_stamp","confirmed_revision","confirmed_value","generation","reply_seen_a","reply_seen_b"],"consent_writers":["friendship_id","account_id","writer","high","last_off"],"consents":["friendship_id","account_id"],"pair_notice":["friendship_id","announced_a","announced_b"]}
+
+stdout | same-sql.check.ts > runs the same statements in the same order and leaves the same rows, in each mode
+statements 4538 worlds with another end 0 texts only old 38 only new 34
+OLD SELECT 1 FROM friendships f WHERE f.chat_erased_at IS NULL AND LEAST(f.removed_at, (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a), (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b), (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a), (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)) < clock_timestamp() - interval '60 hours' LIMIT 1
+OLD SELECT 1 WHERE EXISTS (SELECT 1 FROM friend_requests WHERE expires_at <= statement_timestamp() - interval '60 hours')
+OLD SET LOCAL statement_timeout = 996
+OLD SET LOCAL statement_timeout = 988
+OLD SET LOCAL statement_timeout = 987
+OLD SET LOCAL statement_timeout = 973
+OLD SET LOCAL statement_timeout = 995
+OLD SET LOCAL statement_timeout = 977
+OLD SET LOCAL statement_timeout = 955
+OLD SET LOCAL statement_timeout = 952
+OLD SET LOCAL statement_timeout = 949
+OLD SET LOCAL statement_timeout = 946
+OLD SET LOCAL statement_timeout = 983
+OLD SET LOCAL statement_timeout = 979
+OLD SET LOCAL statement_timeout = 972
+OLD DELETE FROM friendships f WHERE f.id = $1 AND EXISTS (SELECT 1 FROM accounts a WHERE a.id IN (f.account_a, f.account_b) AND a.profile_erased_at IS NOT NULL) AND f.chat_erased_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id) AND NOT (EXISTS (SELECT 1 FROM consent_ops consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_writers consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_owners consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consents consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM pair_notice consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR f.consent_confirmed_revision_a IS NOT NULL OR f.consent_confirmed_revision_b IS NOT NULL OR f.consent_confirmed_value_a IS NOT NULL OR f.consent_confirmed_value_b IS NOT NULL OR f.warmed_up_at IS NOT NULL OR f.consent_generation_a <> 0 OR f.consent_generation_b <> 0 OR f.consent_write_stamp_a <> 0 OR f.consent_write_stamp_b <> 0) AND NOT EXISTS (SELECT 1 FROM calls c WHERE c.friendship_id = f.id AND c.kind = 'friend')
+OLD UPDATE accounts a SET erased_at = statement_timestamp() WHERE a.id = $1 AND (a.profile_erased_at IS NOT NULL AND a.erased_at IS NULL) AND NOT (EXISTS (SELECT 1 FROM call_attendance x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM call_participants x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.callee = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.caller = a.id) OR EXISTS (SELECT 1 FROM consent_owners x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM consents x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM file_days x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM files x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_a = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_b = a.id) OR EXISTS (SELECT 1 FROM invitations i WHERE i.after_account_id = a.id AND i.expires_at < statement_timestamp() - interval '25 hours') OR EXISTS (SELECT 1 FROM messages x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM sessions x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.requester = a.id) OR EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id AND e.sign_in_hash IS NOT NULL))
+OLD SET LOCAL statement_timeout = 992
+OLD SET LOCAL statement_timeout = 991
+OLD SET LOCAL statement_timeout = 982
+OLD SET LOCAL statement_timeout = 981
+OLD SET LOCAL statement_timeout = 999
+OLD SET LOCAL statement_timeout = 975
+OLD SET LOCAL statement_timeout = 974
+OLD SET LOCAL statement_timeout = 990
+OLD SET LOCAL statement_timeout = 997
+OLD SET LOCAL statement_timeout = 986
+OLD SET LOCAL statement_timeout = 989
+OLD SET LOCAL statement_timeout = 966
+OLD SET LOCAL statement_timeout = 963
+OLD SET LOCAL statement_timeout = 993
+OLD SET LOCAL statement_timeout = 984
+OLD SET LOCAL statement_timeout = 971
+OLD SET LOCAL statement_timeout = 969
+OLD SET LOCAL statement_timeout = 978
+OLD SET LOCAL statement_timeout = 976
+OLD SET LOCAL statement_timeout = 985
+OLD SET LOCAL statement_timeout = 980
+NEW SELECT 1 FROM friendships f WHERE (f.chat_erased_at IS NULL AND LEAST(f.removed_at, (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a), (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b), (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a), (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)) < clock_timestamp() - interval '60 hours') LIMIT 1
+NEW SELECT 1 WHERE EXISTS (SELECT 1 FROM friend_requests r WHERE r.expires_at <= statement_timestamp() - interval '60 hours')
+NEW SET LOCAL statement_timeout = 994
+NEW SET LOCAL statement_timeout = 992
+NEW SET LOCAL statement_timeout = 983
+NEW SET LOCAL statement_timeout = 981
+NEW SET LOCAL statement_timeout = 979
+NEW SET LOCAL statement_timeout = 978
+NEW SET LOCAL statement_timeout = 976
+NEW SET LOCAL statement_timeout = 993
+NEW SET LOCAL statement_timeout = 997
+NEW SET LOCAL statement_timeout = 969
+NEW SET LOCAL statement_timeout = 966
+NEW SET LOCAL statement_timeout = 965
+NEW SET LOCAL statement_timeout = 982
+NEW DELETE FROM friendships f WHERE f.id = $1 AND (EXISTS (SELECT 1 FROM accounts a WHERE a.id IN (f.account_a, f.account_b) AND a.profile_erased_at IS NOT NULL) AND f.chat_erased_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id) AND NOT (EXISTS (SELECT 1 FROM consent_ops consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_writers consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_owners consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consents consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM pair_notice consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR f.consent_confirmed_revision_a IS NOT NULL OR f.consent_confirmed_revision_b IS NOT NULL OR f.consent_confirmed_value_a IS NOT NULL OR f.consent_confirmed_value_b IS NOT NULL OR f.warmed_up_at IS NOT NULL OR f.consent_generation_a <> 0 OR f.consent_generation_b <> 0 OR f.consent_write_stamp_a <> 0 OR f.consent_write_stamp_b <> 0) AND NOT EXISTS (SELECT 1 FROM calls c WHERE c.friendship_id = f.id AND c.kind = 'friend'))
+NEW UPDATE accounts a SET erased_at = statement_timestamp() WHERE a.id = $1 AND ((a.profile_erased_at IS NOT NULL AND a.erased_at IS NULL) AND NOT (EXISTS (SELECT 1 FROM call_attendance x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM call_participants x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.callee = a.id) OR EXISTS (SELECT 1 FROM calls x WHERE x.caller = a.id) OR EXISTS (SELECT 1 FROM consent_owners x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM consents x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM file_days x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM files x WHERE x.owner_id = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM friend_requests x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_a = a.id) OR EXISTS (SELECT 1 FROM friendships x WHERE x.account_b = a.id) OR EXISTS (SELECT 1 FROM invitations i WHERE i.after_account_id = a.id AND i.expires_at < statement_timestamp() - interval '25 hours') OR EXISTS (SELECT 1 FROM messages x WHERE x.sender = a.id) OR EXISTS (SELECT 1 FROM sessions x WHERE x.account_id = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.recipient = a.id) OR EXISTS (SELECT 1 FROM talk_requests x WHERE x.requester = a.id) OR EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id AND e.sign_in_hash IS NOT NULL)))
+NEW SET LOCAL statement_timeout = 996
+NEW SET LOCAL statement_timeout = 985
+NEW SET LOCAL statement_timeout = 991
+NEW SET LOCAL statement_timeout = 989
+NEW SET LOCAL statement_timeout = 986
+NEW SET LOCAL statement_timeout = 995
+NEW SET LOCAL statement_timeout = 988
+NEW SET LOCAL statement_timeout = 973
+NEW SET LOCAL statement_timeout = 971
+NEW SET LOCAL statement_timeout = 968
+NEW SET LOCAL statement_timeout = 967
+NEW SET LOCAL statement_timeout = 987
+NEW SET LOCAL statement_timeout = 990
+NEW SET LOCAL statement_timeout = 980
+NEW SET LOCAL statement_timeout = 975
+NEW SET LOCAL statement_timeout = 999
+NEW SET LOCAL statement_timeout = 984
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  11:27:56
+   Duration  72.96s (tests 97%, transform 2%, import 1%)
+
