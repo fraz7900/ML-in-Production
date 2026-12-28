@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+FAULT LOADED report-open-only in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/routes.ts
+ ❯ data/t052-join-o/join.probe.test.ts (5 tests | 2 failed) 4102ms
+   ❯ join of S2a with main (5)
+     × a call of an ended friendship (unfriend) can be reported until the line, chat and calls are 404 453ms
+     × a call of an ended friendship (block) can be reported until the line, chat and calls are 404 329ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-join-o/join.probe.test.ts > join of S2a with main > a call of an ended friendship (unfriend) can be reported until the line, chat and calls are 404
+ FAIL  data/t052-join-o/join.probe.test.ts > join of S2a with main > a call of an ended friendship (block) can be reported until the line, chat and calls are 404
+AssertionError: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ ❯ data/t052-join-o/join.probe.test.ts:51:59
+     49|     expect(wire(await people.send("POST", "/v1/calls", callee, { frien…
+     50|     // S2a: the report still goes through, with its copy.
+     51|     expect((await report(callee, caller, id)).statusCode).toBe(204);
+       |                                                           ^
+     52|     expect(await reports(id)).toMatchObject([
+     53|       { reporter: callee.accountId, call_kind: "friend", call_answered…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  01:30:50
+   Duration  6.09s (tests 69%, transform 22%, import 9%)
+

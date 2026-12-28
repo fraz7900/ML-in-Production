@@ -1,0 +1,429 @@
+diff --git a/projects/yaarian/services/backend/migrations/043_report_call_facts.sql b/projects/yaarian/services/backend/migrations/043_report_call_facts.sql
+new file mode 100644
+index 00000000..8601d445
+--- /dev/null
++++ b/projects/yaarian/services/backend/migrations/043_report_call_facts.sql
+@@ -0,0 +1,33 @@
++-- T-052 S2a: a report keeps its own copy of four facts about its call, so that the call can be erased.
++-- Copied at the report, which holds also when the call is deleted while the report is under way. Written again when the
++-- call goes: a ringing call can be accepted after its report, and a report without a copy (from before this file, or from
++-- an older server) gets one then. While the call is there, staff are shown the call itself.
++
++-- reports is locked first and calls second: replacing an account reads reports and then ends a call in one transaction.
++-- The new columns are empty, so nothing is rewritten; the check reads every report once.
++ALTER TABLE reports
++  ADD COLUMN call_kind text,
++  ADD COLUMN call_at timestamptz,
++  ADD COLUMN call_answered boolean,
++  ADD COLUMN call_caller text,
++  ADD CONSTRAINT reports_call_facts_check CHECK (
++    num_nonnulls(call_kind, call_at, call_answered, call_caller) = 0 OR (
++      num_nonnulls(call_kind, call_at, call_answered, call_caller) = 4
++      AND call_id IS NOT NULL AND call_kind IN ('friend', 'practice', 'open') AND call_caller IN (reporter, target)
++    )
++  );
++
++-- The trigger finds the reports of a call by this.
++CREATE INDEX reports_call_id ON reports (call_id) WHERE call_id IS NOT NULL;
++
++CREATE FUNCTION keep_reported_call_facts() RETURNS trigger LANGUAGE plpgsql AS $$
++BEGIN
++  -- A report that names a call of other people stays as it is: the check would refuse the copy and so keep the call.
++  UPDATE reports SET call_kind = OLD.kind, call_at = COALESCE(OLD.accepted_at, OLD.created_at),
++    call_answered = OLD.accepted_at IS NOT NULL, call_caller = OLD.caller
++  WHERE call_id = OLD.id AND OLD.caller IN (reporter, target);
++  RETURN OLD;
++END;
++$$;
++CREATE TRIGGER calls_keep_reported_facts BEFORE DELETE ON calls
++  FOR EACH ROW EXECUTE FUNCTION keep_reported_call_facts();
+diff --git a/projects/yaarian/services/backend/src/report-evidence-migration.test.ts b/projects/yaarian/services/backend/src/report-evidence-migration.test.ts
+index 7f7b09f1..dbd34380 100644
+--- a/projects/yaarian/services/backend/src/report-evidence-migration.test.ts
++++ b/projects/yaarian/services/backend/src/report-evidence-migration.test.ts
+@@ -51,8 +51,9 @@ describe.skipIf(skipDbTests)("report evidence migration", () => {
+       await migrate(pool);
+       await migrate(pool);
+ 
+-      // Migration 037 adds five columns (T-053 K1), 040 the kept bio (T-055): on a row from before, each is empty.
+-      const added = { opened_at: null, closed_at: null, closed_by: null, outcome: null, note: null, bio: null };
++      // 037 adds report results, 040 the kept bio, and 043 call facts. These old chat and profile reports have none.
++      const added = { opened_at: null, closed_at: null, closed_by: null, outcome: null, note: null, bio: null,
++        call_kind: null, call_at: null, call_answered: null, call_caller: null };
+       expect(await rows()).toEqual(before.map(({ row }) => ({ row: { ...row, ...added } })));
+       const filled = await pool.query(`
+         SELECT r.id, r.evidence_text AS text, r.evidence_sent_at = m.sent_at AS same_time, r.evidence_sent_at IS NULL AS no_time
+diff --git a/projects/yaarian/services/backend/src/safety/erase/map.ts b/projects/yaarian/services/backend/src/safety/erase/map.ts
+index 248b5288..c8fc9579 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/map.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/map.ts
+@@ -255,6 +255,9 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
+     columns: [
+       [["id", "reporter", "target", "message_id", "call_id"], "retained", "Opaque report, account, message and call ids.", ["sampled", "opaque-id"]],
+       [["closed_by"], "retained", "Short staff code links and counts an operator’s decisions.", ["sampled", "staff-code"]],
++      [["call_kind"], "retained", "Fixed call-kind vocabulary copied into report evidence.", ["sampled", "vocabulary"]],
++      [["call_caller"], "retained", "Opaque account id of the caller, copied into report evidence.", ["sampled", "opaque-id"]],
++      [["call_at", "call_answered"], "retained", "Call time and answer status copied into report evidence."],
+       [["context", "category", "outcome"], "retained", "Fixed report and decision vocabulary.", ["sampled", "vocabulary"]],
+       [["bio", "text", "evidence_text", "note"], "retained", "Personal text kept as report evidence or notes.", "off"],
+       [["created_at", "closed_at", "opened_at", "evidence_sent_at", "retain_until", "preserved_at", "preserved"], "retained", "Report lifecycle and preservation dates."],
+diff --git a/projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts b/projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts
+new file mode 100644
+index 00000000..2b38229c
+--- /dev/null
++++ b/projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts
+@@ -0,0 +1,193 @@
++// What staff see of a reported call: what its row says while that is there, and the report's own copy afterwards.
++import { newOpaqueId } from "@yaarian/shared";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++
++import { buildApp, createAppPool } from "../../app.js";
++import { migrate } from "../../db.js";
++import { orderedPair } from "../../friends.js";
++import { RateLimiter } from "../../limits.js";
++import { idleMedia } from "../../pair-lock-harness.js";
++import { readReport } from "../../staff/report.js";
++import { closeReport, openReport } from "../../staff/store.js";
++import { callPeople, type Person } from "../../test-call-ends.js";
++import { isolatedDatabase, skipDbTests } from "../../test-db.js";
++import { seedPracticeCall } from "../../test-practice-call.js";
++import { preserveReport } from "../routes.js";
++
++const accepted = "2026-12-24T10:21:22.123456Z";
++const created = "2026-12-24T10:20:00Z";
++const FACTS = ["call_kind", "call_at", "call_answered", "call_caller"] as const;
++const EMPTY = [null, null, null, null];
++
++describe.skipIf(skipDbTests)("report call facts", () => {
++  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
++  let app: ReturnType<typeof buildApp>;
++  let reportPool: ReturnType<typeof createAppPool>;
++  let people: ReturnType<typeof callPeople>;
++  beforeAll(async () => {
++    vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
++    suite = await isolatedDatabase();
++    const url = new URL(suite.config.DATABASE_URL);
++    url.searchParams.set("options", `${url.searchParams.get("options")} -c TimeZone=Asia/Kathmandu`);
++    reportPool = createAppPool(url.href);
++    expect((await reportPool.query("SHOW TimeZone")).rows).toEqual([{ TimeZone: "Asia/Kathmandu" }]);
++    app = buildApp({ config: suite.config, pool: reportPool, redisPrefix: suite.redisPrefix, media: idleMedia });
++    people = callPeople(app, suite.pool);
++  });
++  afterAll(async () => {
++    await app?.close();
++    await reportPool?.end();
++    await suite?.close();
++    vi.restoreAllMocks();
++  });
++
++  async function seedCall(when: string | null, kind: "friend" | "practice" = "friend") {
++    const [caller, callee] = [await people.person(), await people.person()];
++    if (kind === "practice") {
++      const seeded = await seedPracticeCall(suite.pool, caller.accountId, callee.accountId, { kind, state: "accepted" });
++      return { id: seeded.callId, caller, callee };
++    }
++    const pair = newOpaqueId("fshp");
++    const id = newOpaqueId("call");
++    await suite.pool.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1, $2, $3, now())",
++      [pair, ...orderedPair(caller.accountId, callee.accountId)]);
++    await suite.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
++      VALUES ($1, $2, $3, $4, 'ended', $5, $5::timestamptz + interval '1 minute', $6)`,
++    [id, pair, caller.accountId, callee.accountId, created, when]);
++    return { id, caller, callee };
++  }
++  const report = async (by: Person, about: Person, callId: string) => {
++    const reply = await people.send("POST", "/v1/reports", by,
++      { callId, targetAccountId: about.accountId, context: "call", category: "other" });
++    expect(reply.statusCode).toBe(204);
++    return (await suite.pool.query<{ id: string }>("SELECT id FROM reports WHERE call_id = $1 AND reporter = $2",
++      [callId, by.accountId])).rows[0]!.id;
++  };
++  // A report with no copy: from before the migration, from an older server, or put there by hand.
++  const bareReport = async (by: Person, about: Person, callId: string) => {
++    const id = newOpaqueId("rpt");
++    await suite.pool.query(`INSERT INTO reports (id, reporter, target, context, category, call_id, created_at, retain_until)
++      VALUES ($1,$2,$3,'call','other',$4,now(),now() + interval '1 day')`, [id, by.accountId, about.accountId, callId]);
++    return id;
++  };
++  const row = async (id: string) => (await suite.pool.query<{ row: Record<string, unknown> }>(
++    "SELECT to_jsonb(r) AS row FROM reports r WHERE id = $1", [id])).rows[0]!.row;
++  const rowFacts = async (id: string) => { const found = await row(id); return FACTS.map((key) => found[key]); };
++  const callFacts = async (id: string) => (await suite.pool.query<{ facts: [string, string, boolean, string] }>(`SELECT
++    jsonb_build_array(kind, COALESCE(accepted_at, created_at), accepted_at IS NOT NULL, caller) AS facts
++    FROM calls WHERE id = $1`, [id])).rows[0]!.facts;
++  const screen = async (callId: string, by: Person) => {
++    const [kind, at, answered, caller] = await callFacts(callId);
++    return { kind, at: new Date(at), answered, by: caller === by.accountId ? "reporter" : "reported" };
++  };
++  const shown = async (id: string) => {
++    const result = await readReport(suite.pool, { staff: "s1" }, id, { logOpen: false });
++    return result.answer === "shown" ? result.view.call : result.answer;
++  };
++  const removeCall = async (id: string) => {
++    await suite.pool.query("DELETE FROM call_participants WHERE call_id = $1", [id]);
++    return (await suite.pool.query("DELETE FROM calls WHERE id = $1", [id])).rowCount;
++  };
++
++  it("shows a call reported while it rang as accepted, while the call is there and after it is gone", async () => {
++    const call = await people.friendCall("ringing");
++    const kept = await report(call.callee, call.caller, call.id);
++    const closed = await report(call.caller, call.callee, call.id);
++    await preserveReport(suite.pool, kept);
++    const staff = await suite.pool.connect();
++    try {
++      await staff.query("BEGIN");
++      await openReport(staff, "s1", closed);
++      expect(await closeReport(staff, "s1", closed, "no_breach")).toBe("closed");
++      await staff.query("COMMIT");
++    } finally { staff.release(); }
++    expect((await people.action(call.callee, call.id, "accept")).statusCode).toBe(200);
++    await people.action(call.callee, call.id, "end");
++    const facts = await callFacts(call.id);
++    const cases = [[kept, await screen(call.id, call.callee), await row(kept)],
++      [closed, await screen(call.id, call.caller), await row(closed)]] as const;
++    for (const [id, view] of cases) expect(await shown(id)).toEqual(view);
++    expect(await removeCall(call.id)).toBe(1);
++    for (const [id, view, before] of cases) {
++      expect(await shown(id)).toEqual(view);
++      expect(await rowFacts(id)).toEqual(facts);
++      // Nothing else in the row changed.
++      expect({ ...await row(id), ...Object.fromEntries(FACTS.map((key) => [key, before[key]])) }).toEqual(before);
++    }
++  });
++
++  it.each([["friend", accepted, "callee"], ["friend", null, "caller"], ["practice", null, "caller"]] as const)(
++    "copies the four facts at the report and shows the same after the call is gone (%s, %s, by the %s)",
++    async (kind, when, who) => {
++      const call = await seedCall(when, kind);
++      const [by, about] = who === "caller" ? [call.caller, call.callee] : [call.callee, call.caller];
++      const id = await report(by, about, call.id);
++      expect(await rowFacts(id)).toEqual(await callFacts(call.id));
++      const view = await screen(call.id, by);
++      expect(await shown(id)).toEqual(view);
++      expect(await removeCall(call.id)).toBe(1);
++      expect(await shown(id)).toEqual(view);
++    });
++
++  it("keeps what a report copied when the call is deleted while the report is under way", async () => {
++    const call = await seedCall(accepted);
++    const view = await screen(call.id, call.callee);
++    const holder = await suite.pool.connect();
++    try {
++      await holder.query("BEGIN");
++      // The report's INSERT waits here for its call reference, after it has read the call.
++      await holder.query("SELECT 1 FROM call_refs WHERE id = $1 FOR UPDATE", [call.id]);
++      const { pid } = (await holder.query("SELECT pg_backend_pid() AS pid")).rows[0];
++      const sent = report(call.callee, call.caller, call.id);
++      await expect.poll(async () => (await suite.pool.query(
++        "SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).rows[0].n).toBe(1);
++      expect(await removeCall(call.id)).toBe(1);
++      await holder.query("COMMIT");
++      expect(await shown(await sent)).toEqual(view);
++    } finally {
++      await holder.query("ROLLBACK");
++      holder.release();
++    }
++  });
++
++  it("lets a call go that a report of other people names, and leaves that report empty", async () => {
++    const call = await seedCall(accepted);
++    const id = await bareReport(await people.person(), await people.person(), call.id);
++    await expect(removeCall(call.id)).resolves.toBe(1);
++    expect(await rowFacts(id)).toEqual(EMPTY);
++  });
++
++  it("shows a report without a copy from the call, and gives it the copy when the call goes", async () => {
++    const call = await seedCall(accepted);
++    const gone = newOpaqueId("call");
++    await suite.pool.query("INSERT INTO call_refs (id) VALUES ($1)", [gone]);
++    await suite.pool.query(`DROP TRIGGER IF EXISTS calls_keep_reported_facts ON calls;
++      DROP FUNCTION IF EXISTS keep_reported_call_facts; DROP INDEX IF EXISTS reports_call_id;
++      ALTER TABLE reports DROP COLUMN call_kind, DROP COLUMN call_at, DROP COLUMN call_answered, DROP COLUMN call_caller;
++      DELETE FROM schema_migrations WHERE filename = '043_report_call_facts.sql'`);
++    const before = await bareReport(call.callee, call.caller, call.id);
++    const lost = await bareReport(call.callee, call.caller, gone);
++    await migrate(suite.pool);
++    // As an older server writes one on the migrated database.
++    const after = await bareReport(call.caller, call.callee, call.id);
++    const facts = await callFacts(call.id);
++    const cases = [[before, await screen(call.id, call.callee)], [after, await screen(call.id, call.caller)]] as const;
++    for (const [id, view] of cases) {
++      expect(await rowFacts(id)).toEqual(EMPTY);
++      expect(await shown(id)).toEqual(view);
++    }
++    // A call that no report names goes as before.
++    expect(await removeCall((await seedCall(null)).id)).toBe(1);
++    expect(await removeCall(call.id)).toBe(1);
++    for (const [id, view] of cases) {
++      expect(await shown(id)).toEqual(view);
++      expect(await rowFacts(id)).toEqual(facts);
++    }
++    expect(await shown(lost)).toBe("not_stored");
++    expect(await rowFacts(lost)).toEqual(EMPTY);
++    for (const set of ["call_answered = NULL", "call_id = NULL", "call_caller = 'nonparticipant'"]) {
++      await expect(suite.pool.query(`UPDATE reports SET ${set} WHERE id = $1`, [before]))
++        .rejects.toMatchObject({ code: "23514", constraint: "reports_call_facts_check" });
++    }
++  });
++});
+diff --git a/projects/yaarian/services/backend/src/safety/routes.ts b/projects/yaarian/services/backend/src/safety/routes.ts
+index a6fec5dd..f541638e 100644
+--- a/projects/yaarian/services/backend/src/safety/routes.ts
++++ b/projects/yaarian/services/backend/src/safety/routes.ts
+@@ -107,19 +107,22 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+       `, [body.messageId, target, ...orderedPair(me, target)]) : undefined;
+       if (body.messageId && !evidence) throw new HttpError(404, "not_found");
+       const callEnded = endedAtSql("f", "$3");
+-      if (body.callId && !await one(db, `
+-        SELECT 1 FROM calls c LEFT JOIN friendships f ON f.id = c.friendship_id
++      const call = body.callId ? await one<{ kind: string; at: string; answered: boolean; caller: string }>(db, `
++        SELECT c.kind, COALESCE(c.accepted_at, c.created_at)::text AS at, c.accepted_at IS NOT NULL AS answered, c.caller
++        FROM calls c LEFT JOIN friendships f ON f.id = c.friendship_id
+         WHERE c.id = $1 AND ((c.caller = $2 AND c.callee = $3) OR (c.caller = $3 AND c.callee = $2))
+           AND (f.id IS NULL OR ${callEnded} IS NULL OR ${callEnded} >= ${eraseLineSql})
+-      `, [body.callId, me, target])) throw new HttpError(404, "not_found");
++      `, [body.callId, me, target]) : undefined;
++      if (body.callId && !call) throw new HttpError(404, "not_found");
+       const now = await dbNow(db);
+       await db.query(`
+         INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until,
+-          evidence_text, evidence_sent_at, bio)
++          evidence_text, evidence_sent_at, bio, call_kind, call_at, call_answered, call_caller)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
+-          (SELECT NULLIF(bio, '') FROM accounts WHERE id = $3 AND $4::text = 'profile'))
++          (SELECT NULLIF(bio, '') FROM accounts WHERE id = $3 AND $4::text = 'profile'),$13,$14,$15,$16)
+       `, [newOpaqueId("rpt"), me, target, body.context, body.category, body.text, body.messageId, body.callId,
+-        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at]);
++        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at,
++        call?.kind, call?.at, call?.answered, call?.caller]);
+     });
+     return reply.code(204).send();
+   });
+diff --git a/projects/yaarian/services/backend/src/staff/read-shape.test.ts b/projects/yaarian/services/backend/src/staff/read-shape.test.ts
+index 10b5f22d..c3f47ac4 100644
+--- a/projects/yaarian/services/backend/src/staff/read-shape.test.ts
++++ b/projects/yaarian/services/backend/src/staff/read-shape.test.ts
+@@ -14,7 +14,7 @@ const KEPT: Record<string, string> = {
+   calls: "id kind caller accepted_at created_at",
+   friendships: "account_a account_b since removed_at",
+   reports: "id reporter target context category text call_id created_at preserved evidence_text evidence_sent_at opened_at "
+-    + "closed_at closed_by outcome note bio",
++    + "closed_at closed_by outcome note bio call_kind call_at call_answered call_caller",
+   staff_log: "n at action account_id reason suspended_until",
+ };
+ 
+@@ -66,8 +66,9 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
+     await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+       VALUES ($1, $2, $3, $4, 'ended', now(), now(), now())`, [call, friendship, reported, reporter]);
+     await sql(`INSERT INTO reports (id, reporter, target, context, category, text, call_id, message_id, created_at,
+-      retain_until, evidence_text, evidence_sent_at)
+-      VALUES ($1, $2, $3, 'call', 'other', 'the words', $4, $5, now(), now() + interval '30 days', 'the message', now())`,
++      retain_until, evidence_text, evidence_sent_at, call_kind, call_at, call_answered, call_caller)
++      VALUES ($1, $2, $3, 'call', 'other', 'the words', $4, $5, now(), now() + interval '30 days', 'the message', now(),
++        'friend', now(), true, $3)`,
+     [report, reporter, reported, call, message]);
+     await sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [reported]);
+     await sql("INSERT INTO staff_log (staff, action, account_id, reason) VALUES ('s1', 'suspend', $1, 'rules')", [reported]);
+diff --git a/projects/yaarian/services/backend/src/staff/report.test.ts b/projects/yaarian/services/backend/src/staff/report.test.ts
+index a55fc620..61c01d0c 100644
+--- a/projects/yaarian/services/backend/src/staff/report.test.ts
++++ b/projects/yaarian/services/backend/src/staff/report.test.ts
+@@ -18,9 +18,11 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
+     const friendship = await t.friends(reporter, before);
+     await t.block(reporter, newer);
+     const call = newOpaqueId("call");
++    const callAt = ago(5);
+     await t.sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+-      VALUES ($1, $2, $3, $4, 'ended', $5, $5, $5)`, [call, friendship, before.id, reporter.id, ago(5)]);
+-    const id = await t.report(reporter, before, { context: "call", category: "harassment", text: "rude words", call_id: call });
++      VALUES ($1, $2, $3, $4, 'ended', $5, $5, $5)`, [call, friendship, before.id, reporter.id, callAt]);
++    const id = await t.report(reporter, before, { context: "call", category: "harassment", text: "rude words", call_id: call,
++      call_kind: "friend", call_at: callAt, call_answered: true, call_caller: before.id });
+     await t.report(reporter, other, { opened_at: ago(3), closed_at: ago(2), closed_by: "s1", outcome: "false_report" });
+     await t.report(other, newer, { category: "spam_or_scam" });
+     await t.report(other, before, { category: "spam_or_scam" });
+diff --git a/projects/yaarian/services/backend/src/staff/report.ts b/projects/yaarian/services/backend/src/staff/report.ts
+index 960e3ac7..3a9b4d2e 100644
+--- a/projects/yaarian/services/backend/src/staff/report.ts
++++ b/projects/yaarian/services/backend/src/staff/report.ts
+@@ -39,13 +39,11 @@ interface Found {
+   id: string; reporter: string; target: string; category: string; context: string; at: Date; preserved: boolean;
+   words: string | null; evidence: string | null; sentAt: Date | null; callId: string | null; outcome: string | null;
+   closedBy: string; closedAt: Date; note: string | null; keptBio: string | null;
++  callKind: string | null; callAt: Date | null; callAnswered: boolean | null; callCaller: string | null;
+ }
+ 
+ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
+   const [by, about] = [await lineOf(db, found.reporter), await lineOf(db, found.target)];
+-  const call = found.callId === null ? null : await one<{ kind: string; at: Date; answered: boolean; caller: string }>(db,
+-    `SELECT kind, COALESCE(accepted_at, created_at) AS at, accepted_at IS NOT NULL AS answered, caller
+-     FROM calls WHERE id = $1`, [found.callId]);
+   // The status is that of the living account of the phone, which a decision would meet.
+   const [sender, person] = [await standing(db, found.reporter), await standing(db, found.target)];
+   // The one with the living accounts first, then the one that is not over (read.ts friendshipOf).
+@@ -59,8 +57,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
+   return {
+     words: wrap(found.words),
+     message: found.evidence === null ? null : { text: wrap(found.evidence), sentAt: found.sentAt },
+-    call: found.callId === null ? null : call === undefined ? "not_stored" : { kind: call!.kind, at: call!.at,
+-      answered: call!.answered, by: by.includes(call!.caller) ? "reporter" : "reported" },
++    call: found.callId === null ? null : found.callCaller === null ? "not_stored" : { kind: found.callKind!, at: found.callAt!,
++      answered: found.callAnswered!, by: by.includes(found.callCaller) ? "reporter" : "reported" },
+     friendship: friendship ?? null,
+     reporterBlocked: Boolean(blocked),
+     keptBio: wrap(found.keptBio),
+@@ -111,10 +109,17 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
+   Promise<ReadAnswer> {
+   return logged<ReadAnswer>(pool, async (db) => {
+     const mine = await ownIds(db, reader);
+-    const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
+-      context, created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
+-      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore", bio AS "keptBio"
+-      FROM reports WHERE id = $1`, [id]);
++    // The four facts of the call come from its row while that is there, else all four from the report's copy. One
++    // statement, so that a deletion in between cannot show a mixture.
++    const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT r.id, reporter, target, category,
++      context, r.created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
++      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore",
++      bio AS "keptBio",
++      CASE WHEN c.id IS NULL THEN call_kind ELSE c.kind END AS "callKind",
++      CASE WHEN c.id IS NULL THEN call_at ELSE COALESCE(c.accepted_at, c.created_at) END AS "callAt",
++      CASE WHEN c.id IS NULL THEN call_answered ELSE c.accepted_at IS NOT NULL END AS "callAnswered",
++      CASE WHEN c.id IS NULL THEN call_caller ELSE c.caller END AS "callCaller"
++      FROM reports r LEFT JOIN calls c ON c.id = r.call_id WHERE r.id = $1`, [id]);
+     const seen = await select();
+     if (!seen) return { answer: "not_found" };
+     if (mine.includes(seen.target)) return { answer: "about_you" };
+diff --git a/projects/yaarian/services/backend/src/staff/rest.test.ts b/projects/yaarian/services/backend/src/staff/rest.test.ts
+index ddf2e141..017ab48f 100644
+--- a/projects/yaarian/services/backend/src/staff/rest.test.ts
++++ b/projects/yaarian/services/backend/src/staff/rest.test.ts
+@@ -86,11 +86,13 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
+     // The reader's friend is an older account of the reported person's phone.
+     await t.friends(me, mate);
+     const call = newOpaqueId("call");
++    const callAt = new Date();
+     const friendship = await t.friends(senderNow, person);
+     await t.sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
+-      VALUES ($1, $2, $3, $4, 'expired', now(), now())`, [call, friendship, senderNow.id, person.id]);
++      VALUES ($1, $2, $3, $4, 'expired', $5, $5)`, [call, friendship, senderNow.id, person.id, callAt]);
+     await t.block(person, senderNow);
+     const id = await t.report(senderNow, person, { context: "call", call_id: call, preserved: true, preserved_at: ago(0),
++      call_kind: "friend", call_at: callAt, call_answered: false, call_caller: senderNow.id,
+       retain_until: ago(-9000), opened_at: ago(2), closed_at: ago(1), closed_by: "s2", outcome: "passed_on", note: "seen" });
+     const third = await t.account(OTHER_PHONE.replace("4", "6"), "closed");
+     const thirdNow = await t.account(OTHER_PHONE.replace("4", "6"));
+diff --git a/projects/yaarian/services/backend/src/staff/store-migration.test.ts b/projects/yaarian/services/backend/src/staff/store-migration.test.ts
+index 18f33eaf..a3bc1ed2 100644
+--- a/projects/yaarian/services/backend/src/staff/store-migration.test.ts
++++ b/projects/yaarian/services/backend/src/staff/store-migration.test.ts
+@@ -37,7 +37,8 @@ describe.skipIf(skipDbTests)("report results migration", () => {
+ 
+       await migrate(pool);
+ 
+-      expect(await rows()).toEqual(before);
++      const emptyCallFacts = { call_kind: null, call_at: null, call_answered: null, call_caller: null };
++      expect(await rows()).toEqual(before.map(({ row, filled }) => ({ row: { ...row, ...emptyCallFacts }, filled })));
+       await pool.query("INSERT INTO staff_log (staff, action) VALUES ('s1', 'list')");
+       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+     } finally {

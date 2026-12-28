@@ -7408,3 +7408,6 @@ Checks green at ae197ceb73df811ae847ae045345578f3b09c58a, no conflict, the user'
 - S3: scoped suite 1,831 passed, 1 red: account-lines.test.ts (F-T-048-31) runs today's server on a schema from before erase_line, which a block now reads. To be repaired in that test only.
 - #228 (S2a, joined head 650eccd536e7725d7b705b95be324909e65937c2): Astra short look PASS (T-052.106); Opus running.
 - dcg heredoc.python:os_remove refused one script of the orchestrator that would have deleted three leftover test copies in its own clean copy; nothing was deleted, a new folder was used instead.
+
+### 2026-12-28 01:36 Note (orchestrator): both short looks at #228's joined head passed
+Head 650eccd536e7725d7b705b95be324909e65937c2 (S2a joined with main f1f005c1): Astra T-052.106 PASS, Opus T-052.107 PASS, no findings. The standing merge rule may merge it as a merge commit (D-598) when GitHub's long check is green. #229 follows it.

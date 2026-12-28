@@ -1,0 +1,7 @@
+{
+ "head": "650eccd536e7725d7b705b95be324909e65937c2",
+ "base": "f1f005c1dbd25db27e29887bc7011c22f18bccbc",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, T-052 S2a joined with main (#228), a look at the join only. git diff 997675bb 4a271561 and git diff f1f005c1 650eccd5 are byte for byte the same (10 files, +268 -24), and git diff 4a271561 650eccd5 is byte for byte git diff 997675bb f1f005c1 (17 files, +578 -64): nothing of S2a or main is lost, added or doubled. The only textual conflict was safety/erase/map.ts, where S2a's side is main's file plus its three rows. The two sides do not contradict: the report route does not use T1's checkedFriendship, so a call of an ended friendship can still be reported until the erase line while chat and call creation answer 404; an accept that loses its reported call answers 404 and the trigger still fills the report; the longest call report passes the 16 KiB limit. Tests of the brief 1269 of 1269 in 93 files, typecheck and lint green, own probe 5 of 5, two planted faults red with an AssertionError. No findings. Known and not judged again: F-T-052-1240, 1241, 1260, 1261.",
+ "findings": []
+}

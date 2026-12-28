@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+FAULT LOADED map-main in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/map.ts
+ ❯ projects/yaarian/services/backend/src/safety/erase/map.test.ts (42 tests | 1 failed) 18328ms
+   ❯ erase map against fresh migrations (12)
+     × names exactly the migrated columns and prevents sensitive text samples 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'reports.call_answered', …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports.call_answered",
++   "reports.call_at",
++   "reports.call_caller",
++   "reports.call_kind",
++ ]
+
+ ❯ checkColumns projects/yaarian/services/backend/src/safety/erase/map.test.ts:311:80
+    309|       }
+    310|     }
+    311|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+    312|   }
+    313|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed (42)
+   Start at  01:33:16
+   Duration  20.07s (tests 92%, transform 5%, import 3%)
+

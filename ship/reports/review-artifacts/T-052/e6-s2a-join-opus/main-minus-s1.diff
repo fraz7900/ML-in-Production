@@ -1,0 +1,986 @@
+diff --git a/projects/yaarian/packages/shared/src/deletion.ts b/projects/yaarian/packages/shared/src/deletion.ts
+index 874d0e95..c1c607f0 100644
+--- a/projects/yaarian/packages/shared/src/deletion.ts
++++ b/projects/yaarian/packages/shared/src/deletion.ts
+@@ -26,12 +26,16 @@ import { z } from "zod";
+ import { UtcTimestamp } from "./common.js";
+ 
+ /**
+- * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system. The server chooses it,
+- * and an app shows this time and no number of its own. What stays longer: reports by and about the person, each with the message
+- * it is about, for the time of reports, and one that must be preserved for longer; the handle for a while, so that nobody else takes it; after a
+- * suspension or ban what is needed to refuse the phone; what staff did about the account, in their log, without a name; and
+- * encrypted backups until they are overwritten. The answer carries no id and no name. This field stays for good; a later one
+- * may come beside it.
++ * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system; chats go earlier. This is
++ * what the finished erasing does (T-052); the backend README says which part of it runs today. The server chooses the time, and
++ * an app takes the date from here. What stays longer:
++ * - the bare account with its dates and its handle, so that nobody else takes the handle; and who blocked whom;
++ * - reports by and about the person, for the time of reports, each with its copy of the message or the bio it is about, or of
++ *   four facts of the call: its kind, when, whether it was answered and who called. One that must be preserved stays for longer;
++ * - the record that a call took place, if that call was not closed properly;
++ * - after a suspension or ban what is needed to refuse the phone; and what staff decided about the account, without a name.
++ *
++ * The answer carries no id and no name. This field stays for good; a later one may come beside it.
+  */
+ export const AccountDeleted = z.strictObject({ eraseBy: UtcTimestamp });
+ export type AccountDeleted = z.infer<typeof AccountDeleted>;
+diff --git a/projects/yaarian/packages/shared/src/files.test.ts b/projects/yaarian/packages/shared/src/files.test.ts
+new file mode 100644
+index 00000000..87f2bc6a
+--- /dev/null
++++ b/projects/yaarian/packages/shared/src/files.test.ts
+@@ -0,0 +1,49 @@
++import { describe, expect, it } from "vitest";
++
++import { AccountId, FileId, MAX_FILE_BYTES, MessageId, newOpaqueId, UPLOAD_KEY_HEADER, UploadKey } from "./index.js";
++
++// 16 bytes in base64url without padding, with both characters that plain base64 does not have.
++const key = "aB3_-dEfGhIjKlMnOpQrSg";
++
++describe("the shapes of small files (T-056)", () => {
++  it("takes an id that the server made", () => {
++    const id = newOpaqueId("fil");
++    expect(id).toHaveLength(28);
++    expect(FileId.parse(id)).toBe(id);
++  });
++
++  it("refuses an id of another length, with other letters or with something behind it", () => {
++    for (const wrong of ["fil_", `fil_${key.slice(1)}`, `fil_${"A".repeat(65)}`, `fil_${key}\n`, `fil_${key}/x`, `Fil_${key}`, ` fil_${key}`]) {
++      expect(FileId.safeParse(wrong).success, JSON.stringify(wrong)).toBe(false);
++    }
++  });
++
++  it("keeps a file's id apart from every other id", () => {
++    expect(FileId.safeParse(newOpaqueId("msg")).success).toBe(false);
++    for (const other of [MessageId, AccountId]) expect(other.safeParse(newOpaqueId("fil")).success).toBe(false);
++  });
++
++  it("takes a key of exactly 22 characters", () => {
++    expect(UploadKey.parse(key)).toBe(key);
++    for (const wrong of ["", key.slice(1), `${key}A`, `${key.slice(1)}=`, `${key.slice(1)}+`, `${key.slice(1)}/`,
++      `${key.slice(1)} `, `${key.slice(1)}é`, `${key}\n`, ` ${key}`, [key], 22, null, undefined]) {
++      expect(UploadKey.safeParse(wrong).success, JSON.stringify(wrong)).toBe(false);
++    }
++  });
++
++  it("takes no id for a key and no key for an id", () => {
++    expect(UploadKey.safeParse(newOpaqueId("fil")).success).toBe(false);
++    // The shortest id that the contract knows is still longer than a key.
++    expect(FileId.safeParse(`fil_${key}`).success).toBe(true);
++    expect(UploadKey.safeParse(`fil_${key}`).success).toBe(false);
++    expect(FileId.safeParse(key).success).toBe(false);
++  });
++
++  it("names the header as Node gives it, in small letters", () => {
++    expect(UPLOAD_KEY_HEADER).toBe("yaarian-upload-key");
++  });
++
++  it("holds a file to 400 KiB", () => {
++    expect(MAX_FILE_BYTES).toBe(409_600);
++  });
++});
+diff --git a/projects/yaarian/packages/shared/src/files.ts b/projects/yaarian/packages/shared/src/files.ts
+new file mode 100644
+index 00000000..b52ecc67
+--- /dev/null
++++ b/projects/yaarian/packages/shared/src/files.ts
+@@ -0,0 +1,28 @@
++/**
++ * Small files of a person (T-056). Only the shapes every kind of file shares; no route and no feature uses them yet.
++ *
++ * A file goes up as the plain body of its feature's own route, with its type, its length and an upload key in headers. It
++ * comes down by its id. An id says nothing about the file or its owner, and knowing one gives no right to see the file: the
++ * server asks its rule each time.
++ */
++import { z } from "zod";
++
++import { opaqueId } from "./common.js";
++
++/** Made by the server with `newOpaqueId("fil")`. */
++export const FileId = opaqueId("fil");
++export type FileId = z.infer<typeof FileId>;
++
++/**
++ * Made by the app from 16 fresh bytes of the system's secure random source, as base64url without padding, once for each file
++ * that a person sends. A retry carries the same key, so that a file whose answer was lost is not stored twice. It is no id: it
++ * has no prefix, no other person ever gets it, and no reply, push or log line carries it.
++ */
++export const UploadKey = z.string().regex(/^[A-Za-z0-9_-]{22}$/, "must be an upload key: 22 base64url chars");
++export type UploadKey = z.infer<typeof UploadKey>;
++
++/** In small letters, as Node gives the names of headers. */
++export const UPLOAD_KEY_HEADER = "yaarian-upload-key";
++
++/** The largest file of any kind in bytes, as sent and as stored. A kind may allow less. */
++export const MAX_FILE_BYTES = 409_600;
+diff --git a/projects/yaarian/packages/shared/src/index.ts b/projects/yaarian/packages/shared/src/index.ts
+index 10f2a1a7..06cf11a1 100644
+--- a/projects/yaarian/packages/shared/src/index.ts
++++ b/projects/yaarian/packages/shared/src/index.ts
+@@ -12,6 +12,7 @@ export * from "./common.js";
+ export * from "./consent.js";
+ export * from "./consent-ordered.js";
+ export * from "./deletion.js";
++export * from "./files.js";
+ export * from "./friends.js";
+ export * from "./notifications.js";
+ export * from "./profiles.js";
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+index be14997e..153b063c 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -205,6 +205,8 @@ Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kill
+ 
+ REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
+ 
++The public REST server caps request bodies at 16 KiB and replies with HTTP 413 and `{"error":"bad_request"}` when the body exceeds that size.
++
+ | Method | Path | Response |
+ | --- | --- | --- |
+ | GET | `/health`, `/healthz` | Health status |
+diff --git a/projects/yaarian/services/backend/src/app-body-limit.test.ts b/projects/yaarian/services/backend/src/app-body-limit.test.ts
+new file mode 100644
+index 00000000..0f400721
+--- /dev/null
++++ b/projects/yaarian/services/backend/src/app-body-limit.test.ts
+@@ -0,0 +1,110 @@
++import { request } from "node:http";
++import type { AddressInfo } from "node:net";
++
++import { BIO_MAX_LENGTH, CHAT_MESSAGE_MAX_LENGTH, MAX_INTERESTS, MAX_LANGUAGES, REPORT_TEXT_MAX_LENGTH } from "@yaarian/shared";
++import type { FastifyServerOptions } from "fastify";
++import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
++
++import { buildApp } from "./app.js";
++import { INTERESTS, LANGUAGES } from "./catalog.js";
++import { readConfig } from "./config.js";
++import { RateLimiter } from "./limits.js";
++import { PairLockScenario } from "./pair-lock-harness.js";
++import { isolatedDatabase, skipDbTests } from "./test-db.js";
++
++const LIMIT = 16_384;
++const PROFILE = "/v1/me/profile";
++const routes = vi.hoisted(() => new Map<string, number | undefined>());
++vi.mock("fastify", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("fastify")>();
++  return { ...actual, default: (options: FastifyServerOptions) => {
++    const app = actual.default(options);
++    app.addHook("onRoute", function (route) {
++      if (![route.method].flat().some((method) => !["GET", "HEAD", "TRACE"].includes(method))) return;
++      routes.set(`${route.method} ${route.url}`, route.bodyLimit ?? this.initialConfig.bodyLimit);
++    });
++    return app;
++  } };
++});
++
++it("applies the 16 KiB limit to every registered body-capable route", async () => {
++  routes.clear();
++  const app = buildApp({ config: readConfig({ ...process.env, CONSENT_V3_ENABLED: "true", LIVEKIT_WEBHOOK_ENABLED: "false" }) });
++  try {
++    await app.ready();
++    expect(routes.size).toBeGreaterThan(1);
++    for (const [route, limit] of routes) expect(limit, route).toBe(LIMIT);
++  } finally { await app.close(); }
++});
++
++const escaped = (json: string) => json.replace(/"([^"]*)"/g, (_, value: string) =>
++  `"${value.replace(/[\s\S]/g, (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)}"`);
++const prose = (units: number) => "𐐀".repeat(Math.floor(units / 2)) + "漢".repeat(units % 2);
++
++describe.skipIf(skipDbTests)("public REST request bodies", () => {
++  let db: Awaited<ReturnType<typeof isolatedDatabase>>;
++  let scenario: PairLockScenario;
++  const lines: string[] = [];
++  beforeAll(async () => {
++    db = await isolatedDatabase();
++    scenario = new PairLockScenario(db, {}, undefined, (line) => lines.push(line));
++  });
++  afterEach(() => { vi.restoreAllMocks(); });
++  afterAll(async () => { await scenario?.finish(); await db?.close(); });
++
++  it.each(["content-length", "transfer-encoding"])("enforces the byte boundary with %s before EOF and sign-in", async (framing) => {
++    const [user] = await scenario.users(1);
++    const { app, pool } = scenario.role(framing);
++    const entered = vi.fn(async () => undefined);
++    app.addHook("preHandler", entered);
++    await app.listen({ host: "127.0.0.1", port: 0 });
++    const { port } = app.server.address() as AddressInfo;
++    const connect = vi.spyOn(pool, "connect");
++    const rate = vi.spyOn(RateLimiter.prototype, "check");
++    const json = JSON.stringify({ interests: ["chess"], languages: ["en"], bio: "body_marker" });
++    const send = (size: number, complete: boolean) => new Promise<{ status: number | undefined; body: string }>((resolve, reject) => {
++      const chunked = framing === "transfer-encoding";
++      const req = request({ host: "127.0.0.1", port, path: PROFILE, method: "PUT", headers: {
++        authorization: `Bearer ${user!.sessionToken}`, "content-type": "application/json",
++        [framing]: chunked ? "chunked" : String(size),
++      } }, async (reply) => {
++        try {
++          let body = "";
++          for await (const part of reply.setEncoding("utf8")) body += part;
++          resolve({ status: reply.statusCode, body });
++        } catch (error) { reject(error); } finally { req.destroy(); }
++      });
++      req.on("error", reject);
++      req.setTimeout(2_000, () => req.destroy(new Error("no response before the request body ended")));
++      if (complete) req.end(json.padEnd(size));
++      else if (chunked) req.write(json.padEnd(size));
++      else req.flushHeaders();
++    });
++    expect((await send(LIMIT, true)).status).toBe(200);
++    expect(entered).toHaveBeenCalledOnce();
++    expect(connect).toHaveBeenCalled();
++    expect(rate).toHaveBeenCalled();
++    lines.length = 0;
++    for (const spy of [entered, connect, rate]) spy.mockClear();
++    expect(await send(LIMIT + 1, false)).toEqual({ status: 413, body: '{"error":"bad_request"}' });
++    for (const spy of [entered, connect, rate]) expect(spy).not.toHaveBeenCalled();
++    expect(lines.map((line) => JSON.parse(line))).toEqual([
++      { method: "PUT", route: PROFILE, status: 413, error: "bad_request", duration: expect.any(Number) },
++    ]);
++  });
++
++  it("accepts fully escaped maximum message text, report text and profile bio", async () => {
++    const [sender, reporter] = await scenario.users(2);
++    const friendshipId = await scenario.befriend(sender!, reporter!);
++    const { app } = scenario.role("escaped");
++    const send = (method: "POST" | "PUT", url: string, token: string, body: object) => app.inject({ method, url,
++      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, payload: escaped(JSON.stringify(body)) });
++    const message = await send("POST", `/v1/friendships/${friendshipId}/messages`, sender!.sessionToken,
++      { friendshipId, text: prose(CHAT_MESSAGE_MAX_LENGTH) });
++    expect(message.statusCode).toBe(201);
++    expect((await send("POST", "/v1/reports", reporter!.sessionToken, { targetAccountId: sender!.accountId,
++      messageId: message.json().id, context: "chat", category: "threats_or_violence", text: prose(REPORT_TEXT_MAX_LENGTH) })).statusCode).toBe(204);
++    expect((await send("PUT", PROFILE, sender!.sessionToken, { interests: Array(MAX_INTERESTS).fill(INTERESTS[1]),
++      languages: LANGUAGES.slice(0, MAX_LANGUAGES), bio: "𐐀".repeat(BIO_MAX_LENGTH) })).statusCode).toBe(200);
++  });
++});
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index 66d1dfea..9f8776a6 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -107,9 +107,9 @@ function safeStatusCode(error: unknown): number {
+ // retries), while a stop still finishes within the 60 s that the README names (F-T-051-311, 414, 461). A socket that is
+ // open has no such limit, however silent.
+ export const UPGRADE_LIMIT_MS = 30_000;
+-// For a request to arrive whole, headers and body. Fastify sets none, so a stranger could hold a connection for good. Our
+-// bodies are a few kB; the 1 MiB that is accepted at most needs 35 kB/s within this time.
++// Time for the whole request, including headers and the body capped at PUBLIC_BODY_LIMIT_BYTES.
+ export const REQUEST_TIMEOUT_MS = 30_000;
++const PUBLIC_BODY_LIMIT_BYTES = 16 * 1024;
+ // How often Node looks for a request over its time; its own 30 s would double the limit.
+ const TIMEOUT_CHECK_MS = 1_000;
+ 
+@@ -210,6 +210,7 @@ export function buildApp(options: Options = {}) {
+     loggerInstance: logging.logger,
+     logController: new LogController({ disableRequestLogging: true }),
+     exposeHeadRoutes: false,
++    bodyLimit: PUBLIC_BODY_LIMIT_BYTES,
+     requestTimeout: REQUEST_TIMEOUT_MS,
+     // Node swaps the two limits if the one for headers (60 s by itself) is the longer, so it is set to the same.
+     http: { headersTimeout: REQUEST_TIMEOUT_MS, connectionsCheckingInterval: TIMEOUT_CHECK_MS },
+diff --git a/projects/yaarian/services/backend/src/calls/routes.ts b/projects/yaarian/services/backend/src/calls/routes.ts
+index b1e783fc..ac1c7430 100644
+--- a/projects/yaarian/services/backend/src/calls/routes.ts
++++ b/projects/yaarian/services/backend/src/calls/routes.ts
+@@ -105,18 +105,29 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string): P
+ export async function lockCall(db: PoolClient, id: string, viewerId: string | undefined, live: true): Promise<LockedCall | undefined>;
+ export async function lockCall(db: PoolClient, id: string, viewerId?: string, live = false): Promise<LockedCall | undefined> {
+   const initial = await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [id]);
++  if (!initial && live && !viewerId) return undefined;
+   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
+     throw new HttpError(404, "not_found");
+   }
+   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
+   const call = await one<CallRow>(db,
+     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
+-  if (!call) return undefined;
++  if (!call) {
++    // A live-only lookup can miss a terminal call. Preserve that path for callers that still have a call to read.
++    if (!live || (viewerId && !await one(db, "SELECT 1 FROM calls WHERE id = $1", [id]))) {
++      throw new HttpError(404, "not_found");
++    }
++    return undefined;
++  }
+   const accounts = await readAccounts(db, initial.caller, initial.callee);
+   const friendship = call.kind === "friend"
+-    ? (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!
++    ? await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id])
+     : null;
+-  return { call, accounts, friendship, now: await dbNow(db) };
++  if ((call.kind === "friend" && !friendship) || !accounts.has(call.caller) || !accounts.has(call.callee)) {
++    if (live && !viewerId) return undefined;
++    throw new HttpError(404, "not_found");
++  }
++  return { call, accounts, friendship: friendship ?? null, now: await dbNow(db) };
+ }
+ 
+ // The call read class (design section 3, H-150): one plain statement, no key and no row lock. A ringing row past its window reads
+@@ -156,7 +167,8 @@ export async function relationship(db: PoolClient, friendship: FriendRow, accoun
+ 
+ async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,
+   caller: string, callee: string, now: Date, warmed: boolean) {
+-  const target = accounts.get(callee)!;
++  const target = accounts.get(callee);
++  if (!target) throw new HttpError(404, "not_found");
+   return callRingEligibility({
+     ...await relationship(db, friendship, accounts, caller, callee, warmed),
+     calleeReceivesCalls: target.receive_calls,
+@@ -337,7 +349,13 @@ export async function reconcileAcceptedCalls(services: Services): Promise<void>
+       OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
+     ) ORDER BY room_retry_at LIMIT 10
+   `, [services.config.CALL_MAX_DURATION_MINUTES]);
+-  for (const { id } of rows) await prepareRoom(services, id);
++  for (const { id } of rows) {
++    try {
++      await prepareRoom(services, id);
++    } catch (error) {
++      if (!(error instanceof HttpError && error.status === 404 && error.code === "not_found")) throw error;
++    }
++  }
+ }
+ 
+ export async function deliverRing(services: Services, callId: string) {
+@@ -346,12 +364,12 @@ export async function deliverRing(services: Services, callId: string) {
+     const locked = await lockCall(db, callId, undefined, true);
+     if (!locked) return;
+     const { call, accounts, friendship, now } = locked;
+-    if (call.kind !== "friend") return;
++    if (call.kind !== "friend" || !friendship) return;
+     const view = callView(call);
+     if (!ringIsLive(view, now)) return;
+     // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
+     const warmed = await warmedProjection(db, call.friendship_id, services.config.warmup, now);
+-    const eligibility = await ringEligibility(db, friendship!, accounts, call.caller, call.callee, now, warmed);
++    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
+     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
+     return view;
+   };
+@@ -440,13 +458,6 @@ async function probeAcceptedCall(services: Services, target: ProbeTarget | undef
+ const probeMatches = (probe: AcceptedProbe, callId: string, acceptedAt: number | null, generation: RoomGeneration) =>
+   probe.id === callId && probe.acceptedAt === acceptedAt && sameGeneration(probe.generation, generation);
+ 
+-// The member's friendship row (404 for a stranger or a missing id), read with no lock to find the pair.
+-async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[]> {
+-  const row = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [friendshipId]);
+-  if (!row || (row.account_a !== me && row.account_b !== me)) throw new HttpError(404, "not_found");
+-  return [row.account_a, row.account_b];
+-}
+-
+ // What one decision statement returns: the facts of a grant (as the voip path reads them), the account statuses and the previous
+ // call's accepted_at and room generation, all from the statement's own snapshot, plus the time the statement ran at.
+ type RingFacts = Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+@@ -514,13 +525,13 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
+     // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
+     // call is still the probed one, in the same state and room generation.
+     const target = await snapshot(pool, async (db) => {
+-      await pairOf(db, friendshipId, me);
+       await decideRing(db, services, friendshipId, me);
+       return readProbeTarget(db, friendshipId, me);
+     });
+     const probe = await probeAcceptedCall(services, target);
+     const result = await change(pool, async (db, deliver) => {
+-      const pair = await pairOf(db, friendshipId, me);
++      const initial = await checkedFriendship(db, friendshipId, me);
++      const pair = [initial.account_a, initial.account_b];
+       // Call creation class (design section 3): A S, P S, C X, then FU on the previous live call. No account row lock (T-029 S5c).
+       await lockPairKeys(db, pair, "shared");
+       await lockCallKey(db, pair, "exclusive");
+@@ -631,8 +642,9 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
+       }
+       if (call.kind !== "friend") throw new HttpError(409, "conflict");
+       if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
++      if (!locked.friendship) throw new HttpError(404, "not_found");
+       const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
+-      const eligibility = await ringEligibility(db, locked.friendship!, accounts, call.caller, call.callee, now, warmed);
++      const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
+       if (!eligibility.eligible) throw acceptRefusal(eligibility.reason);
+       const changed = await one<CallRow>(db, `
+         UPDATE calls SET state = 'accepted', accepted_at = clock_timestamp(), accept_session_digest = $2
+@@ -647,7 +659,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
+       return changed;
+     });
+     let result = keyed ?? await change(pool, (db) => terminalAction(db, id, me, action));
+-    if (!result) throw new HttpError(409, "conflict");
++    // Terminal states never change back, so no row here means the call is gone (F-T-052-1001).
++    if (!result) throw new HttpError(404, "not_found");
+     if (action === "accept" && result.state === "accepted" && !result.room_ready_at) {
+       result = await prepareRoom(services, id);
+       if (result.state === "accepted" && !result.room_ready_at) throw new HttpError(503, "internal");
+diff --git a/projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts b/projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts
+index fe388292..1a42f3ab 100644
+--- a/projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts
++++ b/projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts
+@@ -322,7 +322,6 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
+     const originalOne = database.one;
+     const originalQuery = pg.Client.prototype.query;
+     const dispatcherClients = new WeakSet<object>();
+-    const authorizerClients = new WeakSet<object>();
+     const sqlSeen: string[] = [];
+     let paused = false;
+     let interleaved = false;
+@@ -335,7 +334,6 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
+     const hookQuery = vi.spyOn(pg.Client.prototype, "query").mockImplementation(async function (this: pg.Client, ...queryArgs: unknown[]) {
+       const text = typeof queryArgs[0] === "string" ? queryArgs[0] : (queryArgs[0] as { text?: string })?.text ?? "";
+       if (dispatcherClients.has(this) && !text.startsWith("SELECT set_config(") && !text.includes("FROM sessions")) {
+-        authorizerClients.add(this);
+         sqlSeen.push(text);
+         // A second statement inside the authorizer window lets a competing OFF-then-ON slip between the two reads.
+         if (sqlSeen.length === 2 && !interleaved) {
+@@ -346,7 +344,7 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
+           pending.push(v3Put(f, true));
+           await until("interleaved ON committed", () => isOn(id, f));
+         }
+-      } else if (authorizerClients.has(this) && text.includes("FROM sessions")) {
++      } else if (dispatcherClients.has(this) && text.includes("FROM sessions")) {
+         dispatcherClients.delete(this);
+       }
+       return (originalQuery as (...args: unknown[]) => unknown).apply(this, queryArgs) as never;
+diff --git a/projects/yaarian/services/backend/src/consent/confirmation.ts b/projects/yaarian/services/backend/src/consent/confirmation.ts
+index 28dd5f1d..1b0af6e9 100644
+--- a/projects/yaarian/services/backend/src/consent/confirmation.ts
++++ b/projects/yaarian/services/backend/src/consent/confirmation.ts
+@@ -16,7 +16,8 @@ export async function confirmOffer(db: PoolClient, friendship: FriendRow, viewer
+   // The row lock is the last wait of a confirm (the lock its UPDATE takes anyway), so the expiry and everything below are decided after
+   // it, on the row read under it (F-T-029-2441). Nothing is locked after it, and every other taker of this row takes the pair keys (the
+   // era barrier: the era row FOR UPDATE) before it, so no holder of the row ever waits for a lock this transaction holds.
+-  const current = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [friendship.id]))!;
++  const current = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [friendship.id]);
++  if (!current) throw new HttpError(404, "not_found");
+   if (Date.now() >= offered.expiresAt) throw new HttpError(410, "receipt_expired");
+   const side = viewerSide(current, viewer);
+   if (offered.generation !== current[`consent_generation_${side}`]) throw new HttpError(409, "conflict");
+diff --git a/projects/yaarian/services/backend/src/consent/facts.ts b/projects/yaarian/services/backend/src/consent/facts.ts
+index 66cfbcbd..93552579 100644
+--- a/projects/yaarian/services/backend/src/consent/facts.ts
++++ b/projects/yaarian/services/backend/src/consent/facts.ts
+@@ -3,21 +3,32 @@ import type { PoolClient } from "pg";
+ 
+ import { one } from "../db.js";
+ import type { FriendRow } from "../friends.js";
++import { HttpError } from "../http.js";
+ import { warmedSql, warmupArgs } from "./warmup.js";
+ 
++/**
++ * A consent row that the database makes with its friendship. Call this only after the friendship was read as open under the pair
++ * keys (an ended or gone one is a 404 by then), so a missing row is our fault and stays loud (F-T-052-972).
++ */
++export function consentRow<T>(row: T | undefined): T {
++  if (!row) throw new HttpError(500, "internal");
++  return row;
++}
++
+ /**
+  * Every fact of a legacy consent reply or event, from ONE statement and so one snapshot: the friendship row (with the generation a
+  * receipt is sealed on), the warm-up projection and both toggles. No account lock holds these still any more (S5b), so call it under
+  * the pair keys and AFTER the last wait of the transaction, never combine it with a row or a toggle read before that wait.
+  */
+ export async function pairFacts(db: PoolClient, friendshipId: string, viewer: string, policy: WarmupPolicy) {
+-  const row = (await one<FriendRow & { mine: boolean; theirs: boolean; warmed: boolean }>(db, `
++  const row = await one<FriendRow & { mine: boolean; theirs: boolean; warmed: boolean }>(db, `
+     SELECT f.*, ${warmedSql("f.id", 2)} AS warmed,
+       EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = $4) AS mine,
+       EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id
+         AND account_id = CASE WHEN f.account_a = $4 THEN f.account_b ELSE f.account_a END) AS theirs
+     FROM friendships f WHERE f.id = $1
+-  `, [friendshipId, ...warmupArgs(policy), viewer]))!;
++  `, [friendshipId, ...warmupArgs(policy), viewer]);
++  if (!row) throw new HttpError(404, "not_found");
+   const { mine, theirs, warmed, ...friendship } = row;
+   return { friendship, mine, theirs, warmed };
+ }
+diff --git a/projects/yaarian/services/backend/src/consent/off.ts b/projects/yaarian/services/backend/src/consent/off.ts
+index c9ab029a..a8c658c4 100644
+--- a/projects/yaarian/services/backend/src/consent/off.ts
++++ b/projects/yaarian/services/backend/src/consent/off.ts
+@@ -1,8 +1,7 @@
+ import type { PoolClient } from "pg";
+ 
+-import { lockPairKeys, one } from "../db.js";
++import { lockPairKeys } from "../db.js";
+ import { checkedFriendship, type FriendRow } from "../friends.js";
+-import { HttpError } from "../http.js";
+ 
+ /**
+  * The locks of a consent OFF that the v3 and the legacy route share (lock-coupling-design section 3, "One serialization point
+@@ -12,13 +11,11 @@ import { HttpError } from "../http.js";
+  * the friend's rows.
+  */
+ 
+-// Levels 2-3 of a legacy OFF: the plain party read (not a party: 404), then A shared on both accounts and P EXCLUSIVE (the key
++// Levels 2-3 of a legacy OFF: the plain open-friendship check, then A shared on both accounts and P EXCLUSIVE (the key
+ // table: legacy consent routes take P exclusive; this OFF holds no account FOR UPDATE, so P orders it against lockCall, the join
+ // check and call creation, which reach P shared). The v3 route keeps P shared.
+ export async function lockOffKeys(db: PoolClient, friendshipId: string, me: string): Promise<void> {
+-  const friendship = await one<{ account_a: string; account_b: string }>(db,
+-    "SELECT account_a, account_b FROM friendships WHERE id = $1", [friendshipId]);
+-  if (!friendship || (friendship.account_a !== me && friendship.account_b !== me)) throw new HttpError(404, "not_found");
++  const friendship = await checkedFriendship(db, friendshipId, me);
+   await lockPairKeys(db, [friendship.account_a, friendship.account_b], "exclusive");
+ }
+ 
+diff --git a/projects/yaarian/services/backend/src/consent/ordering.ts b/projects/yaarian/services/backend/src/consent/ordering.ts
+index 069abe5a..7a576588 100644
+--- a/projects/yaarian/services/backend/src/consent/ordering.ts
++++ b/projects/yaarian/services/backend/src/consent/ordering.ts
+@@ -4,6 +4,7 @@ import {
+ import type { PoolClient } from "pg";
+ 
+ import { one } from "../db.js";
++import { consentRow } from "./facts.js";
+ 
+ /**
+  * The W3 write-ordering decision of design #106 section 11 (T-030 slice 4; D-136, D-143). Nothing calls it from a route
+@@ -43,10 +44,9 @@ export type OrderedConsentDecision =
+  */
+ export async function loadOrderedConsent(db: PoolClient, scope: OrderedConsentScope, writer: string): Promise<OrderedConsentRows> {
+   const { friendshipId, account } = scope;
+-  const owner = await one<{ own_version: string }>(db, `
++  const owner = consentRow(await one<{ own_version: string }>(db, `
+     SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
+-  `, [friendshipId, account]);
+-  if (!owner) throw new Error("consent_owner_missing");
++  `, [friendshipId, account]));
+   const written = await one<{ high: string }>(db, `
+     SELECT high::text FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 FOR UPDATE
+   `, [friendshipId, account, writer]);
+@@ -114,10 +114,10 @@ export async function decideOrderedConsent(db: PoolClient, scope: OrderedConsent
+   if (enabled) await db.query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [friendshipId, account]);
+   else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]);
+   const next = ownVersion + 1;
+-  const own = (await one<{ stamp: string }>(db, `
++  const own = consentRow(await one<{ stamp: string }>(db, `
+     UPDATE consent_owners SET own_version = $3, write_stamp = write_stamp + $4
+     WHERE friendship_id = $1 AND account_id = $2 RETURNING write_stamp::text AS stamp
+-  `, [friendshipId, account, next, Number(wasEnabled !== enabled)]))!;
++  `, [friendshipId, account, next, Number(wasEnabled !== enabled)]));
+   if (!enabled) {
+     await db.query("UPDATE consent_writers SET last_off = $4 WHERE friendship_id = $1 AND account_id = $2 AND writer = $3",
+       [friendshipId, account, writer, next]);
+diff --git a/projects/yaarian/services/backend/src/consent/routes.ts b/projects/yaarian/services/backend/src/consent/routes.ts
+index 1ced17c7..9af9e737 100644
+--- a/projects/yaarian/services/backend/src/consent/routes.ts
++++ b/projects/yaarian/services/backend/src/consent/routes.ts
+@@ -15,7 +15,7 @@ import { HttpError, param, parse, requireSame } from "../http.js";
+ import type { Services } from "../services.js";
+ import { confirmOffer, viewerSide } from "./confirmation.js";
+ import { readServingEra } from "./era.js";
+-import { pairFacts } from "./facts.js";
++import { consentRow, pairFacts } from "./facts.js";
+ import { noticeAuthorize } from "./notice.js";
+ import { lockLiveCalls, offFriendship } from "./off.js";
+ import { issueOffer } from "./receipts.js";
+@@ -204,13 +204,13 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
+       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
+       if (state.mutual && !wasEnabled) {
+         // The in-request rise below announces this stamp pair, so the notice job does not repeat it.
+-        const stamps = (await one<{ a: string; b: string }>(db, `
++        const stamps = consentRow(await one<{ a: string; b: string }>(db, `
+           UPDATE pair_notice SET announced_a = oa.write_stamp, announced_b = ob.write_stamp
+           FROM friendships f, consent_owners oa, consent_owners ob
+           WHERE pair_notice.friendship_id = $1 AND f.id = $1 AND oa.friendship_id = $1 AND oa.account_id = f.account_a
+             AND ob.friendship_id = $1 AND ob.account_id = f.account_b
+           RETURNING announced_a::text AS a, announced_b::text AS b
+-        `, [id]))!;
++        `, [id]));
+         const friendState = projectConsentState(id, true, true, warmed);
+         queueConsent(deliver, delivery, friendship, friend, friendState, noticeAuthorize(friendship, theirs, stamps));
+         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },
+diff --git a/projects/yaarian/services/backend/src/consent/v3.ts b/projects/yaarian/services/backend/src/consent/v3.ts
+index 65371a06..4463ca76 100644
+--- a/projects/yaarian/services/backend/src/consent/v3.ts
++++ b/projects/yaarian/services/backend/src/consent/v3.ts
+@@ -15,6 +15,7 @@ import { keyedActiveFriendship, otherFriend, type FriendRow } from "../friends.j
+ import { HttpError, param, parse, requireSame } from "../http.js";
+ import type { Services } from "../services.js";
+ import { readServingEra } from "./era.js";
++import { consentRow } from "./facts.js";
+ import { lockLiveCalls } from "./off.js";
+ import { decideOrderedConsent, loadOrderedConsent, type OrderedConsentScope } from "./ordering.js";
+ import { issueOffer, openReceipt } from "./receipts.js";
+@@ -118,20 +119,20 @@ function sealOffer({ scope, arrivedAt }: PairRequest, state: Omit<CallConsentSta
+ 
+ // Called only under the viewer's consent_owners FOR UPDATE lock (readReply and writeConsent).
+ async function ownGeneration(db: PoolClient, { friendshipId, account }: PairScope): Promise<string> {
+-  return (await one<{ generation: string }>(db,
+-    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]))!.generation;
++  return consentRow(await one<{ generation: string }>(db,
++    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account])).generation;
+ }
+ 
+ // One statement, so one snapshot (F-T-030-1901, 1301): the viewer's own_version and generation, both toggles, and warm-up.
+ // No row lock is taken; the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
+ async function mintFacts(db: PoolClient, { friendshipId, account, friend }: PairScope, { config }: Services) {
+-  return (await one<{ own_version: string; generation: string; mine: boolean; friend: boolean; warmed: boolean }>(db, `
++  return consentRow(await one<{ own_version: string; generation: string; mine: boolean; friend: boolean; warmed: boolean }>(db, `
+     SELECT own_version::text, generation::text,
+       EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2) AS mine,
+       EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $3) AS friend,
+       ${warmedSql("$1", 4)} AS warmed
+     FROM consent_owners WHERE friendship_id = $1 AND account_id = $2
+-  `, [friendshipId, account, friend, ...warmupArgs(config.warmup)]))!;
++  `, [friendshipId, account, friend, ...warmupArgs(config.warmup)]));
+ }
+ 
+ // The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
+@@ -191,10 +192,10 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
+ 
+ async function confirmOrdered(db: PoolClient, services: Services, arrival: Arrival, id: string, me: string, receipt: string) {
+   const { scope } = await openPairRequest(db, services, id, me, false, arrival.arrivedAt);
+-  const owner = (await one<{ generation: string; revision: string | null; value: number | null }>(db, `
++  const owner = consentRow(await one<{ generation: string; revision: string | null; value: number | null }>(db, `
+     SELECT generation::text, confirmed_revision::text AS revision, confirmed_value AS value FROM consent_owners
+     WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
+-  `, [id, me]))!;
++  `, [id, me]));
+   const offered = openReceipt(receipt, me, id, scope.era);
+   if (!offered) throw new HttpError(409, "conflict");
+   // Checked under the lock against the SCHEDULED release t+2 s, not against now: a receipt that expires at or before the
+diff --git a/projects/yaarian/services/backend/src/friends.ts b/projects/yaarian/services/backend/src/friends.ts
+index a4e94065..61e24f0b 100644
+--- a/projects/yaarian/services/backend/src/friends.ts
++++ b/projects/yaarian/services/backend/src/friends.ts
+@@ -109,27 +109,27 @@ export function otherFriend(friendship: FriendRow, id: string): string {
+   return friendship.account_a === id ? friendship.account_b : friendship.account_a;
+ }
+ 
+-// The keyed pair request of design section 3: A shared and P shared (taken again, at once, if the caller already holds
+-// them), then ONE plain statement for the friendship, both account statuses and the block. No account or friendship row
+-// lock, so a friend's concurrent write to either never delays it. The membership key excludes block, unfriend, request
+-// create and respond for the pair; the account status is read unlocked (a suspension slice takes A exclusive, OQ-6).
++// The keyed pair request of design section 3: check the friendship, take A shared and P shared, then repeat the
++// same plain check. No account or friendship row lock. The pair key excludes membership changes, and account
++// status changes take A exclusive.
+ export async function keyedActiveFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+-  const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
+-  if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
++  const initial = await checkedFriendship(db, id, me);
+   await lockPairKeys(db, [initial.account_a, initial.account_b], "shared");
+   return checkedFriendship(db, id, me);
+ }
+ 
+-// The one plain read and the checks of `keyedActiveFriendship`, for a caller that already holds the pair keys in the mode it needs
+-// (a legacy consent OFF holds P exclusive and must not add a second, shared entry for the same key).
+-export async function checkedFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
++// One unlocked check before the pair keys and a fresh check after them. The first refuses erased or ended pairs
++// before they can wait for erasure. Only the fresh check can authorize work under the keys.
++export async function checkedFriendship(db: Db, id: string, me: string): Promise<FriendRow> {
+   const row = await one<FriendRow & { status_a: Account["status"]; status_b: Account["status"]; is_blocked: boolean }>(db, `
+     SELECT f.*, a.status AS status_a, b.status AS status_b,
+       EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b)
+         OR (blocker = f.account_b AND target = f.account_a)) AS is_blocked
+-    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1
+-  `, [id]);
+-  const { status_a: statusA, status_b: statusB, is_blocked: isBlocked, ...friendship } = row!;
++    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b
++    WHERE f.id = $1 AND $2 IN (f.account_a, f.account_b)
++  `, [id, me]);
++  if (!row) throw new HttpError(404, "not_found");
++  const { status_a: statusA, status_b: statusB, is_blocked: isBlocked, ...friendship } = row;
+   const [mine, theirs] = friendship.account_a === me ? [statusA, statusB] : [statusB, statusA];
+   if (mine !== "active") throw new HttpError(401, "unauthorized");
+   if (friendship.removed_at || isBlocked || theirs !== "active") throw new HttpError(404, "not_found");
+diff --git a/projects/yaarian/services/backend/src/t1-ended-pair.test.ts b/projects/yaarian/services/backend/src/t1-ended-pair.test.ts
+new file mode 100644
+index 00000000..fa0005ec
+--- /dev/null
++++ b/projects/yaarian/services/backend/src/t1-ended-pair.test.ts
+@@ -0,0 +1,298 @@
++import { randomUUID } from "node:crypto";
++import { writeFile } from "node:fs/promises";
++import { setTimeout as delay } from "node:timers/promises";
++
++import { newOpaqueId } from "@yaarian/shared";
++import type { Pool, PoolClient } from "pg";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++
++import { buildApp } from "./app.js";
++import { lockCall, reconcileAcceptedCalls } from "./calls/routes.js";
++import { lockPairKeys, transact } from "./db.js";
++import { Delivery } from "./delivery.js";
++import { idleMedia } from "./pair-lock-harness.js";
++import type { Services } from "./services.js";
++import { callPeople, type Person } from "./test-call-ends.js";
++import { isolatedDatabase, skipDbTests } from "./test-db.js";
++
++const missing = [404, '{"error":"not_found"}'];
++const wire = (reply: { statusCode: number; body: string }) => [reply.statusCode, reply.body];
++const save = async (name: string, data: unknown) => {
++  const directory = process.env.T1_REPLY_LOG_DIR;
++  if (directory) await writeFile(`${directory}/${name}.json`, JSON.stringify(data, null, 2));
++};
++const routes = ["chat GET", "chat POST", "v1 GET", "v1 PUT", "v2 GET", "v2 PUT", "v2 confirm",
++  "v3 GET", "v3 PUT", "v3 confirm", "call create"] as const;
++type Route = typeof routes[number];
++
++describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
++  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
++  let app: ReturnType<typeof buildApp>;
++  let people: ReturnType<typeof callPeople>;
++  let probeOccupancy = idleMedia.occupied;
++  const sentRings = new Set<string>();
++  beforeAll(async () => {
++    suite = await isolatedDatabase();
++    app = buildApp({ ...suite, media: { ...idleMedia, occupied: (id) => probeOccupancy(id) },
++      push: { standard: () => undefined, voip: (_account, payload) => { sentRings.add(payload.callId); } }, config: {
++      ...suite.config, CONSENT_V3_ENABLED: true, FRIEND_CALLS_ENABLED: true, CALL_RING_TIMEOUT_SECONDS: 60,
++    } });
++    people = callPeople(app, suite.pool);
++  });
++  afterAll(async () => {
++    try { await app?.close(); } finally { await suite?.close(); }
++  });
++
++  const ask = (route: Route, who: Person, friendshipId: string) => {
++    const headers = { authorization: `Bearer ${who.sessionToken}`, "consent-writer": randomUUID() };
++    if (route === "call create") return app.inject({ method: "POST", url: "/v1/calls", headers, payload: { friendshipId } });
++    const [version, verb] = route.split(" ");
++    const chat = version === "chat";
++    const confirm = verb === "confirm";
++    const method = verb === "GET" ? "GET" : confirm || chat ? "POST" : "PUT";
++    const url = `/${chat ? "v1" : version}/friendships/${friendshipId}/${chat ? "messages" : "call-consent"}${confirm ? "/confirm" : ""}`;
++    const update = { friendshipId, enabled: true };
++    const payload = confirm ? { receipt: `cr1_${"a".repeat(341)}A` }
++      : chat ? { friendshipId, text: "hello" }
++      : version === "v3" ? { ...update, writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: 1 }
++      : update;
++    return app.inject({ method, url, headers, ...(method === "GET" ? {} : { payload }) });
++  };
++  const pair = async () => {
++    const viewer = await people.person();
++    const peer = await people.person();
++    return { viewer, peer, id: await people.enabled(viewer, peer), accounts: [viewer.accountId, peer.accountId] };
++  };
++  const unfriend = (id: string) =>
++    suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [id]);
++  const ringDelivered = (id: string) => expect.poll(() => sentRings.has(id)).toBe(true);
++  async function ring() {
++    const call = await people.friendCall("ringing");
++    await ringDelivered(call.id);
++    return call;
++  }
++  async function waitOn(holder: PoolClient, fragment: string) {
++    const { rows: [backend] } = await holder.query("SELECT pg_backend_pid() AS pid");
++    await expect.poll(async () => (await suite.pool.query(`SELECT 1 FROM pg_stat_activity
++      WHERE application_name = current_setting('application_name') AND $1 = ANY(pg_blocking_pids(pid))
++      AND position($2 in query) > 0`, [backend.pid, fragment])).rowCount).toBeGreaterThan(0);
++  }
++
++  it("answers with the same status and body for all unavailable friendships", async () => {
++    const open = await pair();
++    const blocked = await pair();
++    expect((await people.block(blocked.peer, blocked.viewer)).statusCode).toBe(204);
++    const unfriended = await pair();
++    await unfriend(unfriended.id);
++    const closed = await pair();
++    expect((await people.send("DELETE", "/v1/account", closed.peer)).statusCode).toBe(200);
++    const cases = [
++      ["stranger", await people.person(), open.id], ["unknown", open.viewer, newOpaqueId("fshp")],
++      ["blocked", blocked.viewer, blocked.id], ["unfriended", unfriended.viewer, unfriended.id], ["closed", closed.viewer, closed.id],
++    ] as const;
++    const record = async (route: Route, [reason, viewer, id]: typeof cases[number]) => {
++      const started = performance.now();
++      const reply = wire(await ask(route, viewer, id));
++      return { reason, route, reply, elapsed: Math.round(performance.now() - started) };
++    };
++    const table = [];
++    for (const route of routes.filter((route) => !route.startsWith("v3 "))) {
++      for (const scenario of cases) table.push(await record(route, scenario));
++    }
++    // Interleave viewers to stay within admission's per-account limits during the two-second reply hold.
++    const v3 = routes.filter((route) => route.startsWith("v3 ")).flatMap((route) => cases.map((scenario) => ({ route, scenario })));
++    const batchSize = process.env.T1_SERIAL_REPLIES === "1" ? 1 : 4;
++    for (let start = 0; start < v3.length; start += batchSize) {
++      table.push(...await Promise.all(v3.slice(start, start + batchSize).map(({ route, scenario }) => record(route, scenario))));
++    }
++    await save("friendship-replies", table);
++    for (const { reason, route, reply, elapsed } of table) {
++      expect(reply, `${route}, ${reason}`).toEqual(missing);
++      if (route.startsWith("v3 ")) expect(elapsed, `${route}, ${reason}`).toBeGreaterThanOrEqual(1950);
++    }
++  }, 45_000);
++
++  it("preserves accept replies after cancel, a live ring on a removed friendship, and block", async () => {
++    const replies = [];
++    // T-027 has an unfriend contract but no route on this base. This fixture leaves the ring live.
++    for (const end of ["cancel", "live call, closed pair", "block"]) {
++      const { caller, callee, id, friendshipId } = await people.friendCall("ringing");
++      if (end === "cancel") expect((await people.action(caller, id, "cancel")).statusCode).toBe(200);
++      else if (end === "block") expect((await people.block(caller, callee)).statusCode).toBe(204);
++      else {
++        if (!friendshipId) throw new Error("test ring has no friendship");
++        await unfriend(friendshipId);
++      }
++      replies.push({ end, reply: wire(await people.action(callee, id, "accept")) });
++    }
++    await save("accept-replies", replies);
++    expect(replies).toMatchObject([
++      { end: "cancel", reply: [409, '{"error":"conflict"}'] },
++      { end: "live call, closed pair", reply: [409, '{"error":"not_accepted"}'] },
++      { end: "block", reply: [409, '{"error":"conflict"}'] },
++    ]);
++  }, 15_000);
++
++  const withoutWait = async (accounts: string[], request: () => ReturnType<typeof ask>) => {
++    const holder = await suite.pool.connect();
++    const release = new AbortController();
++    let running: ReturnType<typeof ask> | undefined;
++    try {
++      await holder.query("BEGIN");
++      await lockPairKeys(holder, accounts, "exclusive");
++      const pid = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]?.pid;
++      running = request();
++      const blocked = async () => {
++        while (!release.signal.aborted) {
++          const wait = await suite.pool.query(`SELECT 1 FROM pg_stat_activity
++            WHERE application_name = current_setting('application_name') AND $1 = ANY(pg_blocking_pids(pid))
++            AND query LIKE 'SELECT pg_advisory_xact_lock%'`, [pid]);
++          if (wait.rowCount) return "waited";
++          await delay(10);
++        }
++      };
++      return await Promise.race([running.then(wire), blocked()]);
++    } finally {
++      release.abort();
++      await holder.query("ROLLBACK");
++      holder.release();
++      await running;
++    }
++  };
++
++  it.each(routes)("%s waits for an open pair and skips the key for an ended pair", async (route) => {
++    const { id, viewer, accounts } = await pair();
++    const request = () => ask(route, viewer, id);
++    const opened = await people.whileHeld((db) => lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive"), request);
++    expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : route === "chat POST" || route === "call create" ? 201 : 200);
++    if (route === "call create") await ringDelivered(opened.json<{ id: string }>().id);
++    await unfriend(id);
++    expect(await withoutWait(accounts, request), route).toEqual(missing);
++  }, 12_000);
++
++  it("call create skips the key when the pair ends during the media probe", async () => {
++    const { id, caller, callee, friendshipId } = await ring();
++    if (!friendshipId) throw new Error("test call has no friendship");
++    expect((await people.action(callee, id, "accept")).statusCode).toBe(200);
++    let probed = false;
++    probeOccupancy = async (callId) => {
++      expect(callId).toBe(id);
++      await unfriend(friendshipId);
++      probed = true;
++      return false;
++    };
++    try {
++      expect(await withoutWait([caller.accountId, callee.accountId], () => ask("call create", caller, friendshipId))).toEqual(missing);
++      expect(probed).toBe(true);
++    } finally {
++      probeOccupancy = idleMedia.occupied;
++    }
++  });
++
++  const eraseWhileWaiting = async (route: Route, eraseFriendship: boolean) => {
++    const { viewer, id, accounts } = await pair();
++    let remove: () => Promise<void> = async () => { throw new Error("test did not establish the pair lock"); };
++    const reply = await people.whileHeld(async (db) => {
++      await lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive");
++      remove = async () => {
++        await db.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '49 hours' WHERE id = $1", [id]);
++        for (const table of ["consent_ops", "consent_writers", "consents", "consent_owners", "pair_notice"]) {
++          await db.query(`DELETE FROM ${table} WHERE friendship_id = $1`, [id]);
++        }
++        if (eraseFriendship) {
++          await db.query("DELETE FROM messages WHERE friendship_id = $1", [id]);
++          await db.query("DELETE FROM friendships WHERE id = $1", [id]);
++        }
++      };
++    }, () => ask(route, viewer, id), () => remove());
++    expect(wire(reply)).toEqual(missing);
++  };
++  it.each(routes)("%s answers 404 when its friendship vanishes during the wait", async (route) => {
++    await eraseWhileWaiting(route, true);
++  });
++  it.each(routes.filter((route) => /^v[123] /.test(route)))("%s rechecks under the key and rejects the ended friendship before reading erased consent", async (route) => {
++    await eraseWhileWaiting(route, false);
++  });
++
++  const repeats = Array.from({ length: Number(process.env.T1_ACCEPT_REPEATS ?? 1) }, (_, index) => index + 1);
++  it.each(repeats)("accept answers 404 when the call vanishes during the wait (%i)", async () => {
++    const { caller, callee, id } = await ring();
++    const reply = await people.whileHeld(async (db) => {
++      await lockPairKeys(db as Parameters<typeof lockPairKeys>[0], [caller.accountId, callee.accountId], "exclusive");
++      await db.query("DELETE FROM calls WHERE id = $1", [id]);
++    }, () => people.action(callee, id, "accept"));
++    expect(wire(reply)).toEqual(missing);
++  });
++
++  it("accept answers 404 when the final terminal row wait loses the call", async () => {
++    const { caller, callee, id } = await ring();
++    const [turn, erase] = await Promise.all([suite.pool.connect(), suite.pool.connect()]);
++    let pending: ReturnType<typeof people.action> | undefined;
++    try {
++      await turn.query("BEGIN");
++      await lockPairKeys(turn, [caller.accountId, callee.accountId], "exclusive");
++      await turn.query("UPDATE calls SET state = 'cancelled' WHERE id = $1", [id]);
++      pending = people.action(callee, id, "accept");
++      await waitOn(turn, "pg_advisory_xact_lock_shared($1, $2)");
++      await erase.query("BEGIN");
++      const deletion = erase.query("DELETE FROM calls WHERE id = $1", [id]);
++      await waitOn(turn, "DELETE FROM calls");
++      await turn.query("COMMIT");
++      expect((await deletion).rowCount).toBe(1);
++      await waitOn(erase, "state IN ('ended','expired','declined','cancelled') FOR UPDATE");
++      await erase.query("COMMIT");
++      expect(wire(await pending)).toEqual(missing);
++    } finally {
++      await turn.query("ROLLBACK");
++      await erase.query("ROLLBACK");
++      turn.release();
++      erase.release();
++      await pending;
++    }
++  });
++
++  it.each(["v3 GET", "v3 PUT", "v1 PUT"] as const)("%s flags missing consent on an open friendship", async (route) => {
++    const { viewer, id } = await pair();
++    if (route === "v1 PUT") {
++      await suite.pool.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [id, viewer.accountId]);
++      await suite.pool.query("DELETE FROM pair_notice WHERE friendship_id = $1", [id]);
++    } else await suite.pool.query("DELETE FROM consent_owners WHERE friendship_id = $1", [id]);
++    expect.soft(wire(await ask(route, viewer, id))).toEqual([500, '{"error":"internal"}']);
++    await unfriend(id);
++    expect(wire(await ask(route, viewer, id))).toEqual(missing);
++  });
++
++  it("rechecks the viewer's suspension after the pair wait", async () => {
++    const { viewer, id, accounts } = await pair();
++    let suspend: () => Promise<unknown> = async () => { throw new Error("pair lock missing"); };
++    const reply = await people.whileHeld(async (db) => {
++      await lockPairKeys(db as PoolClient, accounts, "exclusive");
++      suspend = () => db.query("UPDATE accounts SET status = 'suspended', status_reason = 'rules' WHERE id = $1", [viewer.accountId]);
++    }, () => ask("chat GET", viewer, id), () => suspend());
++    expect(wire(reply)).toEqual([403, '{"error":"suspended"}']);
++  });
++
++  it("an internal live-only lock skips a call already gone", async () => {
++    await expect(transact(suite.pool, (db) => lockCall(db, newOpaqueId("call"), undefined, true))).resolves.toBeUndefined();
++  });
++
++  it("accepted-call reconciliation skips a vanished first call and handles the next", async () => {
++    const overdue = (seconds: number) => people.practiceCall({
++      plannedEndAt: new Date(Date.now() - seconds * 1_000), createdAt: new Date(Date.now() - 120_000),
++      acceptedAt: new Date(Date.now() - 90_000),
++    });
++    const gone = await overdue(9), next = await overdue(1);
++    await suite.pool.query("UPDATE calls SET room_retry_at = clock_timestamp() - interval '9 minutes' WHERE id = $1", [gone.id]);
++    const on: Services = { pool: suite.pool, config: suite.config, media: idleMedia, warnRoomCleanup: () => undefined,
++      delivery: new Delivery(undefined), rate: {} as Services["rate"] };
++    await people.whileHeld(async (db) => {
++      await lockPairKeys(db as PoolClient, [gone.caller.accountId, gone.callee.accountId], "exclusive");
++      await db.query("DELETE FROM calls WHERE id = $1", [gone.id]);
++    }, () => reconcileAcceptedCalls(on));
++    expect((await suite.pool.query("SELECT state FROM calls WHERE id = $1", [next.id])).rows).toEqual([{ state: "ended" }]);
++    await overdue(2);
++    const broken = Object.assign(Object.create(suite.pool) as Pool, { query: suite.pool.query.bind(suite.pool),
++      connect: async () => { throw new Error("unrelated database failure"); } });
++    await expect(reconcileAcceptedCalls({ ...on, pool: broken })).rejects.toThrow("unrelated database failure");
++  });
++});
