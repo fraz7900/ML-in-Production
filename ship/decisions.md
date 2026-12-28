@@ -7362,3 +7362,6 @@ Astra (`b65b9126`, codex-personal), first look at the whole slice at `b87021e422
 
 ### Log 2026-12-28 00:41 (T-052 S4: whole server suite green; Astra on S2a and T3)
 Orchestrator's own full run of S4 at `fada9b4e725cb9d490c8f169477f31b415619ee1`: 3,709 passed, 10 skipped, typecheck and lint clean. Its Opus review (`5e0840f4`) is running. Fresh Astra reviews have begun on S2a (`0117a67e`, head `4a271561ee249080401f25be70235ce1a3e04e5a`) and T3 (`6c48a0b8`, head `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6`), both codex-personal. PR #223 is T-056 A1.
+
+### Log 2026-12-28 00:42 (T-052 S5 begins)
+S5 (the call step: friend calls of a pair that ended for good go, 50 at a time; no caller, `ERASING=all` stays refused) goes to a fresh Sol on codex-work, whose plan has capacity again; no credits are bought or used. Brief `T-052/e6-s5-brief.md`, branch `agent/T-052-s5-call-step` from T3 `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6`, T2 `65dbf8e250c9d0dd399e260ff8566c3259f2557a` and S2a `4a271561ee249080401f25be70235ce1a3e04e5a` joined. All three passed Opus, their Astra reviews are outstanding or running: a repair asked for there is merged into S5 before its own reviews end. F-T-052-1240 and F-T-052-1280 are conditions of this slice. Not Helium: the Gemini week is at its stop limit until 22:00 today. Review ids: Opus F-T-052-1360 to 1379, Astra 1380 to 1399.
