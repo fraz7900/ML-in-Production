@@ -319,7 +319,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
 
   it.each<[string, number, string, string[]]>([
     ["no room word for a pair that is not due", 10, "declined", []],
-    ["the room word for a call that is still live", 100, "accepted", ["erase_waits_for_room"]],
+    ["the room word for a call that is still live", 100, "accepted", ["erase_late", "erase_waits_for_room"]],
   ])("says %s", async (_what, hours, state, said) => {
     await pairLeft(state, hours, "call");
     await sql("UPDATE calls SET state = $2 WHERE id = $1", [`c_f_acct_${state}_b1`, state]);
