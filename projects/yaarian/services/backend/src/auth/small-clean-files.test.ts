@@ -34,6 +34,7 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
   });
   afterEach(async () => {
     for (const db of open.splice(0)) { await db.query("ROLLBACK"); db.release(); }
+    await pool.query("DROP TRIGGER IF EXISTS zz_fail ON files; DROP TRIGGER IF EXISTS zz_slow ON file_bytes");
   });
 
   // A file and its bytes; each mark is given as how long ago it was set.
@@ -67,6 +68,18 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     return db;
   };
   const hold = (id: string) => second(`SELECT 1 FROM files WHERE id = '${id}' FOR UPDATE`);
+  // Files `f01` to `f<count>`, all due; the higher the number, the longer.
+  const many = (count: number) => pool.query(`WITH f AS (INSERT INTO files (id, owner_id, kind, upload_key, digest, size, removed_at)
+    SELECT 'f' || lpad(i::text, 2, '0'), 'a', 'trial', 'k' || i, 'd', 1, now() - interval '49 hours' - i * interval '1 minute'
+    FROM generate_series(1, ${count}) i RETURNING id) INSERT INTO file_bytes SELECT id, '\\x61' FROM f`);
+  // Makes every statement that deletes more than `rows` files fail, however fast the computer is.
+  const failOver = (rows: number) => pool.query(`CREATE OR REPLACE FUNCTION fail_over() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN IF (SELECT count(*) FROM gone) > TG_ARGV[0]::int THEN RAISE EXCEPTION 'too many rows'; END IF; RETURN NULL; END $$;
+    CREATE TRIGGER zz_fail AFTER DELETE ON files REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION fail_over(${rows})`);
+  // Real slowness: each deleted file takes this long.
+  const slow = (seconds: number) => pool.query(`CREATE OR REPLACE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN PERFORM pg_sleep(${seconds}); RETURN OLD; END $$;
+    CREATE TRIGGER zz_slow BEFORE DELETE ON file_bytes FOR EACH ROW EXECUTE FUNCTION slow()`);
   // A pool that shows each statement to `seen` first, which may hold or refuse it; from connect `full` on there is none.
   const tapped = (seen: (sql: string, db: PoolClient) => unknown = () => {}, full = Infinity) => {
     const tap = { connects: 0, connect: async () => {
@@ -192,17 +205,60 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
       expect(await left()).toEqual(full === 4 ? [] : ["late"]);
     });
 
+  // A failed delete of files takes one connection more, for the small try.
   it.each([
-    ["account_erasures", ["small_clean_failed"], []],
-    ["FROM invitations", ["small_clean_failed"], []],
-    ["DELETE FROM files", ["file_clean_failed", "files_clean_late"], ["due"]],
-    // The delete and the late check both fail: still one word.
-    ["FROM files", ["file_clean_failed"], ["due"]],
-  ] as const)("goes on after a failed statement on %s, and says it once", async (text, words, stays) => {
+    ["account_erasures", ["small_clean_failed"], [], 4],
+    ["FROM invitations", ["small_clean_failed"], [], 4],
+    ["DELETE FROM files", ["file_clean_failed", "files_clean_late"], ["due"], 5],
+    // Both tries and the late check fail: still one word.
+    ["FROM files", ["file_clean_failed"], ["due"], 5],
+  ] as const)("goes on after a failed statement on %s, and says it once", async (text, words, stays, connects) => {
     await add("due", { removed: "100 hours" });
     const through = tapped((sql) => { if (sql.includes(text)) throw new Error("statement failed"); });
-    expect([await run(through), through.connects]).toEqual([words, 4]);
+    expect([await run(through), through.connects]).toEqual([words, connects]);
     expect(await left()).toEqual(stays);
+  });
+
+  it("after a failed batch takes the 5 files due longest, and still says that it failed", async () => {
+    await many(12);
+    await failOver(5);
+    const through = tapped();
+    expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 5]);
+    expect(await left()).toEqual(["f01", "f02", "f03", "f04", "f05", "f06", "f07"]);
+  });
+
+  it("gets 50 slow files smaller step by step", async () => {
+    await many(50);
+    // 50 files need 3 s against a limit of 1 s, and 5 need 0.3 s.
+    await slow(0.06);
+    for (const stay of [45, 40]) {
+      expect(await run()).toEqual(["file_clean_failed"]);
+      expect(await left()).toHaveLength(stay);
+    }
+  });
+
+  it("says one word and keeps every file when the small try fails too", async () => {
+    await many(8);
+    await failOver(0);
+    const through = tapped();
+    expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 5]);
+    expect(await left()).toHaveLength(8);
+  });
+
+  it("ends the pass when the small try gets no connection", async () => {
+    await add("late", { removed: "100 hours" });
+    await failOver(0);
+    const through = tapped(undefined, 4);
+    expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 4]);
+    expect(await left()).toEqual(["late"]);
+  });
+
+  it("deletes once when the batch succeeds", async () => {
+    await many(8);
+    let deletes = 0;
+    const through = tapped((sql) => { if (sql.includes("DELETE FROM files")) deletes++; });
+    expect([await run(through), through.connects, deletes]).toEqual([[], 4, 1]);
+    expect(await left()).toEqual([]);
   });
 
   it.each([["removed", "71 hours", "73 hours"], ["replaced", "71 hours", "73 hours"], ["taken", "95 hours", "97 hours"]])(
