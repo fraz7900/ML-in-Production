@@ -3,7 +3,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { isQueryExpiry, one, transact } from "../../db.js";
 import { duePairSql, dueProfileSql, lateAccountSql, latePairSql } from "./all-queues.js";
-import { callNotExcusedSql, friendCallSql, waitingCallsSql } from "./call-step.js";
+import { callNotExcusedSql, callReadySql, friendCallSql, waitingCallsSql } from "./call-step.js";
 import { consentEraseList, consentEraseWorkSql } from "./consent-step.js";
 import {
   deletedAtSql, dueForChatEraseSql, dueForProfileEraseSql, dueForRequestEraseSql, endableAccountSql,
@@ -171,11 +171,13 @@ async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseRepor
   for (const table of consentEraseList.tables) {
     consentRows += await rows(`${table} t`, `t.friendship_id IN (SELECT f.id FROM friendships f WHERE ${consentPairs})`);
   }
-  // The calls of due pairs that no room holds: those the loop takes. A held one has a count of its own.
-  const held = `SELECT c.id ${waitingCallsSql(COUNTED_TO)}`;
-  const going = `SELECT c.id FROM ${PAIR_CALLS} WHERE ${duePairSql("f", friendCallSql, COUNTED_TO)} AND c.id NOT IN (${held})`;
+  // F-T-052-1922: of the calls of due pairs, those that the step takes now, and those it leaves, so that none is silent.
+  const ofPairs = (which: string) =>
+    `SELECT c.id FROM ${PAIR_CALLS} WHERE ${duePairSql("f", `${friendCallSql} AND ${which}`, COUNTED_TO)}`;
+  const going = ofPairs(callReadySql);
   const calls = await rows("calls c", `c.id IN (${going})`);
   const participants = await rows("call_participants p", `p.call_id IN (${going})`);
+  const held = await rows("calls c", `c.id IN (${ofPairs(`NOT (${callReadySql})`)})`);
   const waiting = await one<{ n: number }>(db, `SELECT count(DISTINCT c.id)::int AS n ${waitingCallsSql(COUNTED_TO)}`);
   const profileDue = dueProfileSql("a", COUNTED_TO);
   const profiles = await rows("accounts a", profileDue);
@@ -195,7 +197,7 @@ async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseRepor
       `erasing=${erasing}`,
       `kind=requests rows=${requests}`,
       `kind=consents pairs=${pairs} rows=${consentRows}`,
-      `kind=calls calls=${calls} participants=${participants} waiting_for_room=${waiting?.n ?? 0}`,
+      `kind=calls calls=${calls} participants=${participants} held=${held} waiting_for_room=${waiting?.n ?? 0}`,
       `kind=profiles accounts=${profiles}`,
       `kind=friendships rows=${bare} after_the_others=${bareLater}`,
       `kind=finished accounts=${finished} after_the_others=${finishedLater}`,

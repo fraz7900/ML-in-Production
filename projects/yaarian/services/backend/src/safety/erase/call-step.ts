@@ -28,6 +28,8 @@ export const callEraseWorkSql = (friendship: string): string =>
 
 /** A call `c` of a friendship. */
 export const friendCallSql = friendKind;
+/** A call `c` that the step takes now: over, and held by no room work. `erase dry-run` asks the same. */
+export const callReadySql = ready;
 /**
  * A call `c` whose room does not excuse it: all but one that is over and that room work holds. A call that is not over
  * would stay without the room work too.
