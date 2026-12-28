@@ -1,11 +1,10 @@
 import type { PoolClient } from "pg";
 
 import { isAcceptingSession } from "../calls/accept-session.js";
-import { callDeadline, type CallRow } from "../calls/routes.js";
+import { callDeadline } from "../calls/routes.js";
 import { dbNow, one, readAccounts } from "../db.js";
 import type { FriendRow } from "../friends.js";
 import { HttpError } from "../http.js";
-import { callKnownSql } from "../safety/erase/ended.js";
 import type { Services } from "../services.js";
 import { refuseEndedCall, roomDecision, roomRefusal } from "./eligibility.js";
 import { readMintSnapshot, type MintSnapshot } from "./mint-snapshot.js";
@@ -23,15 +22,12 @@ import { readMintSnapshot, type MintSnapshot } from "./mint-snapshot.js";
 export interface MintPrecheck { snapshot: MintSnapshot; due: boolean }
 
 export async function mintPrecheck(db: PoolClient, services: Services, callId: string, me: string, tokenHash: string): Promise<MintPrecheck> {
-  const snapshot = await readMintSnapshot(db, callId);
-  if (!snapshot || (me !== snapshot.caller && me !== snapshot.callee)) throw new HttpError(404, "not_found");
-  const call = (await one<CallRow & { known: boolean }>(db,
-    `SELECT c.*, ${callKnownSql("c", "$2")} AS known FROM calls c WHERE c.id = $1`, [callId, me]))!;
-  if (!call.known) throw new HttpError(404, "not_found");
+  const call = await readMintSnapshot(db, callId, me);
+  if (!call?.known || (me !== call.caller && me !== call.callee)) throw new HttpError(404, "not_found");
   const now = await dbNow(db);
   const due = call.state === "ringing" ? now.getTime() >= call.ring_expires_at.getTime()
     : call.state === "accepted" && now.getTime() >= callDeadline(call, services.config);
-  if (due) return { snapshot, due };
+  if (due) return { snapshot: call, due };
   refuseEndedCall(call);
   const sessionAllowed = me !== call.callee || isAcceptingSession(call.accept_session_digest, callId, tokenHash);
   if (call.state === "accepted" && !sessionAllowed) {
@@ -44,5 +40,5 @@ export async function mintPrecheck(db: PoolClient, services: Services, callId: s
   const eligibility = await roomDecision(db, services, "token",
     { call, friendship, accounts, now, callState: "accepted", requesterIsParticipant: true, sessionAllowed, precheck: true });
   if (!eligibility.eligible) throw roomRefusal(call.kind, eligibility.reason, accounts.get(me)!);
-  return { snapshot, due };
+  return { snapshot: call, due };
 }

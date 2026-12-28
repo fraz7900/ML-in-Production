@@ -13,7 +13,7 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
   ["row-lock", /\bFOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)\b/],
   ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/i],
   ["advisory-xact", /\bpg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(/],
-  ["helper-call", new RegExp(`\\b(?:${OLD_HELPERS.join("|")})\\s*\\(`)],
+  ["helper-call", new RegExp(`\\b(?:${[...OLD_HELPERS, "lockErasePair"].join("|")})\\s*\\(`)],
   ["implicit-update", /\bUPDATE (?:friendships|accounts)\b/],
 ];
 // Request create, request respond and block (the membership transitions of design section 3).
@@ -762,7 +762,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
-  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];
+  const keyHelpers = ["lockPairKeys", "lockErasePair", CALL_KEY, NOTICE_KEY, TALK_KEY];
   const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
   for (const [file, source] of sources) {
     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
