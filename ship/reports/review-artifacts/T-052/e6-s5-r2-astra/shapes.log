@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s5-a2
+
+stdout | extra.test.ts > call rows before P
+call rows before P []
+inventory [ 'row-lock', 'helper-call', 'row-lock' ]
+
+ ✓ extra.test.ts > call rows before P 385ms
+stdout | extra.test.ts > P missing
+P missing []
+inventory [ 'row-lock' ]
+
+ ✓ extra.test.ts > P missing 180ms
+stdout | extra.test.ts > only in SQL comment
+only in SQL comment []
+
+stdout | extra.test.ts > rename in barrel
+rename in barrel [
+  {
+    rule: 'T-052 lockErasePair outside db.ts and the call step',
+    file: 'keys.ts',
+    line: 0,
+    text: 'keys.ts'
+  }
+]
+
+ × extra.test.ts > only in SQL comment 212ms
+   → expected false to be true // Object.is equality
+ ✓ extra.test.ts > rename in barrel 211ms
+stdout | scan.probe.test.ts > prints each plant with the scan's answer
+NOTE GREEN nothing
+NOTE RED   import under another name: T-052 lockErasePair outside db.ts and the call step [friends/p.ts]
+NOTE RED   namespace import: T-052 lockErasePair outside db.ts and the call step [friends/p.ts]
+NOTE RED   re-export of db.ts through an index: T-052 lockErasePair outside db.ts and the call step [friends/p.ts]
+NOTE GREEN new helper in db.ts that calls it, used in a route
+NOTE GREEN second name in db.ts, used in a route
+NOTE GREEN new export of call-step.ts that calls it, used in a route
+NOTE RED   raw key in a route: T-048 exclusive two-int key outside the lock helpers of db.ts [friends/p.ts]
+NOTE RED   raw key over two lines in a route: T-048 exclusive two-int key outside the lock helpers of db.ts [friends/p.ts]
+NOTE GREEN raw shared key in a route
+NOTE RED   helper: try-lock: T-052 lockErasePair takes something other than the pair's exclusive key [db.ts]
+NOTE RED   helper: session lock: T-052 lockErasePair takes something other than the pair's exclusive key [db.ts]; S0-5 session-level advisory lock beyond the one media send fence [db.ts]; S0-5 session-level advisory lock beyond the one media send fence [rooms/media.ts]
+NOTE GREEN helper: both joins on account_a
+NOTE GREEN helper: right key only in a branch, else shared
+NOTE RED   helper as `const = async (`, shared: T-052 lockErasePair takes something other than the pair's exclusive key [db.ts]
+NOTE RED   helper typed `const: Type = async (`, shared: T-052 lockErasePair not found as a helper in db.ts [db.ts]
+NOTE RED   helper moved to another file, shared, re-exported by db.ts: T-052 lockErasePair outside db.ts and the call step [erase-key.ts]; T-052 lockErasePair not found as a helper in db.ts [db.ts]
+NOTE GREEN RIGHT: the name in a // comment elsewhere
+NOTE RED   RIGHT: the name in a string elsewhere: T-052 lockErasePair outside db.ts and the call step [friends/p.ts]
+NOTE RED   RIGHT: the helper's statement over two lines: T-052 lockErasePair takes something other than the pair's exclusive key [db.ts]
+NOTE RED   RIGHT: other table aliases in the helper: T-052 lockErasePair takes something other than the pair's exclusive key [db.ts]
+
+ ✓ scan.probe.test.ts > prints each plant with the scan's answer 4343ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  extra.test.ts > only in SQL comment
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ extra.test.ts:28:40
+     26|   return
+     27|  }
+     28|  expect(issues.some(v=>v.file===file)).toBe(true)
+       |                                        ^
+     29| })
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  06:19:56
+   Duration  5.88s (tests 96%, transform 3%, import 1%)
+

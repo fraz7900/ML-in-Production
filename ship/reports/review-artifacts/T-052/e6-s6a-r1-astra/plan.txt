@@ -1,0 +1,46 @@
+it("Astra measure final UPDATE",async()=>{
+    const [x,y]=await two();
+    const [a,b]=[x.accountId,y.accountId].sort();
+    const d=await ready();
+    let update;
+    expect(await finishAccountStep(world.tapped(async(text,go)=>{
+      if(text.includes("SET erased_at"))update=text;
+      return go()
+    }),d.accountId)).toBe("erased");
+    const targets=[await ready(),await ready(),await ready()];
+    const tables=["friendships","messages","calls","call_participants","consents","consent_owners"];
+    const measure=async(label,who)=>{
+      const db=await world.pool.connect();
+      try{
+        await db.query("BEGIN");
+        await db.query("PREPARE mark(text) AS "+update);
+        for(const mode of ["force_generic_plan","force_custom_plan"]){
+          await db.query("SET LOCAL plan_cache_mode="+mode);
+          await db.query("SAVEPOINT trial");
+          const q=await db.query("EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) EXECUTE mark('"+who.accountId+"')");
+          const info=q.rows[0]["QUERY PLAN"][0], scans=[];
+          function walk(p){
+            if(tables.includes(p["Relation Name"]))scans.push([p["Relation Name"],p["Node Type"],p["Index Name"],p["Index Cond"],p["Actual Rows"],p["Actual Loops"]]);
+            for(const child of p.Plans??[])walk(child)
+          }
+          walk(info.Plan);
+          console.log(label,mode,info["Planning Time"],info["Execution Time"],JSON.stringify(scans));
+          await db.query("ROLLBACK TO trial");
+        }
+        await db.query("DEALLOCATE mark");
+      }finally{await db.query("ROLLBACK");db.release()}
+      const start=performance.now();
+      expect(await finish(who)).toBe("erased");
+      console.log(label,"real ms",performance.now()-start);
+    };
+    for(const t of tables)await sql("ANALYZE "+t);
+    await measure("small",targets[0]);
+    await sql("INSERT INTO friendships(id,account_a,account_b,since,removed_at) SELECT 'fshp_'||md5(i::text),$1,$2,now(),now() FROM generate_series(1,4000)i",[a,b]);
+    await sql("INSERT INTO messages SELECT 'msg_'||md5(i::text),'fshp_'||md5((1+i%4000)::text),$1,'x',now() FROM generate_series(1,40000)i",[a]);
+    await sql("INSERT INTO consents SELECT id,account_a FROM friendships UNION ALL SELECT id,account_b FROM friendships");
+    await sql("INSERT INTO calls(id,friendship_id,caller,callee,state,created_at,ring_expires_at) SELECT 'call_'||md5(i::text),'fshp_'||md5((1+i%4000)::text),$1,$2,'declined',now(),now()+interval '1 minute' FROM generate_series(1,6000)i",[a,b]);
+    await sql("INSERT INTO call_participants SELECT id,caller,'cp_'||md5(id) FROM calls");
+    await measure("loaded",targets[1]);
+    for(const t of tables)await sql("ANALYZE "+t);
+    await measure("analyzed",targets[2]);
+  });

@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bd80efa8-aa57-4466-88e4-51f6cce76178"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-last-step.ts"
+  ],
+  "written_at": "2026-12-28T11:29:18.638624+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "title": "No test protects a second eligible friendship from deletion by the first step",
+      "test": "data/t052-s6-a/ FAULT=otherpair with faults.mjs, otherpair2.log. Add PROBE=bare and -t Astra for otherpair-probe.log. Control in bare.log using probe.mjs, bare.txt. Commands in review.md.",
+      "line": 157,
+      "severity": "MINOR",
+      "class": "new",
+      "id": "F-T-052-1560",
+      "evidence": "[ordinary mistake] Replacing f.id = $1 in the DELETE with $1::text IS NOT NULL leaves all 16 tests green. With two ready friendships of D it deletes both under only one pair lock. The sibling assertion fails on this mutant and passes on the submitted code. Check that the second eligible row remains after the first step.",
+      "decision": null,
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts"
+    }
+  ]
+}

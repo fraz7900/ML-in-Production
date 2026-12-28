@@ -1,0 +1,32 @@
+{
+  "head": "be5f65ddb667abc1edb3946ce528f59356a1f28c",
+  "base": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "verdict": "PASS",
+  "summary": "PASS. Astra round 1 S6a2. Two new MINOR test findings. No false completion found. The guarded UPDATE uses one statement timestamp. Delayed friend creation, concurrent deletions, uncommitted cleanup and simulated clock reversal probes passed. Seven types of writes checked with another connection. The final step took 8 to 24 ms in a skewed 82,000-row fixture. Backend typecheck and Yaarian lint passed. All 46 last-step tests passed. Wide 1338/1339, staff cleanup timeout passed on rerun (14/14). Isolated app-wiring passed.",
+  "findings": [
+    {
+      "id": "F-T-052-1580",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+      "line": 201,
+      "title": "A stale invitation belonging to someone else can block completion in a green mutant",
+      "evidence": "[ordinary mistake] Replacing the linked-code account match with i.after_account_id IS NOT NULL makes a stale code for D hold up E. All 30 submitted tests still pass. With both profiles erased and only D holding an overdue code, E returns waits on that mutant and erased on this head. Test the two owners together before running small-clean.",
+      "test": "data/t052-s6-a/ FAULT=globalcode with faults.mjs, globalcode.log. Add PROBE=finish and -t Astra for globalcode-probe.log. Control in finish.log using probe.mjs, finish.txt. Commands in review.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1581",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+      "line": 117,
+      "title": "The friendship fixture can register an unbounded number of accounts",
+      "evidence": "[ordinary mistake] The loop holds D fixed and keeps registering until another random id sorts on the requested side. With the maximum valid 24-character suffix, no larger generated account id exists. The capped reproduction reaches the loop limit before testing the count. Even ordinary draws have a long tail. For n independent candidate ids the probability D is greatest among all n+1 ids is 1/(n+1), ignoring collisions. Sort two generated accounts and choose D by the tested column before erasing it.",
+      "test": "data/t052-s6-a/ edge.mjs and edge.log, -t friendships.account_a. The test-only transform gives the third registration the greatest possible suffix and refuses registration after 64 additional draws. The failure points to line 117. Commands in review.md.",
+      "decision": null
+    }
+  ]
+}

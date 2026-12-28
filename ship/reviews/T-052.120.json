@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "be5f65ddb667abc1edb3946ce528f59356a1f28c",
+  "base": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bd80efa8-aa57-4466-88e4-51f6cce76178"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T11:29:18.748444+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "title": "A stale invitation belonging to someone else can block completion in a green mutant",
+      "test": "data/t052-s6-a/ FAULT=globalcode with faults.mjs, globalcode.log. Add PROBE=finish and -t Astra for globalcode-probe.log. Control in finish.log using probe.mjs, finish.txt. Commands in review.md.",
+      "line": 201,
+      "severity": "MINOR",
+      "class": "new",
+      "id": "F-T-052-1580",
+      "evidence": "[ordinary mistake] Replacing the linked-code account match with i.after_account_id IS NOT NULL makes a stale code for D hold up E. All 30 submitted tests still pass. With both profiles erased and only D holding an overdue code, E returns waits on that mutant and erased on this head. Test the two owners together before running small-clean.",
+      "decision": null,
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts"
+    },
+    {
+      "title": "The friendship fixture can register an unbounded number of accounts",
+      "test": "data/t052-s6-a/ edge.mjs and edge.log, -t friendships.account_a. The test-only transform gives the third registration the greatest possible suffix and refuses registration after 64 additional draws. The failure points to line 117. Commands in review.md.",
+      "line": 117,
+      "severity": "MINOR",
+      "class": "new",
+      "id": "F-T-052-1581",
+      "evidence": "[ordinary mistake] The loop holds D fixed and keeps registering until another random id sorts on the requested side. With the maximum valid 24-character suffix, no larger generated account id exists. The capped reproduction reaches the loop limit before testing the count. Even ordinary draws have a long tail. For n independent candidate ids the probability D is greatest among all n+1 ids is 1/(n+1), ignoring collisions. Sort two generated accounts and choose D by the tested column before erasing it.",
+      "decision": null,
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts"
+    }
+  ]
+}

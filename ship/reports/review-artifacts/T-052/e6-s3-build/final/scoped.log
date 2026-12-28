@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/account-lines.test.ts (11 tests | 1 failed) 8280ms
+   ❯ T-048 S1+S2: one year, and the install id only as a hash (11)
+     × never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 2182ms
+
+[T-029 S0 scan] 76 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/auth/account-lines.test.ts:284:27
+    282|       await renewal.query("COMMIT");
+    283|       await upgrade;
+    284|       expect(await reply).toBe(204);
+       |                           ^
+    285|     } finally {
+    286|       go();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 113 passed (114)
+      Tests  1 failed | 1831 passed (1832)
+   Start at  01:21:38
+   Duration  600.14s (tests 97%, import 3%)
+

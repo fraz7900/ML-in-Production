@@ -1,0 +1,32 @@
+it("Astra writers hold account and pair keys on insert",async()=>{
+    const [x,y]=await two();
+    const ids=[x.accountId,y.accountId];
+    const records=[];
+    const check=world.tapped(async(text,run,db)=>{
+      const result=await run();
+      const match=/INSERT INTO (friend_requests|friendships|messages|consents|calls|call_participants|account_erasures)\b/i.exec(text);
+      if(match){
+        const rows=await sql("SELECT pg_try_advisory_xact_lock(0,lock_seq) free FROM accounts WHERE id=ANY($1) ORDER BY lock_seq",[ids]);
+        const [p]=await sql("SELECT pg_try_advisory_xact_lock(min(lock_seq),max(lock_seq)) free FROM accounts WHERE id=ANY($1)",[ids]);
+        records.push([match[1],rows.filter(r=>r.free).length,p.free]);
+      }
+      return result;
+    });
+    const app=world.appOn(check);
+    try{
+      const {callPeople}=await import("../../test-call-ends.js");
+      const people=callPeople(app,world.pool);
+      const id=await people.enabled(x,y);
+      const ring=await people.send("POST","/v1/calls",x,{friendshipId:id});
+      const call=ring.json().id;
+      expect((await people.action(y,call,"accept")).statusCode).toBe(200);
+      const mint=await people.send("POST","/v1/calls/"+call+"/token",x);
+      console.log("token route under idle media",mint.statusCode);
+      expect((await people.action(x,call,"end")).statusCode).toBe(200);
+      expect((await people.send("DELETE","/v1/account",x)).statusCode).toBe(200);
+      console.log("insert, free account count, free pair",JSON.stringify(records));
+      for(const name of ["friend_requests","friendships","messages","consents","calls","call_participants"])
+        expect(records).toContainEqual([name,0,false]);
+      expect(records).toContainEqual(["account_erasures",1,true]);
+    }finally{await app.close()}
+  });

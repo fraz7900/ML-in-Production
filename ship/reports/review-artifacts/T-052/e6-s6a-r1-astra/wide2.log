@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+S4 longest step: 74 ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 87, 85 ]
+
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 177, 95 ]
+
+ ❯ src/staff/codes.test.ts (14 tests | 1 failed) 34615ms
+   ❯ T-053 K3c1: linked invitations and closeForPerson (14)
+     ❯ makeInvitation (4)
+       × returns unsure with no code when COMMIT fails after writing 2015ms
+
+[T-029 S0 scan] 78 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/staff/codes.test.ts:41:5
+     39|
+     40|   afterEach(async () => {
+     41|     await suite.pool.query(
+       |     ^
+     42|       "TRUNCATE invitations, account_erasures, blocks, call_kind_restr…
+     43|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 89 passed (90)
+      Tests  1 failed | 1338 passed (1339)
+   Start at  06:10:05
+   Duration  1060.14s (tests 99%, import 1%)
+

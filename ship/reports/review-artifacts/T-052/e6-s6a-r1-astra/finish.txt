@@ -1,0 +1,92 @@
+it("Astra late request cannot revive a stamped account",async()=>{
+    const [d,l]=await two();
+    let go,hit;
+    const wait=new Promise(r=>go=r),arrived=new Promise(r=>hit=r);
+    let count=0;
+    const app=world.appOn(world.tapped(async(text,run,db)=>{
+      if(text.includes("pg_advisory_xact_lock_shared(0,") && !count++){
+        hit((await db.query("select pg_backend_pid() pid")).rows[0].pid);
+        await wait;
+      }
+      return run();
+    }));
+    const pending=app.inject({method:"POST",url:"/v1/friend-requests",headers:{authorization:"Bearer "+l.sessionToken},
+      payload:{to:d.accountId,introPromptId:"new_here"}}).then(r=>r.statusCode);
+    try{
+      const writer=await Promise.race([arrived,pending.then(s=>{throw Error("missed: "+s)})]);
+      await erased(d);await hashesGone();
+      const inspector=world.tapped(async (text,run,db)=>{
+        if(text.includes("SET erased_at")){
+          expect((await db.query("SELECT pg_backend_pid() pid")).rows[0].pid).not.toBe(writer);
+        }
+        return run()
+      });
+      expect(await finishAccountStep(inspector,d.accountId)).toBe("erased");
+      go();
+      const status=await pending;
+      expect(status).toBe(404);
+      expect(await holding(d)).toEqual(["account_erasures","accounts"]);
+      console.log("request delayed from before closure returned",status);
+    }finally{go();await app.close()}
+  });
+  it("Astra two real deletions, pending bare commit and receipt cleanup",async()=>{
+    const [d,l]=await two(),[m,n]=await two();
+    const id=await friends(d,l), lm=await friends(l,m);
+    const [{id:call}]=await sql("SELECT id FROM calls WHERE friendship_id=$1",[id]);
+    expect((await world.people.send("POST","/v1/reports",l,{targetAccountId:d.accountId,category:"other",context:"call",callId:call})).statusCode).toBe(204);
+    expect((await world.people.block(n,d)).statusCode).toBe(204);
+    await Promise.all([remove(d),remove(l)]);
+    await Promise.all([profile(d),profile(l)]);
+    await pairSteps(id);await pairSteps(lm);
+    await requestsGone(d);await requestsGone(l);await hashesGone();
+    expect(await bare(lm)).toBe("deleted");
+    let checked=0;
+    const held=world.tapped(async(text,run,db)=>{
+      const r=await run();
+      if(text.includes("DELETE FROM friendships")){
+        checked++;
+        expect(await sql("SELECT id FROM friendships WHERE id=$1",[id])).toHaveLength(1);
+        const probe=await world.pool.connect();
+        try {
+          expect((await probe.query("SELECT pg_try_advisory_xact_lock(0,lock_seq) ok FROM accounts WHERE id=ANY($1)",[[d.accountId,l.accountId]])).rows).toEqual([{ok:false},{ok:false}]);
+        }finally{probe.release()}
+      }
+      return r;
+    });
+    expect(await eraseBarePairStep(held,id)).toBe("deleted");
+    expect(checked).toBe(1);
+    expect(await finish(d)).toBe("erased");
+    expect(await sql("SELECT 1 FROM accounts WHERE id=$1 AND erased_at IS NULL",[l.accountId])).toHaveLength(1);
+    expect(await finish(l)).toBe("erased");
+    console.log("after real routes",await holding(d),await holding(l));
+    expect(await holding(d)).toEqual(["account_erasures","accounts","blocks","reports"]);
+    expect(await holding(l)).toEqual(["account_erasures","accounts","reports"]);
+    expect(await sql("SELECT 1 FROM reports WHERE call_id=$1 AND call_caller=$2 AND call_kind='friend'",[call,d.accountId])).toHaveLength(1);
+  });
+  it("Astra receipt clean pending, clock reversal at the UPDATE, invitation scoped",async()=>{
+    const d=await ready(),e=await ready(),z=await world.people.person();
+    await erased(z);
+    const cleaner=await world.pool.connect();
+    try{
+      await cleaner.query("BEGIN");
+      await cleaner.query("UPDATE account_erasures SET sign_in_hash=NULL,sign_in_kept_until=NULL WHERE account_id=$1",[z.accountId]);
+      expect(await finish(z)).toBe("waits");
+      await cleaner.query("COMMIT");
+    }finally{cleaner.release()}
+    await createInvitation(world.pool,3600,d.accountId);
+    await sql("UPDATE invitations SET expires_at=statement_timestamp()-interval '25 hours 1 minute' WHERE after_account_id=$1",[d.accountId]);
+    expect(await finish(d)).toBe("waits");
+    expect(await finish(e)).toBe("erased");
+    let writes=0;
+    const shift=world.tapped(async (text,run,db)=>{
+      if(!text.includes("SET erased_at"))return run();
+      writes++;
+      expect(text.match(/statement_timestamp\(\)/g)).toHaveLength(2);
+      return db.query(text.replaceAll("statement_timestamp()","(statement_timestamp()-interval '2 minutes')"),[d.accountId]);
+    });
+    expect(await finishAccountStep(shift,d.accountId)).toBe("erased");
+    expect(writes).toBe(1);
+    expect(await sql("SELECT 1 FROM accounts a JOIN invitations i ON a.id=i.after_account_id WHERE a.id=$1 AND i.expires_at >= a.erased_at-interval '25 hours'",[d.accountId])).toHaveLength(1);
+    expect(await finish(d)).toBe("already_done");
+    expect(await finish(z)).toBe("erased");
+  });

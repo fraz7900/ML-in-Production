@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+S4 longest step: 31 ms
+ ❯ src/safety/erase/app-wiring.test.ts (1 test | 1 failed) 314ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (1)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 312ms
+
+[T-029 S0 scan] 77 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+Error: consent_era_behind
+ ❯ enforceEraBarrier src/consent/era.ts:103:36
+    101|     // needs ACCESS SHARE on the table, so it runs inside the same bud…
+    102|     const stored = await readStoredEra(pool, deadline);
+    103|     if (configured < stored) throw new EraBehind(configured, stored);
+       |                                    ^
+    104|     if (configured === stored) return { era: stored, reset: false };
+    105|     return await runBarrier(pool, configured, deadline);
+ ❯ start src/app.ts:376:7
+ ❯ src/app.ts:384:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 88 passed (89)
+      Tests  1 failed | 1292 passed (1293)
+   Start at  05:55:59
+   Duration  482.62s (tests 97%, import 3%)
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+small force_generic_plan 1.348 0.506 [["call_participants","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["consent_owners","Seq Scan",null,null,0,1],["consents","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["messages","Seq Scan",null,null,0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+small force_custom_plan 1.519 0.435 [["call_participants","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["consent_owners","Seq Scan",null,null,0,1],["consents","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["messages","Seq Scan",null,null,0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+small real ms 8.060093999999935
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+loaded force_generic_plan 2.835 2.055 [["consents","Index Only Scan","consents_by_account","(account_id = a.id)",0,1],["messages","Index Only Scan","messages_by_sender","(sender = a.id)",0,1],["call_participants","Index Only Scan","call_participants_by_account","(account_id = a.id)",0,1],["consent_owners","Index Only Scan","consent_owners_by_account","(account_id = a.id)",0,1],["calls","Index Only Scan","calls_by_callee","(callee = a.id)",0,1],["calls","Index Only Scan","calls_by_caller","(caller = a.id)",0,1],["friendships","Index Only Scan","friendships_account_a","(account_a = a.id)",0,1],["friendships","Index Only Scan","friendships_account_b","(account_b = a.id)",0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+loaded force_custom_plan 0.723 0.742 [["consents","Index Only Scan","consents_by_account","(account_id = a.id)",0,1],["messages","Index Only Scan","messages_by_sender","(sender = a.id)",0,1],["call_participants","Index Only Scan","call_participants_by_account","(account_id = a.id)",0,1],["consent_owners","Index Only Scan","consent_owners_by_account","(account_id = a.id)",0,1],["calls","Index Only Scan","calls_by_callee","(callee = a.id)",0,1],["calls","Index Only Scan","calls_by_caller","(caller = a.id)",0,1],["friendships","Index Only Scan","friendships_account_a","(account_a = a.id)",0,1],["friendships","Index Only Scan","friendships_account_b","(account_b = a.id)",0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+loaded real ms 7.916330999999445
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+analyzed force_generic_plan 2.54 6.09 [["call_participants","Seq Scan",null,null,0,1],["messages","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["consents","Seq Scan",null,null,0,1],["consent_owners","Seq Scan",null,null,0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+analyzed force_custom_plan 0.786 6.481 [["call_participants","Seq Scan",null,null,0,1],["messages","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["friendships","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["calls","Seq Scan",null,null,0,1],["consents","Seq Scan",null,null,0,1],["consent_owners","Seq Scan",null,null,0,1]]
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > Astra measure final UPDATE
+analyzed real ms 23.604487999999947
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 30 skipped (31)
+   Start at  06:08:50
+   Duration  6.76s (tests 76%, transform 19%, import 6%)
+

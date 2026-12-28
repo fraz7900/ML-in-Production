@@ -1,0 +1,20 @@
+{
+  "head": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "verdict": "PASS",
+  "summary": "PASS. Astra round 1 S6a1. One new MINOR test gap. The DELETE ties the erased profile to this pair and checks the remaining work in one clock-independent statement. Three independent probes passed, including 48 status and block combinations and a second eligible friendship. All 16 new tests passed. Wide run 1292/1293, unrelated default database era conflict in app-wiring passed when isolated. Backend typecheck and Yaarian lint passed.",
+  "findings": [
+    {
+      "id": "F-T-052-1560",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+      "line": 157,
+      "title": "No test protects a second eligible friendship from deletion by the first step",
+      "evidence": "[ordinary mistake] Replacing f.id = $1 in the DELETE with $1::text IS NOT NULL leaves all 16 tests green. With two ready friendships of D it deletes both under only one pair lock. The sibling assertion fails on this mutant and passes on the submitted code. Check that the second eligible row remains after the first step.",
+      "test": "data/t052-s6-a/ FAULT=otherpair with faults.mjs, otherpair2.log. Add PROBE=bare and -t Astra for otherpair-probe.log. Control in bare.log using probe.mjs, bare.txt. Commands in review.md.",
+      "decision": null
+    }
+  ]
+}

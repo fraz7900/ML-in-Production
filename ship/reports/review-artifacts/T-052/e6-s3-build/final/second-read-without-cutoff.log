@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-end.test.ts (33 tests | 1 failed | 32 skipped) 896ms
+   ❯ friend requests end by the stored line (33)
+     × answers 404 after the pair wait, row removed false 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   409,
++   "{\"error\":\"conflict\"}",
+  ]
+
+ ❯ src/friend-request-end.test.ts:77:25
+     75|       },
+     76|     );
+     77|     expect(wire(reply)).toEqual(wire(await action(newOpaqueId("freq"),…
+       |                         ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  01:20:03
+   Duration  1.76s (tests 53%, transform 32%, import 14%)
+

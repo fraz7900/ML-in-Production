@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-end.test.ts (33 tests | 1 failed | 32 skipped) 996ms
+   ❯ friend requests end by the stored line (33)
+     × expires unknown rows silently and still tells for known rows 85ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows
+AssertionError: expected [ [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "acct_uYqZwNqzNApPGFTKcwnTXDxB",
+      "acct_FdU2jMtj_knz9MD1_QTxjYak",
+    ],
++   [
++     "acct_qwA-ETxhmhBYT3xJgY-YXhAt",
++     "acct_sQoOAM5SXka-VKihP5qI0Gij",
++   ],
+  ]
+
+ ❯ src/friend-request-end.test.ts:88:62
+     86|     const deliver = Object.assign(vi.fn(), { required: vi.fn() });
+     87|     await transact(suite.pool, (db) => expireRequests(db, deliver, new…
+     88|     expect(deliver.mock.calls.map(([audience]) => audience)).toEqual([…
+       |                                                              ^
+     89|     expect((await sql("SELECT status FROM friend_requests WHERE id = $…
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  01:20:07
+   Duration  1.92s (tests 54%, transform 32%, import 13%)
+

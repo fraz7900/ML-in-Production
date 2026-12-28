@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-end.test.ts (33 tests | 1 failed | 32 skipped) 884ms
+   ❯ friend requests end by the stored line (33)
+     × answers 404 after the pair wait, row removed true 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   500,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ src/friend-request-end.test.ts:77:25
+     75|       },
+     76|     );
+     77|     expect(wire(reply)).toEqual(wire(await action(newOpaqueId("freq"),…
+       |                         ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  01:20:05
+   Duration  1.74s (tests 53%, transform 33%, import 14%)
+

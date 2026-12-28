@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stderr | src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)
+Replaying the F-T-048-31 table rewrite
+
+stderr | src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)
+The old-server account read returned zero rows
+
+stderr | src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash
+Replaying the F-T-048-31 table rewrite
+
+stderr | src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash
+Replaying the F-T-048-31 table rewrite
+
+ ❯ src/auth/account-lines.test.ts (11 tests | 1 failed | 10 skipped) 3350ms
+   ❯ T-048 S1+S2: one year, and the install id only as a hash (11)
+     × never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 1176ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)
+AssertionError: expected 503 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 503
+
+ ❯ src/auth/account-lines.test.ts:288:27
+    286|       await renewal.query("COMMIT");
+    287|       await upgrade;
+    288|       expect(await reply).toBe(204);
+       |                           ^
+    289|     } finally {
+    290|       go();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  05:49:37
+   Duration  4.49s (tests 76%, transform 16%, import 7%)
+

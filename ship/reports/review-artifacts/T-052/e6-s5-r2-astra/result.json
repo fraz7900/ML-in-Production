@@ -1,0 +1,77 @@
+{
+  "head": "aff974315237ff9870a47163804bb6206e9ee1e1",
+  "base": "938cfa68522051c42415e83771f3d740f80777a6",
+  "bundle_base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "verdict": "PASS",
+  "summary": "Astra S5 round 2, excluding point 4. F-T-052-1380 fixed. F-T-052-1381 and 1382 stay open per brief. One new MINOR text scan gap. No runtime change. All 683 scoped tests passed, workspace typecheck and lint passed.",
+  "previous": {
+    "F-T-052-1380": "fixed",
+    "F-T-052-1381": "not-fixed",
+    "F-T-052-1382": "not-fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-052-1380",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "S0-9 and S0-11 accept the new exclusive pair helper on call reads and report requests",
+      "evidence": "[ordinary mistake] The new rule detects the report route directly and by alias, call read, other job and row-first job. The read and route probes require the changed file and the T-052 label for lockErasePair, retaining S0 labels for lockPairKeys. Production and controls pass. See probes.log.",
+      "test": "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts route.test.ts read.test.ts scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1381",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 142,
+      "title": "The room fixture misses work arriving between selection and the last DELETE",
+      "evidence": "[ordinary mistake] The existing fixture has pending work before selection. Removing only the final ready predicate passed 15/15 with the runtime marker in m-stale-verbose.log. With the participant row held, commit a pending room_started or participant_joined on a separate connection and release the row. Head rolled back both calls (race.log). The mutant deleted both (m-stale-own.log, AssertionError, 2 failed of 2 selected). Keep this concurrent case alongside the static fixture.",
+      "test": "bash data/t052-s5-a/race.sh, bash data/t052-s5-a/faults.sh and bash data/t052-s5-a/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 210,
+      "title": "The synthetic 23503 test does not distinguish unrelated constraints",
+      "evidence": "[ordinary mistake] The trigger raises the expected room constraint itself. The call row lock excludes a later normal FK insert, and cleanup committed during acquisition was handled by the final snapshot (overlap.log). Returning waits_for_room for every named FK passed 15/15 in m-fk-verbose.log. A real extra child constraint on calls propagated on head and preserved both rows. The mutant swallowed the error (m-fk-own.log, AssertionError, 1 failed of 1 selected). Add a negative control asserting that an unrelated constraint rejects.",
+      "test": "bash data/t052-s5-a/extra.sh and bash data/t052-s5-a/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 787,
+      "title": "A commented-out exclusive SQL expression satisfies the pair-key check",
+      "evidence": "[ordinary mistake] In extra.test.ts the old expression remains inside a SQL block comment and the executable SELECT takes only the shared key. stripComments preserves template contents, so includes(orderedKey) succeeds and s0Violations returns [] (extra.log). This is a textual scanner limitation in a hypothetical edit. The actual helper is correct. Check executable SQL after stripping SQL comments and keep the negative case.",
+      "test": "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts extra.test.ts -t 'only in SQL comment'",
+      "decision": null
+    }
+  ],
+  "review": {
+    "1": "git diff --exit-code a355809168a9d0f0adf8c6f4154e7d36acfcdecf HEAD -- projects/yaarian/services/backend/src/lock-sites.ts projects/yaarian/services/backend/src/lock-sites.erase-key.test.ts exited 0. S6c Opus R1 tested the earlier rule (1604, scan-1.log), R2 reviewed the exact port including missing-helper detection (shapes-1.log, faults-scan-1.txt, 1604 fixed and 1606 cosmetic).",
+    "2": "All round-1 uses refused. The T-052 rule checks the name outside two files. Namespace, named alias, barrel and renamed re-export caught. T-048 catches raw exclusive SQL, including multiline. In the step the separate inventory assertion at lock-sites.test.ts:22 catches an added row lock before P or missing P. S6c 1604 limitations reproduced in shapes.log. A wrapper or renamed export in an allowed file escapes, as do raw shared SQL, a wrong join and a shared alternative branch. A string containing the name and equivalent SQL using newlines or other aliases are refused. Production is green.",
+    "3": "git log --stat 938cfa68..HEAD shows only 34de38ac (63 test lines) and aff97431 (17 rule lines). git diff --check passed. No tracked edits.",
+    "4": "Excluded by assignment.",
+    "5": "Two in-memory scanner mutations via fault.config.mts, each with a load marker and 1 failed, 11 passed. Exempting calls/routes.ts failed the calls route test. Accepting either argument order failed the (hi, lo) test. No mutations persisted."
+  },
+  "commands": [
+    "projects/yaarian: npm run typecheck and npm run lint both exit 0.",
+    "cd projects/yaarian/services/backend && unset DATABASE_URL && YAARIAN_TEST_DATABASE=yaarian_t052s5a2_test YAARIAN_DB_TESTS=1 ../../node_modules/.bin/vitest run --maxWorkers=2 src/lock-sites*.test.ts src/safety/erase (39 files, 683 passes, 75 sites, 0 violations, scoped.log)",
+    "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts route.test.ts read.test.ts scan.test.ts scan.probe.test.ts (12 passed, probes.log)",
+    "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts extra.test.ts (3 passed, 1 failed, extra.log). Verbose replay with scan.probe.test.ts in shapes.log.",
+    "cd projects/yaarian/services/backend && PLANT=route ../../node_modules/.bin/vitest run --maxWorkers=1 --no-fsModuleCache --config ../../../../data/t052-s5-a2/fault.config.mts src/lock-sites.erase-key.test.ts (fault-route.log). Repeated with PLANT=order (fault-order.log)."
+  ],
+  "not_run": "Full suite, repo-wide check, point 4, intermediate red commit and deferred 1381/1382 reproductions."
+}

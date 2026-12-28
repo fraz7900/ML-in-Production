@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-end.test.ts (33 tests | 1 failed | 32 skipped) 986ms
+   ❯ friend requests end by the stored line (33)
+     × rolls back the usage mark when the final delete loses eligibility 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility
+AssertionError: expected 'erased' to be 'nothing_due' // Object.is equality
+
+Expected: "nothing_due"
+Received: "erased"
+
+ ❯ src/friend-request-end.test.ts:177:28
+    175|       CREATE TRIGGER recede_line BEFORE UPDATE OF used ON accounts FOR…
+    176|     try {
+    177|       expect(await step()).toBe("nothing_due");
+       |                            ^
+    178|       expect(await marks(ids)).toEqual(["no", "no"]);
+    179|       expect((await sql("SELECT 1 FROM friend_requests WHERE id = $1",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  01:19:49
+   Duration  1.94s (tests 53%, transform 33%, import 14%)
+

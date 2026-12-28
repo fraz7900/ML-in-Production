@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED barred
+
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 1 failed) 4428ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × ends an account that was deleted while suspended 184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was deleted while suspended
+AssertionError: expected 'waits' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:242:29
+    240|     await requestsGone(d);
+    241|     await hashesGone();
+    242|     expect(await finish(d)).toBe("erased");
+       |                             ^
+    243|   });
+    244|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  06:09:20
+   Duration  5.36s (tests 84%, transform 11%, import 5%)
+

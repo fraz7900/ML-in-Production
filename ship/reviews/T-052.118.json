@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "aff974315237ff9870a47163804bb6206e9ee1e1",
+  "base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8bfdbd87-a00b-4f00-8c40-325f44bab31a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.test.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts"
+  ],
+  "written_at": "2026-12-28T11:22:12.549232+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1380",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "S0-9 and S0-11 accept the new exclusive pair helper on call reads and report requests",
+      "evidence": "[ordinary mistake] The new rule detects the report route directly and by alias, call read, other job and row-first job. The read and route probes require the changed file and the T-052 label for lockErasePair, retaining S0 labels for lockPairKeys. Production and controls pass. See probes.log.",
+      "test": "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts route.test.ts read.test.ts scan.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1381",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 142,
+      "title": "The room fixture misses work arriving between selection and the last DELETE",
+      "evidence": "[ordinary mistake] The existing fixture has pending work before selection. Removing only the final ready predicate passed 15/15 with the runtime marker in m-stale-verbose.log. With the participant row held, commit a pending room_started or participant_joined on a separate connection and release the row. Head rolled back both calls (race.log). The mutant deleted both (m-stale-own.log, AssertionError, 2 failed of 2 selected). Keep this concurrent case alongside the static fixture.",
+      "test": "bash data/t052-s5-a/race.sh, bash data/t052-s5-a/faults.sh and bash data/t052-s5-a/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 210,
+      "title": "The synthetic 23503 test does not distinguish unrelated constraints",
+      "evidence": "[ordinary mistake] The trigger raises the expected room constraint itself. The call row lock excludes a later normal FK insert, and cleanup committed during acquisition was handled by the final snapshot (overlap.log). Returning waits_for_room for every named FK passed 15/15 in m-fk-verbose.log. A real extra child constraint on calls propagated on head and preserved both rows. The mutant swallowed the error (m-fk-own.log, AssertionError, 1 failed of 1 selected). Add a negative control asserting that an unrelated constraint rejects.",
+      "test": "bash data/t052-s5-a/extra.sh and bash data/t052-s5-a/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 787,
+      "title": "A commented-out exclusive SQL expression satisfies the pair-key check",
+      "evidence": "[ordinary mistake] In extra.test.ts the old expression remains inside a SQL block comment and the executable SELECT takes only the shared key. stripComments preserves template contents, so includes(orderedKey) succeeds and s0Violations returns [] (extra.log). This is a textual scanner limitation in a hypothetical edit. The actual helper is correct. Check executable SQL after stripping SQL comments and keep the negative case.",
+      "test": "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a2/probe.config.mts extra.test.ts -t 'only in SQL comment'",
+      "decision": null
+    }
+  ]
+}

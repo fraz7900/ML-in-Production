@@ -1,0 +1,83 @@
+  it("Astra status matrix with unrelated erased account",async()=>{
+    const [x,y]=await two(), [other]=await two();
+    const id=await friends(x,y);
+    await erased(other);
+    await sql("UPDATE friendships SET removed_at=now()-interval '75 hours' WHERE id=$1",[id]);
+    await pairSteps(id);
+    const status=async(who,s)=>sql("UPDATE accounts SET status=$2,install_hash=NULL,line_id=coalesce(line_id,gen_random_uuid()),closed_at=case when $2='closed' then now()-interval '720 hours' end WHERE id=$1",[who.accountId,s]);
+    const states=["active","suspended","banned","closed"];
+    let total=0;
+    for(const direction of [0,1,2]){
+      if(direction)await sql("INSERT INTO blocks VALUES($1,$2)",direction===1?[x.accountId,y.accountId]:[y.accountId,x.accountId]);
+      for(const a of states)for(const b of states){
+        await status(x,a);await status(y,b);
+        expect(await bare(id)).toBe("waits");
+        expect(await rowThere(id)).toBe(true);
+        total++;
+      }
+    }
+    await profile(y);
+    expect(await bare(id)).toBe("deleted");
+    expect(await sql("SELECT 1 FROM blocks WHERE $1 IN(blocker,target)",[x.accountId])).toHaveLength(2);
+    console.log("status pairs checked",total);
+  });
+  it("Astra sibling isolation and stale routes",async()=>{
+    const [d,l]=await two(), [other,m]=await two();
+    const [x,y]=await two();
+    const id=await friends(d,l), sibling=await friends(d,m), unrelated=await friends(x,y);
+    const [call]=await sql("SELECT id FROM calls WHERE friendship_id=$1",[id]);
+    await erased(other);
+    await world.people.block(y,x);
+    await sql("UPDATE friendships SET removed_at=now()-interval '70 hours' WHERE id=$1",[unrelated]);
+    await pairSteps(unrelated);
+    expect(await bare(unrelated)).toBe("waits");
+    await remove(d);
+    await pairSteps(id);
+    const pre=await world.pool.connect();
+    try {
+      await pre.query("BEGIN");
+      await pre.query("UPDATE accounts SET terms_version=NULL, profile_erased_at=now(),client_version=NULL, quiet_hours=NULL,interests='{}',languages='{}',bio='',declared_adult=false,age_assurance='declared',receive_calls=false,practice_requests=false,call_settings_revision=1,profile_set=false WHERE id=$1",[d.accountId]);
+      expect(await bare(id)).toBe("waits");
+    } finally {await pre.query("ROLLBACK");pre.release()}
+    await profile(d);
+    await pairSteps(sibling);
+    const stale=async()=>Promise.all([
+      ["GET","/v1/friendships/"+id+"/messages"],
+      ["POST","/v1/friendships/"+id+"/messages",{friendshipId:id,text:"late"}],
+      ["PUT","/v1/friendships/"+id+"/call-consent",{friendshipId:id,enabled:true}],
+      ["POST","/v1/calls",{friendshipId:id}],
+      ["GET","/v1/calls/"+call.id],
+      ["POST","/v1/calls/"+call.id+"/token"]
+    ].map(async ([method,url,body])=>{const r=await world.people.send(method,url,l,body);return [r.statusCode,r.body]}));
+    const before=await stale();
+    expect(before.map(r=>r[0])).toEqual(Array(6).fill(404));
+    const writes=[];
+    const inspect=tapped(async (text,go)=>{
+      if(/DELETE FROM friendships/.test(text))writes.push(text);
+      return go()
+    });
+    expect(await eraseBarePairStep(inspect,id)).toBe("deleted");
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).not.toMatch(/timestamp\(|now\(/i);
+    expect(await stale()).toEqual(before);
+    expect(await rowThere(sibling)).toBe(true);
+    expect(await rowThere(unrelated)).toBe(true);
+    expect(await bare(sibling)).toBe("deleted");
+    for(const {tablename} of await sql("SELECT tablename FROM pg_tables WHERE schemaname=current_schema()")){
+      expect(await sql("SELECT 1 FROM "+tablename+" t WHERE strpos(t::text,$1)>0",[id]),tablename).toEqual([]);
+    }
+    console.log("stale status codes",before.map(r=>r[0]));
+  });
+  it("Astra partial consent and pair lock",async()=>{
+    const {id}=await ready();
+    await sql("UPDATE friendships SET consent_generation_b=1 WHERE id=$1",[id]);
+    expect(await bare(id)).toBe("waits");
+    await sql("UPDATE friendships SET consent_generation_b=0 WHERE id=$1",[id]);
+    const held=gate(/DELETE FROM friendships/);
+    const running=eraseBarePairStep(held.pool,id);
+    const pid=await held.held;
+    const locks=await sql("SELECT mode FROM pg_locks WHERE pid=$1 AND locktype='advisory' AND granted ORDER BY mode",[pid]);
+    held.go();
+    expect(await running).toBe("deleted");
+    expect(locks.map(r=>r.mode)).toEqual(["ExclusiveLock","ShareLock","ShareLock"]);
+  });

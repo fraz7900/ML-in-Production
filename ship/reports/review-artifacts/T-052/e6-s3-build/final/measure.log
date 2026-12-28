@@ -1,0 +1,98 @@
+candidate, index absent
+Limit  (cost=3340.74..3340.74 rows=1 width=39) (actual time=5.295..5.295 rows=1 loops=1)
+  Buffers: shared hit=1334
+  InitPlan 1 (returns $0)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.010..0.010 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Sort  (cost=3332.57..3332.85 rows=113 width=39) (actual time=5.294..5.294 rows=1 loops=1)
+        Sort Key: r.expires_at, r.id
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=1334
+        ->  Seq Scan on friend_requests r  (cost=0.00..3332.00 rows=113 width=39) (actual time=0.018..5.264 rows=100 loops=1)
+              Filter: ((expires_at < $0) AND (expires_at <= (statement_timestamp() - '48:00:00'::interval)))
+              Rows Removed by Filter: 99900
+              Buffers: shared hit=1334
+Planning:
+  Buffers: shared hit=56
+Planning Time: 0.394 ms
+Execution Time: 5.328 ms
+sweep, index absent
+Update on friend_requests r  (cost=4225.00..4299.46 rows=3291 width=94) (actual time=21.013..21.152 rows=10 loops=1)
+  Buffers: shared hit=2807
+  CTE due
+    ->  LockRows  (cost=593.69..634.83 rows=3291 width=11) (actual time=2.711..2.721 rows=10 loops=1)
+          Buffers: shared hit=1352
+          ->  Sort  (cost=593.69..601.92 rows=3291 width=11) (actual time=2.705..2.708 rows=10 loops=1)
+                Sort Key: friend_requests.id
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1342
+                ->  Index Scan using friend_requests_expiry on friend_requests  (cost=0.29..401.43 rows=3291 width=11) (actual time=0.012..2.691 rows=10 loops=1)
+                      Filter: ((status = 'pending'::text) AND (expires_at <= clock_timestamp()))
+                      Rows Removed by Filter: 9990
+                      Buffers: shared hit=1342
+  InitPlan 2 (returns $2)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.017..0.017 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Hash Join  (cost=3582.00..3656.46 rows=3291 width=94) (actual time=20.880..20.901 rows=10 loops=1)
+        Hash Cond: (due.id = r.id)
+        Buffers: shared hit=2684
+        ->  CTE Scan on due  (cost=0.00..65.82 rows=3291 width=88) (actual time=2.725..2.738 rows=10 loops=1)
+              Buffers: shared hit=1352
+        ->  Hash  (cost=2332.00..2332.00 rows=100000 width=11) (actual time=17.522..17.523 rows=100000 loops=1)
+              Buckets: 131072  Batches: 1  Memory Usage: 5311kB
+              Buffers: shared hit=1332
+              ->  Seq Scan on friend_requests r  (cost=0.00..2332.00 rows=100000 width=11) (actual time=0.009..7.257 rows=100000 loops=1)
+                    Buffers: shared hit=1332
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.195 ms
+Execution Time: 22.028 ms
+candidate, index present
+Limit  (cost=8.59..10.36 rows=1 width=39) (actual time=0.027..0.027 rows=1 loops=1)
+  Buffers: shared hit=6
+  InitPlan 1 (returns $0)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.009..0.010 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Index Scan using friend_requests_erase_order on friend_requests r  (cost=0.42..200.25 rows=113 width=39) (actual time=0.026..0.026 rows=1 loops=1)
+        Index Cond: ((expires_at < $0) AND (expires_at <= (statement_timestamp() - '48:00:00'::interval)))
+        Buffers: shared hit=6
+Planning:
+  Buffers: shared hit=25
+Planning Time: 0.238 ms
+Execution Time: 0.062 ms
+sweep, index present
+Update on friend_requests r  (cost=4225.00..4299.46 rows=3291 width=94) (actual time=23.466..23.736 rows=10 loops=1)
+  Buffers: shared hit=2848
+  CTE due
+    ->  LockRows  (cost=593.69..634.83 rows=3291 width=11) (actual time=2.313..2.321 rows=10 loops=1)
+          Buffers: shared hit=1352
+          ->  Sort  (cost=593.69..601.92 rows=3291 width=11) (actual time=2.306..2.308 rows=10 loops=1)
+                Sort Key: friend_requests.id
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=1342
+                ->  Index Scan using friend_requests_expiry on friend_requests  (cost=0.29..401.43 rows=3291 width=11) (actual time=0.014..2.293 rows=10 loops=1)
+                      Filter: ((status = 'pending'::text) AND (expires_at <= clock_timestamp()))
+                      Rows Removed by Filter: 9990
+                      Buffers: shared hit=1342
+  InitPlan 2 (returns $2)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.019..0.020 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Hash Join  (cost=3582.00..3656.46 rows=3291 width=94) (actual time=23.331..23.351 rows=10 loops=1)
+        Hash Cond: (due.id = r.id)
+        Buffers: shared hit=2684
+        ->  CTE Scan on due  (cost=0.00..65.82 rows=3291 width=88) (actual time=2.319..2.331 rows=10 loops=1)
+              Buffers: shared hit=1352
+        ->  Hash  (cost=2332.00..2332.00 rows=100000 width=11) (actual time=20.426..20.427 rows=100000 loops=1)
+              Buckets: 131072  Batches: 1  Memory Usage: 5311kB
+              Buffers: shared hit=1332
+              ->  Seq Scan on friend_requests r  (cost=0.00..2332.00 rows=100000 width=11) (actual time=0.007..7.601 rows=100000 loops=1)
+                    Buffers: shared hit=1332
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.126 ms
+Execution Time: 24.555 ms
+Erased within the ten-second window: 800 of 10000
