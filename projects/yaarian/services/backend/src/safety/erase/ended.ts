@@ -35,3 +35,11 @@ export const dueForChatEraseSql = (friendship: string): string => {
   const ended = endedForGoodAtSql(friendship);
   return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
 };
+
+// The deadline is 720 hours after the earlier end. Start 48 hours before it using both clocks.
+// Without the singleton line the scalar subquery is null, and nothing is selected.
+export const dueForProfileEraseSql = (account: string): string => `(LEAST(
+  ${account}.closed_at,
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${account}.id)
+) <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
+      FROM erase_line WHERE id = 1))`;

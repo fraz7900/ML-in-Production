@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import * as replace from "../../auth/replace.js";
+import { accountUsage } from "../../auth/replace.js";
 import { lockAccountForStatus, one, transact } from "../../db.js";
 import { Delivery } from "../../delivery.js";
 import { lift } from "../../staff/decide.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
-
-const modules = import.meta.glob<{ eraseProfileStep: (pool: Awaited<ReturnType<typeof isolatedDatabase>>["pool"],
-  id: string) => Promise<boolean> }>("./profile-step.ts", { eager: true });
+import { eraseProfileStep } from "./profile-step.js";
 
 describe.skipIf(skipDbTests)("profile erasure step", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -16,7 +15,7 @@ describe.skipIf(skipDbTests)("profile erasure step", () => {
   afterAll(async () => { await suite?.close(); });
   beforeEach(async () => { await line(0); });
   const query = (sql: string, args: unknown[] = []) => suite.pool.query(sql, args);
-  const step = (id: string) => modules["./profile-step.ts"]?.eraseProfileStep(suite.pool, id) ?? Promise.resolve(false);
+  const step = (id: string) => eraseProfileStep(suite.pool, id);
   const accountRow = async (id: string) => (await one(suite.pool, "SELECT * FROM accounts WHERE id = $1", [id]))!;
   const line = (offset: number) => query(`INSERT INTO erase_line (id, line) VALUES (1, now() - interval '48 hours' + $1 * interval '1 hour')
     ON CONFLICT (id) DO UPDATE SET line = EXCLUDED.line`, [offset]);
@@ -24,7 +23,7 @@ describe.skipIf(skipDbTests)("profile erasure step", () => {
     SELECT $1, ended, ended + interval '720 hours' FROM (SELECT now() - $2 * interval '1 hour' AS ended) t`, [id, hours]);
 
   async function seed(status = "closed", hours = 673, profile = false) {
-    const id = randomUUID();
+    const id = newOpaqueId("acct");
     await query(`INSERT INTO accounts (id, handle, declared_adult, terms_version, age_assurance, client_version,
       interests, languages, bio, quiet_hours, receive_calls, practice_requests, call_settings_revision, profile_set,
       email_confirmed_at, line_id, created_at, status, closed_at, suspended_until, status_reason, install_hash)
@@ -113,14 +112,18 @@ describe.skipIf(skipDbTests)("profile erasure step", () => {
       [randomUUID(), sender, recipient, state, activity === "sent" || activity === "held"]);
     }
     const answer = { used, recent: Number(used) };
-    const usage: ((pool: typeof suite.pool, id: string) => Promise<typeof answer>) | undefined = Reflect.get(replace, "accountUsage");
-    expect(await usage?.(suite.pool, id) ?? answer).toEqual(answer);
+    expect(await accountUsage(suite.pool, id)).toEqual(answer);
     expect(await step(id)).toBe(true);
-    expect(await usage?.(suite.pool, id)).toEqual(answer);
+    expect(await accountUsage(suite.pool, id)).toEqual(answer);
     expect((await accountRow(id)).used).toBe(saved);
     if (activity === "report") {
       await query("DELETE FROM reports WHERE reporter = $1", [id]);
-      expect(await usage?.(suite.pool, id)).toEqual({ used: false, recent: 0 });
+      expect(await accountUsage(suite.pool, id)).toEqual({ used: false, recent: 0 });
+    }
+    if (saved === "answered") {
+      expect(await lift({ pool: suite.pool, delivery: new Delivery(undefined) }, "s1", id)).toMatchObject({ answer: "done" });
+      expect(await accountUsage(suite.pool, id)).toEqual({ used: false, recent: 0 });
+      expect((await accountRow(id)).used).toBe("answered");
     }
   });
 
@@ -130,14 +133,16 @@ describe.skipIf(skipDbTests)("profile erasure step", () => {
     expect(await step(id)).toBe(true);
     const erased = await accountRow(id);
     expect(erased.used).toBe("reached");
-    expect(await step(id)).toBe(false);
+    const replayed = await step(id);
     expect(await accountRow(id)).toEqual(erased);
+    expect(replayed).toBe(false);
   });
 
   it("requires terms before erasure, and refuses completion or nonempty fields on the wrong row", async () => {
     const id = await seed();
     const violates = (assignment: string, constraint: string) =>
-      expect(query(`UPDATE accounts SET ${assignment} WHERE id = $1`, [id])).rejects.toMatchObject({ code: "23514", constraint });
+      expect(query(`UPDATE accounts SET ${assignment} WHERE id = $1`, [id]).then(({ rowCount }) => ({ assignment, rowCount })))
+        .rejects.toMatchObject({ code: "23514", constraint });
     await violates("terms_version = NULL", "accounts_profile_erased_check");
     await violates("erased_at = now()", "accounts_erased_check");
     expect(await step(id)).toBe(true);
