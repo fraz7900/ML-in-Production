@@ -12,6 +12,7 @@ export * from "./common.js";
 export * from "./consent.js";
 export * from "./consent-ordered.js";
 export * from "./deletion.js";
+export * from "./files.js";
 export * from "./friends.js";
 export * from "./notifications.js";
 export * from "./profiles.js";
