@@ -32,7 +32,7 @@ export class DeployEnvRequired extends Error {
 const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
 // The text itself is digits from 1: as a number, 0.99999999999999999 is 1 (F-T-056-260).
-const wholeFromOne = () => z.string().regex(/^[1-9][0-9]*$/).pipe(integer(1));
+const wholeFromOne = () => z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int());
 const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
 
 // T-041 S4d (design section 7): becomes true, in this one line, when the logged test with a real LiveKit has passed
