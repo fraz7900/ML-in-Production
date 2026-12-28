@@ -206,7 +206,7 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
       const differ: string[] = [];
       for (const day of DAYS) {
         const [a, b] = await Promise.all([blocks.answers(day), deletes.answers(day)]);
-        expect(b.length,`day ${day}: as many answers`).toBe(a.length);
+        expect(b.length, `day ${day}: as many answers`).toBe(a.length);
         a.forEach((line, i) => { if (line !== b[i]) differ.push(`blocks:  ${line}\ndeletes: ${b[i]}`); });
         // Not the same because both are empty: what stays is there to be seen.
         const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
