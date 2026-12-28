@@ -12,6 +12,12 @@ describe("the shapes of small files (T-056)", () => {
     expect(FileId.parse(id)).toBe(id);
   });
 
+  it("refuses an id of another length, with other letters or with something behind it", () => {
+    for (const wrong of ["fil_", `fil_${key.slice(1)}`, `fil_${"A".repeat(65)}`, `fil_${key}\n`, `fil_${key}/x`, `Fil_${key}`, ` fil_${key}`]) {
+      expect(FileId.safeParse(wrong).success, JSON.stringify(wrong)).toBe(false);
+    }
+  });
+
   it("keeps a file's id apart from every other id", () => {
     expect(FileId.safeParse(newOpaqueId("msg")).success).toBe(false);
     for (const other of [MessageId, AccountId]) expect(other.safeParse(newOpaqueId("fil")).success).toBe(false);

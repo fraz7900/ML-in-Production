@@ -1,9 +1,9 @@
 /**
  * Small files of a person (T-056). Only the shapes every kind of file shares; no route and no feature uses them yet.
  *
- * A file goes up as the plain body of its feature's own route, with its length and with an upload key in a header. It comes
- * down by its id. An id says nothing about the file or its owner, and knowing one gives no right to see the file: the server
- * asks its rule each time.
+ * A file goes up as the plain body of its feature's own route, with its type, its length and an upload key in headers. It
+ * comes down by its id. An id says nothing about the file or its owner, and knowing one gives no right to see the file: the
+ * server asks its rule each time.
  */
 import { z } from "zod";
 
