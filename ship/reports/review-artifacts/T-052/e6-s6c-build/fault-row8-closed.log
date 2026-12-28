@@ -1,0 +1,89 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (27 tests | 1 failed) 12445ms
+   ❯ staff are asked when what was there may be erased (27)
+     × asks about an account that was deleted while suspended: it is erased and never closed 297ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks about an account that was deleted while suspended: it is erased and never closed
+AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "cannot_tell",
++   "answer": "shown",
++   "view": {
++     "at": 2026-12-28T08:10:48.974Z,
++     "call": null,
++     "category": "other",
++     "context": "profile",
++     "decisions": [],
++     "friendship": null,
++     "keptBio": null,
++     "message": null,
++     "openedBefore": false,
++     "others": {
++       "byThisReporter": 0,
++       "categories": [],
++       "falseReports": 0,
++       "noBreach": 0,
++       "otherPeople": 0,
++       "reports": 0,
++     },
++     "preserved": false,
++     "reportId": "rpt_m9gv1JX8MPi3NpbeVGAwQX5l",
++     "reported": {
++       "accountId": "acct_rSzXG2xO1p-VioSsIHM0GUJW",
++       "bio": null,
++       "createdAt": 2026-12-28T09:10:48.964Z,
++       "deletedByPerson": true,
++       "handle": {
++         "unframed": "h87_MxGUJW",
++       },
++       "interests": [],
++       "languages": [],
++       "newerAccount": false,
++       "profileErased": true,
++       "reason": "rules",
++       "status": "suspended",
++       "until": null,
++     },
++     "reporter": {
++       "falseReports": 0,
++       "handle": {
++         "unframed": "h86_lxxTBf",
++       },
++       "noBreach": 0,
++       "people": 1,
++       "reports": 1,
++     },
++     "reporterBlocked": false,
++     "result": null,
++     "samePair": [
++       "rpt_m9gv1JX8MPi3NpbeVGAwQX5l",
++     ],
++     "words": null,
++     "youKnowThem": false,
++   },
+  }
+
+ ❯ src/staff/asked-erased.test.ts:161:50
+    159|     await step(about);
+    160|     const [reader, id] = [{ staff: "s1", account: me.id }, await t.rep…
+    161|     expect(await readReport(t.pool, reader, id)).toEqual({ answer: "ca…
+       |                                                  ^
+    162|     expect(await declineReport(t.pool, reader, id)).toEqual({ answer: …
+    163|     expect(await t.shown(readReport(t.pool, reader, id, { confirmed: t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  04:10:42
+   Duration  13.32s (tests 94%, transform 4%, import 2%)
+

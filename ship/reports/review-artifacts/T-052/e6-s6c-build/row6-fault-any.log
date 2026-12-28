@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/call-step.test.ts (17 tests | 1 failed | 16 skipped) 1386ms
+   × does not try a smaller batch after another error 206ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > does not try a smaller batch after another error
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/safety/erase/call-step.test.ts:262:120
+    260|   await removed(p.id, 49);
+    261|   await line(-48);
+    262|   expect(await attempts("RAISE SQLSTATE '22012';", () => expect(step(p…
+       |                                                                                                                        ^
+    263|   expect((await snapshot(ids))[0]).toHaveLength(2);
+    264| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  04:02:36
+   Duration  2.47s (tests 59%, transform 26%, import 15%)
+

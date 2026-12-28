@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/profile-step.test.ts (23 tests | 1 failed | 22 skipped) 1090ms
+   ❯ profile erasure step (23)
+     × leaves each column that the map calls emptied or reset with its erased value 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+AssertionError: expected { interests: [], languages: [], …(13) } to deeply equal { interests: [], languages: [], …(13) }
+
+- Expected
++ Received
+
+@@ -10,8 +10,8 @@
+    "languages": [],
+    "practice_requests": false,
+    "profile_set": false,
+    "quiet_hours": null,
+    "receive_calls": false,
+-   "s6c_fault": null,
++   "s6c_fault": "kept words",
+    "terms_version": null,
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:86:81
+     84|     expect(await step(id)).toBe(true);
+     85|     const after = await accountRow(id);
+     86|     expect(Object.fromEntries(marked.map((column) => [column, after[co…
+       |                                                                                 ^
+     87|   });
+     88|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 skipped (23)
+   Start at  04:05:27
+   Duration  1.81s (tests 63%, transform 24%, import 13%)
+

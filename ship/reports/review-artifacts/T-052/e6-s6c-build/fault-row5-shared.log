@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.erase-key.test.ts (11 tests | 1 failed | 10 skipped) 244ms
+   ❯ T-052: the erasing call step's key (11)
+     × passes the real sources 243ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > passes the real sources
+AssertionError: expected [ 'db.ts' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "db.ts",
++ ]
+
+ ❯ src/lock-sites.erase-key.test.ts:29:38
+     27| describe("T-052: the erasing call step's key", () => {
+     28|   it("passes the real sources", () => {
+     29|     expect(eraseRules(production())).toEqual([]);
+       |                                      ^
+     30|   });
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  04:06:51
+   Duration  381ms (tests 80%, transform 16%, import 3%, worker 1%)
+

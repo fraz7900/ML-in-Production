@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 2 failed | 19 skipped) 1909ms
+   ❯ T2 old friend calls (22)
+     × the action door answers 404 when the ringing call is deleted between the look and the lock 373ms
+     × the token door answers 404 when the accepted call is deleted between the look and the lock 287ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > the action door answers 404 when the ringing call is deleted between the look and the lock
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > the token door answers 404 when the accepted call is deleted between the look and the lock
+AssertionError: expected [ 503, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   503,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:285:27
+    283|         await db.query("DELETE FROM calls WHERE id = $1", [call.id]);
+    284|       }, async () => { await delay(150); return knock(door, call.calle…
+    285|       expect(wire(reply)).toEqual(missing);
+       |                           ^
+    286|     });
+    287|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 19 skipped (22)
+   Start at  04:13:06
+   Duration  2.60s (tests 76%, transform 15%, import 9%)
+

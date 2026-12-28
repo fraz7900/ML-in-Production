@@ -56,3 +56,5 @@ After S6b2 nothing changes on a server by itself either: it does what `ERASING` 
 **Faults, checks, work rules, read-back:** as in `e6-s6a-brief.md`, with scratch `data/t052-s6b/`, databases `yaarian_t052s6b_test` and
 `yaarian_t052s6b_guard_test`, and faults of your own for each numbered point above. Plan the cut before you write: tell me in the read-back
 what goes into which of the two, with your estimate of lines.
+
+**From S6c:** one call of the call step can last about twice its limit (a second try with a batch of 1 after `57014`): the time budget of a minute counts with it.

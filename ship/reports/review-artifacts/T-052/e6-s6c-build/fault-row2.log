@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/consent-step.test.ts (14 tests | 1 failed | 13 skipped) 1185ms
+   ❯ eraseConsentStep (T-052 S4) (14)
+     × holds no pair key while it waits for the era row 1184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > holds no pair key while it waits for the era row
+AssertionError: expected [ { keys: 3 } ] to deeply equal [ { keys: +0 } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "keys": 0,
++     "keys": 3,
+    },
+  ]
+
+ ❯ src/safety/erase/consent-step.test.ts:157:18
+    155|         FROM pg_stat_activity a WHERE a.application_name = current_sch…
+    156|     });
+    157|     expect(held).toEqual([{ keys: 0 }]);
+       |                  ^
+    158|     expect(done.status).toBe("deleted_batch");
+    159|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 skipped (14)
+   Start at  04:04:25
+   Duration  1.97s (tests 62%, transform 24%, import 13%)
+

@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (27 tests | 1 failed) 19007ms
+   ❯ staff are asked when what was there may be erased (27)
+     × sees an erasing that commits just before the row of the two is read 557ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > sees an erasing that commits just before the row of the two is read
+AssertionError: expected { answer: 'shown', view: { …(19) } } to match object { view: { friendship: 'not_stored' } }
+(42 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "view": {
+-     "friendship": "not_stored",
++     "friendship": null,
+    },
+  }
+
+ ❯ src/staff/asked-erased.test.ts:151:72
+    149|     await t.friends(p.by, p.about);
+    150|     const stop = before(where, async () => { await erase(p.about); awa…
+    151|     expect(await readReport(stop.pool, p.reader, p.id, { confirmed }))…
+       |                                                                        ^
+    152|     expect(stop.met()).toBe(1);
+    153|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  04:10:16
+   Duration  19.85s (tests 96%, transform 3%, import 1%)
+

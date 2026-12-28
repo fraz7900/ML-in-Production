@@ -7461,3 +7461,9 @@ Built at f6f7da49 with 521 added lines (87 source, 434 tests), over the limit of
 - **T-056 A4, note (2026-12-28 03:27, orchestrator):** Opus round 1 PASS at `a3d7a013` (T-056.8), three MINOR (F-T-056-200, 201, 202), all for the next change of the file clean: with A5 if A4 is in main by then, else with A7, in any case before a kind of file is allowed. Astra follows (ids 220 to 239).
 
 - **T-052 S6a, note (2026-12-28 03:47, orchestrator):** built and read whole: S6a1 `96d00d4ce51a674bdd2295e6eb530c913b82f40b` (base 3856cd4b, 316 added), S6a2 `be5f65ddb667abc1edb3946ce528f59356a1f28c` (on S6a1, 342 added, migration 047). Real step with 4 M messages: 6 to 32 ms (before the indexes: over 1 s). Reviews with `e6-s6a-review-brief.md` once S2b, T4, S4 and S5 have both passes. Evidence `e6-s6a-build/`.
+
+- **T-052 S6c, note (2026-12-28 03:59, orchestrator):** started now with Sonnet on claude5 and not with Helium tonight (exception to D-237, D-281): Gemini's week is at 12 % of its rest with a stop at 10 %, the seat is free until the reviewer seats return at 05:31, and Helium still gets A5 tonight. Base 3856cd4b.
+
+- **T-052 S6a, note (2026-12-28 04:03, orchestrator):** the Opus review of S6a1 and S6a2 starts now, before the second reviews of the parts below (changes my note of today). Reason: the seat on claude3 is free, and with merge commits (D-598) both heads stay as they are if the parts pass unchanged. If a part changes, S6a is joined again and gets two short looks at the new head (D-484), as every joined head does.
+
+- **T-052 S6c, note (2026-12-28 04:25, orchestrator):** built (269 added lines, base 3856cd4b), read whole, no objection: `a3eb40bc93ae74c3376ce877530b278c3a254914` on `agent/T-052-s6c-guards`. All eleven rows are in. Joins with S6a2 without conflict. Review brief `e6-s6c-review-brief.md`; ids Opus 1600 to 1619, Astra 1620 to 1639. Evidence `e6-s6c-build/`.

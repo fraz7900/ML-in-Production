@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/call-step.test.ts (17 tests | 1 failed) 5896ms
+   × takes one call when a batch of 50 does not fit in its time 1132ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time
+AssertionError: promise rejected "error: canceling statement due to stateme… { …(15) }" instead of resolving
+ ❯ src/safety/erase/call-step.test.ts:251:55
+    249|     CREATE TRIGGER s6c_slow AFTER DELETE ON calls FOR EACH ROW EXECUTE…
+    250|   try {
+    251|     expect(await attempts("", () => expect(step(p.id)).resolves.toEqua…
+       |                                                       ^
+    252|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    253|   } finally {
+ ❯ attempts src/safety/erase/call-step.test.ts:236:11
+ ❯ src/safety/erase/call-step.test.ts:251:12
+
+Caused by: error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+ ❯ statementTimeoutMs src/safety/erase/call-step.ts:51:25
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseCallStep src/safety/erase/call-step.ts:35:14
+ ❯ attempts src/safety/erase/call-step.test.ts:236:5
+ ❯ src/safety/erase/call-step.test.ts:251:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 195, severity: 'ERROR', code: '57014', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "SELECT pg_sleep(0.03)"
+PL/pgSQL function s6c_slow() line 1 at PERFORM', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  04:02:10
+   Duration  6.77s (tests 88%, transform 7%, import 4%)
+

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/profile-step.test.ts (23 tests | 1 failed | 22 skipped) 1062ms
+   ❯ profile erasure step (23)
+     × leaves each column that the map calls emptied or reset with its erased value 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+AssertionError: expected [ 'age_assurance', 'bio', …(13) ] to deeply equal [ 'age_assurance', 'bio', …(12) ]
+
+- Expected
++ Received
+
+@@ -10,7 +10,8 @@
+    "languages",
+    "practice_requests",
+    "profile_set",
+    "quiet_hours",
+    "receive_calls",
++   "s6c_fault",
+    "terms_version",
+  ]
+
+ ❯ src/safety/erase/profile-step.test.ts:79:32
+     77|     const marked = eraseMap.accounts!.columns.filter(([, word]) => wor…
+     78|       .flatMap(([columns]) => columns);
+     79|     expect([...marked].sort()).toEqual(Object.keys(erased).sort());
+       |                                ^
+     80|     const id = await seed("closed", 673, true);
+     81|     const before = await accountRow(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 skipped (23)
+   Start at  04:05:21
+   Duration  2.19s (tests 52%, transform 34%, import 15%)
+
