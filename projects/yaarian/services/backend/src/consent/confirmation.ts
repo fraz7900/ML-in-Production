@@ -16,7 +16,8 @@ export async function confirmOffer(db: PoolClient, friendship: FriendRow, viewer
   // The row lock is the last wait of a confirm (the lock its UPDATE takes anyway), so the expiry and everything below are decided after
   // it, on the row read under it (F-T-029-2441). Nothing is locked after it, and every other taker of this row takes the pair keys (the
   // era barrier: the era row FOR UPDATE) before it, so no holder of the row ever waits for a lock this transaction holds.
-  const current = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [friendship.id]))!;
+  const current = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1 FOR NO KEY UPDATE", [friendship.id]);
+  if (!current) throw new HttpError(404, "not_found");
   if (Date.now() >= offered.expiresAt) throw new HttpError(410, "receipt_expired");
   const side = viewerSide(current, viewer);
   if (offered.generation !== current[`consent_generation_${side}`]) throw new HttpError(409, "conflict");
