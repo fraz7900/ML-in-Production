@@ -1,0 +1,28 @@
+NOT NULL emptied [
+  'accounts.interests',
+  'accounts.languages',
+  'accounts.bio',
+  'accounts.terms_version'
+]
+counts 29 211
+friendships consents_friendship_id_fkey
+calls call_participants_call_id_fkey
+talk_requests calls_talk_request_binding_fkey
+consent_owners consent_writers_friendship_id_account_id_fkey
+sessions 1
+invitations 1
+friend_requests 1
+messages 1
+consent_ops 1
+consent_writers 1
+consent_owners 2
+consents 1
+pair_notice 1
+room_cleanup 1
+room_provisioning 1
+call_participants 1
+calls 2
+talk_requests 1
+friendships 1
+call_attendance 1
+all counts zero [ { reports: '2', refs: '2', pending: '1', expired_hashes: '1' } ]

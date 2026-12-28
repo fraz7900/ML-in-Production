@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.pstatic-s5d2.test.ts (134 tests) 22006ms
+   ✓ S5d-2 (P-static): backend-wide no account row lock (44)
+     ✓ the real production sources pass with zero violations 363ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 315ms
+     ✓ F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 340ms
+     ✓ rejects deleted helper lockAccounts anywhere, including aliased 408ms
+     ✓ rejects deleted helper lockFriendship anywhere, including aliased 412ms
+   ✓ S5d-2 (P-static): a lock that mentions accounts is refused (25)
+     ✓ F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 382ms
+   ✓ T-048 S3a: the replacement key and the exclusive account key (65)
+     ✓ rejects the replacement key in the status helper, and allows the shared account key anywhere 326ms
+ ✓ src/lock-sites.one-live-call.test.ts (55 tests) 8781ms
+ ✓ src/t1-ended-pair.test.ts (33 tests) 36498ms
+   ✓ T1 open friendship routes (33)
+     ✓ answers with the same status and body for all unavailable friendships 8519ms
+     ✓ preserves accept replies after cancel, a live ring on a removed friendship, and block 328ms
+     ✓ v3 GET waits for an open pair and skips the key for an ended pair 4073ms
+     ✓ v3 PUT waits for an open pair and skips the key for an ended pair 4106ms
+     ✓ v3 confirm waits for an open pair and skips the key for an ended pair 4071ms
+     ✓ v3 GET answers 404 when its friendship vanishes during the wait 2072ms
+     ✓ v3 PUT answers 404 when its friendship vanishes during the wait 2145ms
+     ✓ v3 confirm answers 404 when its friendship vanishes during the wait 2064ms
+     ✓ v3 GET answers 404 when S4 clears consent during the wait 2072ms
+     ✓ v3 PUT answers 404 when S4 clears consent during the wait 2129ms
+     ✓ v3 confirm answers 404 when S4 clears consent during the wait 2129ms
+ ✓ src/lock-sites.talk.test.ts (39 tests) 9118ms
+   ✓ talk keys in the lock-site scan (S0-13) (37)
+     ✓ accepts the create: pair keys, talk keys, then the rows 445ms
+     ✓ reads a statement kept in a constant, and follows calls and other names 1324ms
+     ✓ follows the callers of a function that takes them 396ms
+     ✓ refuses them outside talk/, and the key shape outside its helper 373ms
+ ✓ src/lock-sites.rooms-s4.test.ts (40 tests) 5260ms
+ ✓ src/lock-sites.calls-s5c.test.ts (34 tests) 4341ms
+   ✓ S0-9: POST /v1/calls and lockCall take no account row lock (25)
+     ✓ the real sources pass, and the judged route and function exist 342ms
+ ✓ src/lock-sites.aliases.test.ts (27 tests) 4611ms
+   ✓ S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only (8)
+     ✓ through every alias form: a plain account read 855ms
+     ✓ through every alias form: a lock on calls only 871ms
+ ✓ src/lock-sites.staff.test.ts (21 tests) 3124ms
+ ✓ src/lock-sites.alias-sides.test.ts (16 tests) 2444ms
+ ✓ src/lock-sites.notice.test.ts (13 tests) 1836ms
+   ✓ notice key R in the lock-site scan (S0-7) (13)
+     ✓ accepts the real sources and a job that takes only R 338ms
+ ✓ src/lock-sites.consent-s5b.test.ts (13 tests) 1763ms
+ ✓ src/lock-sites.safety-s5a.test.ts (11 tests) 1648ms
+   ✓ S0-11: report route (11)
+     ✓ the real sources pass, and the judged route exists 324ms
+ ✓ src/lock-sites.calls-lockcall.test.ts (13 tests) 1741ms
+ ✓ src/lock-sites.c-key.test.ts (8 tests) 1900ms
+   ✓ C key in the lock-site scan (D-182) (7)
+     ✓ accepts the real sources and a keyed caller 332ms
+ ✓ src/lock-sites.calls-modes.test.ts (5 tests) 752ms
+ ✓ src/lock-sites.s2a.test.ts (3 tests) 467ms
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts (70 tests) 250ms
+ ✓ src/lock-sites.round2-astra.test.ts (10 tests) 61ms
+
+ Test Files  18 passed (18)
+      Tests  545 passed (545)
+   Start at  18:34:34
+   Duration  55.04s (tests 98%, import 1%, transform 1%)
+

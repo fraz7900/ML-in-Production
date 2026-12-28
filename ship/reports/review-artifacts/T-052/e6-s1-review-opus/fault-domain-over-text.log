@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 2625ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated columns and prevents sensitive text samples 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Give accounts.real_name a statistics word in safety/erase/map.ts: off or sampled with a reason: expected undefined to be defined
+ ❯ src/safety/erase/map.test.ts:86:110
+     84|           actual.delete(name);
+     85|           if (row.sampleable) {
+     86|             expect(statistics, `Give ${name} a statistics word in ${ma…
+       |                                                                                                              ^
+     87|             expect(reason.trim(), `Explain the statistics decision for…
+     88|           }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:48:36
+   Duration  3.83s (tests 70%, transform 18%, import 12%)
+

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 1471ms
+   × keeps the erasure map as plain data 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps the erasure map as plain data
+Error: Keep ArrowFunction out of the erasure map
+ ❯ check src/safety/erase/map.test.ts:18:13
+     16|         || ts.isFunctionLike(node) || ts.isCallExpression(node) || ts.…
+     17|         || ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplat…
+     18|       throw new Error(`Keep ${ts.SyntaxKind[node.kind]} out of the era…
+       |             ^
+     19|     }
+     20|     ts.forEachChild(node, check);
+ ❯ visitNode2 ../../node_modules/typescript/lib/typescript.js:32551:18
+ ❯ forEachChildInVariableDeclaration ../../node_modules/typescript/lib/typescript.js:32613:123
+ ❯ Object.forEachChild ../../node_modules/typescript/lib/typescript.js:33072:35
+ ❯ check src/safety/erase/map.test.ts:20:8
+ ❯ visitNodes ../../node_modules/typescript/lib/typescript.js:32559:22
+ ❯ forEachChildInVariableDeclarationList ../../node_modules/typescript/lib/typescript.js:32778:12
+ ❯ Object.forEachChild ../../node_modules/typescript/lib/typescript.js:33072:35
+ ❯ check src/safety/erase/map.test.ts:20:8
+ ❯ visitNode2 ../../node_modules/typescript/lib/typescript.js:32551:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 12 passed (13)
+   Start at  18:51:05
+   Duration  10.47s (tests 84%, import 10%, transform 6%)
+

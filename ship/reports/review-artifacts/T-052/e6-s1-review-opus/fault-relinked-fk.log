@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 2097ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated foreign keys and their ordered links 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links
+AssertionError: Correct or remove foreign key reports.reports_call_id_fkey in safety/erase/map.ts: expected 'call_id → calls(id)' to be 'call_id → call_refs(id)' // Object.is equality
+
+Expected: "call_id → call_refs(id)"
+Received: "call_id → calls(id)"
+
+ ❯ src/safety/erase/map.test.ts:116:89
+    114|       for (const [key, [link]] of Object.entries(entry.foreignKeys ?? …
+    115|         const name = `${table}.${key}`;
+    116|         expect(actual.get(name), `Correct or remove foreign key ${name…
+       |                                                                                         ^
+    117|         actual.delete(name);
+    118|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:48:28
+   Duration  3.26s (tests 66%, transform 19%, import 15%)
+

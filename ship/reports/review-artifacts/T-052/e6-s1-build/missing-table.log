@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (5 tests | 2 failed) 991ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated tables 6ms
+     × names exactly the migrated columns and prevents sensitive text samples 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables
+AssertionError: Add table schema_migrations to safety/erase/map.ts: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/map.test.ts:40:80
+     38|     const actual = new Set(rows.map(({ name }) => name));
+     39|     for (const name of actual) {
+     40|       expect(Object.hasOwn(eraseMap, name), `Add table ${name} to ${ma…
+       |                                                                                ^
+     41|     }
+     42|     for (const name of Object.keys(eraseMap)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'schema_migrations.filename' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "schema_migrations.filename",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:78:80
+     76|       }
+     77|     }
+     78|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  18:31:34
+   Duration  1.79s (tests 58%, transform 29%, import 13%)
+

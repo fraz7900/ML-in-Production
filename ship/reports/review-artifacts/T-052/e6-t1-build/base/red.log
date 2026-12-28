@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t1-ended-pair.test.ts (33 tests | 22 failed) 39752ms
+   ❯ T1 open friendship routes (33)
+     × answers with the same status and body for all unavailable friendships 10820ms
+     ✓ preserves accept replies after cancel, a live ring on a removed friendship, and block 384ms
+     × chat GET waits for an open pair and skips the key for an ended pair 112ms
+     × chat POST waits for an open pair and skips the key for an ended pair 151ms
+     × v1 GET waits for an open pair and skips the key for an ended pair 118ms
+     × v1 PUT waits for an open pair and skips the key for an ended pair 121ms
+     × v2 GET waits for an open pair and skips the key for an ended pair 132ms
+     × v2 PUT waits for an open pair and skips the key for an ended pair 116ms
+     × v2 confirm waits for an open pair and skips the key for an ended pair 111ms
+     × v3 GET waits for an open pair and skips the key for an ended pair 4113ms
+     × v3 PUT waits for an open pair and skips the key for an ended pair 4113ms
+     × v3 confirm waits for an open pair and skips the key for an ended pair 4128ms
+     ✓ call create waits for an open pair and skips the key for an ended pair 155ms
+     × chat GET answers 404 when its friendship vanishes during the wait 112ms
+     × chat POST answers 404 when its friendship vanishes during the wait 105ms
+     × v1 GET answers 404 when its friendship vanishes during the wait 104ms
+     × v1 PUT answers 404 when its friendship vanishes during the wait 100ms
+     × v2 GET answers 404 when its friendship vanishes during the wait 128ms
+     × v2 PUT answers 404 when its friendship vanishes during the wait 96ms
+     × v2 confirm answers 404 when its friendship vanishes during the wait 115ms
+     × v3 GET answers 404 when its friendship vanishes during the wait 2084ms
+     × v3 PUT answers 404 when its friendship vanishes during the wait 2077ms
+     × v3 confirm answers 404 when its friendship vanishes during the wait 2119ms
+     × call create answers 404 when its friendship vanishes during the wait 116ms
+     ✓ v1 GET answers 404 when S4 clears consent during the wait 81ms
+     ✓ v1 PUT answers 404 when S4 clears consent during the wait 81ms
+     ✓ v2 GET answers 404 when S4 clears consent during the wait 87ms
+     ✓ v2 PUT answers 404 when S4 clears consent during the wait 90ms
+     ✓ v2 confirm answers 404 when S4 clears consent during the wait 91ms
+     ✓ v3 GET answers 404 when S4 clears consent during the wait 2103ms
+     ✓ v3 PUT answers 404 when S4 clears consent during the wait 2104ms
+     ✓ v3 confirm answers 404 when S4 clears consent during the wait 2110ms
+     ✓ accept answers 404 when the call vanishes during the wait 127ms
+
+ Test Files  1 failed (1)
+      Tests  22 failed | 11 passed (33)
+   Start at  18:29:38
+   Duration  40.80s (tests 98%, transform 2%, import 1%)
+

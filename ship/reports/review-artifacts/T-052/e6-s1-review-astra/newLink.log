@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED newLink ok
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 1600ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated foreign keys and their ordered links 14ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:48:25
+   Duration  2.93s (tests 56%, transform 25%, import 19%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links
+AssertionError: Add the missing foreign keys to safety/erase/map.ts: expected { Object (reports.more_links) } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "reports.more_links": "closed_by → accounts(id)",
++ }
+
+ ❯ src/safety/erase/map.test.ts:120:86
+    118|       }
+    119|     }
+    120|     expect(Object.fromEntries(actual), `Add the missing foreign keys t…
+       |                                                                                      ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

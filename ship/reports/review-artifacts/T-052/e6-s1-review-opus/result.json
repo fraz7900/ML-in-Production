@@ -1,0 +1,116 @@
+{
+ "head": "078b74bf28f63b364670fa6b16882e7dbe0a8eab",
+ "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+ "verdict": "PASS",
+ "summary": "PASS. Opus O, T-052 E6 part 2 slice S1, round 1, full. No BLOCKER, no MAJOR, 9 MINOR. All 29 tables, 211 columns, 34 foreign keys and 8 index expressions were compared with the 41 migration files, the code that writes them and design section 6: no column has a wrong disposition or a wrong step. The facts for S2 are right and complete, tried on filled tables. The words 'sampled' and the plain-data test hold less than they seem to: personal text can be declared sampled with any phrase, several kinds of column and object are not seen, and the forbidden condition can stand in map.ts as a string. For S6: samples of erased pairs stay in pg_statistic even after ANALYZE of an empty table, and a linked invitation code made late holds up the count past day 30.",
+ "findings": [
+  {
+   "id": "F-T-052-900",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+   "line": 224,
+   "title": "The permanent-end condition can hide in map.ts, which both older scans now skip",
+   "evidence": "[ordinary mistake] Three forms added to map.ts leave map.test.ts, ended.test.ts and f6b-hold.test.ts green (13 of 13): an exported string \"LEAST(f.removed_at, a.closed_at, e.asked_at, a.barred_at) < line\"; a whole lower-case select as a string; and export { endedForGoodAtSql as ... } from \"./ended.js\". The plain-data test forbids imports but not re-exports, and matches SQL words in capitals only. Loaded: the same string with WHERE, and the re-export with an arrow beside it, are red. Repair: allow exactly one exported value, eraseMap, forbid ExportDeclaration, and run the two scans' patterns on each single string of map.ts instead of skipping the file.",
+   "test": "python3 data/t052-s1-o/faults.py condition-as-string condition-lower-case condition-re-exported proof-string proof-re-export",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-901",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 87,
+   "title": "Personal text passes as 'sampled' with any phrase",
+   "evidence": "[ordinary mistake] A new column accounts.real_name text with the words \"stays\", \"x\", \"sampled\" is green. So is accounts.bio with statistics switched on again (100) and its word changed to sampled, although its own reason still says 'personal prose'. A new text column is red by default, so it takes a wrong word by a person; that is why this is MINOR. Repair: a short closed list of sampling reasons (opaque id, catalog code, fixed word, version, file name) in place of a free phrase, and the 13 columns and the index expression that design section 4 wants off named in the test itself.",
+   "test": "python3 data/t052-s1-o/faults.py sampled-empty-phrase bio-relabelled proof-bio",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-902",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 67,
+   "title": "Some column types and extended statistics are never asked for a statistics word",
+   "evidence": "[ordinary mistake] Green with an empty reason and no statistics word: inet, date (a birthday), bigint (a phone number), a domain over jsonb, a domain over text[], a composite type with text, tsvector. A domain over plain text is caught. CREATE STATISTICS (mcv) ON (lower(text)), sender FROM messages is green too, and after ANALYZE pg_stats_ext holds sender and message text side by side, although the column's own statistics are off. None of these exists in the 41 migration files. The empty reason also passes for every column outside text, json and bytea, while the brief asks a reason for each column. Repair: turn the check round (only bool, numbers, timestamptz and uuid need no word), ask a reason everywhere, and expect pg_statistic_ext to be empty.",
+   "test": "python3 data/t052-s1-o/faults.py inet-and-birthday domain-over-jsonb domain-over-text-array composite-and-tsvector extended-statistics proof-extended domain-over-text; data/t052-s1-o/probe.log, last lines",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-903",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 53,
+   "title": "A materialized view, a table in another schema and a changed ON DELETE rule stay unseen",
+   "evidence": "[ordinary mistake] A materialized view with a copy of all message texts is green: it is storage that no step empties. A table in another schema is green. messages_friendship_id_fkey changed to ON DELETE CASCADE is green: the link does not contain the rule, so removing a friendship would then remove messages unbatched, or reports if it were their key. Today one key cascades (consent_ops to consent_writers) and only its prose says so. Caught: a new table, partitions, a generated column, a key that points to another table. Harmless today: one plain view (room_reconciliation), two sequences, two dropped columns of room_cleanup without personal data. Repair: relkind 'm' and 'f' in the table query, confdeltype in the link; the other schema can stay a sentence.",
+   "test": "python3 data/t052-s1-o/faults.py materialized-view other-schema cascade-rule proof-matview proof-schema proof-cascade",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-904",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 37,
+   "title": "Contradicting words pass: a column that stays in a table that goes, and any exemption from the count",
+   "evidence": "[ordinary mistake] messages.text with \"stays\", \"Keep.\" and the step chat is green although its rows are deleted. messages with countBeforeFinish false and countExemption \"x\" is green. No table uses countExemption today, and countBeforeFinish is true exactly where the word is goes, so both fields can be left out until somebody needs one. Repair: in a table that goes, allow a column only goes, emptied or reset; drop countExemption or name the exempt tables in the test.",
+   "test": "python3 data/t052-s1-o/faults.py stays-with-reason exempt-from-count; data/t052-s1-o/probe2.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-905",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.ts",
+   "line": 103,
+   "title": "Samples of erased pairs stay in pg_statistic, also after ANALYZE of the emptied table",
+   "evidence": "[missing context] Three pairs, ANALYZE, all their rows deleted, ANALYZE again: PostgreSQL 16 writes no new statistics for an empty table, so pg_stats still shows account ids of friendships, calls, friend_requests and messages.sender, their call, request and message ids, and the times of messages and calls. In this small ordered example the pairs can even be read off, because both columns have correlation 1; in a larger table they cannot. The account ids stay in the shell anyway, but 'who with whom and when' is what the steps erase. No text, name or hash is among them. Design section 4 switches off only texts, names and hashes, so the map follows the design. For S2 or S6, the orchestrator decides: statistics 0 for the id and time columns of these tables before the first data, or a sentence that it is accepted. ANALYZE as part of the last step is not enough.",
+   "test": "NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_t052s1o_test tsx data/t052-s1-o/probe.mts; section 'samples of rows that are gone' in probe.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-906",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.ts",
+   "line": 204,
+   "title": "A linked invitation code made after day 15 holds the count above zero past day 30",
+   "evidence": "[missing context] invitations is counted before the end and is emptied by 'receipts', which removes a row only when the code is used or a day after its expiry. Staff codes last 14 days (staff/menu.ts INVITE_DAYS). A linked code made on day 20 after the deletion is still there on the promised day: due 2027-01-06, row goes 2027-01-11. If S6 counts as the map says, erased_at comes late although nothing personal is left but the link. The map follows design section 6 here. The orchestrator decides for S6: a real use of countExemption, or the last step withdraws the code.",
+   "test": "NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_t052s1o_test tsx data/t052-s1-o/probe2.mts; last line of probe2.log",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-907",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.ts",
+   "line": 5,
+   "title": "What the profile step empties follows from a rule that stands only in the test",
+   "evidence": "[ordinary mistake] Whoever asks for columns with the step 'profile' or 'receipts' gets an empty list: the 14 account columns and the 2 receipt columns inherit the step of their table, and that rule is a comment in map.test.ts. S2 is the first reader and needs exactly these. With the rule, every step gives the right list. Also, Step and EraseTable are not exported, so a later slice can ask for a step that does not exist and gets nothing instead of a compile error. Repair: say the rule at the type in map.ts and export the two types.",
+   "test": "data/t052-s1-o/probe2.log, lines 'profile' and 'receipts'",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-908",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.ts",
+   "line": 294,
+   "title": "Staff ids are called opaque, but they are s1 to s999",
+   "evidence": "[ordinary mistake] staff_log.staff and reports.closed_by (line 250) hold ^s[0-9]{1,3}$ by their checks: short numbers that a person chooses for a named member of staff (STAFF_NAME), not opaque ids. Being sampled does no harm. Only the reason is wrong: 'staff number'.",
+   "test": "migration 037, lines staff CHECK and reports_result_check; src/staff/main.ts:53",
+   "decision": null
+  }
+ ]
+}

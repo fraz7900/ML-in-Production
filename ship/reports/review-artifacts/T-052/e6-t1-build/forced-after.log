@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED forced-after: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/consent-legacy-rise-stamps.test.ts
+FORCED SETTINGS HOLD
+stderr | src/consent-legacy-rise-stamps.test.ts > F-T-030-1941 legacy mutual-rise stamps > legacy rise authorizer reads both toggles and both stamps in one statement
+QUERIES [" SELECT f.*, a.status AS status_a, b.status AS status_b, EXISTS (SELECT 1 F"]
+
+ ✓ src/consent-legacy-rise-stamps.test.ts (30 tests | 29 skipped) 2700ms
+   ✓ F-T-030-1941 legacy mutual-rise stamps (30)
+     ✓ legacy rise authorizer reads both toggles and both stamps in one statement 649ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 29 skipped (30)
+   Start at  18:50:44
+   Duration  3.59s (tests 77%, transform 15%, import 7%)
+

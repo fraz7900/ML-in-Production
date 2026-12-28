@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED reordered ok
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 2281ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated foreign keys and their ordered links 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:48:28
+   Duration  3.57s (tests 66%, transform 20%, import 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links
+AssertionError: Correct or remove foreign key messages.messages_sender_fkey in safety/erase/map.ts: expected 'sender → call_refs(id)' to be 'sender → accounts(id)' // Object.is equality
+
+Expected: "sender → accounts(id)"
+Received: "sender → call_refs(id)"
+
+ ❯ src/safety/erase/map.test.ts:116:89
+    114|       for (const [key, [link]] of Object.entries(entry.foreignKeys ?? …
+    115|         const name = `${table}.${key}`;
+    116|         expect(actual.get(name), `Correct or remove foreign key ${name…
+       |                                                                                         ^
+    117|         actual.delete(name);
+    118|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

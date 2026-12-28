@@ -1,0 +1,237 @@
+linked at day 29 true [
+  {
+    staff: 's1',
+    after_account_id: 'acct_aaaaaaaaaaaaaaaaaaaaaaaa',
+    outlasts: true
+  }
+]
+account_erasures.account_id text -1 sampled stays Opaque account id identifies the deletion receipt.
+account_erasures.asked_at timestamp with time zone -1 - stays Request time and promised deadline.
+account_erasures.due_at timestamp with time zone -1 - stays Request time and promised deadline.
+account_erasures.sign_in_hash text 0 off emptied Receipt authentication hash expires after one day.
+account_erasures.sign_in_kept_until timestamp with time zone -1 - emptied Clear with the expired receipt hash.
+accounts.id text -1 sampled stays Opaque account id anchors the shell.
+accounts.lock_seq integer -1 - stays Shell ordering, lineage and lifecycle dates.
+accounts.line_id uuid -1 - stays Shell ordering, lineage and lifecycle dates.
+accounts.created_at timestamp with time zone -1 - stays Shell ordering, lineage and lifecycle dates.
+accounts.closed_at timestamp with time zone -1 - stays Shell ordering, lineage and lifecycle dates.
+accounts.barred_at timestamp with time zone -1 - stays Shell ordering, lineage and lifecycle dates.
+accounts.status text -1 sampled stays Fixed account status vocabulary.
+accounts.handle text 0 off stays Keep the chosen handle taken.
+accounts.interests text[] -1 sampled emptied Empty arrays of fixed catalog codes.
+accounts.languages text[] -1 sampled emptied Empty arrays of fixed catalog codes.
+accounts.bio text 0 off emptied Clear personal prose to the empty string required by NOT NULL.
+accounts.quiet_hours jsonb -1 sampled emptied Strict object of two UTC minute values; no text or identifiers.
+accounts.client_version text -1 sampled emptied Validated numeric app version.
+accounts.email_confirmed_at timestamp with time zone -1 - emptied Remove the email confirmation time.
+accounts.terms_version date -1 - emptied Remove the terms version date; S2 must address the current NOT NULL constraint.
+accounts.declared_adult boolean -1 - reset Use fixed values for the erased profile.
+accounts.receive_calls boolean -1 - reset Use fixed values for the erased profile.
+accounts.practice_requests boolean -1 - reset Use fixed values for the erased profile.
+accounts.call_settings_revision bigint -1 - reset Use fixed values for the erased profile.
+accounts.profile_set boolean -1 - reset Use fixed values for the erased profile.
+accounts.age_assurance text -1 sampled reset Fixed age-assurance vocabulary.
+accounts.suspended_until timestamp with time zone -1 - barred Keep the bar's end time until lifted.
+accounts.status_reason text -1 sampled barred Fixed staff reason vocabulary until the bar is lifted.
+accounts.install_hash text 0 off barred Keep the installation hash while barred; clear on closure.
+accounts.install_id uuid -1 - emptied Already constrained to be null.
+blocks.blocker text -1 sampled stays Opaque account ids preserve the block.
+blocks.target text -1 sampled stays Opaque account ids preserve the block.
+call_attendance.account_id text -1 sampled goes Opaque account, call and LiveKit ids.
+call_attendance.call_id text -1 sampled goes Opaque account, call and LiveKit ids.
+call_attendance.participant_sid text -1 sampled goes Opaque account, call and LiveKit ids.
+call_attendance.room_sid text -1 sampled goes Opaque account, call and LiveKit ids.
+call_attendance.joined_at timestamp with time zone -1 - goes Practice attendance times.
+call_attendance.left_at timestamp with time zone -1 - goes Practice attendance times.
+call_attendance.left_source text -1 sampled goes Fixed departure-source vocabulary.
+call_kind_restrictions.account_id text -1 sampled stays Opaque account id of the restricted person.
+call_kind_restrictions.kind text -1 sampled stays Fixed call-kind vocabulary.
+call_kind_restrictions.restricted_until timestamp with time zone -1 - stays Restriction deadline.
+call_kind_switches.kind text -1 sampled stays Fixed call-kind vocabulary.
+call_kind_switches.enabled boolean -1 - stays Server-wide switch and last update.
+call_kind_switches.updated_at timestamp with time zone -1 - stays Server-wide switch and last update.
+call_participants.account_id text -1 sampled goes Opaque account, call and media participant ids.
+call_participants.call_id text -1 sampled goes Opaque account, call and media participant ids.
+call_participants.identity text -1 sampled goes Opaque account, call and media participant ids.
+call_refs.id text -1 sampled stays Opaque call id without a person.
+calls.id text -1 sampled goes Opaque call, account, friendship and request ids.
+calls.caller text -1 sampled goes Opaque call, account, friendship and request ids.
+calls.callee text -1 sampled goes Opaque call, account, friendship and request ids.
+calls.friendship_id text -1 sampled goes Opaque call, account, friendship and request ids.
+calls.talk_request_id text -1 sampled goes Opaque call, account, friendship and request ids.
+calls.room_nonce text -1 sampled goes Opaque room nonce and LiveKit id.
+calls.room_sid text -1 sampled goes Opaque room nonce and LiveKit id.
+calls.kind text -1 sampled goes Fixed call and request state vocabulary.
+calls.state text -1 sampled goes Fixed call and request state vocabulary.
+calls.end_kind text -1 sampled goes Fixed call and request state vocabulary.
+calls.talk_request_expected_status text -1 sampled goes Fixed call and request state vocabulary.
+calls.created_at timestamp with time zone -1 - goes Call lifecycle times.
+calls.accepted_at timestamp with time zone -1 - goes Call lifecycle times.
+calls.ended_at timestamp with time zone -1 - goes Call lifecycle times.
+calls.planned_end_at timestamp with time zone -1 - goes Call lifecycle times.
+calls.ring_expires_at timestamp with time zone -1 - goes Call lifecycle times.
+calls.room_provisioned_once boolean -1 - goes Room lifecycle and token expiry.
+calls.room_ready_at timestamp with time zone -1 - goes Room lifecycle and token expiry.
+calls.room_retry_at timestamp with time zone -1 - goes Room lifecycle and token expiry.
+calls.latest_token_exp_at timestamp with time zone -1 - goes Room lifecycle and token expiry.
+calls.accept_session_digest text 0 off goes Digest binds acceptance to a session.
+consent_era.singleton boolean -1 - stays Current era and its change time.
+consent_era.era bigint -1 - stays Current era and its change time.
+consent_era.changed_at timestamp with time zone -1 - stays Current era and its change time.
+consent_ops.friendship_id text -1 sampled goes Opaque friendship and account ids.
+consent_ops.account_id text -1 sampled goes Opaque friendship and account ids.
+consent_ops.writer uuid -1 - goes Random writer and operation UUIDs.
+consent_ops.op uuid -1 - goes Random writer and operation UUIDs.
+consent_owners.friendship_id text -1 sampled goes Opaque friendship and account ids.
+consent_owners.account_id text -1 sampled goes Opaque friendship and account ids.
+consent_owners.own_version bigint -1 - goes Consent ordering and projection state.
+consent_owners.write_stamp bigint -1 - goes Consent ordering and projection state.
+consent_owners.confirmed_revision bigint -1 - goes Consent ordering and projection state.
+consent_owners.confirmed_value smallint -1 - goes Consent ordering and projection state.
+consent_owners.generation bigint -1 - goes Consent ordering and projection state.
+consent_owners.reply_seen_a bigint -1 - goes Consent ordering and projection state.
+consent_owners.reply_seen_b bigint -1 - goes Consent ordering and projection state.
+consent_writers.friendship_id text -1 sampled goes Opaque friendship and account ids.
+consent_writers.account_id text -1 sampled goes Opaque friendship and account ids.
+consent_writers.writer uuid -1 - goes Random writer UUID and ordering counters.
+consent_writers.high bigint -1 - goes Random writer UUID and ordering counters.
+consent_writers.last_off bigint -1 - goes Random writer UUID and ordering counters.
+consents.friendship_id text -1 sampled goes Opaque friendship and account ids.
+consents.account_id text -1 sampled goes Opaque friendship and account ids.
+erase_line.id integer -1 - stays Singleton key and monotonic cutoff time.
+erase_line.line timestamp with time zone -1 - stays Singleton key and monotonic cutoff time.
+friend_requests.id text -1 sampled goes Opaque request and account ids.
+friend_requests.sender text -1 sampled goes Opaque request and account ids.
+friend_requests.recipient text -1 sampled goes Opaque request and account ids.
+friend_requests.intro_language text -1 sampled goes Fixed language, interest, prompt and status codes.
+friend_requests.intro_interest text -1 sampled goes Fixed language, interest, prompt and status codes.
+friend_requests.intro_prompt_id text -1 sampled goes Fixed language, interest, prompt and status codes.
+friend_requests.status text -1 sampled goes Fixed language, interest, prompt and status codes.
+friend_requests.created_at timestamp with time zone -1 - goes Request timing and delivery state.
+friend_requests.expires_at timestamp with time zone -1 - goes Request timing and delivery state.
+friend_requests.held boolean -1 - goes Request timing and delivery state.
+friendships.id text -1 sampled goes Opaque friendship and account ids for final removal.
+friendships.account_a text -1 sampled goes Opaque friendship and account ids for final removal.
+friendships.account_b text -1 sampled goes Opaque friendship and account ids for final removal.
+friendships.since timestamp with time zone -1 - goes Bare relationship dates for final removal.
+friendships.removed_at timestamp with time zone -1 - goes Bare relationship dates for final removal.
+friendships.chat_erased_at timestamp with time zone -1 - goes Bare relationship dates for final removal.
+friendships.opener_asked_by text -1 sampled emptied Opaque account id from the accepted question.
+friendships.opener_interest text -1 sampled emptied Fixed catalog codes for the question.
+friendships.opener_language text -1 sampled emptied Fixed catalog codes for the question.
+friendships.opener_prompt_id text -1 sampled emptied Fixed catalog codes for the question.
+friendships.consent_confirmed_revision_a bigint -1 - emptied Clear projections and warmup.
+friendships.consent_confirmed_revision_b bigint -1 - emptied Clear projections and warmup.
+friendships.consent_confirmed_value_a smallint -1 - emptied Clear projections and warmup.
+friendships.consent_confirmed_value_b smallint -1 - emptied Clear projections and warmup.
+friendships.warmed_up_at timestamp with time zone -1 - emptied Clear projections and warmup.
+friendships.consent_generation_a bigint -1 - reset Zero the ordering counters.
+friendships.consent_generation_b bigint -1 - reset Zero the ordering counters.
+friendships.consent_write_stamp_a bigint -1 - reset Zero the ordering counters.
+friendships.consent_write_stamp_b bigint -1 - reset Zero the ordering counters.
+invitations.code_hash text 0 off goes Invitation credential hash.
+invitations.after_account_id text -1 sampled goes Opaque account id for a linked invitation.
+invitations.created_at timestamp with time zone -1 - goes Code issuance and expiry times.
+invitations.expires_at timestamp with time zone -1 - goes Code issuance and expiry times.
+livekit_inbox.event_id text -1 sampled operational Opaque LiveKit event, participant and Yaarian room ids.
+livekit_inbox.identity text -1 sampled operational Opaque LiveKit event, participant and Yaarian room ids.
+livekit_inbox.participant_sid text -1 sampled operational Opaque LiveKit event, participant and Yaarian room ids.
+livekit_inbox.room_name text -1 sampled operational Opaque LiveKit event, participant and Yaarian room ids.
+livekit_inbox.room_sid text -1 sampled operational Opaque LiveKit event, participant and Yaarian room ids.
+livekit_inbox.kind text -1 sampled operational Fixed event and work vocabulary.
+livekit_inbox.state text -1 sampled operational Fixed event and work vocabulary.
+livekit_inbox.work text -1 sampled operational Fixed event and work vocabulary.
+livekit_inbox.alerted boolean -1 - operational Webhook progress, timing and alerts.
+livekit_inbox.attempts integer -1 - operational Webhook progress, timing and alerts.
+livekit_inbox.completed_at timestamp with time zone -1 - operational Webhook progress, timing and alerts.
+livekit_inbox.event_created_at bigint -1 - operational Webhook progress, timing and alerts.
+livekit_inbox.received_at timestamp with time zone -1 - operational Webhook progress, timing and alerts.
+livekit_inbox.retry_at timestamp with time zone -1 - operational Webhook progress, timing and alerts.
+livekit_sweep_cursor.singleton boolean -1 - stays Singleton key.
+livekit_sweep_cursor.last_room text -1 sampled stays Opaque room id or initial empty cursor.
+messages.id text -1 sampled goes Opaque message, friendship and account ids.
+messages.friendship_id text -1 sampled goes Opaque message, friendship and account ids.
+messages.sender text -1 sampled goes Opaque message, friendship and account ids.
+messages.text text 0 off goes Personal message text.
+messages.sent_at timestamp with time zone -1 - goes Message time goes with the chat.
+pair_notice.friendship_id text -1 sampled goes Opaque friendship id.
+pair_notice.announced_a bigint -1 - goes Notice state for each side.
+pair_notice.announced_b bigint -1 - goes Notice state for each side.
+reports.id text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.reporter text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.target text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.message_id text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.call_id text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.closed_by text -1 sampled retained Opaque report, account, message, call and staff ids.
+reports.context text -1 sampled retained Fixed report and decision vocabulary.
+reports.category text -1 sampled retained Fixed report and decision vocabulary.
+reports.outcome text -1 sampled retained Fixed report and decision vocabulary.
+reports.bio text 0 off retained Personal text kept as report evidence or notes.
+reports.text text 0 off retained Personal text kept as report evidence or notes.
+reports.evidence_text text 0 off retained Personal text kept as report evidence or notes.
+reports.note text 0 off retained Personal text kept as report evidence or notes.
+reports.created_at timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.closed_at timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.opened_at timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.evidence_sent_at timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.retain_until timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.preserved_at timestamp with time zone -1 - retained Report lifecycle and preservation dates.
+reports.preserved boolean -1 - retained Report lifecycle and preservation dates.
+room_cleanup.call_id text -1 sampled operational Opaque call and LiveKit room ids.
+room_cleanup.stale_sid text -1 sampled operational Opaque call and LiveKit room ids.
+room_cleanup.alerted boolean -1 - operational Cleanup progress, timing and alerts.
+room_cleanup.attempts integer -1 - operational Cleanup progress, timing and alerts.
+room_cleanup.created_at timestamp with time zone -1 - operational Cleanup progress, timing and alerts.
+room_cleanup.retry_at timestamp with time zone -1 - operational Cleanup progress, timing and alerts.
+room_provisioning.call_id text -1 sampled operational Opaque call and room ids.
+room_provisioning.nonce text -1 sampled operational Opaque call and room ids.
+room_provisioning.kind text -1 sampled operational Fixed provisioning vocabulary.
+room_provisioning.state text -1 sampled operational Fixed provisioning vocabulary.
+room_provisioning.alerted boolean -1 - operational Provisioning progress, timing and alerts.
+room_provisioning.attempts integer -1 - operational Provisioning progress, timing and alerts.
+room_provisioning.released_at timestamp with time zone -1 - operational Provisioning progress, timing and alerts.
+room_provisioning.started_at timestamp with time zone -1 - operational Provisioning progress, timing and alerts.
+room_provisioning.updated_at timestamp with time zone -1 - operational Provisioning progress, timing and alerts.
+schema_migrations.filename text -1 sampled stays Version-controlled migration filename.
+sessions.account_id text -1 sampled goes Opaque account id.
+sessions.expires_at timestamp with time zone -1 - goes Session expiry time.
+sessions.token_hash text 0 off goes Session credential hash.
+staff_log.account_id text -1 sampled stays Opaque account, report and staff ids.
+staff_log.report_id text -1 sampled stays Opaque account, report and staff ids.
+staff_log.staff text -1 sampled stays Opaque account, report and staff ids.
+staff_log.action text -1 sampled stays Fixed staff action and reason vocabulary.
+staff_log.reason text -1 sampled stays Fixed staff action and reason vocabulary.
+staff_log.n bigint -1 - stays Audit order, action time and suspension deadline.
+staff_log.at timestamp with time zone -1 - stays Audit order, action time and suspension deadline.
+staff_log.suspended_until timestamp with time zone -1 - stays Audit order, action time and suspension deadline.
+talk_requests.id text -1 sampled goes Opaque request and account ids and validated random UUID key.
+talk_requests.requester text -1 sampled goes Opaque request and account ids and validated random UUID key.
+talk_requests.recipient text -1 sampled goes Opaque request and account ids and validated random UUID key.
+talk_requests.idempotency_key text -1 sampled goes Opaque request and account ids and validated random UUID key.
+talk_requests.kind text -1 sampled goes Fixed kind, state, language and prompt codes.
+talk_requests.status text -1 sampled goes Fixed kind, state, language and prompt codes.
+talk_requests.language text -1 sampled goes Fixed kind, state, language and prompt codes.
+talk_requests.prompt_id text -1 sampled goes Fixed kind, state, language and prompt codes.
+talk_requests.created_at timestamp with time zone -1 - goes Request timing and delivery state.
+talk_requests.expires_at timestamp with time zone -1 - goes Request timing and delivery state.
+talk_requests.closed_at timestamp with time zone -1 - goes Request timing and delivery state.
+talk_requests.held boolean -1 - goes Request timing and delivery state.
+[
+  { indexrelid: 'accounts_handle', expr: 'lower(handle)' },
+  {
+    indexrelid: 'pending_request_pair',
+    expr: 'LEAST(sender, recipient), GREATEST(sender, recipient)'
+  },
+  {
+    indexrelid: 'active_call_pair',
+    expr: 'LEAST(caller, callee), GREATEST(caller, callee)'
+  },
+  {
+    indexrelid: 'calls_one_live_per_person',
+    expr: "int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, (0)::bigint), hashtextextended(caller, (0)::bigint), '[]'::text), int8range(hashtextextended(callee, (0)::bigint), hashtextextended(callee, (0)::bigint), '[]'::text)])"
+  },
+  {
+    indexrelid: 'pending_talk_request_pair',
+    expr: 'LEAST(requester, recipient), GREATEST(requester, recipient)'
+  }
+]

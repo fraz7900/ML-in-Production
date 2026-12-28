@@ -1,0 +1,116 @@
+
+## emptied and NOT NULL
+["accounts.interests","accounts.languages","accounts.bio","accounts.terms_version"]
+
+## barred and NOT NULL
+[]
+
+## reset and NOT NULL
+["accounts.declared_adult","accounts.receive_calls","accounts.practice_requests","accounts.call_settings_revision","accounts.profile_set","accounts.age_assurance","friendships.consent_generation_a","friendships.consent_generation_b","friendships.consent_write_stamp_a","friendships.consent_write_stamp_b"]
+
+## map size
+{"tables":29,"columns":211,"fks":34,"expressions":8}
+
+## relations that are no table
+[{"relname":"room_reconciliation","relkind":"v"},{"relname":"staff_log_n","relkind":"S"},{"relname":"accounts_lock_seq_seq","relkind":"S"}]
+
+## ON DELETE other than NO ACTION
+[{"conname":"consent_ops_friendship_id_account_id_writer_fkey","confdeltype":"c"}]
+
+## dropped columns
+[{"relname":"room_cleanup","attname":"........pg.dropped.4........"},{"relname":"room_cleanup","attname":"........pg.dropped.5........"}]
+
+## types that need no statistics word
+[{"typname":"bool","typcategory":"B"},{"typname":"date","typcategory":"D"},{"typname":"int2","typcategory":"N"},{"typname":"int4","typcategory":"N"},{"typname":"int8","typcategory":"N"},{"typname":"timestamptz","typcategory":"D"},{"typname":"uuid","typcategory":"U"}]
+first: messages: 1 rows
+first: room_cleanup: 1 rows
+first: room_provisioning: 1 rows
+first: call_participants: 1 rows
+first: calls: REFUSED by call_participants_call_id_fkey
+first: call_attendance: 1 rows
+first: talk_requests: REFUSED by calls_talk_request_binding_fkey
+first: consent_ops: 1 rows
+first: consent_writers: 1 rows
+first: consent_owners: REFUSED by consent_writers_friendship_id_account_id_fkey
+first: consents: 2 rows
+first: pair_notice: 1 rows
+first: friendships: REFUSED by consents_friendship_id_fkey
+first: friend_requests: 1 rows
+first: sessions: 1 rows
+first: invitations: 1 rows
+without messages: friendships REFUSED by messages_friendship_id_fkey
+without room_cleanup: calls REFUSED by room_cleanup_call_id_fkey; talk_requests REFUSED by calls_talk_request_binding_fkey; friendships REFUSED by calls_friendship_id_fkey
+without room_provisioning: calls REFUSED by room_provisioning_call_id_fkey; talk_requests REFUSED by calls_talk_request_binding_fkey; friendships REFUSED by calls_friendship_id_fkey
+without call_participants: calls REFUSED by call_participants_call_id_fkey; talk_requests REFUSED by calls_talk_request_binding_fkey; friendships REFUSED by calls_friendship_id_fkey
+without calls: talk_requests REFUSED by calls_talk_request_binding_fkey; friendships REFUSED by calls_friendship_id_fkey
+without call_attendance: nothing refused
+without talk_requests: nothing refused
+without consent_ops: nothing refused
+without consent_writers: consent_owners REFUSED by consent_writers_friendship_id_account_id_fkey; friendships REFUSED by consent_owners_friendship_id_fkey
+without consent_owners: friendships REFUSED by consent_owners_friendship_id_fkey
+without consents: friendships REFUSED by consents_friendship_id_fkey
+without pair_notice: friendships REFUSED by pair_notice_friendship_id_fkey
+without friendships: nothing refused
+without friend_requests: nothing refused
+without sessions: nothing refused
+without invitations: nothing refused
+in order: messages: 1 rows
+in order: room_cleanup: 1 rows
+in order: room_provisioning: 1 rows
+in order: call_participants: 1 rows
+in order: calls: 2 rows
+in order: call_attendance: 1 rows
+in order: talk_requests: 1 rows
+in order: consent_ops: 1 rows
+in order: consent_writers: 1 rows
+in order: consent_owners: 2 rows
+in order: consents: 2 rows
+in order: pair_notice: 1 rows
+in order: friendships: 1 rows
+in order: friend_requests: 1 rows
+in order: sessions: 1 rows
+in order: invitations: 1 rows
+
+## rows that still name the person
+{"account_erasures (stays)":1,"reports (retained)":1,"accounts (stays)":1}
+
+## samples of rows that are gone, after ANALYZE of the empty tables
+
+active_call_pair.greatest: {acct_000000000000000000000002,acct_000000000000000000000004,acct_000000000000000000000006} corr 1
+active_call_pair.least: {acct_000000000000000000000001,acct_000000000000000000000003,acct_000000000000000000000005} corr 1
+calls.callee: {acct_000000000000000000000002,acct_000000000000000000000004,acct_000000000000000000000006} corr 1
+calls.caller: {acct_000000000000000000000001,acct_000000000000000000000003,acct_000000000000000000000005} corr 1
+calls.created_at: {"2026-12-27 23:45:48.603724+00","2026-12-27 23:45:48.62915+00","2026-12-27 23:45:48.724607+00"} corr 1
+calls.friendship_id: {fshp_000000000000000000000000,fshp_000000000000000000000001,fshp_000000000000000000000002} corr 1
+calls.id: {call_000000000000000000000000,call_000000000000000000000001,call_000000000000000000000002} corr 1
+calls.kind: {friend} corr 1
+calls.ring_expires_at: {"2026-12-27 23:46:48.603724+00","2026-12-27 23:46:48.62915+00","2026-12-27 23:46:48.724607+00"} corr 1
+calls.room_provisioned_once: {f} corr 1
+calls.room_retry_at: {"2026-12-27 23:45:48.604839+00","2026-12-27 23:45:48.629268+00","2026-12-27 23:45:48.724804+00"} corr 1
+calls.state: {ringing} corr 1
+friend_requests.created_at: {"2026-12-27 23:45:48.537028+00","2026-12-27 23:45:48.616392+00","2026-12-27 23:45:48.681007+00"} corr 1
+friend_requests.expires_at: {"2027-01-10 23:45:48.537028+00","2027-01-10 23:45:48.616392+00","2027-01-10 23:45:48.681007+00"} corr 1
+friend_requests.held: {f} corr 1
+friend_requests.id: {freq_000000000000000000000000,freq_000000000000000000000001,freq_000000000000000000000002} corr 1
+friend_requests.intro_prompt_id: {hi_connect} corr 1
+friend_requests.recipient: {acct_000000000000000000000002,acct_000000000000000000000004,acct_000000000000000000000006} corr 1
+friend_requests.sender: {acct_000000000000000000000001,acct_000000000000000000000003,acct_000000000000000000000005} corr 1
+friend_requests.status: {accepted} corr 1
+friendships.account_a: {acct_000000000000000000000001,acct_000000000000000000000003,acct_000000000000000000000005} corr 1
+friendships.account_b: {acct_000000000000000000000002,acct_000000000000000000000004,acct_000000000000000000000006} corr 1
+friendships.consent_generation_a: {0} corr 1
+friendships.consent_generation_b: {0} corr 1
+friendships.consent_write_stamp_a: {0} corr 1
+friendships.consent_write_stamp_b: {0} corr 1
+friendships.id: {fshp_000000000000000000000000,fshp_000000000000000000000001,fshp_000000000000000000000002} corr 1
+friendships.since: {"2026-12-27 23:45:48.583887+00","2026-12-27 23:45:48.618583+00","2026-12-27 23:45:48.711434+00"} corr 1
+messages.friendship_id: {fshp_000000000000000000000000,fshp_000000000000000000000001,fshp_000000000000000000000002} corr 1
+messages.id: {msg_000000000000000000000000,msg_000000000000000000000001,msg_000000000000000000000002} corr 1
+messages.sender: {acct_000000000000000000000001,acct_000000000000000000000003,acct_000000000000000000000005} corr 1
+messages.sent_at: {"2026-12-27 23:45:48.599325+00","2026-12-27 23:45:48.626696+00","2026-12-27 23:45:48.722467+00"} corr 1
+
+## samples of texts, names, hashes
+[]
+
+## extended statistics on lower(text)
+[{"most_common_vals":"{{acct_000000000000000000000001,\"secret 0\"},{acct_000000000000000000000001,\"secret 1\"},{acct_000000000000000000000001,\"secret 2\"}}"}]

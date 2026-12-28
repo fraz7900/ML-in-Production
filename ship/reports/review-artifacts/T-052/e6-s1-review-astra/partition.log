@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED partition ok
+ ❯ src/safety/erase/map.test.ts (6 tests | 2 failed) 1508ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated tables 7ms
+     × names exactly the migrated columns and prevents sensitive text samples 11ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  18:48:21
+   Duration  2.91s (tests 54%, transform 30%, import 16%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables
+AssertionError: Add table by_month to safety/erase/map.ts: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/map.test.ts:57:80
+     55|     const actual = new Set(rows.map(({ name }) => name));
+     56|     for (const name of actual) {
+     57|       expect(Object.hasOwn(eraseMap, name), `Add table ${name} to ${ma…
+       |                                                                                ^
+     58|     }
+     59|     for (const name of Object.keys(eraseMap)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'by_month.t' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "by_month.t",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:95:80
+     93|       }
+     94|     }
+     95|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (6 tests | 1 failed) 1749ms
+   ❯ erase map against fresh migrations (4)
+     × names exactly the migrated columns and prevents sensitive text samples 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.bio_short' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts.bio_short",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:95:80
+     93|       }
+     94|     }
+     95|     expect([...actual.keys()].sort(), `Add the missing columns to ${ma…
+       |                                                                                ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  18:48:25
+   Duration  3.26s (tests 55%, transform 29%, import 15%)
+

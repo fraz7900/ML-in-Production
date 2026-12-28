@@ -1,0 +1,20 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/consent-era.test.ts (27 tests) 14268ms
+   ✓ T-030 slice 5b restore barrier (requires compose; YAARIAN_DB_TESTS=0 skips) (27)
+     ✓ the startup check against the stored era (7)
+       ✓ gives all the lock waits ONE budget (F-T-030-1141): a second wait gets only what the first left 1209ms
+       ✓ reads the era again under the lock: another process that raised it meanwhile is not reset a second time 366ms
+     ✓ the runtime fence (a stale primary is refused, never served) (4)
+       ✓ lets a barrier commit only after an in-flight write releases the fence, so no old-era write lands after the reset 343ms
+     ✓ startup failure codes through the executable (F-T-030-1121) (3)
+       ✓ prints only consent_era_behind, and leaves the stored era alone, when CONSENT_ERA is below it 1518ms
+       ✓ says redis_unreachable when there is no Redis at the start 1847ms
+       ✓ prints only consent_era_blocked when a consent write still holds the era row for the whole lock wait 6024ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  18:50:19
+   Duration  15.35s (tests 94%, transform 5%, import 2%)
+
