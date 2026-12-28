@@ -385,8 +385,13 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await ask()).toBe("403 suspended");
     await signOut(p);
     expect(await ask()).toBe("401 unauthorized");
-    // What is not a refusal stays an error of the server.
-    expect(await ask({ ...trial, parties: async () => { throw new Error("broken"); } })).toBe("503 internal");
+    // What is not a refusal stays an error of the server, also when only the first call meets it.
+    let calls = 0;
+    const breaks: Kind = { ...trial, parties: async (...args) => {
+      if (!calls++) throw new Error("broken");
+      return trial.parties(...args);
+    } };
+    expect(await ask(breaks)).toBe("503 internal");
     expect(await stored()).toEqual(NOTHING);
   });
 
@@ -481,7 +486,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
 
   it.each([["removed_at", "47 hours 59 minutes", "set"], ["removed_at", "48 hours 1 minute", "gone"],
     ["replaced_at", "48 hours 1 minute", "gone"], ["taken_down_at", "71 hours 59 minutes", "set"],
-    ["taken_down_at", "72 hours 1 minute", "gone"]])(
+    ["taken_down_at", "72 hours 1 minute", "gone"], ["replaced_at = now(), removed_at", "48 hours 1 minute", "gone"]])(
     "undoes a takedown only before the earliest deadline: %s for %s is %s", async (column, age, expected) => {
       const id = await filled((await people()).me, 5);
       await suite.pool.query("UPDATE files SET taken_down_at = now() WHERE id = $1", [id]);
