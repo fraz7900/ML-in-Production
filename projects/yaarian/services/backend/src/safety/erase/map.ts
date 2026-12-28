@@ -1,5 +1,5 @@
 export type Disposition = "goes" | "emptied" | "reset" | "stays" | "barred" | "retained" | "operational";
-export type Step = "chat" | "profile" | "consent" | "calls" | "requests" | "final" | "closing" | "receipts" | "practice" | "bar-lift";
+export type Step = "chat" | "profile" | "consent" | "calls" | "requests" | "final" | "closing" | "receipts" | "practice" | "bar-lift" | "files";
 export type SampleKind = "vocabulary" | "opaque-id" | "staff-code" | "number-time" | "external-id" | "empty";
 export type Statistics = "off" | readonly ["sampled", SampleKind];
 export type DeleteAction = "no action" | "restrict" | "cascade" | "set null" | "set default";
@@ -175,6 +175,34 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
     disposition: "stays", reason: "Shared reporting and erasure cutoff.", emptiedBy: null,
     columns: [[["id", "line"], "stays", "Singleton key and monotonic cutoff time."]],
   },
+  file_bytes: {
+    disposition: "goes", reason: "Stored bytes go with their file row.", emptiedBy: "files",
+    columns: [
+      [["file_id"], "goes", "Opaque file id.", ["sampled", "opaque-id"]],
+      [["bytes"], "goes", "Picture or sound of a person.", "off"],
+    ],
+    foreignKeys: { file_bytes_file_id_fkey: ["file_id → files(id)", "goes", "Bytes never outlive their file.", "cascade"] },
+  },
+  file_days: {
+    disposition: "goes", reason: "Counters of new files for each day.", emptiedBy: "files",
+    columns: [
+      [["owner_id"], "goes", "Opaque account id.", ["sampled", "opaque-id"]],
+      [["kind"], "goes", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["day", "n"], "goes", "UTC day and number of new files."],
+    ],
+    foreignKeys: { file_days_owner_id_fkey: ["owner_id → accounts(id)", "goes", "Counter goes; the account shell stays."] },
+  },
+  files: {
+    disposition: "goes", reason: "Files of a person go with the account.", emptiedBy: "files",
+    columns: [
+      [["id", "owner_id"], "goes", "Opaque file and account ids.", ["sampled", "opaque-id"]],
+      [["kind"], "goes", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["upload_key"], "goes", "Random key made by the phone.", "off"],
+      [["digest"], "goes", "Fingerprint of the uploaded content.", "off"],
+      [["size", "made_at", "removed_at", "replaced_at", "taken_down_at"], "goes", "Size, time and the three marks."],
+    ],
+    foreignKeys: { files_owner_id_fkey: ["owner_id → accounts(id)", "goes", "File goes; the account shell stays."] },
+  },
   friend_requests: {
     disposition: "goes", reason: "Requests of all outcomes expire from storage after 16 days.", emptiedBy: "requests",
     columns: [
@@ -249,6 +277,15 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
       [["announced_a", "announced_b"], "goes", "Notice state for each side."],
     ],
     foreignKeys: { pair_notice_friendship_id_fkey: ["friendship_id → friendships(id)", "goes", "Remove notice before the bare friendship."] },
+  },
+  report_copies: {
+    disposition: "retained", reason: "Evidence stays as long as a report that needs it.", emptiedBy: null,
+    columns: [
+      [["file_id"], "retained", "Opaque id of the reported file.", ["sampled", "opaque-id"]],
+      [["kind"], "retained", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["size"], "retained", "Number of bytes."],
+      [["bytes"], "retained", "Copied content kept as report evidence.", "off"],
+    ],
   },
   reports: {
     disposition: "retained", reason: "Independent report retention and evidence preservation.", emptiedBy: null,
