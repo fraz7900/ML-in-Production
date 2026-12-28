@@ -7328,3 +7328,6 @@ Fresh Opus delta review `ef7a8454` (claude5) at `24f89a4afa24eb4d56bc6faf30f04ff
 
 ### Log 2026-12-27 23:21 (T-052 T2 begins)
 T2 (an old friend call is no longer known once its pair ended before the line) is given to Sonnet `18587748` (claude5), brief `T-052/e6-t2-brief.md`, branch `agent/T-052-t2-old-calls-404` from T1's `09bc5e81b64b9492c1df252bdde52e85fc13d47e`. It does not need S2a, so it need not wait. Not Helium (D-237): the Gemini week is near its stop until Dec 28 22:00; not Sol: that seat is near its 5-hour limit until 00:28. Review ids: Opus F-T-052-1280 to 1299, Astra 1300 to 1319.
+
+### Log 2026-12-27 23:37 (T-052 T2 built, in review)
+T2 is built by Sonnet `18587748` (claude5): head `65dbf8e250c9d0dd399e260ff8566c3259f2557a` on `agent/T-052-t2-old-calls-404`, red commit `841078f6` first, evidence `T-052/e6-t2-build/`. I read the whole change. 333 added lines, 309 of them tests: accepted. The builder changed one line of an older test (F7 case 8: the token door answers 404 instead of 403, 49 hours after a block); approved afterwards, it is the rule of this slice. My full run has begun; a fresh Opus review starts on claude5, brief `T-052/e6-t2-review-brief.md`.

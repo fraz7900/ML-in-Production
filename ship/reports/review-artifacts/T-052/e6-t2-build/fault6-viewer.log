@@ -1,0 +1,48 @@
+
+> test
+> vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed) 5534ms
+   ❯ T2 old friend calls (22)
+     × does not count the viewer's own suspension 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > does not count the viewer's own suspension
+AssertionError: expected [ false, false ] to deeply equal [ true, false ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    false,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:189:70
+    187|     const knownTo = async (viewer: Person) => (await suite.pool.query<…
+    188|       `SELECT ${callKnownSql("c", "$2")} AS known FROM calls c WHERE c…
+    189|     expect([await knownTo(call.caller), await knownTo(call.callee)]).t…
+       |                                                                      ^
+    190|   });
+    191|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:34:37
+   Duration  6.48s (tests 87%, transform 9%, import 5%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2

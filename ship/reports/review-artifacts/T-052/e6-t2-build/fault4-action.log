@@ -1,0 +1,424 @@
+
+> test
+> vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 16 failed) 5755ms
+   ❯ T2 old friend calls (22)
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 397ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 239ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 209ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 246ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 244ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 235ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 213ms
+     × knows the call again, for both, after the caller's suspension is lifted 188ms
+     × knows the call again, for both, after the callee's suspension is lifted 183ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 404ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 173ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 170ms
+     × answers a practice call of the same two people as before, 49 hours after a block 162ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 160ms
+     × answers 404 at once for an old ended call whose pair key and row are held 172ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 137ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_kn393aGeUCCxaSAWr6rtfmf7\",\"friendshipId\":\"fshp_Y77HB-BvrkDSEpUvSiKLSATN\",\"caller\":\"acct_LiHi9ZDijhy6XQFGshtMMPiO\",\"callee\":\"acct_vzyt0DRW1wasP7C26Rj-uqRf\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:13.319Z\",\"ringExpiresAt\":\"2026-12-28T04:35:13.319Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_cBLdveePreU7Thyr0VT6rhiw\",\"friendshipId\":\"fshp_yUyN4ISTJSXEXn1GzgPSaVOo\",\"caller\":\"acct_dKzEglOIoyljXrh3SMK9nDea\",\"callee\":\"acct_HzY8OX4cw6AdVpKRC2TRSUxx\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:13.601Z\",\"ringExpiresAt\":\"2026-12-28T04:35:13.601Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_e7SE4t2NnkNbVaSfcu1GIVW-\",\"friendshipId\":\"fshp_2ADQzDrBdlRj7TmUV668bEkd\",\"caller\":\"acct__VR9xXaqBn99pWyvVpinsM2e\",\"callee\":\"acct_guPRAkeCgLjf5_fFxbwG35oj\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:13.827Z\",\"ringExpiresAt\":\"2026-12-28T04:35:13.827Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: callee: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_rGKi6ilASumRuybeVbHpOruK\",\"friendshipId\":\"fshp_-0quF_bLH9DnLuRYP0ygGypn\",\"caller\":\"acct_CqNaAndlmfzobiN8OIZ-Uc1v\",\"callee\":\"acct__hJf5LUAOwDiZUAI04YhOZ_d\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:14.051Z\",\"ringExpiresAt\":\"2026-12-28T04:35:14.051Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_LEexpMXKARuQ_qr-BtMfpBW1\",\"friendshipId\":\"fshp_uUL6OXv6DqyvQE-MiHBngGrH\",\"caller\":\"acct_f8BOSGYCpGAVgzvriLbqjogr\",\"callee\":\"acct_xtQk9MzhA_KmoxYlbtTivMmO\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:14.292Z\",\"ringExpiresAt\":\"2026-12-28T04:35:14.292Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: callee: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_6XeutPX7DlgkKsjE5JhZ7vTo\",\"friendshipId\":\"fshp_Q9duEUU_6eyPvWkG-nNPO2sB\",\"caller\":\"acct_abRLvZOmDOB3c9reGeyjdPus\",\"callee\":\"acct_qRhnu98T4GOFmVkNeNhJTYjK\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:14.550Z\",\"ringExpiresAt\":\"2026-12-28T04:35:14.550Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_xvLXt5Rn5_-QCtOitKrV38YS\",\"friendshipId\":\"fshp_MmbUmf7EnelEIA0rxwS4UGaE\",\"caller\":\"acct_n4Wkk4AegS1iaSf0y0Mz4MVx\",\"callee\":\"acct_B22w5KBjZetQeyD545Sk2FbM\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:34:14.760Z\",\"ringExpiresAt\":\"2026-12-28T04:35:14.760Z\"}",
+    ],
+    [
+      404,
+      "{\"error\":\"not_found\"}",
+    ],
+
+ ❯ src/t2-old-calls.test.ts:102:64
+    100|       expect(await report(), side).toBe(204);
+    101|       await at49();
+    102|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    103|       expect(await report(), side).toBe(404);
+    104|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the caller's suspension is lifted
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the callee's suspension is lifted
+AssertionError: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+    404,
+-   404,
++   200,
+    404,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:112:44
+    110|     await suspend(call[suspended]);
+    111|     await at49();
+    112|     expect(await statuses(other, call.id)).toEqual(unknown);
+       |                                            ^
+    113|     await lift(call[suspended]);
+    114|     for (const age of [at47, at49]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > measures by the stored line, knows a call that ended on it, and knows no ended pair without a line
+AssertionError: 49 hours, caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+    404,
+-   404,
++   200,
+    404,
+  ]
+
+ ❯ expectBoth src/t2-old-calls.test.ts:126:96
+    124|       [call.friendshipId]);
+    125|     const expectBoth = async (expected: number[], step: string) => {
+    126|       for (const side of both) expect(await statuses(call[side], call.…
+       |                                                                                                ^
+    127|     };
+    128|     await remove(call.friendshipId, "47 hours");
+ ❯ src/t2-old-calls.test.ts:131:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers an old call exactly as an id that never was, after the same earlier refusals
+AssertionError: action, caller: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/t2-old-calls.test.ts:155:52
+    153|       for (const door of doors) {
+    154|         const old = whole(await knock(door, call[side], call.id));
+    155|         expect(old.statusCode, `${door}, ${side}`).toBe(404);
+       |                                                    ^
+    156|         expect(old, `${door}, ${side}`).toEqual(whole(await knock(door…
+    157|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > keeps the calls of an earlier friendship unknown after a new one, whose calls are known
+AssertionError: the new pair is open, caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+    404,
+-   404,
++   200,
+    404,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:207:71
+    205|     for (const step of ["the new pair is open", "the new pair has just…
+    206|       for (const side of both) {
+    207|         expect(await statuses(old[side], old.id), `${step}, ${side}`).…
+       |                                                                       ^
+    208|         expect(await statuses(old[side], id), `${step}, ${side}`).toEq…
+    209|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers a practice call of the same two people as before, 49 hours after a block
+AssertionError: caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+    404,
+-   404,
++   200,
+    404,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:225:61
+    223|       await at49();
+    224|       expect((await answers(friend[side], callId)).map(wire), side).to…
+    225|       expect(await statuses(friend[side], friend.id), side).toEqual(un…
+       |                                                             ^
+    226|     }
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old accepted call whose pair key and row are held
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old ended call whose pair key and row are held
+AssertionError: action, caller: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t2-old-calls.test.ts:249:115
+    247|       const { pid } = (await holder.query<{ pid: number }>("SELECT pg_…
+    248|       for (const side of both) {
+    249|         for (const door of doors) expect(await atOnce(pid, knock(door,…
+       |                                                                                                                   ^
+    250|       }
+    251|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it
+AssertionError: accept: expected [ 409, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   409,
++   "{\"error\":\"ring_expired\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:296:108
+    294|     asked = [];
+    295|     const actions = [["callee", "accept"], ["callee", "decline"], ["ca…
+    296|     for (const [side, name] of actions) expect(wire(await people.actio…
+       |                                                                                                            ^
+    297|     for (const side of both) {
+    298|       expect(wire(await knock("read", call[side], call.id)), side).toE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 6 passed (22)
+   Start at  23:34:11
+   Duration  6.57s (tests 89%, transform 7%, import 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2

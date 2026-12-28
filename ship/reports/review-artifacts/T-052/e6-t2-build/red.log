@@ -1,0 +1,514 @@
+
+> test
+> vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t2-old-calls.test.ts (21 tests | 17 failed) 4538ms
+   ❯ T2 old friend calls (21)
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 251ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 180ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 142ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 146ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 173ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 140ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 127ms
+     × knows the call again, for both, after the caller's suspension is lifted 155ms
+     × knows the call again, for both, after the callee's suspension is lifted 124ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 245ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 143ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 147ms
+     × answers a practice call of the same two people as before, 49 hours after a block 159ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 110ms
+     × answers 404 at once for an old ended call whose pair key and row are held 124ms
+     × asks LiveKit nothing and stores no participant for an old call at the token door 174ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 145ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_or-eHiyBwa71gs3A-p45DiUP\",\"friendshipId\":\"fshp_mnPv9IoUOQ7mgCj4lhw8J8xu\",\"caller\":\"acct_ftqfwVwIYEma491uI48YBC7l\",\"callee\":\"acct_GpeQfOyAHqgwhW2WNJXu6BPo\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:41.691Z\",\"ringExpiresAt\":\"2026-12-28T04:27:41.691Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_or-eHiyBwa71gs3A-p45DiUP\",\"friendshipId\":\"fshp_mnPv9IoUOQ7mgCj4lhw8J8xu\",\"caller\":\"acct_ftqfwVwIYEma491uI48YBC7l\",\"callee\":\"acct_GpeQfOyAHqgwhW2WNJXu6BPo\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:41.691Z\",\"ringExpiresAt\":\"2026-12-28T04:27:41.691Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_neCekPC8ApHDuhEUImziskdC\",\"friendshipId\":\"fshp_9pEDMq6igRNnYZ8s1qDcCZuB\",\"caller\":\"acct_iguDGp1lMOGDMtOcdbsm-oDU\",\"callee\":\"acct_4izaZ9O1BO6K79AUGLoBuaFP\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:41.894Z\",\"ringExpiresAt\":\"2026-12-28T04:27:41.894Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_neCekPC8ApHDuhEUImziskdC\",\"friendshipId\":\"fshp_9pEDMq6igRNnYZ8s1qDcCZuB\",\"caller\":\"acct_iguDGp1lMOGDMtOcdbsm-oDU\",\"callee\":\"acct_4izaZ9O1BO6K79AUGLoBuaFP\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:41.894Z\",\"ringExpiresAt\":\"2026-12-28T04:27:41.894Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_d351MI_O9tTFFUIZku4fOJGr\",\"friendshipId\":\"fshp_5rLJd3iaP7W5qAJ5v37NIYVF\",\"caller\":\"acct_-cb_hi2Tc4d5SZEEukuuxjwy\",\"callee\":\"acct_3dHXD8Myv5NtgM1sT0FOG-px\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.058Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.058Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_d351MI_O9tTFFUIZku4fOJGr\",\"friendshipId\":\"fshp_5rLJd3iaP7W5qAJ5v37NIYVF\",\"caller\":\"acct_-cb_hi2Tc4d5SZEEukuuxjwy\",\"callee\":\"acct_3dHXD8Myv5NtgM1sT0FOG-px\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.058Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.058Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_XoYza_69MNmQDRvmWR65o98_\",\"friendshipId\":\"fshp_BKx1xXcpfzmRIstbxgGUAwfX\",\"caller\":\"acct_S-DSeDRP00SMmvWZGyq-WXrh\",\"callee\":\"acct_-V2kuAdszkaSFDdj75K4XBSw\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.189Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.189Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_XoYza_69MNmQDRvmWR65o98_\",\"friendshipId\":\"fshp_BKx1xXcpfzmRIstbxgGUAwfX\",\"caller\":\"acct_S-DSeDRP00SMmvWZGyq-WXrh\",\"callee\":\"acct_-V2kuAdszkaSFDdj75K4XBSw\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.189Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.189Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_o5V-_9p7LxsDba0d-n6EtIqi\",\"friendshipId\":\"fshp_KXewBOS9eI5_eCUBEjGpCRvI\",\"caller\":\"acct_Wcgu6FeofrL_wEZeO7vq58xz\",\"callee\":\"acct_hWSs0QXk2RFNj0qlRxqmFUXt\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.358Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.358Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_o5V-_9p7LxsDba0d-n6EtIqi\",\"friendshipId\":\"fshp_KXewBOS9eI5_eCUBEjGpCRvI\",\"caller\":\"acct_Wcgu6FeofrL_wEZeO7vq58xz\",\"callee\":\"acct_hWSs0QXk2RFNj0qlRxqmFUXt\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.358Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.358Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_nhSlQBj7xkc5MAYMNW4hiQLI\",\"friendshipId\":\"fshp_7Ves0t9o8Hhr4Xdo5DCOvScj\",\"caller\":\"acct_kvTZyGJ0GY860cyDAr8hCAhT\",\"callee\":\"acct_60OgATtblTDYUoAn3SYAb2_6\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.524Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.524Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_nhSlQBj7xkc5MAYMNW4hiQLI\",\"friendshipId\":\"fshp_7Ves0t9o8Hhr4Xdo5DCOvScj\",\"caller\":\"acct_kvTZyGJ0GY860cyDAr8hCAhT\",\"callee\":\"acct_60OgATtblTDYUoAn3SYAb2_6\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.524Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.524Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_JGjO-kPnhqCgidRuy9jibNEx\",\"friendshipId\":\"fshp_2L3L5eqgvZs7eWOZQ63dLVuS\",\"caller\":\"acct_PdGFuj2nZtr4q6L3yA1NZbkC\",\"callee\":\"acct_gAVYXyFOEaBYvXPkoD4Uc3H_\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.641Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.641Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     200,
++     "{\"id\":\"call_JGjO-kPnhqCgidRuy9jibNEx\",\"friendshipId\":\"fshp_2L3L5eqgvZs7eWOZQ63dLVuS\",\"caller\":\"acct_PdGFuj2nZtr4q6L3yA1NZbkC\",\"callee\":\"acct_gAVYXyFOEaBYvXPkoD4Uc3H_\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:42.641Z\",\"ringExpiresAt\":\"2026-12-28T04:27:42.641Z\"}",
+    ],
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"not_accepted\"}",
+    ],
+  ]
+
+ ❯ src/t2-old-calls.test.ts:99:64
+     97|       expect(await report(), side).toBe(204);
+     98|       await at49();
+     99|       expect((await answers(viewer, call.id)).map(wire), side).toEqual…
+       |                                                                ^
+    100|       expect(await report(), side).toBe(404);
+    101|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the caller's suspension is lifted
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the callee's suspension is lifted
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   404,
+-   404,
++   200,
++   200,
++   403,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:109:44
+    107|     await suspend(call[suspended]);
+    108|     await at49();
+    109|     expect(await statuses(other, call.id)).toEqual(unknown);
+       |                                            ^
+    110|     await lift(call[suspended]);
+    111|     for (const age of [at47, at49]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > measures by the stored line, knows a call that ended on it, and knows no ended pair without a line
+AssertionError: 49 hours, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   404,
+-   404,
++   200,
++   200,
++   403,
+  ]
+
+ ❯ expectBoth src/t2-old-calls.test.ts:123:96
+    121|       [call.friendshipId]);
+    122|     const expectBoth = async (expected: number[], step: string) => {
+    123|       for (const side of both) expect(await statuses(call[side], call.…
+       |                                                                                                ^
+    124|     };
+    125|     await line("clock_timestamp() - interval '48 hours'");
+ ❯ src/t2-old-calls.test.ts:129:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers an old call exactly as an id that never was, after the same earlier refusals
+AssertionError: read, caller: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/t2-old-calls.test.ts:153:52
+    151|       for (const door of doors) {
+    152|         const old = whole(await knock(door, call[side], call.id));
+    153|         expect(old.statusCode, `${door}, ${side}`).toBe(404);
+       |                                                    ^
+    154|         expect(old, `${door}, ${side}`).toEqual(whole(await knock(door…
+    155|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > keeps the calls of an earlier friendship unknown after a new one, whose calls are known
+AssertionError: the new pair is open, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   404,
+-   404,
++   200,
++   200,
++   403,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:195:71
+    193|     for (const step of ["the new pair is open", "the new pair has just…
+    194|       for (const side of both) {
+    195|         expect(await statuses(old[side], old.id), `${step}, ${side}`).…
+       |                                                                       ^
+    196|         expect(await statuses(old[side], id), `${step}, ${side}`).toEq…
+    197|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers a practice call of the same two people as before, 49 hours after a block
+AssertionError: caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   404,
+-   404,
++   200,
++   200,
++   403,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:213:61
+    211|       await at49();
+    212|       expect((await answers(friend[side], callId)).map(wire), side).to…
+    213|       expect(await statuses(friend[side], friend.id), side).toEqual(un…
+       |                                                             ^
+    214|     }
+    215|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old accepted call whose pair key and row are held
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   200,
++   "{\"id\":\"call_7CXXBq0-K-sKF5RGDRE8vBKZ\",\"friendshipId\":\"fshp_iKRiI2AtHxRs196n0lIk6x6F\",\"caller\":\"acct_ugxThu4Wo11pb9yZPcUbJTLc\",\"callee\":\"acct_SwgMSllEeOjvL4FHjFsTk3WF\",\"state\":\"accepted\",\"createdAt\":\"2026-12-28T04:26:44.021Z\",\"ringExpiresAt\":\"2026-12-28T04:27:44.021Z\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:237:115
+    235|       const { pid } = (await holder.query<{ pid: number }>("SELECT pg_…
+    236|       for (const side of both) {
+    237|         for (const door of doors) expect(await atOnce(pid, knock(door,…
+       |                                                                                                                   ^
+    238|       }
+    239|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old ended call whose pair key and row are held
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   200,
++   "{\"id\":\"call_bfXXFVd_S5QPx7JFIKlDHbrq\",\"friendshipId\":\"fshp_oeDpYj1Vk2MBCxUFF4tbFiwl\",\"caller\":\"acct_EPcaXfgim0rPBboM5VaqmT1X\",\"callee\":\"acct_Ci5ZvQ04nEYfp3n9ALzXKxeU\",\"state\":\"ended\",\"createdAt\":\"2026-12-28T04:26:44.134Z\",\"ringExpiresAt\":\"2026-12-28T04:27:44.134Z\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:237:115
+    235|       const { pid } = (await holder.query<{ pid: number }>("SELECT pg_…
+    236|       for (const side of both) {
+    237|         for (const door of doors) expect(await atOnce(pid, knock(door,…
+       |                                                                                                                   ^
+    238|       }
+    239|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > asks LiveKit nothing and stores no participant for an old call at the token door
+AssertionError: caller: expected [ 403, '{"error":"not_accepted"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   403,
++   "{\"error\":\"not_accepted\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:255:92
+    253|     await remove(call.friendshipId!, "49 hours");
+    254|     asked = [];
+    255|     for (const side of both) expect(wire(await knock("token", call[sid…
+       |                                                                                            ^
+    256|     expect(asked).toEqual([]);
+    257|     expect(await participants()).toEqual([{ account_id: call.caller.ac…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it
+AssertionError: accept: expected [ 409, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   409,
++   "{\"error\":\"ring_expired\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:284:108
+    282|     asked = [];
+    283|     const actions = [["callee", "accept"], ["callee", "decline"], ["ca…
+    284|     for (const [side, name] of actions) expect(wire(await people.actio…
+       |                                                                                                            ^
+    285|     for (const side of both) {
+    286|       expect(wire(await knock("read", call[side], call.id)), side).toE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  17 failed | 4 passed (21)
+   Start at  23:26:39
+   Duration  5.36s (tests 86%, transform 10%, import 5%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2

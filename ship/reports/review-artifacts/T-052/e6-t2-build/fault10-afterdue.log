@@ -1,0 +1,49 @@
+
+> test
+> vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed) 5213ms
+   ❯ T2 old friend calls (22)
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it
+AssertionError: caller: expected [ 403, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   403,
++   "{\"error\":\"ring_expired\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:299:69
+    297|     for (const side of both) {
+    298|       expect(wire(await knock("read", call[side], call.id)), side).toE…
+    299|       expect(wire(await knock("token", call[side], call.id)), side).to…
+       |                                                                     ^
+    300|     }
+    301|     expect(await stored()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:35:32
+   Duration  6.17s (tests 86%, transform 9%, import 5%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run src/t2-old-calls.test.ts --no-fsModuleCache --maxWorkers=2
