@@ -21,9 +21,9 @@ export function testDatabaseName(env: NodeJS.ProcessEnv = process.env): string {
   return name;
 }
 
-// Makes the test database if it is missing, and returns the server's URL pointed at it.
-export async function testDatabaseUrl(): Promise<URL> {
-  const database = testDatabaseName();
+// Makes the test database (or the one named) if it is missing, and returns the server's URL pointed at it.
+export async function testDatabaseUrl(name?: string): Promise<URL> {
+  const database = testDatabaseName(name === undefined ? process.env : { YAARIAN_TEST_DATABASE: name });
   const url = new URL(readConfig().DATABASE_URL);
   url.searchParams.delete("options");
   url.pathname = "/postgres";
