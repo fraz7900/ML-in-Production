@@ -155,7 +155,7 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
     const run = (args: string | string[], dbUrl = suite.config.DATABASE_URL) => spawnSync(
       process.execPath,
       ["--import", "tsx", CLI_PATH, ...(Array.isArray(args) ? args : [args])],
-      { env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
+      { env: { ...process.env, DEPLOY_ENV: "test", ERASING: "chats", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
     );
     try {
       const l = await people.person();
@@ -179,6 +179,7 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
       expect(chk.status).toBe(1);
       expect(chk.stdout.trim()).toMatch(/due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=/);
       expect(chk.stdout).not.toContain(d.handle);
+      expect(chk.stdout).toContain("\nerasing=chats\n"); // the command's own setting reaches the report
 
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '73 hours' WHERE id = 1");
       const beforeMove = (await one<{ line: Date }>(suite.pool, "SELECT line FROM erase_line WHERE id = 1"))!.line;

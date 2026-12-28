@@ -28,6 +28,10 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
 export const receiptHashLeftSql = (account: string): string =>
   `EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = ${account} AND e.sign_in_hash IS NOT NULL)`;
 
+/** `erase check`: the sign-in hashes that the small clean should have taken an hour ago. */
+export const oldHashCountSql = `(SELECT count(*)::int FROM account_erasures
+  WHERE sign_in_hash IS NOT NULL AND sign_in_kept_until < clock_timestamp() - interval '1 hour')`;
+
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
@@ -56,6 +60,10 @@ export const dueForChatEraseSql = (friendship: string): string => {
   const ended = endedForGoodAtSql(friendship);
   return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
 };
+
+/** A chat that is late: the same for the word `erase_late` and for `erase check`. */
+export const lateChatSql = (friendship: string, hours: number): string => `(${friendship}.chat_erased_at IS NULL
+  AND ${endedForGoodAtSql(friendship)} < clock_timestamp() - interval '${hours} hours')`;
 
 /** When an account was deleted: the earlier of asked and closed. NULL means that it was not. */
 export const deletedAtSql = (account: string): string => `LEAST(

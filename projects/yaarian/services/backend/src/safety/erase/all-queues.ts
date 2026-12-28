@@ -14,18 +14,27 @@ import { eraseProfileStep } from "./profile-step.js";
 import type { EraseQueue, Mark } from "./queue.js";
 import { eraseRequestStep, requestEraseLateSql } from "./request-step.js";
 
+// What is due and what is late: the lists and the words here, and `erase check` (report.ts), read these.
+export const duePairSql = (friendship: string, work: string): string =>
+  `${endableFriendshipSql(friendship)} AND ${dueForChatEraseSql(friendship)} AND ${work}`;
+export const dueProfileSql = (account: string): string =>
+  `${endableAccountSql(account)} AND ${account}.profile_erased_at IS NULL AND ${dueForProfileEraseSql(account)}`;
+const lateSince = (at: string, hours: number) => `${at} <= statement_timestamp() - interval '${hours} hours'`;
+export const latePairSql = (friendship: string, work: string, hours: number): string =>
+  `${endableFriendshipSql(friendship)} AND ${lateSince(endedForGoodAtSql(friendship), hours)} AND ${work}`;
+/** 24 hours before the account's day, which is 720 hours after the earlier of asked and closed. */
+export const lateAccountSql = (account: string): string =>
+  `${endableAccountSql(account)} AND ${account}.erased_at IS NULL AND ${lateSince(deletedAtSql(account), 720 - 24)}`;
+
 /**
  * The questions behind the words of the mode `all`, each true when its word is due. They ask the rows, whatever a step
  * answered, and hold while the clock waits. Chats have their own question in loop.ts.
  */
 export function allTroubles(lateHours: number): readonly (readonly [EraseLogWord, string])[] {
-  const late = (at: string, hours: number) => `${at} <= statement_timestamp() - interval '${hours} hours'`;
   // What only a room holds is not late: it has a word of its own.
-  const pairs = `EXISTS (SELECT 1 FROM friendships f WHERE ${endableFriendshipSql("f")}
-    AND ${late(endedForGoodAtSql("f"), lateHours)} AND (${consentEraseWorkSql("f")} OR ${callNotHeldSql("f")}))`;
-  // 24 hours before the account's day, which is 720 hours after the earlier of asked and closed.
-  const accounts = `EXISTS (SELECT 1 FROM accounts a WHERE ${endableAccountSql("a")} AND a.erased_at IS NULL
-    AND ${late(deletedAtSql("a"), 720 - 24)})`;
+  const work = `(${consentEraseWorkSql("f")} OR ${callNotHeldSql("f")})`;
+  const pairs = `EXISTS (SELECT 1 FROM friendships f WHERE ${latePairSql("f", work, lateHours)})`;
+  const accounts = `EXISTS (SELECT 1 FROM accounts a WHERE ${lateAccountSql("a")})`;
   return [["erase_late", requestEraseLateSql], ["erase_late", pairs], ["erase_late", accounts],
     ["erase_waits_for_room", callWaitsForRoomSql]];
 }
@@ -42,8 +51,7 @@ export function allQueues(pool: Pool, options: { consentEra: number; limit: numb
        LIMIT $3`,
       [after?.ended ?? null, after?.id ?? null, options.limit],
     )).rows;
-  const ofPairs = (work: string) => list("friendships f",
-    `${endableFriendshipSql("f")} AND ${dueForChatEraseSql("f")} AND ${work}`, endedForGoodAtSql("f"), "f.id");
+  const ofPairs = (work: string) => list("friendships f", duePairSql("f", work), endedForGoodAtSql("f"), "f.id");
   const erasedProfiles = "SELECT id FROM accounts WHERE profile_erased_at IS NOT NULL";
 
   return [
@@ -71,8 +79,7 @@ export function allQueues(pool: Pool, options: { consentEra: number; limit: numb
       },
     },
     { // profiles
-      list: list("accounts a", `${endableAccountSql("a")} AND a.profile_erased_at IS NULL AND ${dueForProfileEraseSql("a")}`,
-        deletedAtSql("a"), "a.id"),
+      list: list("accounts a", dueProfileSql("a"), deletedAtSql("a"), "a.id"),
       step: async (id) => await eraseProfileStep(pool, id) ? "did" : "idle",
     },
     { // bare friendship rows

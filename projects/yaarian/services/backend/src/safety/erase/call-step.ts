@@ -10,7 +10,8 @@ const BATCH_SIZE = 50;
 const BUDGET_MS = 1_000;
 const LOCK_TIMEOUT_MS = 250;
 const ATTEMPTS = 2;
-const friendCalls = (id: string) => `c.friendship_id = ${id} AND c.kind = 'friend'`;
+const friendKind = "c.kind = 'friend'";
+const friendCalls = (id: string) => `c.friendship_id = ${id} AND ${friendKind}`;
 // The open room work that keeps a call: its table, the column with the call's id, since when it stands, and which rows.
 const ROOM_WORK = [["room_cleanup", "call_id", "created_at", ""], ["room_provisioning", "call_id", "started_at", ""],
   ["livekit_inbox", "room_name", "received_at", " AND state = 'pending'"]] as const;
@@ -23,19 +24,24 @@ const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForCha
 export const callEraseWorkSql = (friendship: string): string =>
   `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)})`;
 
+/** A call `c` of a friendship, and one that no room work holds. */
+export const friendCallSql = friendKind;
+export const callFreeSql = `NOT (${roomWork.join(" OR ")})`;
+
 /** A call that is left and that no room work holds: long after the end of the pair it is late. */
 export const callNotHeldSql = (friendship: string): string =>
-  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)} AND NOT (${roomWork.join(" OR ")}))`;
+  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)} AND ${callFreeSql})`;
 
 /**
- * A call of a due pair that is held by room work made or received an hour ago or more: the hour counts from then, not
- * from when the pair became due, since room work open that long is something to look at. Asked from the room work, of
- * which there is little.
+ * The calls `c` of due pairs `f` that are held by room work made or received an hour ago or more: the hour counts from
+ * then, not from when the pair became due, since room work open that long is something to look at. Asked from the room
+ * work, of which there is little.
  */
-export const callWaitsForRoomSql = `EXISTS (SELECT 1 FROM (${ROOM_WORK.map(([table, key, since, only]) =>
+export const waitingCallsSql = `FROM (${ROOM_WORK.map(([table, key, since, only]) =>
   `SELECT ${key} AS id FROM ${table} WHERE ${since} <= statement_timestamp() - interval '1 hour'${only}`).join(" UNION ALL ")}) w
-  JOIN ${calls} c ON c.id = w.id AND c.kind = 'friend' JOIN friendships f ON f.id = c.friendship_id
-  WHERE ${dueForChatEraseSql("f")})`;
+  JOIN ${calls} c ON c.id = w.id AND ${friendKind} JOIN friendships f ON f.id = c.friendship_id
+  WHERE ${dueForChatEraseSql("f")}`;
+export const callWaitsForRoomSql = `EXISTS (SELECT 1 ${waitingCallsSql})`;
 
 type Status = "deleted_batch" | "nothing_left" | "not_due" | "waits_for_room" | "retry_later";
 interface CallStepResult { status: Status; deleted: number }

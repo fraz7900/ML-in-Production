@@ -8,7 +8,7 @@ import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
 import { allQueues, allTroubles } from "./all-queues.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
-import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
+import { dueForChatEraseSql, endedForGoodAtSql, lateChatSql } from "./ended.js";
 import { advanceLine } from "./line.js";
 import { createMinute, type EraseQueue, type Mark } from "./queue.js";
 
@@ -73,14 +73,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
     turnMs: budgetMs / queues.length, everyKind: options.mode === "all" });
 
   async function hasLateChat(): Promise<boolean> {
-    const ended = endedForGoodAtSql("f");
-    const row = await one(
-      options.pool,
-      `SELECT 1 FROM friendships f
-       WHERE f.chat_erased_at IS NULL
-         AND ${ended} < clock_timestamp() - interval '${ERASE_LATE_HOURS} hours'
-       LIMIT 1`,
-    );
+    const row = await one(options.pool, `SELECT 1 FROM friendships f WHERE ${lateChatSql("f", ERASE_LATE_HOURS)} LIMIT 1`);
     return Boolean(row);
   }
 

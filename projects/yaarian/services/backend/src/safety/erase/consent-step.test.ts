@@ -463,7 +463,8 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
       pattern.test(await readFile(new URL(file, root), "utf8")) ? [file] : []))).flat();
     expect((await naming(/\beraseConsentStep\b/)).sort())
       .toEqual(["safety/erase/all-queues.ts", "safety/erase/consent-step.ts"]);
-    // T-052 S6a1 asks the step's work inside its own statement, and calls nothing.
-    expect((await naming(/consent-step\.js/)).sort()).toEqual(["safety/erase/all-queues.ts", "safety/erase/last-step.ts"]);
+    // T-052 S6a1 asks the step's work inside its own statement, and calls nothing; so does `erase check`.
+    expect((await naming(/consent-step\.js/)).sort())
+      .toEqual(["safety/erase/all-queues.ts", "safety/erase/last-step.ts", "safety/erase/report.ts"]);
   });
 });

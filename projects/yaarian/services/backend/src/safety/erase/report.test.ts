@@ -1,0 +1,179 @@
+// T-052 S6b2a: `erase check`: what it counts, when it fails, and that it only reads.
+import type { Pool } from "pg";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { skipDbTests } from "../../test-db.js";
+import { eraseChatStep } from "./chat-step.js";
+import { eraseConsentStep } from "./consent-step.js";
+import { createEraseLoop } from "./loop.js";
+import { runEraseCommand } from "./main.js";
+import type { ReportOptions } from "./report.js";
+import { lastStepWorld } from "./test-last-step.js";
+
+const MODES = ["off", "chats", "all"] as const;
+const times = /\d{4}-\d\d-\d\dT[\d:.]+Z/g;
+
+describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, () => {
+  const world = lastStepWorld({ chat: eraseChatStep, consent: eraseConsentStep });
+  const { sql, tapped } = world;
+  const resetLine = () => sql(`INSERT INTO erase_line (id, line) VALUES (1, clock_timestamp() - interval '48 hours')
+    ON CONFLICT (id) DO UPDATE SET line = excluded.line`);
+  afterEach(async () => { await sql("TRUNCATE accounts CASCADE"); await resetLine(); });
+
+  async function erase(command: "check" | "dry-run", options: ReportOptions = {}, pool: Pool = world.pool) {
+    const lines: string[] = [];
+    const code = await runEraseCommand(pool, [command], (line) => lines.push(line), options);
+    return { code, lines };
+  }
+  // One minute of the loop in the mode all, on a clock that only its pauses move.
+  async function minute(): Promise<string[]> {
+    const [{ era }] = await sql<{ era: string }>("SELECT era FROM consent_era") as [{ era: string }];
+    const words: string[] = [];
+    let clock = 0;
+    const made = createEraseLoop({ pool: world.pool, mode: "all", consentEra: Number(era),
+      warn: (word) => words.push(word), now: () => clock, pause: async (ms) => { clock += ms; } });
+    await made.tick();
+    await made.close();
+    return words;
+  }
+
+  // Rows made by SQL: pairs ended `hours` ago, each with a message, a warm-up and a declined call.
+  const seed = (tag: string, pairs: number, hours: number) => sql(`
+    WITH people AS (INSERT INTO accounts (id, handle, terms_version, declared_adult)
+      SELECT id, id, current_date, true FROM (SELECT $1 || 'a' AS id UNION ALL
+        SELECT $1 || 'b' || g FROM generate_series(1, $2::int) g) n RETURNING id),
+    made AS (INSERT INTO friendships (id, account_a, account_b, since, warmed_up_at, removed_at)
+      SELECT 'f_' || id, $1 || 'a', id, now() - interval '400 hours', now(), now() - make_interval(hours => $3::int)
+      FROM people WHERE id <> $1 || 'a' RETURNING id, account_a, account_b),
+    said AS (INSERT INTO messages (id, friendship_id, sender, text, sent_at) SELECT 'm_' || id, id, account_a, 'x', now() FROM made)
+    INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
+      SELECT 'c_' || id, id, account_a, account_b, 'declined', now(), now() FROM made`, [`acct_${tag}_`, pairs, hours]);
+  /** A seeded pair with only `keep` left to do. */
+  async function pairLeft(tag: string, hours: number, keep?: "chat" | "consent" | "call") {
+    await seed(tag, 1, hours);
+    for (const [name, step] of Object.entries(world.STEPS)) if (name !== keep) await step(`f_acct_${tag}_b1`);
+  }
+  const request = (id: string, tag: string, hours: number) => sql(`INSERT INTO friend_requests
+    (id, sender, recipient, intro_prompt_id, status, created_at, expires_at) VALUES
+    ($1, $2 || 'a', $2 || 'b1', 'new_here', 'declined', now() - interval '900 hours', now() - make_interval(hours => $3::int))`,
+  [id, `acct_${tag}_`, hours]);
+  async function closed(id: string, at: Date) {
+    await sql("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $1, current_date, true)", [id]);
+    await sql("UPDATE accounts SET status = 'closed', line_id = gen_random_uuid(), closed_at = $2 WHERE id = $1", [id, at]);
+  }
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+  const hold = (callId: string, age: string) =>
+    sql("INSERT INTO room_cleanup (call_id, created_at) VALUES ($1, now() - $2::interval)", [callId, age]);
+
+  it("says for a server with nothing to do exactly these lines", async () => {
+    const check = await erase("check");
+    expect(check.code).toBe(0);
+    expect(check.lines.map((line) => line.replace(times, "T"))).toEqual([
+      "clock=T line=T would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none",
+      "erasing=off",
+      "kind=requests due=0 late=0 oldest_hours=none",
+      "kind=consents due=0 late=0 oldest_hours=none",
+      "kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none",
+      "kind=profiles due=0 oldest_hours=none",
+      "kind=friendships due=0",
+      "kind=accounts due=0 late=0 oldest_hours=none",
+      "result=ok",
+    ]);
+  });
+
+  const CHATS = /would_move_hours=\S+ due=\d+ late=(\d+)/;
+  const ofKind = (kind: string) => new RegExp(`^kind=${kind} due=\\d+ late=(\\d+)`, "m");
+  it.each<[string, number, number[], RegExp, (tag: string, hours: number) => Promise<unknown>]>([
+    ["a chat", 60, [1, 1, 1], CHATS, (tag, hours) => pairLeft(tag, hours, "chat")],
+    ["an account", 696, [1, 1, 1], ofKind("accounts"), (tag, hours) => closed(tag, hoursAgo(hours))],
+    ["a friend request", 60, [0, 0, 1], ofKind("requests"),
+      async (tag, hours) => { await pairLeft(tag, 50); await request(tag, tag, hours); }],
+    ["a consent", 60, [0, 0, 1], ofKind("consents"), (tag, hours) => pairLeft(tag, hours, "consent")],
+    ["a call", 60, [0, 0, 1], ofKind("calls"), (tag, hours) => pairLeft(tag, hours, "call")],
+  ])("finds %s late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)",
+    async (kind, hours, codes, pattern, make) => {
+      for (const [side, age, late] of [["early", hours - 1, 0], ["late", hours + 1, 1]] as const) {
+        await make(`${kind.replaceAll(" ", "")}${side}`, age);
+        const seen: number[] = [];
+        for (const erasing of MODES) {
+          const output = await erase("check", { erasing });
+          seen.push(output.code);
+          expect(pattern.exec(output.lines.join("\n"))?.[1], side).toBe(String(late));
+          expect(output.lines.at(-1), side).toBe(output.code ? "result=late" : "result=ok");
+        }
+        expect(seen, side).toEqual(late ? codes : [0, 0, 0]);
+        expect(await minute(), side).toEqual(late ? ["erase_late"] : []);
+      }
+    });
+
+  it("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+    await pairLeft("r", 100, "call");
+    for (const [age, waiting] of [["59 minutes", 0], ["61 minutes", 1]] as const) {
+      await sql("DELETE FROM room_cleanup");
+      await hold("c_f_acct_r_b1", age);
+      const check = await erase("check", { erasing: "all" });
+      expect(check.code, age).toBe(0);
+      expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 waiting_for_room=${waiting} `);
+    }
+  });
+
+  it("names the day on which each deleted account is due to be finished, with how many", async () => {
+    const noon = new Date().setUTCHours(12, 0, 0, 0);
+    const at = (days: number) => new Date(noon - days * 86_400_000);
+    for (const [id, days] of [["one", 10], ["two", 10], ["over", 40]] as const) await closed(id, at(days));
+    const day = (days: number) => new Date(at(days).getTime() + 720 * 3_600_000).toISOString().slice(0, 10);
+    expect((await erase("check")).lines.filter((line) => line.startsWith("account_day=")))
+      .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${day(10)} accounts=2`]);
+  });
+
+  it("says if the loop waits for the clock, and fails for a missing line", async () => {
+    await seed("o", 1, 100);
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '30 days'");
+    expect((await erase("check")).lines[0]).toMatch(/due=0 late=1 old_hashes=0 waiting_for_clock=true /);
+
+    await sql("DELETE FROM erase_line");
+    await sql("TRUNCATE accounts CASCADE"); // nothing is late: the missing row alone is the failure
+    const check = await erase("check");
+    expect(check.code).toBe(1);
+    expect(check.lines[0]).toBe("status=erase_waits_for_clock reason=missing_line due=0 late=0 old_hashes=0 oldest_hours=none");
+    expect(check.lines.at(-1)).toBe("result=late");
+  });
+
+  it.each(["check"] as const)("reads %s in one snapshot that can write nothing", async (command) => {
+    const tag = command.replace("-", ""); // a call id is taken for good, so each case has its own
+    await seed(tag, 1, 100);
+    let settings: unknown[] | undefined;
+    const pool = tapped(async (text, run, db) => {
+      if (!settings && text.includes("FROM friend_requests r")) {
+        await request("during", tag, 100); // committed by another connection while the report reads
+        settings = (await db.query(`SELECT current_setting('transaction_read_only') AS only,
+          current_setting('transaction_isolation') AS level`)).rows;
+      }
+      return run();
+    });
+    const count = "kind=requests due=0 late=0 oldest_hours=none";
+    expect((await erase(command, {}, pool)).lines).toContain(count);
+    expect(settings).toEqual([{ only: "on", level: "repeatable read" }]);
+    expect((await erase(command)).lines).not.toContain(count);
+  });
+
+  it.each(["check"] as const)("ends %s in a fixed word when it cannot be read in its time", async (command) => {
+    const holder = await world.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
+      const from = performance.now();
+      expect(await erase(command, { budgetMs: 500 })).toEqual({ code: 1, lines: ["erase_timed_out"] });
+      expect(performance.now() - from).toBeLessThan(5_000); // this pool has a longer limit of its own
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    // Any other failure is not this word: the command line says erase_failed for it.
+    const broken = tapped((text, run) => {
+      if (text.includes("friend_requests")) throw new Error("x");
+      return run();
+    });
+    await expect(erase(command, {}, broken)).rejects.toThrow("x");
+  });
+});
