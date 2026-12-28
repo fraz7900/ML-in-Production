@@ -211,6 +211,23 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPairs: 1, consentRows: 5, calls: 1, profiles: 1 });
   });
 
+  // F-T-052-1921: while the loop waits for the clock a turn erases nothing. `go-on` helps when the clock is ahead only.
+  it.each([["ahead", "30 days"], ["behind", "12 hours"]] as const)("says in dry-run what a turn then erases: the clock %s",
+    async (clock, back) => {
+      await seed(`clock${clock}`, 1, 100);
+      await sql("UPDATE erase_line SET line = clock_timestamp() - $1::interval", [back]);
+      const before = await standing();
+      const dry = await erase("dry-run", { erasing: "all" });
+      expect(dry.code).toBe(1);
+      expect(dry.lines[0]).toBe(`status=erase_waits_for_clock reason=clock_${clock} now=nothing`);
+      await minute();
+      expect(await standing()).toEqual(before);
+      if (clock === "behind") return expect(dry.lines).toHaveLength(1);
+      await runEraseCommand(world.pool, ["go-on", "--yes"], () => undefined);
+      await minute();
+      expect(said(dry.lines)).toEqual(await goneSince(before));
+    });
+
   const CHATS = /would_move_hours=\S+ due=\d+ late=(\d+)/;
   const ofKind = (kind: string) => new RegExp(`^kind=${kind} due=\\d+ late=(\\d+)`, "m");
   it.each<[string, number, number[], RegExp, (tag: string, hours: number) => Promise<unknown>]>([
@@ -303,9 +320,11 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     await seed("o", 1, 100);
     await sql("UPDATE erase_line SET line = clock_timestamp() - interval '30 days'");
     expect((await erase("check")).lines[0]).toMatch(/due=0 late=1 old_hashes=0 waiting_for_clock=true /);
+    // F-T-052-1921: while the loop waits, nothing is erased now; the counts are those of the turn after `go-on`.
     const dry = await erase("dry-run");
-    expect(dry.lines[0]).toBe("due_chats=1 due_messages=1");
-    const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_for_clock=true$/.exec(dry.lines[1]!)!;
+    expect([dry.code, ...dry.lines.slice(0, 3)]).toEqual([1,
+      "status=erase_waits_for_clock reason=clock_ahead now=nothing", "after_go_on:", "due_chats=1 due_messages=1"]);
+    const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_for_clock=true$/.exec(dry.lines[3]!)!;
     expect(Date.parse(countedTo!) - Date.parse(line!)).toBeGreaterThan(27 * 86_400_000);
 
     await sql("DELETE FROM erase_line");
