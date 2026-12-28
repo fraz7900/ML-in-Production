@@ -108,15 +108,14 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     + (node.Plans ?? []).reduce((sum, child) => sum + readByPlan(child), 0);
 
   // What it reads, not how long it takes, says that only the ten shown are counted for: about 85,000 rows, and millions
-  // if all 800 were. The clock beside it is wide, for a wait that reads nothing.
+  // if all 800 were.
   it("answers the last page of 800 barred people, counting for its ten only", { timeout: 120_000 }, async () => {
     const loader = new Client({ connectionString: t.url });
     await loader.connect();
     try {
       await loadBarred(loader);
-      const started = Date.now();
+      // `shown` is the wide clock: the program gives a read 2 s for all its work and answers `busy` after that.
       const last = await t.shown(inForce(t.pool, staff, 79));
-      expect(Date.now() - started).toBeLessThan(5_000);
       expect([last.total, last.list.length, last.list[0]!.handle]).toEqual([800, 10, { unframed: "load_00791" }]);
       const { rows } = await rowsRead(loader, () => t.shown(inForce(t.pool, staff, 79)));
       // More than the reports alone: the looks were found and run.
