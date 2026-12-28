@@ -7414,3 +7414,6 @@ Head 650eccd536e7725d7b705b95be324909e65937c2 (S2a joined with main f1f005c1): A
 
 ### 2026-12-28 01:38 Note (orchestrator): #227 (T-052 T2) is on main, the first merge commit under D-598
 Main 9c377f9b52de04990b4159ec1c3ef32d85094b82, parents dcf1dc73 and the reviewed head 65dbf8e250c9d0dd399e260ff8566c3259f2557a; tree b2c81796925e5f23c1c266117cc0572865f781a6, as calculated before. Expected next: #228 (650eccd5) gives tree 9dacf182d328a83d6850161a857da2f1167e78b4, no conflict. #226 (ae197ceb, the user merges) gives a8aaa79debd2a5108a595bd722d14a8e69be5fe4 on this main.
+
+### 2026-12-28 01:43 Note (orchestrator): #228 (T-052 S2a) is on main
+Main a297b60d1f10ea5a64ea2756adea9551c6e4c88a, parents 9c377f9b and the reviewed head 650eccd536e7725d7b705b95be324909e65937c2; tree 9dacf182d328a83d6850161a857da2f1167e78b4, as calculated. With merge commits (D-598) the branches of T-056 A2, T-052 S2b, S4, S5, S3 and T4 now all join main without a conflict. #229 (T-056 A2, head 4ff86f332fbcd2b11c7f2619babf85100228d065) was closed and reopened so that its checks start; expected tree c578edf594eb3e1f8e53a7eef6d00fe5175bebb1. #226 on this main: b0f6108e81c065dd6cf3273a12a8afe3d2fc1408.
