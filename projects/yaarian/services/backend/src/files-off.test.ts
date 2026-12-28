@@ -1,23 +1,45 @@
 // T-056: nothing is there while the file store is off. Later slices may add to this test and may not weaken it.
-// Not asked yet: that FILES=on does not start, because the setting comes with A5.
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import { ChatMessage, newOpaqueId, ProfileCard } from "@yaarian/shared";
+import type { PoolConfig } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
+import { readConfig } from "./config.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const routes: string[] = [];
+const takingBody: { method: "POST" | "PUT" | "PATCH" | "DELETE"; url: string }[] = [];
 vi.mock("fastify", async (original) => {
   const real = await original<typeof import("fastify")>();
   return { ...real, default: (options: object) => {
     const app = real.default(options);
-    app.addHook("onRoute", (route) => { routes.push(route.url); });
+    app.addHook("onRoute", (route) => {
+      routes.push(route.url);
+      for (const method of [route.method].flat()) {
+        if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
+          takingBody.push({ method, url: route.url });
+        }
+      }
+    });
     return app;
   } };
+});
+
+// Every pool that is made, by name, whoever makes it and whether it is ever used.
+const opened: (string | undefined)[] = [];
+vi.mock("pg", async (original) => {
+  const real = await original<typeof import("pg")>();
+  class Pool extends real.Pool {
+    constructor(config?: PoolConfig) {
+      super(config);
+      opened.push(config?.application_name);
+    }
+  }
+  return { ...real, Pool, default: { ...(real as unknown as { default: object }).default, Pool } };
 });
 
 describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", () => {
@@ -25,6 +47,7 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
   let app: ReturnType<typeof buildApp>;
   beforeAll(async () => {
     suite = await isolatedDatabase();
+    opened.length = 0;
     // Without a pool of the suite's, so that the app opens its own connections under their names.
     app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
     await app.ready();
@@ -38,6 +61,18 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
       payload: Buffer.from([0xff, 0xd8, 0xff]) });
     expect(sent.statusCode).toBe(415);
+    // No route takes a picture, whatever it is called.
+    expect(takingBody.length).toBeGreaterThan(10);
+    for (const { method, url } of takingBody) {
+      const answer = await app.inject({ method, url: url.replaceAll(/:[A-Za-z]+/g, "x"),
+        headers: { "content-type": "image/jpeg" }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
+      expect(answer.statusCode, `${method} ${url}`).toBe(415);
+    }
+  });
+
+  it("does not start with files on", () => {
+    const on = { DEPLOY_ENV: "test", FILES: "on", FILES_MAX_TOTAL_MB: "1", FILES_MAX_EVIDENCE_MB: "1" };
+    expect(() => readConfig(on)).toThrow("files_not_built");
   });
 
   it("opens no connection for files", async () => {
@@ -49,6 +84,9 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
       "SELECT application_name AS name FROM pg_stat_activity WHERE datname = current_database()")).rows.map((r) => r.name);
     expect(names.some((name) => name.startsWith("yaarian_"))).toBe(true);
     expect(names).not.toContain("yaarian_files");
+    // A pool that nothing has used shows in no database, so the pools themselves are named.
+    expect([...opened].sort()).toEqual(["yaarian_delivery", "yaarian_foreground", "yaarian_maintenance",
+      "yaarian_pre_auth", "yaarian_ready"]);
   });
 
   it("has no field for a photo or a picture in the contracts", () => {
@@ -56,6 +94,9 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     const message = { id: newOpaqueId("msg"), friendshipId: newOpaqueId("fshp"), from: card.accountId,
       text: "hello", sentAt: new Date().toISOString() };
     expect([ProfileCard.safeParse(card).success, ChatMessage.safeParse(message).success]).toEqual([true, true]);
+    // The exact keys: a new field is noticed whatever its name and whatever it holds.
+    expect(Object.keys(ProfileCard.shape).sort()).toEqual(["accountId", "bio", "handle", "interests", "languages"]);
+    expect(Object.keys(ChatMessage.shape).sort()).toEqual(["friendshipId", "from", "id", "sentAt", "text"]);
     for (const field of ["photo", "picture"]) {
       expect(ProfileCard.safeParse({ ...card, [field]: "x" }).success).toBe(false);
       expect(ChatMessage.safeParse({ ...message, [field]: "x" }).success).toBe(false);

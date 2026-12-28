@@ -1,5 +1,5 @@
 // T-056 A2: the database itself refuses every change of a stored file. Only these tests open a kind, in their own schema.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 
@@ -43,6 +43,8 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       VALUES ('a', 'a', '2026-12-16', true), ('b', 'b', '2026-12-16', true)`);
   }, 40_000);
   afterAll(async () => { await suite?.close(); });
+  // Each case starts with no rows, also after one that failed half way (F-T-056-191).
+  afterEach(async () => { await suite.pool.query("DELETE FROM files; DELETE FROM report_copies; DELETE FROM file_days"); });
 
   // All statements in one transaction with COMMIT, as a caller would. The answer is "ok" or the reason of the refusal.
   async function attempt(...statements: string[]): Promise<string> {
@@ -93,6 +95,19 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       expect(await attempt("DELETE FROM files")).toBe("ok");
     });
 
+    it("takes the largest size and not one byte more, no count of 0, and one key once for each kind", async () => {
+      const content = (size: number) => `decode(repeat('61', ${size}), 'hex')`;
+      const big = (size: number) => [`INSERT INTO file_bytes VALUES ('big', ${content(size)})`, fileOf("big", size)];
+      const bigCopy = (size: number) => `INSERT INTO report_copies VALUES ('big', 'trial', ${size}, ${content(size)})`;
+      expect(await attempt(...big(409_600))).toBe("ok");
+      expect(await attempt("DELETE FROM files", ...big(409_601))).toMatch(/^23514 .*files_size_check/);
+      expect(await attempt(bigCopy(409_600))).toBe("ok");
+      expect(await attempt("DELETE FROM report_copies", bigCopy(409_601))).toMatch(/^23514 .*report_copies_size_check/);
+      expect(await attempt("INSERT INTO file_days VALUES ('a', 'trial', current_date, 0)")).toMatch(/^23514 .*file_days_n_check/);
+      expect(await attempt(bytesOf("k1"), fileOf("k1", 3, "NULL", "same"), bytesOf("k2"),
+        fileOf("k2", 3, "NULL", "same").replace("'trial'", "'trial2'"))).toBe("ok");
+    });
+
     it.each(STATES)("refuses every change of a file with %s, and takes the bytes along when it goes", async (_state, marks) => {
       expect(await attempt(bytesOf("f"), fileOf("f"), ...marks ? [mark(marks)] : [])).toBe("ok");
       const before = await stored();
@@ -110,15 +125,20 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       try {
         await first.query("BEGIN");
         await first.query(DROP_FILE);
+        const { rows: [holder] } = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
         const second = attempt(DROP_BYTES, bytesOf("f", "626262"));
-        expect(await Promise.race([second, new Promise((done) => setTimeout(done, 300, "waits"))])).toBe("waits");
+        // The second has really met the first: it waits for that very connection (F-T-056-173).
+        await expect.poll(async () => (await suite.pool.query(
+          "SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [holder!.pid])).rowCount,
+        { timeout: 10_000 }).toBe(1);
         await first.query(end);
         expect(await second).toMatch(end === "COMMIT" ? /^23503 / : BYTES_STAY);
         expect(await byteRows()).toEqual(end === "COMMIT" ? [] : [{ hex: "616161" }]);
       } finally {
+        // Nothing to undo after the end above; after a failure it frees the rows for the next case.
+        await first.query("ROLLBACK");
         first.release();
       }
-      await attempt(DROP_FILE);
     });
 
     it("lets staff empty their mark, and nobody a mark of the person", async () => {
