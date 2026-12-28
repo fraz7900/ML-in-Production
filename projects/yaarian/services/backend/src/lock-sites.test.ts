@@ -17,6 +17,11 @@ function productionSources(): Map<string, string> {
   return sources;
 }
 
+it("inventories the call erasure pair key and call-row lock", () => {
+  const file = "safety/erase/call-step.ts";
+  expect(scanSource(file, productionSources().get(file)!).map(({ kind }) => kind)).toEqual(["helper-call", "row-lock"]);
+});
+
 // A fence that satisfies every S0 rule, and the mutations the round-1 reviews showed the old scan accepted.
 const route = (path: string, body: string) => `  app.post("${path}", async () => {\n${body}\n  });`;
 const keys = 'await lockPairKeys(db, [a, b], "exclusive");';
