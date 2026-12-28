@@ -31,6 +31,14 @@ function digestOf(...parts: Buffer[]): string {
   return hash.digest("hex");
 }
 
+const NAME = /^[a-z][a-z0-9_]*$/;
+const count = (n: number) => Number.isInteger(n) && n >= 1;
+// A programmer's mistake: it stops the start and is no answer to a person.
+function checkKinds(kinds: readonly Kind[]) {
+  const wrong = kinds.some(({ name, maxBytes, perDay }) => !NAME.test(name) || !count(maxBytes) || !count(perDay));
+  if (wrong || new Set(kinds.map(({ name }) => name)).size !== kinds.length) throw new Error("a kind of file is wrong");
+}
+
 type SignIn = Pick<Session, "accountId" | "tokenHash">;
 // A file under this key came in between: nothing of this transaction is kept.
 class Lost extends Error {}
@@ -83,6 +91,7 @@ async function save(db: PoolClient, { kind, target, key, bytes, digest }: Taken,
 }
 
 export function createFileStore({ pool, kinds = KINDS }: { pool: Pool; kinds?: readonly Kind[] }) {
+  checkKinds(kinds);
   const takenBy = new WeakMap<Held, Taken>();
   return {
     /** Refuses before the database is asked. */
