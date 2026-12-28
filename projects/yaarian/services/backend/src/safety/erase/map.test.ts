@@ -366,6 +366,13 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
   it("names exactly the migrated columns and prevents sensitive text samples", () => checkColumns(suite.pool));
   it("names exactly the migrated foreign keys and their ordered links", () => checkForeignKeys(suite.pool));
   it("names exactly the migrated index expressions and checks their statistics", () => checkExpressions(suite.pool));
+  it("checks the friend request erasure index across all statuses", async () => {
+    const { rows } = await suite.pool.query(`SELECT indexname, split_part(indexdef, ' USING ', 2) AS definition
+      FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'friend_requests'
+      AND indexname = 'friend_requests_erase_order'`);
+    expect(Object.fromEntries(rows.map(({ indexname, definition }) => [indexname, definition])))
+      .toEqual(eraseMap.friend_requests?.indexes);
+  });
 
   async function withoutStatisticsWord(db: PoolClient) {
     const accounts = eraseMap.accounts!;

@@ -15,6 +15,7 @@ import {
 } from "./db.js";
 import { change, type Deliver, type Delivery } from "./delivery.js";
 import { HttpError, LIST_LIMIT, listResponse, param, parse, requireSame } from "./http.js";
+import { requestKnownSql } from "./safety/erase/ended.js";
 import type { Services } from "./services.js";
 
 type ConsentColumns = {
@@ -46,6 +47,9 @@ export interface RequestRow {
   expires_at: Date;
   held: boolean;
 }
+
+export type RequestUpdateRow = RequestRow & { known: boolean };
+const knownRequest = requestKnownSql("r");
 
 interface OpenerColumns {
   opener_asked_by: string | null;
@@ -89,7 +93,8 @@ export function requestView(row: RequestRow): FriendRequest {
 // sign-in left, and its half would only take places of the delivery queue from those who wait (F-T-048-164).
 // A row that the contract refuses costs its own event only, as for a talk request: its end is stored all the same, so a
 // bar by staff does not depend on an event that nobody is sent (F-T-053-239).
-export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestRow, closed?: string): void {
+export function requestUpdated(deliver: Deliver, delivery: Delivery, row: RequestUpdateRow, closed?: string): void {
+  if (!row.known) return;
   let request: ReturnType<typeof requestView>;
   try {
     request = requestView(row);
@@ -140,21 +145,21 @@ export async function checkedFriendship(db: Db, id: string, me: string): Promise
 // read, and this sweep persists it. SKIP LOCKED in ID order, so it never waits for a row a party holds and never locks
 // rows in an unordered way; a skipped row is expired by the next sweep.
 export async function expireRequests(db: PoolClient, deliver: Deliver, delivery: Delivery) {
-  const { rows } = await db.query<RequestRow>(`
+  const { rows } = await db.query<RequestUpdateRow>(`
     WITH due AS (
       SELECT id FROM friend_requests WHERE status = 'pending' AND expires_at <= clock_timestamp()
       ORDER BY id FOR UPDATE SKIP LOCKED
-    ) UPDATE friend_requests r SET status = 'expired' FROM due WHERE r.id = due.id RETURNING r.*
+    ) UPDATE friend_requests r SET status = 'expired' FROM due WHERE r.id = due.id RETURNING r.*, ${knownRequest} AS known
   `);
   for (const row of rows) requestUpdated(deliver, delivery, row);
 }
 
 export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery: Delivery, a: string, b: string) {
-  const { rows } = await db.query<RequestRow>(`
-    UPDATE friend_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired'
+  const { rows } = await db.query<RequestUpdateRow>(`
+    UPDATE friend_requests r SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired'
       WHEN sender = $2 THEN 'declined' ELSE 'cancelled' END
     WHERE status = 'pending' AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1))
-    RETURNING *
+    RETURNING r.*, ${knownRequest} AS known
   `, [a, b]);
   for (const row of rows) requestUpdated(deliver, delivery, row);
 }
@@ -163,12 +168,12 @@ export async function cancelRequests(db: PoolClient, deliver: Deliver, delivery:
 // received declined. The caller holds the account key exclusive, so none is being made or answered; the sweep takes no key
 // and may hold rows, so they are locked first, in ID order.
 export async function endRequestsOf(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string) {
-  const { rows } = await db.query<RequestRow>(`
+  const { rows } = await db.query<RequestUpdateRow>(`
     WITH open AS (
       SELECT id FROM friend_requests WHERE status = 'pending' AND (sender = $1 OR recipient = $1) ORDER BY id FOR UPDATE
     ) UPDATE friend_requests r SET status = CASE WHEN r.expires_at <= clock_timestamp() THEN 'expired'
       WHEN r.sender = $1 THEN 'cancelled' ELSE 'declined' END
-    FROM open WHERE r.id = open.id RETURNING r.*
+    FROM open WHERE r.id = open.id RETURNING r.*, ${knownRequest} AS known
   `, [id]);
   for (const row of rows) requestUpdated(deliver, delivery, row, id);
   return rows.map((row) => row.id);
@@ -199,7 +204,7 @@ async function checkCreate(db: Db, me: string, body: FriendRequestCreate, friend
 // The plain-read precheck of a request action: unknown or foreign request 404, inactive caller 401, and a request that
 // already left `pending` 409 (it never returns to pending). Returns the request for the locked path.
 async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow> {
-  const initial = await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1", [id]);
+  const initial = await one<RequestRow>(db, `SELECT * FROM friend_requests r WHERE id = $1 AND ${knownRequest}`, [id]);
   if (!initial || !sees(initial, me)) throw new HttpError(404, "not_found");
   const accounts = await readAccounts(db, initial.sender, initial.recipient);
   if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
@@ -207,12 +212,20 @@ async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow>
   return initial;
 }
 
+async function expireRequest(db: PoolClient, deliver: Deliver, delivery: Delivery, id: string): Promise<never> {
+  const row = await one<RequestUpdateRow>(db, `UPDATE friend_requests r SET status = 'expired' WHERE id = $1
+    RETURNING r.*, ${knownRequest} AS known`, [id]);
+  if (row) requestUpdated(deliver, delivery, row);
+  throw new HttpError(409, "conflict", true);
+}
+
 export function registerFriends(app: FastifyInstance, { pool, config, delivery, rate }: Services): void {
   // Read-only (H-148): a pending request past its expiry is listed as `expired`; only maintenance writes it.
   app.get("/v1/friend-requests", async (http) => {
     const me = await viewer(pool, http);
     const { rows } = await pool.query<RequestRow & { as_of: Date }>(`
-      SELECT *, clock_timestamp() AS as_of FROM friend_requests WHERE sender = $1 OR (recipient = $1 AND NOT held)
+      SELECT *, clock_timestamp() AS as_of FROM friend_requests r
+      WHERE (sender = $1 OR (recipient = $1 AND NOT held)) AND ${knownRequest}
       ORDER BY created_at DESC, id LIMIT $2
     `, [me, LIST_LIMIT]);
     return listResponse(FriendRequest, rows.map((row) =>
@@ -230,9 +243,9 @@ export function registerFriends(app: FastifyInstance, { pool, config, delivery, 
       await lockMembership(db, me, body.to);
       await checkCreate(db, me, body, config.FRIEND_CALLS_ENABLED);
       const now = await dbNow(db);
-      const { rows } = await db.query<RequestRow>(`
-        UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= $3
-        AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1)) RETURNING *
+      const { rows } = await db.query<RequestUpdateRow>(`
+        UPDATE friend_requests r SET status = 'expired' WHERE status = 'pending' AND expires_at <= $3
+        AND ((sender = $1 AND recipient = $2) OR (sender = $2 AND recipient = $1)) RETURNING r.*, ${knownRequest} AS known
       `, [me, body.to, now]);
       for (const row of rows) requestUpdated(deliver, delivery, row);
       const expiresAt = new Date(now.getTime() + FRIEND_REQUEST_TTL_DAYS * DAY_MS);
@@ -260,33 +273,24 @@ export function registerFriends(app: FastifyInstance, { pool, config, delivery, 
     const initial = await snapshot(pool, (db) => checkRespond(db, id, me));
     return change(pool, async (db, deliver) => {
       await lockMembership(db, initial.sender, initial.recipient);
+      const row = await one<RequestRow>(db, `SELECT * FROM friend_requests r WHERE id = $1 AND ${knownRequest} FOR UPDATE`, [id]);
+      if (!row || !sees(row, me)) throw new HttpError(404, "not_found");
       const accounts = await readAccounts(db, initial.sender, initial.recipient);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
-      const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id]))!;
-      // The precheck answered 404 already, and `held` never changes: no request reaches this line with a held row of
-      // its own. It stays because what follows writes and tells: the rule must not rest on the precheck alone.
-      if (!sees(row, me)) throw new HttpError(404, "not_found");
       if (row.status !== "pending") throw new HttpError(409, "conflict");
       const now = await dbNow(db);
-      if (row.expires_at <= now) {
-        await db.query("UPDATE friend_requests SET status = 'expired' WHERE id = $1", [id]);
-        requestUpdated(deliver, delivery, { ...row, status: "expired" });
-        throw new HttpError(409, "conflict", true);
-      }
+      if (row.expires_at <= now) return expireRequest(db, deliver, delivery, id);
       if ((body.action === "cancel" ? row.sender : row.recipient) !== me) throw new HttpError(404, "not_found");
       if (await blocked(db, row.sender, row.recipient) ||
         [...accounts.values()].some((account) => account.status !== "active" || !account.declared_adult)) {
         throw new HttpError(404, "not_found");
       }
       const status = { accept: "accepted", decline: "declined", cancel: "cancelled" }[body.action] as RequestRow["status"];
-      const changed = await one(db, `
-        UPDATE friend_requests SET status = $2 WHERE id = $1 AND expires_at > clock_timestamp() RETURNING id
+      const changed = await one<{ known: boolean }>(db, `
+        UPDATE friend_requests r SET status = $2 WHERE id = $1 AND expires_at > clock_timestamp()
+        RETURNING ${knownRequest} AS known
       `, [id, status]);
-      if (!changed) {
-        await db.query("UPDATE friend_requests SET status = 'expired' WHERE id = $1", [id]);
-        requestUpdated(deliver, delivery, { ...row, status: "expired" });
-        throw new HttpError(409, "conflict", true);
-      }
+      if (!changed) return expireRequest(db, deliver, delivery, id);
       let friendship: Friendship | undefined;
       if (body.action === "accept") {
         const friendshipId = newOpaqueId("fshp");
@@ -303,7 +307,7 @@ export function registerFriends(app: FastifyInstance, { pool, config, delivery, 
         deliver([row.sender], (account) => delivery.standard(account, { kind: "friend.request.accepted", friendshipId }));
       }
       const updated = { ...row, status };
-      requestUpdated(deliver, delivery, updated);
+      requestUpdated(deliver, delivery, { ...updated, known: changed.known });
       return FriendRequestAnswer.parse({ ...requestView(updated), ...(friendship === undefined ? {} : { friendship }) });
     });
   });

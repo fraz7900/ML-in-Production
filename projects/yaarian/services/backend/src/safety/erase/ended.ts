@@ -27,6 +27,11 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
+const requestUnknownSql = (request: string): string => `${request}.expires_at < ${eraseLineSql}`;
+export const requestKnownSql = (request: string): string => `(${requestUnknownSql(request)}) IS NOT TRUE`;
+export const dueForRequestEraseSql = (request: string): string =>
+  `(${requestUnknownSql(request)} AND ${request}.expires_at <= statement_timestamp() - interval '48 hours')`;
+
 /**
  * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock
  * at that statement (T-052 F6c, F-T-052-598). Uses `statement_timestamp()` (STABLE). Reports stay `ended < line`.

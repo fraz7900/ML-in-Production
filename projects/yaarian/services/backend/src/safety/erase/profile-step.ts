@@ -1,10 +1,10 @@
 // S2b has no caller in src; S6 wires the step into the loop, check and dry-run.
 import type { Pool } from "pg";
 
-import { observedUseRankSql } from "../../auth/replace.js";
 import { lockAccountForStatus, transact } from "../../db.js";
 import { CHAT_ERASE_BUDGET_MS, CHAT_ERASE_LOCK_TIMEOUT_MS } from "./chat-step.js";
 import { dueForProfileEraseSql } from "./ended.js";
+import { raisedUseMarkSql } from "./use-mark.js";
 
 export async function eraseProfileStep(pool: Pool, accountId: string): Promise<boolean> {
   return transact(pool, async (db) => {
@@ -13,8 +13,7 @@ export async function eraseProfileStep(pool: Pool, accountId: string): Promise<b
     // All right-hand expressions see the old row, including profile_set.
     const changed = await db.query(
       `UPDATE accounts a SET
-        used = (ARRAY['no', 'answered', 'reached'])[GREATEST(
-          array_position(ARRAY['no', 'answered', 'reached'], a.used), (${observedUseRankSql}))],
+        used = ${raisedUseMarkSql},
         terms_version = NULL, email_confirmed_at = NULL, client_version = NULL, quiet_hours = NULL,
         interests = '{}', languages = '{}', bio = '',
         declared_adult = false, age_assurance = 'declared', receive_calls = false,

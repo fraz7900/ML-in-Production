@@ -18,6 +18,7 @@ export type EraseTable = {
   ])[];
   foreignKeys?: Record<string, readonly [link: string, disposition: Disposition, reason: string, onDelete?: DeleteAction]>;
   expressions?: Record<string, readonly [statistics: Statistics, reason: string, expression: string]>;
+  indexes?: Record<string, string>;
 };
 
 export const eraseMap: Readonly<Record<string, EraseTable>> = {
@@ -179,6 +180,7 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
   },
   friend_requests: {
     disposition: "goes", reason: "Requests of all outcomes expire from storage after 16 days.", emptiedBy: "requests",
+    indexes: { friend_requests_erase_order: "btree (expires_at, id)" },
     columns: [
       [["id", "sender", "recipient"], "goes", "Opaque request and account ids.", ["sampled", "opaque-id"]],
       [["intro_language", "intro_interest", "intro_prompt_id", "status"], "goes", "Fixed language, interest, prompt and status codes.", ["sampled", "vocabulary"]],
