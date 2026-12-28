@@ -10,6 +10,7 @@ import {
   endedForGoodAtSql, eraseLineSql, friendshipsOfSql, lateChatSql, oldHashCountSql,
 } from "./ended.js";
 import { accountDoneSql, accountEraseWorkSql, bareNowSql } from "./last-step.js";
+import { lineAheadSql, lineBehindSql } from "./line.js";
 import { ERASE_LATE_HOURS } from "./loop.js";
 import { lateRequestSql } from "./request-step.js";
 
@@ -21,14 +22,14 @@ const REPORT_BUDGET_MS = 60_000;
 
 // F-T-052-1924: every count, age and clock question of a report that is judged by the time stands in ONE statement, so
 // all are judged at its one `statement_timestamp()`, the time that the shared due rules ask.
-const waitsForClockSql = (now: string) =>
-  `line > (${now} - interval '24 hours') OR (${now} - interval '48 hours') - line > interval '24 hours'`;
+const NOW = "statement_timestamp()";
 
 /** The report's time, and what it says of the line. */
 const CLOCK_COLUMNS = {
-  db_now: "statement_timestamp()",
+  db_now: NOW,
   line: eraseLineSql,
-  waiting_for_clock: `COALESCE((SELECT ${waitsForClockSql("statement_timestamp()")} FROM erase_line WHERE id = 1), true)`,
+  behind: `(SELECT ${lineBehindSql(NOW)} FROM erase_line WHERE id = 1)`,
+  waiting_for_clock: `COALESCE((SELECT ${lineBehindSql(NOW)} OR ${lineAheadSql(NOW)} FROM erase_line WHERE id = 1), true)`,
   would_move_hours: `(SELECT GREATEST(0, EXTRACT(EPOCH FROM ((statement_timestamp() - interval '48 hours') - line)) / 3600.0)::float
     FROM erase_line WHERE id = 1)`,
 };
@@ -42,7 +43,7 @@ const numberSql = (from: string, where: string) => `(SELECT count(*)::int FROM $
 
 type DryRunRow = Record<"chats" | "messages" | "requests" | "pairs" | "consent_rows" | "calls" | "participants" | "held"
   | "waiting" | "profiles" | "bare_later" | "finished" | "finished_later", number> & {
-  line: Date | null; counted_to: Date; waiting_for_clock: boolean;
+  line: Date | null; counted_to: Date; behind: boolean; waiting_for_clock: boolean;
 };
 
 /** A count as one column of the statement, with the hours since the earliest `at`. */
@@ -175,6 +176,7 @@ async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseRepor
   const row = await oneStatement<DryRunRow>(db, {
     line: CLOCK_COLUMNS.line,
     counted_to: COUNTED_TO,
+    behind: CLOCK_COLUMNS.behind,
     waiting_for_clock: CLOCK_COLUMNS.waiting_for_clock,
     chats: numberSql(PAIRS, chatPairs),
     messages: numberSql("messages m", `m.friendship_id IN (SELECT f.id FROM friendships f WHERE ${chatPairs})`),
@@ -194,9 +196,14 @@ async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseRepor
   });
   if (!row.line) return { code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] };
 
+  // F-T-052-1921: while the loop waits for the clock a turn erases nothing. `go-on` helps only when the clock is ahead,
+  // and the counts are then those of the turn after it.
+  const waits = (reason: string) => `status=erase_waits_for_clock reason=${reason} now=nothing`;
+  if (row.behind) return { code: 1, lines: [waits("clock_behind")] };
   return {
-    code: 0,
+    code: row.waiting_for_clock ? 1 : 0,
     lines: [
+      ...(row.waiting_for_clock ? [waits("clock_ahead"), "after_go_on:"] : []),
       `due_chats=${row.chats} due_messages=${row.messages}`,
       `line=${row.line.toISOString()} counted_to=${row.counted_to.toISOString()} waiting_for_clock=${row.waiting_for_clock}`,
       `erasing=${erasing}`,
