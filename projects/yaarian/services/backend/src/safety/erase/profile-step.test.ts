@@ -7,6 +7,7 @@ import { lockAccountForStatus, one, transact } from "../../db.js";
 import { Delivery } from "../../delivery.js";
 import { lift } from "../../staff/decide.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
+import { eraseMap } from "./map.js";
 import { eraseProfileStep } from "./profile-step.js";
 
 describe.skipIf(skipDbTests)("profile erasure step", () => {
@@ -52,6 +53,37 @@ describe.skipIf(skipDbTests)("profile erasure step", () => {
     const id = await seed("closed", closed);
     await asked(id, requested);
     expect(await step(id)).toBe(true);
+  });
+
+  // F-T-052-1400: 672 hours, to the minute, by either end. The line stands 48 hours back, so the database clock decides.
+  it.each([["closed_at", -1], ["closed_at", 1], ["asked_at", -1], ["asked_at", 1]] as const)(
+    "starts at 672 hours by %s (%s minutes off)", async (end, minutes) => {
+      const hours = 672 + minutes / 60;
+      const id = await seed(end === "closed_at" ? "closed" : "suspended", hours);
+      if (end === "asked_at") await asked(id, hours);
+      expect(await step(id)).toBe(minutes > 0);
+    });
+
+  // F-T-052-1401: what the map calls emptied or reset is what the step leaves so. A new column with such a word is red
+  // here until it has its value below, and then until the step gives it that value.
+  it("leaves each column that the map calls emptied or reset with its erased value", async () => {
+    const erased = {
+      interests: [], languages: [], bio: "", quiet_hours: null, client_version: null, email_confirmed_at: null,
+      terms_version: null, declared_adult: false, receive_calls: false, practice_requests: false,
+      call_settings_revision: "1", profile_set: false, age_assurance: "declared",
+      // Never anything else: migration 029 checks `install_id IS NULL`, and its trigger moves a value to install_hash.
+      install_id: null,
+    };
+    const marked = eraseMap.accounts!.columns.filter(([, word]) => word === "emptied" || word === "reset")
+      .flatMap(([columns]) => columns);
+    expect([...marked].sort()).toEqual(Object.keys(erased).sort());
+    const id = await seed("closed", 673, true);
+    const before = await accountRow(id);
+    // The row holds something in each of them, or the step could leave one as it was, unseen.
+    for (const column of marked) if (column !== "install_id") expect(before[column], column).not.toEqual(erased[column as keyof typeof erased]);
+    expect(await step(id)).toBe(true);
+    const after = await accountRow(id);
+    expect(Object.fromEntries(marked.map((column) => [column, after[column]]))).toEqual(erased);
   });
 
   it("holds the account key before attempting the write", async () => {
