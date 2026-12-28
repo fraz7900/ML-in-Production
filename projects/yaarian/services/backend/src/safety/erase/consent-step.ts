@@ -24,7 +24,7 @@ const columnsLeftSql = (friendship: string): string => [
 
 /** True while the friendship still has something for the step, due or not. */
 export const consentEraseWorkSql = (friendship: string): string => `(${[
-  ...consentEraseList.tables.map((table) => `EXISTS (SELECT 1 FROM ${table} t WHERE t.friendship_id = ${friendship}.id)`),
+  ...consentEraseList.tables.map((table) => `EXISTS (SELECT 1 FROM ${table} consent_erase_row WHERE consent_erase_row.friendship_id = ${friendship}.id)`),
   columnsLeftSql(friendship),
 ].join(" OR ")})`;
 
@@ -40,6 +40,8 @@ export interface ConsentStepResult {
   status: "deleted_batch" | "erased" | "nothing_left" | "not_due";
   deleted: number;
 }
+
+class Recheck extends Error {}
 
 /**
  * One transaction for one friendship: a batch of operations, else a batch of writers, else everything that is left at
@@ -76,6 +78,8 @@ export function eraseConsentStep(pool: Pool, friendshipId: string, processEra: n
       ...consentEraseList.zeroed.map((column) => `${column} = 0`)].join(", ");
     changed += (await db.query(`UPDATE friendships f SET ${empty}
       WHERE f.id = $1 AND ${dueForChatEraseSql("f")} AND (${columnsLeftSql("f")})`, [friendshipId])).rowCount ?? 0;
+    if (await one(db, `SELECT 1 FROM friendships f WHERE f.id = $1 AND ${consentEraseWorkSql("f")}`, [friendshipId])) throw new Recheck();
     return { status: changed ? "erased" : "nothing_left", deleted: 0 };
-  }, { statementTimeoutMs: CONSENT_ERASE_BUDGET_MS, transactionTimeoutMs: CONSENT_ERASE_BUDGET_MS });
+  }, { statementTimeoutMs: CONSENT_ERASE_BUDGET_MS, transactionTimeoutMs: CONSENT_ERASE_BUDGET_MS }).catch<ConsentStepResult>(
+    (error: unknown) => error instanceof Recheck ? { status: "not_due", deleted: 0 } : Promise.reject(error));
 }

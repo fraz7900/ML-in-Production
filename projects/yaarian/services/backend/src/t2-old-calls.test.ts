@@ -36,6 +36,7 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
   let people: ReturnType<typeof callPeople>;
   let media: Media;
   let asked: string[] = [];
+  const sentRings = new Set<string>();
   const rate = vi.spyOn(RateLimiter.prototype, "check");
   beforeAll(async () => {
     rate.mockResolvedValue();
@@ -47,7 +48,8 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
       asked = [...asked, name];
       return (run as (...all: unknown[]) => unknown)(...args);
     }])) as unknown as Media;
-    app = buildApp({ ...suite, media, config: { ...suite.config, FRIEND_CALLS_ENABLED: true, CALL_RING_TIMEOUT_SECONDS: 60 } });
+    app = buildApp({ ...suite, media, config: { ...suite.config, FRIEND_CALLS_ENABLED: true, CALL_RING_TIMEOUT_SECONDS: 60 },
+      push: { standard: () => undefined, voip: (_account, payload) => { sentRings.add(payload.callId); } } });
     people = callPeople(app, suite.pool);
   });
   afterAll(async () => {
@@ -273,6 +275,8 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
   it.each([["action", "ringing"], ["action", "ended"], ["token", "accepted"]] as const)(
     "the %s door answers 404 when the %s call is deleted between the look and the lock", async (door, state) => {
       const call = state === "ended" ? await hungUp() : await people.friendCall(state);
+      // F-T-052-1300: the ring's own delivery takes the pair's key too; the wait held below must be the request's.
+      if (state === "ringing") await expect.poll(() => sentRings.has(call.id)).toBe(true);
       const reply = await people.whileHeld(async (db: Pick<Pool, "query">) => {
         await lockPairKeys(db as PoolClient, [call.caller.accountId, call.callee.accountId], "exclusive");
         await db.query("DELETE FROM call_participants WHERE call_id = $1", [call.id]);
