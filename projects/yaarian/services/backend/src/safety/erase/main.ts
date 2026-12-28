@@ -105,6 +105,10 @@ if (isMainModule()) {
     process.exit(1);
   }
   const pool = new Pool({ connectionString: config.DATABASE_URL, max: 1, connectionTimeoutMillis: 2_500 });
+  // As createAppPool (F-T-053-256): a cut connection emits on its client, or on the pool when idle, and without a
+  // listener the process ends in a raw error. The query that was running still fails, and that is what is said.
+  pool.on("connect", (client) => client.on("error", () => undefined));
+  pool.on("error", () => undefined);
   runEraseCommand(pool, args, undefined, { erasing: config.ERASING })
     .then((code) => { process.exitCode = code; })
     .catch(() => {
