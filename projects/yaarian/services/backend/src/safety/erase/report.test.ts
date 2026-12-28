@@ -9,6 +9,7 @@ import { eraseChatStep } from "./chat-step.js";
 import { eraseConsentStep } from "./consent-step.js";
 import { createEraseLoop } from "./loop.js";
 import { runEraseCommand } from "./main.js";
+import { eraseProfileStep } from "./profile-step.js";
 import type { ReportOptions } from "./report.js";
 import { lastStepWorld } from "./test-last-step.js";
 
@@ -137,6 +138,36 @@ describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, (
     const day = (days: number) => new Date(at(days).getTime() + 720 * 3_600_000).toISOString().slice(0, 10);
     expect((await erase("check")).lines.filter((line) => line.startsWith("account_day=")))
       .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${day(10)} accounts=2`]);
+  });
+
+  // F-T-052-1880, -1920: each kind has rows that count and rows that do not, and its own age of the oldest.
+  it("counts each kind from its own rows, and says how old the oldest of each is", async () => {
+    await seed("every", 1, 100); // a chat, a consent and a call that are due and late
+    await seed("recent", 1, 10); // the same three, of a pair that is not due
+    for (const [id, tag, hours] of [["old", "every", 90], ["mid", "every", 50], ["young", "recent", 10]] as const) {
+      await request(id, tag, hours);
+    }
+    for (const [id, hours] of [["due", 700], ["done", 710], ["soon", 680], ["young", 100]] as const) {
+      await closed(id, hoursAgo(hours));
+    }
+    expect(await eraseProfileStep(world.pool, "done")).toBe(true);
+    // Three pairs of the erased profile: two rows that can go now, and one that still waits for its chat.
+    await sql(`WITH people AS (INSERT INTO accounts (id, handle, terms_version, declared_adult)
+        SELECT 'q' || g, 'q' || g, current_date, true FROM generate_series(1, 3) g)
+      INSERT INTO friendships (id, account_a, account_b, since, chat_erased_at)
+        SELECT 'f_q' || g, 'done', 'q' || g, now() - interval '900 hours', CASE WHEN g < 3 THEN now() END
+        FROM generate_series(1, 3) g`);
+    for (const id of ["f_q1", "f_q2", "f_q3"]) await world.STEPS.consent(id); // a new row has consent columns to empty
+    const lines = (await erase("check")).lines;
+    expect(lines[0]).toMatch(/ due=2 late=2 old_hashes=0 waiting_for_clock=false oldest_hours=710\.0$/);
+    expect(lines.filter((line) => line.startsWith("kind="))).toEqual([
+      "kind=requests due=2 late=1 oldest_hours=90.0",
+      "kind=consents due=1 late=1 oldest_hours=100.0",
+      "kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=100.0",
+      "kind=profiles due=2 oldest_hours=700.0",
+      "kind=friendships due=2",
+      "kind=accounts due=3 late=2 oldest_hours=710.0",
+    ]);
   });
 
   it("says if the loop waits for the clock, and fails for a missing line", async () => {
