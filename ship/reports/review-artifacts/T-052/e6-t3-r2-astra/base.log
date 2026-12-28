@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/rooms/erased-call.test.ts
+LOADED base
+
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of participant_joined
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of room_started
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > removes a signed join to an already erased call
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit unreachable
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit keeps room
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > two servers leave both rows pending until the same room is absent
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra late delete reply in the real adapter, stub transport
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra 100 rooms, empty inventory
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra removal sees both writes committed and no lock, two retry workers
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra timeout keeps a row and late reply cannot send a delete
+stdout | src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=true
+stream true pass,joins,tries,min tries,starts [[1,0,8,0,2],[2,3,15,1,2],[3,6,22,1,2],[4,9,29,2,2],[5,12,36,3,2],[6,15,43,3,2],[7,18,50,4,2],[8,21,57,4,2],[9,24,64,5,2],[10,27,71,5,2],[11,30,78,6,2],[12,33,85,7,2],[13,36,92,7,2],[14,39,99,8,2],[15,42,106,8,2],[16,45,113,9,2],[17,48,120,10,2],[18,51,127,10,2],[19,54,134,11,2],[20,57,141,11,2],[21,60,148,12,2],[22,63,155,12,2],[23,66,162,13,2],[24,69,169,14,2]]
+
+ ✓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=true 2414ms
+stdout | src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=false
+stream false pass,joins,tries,min tries,starts [[1,8,0,0,2],[2,18,0,0,2],[3,20,8,0,2],[4,20,18,1,2],[5,20,28,2,2],[6,20,38,3,2],[7,20,48,4,2],[8,20,58,4,2],[9,20,68,5,2],[10,20,78,6,2],[11,20,88,7,2],[12,20,98,8,2],[13,20,108,8,2],[14,20,118,9,2],[15,20,128,10,2],[16,20,138,11,2],[17,20,148,12,2],[18,20,158,13,2],[19,20,168,13,2],[20,20,178,14,2],[21,20,188,15,2],[22,20,198,16,2],[23,20,208,17,2],[24,20,218,18,2]]
+
+ ✓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=false 1938ms
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra interrupted refusal rolls back both writes
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra replay, same SID after completion, new name spellings and empty SID
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra operator query and two servers with a replacement
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra lock wait deletion COMMIT
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra lock wait deletion ROLLBACK
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's room after a join alone, and again when a room of that name is made again
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > stores the refused removal of an erased call's participant and makes it after a restart
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > stores a swept participant of an erased call that cannot be removed
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > keeps the swept removals of an erased call's participant when two fail closed at once
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > decides joins before older erased rooms, behind 12 refused removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > decides joins before older erased rooms, behind 0 refused removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > in own_calls, ignores unknown names and budgets erased rooms in the sweep
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > in exclusive, ignores unknown names and budgets erased rooms in the sweep
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > serves a pending live-call removal in the first pass despite 50 slow erased-room rows
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > cannot mistake a newly committed live call for an erased one between ownership reads
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > checks a due join in the same pass as ten failing removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's name in the real LiveKit container
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 27 skipped (29)
+   Start at  00:51:30
+   Duration  6.62s (tests 87%, transform 8%, import 5%)
+

@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "4ff86f332fbcd2b11c7f2619babf85100228d065",
+  "base": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "972169d2-96f1-4a37-897b-6fe79bd03e46"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T05:53:50.878000+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-170",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 59,
+      "title": "The contract test does not notice a photo or picture that is a file reference",
+      "evidence": "[ordinary mistake] The contract test does not notice a photo or picture that is a file reference. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "node data/t056-a2r1-o/run-faults.mjs photo_as_reference:off photo_as_text:off",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-171",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 37,
+      "title": "A picture route under the feature's own name, and a pool for files that is not used yet, pass",
+      "evidence": "[missing context] A picture route under the feature's own name, and a pool for files that is not used yet, pass. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "node data/t056-a2r1-o/run-faults.mjs photo_route:off files_pool:off",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-172",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+      "line": 91,
+      "title": "Four rules of the migration can change without a red test",
+      "evidence": "[ordinary mistake] Four rules of the migration can change without a red test. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "node data/t056-a2r1-o/run-faults.mjs copy_limit_wide:ground,off file_limit_low:ground,off days_negative:ground,off key_without_kind:ground,off",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-173",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+      "line": 114,
+      "title": "The two races can pass without the two connections having met",
+      "evidence": "[ordinary mistake] The two races can pass without the two connections having met. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "data/t056-a2r1-o/probe.mts, part 2, 'delete file / replace bytes'",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-174",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/045_files.sql",
+      "line": 93,
+      "title": "The due query of the design cannot use the three indexes on the marks",
+      "evidence": "[missing context] The due query of the design cannot use the three indexes on the marks. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "data/t056-a2r1-o/probe.mts, part 5",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-175",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/045_files.sql",
+      "line": 13,
+      "title": "PostgreSQL's log and error.detail show the upload key, the digest and the first bytes of a refused row",
+      "evidence": "[missing context] PostgreSQL's log and error.detail show the upload key, the digest and the first bytes of a refused row. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "data/t056-a2r1-o/probe.mts, part 3",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-176",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/045_files.sql",
+      "line": 66,
+      "title": "TRUNCATE in an older REPEATABLE READ snapshot, or a temporary table called files, gets past the guard of the bytes",
+      "evidence": "[ordinary mistake] TRUNCATE in an older REPEATABLE READ snapshot, or a temporary table called files, gets past the guard of the bytes. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "data/t056-a2r1-o/probe.mts, part 1 (last case) and part 2b",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-177",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/045_files.sql",
+      "line": 60,
+      "title": "The content of a report copy can be exchanged by deleting and inserting it, later even with a report on it",
+      "evidence": "[missing context] The content of a report copy can be exchanged by deleting and inserting it, later even with a report on it. Details and logs are kept locally (data/mvp/t056-a2-r1-opus).",
+      "test": "data/t056-a2r1-o/probe.mts, part 6, last two lines",
+      "decision": null
+    }
+  ]
+}

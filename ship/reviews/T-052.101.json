@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6",
+  "base": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6c48a0b8-056b-46f3-9550-4222e5b2fb01"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts"
+  ],
+  "written_at": "2026-12-28T05:54:30.394786+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1130",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 617,
+      "title": "Checks behind repeated removals",
+      "evidence": "[ordinary mistake] First due join went first and 3 joins finished in each full mixed pass. Removals also progressed on pass one. Older room starts waited as decided.",
+      "test": "bash data/t052-t3r2-a/probes.sh (queue cases, head.log, base.log, r1.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1131",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 205,
+      "title": "One join did not close the erased room",
+      "evidence": "[missing context] Both rows were visible before removal and absent after forced rollback of the decision. Redelivery and another join of the same SID added no duplicate. The new generation case passes.",
+      "test": "bash data/t052-t3r2-a/probes.sh (replay, interruption, concurrent retry), bash data/t052-t3r2-a/check.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 473,
+      "title": "Two concurrent swept removals could complete each other",
+      "evidence": "[ordinary mistake] Two refused rows each alerted once. On replacement both ended and one fresh check remained. The separate growth issue is already recorded as 1135.",
+      "test": "bash data/t052-t3r2-a/probes.sh (operator and replacement), bash data/t052-t3r2-a/check.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1133",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 352,
+      "title": "Erased rooms missing from operator recovery",
+      "evidence": "[missing context] The verbatim query listed the two alerted items for the erased room, excluded a retained call and returned no rows before and after. The known scope caveat is 1136. All three design notes are present.",
+      "test": "bash data/t052-t3r2-a/probes.sh (operator and replacement)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1134",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+      "line": 205,
+      "title": "Missing refused-removal tests and unstable duplicate coverage",
+      "evidence": "[ordinary mistake] The refusal and swept fallback are exercised, the duplicate sorts first in both scopes, and all stub cases pass.",
+      "test": "bash data/t052-t3r2-a/check.sh",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1150",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 434,
+      "title": "The adapter can start a fresh ListRooms after the erased-room close budget expires",
+      "evidence": "[ordinary mistake] With real liveKitMedia and stub fetch, the first ListRooms and DeleteRoom started at virtual time 0. Delivering the delete reply at 5001 ms caused another ListRooms at 5001, past the five-second pass. closeErasedRoom checks before and after media.close but omits its mayAsk callback. The adapter probes internally at media.ts:155. The item stayed pending with one attempt. This is extra work after a deadline, with no incorrect settlement or new access. Section 10 R8 explicitly covers participant removal, so I treat extending that safeguard to this new close as hardening. Pass a deadline predicate to media.close for internal RPCs.",
+      "test": "bash data/t052-t3r2-a/probes.sh from the worktree root. See head.log, Astra late delete reply in the real adapter, stub transport. The script also runs two queue comparisons, so inspect the head log for the failing assertion.",
+      "decision": null
+    }
+  ]
+}

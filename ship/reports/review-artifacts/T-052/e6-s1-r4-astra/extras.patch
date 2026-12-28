@@ -1,0 +1,72 @@
+diff --git a/projects/yaarian/services/backend/src/safety/erase/map.test.ts b/projects/yaarian/services/backend/src/safety/erase/map.test.ts
+index 92bc0920..3b82c058 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/map.test.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/map.test.ts
+@@ -180,6 +180,67 @@ describe.skipIf(skipDbTests)("migration schema isolation", () => {
+   });
+   afterAll(async () => { await pool?.end(); await shared?.end(); });
+   it("keeps migrations inside the active schema", () => checkMigrationScope(pool, migrations));
++  it.each([
++    ["sequence", "CREATE SEQUENCE IF NOT EXISTS public.astra_serial"],
++    ["archive", "CREATE SCHEMA IF NOT EXISTS astra_history; CREATE TABLE IF NOT EXISTS astra_history.old_accounts AS SELECT id,bio FROM accounts"],
++    ["matview", "CREATE MATERIALIZED VIEW IF NOT EXISTS public.astra_summary AS SELECT 'hi' AS bio"],
++    ["alter", "CREATE UNLOGGED TABLE astra_transfer (id int); ALTER TABLE astra_transfer SET SCHEMA public"],
++    ["rollback", "ROLLBACK; BEGIN"],
++    ["enum", "CREATE TYPE mood AS ENUM ('a'); ALTER TYPE mood ADD VALUE 'b'; SELECT 'b'::mood"],
++    ["lasting", "CREATE TEMP TABLE astra_staging ON COMMIT DROP AS SELECT id,bio FROM accounts"],
++    ["dropped", "CREATE TEMP TABLE astra_staging AS SELECT id,bio FROM accounts; DROP TABLE astra_staging"],
++  ])("astra %s", async (tag, sql) => {
++    if (tag === "archive" || tag === "sequence" || tag === "matview") {
++      const db = await shared.connect();
++      try {
++        if (tag === "archive") await db.query("CREATE TEMP TABLE accounts(id int,bio text)");
++        await db.query(sql);
++        if (tag === "archive") await db.query("DROP TABLE pg_temp.accounts");
++      } finally { db.release(true); }
++    }
++    await checkMigrationScope(pool, after(sql));
++  });
++  it("astra dirty", async () => {
++    await pool.query("CREATE SCHEMA astra_interrupted; CREATE TABLE astra_interrupted.old (bio text)");
++    try {
++      await checkMigrationScope(pool, migrations);
++    } finally { await pool.query("DROP SCHEMA astra_interrupted CASCADE"); }
++  });
++  it("astra commitfile", async () => {
++    try {
++      await expect(checkMigrationScope(pool, after("COMMIT; CREATE TABLE astra_escaped (bio text)")))
++        .rejects.toThrow(/^900_fault\.sql: a migration must not commit/);
++      await checkMigrationScope(pool, migrations);
++    } finally { await pool.query("DROP TABLE IF EXISTS public.astra_escaped"); }
++  });
++  it("astra wait", async () => {
++    const holder = await pool.connect();
++    await holder.query("SELECT pg_advisory_lock(786195052)");
++    const waiting = checkMigrationScope(pool, migrations);
++    try {
++      await new Promise(resolve => setTimeout(resolve, 500));
++      expect((await holder.query("SELECT count(*)::int AS waiting FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND NOT granted AND objid=786195052")).rows[0].waiting).toBe(1);
++    } finally { holder.release(true); }
++    await waiting;
++    await alone(pool, async db => expect(await outsideObjects(db,"")).toEqual([]));
++  });
++  it("astra slow", async () => {
++    await Promise.all([checkMigrationScope(pool, [["901.sql","SELECT pg_sleep(8)"]]), checkMigrationScope(pool, [["901.sql","SELECT pg_sleep(8)"]])]);
++  });
++  it("astra forced", async () => {
++    await shared.query("CREATE TABLE public.astra_fixture (bio text)");
++    try {
++      await expect(checkMigrationScope(pool, after("CREATE TABLE IF NOT EXISTS public.astra_fixture (bio text)"))).resolves.toBeUndefined();
++    } finally { await shared.query("DROP TABLE public.astra_fixture"); }
++  });
++  it("astra collision", async () => {
++    const other = testDatabaseName({YAARIAN_TEST_DATABASE:"yaarian_t052s1r4a_guard_test"});
++    expect(other).toBe(guardDatabaseName());
++    expect((await testDatabaseUrl(other)).pathname).toBe("/yaarian_t052s1r4a_guard_test");
++    await pool.query("CREATE SEQUENCE public.suite_lock_seq_block");
++    try { await checkMigrationScope(pool, migrations); }
++    finally { await pool.query("DROP SEQUENCE public.suite_lock_seq_block"); }
++  });
+   it.each([
+     ["CREATE TABLE IF NOT EXISTS", "CREATE TABLE IF NOT EXISTS public.guard_fault (id int)", "TABLE public.guard_fault"],
+     ["CREATE SCHEMA IF NOT EXISTS", "CREATE SCHEMA IF NOT EXISTS guard_fault", "SCHEMA guard_fault"],

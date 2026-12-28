@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (56 tests | 1 failed | 55 skipped) 1149ms
+   ❯ migration schema isolation (35)
+     × astra forced 1096ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > astra forced
+AssertionError: promise rejected "AssertionError: Extend the map for migrat… { …(4) }" instead of resolving
+ ❯ src/safety/erase/map.test.ts:233:115
+    231|     await shared.query("CREATE TABLE public.astra_fixture (bio text)");
+    232|     try {
+    233|       await expect(checkMigrationScope(pool, after("CREATE TABLE IF NO…
+       |                                                                                                                   ^
+    234|     } finally { await shared.query("DROP TABLE public.astra_fixture");…
+    235|   });
+
+Caused by: AssertionError: Extend the map for migration objects outside the test schema: public.astra_fixture: expected [ 'public.astra_fixture' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "public.astra_fixture",
++ ]
+
+ ❯ src/safety/erase/map.test.ts:157:104
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+ ❯ src/safety/erase/map.test.ts:233:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:49:54
+   Duration  3.04s (tests 39%, transform 37%, import 23%)
+

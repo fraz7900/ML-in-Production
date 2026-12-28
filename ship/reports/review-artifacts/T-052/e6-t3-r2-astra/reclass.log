@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/rooms/erased-call.test.ts
+LOADED reclass
+
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of participant_joined
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > reclassifies a call erased after the first read of room_started
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > removes a signed join to an already erased call
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit unreachable
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > retries after a restart when LiveKit keeps room
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > two servers leave both rows pending until the same room is absent
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra late delete reply in the real adapter, stub transport
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra 100 rooms, empty inventory
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra removal sees both writes committed and no lock, two retry workers
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra timeout keeps a row and late reply cannot send a delete
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=true
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra queue stream=false
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra interrupted refusal rolls back both writes
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra replay, same SID after completion, new name spellings and empty SID
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra operator query and two servers with a replacement
+ × src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra lock wait deletion COMMIT 190ms
+   → expected 503 to be 204 // Object.is equality
+ ✓ src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra lock wait deletion ROLLBACK 95ms
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's room after a join alone, and again when a room of that name is made again
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > stores the refused removal of an erased call's participant and makes it after a restart
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > stores a swept participant of an erased call that cannot be removed
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > keeps the swept removals of an erased call's participant when two fail closed at once
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > decides joins before older erased rooms, behind 12 refused removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > decides joins before older erased rooms, behind 0 refused removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > in own_calls, ignores unknown names and budgets erased rooms in the sweep
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > in exclusive, ignores unknown names and budgets erased rooms in the sweep
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > serves a pending live-call removal in the first pass despite 50 slow erased-room rows
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > cannot mistake a newly committed live call for an erased one between ownership reads
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > checks a due join in the same pass as ten failing removals
+ ↓ src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's name in the real LiveKit container
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > Astra lock wait deletion COMMIT
+AssertionError: expected 503 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 503
+
+ ❯ src/rooms/erased-call.test.ts:422:38
+    392|     } finally { await live.close(w.id, []); }
+    393|   }, 30_000);
+    394| });
+       |    ^
+    395|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 27 skipped (29)
+   Start at  00:52:08
+   Duration  2.20s (tests 62%, transform 25%, import 13%)
+

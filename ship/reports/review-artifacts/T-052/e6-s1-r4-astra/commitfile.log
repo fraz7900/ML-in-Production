@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (56 tests | 1 failed | 55 skipped) 3298ms
+   ❯ migration schema isolation (35)
+     × astra commitfile 3175ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > astra commitfile
+Error: Database yaarian_t052s1r4a_guard_test is not empty: it holds public.astra_escaped. It belongs to the guard alone and may be dropped; it is then made again.
+ ❯ src/safety/erase/map.test.ts:142:15
+    140|         const database = (await db.query<{ name: string }>("SELECT cur…
+    141|         const rest = found.length > 5 ? ` and ${found.length - 5} more…
+    142|         throw new Error(`Database ${database} is not empty: it holds $…
+       |               ^
+    143|           + "It belongs to the guard alone and may be dropped; it is t…
+    144|       }
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+ ❯ src/safety/erase/map.test.ts:213:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:49:14
+   Duration  4.85s (tests 70%, transform 19%, import 12%)
+

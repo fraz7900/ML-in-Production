@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/email-confirmed-at.test.ts (5 tests | 1 failed | 4 skipped) 75ms
+   ❯ nothing under src/ names email_confirmed_at (4)
+     × finds no writer in the sources 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > finds no writer in the sources
+AssertionError: expected [ 'safety/erase/profile-step.ts' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "safety/erase/profile-step.ts",
++ ]
+
+ ❯ src/email-confirmed-at.test.ts:41:29
+     39|       [file, await readFile(new URL(file, root), "utf8")] as const)));
+     40|     expect(Object.keys(sources)).toEqual(expect.arrayContaining(["db.t…
+     41|     expect(naming(sources)).toEqual([]);
+       |                             ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  00:42:35
+   Duration  1.19s (transform 61%, import 32%, tests 7%)
+

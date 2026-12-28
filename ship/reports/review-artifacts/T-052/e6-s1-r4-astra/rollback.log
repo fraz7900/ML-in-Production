@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (56 tests | 1 failed | 55 skipped) 2832ms
+   ❯ migration schema isolation (35)
+     × astra rollback 2765ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > astra rollback
+Error: 900_fault.sql: a migration must not commit or roll back
+ ❯ src/safety/erase/map.test.ts:154:52
+    152|           throw new Error(`${file} (the guard runs all migrations in o…
+    153|         }
+    154|         if (await transaction() !== started) throw new Error(`${file}:…
+       |                                                    ^
+    155|       }
+    156|       const made = await outsideObjects(db, schema);
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+ ❯ src/safety/erase/map.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:49:07
+   Duration  4.64s (tests 63%, transform 22%, import 15%)
+

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "37b106b3-a44e-4754-9da1-a4a41984ccda"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T05:53:50.801761+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1220",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 143,
+      "title": "A guard database name is also a valid ordinary suite name, so the cleanup advice can point at another run's database",
+      "evidence": "[missing context] The brief specified the suffix and the recovery message but did not reserve that suffix for guard use. testDatabaseName and testDatabaseUrl accept yaarian_t052s1r4a_guard_test as an ordinary test name. It is also derived from yaarian_t052s1r4a_test. With an ordinary suite's public.suite_lock_seq_block there, the guard refuses the database and says it belongs to the guard alone and may be dropped. Refusal is conservative and the test drops no database itself. Document the suffix as reserved and ask the operator to check ownership before dropping. This differs from 1200's missing setup and length instructions.",
+      "test": "data/t052-s1r4-a/extras.patch, case astra collision, collision.log, verify.mts. Reproduction instructions in review.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1221",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/test-db.ts",
+      "line": 26,
+      "title": "The optional database argument has no committed negative test",
+      "evidence": "[ordinary mistake] The new named path correctly calls testDatabaseName. test-db-name.test.ts exercises an invalid environment through the no-argument path only. The new map cases supply valid names or stop at guardDatabaseName. A future change accepting an explicit name without validation could pass those cases. Add a rejection test for an invalid explicit name with a valid environment, before connecting.",
+      "test": "data/t052-s1r4-a/verify.mts exercises eleven invalid names directly and all reject. This is a coverage gap only.",
+      "decision": null
+    }
+  ]
+}

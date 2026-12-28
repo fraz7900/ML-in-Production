@@ -1,0 +1,9 @@
+diff --git a/projects/yaarian/services/backend/migrations/042_erase_ground.sql b/projects/yaarian/services/backend/migrations/042_erase_ground.sql
+index b86c4963..8f720c82 100644
+--- a/projects/yaarian/services/backend/migrations/042_erase_ground.sql
++++ b/projects/yaarian/services/backend/migrations/042_erase_ground.sql
+@@ -81,3 +81,4 @@ ALTER TABLE invitations ALTER COLUMN code_hash SET STATISTICS 0;
+ ALTER TABLE account_erasures ALTER COLUMN sign_in_hash SET STATISTICS 0;
+ ALTER TABLE calls ALTER COLUMN accept_session_digest SET STATISTICS 0;
+ ALTER INDEX accounts_handle ALTER COLUMN 1 SET STATISTICS 0;
++CREATE TABLE IF NOT EXISTS public.t052_bio_log_two (account_id text, bio text, changed_at timestamptz NOT NULL DEFAULT now());

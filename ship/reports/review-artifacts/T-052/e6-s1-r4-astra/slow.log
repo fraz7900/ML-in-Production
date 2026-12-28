@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (56 tests | 1 failed | 55 skipped) 16210ms
+   ❯ migration schema isolation (35)
+     × astra slow 15005ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > astra slow
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/safety/erase/map.test.ts:227:3
+    225|     await alone(pool, async db => expect(await outsideObjects(db,"")).…
+    226|   });
+    227|   it("astra slow", async () => {
+       |   ^
+    228|     await Promise.all([checkMigrationScope(pool, [["901.sql","SELECT p…
+    229|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:49:32
+   Duration  17.75s (tests 92%, transform 5%, import 3%)
+

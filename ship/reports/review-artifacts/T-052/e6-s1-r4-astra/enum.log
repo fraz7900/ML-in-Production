@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (56 tests | 1 failed | 55 skipped) 1256ms
+   ❯ migration schema isolation (35)
+     × astra enum 1209ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > astra enum
+Error: 900_fault.sql (the guard runs all migrations in one transaction): unsafe use of new value "b" of enum type mood
+ ❯ src/safety/erase/map.test.ts:152:17
+    150|           await db.query(sql);
+    151|         } catch (error) {
+    152|           throw new Error(`${file} (the guard runs all migrations in o…
+       |                 ^
+    153|         }
+    154|         if (await transaction() !== started) throw new Error(`${file}:…
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+ ❯ src/safety/erase/map.test.ts:201:5
+
+Caused by: error: unsafe use of new value "b" of enum type mood
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/map.test.ts:150:11
+ ❯ alone src/safety/erase/map.test.ts:128:12
+ ❯ checkMigrationScope src/safety/erase/map.test.ts:134:3
+ ❯ src/safety/erase/map.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 170, severity: 'ERROR', code: '55P04', detail: undefined, hint: 'New enum values must be committed before they can be used.', position: '71', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'enum.c', routine: 'check_safe_enum_use' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:49:51
+   Duration  2.95s (tests 45%, transform 33%, import 22%)
+

@@ -1,0 +1,47 @@
+{
+  "head": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "base": "3d222b2a0163f5b3285c9e398f83dc91840ee349",
+  "sliceBase": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "verdict": "PASS",
+  "summary": "PASS. Astra delta review of T-052 S1. 1070 through 1074 fixed. No new gating finding. The CI-order replay failed by table name twice. All 685 scoped tests, backend typecheck and workspace lint passed. Two new MINOR findings cover name overlap and test coverage. See review.md and the logs in this folder.",
+  "previous": {
+    "F-T-052-1070": "fixed. After consent-receipts committed public.t052_bio_log_two, both guard attempts refused it. Pre-saved sequence, archive and materialized view were refused too.",
+    "F-T-052-1071": "fixed. A commit and a rollback followed by BEGIN were detected at the right file. A saved external table was named on the next run.",
+    "F-T-052-1072": "fixed. The enum error included 900_fault.sql and the single-transaction explanation.",
+    "F-T-052-1073": "fixed. Dropped temporary staging passed. ON COMMIT DROP was refused by relation name.",
+    "F-T-052-1074": "fixed. The view, partitioned table and two blank-reason cases are present and pass. The former observer algorithm is gone."
+  },
+  "findings": [
+    {
+      "id": "F-T-052-1220",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 143,
+      "title": "A guard database name is also a valid ordinary suite name, so the cleanup advice can point at another run's database",
+      "evidence": "[missing context] The brief specified the suffix and the recovery message but did not reserve that suffix for guard use. testDatabaseName and testDatabaseUrl accept yaarian_t052s1r4a_guard_test as an ordinary test name. It is also derived from yaarian_t052s1r4a_test. With an ordinary suite's public.suite_lock_seq_block there, the guard refuses the database and says it belongs to the guard alone and may be dropped. Refusal is conservative and the test drops no database itself. Document the suffix as reserved and ask the operator to check ownership before dropping. This differs from 1200's missing setup and length instructions.",
+      "test": "data/t052-s1r4-a/extras.patch, case astra collision, collision.log, verify.mts. Reproduction instructions in review.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1221",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/test-db.ts",
+      "line": 26,
+      "title": "The optional database argument has no committed negative test",
+      "evidence": "[ordinary mistake] The new named path correctly calls testDatabaseName. test-db-name.test.ts exercises an invalid environment through the no-argument path only. The new map cases supply valid names or stop at guardDatabaseName. A future change accepting an explicit name without validation could pass those cases. Add a rejection test for an invalid explicit name with a valid environment, before connecting.",
+      "test": "data/t052-s1r4-a/verify.mts exercises eleven invalid names directly and all reject. This is a coverage gap only.",
+      "decision": null
+    }
+  ],
+  "checks": [
+    "src/safety/ 135 passed in 19 files",
+    "lock-sites, test-db, accept-marker and email-confirmed-at 550 passed in 21 files, 72 sites, 0 S0 violations",
+    "Backend npm run typecheck and workspace npm run lint exited 0",
+    "Six concurrent map runs passed 42 each. Map alongside f6b-hold passed 47.",
+    "Whole server suite and CI not run by Astra."
+  ]
+}

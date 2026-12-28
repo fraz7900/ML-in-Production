@@ -1,0 +1,197 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/pr105-astra-schedules.test.ts
+LOADED clock
+
+ ↓ src/pr105-astra-schedules.test.ts > 1301 verified intake cannot wait forever for the COMMIT reply
+ × src/pr105-astra-schedules.test.ts > 1305 COMMIT reply observed past Dc before timer delivery is late 14ms
+   → expected 'ignored' to be an instance of JoinCheckError
+ ↓ src/pr105-astra-schedules.test.ts > AT-intake-late: a late successful intake starts no decision
+ ↓ src/pr105-astra-schedules.test.ts > 1302 failed intake and failed upsert followed by duplicate rollback retain retry work
+ ↓ src/pr105-astra-schedules.test.ts > 1304 S0 K+ can precede a winning S K+ at the attempts threshold
+ ↓ src/pr105-astra-schedules.test.ts > AT-intake-late: a failed intake and U are recovered by retention
+ ↓ src/pr105-astra-schedules.test.ts > AT-removal-deadline: a silent participant list is bounded and postponed
+ ↓ src/pr105-astra-schedules.test.ts > F-T-019-1501 R10 retry queues a fresh check for a replacement SID
+stdout | src/join-schedule.test.ts
+LOADED clock
+
+ ↓ src/join-schedule.test.ts > A0 intake > ok [ 'ADV(D)', 'FIRE(D)', 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > ok [ 'ADV(D)', 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > ok [ 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > fail [ 'ADV(D)', 'FIRE(D)', 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > fail [ 'ADV(D)', 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > fail [ 'I' ]
+ ↓ src/join-schedule.test.ts > A0 intake > silent [ 'ADV(D)', 'FIRE(D)' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'ADV(D)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok ok [ 'G', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'ADV(D)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok fail [ 'G', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed ok silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed fail silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed unknown silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'ADV(D)', 'G' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > allowed silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'ADV(D)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok ok [ 'G', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', …(3) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'ADV(D)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok fail [ 'G', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied ok silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied fail silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'ADV(D)', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied unknown silent [ 'G', 'C' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'ADV(D)', 'G' ]
+ ↓ src/join-schedule.test.ts > A decision and detached cleanup > denied silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ]
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 99ms
+ × src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 14ms
+   → expected { at: 6000, value: 204 } to deeply equal { at: 6000, value: 503 }
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'C' ] 16ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'C' ] 4ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 7ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 7ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'ADV(D)', 'C' ] 4ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored fail silent [ 'G', 'C' ] 10ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', …(2) ] 7ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ] 7ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'ADV(D)', 'C' ] 3ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored unknown silent [ 'G', 'C' ] 5ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'ADV(D)', 'FIRE(D)', 'G' ] 3ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'ADV(D)', 'G' ] 9ms
+ ✓ src/join-schedule.test.ts > A decision and detached cleanup > ignored silent silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'FIRE(Dc)' ] 5ms
+ ↓ src/join-schedule.test.ts > B removal > rooms ok [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms ok [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms ok [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms fail [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms fail [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms fail [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > rooms silent [ 'ADV', 'FIRE' ]
+ ↓ src/join-schedule.test.ts > B removal > participants ok [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants ok [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants ok [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants fail [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants fail [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants fail [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > participants silent [ 'ADV', 'FIRE' ]
+ ↓ src/join-schedule.test.ts > B removal > remove ok [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove ok [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove ok [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove fail [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove fail [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove fail [ 'reply' ]
+ ↓ src/join-schedule.test.ts > B removal > remove silent [ 'ADV', 'FIRE' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U- [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U- [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U- [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U~ [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U~ [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > U~ [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S- [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S- [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S- [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K+ [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K+ [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K+ [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K- [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K- [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K- [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K~ [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K~ [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > K~ [ 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S0 [ 'ADV', 'FIRE', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S0 [ 'ADV', 'reply' ]
+ ↓ src/join-schedule.test.ts > C record chain and D claims > S0 [ 'reply' ]
+ ↓ src/join-schedule.test.ts > AT-r10-alerts: admission, overflow and close emit aggregate counts
+ ↓ src/join-schedule.test.ts > C silent calls > U [ 'ADV', 'FIRE', 'expiry' ]
+ ↓ src/join-schedule.test.ts > C silent calls > U [ 'ADV', 'expiry' ]
+ ↓ src/join-schedule.test.ts > C silent calls > S [ 'ADV', 'FIRE', 'expiry' ]
+ ↓ src/join-schedule.test.ts > C silent calls > S [ 'ADV', 'expiry' ]
+ ↓ src/join-schedule.test.ts > C silent calls > K [ 'ADV', 'FIRE', 'expiry' ]
+ ↓ src/join-schedule.test.ts > C silent calls > K [ 'ADV', 'expiry' ]
+ ↓ src/join-schedule.test.ts > D retained claims advance across a silent retry and save the alert clock
+ ↓ src/join-schedule.test.ts > F-T-019-1502 duplicate admission keeps one R10 timer, increasing backoff and one warning
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'ADV(L)', 'FIRE(L)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'ADV(L)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'C', 'ADV(L)', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails ok [ 'C', 'X', 'ADV(L)' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'ADV(L)', 'FIRE(L)', 'C' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'ADV(L)', 'C' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > fails unknown [ 'C', 'ADV(L)' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'ADV(L)', 'FIRE(L)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'ADV(L)', 'C', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'C', 'ADV(L)', 'X' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent ok [ 'C', 'X', 'ADV(L)' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'ADV(L)', 'FIRE(L)', 'C' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'ADV(L)', 'C' ]
+ ↓ src/join-schedule.test.ts > E cross-phase: a late decision COMMIT under the row lock > absent unknown [ 'C', 'ADV(L)' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/join-schedule.test.ts > A decision and detached cleanup > ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+AssertionError: expected { at: 6000, value: 204 } to deeply equal { at: 6000, value: 503 }
+
+- Expected
++ Received
+
+  {
+    "at": 6000,
+-   "value": 503,
++   "value": 204,
+  }
+
+ ❯ src/join-schedule.test.ts:520:27
+    518|         const cleaned = history.includes("X") && cleanup === "ok";
+    519|         expect(db.unexpected).toEqual([]);
+    520|         expect(settled()).toEqual(answered ? { at, value: successful ?…
+       |                           ^
+    521|         expect(failClosed).toHaveBeenCalledTimes(failedClosed ? 1 : 0);
+    522|         if (failedClosed) expect(failClosed).toHaveBeenCalledWith(expe…
+ ❯ replay src/join-schedule.test.ts:96:5
+ ❯ src/join-schedule.test.ts:495:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pr105-astra-schedules.test.ts > 1305 COMMIT reply observed past Dc before timer delivery is late
+AssertionError: expected 'ignored' to be an instance of JoinCheckError
+ ❯ src/pr105-astra-schedules.test.ts:75:20
+     73|       .catch((error: unknown) => error);
+     74|     expect(committed).toBe(true);
+     75|     expect(result).toBeInstanceOf(JoinCheckError);
+       |                    ^
+     76|   } finally { clock.mockRestore(); }
+     77| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 14 passed | 125 skipped (141)
+   Start at  00:52:19
+   Duration  3.48s (tests 56%, transform 25%, import 19%)
+
