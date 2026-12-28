@@ -12,7 +12,7 @@ import { idleMedia } from "../pair-lock-harness.js";
 import { callPeople, type Person } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { lift, suspend } from "./decide.js";
-import { inForce } from "./read.js";
+import { inForce, type Friendship } from "./read.js";
 import { declineReport, readReport, type ReportView } from "./report.js";
 
 describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, () => {
@@ -169,7 +169,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
         GREATEST($2, $3) COLLATE "C", now() - $4::interval) ON CONFLICT DO NOTHING`,
       [newOpaqueId("fshp"), c.accountId, other.accountId, since]);
     }
-    expect(Date.now() - (await view(about)).friendship!.since.getTime()).toBeLessThan(2 * 86_400_000);
+    expect(Date.now() - ((await view(about)).friendship as Friendship).since.getTime()).toBeLessThan(2 * 86_400_000);
   });
 
   it("opens a report whose call is no longer stored", async () => {

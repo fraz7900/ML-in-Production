@@ -71,6 +71,7 @@ function callLines(call: ReportView["call"]): string[] {
 
 function friendshipLine(friendship: ReportView["friendship"]): string {
   if (!friendship) return "No friendship between the two is stored.";
+  if (friendship === "not_stored") return "Whether the two were friends is not stored any more.";
   if (friendship.closed) {
     return `The two were friends since ${time(friendship.since)} until the account was closed `
       + `(${friendship.until!.toISOString().slice(0, 10)} UTC).`;
@@ -99,7 +100,9 @@ function reportedLines(view: ReportView, width: number): string[] {
   const chosen = [reported.interests, reported.languages].map((list) => list.map((item) => item.unframed).join(", "));
   return [
     "Reported person:", ...reported.handle ? theirs(reported.handle) : [GONE],
-    "Interests and languages of the reported account:", ...theirs({ unframed: chosen.join("\n") }),
+    // Emptied lists would read as if the person had chosen none (F-T-052-1402).
+    ...reported.profileErased ? ["Interests and languages of the reported account: not stored any more."]
+      : ["Interests and languages of the reported account:", ...theirs({ unframed: chosen.join("\n") })],
     ...bioLines(view, width),
     `Reported account made: ${reported.createdAt ? `${age(reported.createdAt)} ago` : "not known"}`,
     `Now: ${reported.status}${reported.status === "suspended"

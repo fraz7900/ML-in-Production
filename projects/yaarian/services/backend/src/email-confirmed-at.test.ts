@@ -17,9 +17,11 @@ const MAY_NAME_IT: string[] = ["safety/erase/map.ts"];
 // The two reads: whether both accounts of a practice call have a time (T-041 S4b), and whether each of two people has one
 // when somebody asks to talk (S6a1a). Only these exact forms, only in these files.
 // A plain string replaces its first occurrence only.
+// S2b also clears the column in the profile erasure UPDATE.
 const READS: Record<string, string> = {
   "rooms/eligibility.ts": "a.email_confirmed_at IS NOT NULL AND b.email_confirmed_at IS NOT NULL AS emails_confirmed",
   "talk/facts.ts": "email_confirmed_at IS NOT NULL AS confirmed",
+  "safety/erase/profile-step.ts": "terms_version = NULL, email_confirmed_at = NULL,",
 };
 
 // The bare name, in any script, SQL or JSON file under src/ but a test, however a statement is broken into lines.
