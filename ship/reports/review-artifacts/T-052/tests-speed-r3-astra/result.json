@@ -1,0 +1,32 @@
+{
+  "head": "88f53c446efbec83abc02a35daa4e1631e38379e",
+  "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+  "verdict": "FAIL",
+  "summary": "Astra full review of T-052 tests-speed. The new last-page test accepts a real query that computes report totals for all 800 people before paging. Its counter misses 3.2 million visits to a materialized result. The new codes cleanup also waits ten seconds for an idle connection. Both proposed repairs verified in memory. All 874 tests in 59 unchanged-head files passed, as did workspace typecheck and lint.",
+  "findings": [
+    {
+      "id": "F-T-052-1780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+      "line": 108,
+      "title": "Counting reports for all 800 people before paging passes the ten-person guard",
+      "evidence": "[ordinary mistake] Breaks tests-speed-brief.md How 3 (preserve the assertion against loss of paging) and the test's stated ten-person bound. Factor report targets into a materialized CTE and move the correlated report count into barred, before LIMIT. The same ten people are returned, with five reports each. Base fails at 992 ms against 500 ms. Head passes with 54,120 counted rows. EXPLAIN shows the targets CTE scanned 800 times with 5 rows returned and 3,995 filtered each time. A CTE Scan has no Relation Name, so readByPlan discards all 3,200,000 visits. This is real work for every off-page person, unlike the extra unrelated query in Opus 1763. Including CTE Scan nodes gives 3,255,830 and fails the 200,000 assertion, while the unchanged query passes at 86,840.",
+      "test": "data/t052-sp-a/verify.sh and count.mjs, modes base3/head3/clean/fixed. See base3.log, head3.log (ASTRA plan), clean.log and fixed.log. Second observation in base1.log and head1.log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1781",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+      "line": 49,
+      "title": "The separate TRUNCATE waits ten seconds for the failed-COMMIT mock's connection",
+      "evidence": "[ordinary mistake] The mock at line 139 ignores the discard argument from transactWithin and returns a client still in its transaction. The base reused that connection for TRUNCATE (44 ms). The new connection waits for a relation lock held by the exact client returned by the mock, PID 121004, idle in transaction. Removal at the pool's ten-second idle timeout frees the lock (10,073 ms total). This happens on an otherwise successful run. Forwarding the discard argument to client.release in the mock brought cleanup to 103 ms. The open transaction in the mock predates this change, the wait on another connection is new.",
+      "test": "data/t052-sp-a/verify.sh and cleanup-probe.mjs, modes base2/head2/repair. See base4.log, head4.log and repaired4.log for pg_blocking_pids, mock release and timings.",
+      "decision": null
+    }
+  ]
+}
