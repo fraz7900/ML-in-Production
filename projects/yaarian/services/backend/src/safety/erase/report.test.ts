@@ -201,6 +201,32 @@ describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, (
     expect((await erase(command)).lines).not.toContain(count);
   });
 
+  // F-T-052-1924: a chat and a request come to their late hour while the report waits for a lock.
+  it("judges every count of one report at one time", async () => {
+    await seed("edge", 1, 1);
+    await request("edge", "edge", 1);
+    await sql("UPDATE friendships SET removed_at = now() - interval '60 hours' + interval '2 seconds'");
+    await sql("UPDATE friend_requests SET expires_at = now() - interval '60 hours' + interval '3 seconds'");
+    const late = (lines: string[]) => [lines[0], lines[2]].map((line) => / late=(\d+)/.exec(line!)?.[1]);
+    const texts: string[] = [];
+    const pool = tapped((text, run) => { texts.push(text); return run(); });
+    const holder = await world.pool.connect();
+    let running: ReturnType<typeof erase> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
+      running = erase("check", {}, pool);
+      await new Promise((done) => setTimeout(done, 4_000));
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(late((await running).lines)).toEqual(["0", "0"]);
+    expect(late((await erase("check")).lines)).toEqual(["1", "1"]); // both hours have passed by now
+    expect(texts.filter((text) => text.includes("clock_timestamp()"))).toEqual([]);
+    expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
+  });
+
   it.each(["check"] as const)("ends %s in a fixed word when it cannot be read in its time", async (command) => {
     const holder = await world.pool.connect();
     try {
