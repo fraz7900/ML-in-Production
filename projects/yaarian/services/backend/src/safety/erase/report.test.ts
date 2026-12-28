@@ -194,6 +194,23 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     expect(said(dry.lines)).toEqual(gone);
   });
 
+  // F-T-052-1883: a line that the next turn still moves, and work of each kind that ended between it and where it goes.
+  it("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+    await seed("moved", 1, 60);
+    await request("moved", "moved", 60);
+    await closed("movedgone", hoursAgo(680));
+    await sql(`WITH w AS (INSERT INTO consent_writers (friendship_id, account_id, writer)
+        VALUES ('f_acct_moved_b1', 'acct_moved_a', gen_random_uuid()) RETURNING friendship_id, account_id, writer)
+      INSERT INTO consent_ops SELECT friendship_id, account_id, writer, gen_random_uuid() FROM w`);
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '70 hours'");
+    const before = await standing();
+    const dry = await erase("dry-run", { erasing: "all" });
+    await minute();
+    const gone = await goneSince(before);
+    expect(said(dry.lines)).toEqual(gone);
+    expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPairs: 1, consentRows: 5, calls: 1, profiles: 1 });
+  });
+
   const CHATS = /would_move_hours=\S+ due=\d+ late=(\d+)/;
   const ofKind = (kind: string) => new RegExp(`^kind=${kind} due=\\d+ late=(\\d+)`, "m");
   it.each<[string, number, number[], RegExp, (tag: string, hours: number) => Promise<unknown>]>([
