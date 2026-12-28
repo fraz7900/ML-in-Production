@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "af0d20de982cf93dc2b99a358b2e6407258f94c0",
+  "base": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "65cb9350-4af5-4000-b901-4014ac9367b0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts"
+  ],
+  "written_at": "2026-12-28T16:35:23.689841+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1921",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 140,
+      "title": "Dry-run previews erasure during both clock stops",
+      "evidence": "[ordinary mistake] S6b2 point 2 and README line 484 promise what all would erase now. With a 73-hour-old line dry-run projects a 25-hour move and one 55-hour chat and message. With a 12-hour-old line it includes a profile too. Both print waiting_for_clock=true and exit 0. All three actual turns in each case stop at loop.ts:120-123 without erasing anything. The 30-day test expects the incorrect advance. Honor the loop stop before counting.",
+      "test": "worlds.mjs and worlds.log (ahead, behind)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1922",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 156,
+      "title": "Dry-run counts held and live calls and their participants as erasable",
+      "evidence": "[ordinary mistake] The one-hour alert filter omits younger holds and the query skips the terminal-state requirement. With 59-minute cleanup the preview says calls=1 participants=1 while three turns remove neither. Fresh pending inbox and provisioning rows give 2/2 versus 0/0. A ringing fixture also gives 1/1 versus 0/0. This breaks S6b2 point 2 and README line 484. Share call-step.ts:19-20 readiness and reserve the hour for warnings. The 59-minute test currently expects the overcount.",
+      "test": "worlds.mjs and worlds.log (room, pending, active)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1923",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 25,
+      "title": "Dry-run moves its cutoff between counts",
+      "evidence": "[ordinary mistake] COUNTED_TO uses a fresh statement_timestamp() for each query. Blocking the first friendship read across 48 hours produced due_chats=0 due_messages=1 and consents pairs=1 rows=3. The only pair ended 1.989 seconds after printed counted_to. This violates README line 484 and S6b2 point 2 despite repeatable read. Use one precise database time for the projected line and all age guards.",
+      "test": "drift.mjs and drift.log",
+      "decision": null
+    }
+  ]
+}

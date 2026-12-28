@@ -1,0 +1,32 @@
+[ { wait_event_type: 'Lock' } ] {
+  code: 0,
+  lines: [
+    'clock=2026-12-28T16:33:53.146Z line=2026-12-26T16:33:53.078Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+    'erasing=chats',
+    'kind=requests due=1 late=1 oldest_hours=60.0',
+    'kind=consents due=1 late=1 oldest_hours=60.0',
+    'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none',
+    'kind=profiles due=0 oldest_hours=none',
+    'kind=friendships due=0',
+    'kind=accounts due=0 late=0 oldest_hours=none',
+    'result=ok'
+  ]
+} [
+  {
+    removed_at: 2026-12-26T04:33:54.131Z,
+    expires_at: 2026-12-26T04:33:55.131Z
+  }
+] {
+  code: 1,
+  lines: [
+    'clock=2026-12-28T16:33:55.469Z line=2026-12-26T16:33:53.078Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+    'erasing=chats',
+    'kind=requests due=1 late=1 oldest_hours=60.0',
+    'kind=consents due=1 late=1 oldest_hours=60.0',
+    'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none',
+    'kind=profiles due=0 oldest_hours=none',
+    'kind=friendships due=0',
+    'kind=accounts due=0 late=0 oldest_hours=none',
+    'result=late'
+  ]
+}

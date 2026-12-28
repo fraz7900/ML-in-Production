@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+  "base": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "65cb9350-4af5-4000-b901-4014ac9367b0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T16:35:23.590649+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1920",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 85,
+      "title": "Positive due counts and oldest ages are unprotected",
+      "evidence": "[ordinary mistake] The nonempty cases capture late but skip the due number and age. Both forcing profile due to 0 and always printing oldest_hours=none passed all 11 report tests with LOADED markers. Real rows returned the correct values in each mode. Assert those lines alongside the late checks.",
+      "test": "fault.mjs (zeros, age), zeros-mark.log, age.log, check.mjs and counts2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1924",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 104,
+      "title": "Check samples different times for related late counts",
+      "evidence": "[ordinary mistake] With the request query blocked for 2.3 seconds, an older chat shows late=0 while a request expiring a second later shows late=1. In chats mode this returns ok, then late on immediate retry. The exit fits the printed starting clock and check promises one data snapshot but gives no explicit common time guarantee. Use one database time for the report. Reproduced on S6b2a2 with unchanged check predicates.",
+      "test": "check-clock.mjs and check-clock.log",
+      "decision": null
+    }
+  ]
+}

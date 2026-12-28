@@ -1,0 +1,78 @@
+{
+  "S6b2a1": {
+    "head": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+    "base": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+    "verdict": "PASS",
+    "summary": "Stable counts, mode exits and loop refactoring checked. Two minor findings concern nonzero coverage and time sampling. 856 focused tests, typecheck and lint passed.",
+    "findings": [
+      {
+        "id": "F-T-052-1920",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+        "line": 85,
+        "title": "Positive due counts and oldest ages are unprotected",
+        "evidence": "[ordinary mistake] The nonempty cases capture late but skip the due number and age. Both forcing profile due to 0 and always printing oldest_hours=none passed all 11 report tests with LOADED markers. Real rows returned the correct values in each mode. Assert those lines alongside the late checks.",
+        "test": "fault.mjs (zeros, age), zeros-mark.log, age.log, check.mjs and counts2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1924",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+        "line": 104,
+        "title": "Check samples different times for related late counts",
+        "evidence": "[ordinary mistake] With the request query blocked for 2.3 seconds, an older chat shows late=0 while a request expiring a second later shows late=1. In chats mode this returns ok, then late on immediate retry. The exit fits the printed starting clock and check promises one data snapshot but gives no explicit common time guarantee. Use one database time for the report. Reproduced on S6b2a2 with unchanged check predicates.",
+        "test": "check-clock.mjs and check-clock.log",
+        "decision": null
+      }
+    ]
+  },
+  "S6b2a2": {
+    "head": "af0d20de982cf93dc2b99a358b2e6407258f94c0",
+    "base": "b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14",
+    "verdict": "FAIL",
+    "summary": "Three reproducible preview errors violate the documented next-turn counts. Clock stops and held calls account for 72 discrepancies in 100 randomized worlds. A separate lock wait split one chat from its message. 859 focused tests, typecheck and lint passed.",
+    "findings": [
+      {
+        "id": "F-T-052-1921",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+        "line": 140,
+        "title": "Dry-run previews erasure during both clock stops",
+        "evidence": "[ordinary mistake] S6b2 point 2 and README line 484 promise what all would erase now. With a 73-hour-old line dry-run projects a 25-hour move and one 55-hour chat and message. With a 12-hour-old line it includes a profile too. Both print waiting_for_clock=true and exit 0. All three actual turns in each case stop at loop.ts:120-123 without erasing anything. The 30-day test expects the incorrect advance. Honor the loop stop before counting.",
+        "test": "worlds.mjs and worlds.log (ahead, behind)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1922",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+        "line": 156,
+        "title": "Dry-run counts held and live calls and their participants as erasable",
+        "evidence": "[ordinary mistake] The one-hour alert filter omits younger holds and the query skips the terminal-state requirement. With 59-minute cleanup the preview says calls=1 participants=1 while three turns remove neither. Fresh pending inbox and provisioning rows give 2/2 versus 0/0. A ringing fixture also gives 1/1 versus 0/0. This breaks S6b2 point 2 and README line 484. Share call-step.ts:19-20 readiness and reserve the hour for warnings. The 59-minute test currently expects the overcount.",
+        "test": "worlds.mjs and worlds.log (room, pending, active)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1923",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+        "line": 25,
+        "title": "Dry-run moves its cutoff between counts",
+        "evidence": "[ordinary mistake] COUNTED_TO uses a fresh statement_timestamp() for each query. Blocking the first friendship read across 48 hours produced due_chats=0 due_messages=1 and consents pairs=1 rows=3. The only pair ended 1.989 seconds after printed counted_to. This violates README line 484 and S6b2 point 2 despite repeatable read. Use one precise database time for the projected line and all age guards.",
+        "test": "drift.mjs and drift.log",
+        "decision": null
+      }
+    ]
+  }
+}

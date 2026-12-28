@@ -1,0 +1,29 @@
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+error: null value in column "state" of relation "room_provisioning" violates not-null constraint
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async q (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/data/t052-s6b2a-a/common.mjs:12:26)
+    at async file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/data/t052-s6b2a-a/check.mjs:7:1 {
+  length: 327,
+  severity: 'ERROR',
+  code: '23502',
+  detail: 'Failing row contains (secret1, secret, repair, 2026-12-28 14:26:06.947372+00, null, 2026-12-28 16:26:06.95404+00, null, 0, f).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'measurecheck3631265',
+  table: 'room_provisioning',
+  column: 'state',
+  dataType: undefined,
+  constraint: undefined,
+  file: 'execMain.c',
+  line: '2073',
+  routine: 'ExecConstraints'
+}
+
+Node.js v24.21.0

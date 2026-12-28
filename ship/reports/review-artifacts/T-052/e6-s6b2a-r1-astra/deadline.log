@@ -1,0 +1,45 @@
+[
+  {
+    state: 'active',
+    wait_event_type: 'Lock',
+    mode: 'AccessShareLock',
+    granted: false,
+    count: '1'
+  },
+  {
+    state: 'active',
+    wait_event_type: 'Lock',
+    mode: 'AccessShareLock',
+    granted: true,
+    count: '25'
+  },
+  {
+    state: 'active',
+    wait_event_type: 'Lock',
+    mode: 'ExclusiveLock',
+    granted: true,
+    count: '1'
+  }
+]
+{
+  command: 'dry-run',
+  code: 1,
+  stdout: 'erase_timed_out\n',
+  stderr: '',
+  ms: 60382.893453000004
+}
+sessions left []
+{
+  command: 'check',
+  code: 1,
+  stdout: '',
+  stderr: 'erase_failed\n',
+  ms: 514.946689000004
+}
+{
+  command: 'dry-run',
+  code: 1,
+  stdout: '',
+  stderr: 'erase_failed\n',
+  ms: 493.6975539999985
+}

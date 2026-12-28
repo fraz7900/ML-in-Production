@@ -1,0 +1,148 @@
+{
+  cmd: null,
+  ms: 500.2453459999997,
+  n: 134,
+  p50: 0.7919890000002852,
+  p95: 1.211779000000206,
+  max: 5.7570650000006935,
+  blocked: 0,
+  answer: undefined
+}
+{
+  cmd: 'check',
+  ms: 815.1982559999997,
+  n: 197,
+  p50: 0.9331999999994878,
+  p95: 1.846983999999793,
+  max: 3.536247000000003,
+  blocked: 0,
+  answer: {
+    code: 0,
+    lines: [
+      'clock=2026-12-28T16:32:06.526Z line=2026-12-26T16:32:00.320Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none',
+      'erasing=all',
+      'kind=requests due=0 late=0 oldest_hours=none',
+      'kind=consents due=0 late=0 oldest_hours=none',
+      'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none',
+      'kind=profiles due=0 oldest_hours=none',
+      'kind=friendships due=0',
+      'kind=accounts due=0 late=0 oldest_hours=none',
+      'result=ok'
+    ]
+  }
+}
+{
+  cmd: 'dry-run',
+  ms: 1278.8610069999995,
+  n: 277,
+  p50: 1.1688039999999091,
+  p95: 2.289216000000124,
+  max: 5.207658999999694,
+  blocked: 0,
+  answer: {
+    code: 0,
+    lines: [
+      'due_chats=0 due_messages=0',
+      'line=2026-12-26T16:32:00.320Z counted_to=2026-12-26T16:32:06.602Z waiting_for_clock=false',
+      'erasing=all',
+      'kind=requests rows=0',
+      'kind=consents pairs=0 rows=0',
+      'kind=calls calls=0 participants=0 waiting_for_room=0',
+      'kind=profiles accounts=0',
+      'kind=friendships rows=0 after_the_others=0',
+      'kind=finished accounts=0 after_the_others=0'
+    ]
+  }
+}
+{
+  cmd: 'check',
+  ms: 846.9582759999994,
+  n: 200,
+  p50: 1.003859000000375,
+  p95: 2.03220599999986,
+  max: 2.499104000000443,
+  blocked: 0,
+  answer: {
+    code: 0,
+    lines: [
+      'clock=2026-12-28T16:32:08.656Z line=2026-12-26T16:32:00.320Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none',
+      'erasing=all',
+      'kind=requests due=0 late=0 oldest_hours=none',
+      'kind=consents due=0 late=0 oldest_hours=none',
+      'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none',
+      'kind=profiles due=0 oldest_hours=none',
+      'kind=friendships due=0',
+      'kind=accounts due=0 late=0 oldest_hours=none',
+      'result=ok'
+    ]
+  }
+}
+{
+  cmd: 'dry-run',
+  ms: 1230.9466740000007,
+  n: 294,
+  p50: 0.8459120000006806,
+  p95: 1.669514999999592,
+  max: 21.00851000000148,
+  blocked: 0,
+  answer: {
+    code: 0,
+    lines: [
+      'due_chats=0 due_messages=0',
+      'line=2026-12-26T16:32:00.320Z counted_to=2026-12-26T16:32:08.732Z waiting_for_clock=false',
+      'erasing=all',
+      'kind=requests rows=0',
+      'kind=consents pairs=0 rows=0',
+      'kind=calls calls=0 participants=0 waiting_for_room=0',
+      'kind=profiles accounts=0',
+      'kind=friendships rows=0 after_the_others=0',
+      'kind=finished accounts=0 after_the_others=0'
+    ]
+  }
+}
+{
+  cmd: 'check',
+  ms: 814.9144429999997,
+  n: 209,
+  p50: 0.8384659999992436,
+  p95: 1.4641600000013568,
+  max: 5.7138080000004265,
+  blocked: 0,
+  answer: {
+    code: 1,
+    lines: [
+      'clock=2026-12-28T16:32:10.734Z line=2026-12-26T16:32:00.320Z would_move_hours=0.0 due=1000 late=1000 old_hashes=0 waiting_for_clock=false oldest_hours=100.0',
+      'erasing=all',
+      'kind=requests due=0 late=0 oldest_hours=none',
+      'kind=consents due=1000 late=1000 oldest_hours=100.0',
+      'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none',
+      'kind=profiles due=0 oldest_hours=none',
+      'kind=friendships due=0',
+      'kind=accounts due=0 late=0 oldest_hours=none',
+      'result=late'
+    ]
+  }
+}
+{
+  cmd: 'dry-run',
+  ms: 1175.5835159999988,
+  n: 312,
+  p50: 0.7394959999983257,
+  p95: 1.3877550000015617,
+  max: 19.37061899999935,
+  blocked: 0,
+  answer: {
+    code: 0,
+    lines: [
+      'due_chats=1000 due_messages=0',
+      'line=2026-12-26T16:32:00.320Z counted_to=2026-12-26T16:32:10.835Z waiting_for_clock=false',
+      'erasing=all',
+      'kind=requests rows=0',
+      'kind=consents pairs=1000 rows=3000',
+      'kind=calls calls=0 participants=0 waiting_for_room=0',
+      'kind=profiles accounts=0',
+      'kind=friendships rows=0 after_the_others=0',
+      'kind=finished accounts=0 after_the_others=0'
+    ]
+  }
+}
