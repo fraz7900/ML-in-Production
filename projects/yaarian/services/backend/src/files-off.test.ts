@@ -1,0 +1,92 @@
+// T-056: nothing is there while the file store is off. Later slices may add to this test and may not weaken it.
+// Not asked yet: that FILES=on does not start, because the setting comes with A5.
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+import { ChatMessage, newOpaqueId, ProfileCard } from "@yaarian/shared";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { buildApp } from "./app.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const routes: string[] = [];
+vi.mock("fastify", async (original) => {
+  const real = await original<typeof import("fastify")>();
+  return { ...real, default: (options: object) => {
+    const app = real.default(options);
+    app.addHook("onRoute", (route) => { routes.push(route.url); });
+    return app;
+  } };
+});
+
+describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    // Without a pool of the suite's, so that the app opens its own connections under their names.
+    app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+    await app.ready();
+  }, 40_000);
+  afterAll(async () => { await app?.close(); await suite?.close(); }, 20_000);
+
+  it("has no route for a file and takes no picture", async () => {
+    expect(routes).toContain("/v1/profiles/:accountId");
+    // "profiles" holds the letters of "files", so whole parts of the path are asked for.
+    expect(routes.filter((url) => /\/files?(\/|$)|upload/i.test(url))).toEqual([]);
+    const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
+      payload: Buffer.from([0xff, 0xd8, 0xff]) });
+    expect(sent.statusCode).toBe(415);
+  });
+
+  it("opens no connection for files", async () => {
+    // A request that asks the database, so that there are connections to look at.
+    const signUp = { installId: randomUUID(), handle: "files_off", clientVersion: "1.0.0",
+      acceptedTermsVersion: "2026-12-16", declaredAdult: true };
+    expect((await app.inject({ method: "POST", url: "/v1/accounts", payload: signUp })).statusCode).toBe(201);
+    const names = (await suite.pool.query<{ name: string }>(
+      "SELECT application_name AS name FROM pg_stat_activity WHERE datname = current_database()")).rows.map((r) => r.name);
+    expect(names.some((name) => name.startsWith("yaarian_"))).toBe(true);
+    expect(names).not.toContain("yaarian_files");
+  });
+
+  it("has no field for a photo or a picture in the contracts", () => {
+    const card = { accountId: newOpaqueId("acct"), handle: "someone", interests: [], languages: ["en"] };
+    const message = { id: newOpaqueId("msg"), friendshipId: newOpaqueId("fshp"), from: card.accountId,
+      text: "hello", sentAt: new Date().toISOString() };
+    expect([ProfileCard.safeParse(card).success, ChatMessage.safeParse(message).success]).toEqual([true, true]);
+    for (const field of ["photo", "picture"]) {
+      expect(ProfileCard.safeParse({ ...card, [field]: "x" }).success).toBe(false);
+      expect(ChatMessage.safeParse({ ...message, [field]: "x" }).success).toBe(false);
+    }
+  });
+
+  it.each([
+    ["files", "files_kind", "INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ('x', 'a', $1, 'k', 'd', 1)"],
+    ["file_days", "file_days_kind", "INSERT INTO file_days VALUES ('a', $1, current_date, 1)"],
+    ["report_copies", "report_copies_kind", "INSERT INTO report_copies VALUES ('x', $1, 1, '\\x61')"],
+  ])("lets the database refuse every kind in %s", async (table, name, insert) => {
+    const rule = await suite.pool.query<{ def: string }>(
+      "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conrelid = $1::regclass AND conname = $2", [table, name]);
+    expect(rule.rows).toEqual([{ def: "CHECK ((kind = ANY (ARRAY[]::text[])))" }]);
+    for (const kind of ["photo", "chat_picture", "voice_intro", "voice_note"]) {
+      await expect(suite.pool.query(insert, [kind])).rejects.toMatchObject({ code: "23514", constraint: name });
+    }
+  });
+
+  it("lets the staff command of this build start on this database", async () => {
+    let text = "";
+    const child = execFile("script", ["-qfec", "stty cols 90 rows 50; node --import tsx src/staff/main.ts; echo EXIT=$?", "/dev/null"],
+      { cwd: fileURLToPath(new URL("../", import.meta.url)),
+        env: { PATH: process.env.PATH!, DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, STAFF_NAME: "s1" } });
+    child.stdout!.on("data", (chunk) => { text += chunk; });
+    try {
+      await expect.poll(() => text, { timeout: 20_000 }).toContain("q leave");
+      child.stdin!.write("q\r");
+      await expect.poll(() => text, { timeout: 20_000 }).toContain("EXIT=0");
+    } finally {
+      child.kill("SIGKILL");
+    }
+  }, 60_000);
+});
