@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { migrationFiles } from "../../db.js";
 import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "../../test-db.js";
-import { eraseMap, type SampleKind, type Statistics } from "./map.js";
+import { eraseMap, type SampleKind, type Statistics, type Step } from "./map.js";
 
 const mapPath = "safety/erase/map.ts";
 type Queryable = Pick<Pool, "query">;
@@ -15,6 +15,7 @@ const privateColumns = new Set([
   "reports.note", "reports.bio", "sessions.token_hash", "invitations.code_hash", "account_erasures.sign_in_hash", "calls.accept_session_digest",
 ]);
 const sampleKinds: readonly SampleKind[] = ["vocabulary", "opaque-id", "staff-code", "number-time", "external-id", "empty"];
+const eraseOrder: readonly Step[] = ["closing", "receipts", "chat", "profile", "consent", "calls", "requests", "practice", "final"];
 
 function checkStatistics(name: string, statistics: Statistics | undefined, reason: string, target: number | undefined) {
   expect(statistics === "off" || (statistics?.[0] === "sampled" && sampleKinds.includes(statistics[1])),
@@ -59,12 +60,19 @@ it("keeps the erasure map as plain data", async () => checkSource(await readFile
 
 function checkSteps(map = eraseMap) {
   for (const [table, entry] of Object.entries(map)) {
+    expect(entry.reason.trim(), `Give table ${table} a reason in ${mapPath}`).not.toBe("");
+    for (const [key, [, , reason]] of Object.entries(entry.foreignKeys ?? {})) {
+      expect(reason.trim(), `Give foreign key ${table}.${key} a reason in ${mapPath}`).not.toBe("");
+    }
     if (entry.disposition === "goes") {
       expect(entry.emptiedBy, `Give table ${table} an erasure step in ${mapPath}`).not.toBeNull();
     }
-    for (const [names, disposition, , , step] of entry.columns) {
+    for (const [names, disposition, reason, , step] of entry.columns) {
+      expect(reason.trim(), `Give ${table}.${names.join(", ")} a reason in ${mapPath}`).not.toBe("");
       if (entry.disposition === "goes") {
-        expect(disposition === "goes" || ((disposition === "emptied" || disposition === "reset") && !!step && step !== entry.emptiedBy),
+        const earlier = step ? eraseOrder.indexOf(step) : -1;
+        const removal = entry.emptiedBy ? eraseOrder.indexOf(entry.emptiedBy) : -1;
+        expect(disposition === "goes" || ((disposition === "emptied" || disposition === "reset") && earlier >= 0 && earlier < removal),
           `${table}.${names.join(", ")} in a table that goes must go or be cleared in an earlier step`).toBe(true);
       }
       // A retained row can inherit its table's in-place cleanup. A disappearing row's
@@ -88,18 +96,31 @@ it("rejects a column marked stays in a disappearing table", () => {
   expect(() => checkSteps(map)).toThrow(/messages\.text.*goes/);
 });
 
-async function checkMigrationScope(_pool: Pool, texts: readonly string[]) {
-  const identifier = String.raw`(?:"(?:[^"]|"")*"|[\w$]+)`;
-  const relation = String.raw`(?:table|materialized\s+view|view|sequence|statistics|index)`;
-  const qualifiedRelation = new RegExp(String.raw`\b(?:create|alter)\s+(?:(?:global|local|temp|temporary|unlogged|foreign|unique)\s+)*${relation}\s+(?:(?:if\s+(?:not\s+)?exists|only|concurrently)\s+)*${identifier}\s*\.\s*${identifier}`, "i");
-  for (const text of texts) {
-    const sql = text.replace(
-      /("(?:[^"]|"")*"|'(?:[^']|'')*')|\/\*[\s\S]*?\*\/|--[^\n]*/g, (_match, quoted: string | undefined) => quoted ?? " ",
-    );
-    expect(sql, "Extend the map before using another schema").not.toMatch(qualifiedRelation);
-    expect(sql, "Extend the map before using another schema").not.toMatch(
-      /\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?search_path"?|schema)\b|\bset_config\s*\(\s*'search_path'/i,
-    );
+async function checkMigrationScope(pool: Pool, texts: readonly string[]) {
+  const schema = `guard_${randomUUID().replaceAll("-", "")}`;
+  const catalog = async (db: Queryable) => new Map((await db.query<{ key: string; name: string }>(`
+    SELECT 'schema:' || oid AS key, nspname AS name FROM pg_namespace WHERE nspname <> $1
+    UNION ALL
+    SELECT 'relation:' || c.oid, n.nspname || '.' || c.relname FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname <> $1 AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','m','f','v','S','i','I')
+  `, [schema])).rows.map(({ key, name }) => [key, name]));
+  const db = await pool.connect();
+  try {
+    await db.query("BEGIN");
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query("SELECT set_config('search_path', $1, true)", [schema]);
+    for (const sql of texts) await db.query(sql);
+    // Only this transaction sees its new objects. Bracket the observer read to ignore concurrent suite churn.
+    const first = await catalog(db);
+    const observed = await catalog(pool);
+    const last = await catalog(db);
+    const made = [...last].filter(([key]) => first.has(key) && !observed.has(key)).map(([, name]) => name);
+    expect(made, `Extend the map for migration objects outside the test schema: ${made.join(", ")}`).toEqual([]);
+    const path = await db.query<{ search_path: string }>("SHOW search_path");
+    expect(path.rows[0]?.search_path, "Migrations must leave search_path set to the test schema").toBe(schema);
+  } finally {
+    try { await db.query("ROLLBACK"); } finally { db.release(); }
   }
 }
 
@@ -179,6 +200,9 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
         AND a.attnum > 0 AND NOT a.attisdropped
     `);
     const actual = new Map(rows.map((row) => [row.name, row]));
+    for (const name of privateColumns) {
+      expect(actual.has(name), `Protected column ${name} is missing. Carry its statistics protection over to the new name.`).toBe(true);
+    }
     for (const [table, entry] of Object.entries(map)) {
       for (const [names, , reason, statistics] of entry.columns) {
         for (const column of names) {
