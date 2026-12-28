@@ -38,13 +38,14 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
 
   afterAll(() => suite.close());
 
-  // On a busy machine the clearing can pass the pool's 12 s for one statement. On a connection of its own it has 45 s,
-  // after which the server still ends it, so that a lock that is never let go is a failure and not a hang.
+  // On a busy machine the clearing can pass the pool's 12 s for one statement, so it has 25 s on a connection of its own.
+  // Not more: the server ends a transaction left idle for 30 s and so frees its lock, and a longer wait here would be
+  // green for a transaction that the program never ends.
   afterEach(async () => {
     const own = new Client({ connectionString: suite.config.DATABASE_URL });
     await own.connect();
     try {
-      await own.query("SET statement_timeout = '45s'");
+      await own.query("SET statement_timeout = '25s'");
       await own.query(
         "TRUNCATE invitations, account_erasures, blocks, call_kind_restrictions, friendships, friend_requests, talk_requests, calls, sessions, accounts CASCADE",
       );

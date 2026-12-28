@@ -96,7 +96,9 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     let rows = 0;
     for (const [query, values] of sent) {
       const { text, values: given = values } = typeof query === "string" ? { text: query, values } : query as QueryConfig;
-      if (!/^\s*(SELECT|WITH)\b/i.test(text) || !/\b(accounts|reports|blocks)\b/.test(text)) continue;
+      // Every look that names one of the three tables, also one that begins with a comment.
+      const look = text.replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)+/, "");
+      if (!/^(SELECT|WITH)\b/i.test(look) || !/\b(accounts|reports|blocks)\b/.test(look)) continue;
       const plan = await loader.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${text}`, given as unknown[]);
       rows += readByPlan((plan.rows[0]["QUERY PLAN"] as { Plan: PlanNode }[])[0]!.Plan);
     }

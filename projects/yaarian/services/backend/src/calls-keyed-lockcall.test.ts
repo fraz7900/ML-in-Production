@@ -16,6 +16,9 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const ERA = 1;
 const TRIES = 5;
+// F's parked revoke waits 1 s at its lock, then the program ends it (consent/v3.ts). A request is slow when it needs a
+// quarter of that second up to its commit: some tens of ms are usual, and one that needs less is far from using F's up.
+const SLOW_MS = 250;
 type Reply = { statusCode: number; json: () => unknown };
 type Statements = Array<string | [string, unknown[]]>;
 interface Gate { entered: Promise<void>; release: () => void }
@@ -114,12 +117,22 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
   // as its idle twin did (F-T-029-1003, as in consent-s2a-locks.test.ts).
   function v3Get(id: string, user: User, role: Role, releases = 1) {
     let released = 0;
-    role.pool.on("release", () => { released += 1; });
+    let committedAt = Infinity;
+    role.pool.on("release", () => { released += 1; if (released === releases) committedAt = performance.now(); });
     return {
       send: () => s.send(role, "GET", v3Path(id), user, undefined, { "consent-writer": randomUUID() }),
       committed: async () => released >= releases,
+      committedAt: () => committedAt,
       released: () => released,
     };
+  }
+
+  // An idle request like V's: the time from its send to its commit.
+  async function idleTime(id: string, user: User, role: Role, releases: number) {
+    const request = v3Get(id, user, role, releases);
+    const sent = performance.now();
+    await request.send();
+    return request.committedAt() - sent;
   }
 
   // T-029 S4: the mint's probe RPC now runs BEFORE its locks, so a parked probe holds nothing (rooms-s4.test.ts). A mint that holds
@@ -152,11 +165,18 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       await s.hold(holder, ownerRow(vf, f));
       for (let tries = 1; ; tries++) {
         const revoking = await s.park(friend, v3Off(friend, vf, f), holder);
+        const parkedAt = performance.now();
         const request = v3Get(vf, v, viewer, twinRequest.released());
         const verdict = await s.observe(viewer, friend, request.send, request.committed);
-        // On a busy machine that 1 s can still run out before V commits. Such a try says nothing: again.
-        if (tries < TRIES && verdict.kind === "completed" && !verdict.friendBlocked
-          && (await revoking.promise).statusCode === 503) continue;
+        // On a busy machine F's second can run out before V commits. But a V that waits for F without a lock looks the
+        // same, so a try is thrown away only when an idle request, sent at once in the same try, was slow as well. V's
+        // reply has to be the twin's in that try too.
+        if (tries < TRIES && verdict.kind === "completed" && !verdict.friendBlocked) {
+          const idling = idleTime(vf, v, idleViewer, twinRequest.released());
+          expect(shape(await verdict.response)).toEqual(twin);
+          const slow = request.committedAt() - parkedAt >= SLOW_MS && await idling >= SLOW_MS;
+          if (slow && (await revoking.promise).statusCode === 503) continue;
+        }
         expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
         if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
         break;

@@ -111,9 +111,14 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
     }
   });
 
-  // A decision has 2 s for all its work. On a busy machine they can be over before the COMMIT is sent, and then
-  // `not_stored` is the right answer and not the one under test, so only a try that reached the COMMIT counts.
+  // A decision has 2 s for all its work. On a busy machine they can be over before the COMMIT is sent: only a try that
+  // reached the COMMIT shows what is under test, and the others are tried again. Such a try still has to answer `busy`
+  // (the work was not done in time) or `unsure` (the COMMIT was due), never `done`, and to have stored nothing.
   const TRIES = 5;
+  async function nothingDone(answer: unknown, accountId: string) {
+    expect(["busy", "unsure"]).toContain((answer as { answer: string }).answer);
+    expect([await status(accountId), await lines(accountId)]).toEqual(["active", []]);
+  }
 
   it("says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed", async () => {
     // A sequence keeps its step when the transaction is rolled back, so it says whether the COMMIT was reached.
@@ -127,7 +132,9 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
     try {
       let answer;
       for (let tries = 0; tries < TRIES && !(await reached()); tries++) {
-        answer = await ban(services, "s1", (await people.person()).accountId, { reason: "rules" });
+        const { accountId } = await people.person();
+        answer = await ban(services, "s1", accountId, { reason: "rules" });
+        if (!(await reached())) await nothingDone(answer, accountId);
       }
       expect([await reached(), answer]).toEqual([true, { answer: "unsure" }]);
     } finally {
@@ -243,6 +250,7 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
         output = await promisify(execFile)(process.execPath, ["--import", "tsx", "src/staff/test-decide-command.ts", accountId],
           { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: { ...process.env, DECIDE_DATABASE_URL: url.href } });
         expect(output.stderr).toBe("");
+        if (commits === 0) await nothingDone(JSON.parse(output.stdout), accountId);
       }
       expect([commits, JSON.parse(output!.stdout).answer]).toEqual([1, "unsure"]);
       await finished;
