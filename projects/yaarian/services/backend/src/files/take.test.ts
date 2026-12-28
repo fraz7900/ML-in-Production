@@ -85,6 +85,25 @@ describe("T-056 A3: take", () => {
     for (const secret of ["PRIVATE", "50 52 49 56", "SECRETKEY"]) expect(seen).not.toContain(secret);
   });
 
+  // The check below reads names that are written out. So no import may make its name at run time.
+  it("has no import whose name is not written out, anywhere in the server", () => {
+    const src = fileURLToPath(new URL("../", import.meta.url));
+    const computed = (code: string) => {
+      const found = (node: ts.Node): boolean => (ts.isCallExpression(node)
+        && node.expression.kind === ts.SyntaxKind.ImportKeyword && !ts.isStringLiteralLike(node.arguments[0]!))
+        || ts.forEachChild(node, found) === true;
+      return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
+    };
+    const sources = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+    // The controls: what is refused, what is allowed, and that the list holds the server's sources.
+    expect(['void import(name)', 'void import("./a/" + "b.js")', 'void import(`./${a}.js`)'].map(computed))
+      .toEqual([true, true, true]);
+    expect(['void import("./a.js")', "type A = import('./a.js').B"].map(computed)).toEqual([false, false]);
+    expect(sources).toContain("app.ts");
+    expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
+  });
+
   it("is imported by nothing but tests until A6", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
     const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
