@@ -128,7 +128,8 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
   afterAll(async () => { await suite?.close(); });
 
   it("is used by nobody, reports an idle connection that breaks, and stays its owner's to close", async () => {
-    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_files");
+    // Not the production name: files-off.test.ts looks for that one in the whole database (F-T-056-261).
+    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_test_handed_in");
     const lines: string[] = [];
     const shared = suite.pool;
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, log: (line) => lines.push(line),
@@ -148,7 +149,7 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
       expect(files.ended).toBe(false);
     } finally {
       await app.close();
-      await files.end();
+      if (!files.ended) await files.end();
     }
   }, 40_000);
 

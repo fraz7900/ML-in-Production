@@ -31,6 +31,8 @@ export class DeployEnvRequired extends Error {
 
 const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
 const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
+// The text itself is digits from 1: as a number, 0.99999999999999999 is 1 (F-T-056-260).
+const wholeFromOne = () => z.string().regex(/^[1-9][0-9]*$/).pipe(integer(1));
 const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
 
 // T-041 S4d (design section 7): becomes true, in this one line, when the logged test with a real LiveKit has passed
@@ -114,8 +116,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     ERASING: z.enum(["off", "chats", "all"]).optional(),
     // T-056: the file store and its two limits. Not built yet, so `on` never starts (below).
     FILES: z.enum(["off", "on"]).default("off"),
-    FILES_MAX_TOTAL_MB: integer(1).optional(),
-    FILES_MAX_EVIDENCE_MB: integer(1).optional(),
+    FILES_MAX_TOTAL_MB: wholeFromOne().optional(),
+    FILES_MAX_EVIDENCE_MB: wholeFromOne().optional(),
     // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
     MIN_CLIENT_VERSION: ClientVersion.optional(),
     PORT: integer(0, 65535).default(3000),
