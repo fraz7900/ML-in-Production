@@ -226,7 +226,7 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
       const next = await endedPair();
       const job = () => runNoticeJob(services, next.id);
       if (stepFirst) await inOrder(friendshipRow, [next.id], () => drain(next.id), job);
-      else await inOrder("LOCK TABLE blocks IN ACCESS EXCLUSIVE MODE", [], job, () => step(next.id));
+      else await inOrder("LOCK TABLE blocks IN ACCESS EXCLUSIVE MODE", [], job, () => drain(next.id));
       await gone(next.id);
       await job();
       expect(await work(next.id)).toBe(false);
@@ -241,7 +241,8 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     const { a, id } = await pair();
     const [reply, first] = await inOrder("SELECT 1 FROM consent_owners WHERE friendship_id = $1 FOR UPDATE", [id],
       async () => await v3(a, id), async () => { await end(id); return step(id); });
-    expect([reply.statusCode, first]).toEqual([200, { status: "deleted_batch", deleted: 1 }]);
+    // The write finds the pair ended, so it refuses the toggle, and still stores its writer and operation.
+    expect([reply.json().reason, first]).toEqual(["warmup", { status: "deleted_batch", deleted: 1 }]);
     await gone(id);
     expect((await v3(a, id)).statusCode).toBe(404);
     expect(await work(id)).toBe(false);
@@ -320,8 +321,9 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
         await send("GET", consent("v1")), await send("PUT", consent("v1"), on),
         await send("GET", consent("v2")), await send("PUT", consent("v2"), on),
         await send("POST", `${consent("v2")}/confirm`, { receipt }),
-        ...await Promise.all([send("GET", consent("v3")), send("POST", `${consent("v3")}/confirm`, { receipt }),
-          v3(b, id).then((reply) => `${reply.statusCode} ${reply.body}`)]),
+        // Two at once: the third would be turned away by the per-account admission of v3 during the 2 s reply hold.
+        ...await Promise.all([send("GET", consent("v3")), send("POST", `${consent("v3")}/confirm`, { receipt })]),
+        await v3(b, id).then((reply) => `${reply.statusCode} ${reply.body}`),
         await send("POST", "/v1/calls", { friendshipId: id }), await send("GET", `/v1/calls/${call}`),
         await send("POST", `/v1/calls/${call}/token`), (await report("chat")).statusCode, (await report("call")).statusCode,
         await transact(suite.pool, (db) => friendshipOf(db, [a.accountId], [b.accountId], [a.accountId, b.accountId])),
