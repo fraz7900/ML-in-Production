@@ -7368,3 +7368,6 @@ S5 (the call step: friend calls of a pair that ended for good go, 50 at a time; 
 
 ### 2026-12-28 00:56 Note (orchestrator): seats for three Astra reviews
 codex-personal stood at 92 % of its 5-hour window, so the Astra review of T-052 T2 runs on codex-work and that of T-056 A2 on codex-academic, as with earlier Astra reviews there. Plan windows only; no credits. T-052 S1 (T-052.95, T-052.100) and T3 (T-052.97, T-052.101) have both reviews PASS; T-056 A2 has its Opus PASS (T-056.6). S1 is pull request #224.
+
+### 2026-12-28 01:02 Note (orchestrator): S2a passed, S3 started on Sol, one D-583 edit
+T-052 S2a has both reviews PASS (T-052.96, T-052.102). F-T-052-1261 (a lost test case) goes back in with S5; F-T-052-1260 (a report row made by hand could take a stranger's call facts; no writer in the product does it) waits for S6. T-052 S3 is built by Sol on codex-work and not by Gemini Helium (D-237, D-281), because the Gemini week is at its stop line until the evening of 2026-12-28. The Opus reviewer of T-056 A2 used D-583 once: dcg code 453043, a python one-liner on its own scratch script, done with the Edit tool instead.

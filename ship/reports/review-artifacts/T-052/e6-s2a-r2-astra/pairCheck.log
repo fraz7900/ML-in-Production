@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/t052-s2ar2-a/review.test.ts
+LOADED pairCheck
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ringing false 2026-12-28 05:55:28.123+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend accepted true 2026-12-28 05:55:28.273567+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:28.273567+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:28.273567+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:28.273567+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after 765ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+open request 400 {"error":"invalid_request"}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice accepted true 2026-12-28 05:55:28.782922+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:55:28.782922+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:55:28.782922+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after 402ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open accepted true 2026-12-28 05:54:59.13+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open end action 404
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:54:59.13+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:54:59.13+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after 346ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched before {
+  kind: 'friend',
+  at: 2026-12-28T05:55:29.596Z,
+  answered: false,
+  by: 'reporter'
+}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched after { kind: null, exact: null, answered: null, caller: null } not_stored
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report 277ms
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > uses the live row even when every copied field disagrees, then refreshes atomically
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > same account line, no call ID, and an ID without facts
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > non-ISO connection dates before inserting a report
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 5 skipped (9)
+   Start at  00:55:25
+   Duration  4.00s (tests 72%, transform 20%, import 8%)
+

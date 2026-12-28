@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ringing false 2026-12-28 05:53:02.74+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend accepted true 2026-12-28 05:53:02.866645+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:53:02.866645+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:53:02.866645+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:53:02.866645+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after 587ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+open request 400 {"error":"invalid_request"}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice accepted true 2026-12-28 05:53:03.218596+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:53:03.218596+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:53:03.218596+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after 292ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open accepted true 2026-12-28 05:52:33.463+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open end action 404
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:52:33.463+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:52:33.463+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after 224ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched before {
+  kind: 'friend',
+  at: 2026-12-28T05:53:03.768Z,
+  answered: false,
+  by: 'reporter'
+}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched after {
+  kind: 'friend',
+  exact: '2026-12-28 05:53:03.768+00',
+  answered: false,
+  caller: 'acct_YFAQ2gzVAxV5HIx-fez15KnQ'
+} {
+  kind: 'friend',
+  at: 2026-12-28T05:53:03.768Z,
+  answered: false,
+  by: 'reporter'
+}
+
+ × ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report 183ms
+   → expected 'friend' to be null
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > uses the live row even when every copied field disagrees, then refreshes atomically
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ ↓ ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+AssertionError: expected 'friend' to be null
+
+- Expected:
+null
+
++ Received:
+"friend"
+
+ ❯ ../../../../data/t052-s2ar2-a/review.test.ts:122:37
+    120|  await erase(id);
+    121|  console.log("mismatched after",await stored(wrong),await shown(wrong)…
+    122|  expect((await stored(wrong)).kind).toBeNull();
+       |                                     ^
+    123| });
+    124| it("uses the live row even when every copied field disagrees, then ref…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 3 skipped (7)
+   Start at  00:53:00
+   Duration  3.17s (tests 71%, transform 21%, import 9%)
+

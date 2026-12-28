@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+LOADED 261365b0 route tests
+stderr | src/safety/erase/report-call-facts.test.ts
+LOADED received
+
+ ❯ src/safety/erase/report-call-facts.test.ts (3 tests | 1 failed | 1 skipped) 1459ms
+   ❯ report call facts (3)
+     × stores all four facts and shows them after call removal (null) 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > stores all four facts and shows them after call removal (null)
+AssertionError: expected { …(3) } to match object { exact: true, facts: { …(3) } }
+(22 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "exact": true,
+    "facts": {
+-     "call_answered": false,
++     "call_answered": true,
+      "call_caller": "acct__xTc-E0ZmA-FJeIHFB0dhElQ",
+      "call_kind": "friend",
+    },
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:57:20
+     55|       VALUES ($1, $2, $3, $4, 'ended', $5, $5::timestamptz + interval …
+     56|     [id, pair, caller.accountId, callee.accountId, created, when]);
+     57|     return { id, caller, callee };
+       |                    ^
+     58|   }
+     59|   const report = async (by: Person, about: Person, callId: string) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 1 skipped (3)
+   Start at  00:51:39
+   Duration  2.43s (tests 62%, transform 25%, import 13%)
+
+status 1

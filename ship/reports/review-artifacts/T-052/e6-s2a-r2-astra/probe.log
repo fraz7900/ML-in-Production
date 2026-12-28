@@ -1,0 +1,197 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ringing false 2026-12-28 05:55:09.232+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend accepted true 2026-12-28 05:55:09.348976+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:09.348976+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:09.348976+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after
+friend ended true 2026-12-28 05:55:09.348976+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > friend both directions, multiple reports, staff before and after 524ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+open request 400 {"error":"invalid_request"}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice accepted true 2026-12-28 05:55:09.686036+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:55:09.686036+00 false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after
+practice ended true 2026-12-28 05:55:09.686036+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open accepted true 2026-12-28 05:54:39.868+00 true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open end action 404
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:54:39.868+00 false
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > practice both directions, multiple reports, staff before and after 222ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after
+open ended true 2026-12-28 05:54:39.868+00 true
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > open both directions, multiple reports, staff before and after 198ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched before {
+  kind: 'friend',
+  at: 2026-12-28T05:55:10.137Z,
+  answered: false,
+  by: 'reporter'
+}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+mismatched after {
+  kind: 'friend',
+  exact: '2026-12-28 05:55:10.137+00',
+  answered: false,
+  caller: 'acct_dZThoM8dDv2wEjYnbiumQ_yc'
+} {
+  kind: 'friend',
+  at: 2026-12-28T05:55:10.137Z,
+  answered: false,
+  by: 'reporter'
+}
+
+ × ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report 169ms
+   → expected 'friend' to be null
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > uses the live row even when every copied field disagrees, then refreshes atomically 180ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > same account line, no call ID, and an ID without facts
+same-line view {
+  kind: 'friend',
+  at: 2026-12-28T05:55:10.487Z,
+  answered: false,
+  by: 'reporter'
+}
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > non-ISO connection dates before inserting a report
+non-ISO registration 500
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ISO, MDY UTC true true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ISO, MDY Asia/Kathmandu true true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ISO, MDY America/New_York true true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ISO, MDY Australia/Lord_Howe true true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+ISO, MDY Asia/Kolkata true true
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+SQL, DMY UTC true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+SQL, DMY Asia/Kathmandu true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+SQL, DMY America/New_York true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+SQL, DMY Australia/Lord_Howe true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+SQL, DMY Asia/Kolkata false false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+German UTC true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+German Asia/Kathmandu true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+German America/New_York true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+German Australia/Lord_Howe true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+German Asia/Kolkata false false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+Postgres, MDY UTC true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+Postgres, MDY Asia/Kathmandu true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+Postgres, MDY America/New_York true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+Postgres, MDY Australia/Lord_Howe true false
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip
+Postgres, MDY Asia/Kolkata false false
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > same account line, no call ID, and an ID without facts 178ms
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > non-ISO connection dates before inserting a report 16ms
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > timestamp round trip 19ms
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+043 ALTER TABLE reports 28 [ { rel: 'reports', mode: 'AccessExclusiveLock' } ]
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+043 CREATE INDEX 280 [
+  { rel: 'reports', mode: 'AccessExclusiveLock' },
+  { rel: 'reports', mode: 'ShareLock' }
+]
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+043 CREATE FUNCTION 1 [
+  { rel: 'reports', mode: 'AccessExclusiveLock' },
+  { rel: 'reports', mode: 'ShareLock' }
+]
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+043 CREATE TRIGGER 1 [
+  { rel: 'calls', mode: 'ShareRowExclusiveLock' },
+  { rel: 'reports', mode: 'AccessExclusiveLock' },
+  { rel: 'reports', mode: 'ShareLock' }
+]
+
+stdout | ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite
+old report queued behind 043 which waited on writer
+
+ ✓ ../../../../data/t052-s2ar2-a/review.test.ts > 043 populated reports, calls writer, old report waiting, no rewrite 14752ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar2-a/review.test.ts > unauthorized pairs and a mismatched manual report
+AssertionError: expected 'friend' to be null
+
+- Expected:
+null
+
++ Received:
+"friend"
+
+ ❯ ../../../../data/t052-s2ar2-a/review.test.ts:122:37
+    120|  await erase(id);
+    121|  console.log("mismatched after",await stored(wrong),await shown(wrong)…
+    122|  expect((await stored(wrong)).kind).toBeNull();
+       |                                     ^
+    123| });
+    124| it("uses the live row even when every copied field disagrees, then ref…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  00:55:07
+   Duration  18.19s (tests 95%, transform 3%, import 1%)
+

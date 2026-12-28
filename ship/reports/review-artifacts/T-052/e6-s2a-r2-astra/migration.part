@@ -1,0 +1,66 @@
+it("043 populated reports, calls writer, old report waiting, no rewrite",async()=>{
+ const file="043_report_call_facts.sql";
+ const raw=await readFile(new URL("../../projects/yaarian/services/backend/migrations/043_report_call_facts.sql",import.meta.url),"utf8");
+ const {caller,callee,id,friendshipId}=await p.friendCall("ringing");
+ await q("DROP TRIGGER calls_keep_reported_facts ON calls; DROP FUNCTION keep_reported_call_facts; DROP INDEX reports_call_id; ALTER TABLE reports DROP COLUMN call_kind,DROP COLUMN call_at,DROP COLUMN call_answered,DROP COLUMN call_caller; DELETE FROM schema_migrations WHERE filename='043_report_call_facts.sql'");
+ const db=await s.pool.connect(),writer=await s.pool.connect(),old=await s.pool.connect();
+ const insert="INSERT INTO reports(id,reporter,target,context,category,call_id,created_at,retain_until) VALUES($1,$2,$3,'call','other',$4,now(),now()+interval '30 days')";
+ const first=newOpaqueId("rpt"),second=newOpaqueId("rpt");
+ const args=[caller.accountId,callee.accountId,id];
+ const pid=async c=>(await c.query("select pg_backend_pid() pid")).rows[0].pid;
+ const blocked=async(a,b)=>(await q("select $1=any(pg_blocking_pids($2)) as waits",a,b))[0].waits;
+ try{
+  const mpid=await pid(db),wpid=await pid(writer),opid=await pid(old);
+  await db.query("BEGIN");
+  await db.query("set local statement_timeout='60s'");
+  for(let n=0;n<200000;n+=10000){
+    await db.query("insert into calls(id,friendship_id,caller,callee,state,created_at,ring_expires_at) select 'call_m'||i,$1,$2,$3,'ended',now(),now() from generate_series($4::int+1,$4::int+10000)i",[friendshipId,caller.accountId,callee.accountId,n]);
+    await db.query("insert into reports(id,reporter,target,context,category,call_id,created_at,retain_until) select 'rpt_m'||i,$1,$2,'call','other','call_m'||i,now(),now()+interval '30 days' from generate_series($3::int+1,$3::int+10000)i",[caller.accountId,callee.accountId,n]);
+  }
+  await db.query(insert,[first,...args]);
+  await db.query("COMMIT");
+  const locks=async()=> (await db.query("select relation::regclass::text as rel,mode from pg_locks where pid=pg_backend_pid() and relation in ('reports'::regclass,'calls'::regclass) order by 1,2")).rows;
+  const heap=async()=> (await db.query("select pg_relation_filenode('reports') n")).rows[0].n;
+  const original=await heap();
+  const parts=raw.split(/(?=^CREATE (?:INDEX|FUNCTION|TRIGGER) )/m);
+  expect(parts).toHaveLength(4);
+  await db.query("BEGIN");
+  for(const sql of parts){
+   const start=performance.now();
+   await db.query(sql);
+   console.log("043",sql.match(/ALTER TABLE reports|CREATE [A-Z]+/)?.[0],Math.round(performance.now()-start),await locks());
+   expect(await heap()).toBe(original);
+  }
+  await db.query("rollback");
+  await writer.query("begin");
+  await writer.query("update calls set accepted_at=now() where id=$1 and state='ended'",["call_m1"]);
+  await old.query("begin");
+  await old.query("select 1 from calls where id=$1", [id]);
+  await db.query("begin");
+  const moving=db.query(raw);
+  await expect.poll(()=>blocked(wpid,mpid),{timeout:5000}).toBe(true);
+  const waiting=old.query(insert,[second,...args]);
+  await expect.poll(()=>blocked(mpid,opid)).toBe(true);
+  await writer.query("commit");
+  await moving;
+  await db.query("insert into schema_migrations(filename) values($1)",[file]);
+  await db.query("commit");
+  await waiting;
+  await old.query("commit");
+  console.log("old report queued behind 043 which waited on writer");
+  expect((await q("select count(*)::int n from reports where call_kind is not null"))[0].n).toBe(0);
+  expect((await q("select convalidated from pg_constraint where conrelid='reports'::regclass and conname='reports_call_facts_check'"))[0].convalidated).toBe(true);
+  for(const r of [first,second]) expect((await shown(r)).answered).toBe(false);
+  expect((await p.action(callee,id,"accept")).statusCode).toBe(200);
+  expect((await p.action(callee,id,"end")).statusCode).toBe(200);
+  const live=await details(id);
+  for(const r of [first,second]) expect((await shown(r)).answered).toBe(true);
+  await erase(id);
+  for(const r of [first,second]){
+    expect((await shown(r)).answered).toBe(true);
+    expect((await stored(r)).exact).toBe(live.exact);
+  }
+ }finally{
+  for(const c of [writer,db,old]){await c.query("rollback");c.release()}
+ }
+});

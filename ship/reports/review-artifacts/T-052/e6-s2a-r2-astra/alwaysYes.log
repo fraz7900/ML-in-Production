@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | src/safety/erase/report-call-facts.test.ts > report call facts
+LOADED alwaysYes
+
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 1 failed) 2389ms
+   ❯ report call facts (7)
+     × copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller) 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": false,
++   "answered": true,
+    "at": 2026-12-24T10:20:00.000Z,
+    "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:129:31
+    127|       expect(await shown(id)).toEqual(view);
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    130|     });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  00:51:29
+   Duration  3.28s (tests 75%, transform 16%, import 9%)
+
+status 1

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "4a271561ee249080401f25be70235ce1a3e04e5a",
+  "base": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0117a67e-870f-424c-970f-2d51d2935bdd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-28T05:59:23.313468+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1260",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/043_report_call_facts.sql",
+      "line": 28,
+      "title": "Deletion copies facts into a mismatched report if only the caller matches",
+      "evidence": "[ordinary mistake] For a call A to B, the API refuses A reporting C with that ID (404). Inserting the A/C report manually with empty facts succeeds. Deleting A/B stores its facts on A/C because only OLD.caller is checked. Staff already saw the unrelated live call on S1. The new effect is keeping that copy after deletion. No product writer found. Adding AND OLD.callee IN (reporter, target) passed the mismatched and three valid cases in memory.",
+      "test": "From projects/yaarian/services/backend run bash ../../../../data/t052-s2ar2-a/confirm.sh. review.test.ts 'unauthorized pairs and a mismatched manual report', probe.log line with expected 'friend' to be null (1 failed, 8 passed). pairCheck.log 4 passed.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1261",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts",
+      "line": 119,
+      "title": "The route test lost the unanswered call reported by the callee",
+      "evidence": "[ordinary mistake] The null-time friend row changed from callee to caller. The ringing case reads the copy only after acceptance and deletion refresh it. A loaded mutation treating a report by the callee as proof of answer passes 7/7 now but fails the original null-time case at 261365b0. Production code is correct. Adding the missing tuple gives 8/8 clean and 1 failure with the mutation.",
+      "test": "From projects/yaarian/services/backend run bash ../../../../data/t052-s2ar2-a/faults.sh then bash ../../../../data/t052-s2ar2-a/confirm.sh. See loaded.log, oldReceived.log, extra.log, extraControl.log and vitest.config.mjs fault received.",
+      "decision": null
+    }
+  ]
+}

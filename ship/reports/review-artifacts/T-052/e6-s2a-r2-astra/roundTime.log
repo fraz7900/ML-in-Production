@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+LOADED roundTime
+
+stderr | src/safety/erase/report-call-facts.test.ts > report call facts
+LOADED roundTime
+
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 2 failed) 2253ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 372ms
+     × shows a report without a copy from the call, and gives it the copy when the call goes 181ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected [ 'friend', …(3) ] to deeply equal [ 'friend', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "friend",
+-   "2026-12-28T05:51:20.988015+00:00",
++   "2026-12-28T05:51:20.988+00:00",
+    true,
+    "acct_pfydEfMS4gMGvu-BP1ODfhbM",
+  ]
+
+ ❯ src/safety/erase/report-call-facts.test.ts:113:34
+    111|     for (const [id, view, before] of cases) {
+    112|       expect(await shown(id)).toEqual(view);
+    113|       expect(await rowFacts(id)).toEqual(facts);
+       |                                  ^
+    114|       // Nothing else in the row changed.
+    115|       expect({ ...await row(id), ...Object.fromEntries(FACTS.map((key)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected [ 'friend', …(3) ] to deeply equal [ 'friend', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "friend",
+-   "2026-12-24T10:21:22.123456+00:00",
++   "2026-12-24T10:21:22.123+00:00",
+    true,
+    "acct_e5SiXttU4NwKtDdPUW-kHV1M",
+  ]
+
+ ❯ src/safety/erase/report-call-facts.test.ts:184:34
+    182|     for (const [id, view] of cases) {
+    183|       expect(await shown(id)).toEqual(view);
+    184|       expect(await rowFacts(id)).toEqual(facts);
+       |                                  ^
+    185|     }
+    186|     expect(await shown(lost)).toBe("not_stored");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  00:51:18
+   Duration  3.16s (tests 73%, transform 17%, import 10%)
+
+status 1
