@@ -200,8 +200,18 @@ type Step =
 const targetOf = (row: InboxRow): RemovalTarget =>
   ({ roomName: row.room_name, roomSid: row.room_sid, identity: row.identity, participantSid: row.participant_sid });
 
+// A join removes only its participant, so it also stores a room_started check that closes the room, one per room SID.
+// A finished one was ended by a probe that found no room of the name, and a room made again has another SID.
+async function queueErasedRoomClose(db: Db, row: InboxRow): Promise<void> {
+  const eventId = `eras_${createHash("sha256").update(row.room_sid).digest("hex")}`;
+  await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid)
+    VALUES ($1, 'room_started', floor(extract(epoch FROM clock_timestamp())), $2, $3) ON CONFLICT (event_id) DO NOTHING`,
+  [eventId, row.room_name, row.room_sid]);
+}
+
 async function decideErasedCall(db: Db, row: InboxRow): Promise<Step> {
   if (row.kind === "room_started") return { outcome: "close_erased", roomName: row.room_name };
+  await queueErasedRoomClose(db, row);
   await markRemoval(db, row);
   return { outcome: "denied", target: targetOf(row) };
 }
@@ -457,8 +467,10 @@ async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Prom
   try {
     await lockCall(db, item.roomName);
   } catch (error) {
-    // A swept call may have been erased. Its verified target still needs a durable removal retry.
+    // A swept call may have been erased. Without its lock two such removals could each see the other and both end, so
+    // this one is kept: two rows for one participant do no harm, both end when the participant is gone.
     if (!(error instanceof HttpError && error.status === 404 && error.code === "not_found")) throw error;
+    return false;
   }
   return otherPendingRemoval(db, item.id, item.roomSid, item.participantSid);
 }
@@ -599,11 +611,14 @@ export async function retryInbox(services: Services, controls?: JoinControls,
   await pool.query(`DELETE FROM livekit_inbox WHERE state = 'done' AND completed_at < clock_timestamp() - interval '${COMPLETED_RETENTION}'`);
   // The targets are read once, here, and kept: a check that fails removes from them without another read
   // (F-T-019-1207).
+  // One check, seven removals, two checks, then the rest: a check never waits behind failing removals, and a removal
+  // waits for one check at most. Joins go before room_started, in the check places and in the rest, so an old erased
+  // room never takes the place of a join.
   const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at FROM (
-    SELECT *, row_number() OVER (PARTITION BY work ORDER BY retry_at) AS place
+    SELECT *, row_number() OVER (PARTITION BY work ORDER BY kind = 'room_started', retry_at) AS place
     FROM livekit_inbox WHERE state = 'pending' AND retry_at <= clock_timestamp()
-  ) due ORDER BY CASE WHEN work = 'remove' AND place < 10 THEN 0 WHEN work = 'check' AND place = 1 THEN 1 ELSE 2 END,
-    retry_at LIMIT 10`);
+  ) due ORDER BY CASE WHEN work = 'check' AND place = 1 THEN 0 WHEN work = 'remove' AND place <= 7 THEN 1
+    WHEN work = 'check' AND place <= 3 THEN 2 ELSE 3 END, kind = 'room_started', retry_at LIMIT 10`);
   for (const row of rows) await decideOrFailClosed(services, row, controls, retain);
 }
 

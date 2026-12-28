@@ -314,6 +314,15 @@ When `room_cleanup_stuck` appears, list the stuck records:
 SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
 ```
 
+The room of an erased call is not in that view. If it stays, it is here:
+
+```sql
+SELECT room_name AS call_id, kind, work, attempts, received_at FROM livekit_inbox i
+WHERE state = 'pending' AND alerted AND NOT EXISTS (SELECT 1 FROM calls WHERE id = i.room_name) ORDER BY received_at;
+```
+
+Make LiveKit reachable, or delete the room `call_id` on the LiveKit server (that name is never used again); leave the row, which ends by itself at a later try.
+
 If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
 
 1. List the records (query above) and note the `call_id` and `nonce` to release.
