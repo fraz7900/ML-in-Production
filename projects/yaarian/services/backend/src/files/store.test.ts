@@ -1,10 +1,12 @@
 // T-056 A3: the store saves a file once and whole. Its kinds here exist only in this suite, in its own schema.
+import { createServer, type AddressInfo, type Socket } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
-import type { Pool, PoolClient } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { describe, expect, it, vi } from "vitest";
 
+import { buildApp } from "../app.js";
 import { lockMembership, transact } from "../db.js";
 import { checkedFriendship } from "../friends.js";
 import { HttpError } from "../http.js";
@@ -208,6 +210,48 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     } };
     expect(await ask(breaks)).toBe("503 internal");
     expect(await stored()).toEqual(NOTHING);
+  });
+
+  it("does not let too many people answer ahead of the sign-in", async () => {
+    const p = await people(), q = await people();
+    const three: Kind = { ...trial, parties: async () => [p.me, p.friend, q.me] };
+    await signOut(p);
+    expect(await outcome(() => save(p, storeOn(suite.pool, three)))).toBe("401 unauthorized");
+    expect(await stored()).toEqual(NOTHING);
+  });
+
+  it("keeps the log's word for a full and for a silent pool of files", async () => {
+    const sockets: Socket[] = [], lines: string[] = [];
+    const silent = createServer((socket) => sockets.push(socket));
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    const limits = { max: 1, connectionTimeoutMillis: 100 };
+    const full = new Pool({ ...limits, connectionString: suite.config.DATABASE_URL });
+    const mute = new Pool({ ...limits, host: "127.0.0.1", port: (silent.address() as AddressInfo).port });
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, pool: suite.pool,
+      log: (line) => lines.push(line) });
+    for (const [url, pool] of [["/v1/probe-full", full], ["/v1/probe-silent", mute]] as const) {
+      app.get(url, async () => {
+        const store = storeOn(pool);
+        const held = store.take("trial2", { target: "t", key: KEY, bytes: CONTENT });
+        return store.keep(held, { accountId: newOpaqueId("acct"), tokenHash: "none" });
+      });
+    }
+    const busy = await full.connect();
+    try {
+      for (const url of ["/v1/probe-full", "/v1/probe-silent"]) {
+        expect((await app.inject({ method: "GET", url })).statusCode).toBe(503);
+      }
+      const words = lines.map((line) => JSON.parse(line) as { route?: string; error?: string })
+        .filter(({ route }) => route).map(({ route, error }) => `${route} ${error}`);
+      expect(words).toEqual(["/v1/probe-full database_pool_full", "/v1/probe-silent database_no_answer"]);
+    } finally {
+      busy.release();
+      await app.close();
+      await full.end();
+      await mute.end();
+      for (const socket of sockets) socket.destroy();
+      silent.close();
+    }
   });
 
   it("answers for the sign-in and the ban when a block already refuses `parties`", async () => {
