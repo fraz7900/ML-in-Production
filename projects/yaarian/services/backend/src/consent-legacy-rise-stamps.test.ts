@@ -322,7 +322,6 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
     const originalOne = database.one;
     const originalQuery = pg.Client.prototype.query;
     const dispatcherClients = new WeakSet<object>();
-    const authorizerClients = new WeakSet<object>();
     const sqlSeen: string[] = [];
     let paused = false;
     let interleaved = false;
@@ -335,7 +334,6 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
     const hookQuery = vi.spyOn(pg.Client.prototype, "query").mockImplementation(async function (this: pg.Client, ...queryArgs: unknown[]) {
       const text = typeof queryArgs[0] === "string" ? queryArgs[0] : (queryArgs[0] as { text?: string })?.text ?? "";
       if (dispatcherClients.has(this) && !text.startsWith("SELECT set_config(") && !text.includes("FROM sessions")) {
-        authorizerClients.add(this);
         sqlSeen.push(text);
         // A second statement inside the authorizer window lets a competing OFF-then-ON slip between the two reads.
         if (sqlSeen.length === 2 && !interleaved) {
@@ -346,7 +344,7 @@ describe.skipIf(skipDbTests)("F-T-030-1941 legacy mutual-rise stamps", { timeout
           pending.push(v3Put(f, true));
           await until("interleaved ON committed", () => isOn(id, f));
         }
-      } else if (authorizerClients.has(this) && text.includes("FROM sessions")) {
+      } else if (dispatcherClients.has(this) && text.includes("FROM sessions")) {
         dispatcherClients.delete(this);
       }
       return (originalQuery as (...args: unknown[]) => unknown).apply(this, queryArgs) as never;
