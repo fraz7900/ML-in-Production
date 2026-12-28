@@ -33,7 +33,7 @@ const CLOCK_COLUMNS = {
   would_move_hours: `(SELECT GREATEST(0, EXTRACT(EPOCH FROM ((statement_timestamp() - interval '48 hours') - line)) / 3600.0)::float
     FROM erase_line WHERE id = 1)`,
 };
-/** Where the loop's next turn puts the line, so that `dry-run` counts what that turn finds. */
+/** Where the loop's next turn puts the line, so that `dry-run` counts all that is due from then on (F-T-052-2041). */
 const COUNTED_TO = "(SELECT GREATEST(line, statement_timestamp() - interval '48 hours') FROM erase_line WHERE id = 1)";
 
 interface Counted { n: number; hours: number | null }
@@ -197,7 +197,7 @@ async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseRepor
   if (!row.line) return { code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] };
 
   // F-T-052-1921: while the loop waits for the clock a turn erases nothing. `go-on` helps only when the clock is ahead,
-  // and the counts are then those of the turn after it.
+  // and the counts are then all that is due once it has moved the line, which can take the loop several turns.
   const waits = (reason: string) => `status=erase_waits_for_clock reason=${reason} now=nothing`;
   if (row.behind) return { code: 1, lines: [waits("clock_behind")] };
   return {
