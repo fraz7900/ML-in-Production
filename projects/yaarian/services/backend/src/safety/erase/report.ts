@@ -3,7 +3,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { isQueryExpiry, one, transact } from "../../db.js";
 import { duePairSql, dueProfileSql, lateAccountSql, latePairSql } from "./all-queues.js";
-import { callFreeSql, friendCallSql, waitingCallsSql } from "./call-step.js";
+import { callNotExcusedSql, friendCallSql, waitingCallsSql } from "./call-step.js";
 import { consentEraseWorkSql } from "./consent-step.js";
 import {
   deletedAtSql, dueForChatEraseSql, dueForProfileEraseSql, dueForRequestEraseSql, endableAccountSql,
@@ -58,7 +58,7 @@ const KINDS = {
   },
   calls: {
     from: PAIR_CALLS, due: duePairSql("f", friendCallSql), at: endedForGoodAtSql("f"),
-    late: latePairSql("f", `${friendCallSql} AND ${callFreeSql}`, ERASE_LATE_HOURS),
+    late: latePairSql("f", `${friendCallSql} AND ${callNotExcusedSql}`, ERASE_LATE_HOURS),
   },
   profiles: { from: "accounts a", due: dueProfileSql("a"), at: deletedAtSql("a") },
   accounts: {
