@@ -411,7 +411,8 @@ it.skipIf(skipDbTests)("F7 case 8: blocking stops tokens for a previously accept
     expect((await send("POST", token, chat.l)).statusCode).toBe(403);
     await chat.ageBy("L blocks", 49);
     await round();
-    expect((await send("POST", token, chat.l)).statusCode).toBe(403);
+    // T-052 T2: past the line the server no longer knows this call, so there is nothing left to refuse a token for.
+    expect(wire(await send("POST", token, chat.l))).toEqual(missing);
   });
 });
 
