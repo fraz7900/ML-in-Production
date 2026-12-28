@@ -7452,3 +7452,6 @@ With what the reviews of S2b, S4, S5 and T4 added, S6 no longer fits one change 
 Invitation codes (F-T-052-906, 940), replacing "a linked invitation is capped at the day the erasing is due" of 2026-12-27: a cap would hand a person who comes back on day 28 a code that is almost dead. A code that is still in its time does not hold up the end; it holds only the id of the shell, which stays anyway, and ends by itself. A code whose end is more than 25 hours ago does count.
 S6a may be built before the second reviews of S2b, T4, S4 and S5, on a join of their heads with main (no conflict). If one of them changes, the change is merged in, and S6a is reviewed only on heads that have both passes.
 Builder Sonnet on claude3 instead of Helium (D-237, D-281): the Gemini week stands at its stop until 22:00, and this is on the longest path to the first test.
+
+### 2026-12-28 02:51 Note (orchestrator): T-052 S6a becomes S6a1 and S6a2
+Built at f6f7da49 with 521 added lines (87 source, 434 tests), over the limit of 400. Cut by act, each with its own proof: S6a1 deletes the bare friendship row, S6a2 counts and sets erased_at. Two stacked branches; the first branch agent/T-052-s6a-last-step stays unused. The builder ran "npx --version" once against its work rules; it printed a version and installed nothing.
