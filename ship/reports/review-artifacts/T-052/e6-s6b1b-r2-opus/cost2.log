@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes exactly the request it is given, and only a due one
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account asked to be deleted from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a chat from its time on, and not before
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820)
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820)
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820)
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ended says []
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: expired says []
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: cancelled says []
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"]
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says them while the clock waits, in the mode all only, and one question that fails hides no other
+ ↓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST 10,000 late pairs, each one finished call held, statistics none: before 78.5 ms (max 84.6), after 68.2 ms (max 71.0)
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST 10,000 late pairs, each one finished call held, statistics fresh: before 91.5 ms (max 152.6), after 89.9 ms (max 152.2)
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST 20,000 pairs not late, each one free call, statistics none: before 98.8 ms (max 109.6), after 96.7 ms (max 101.9)
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST 20,000 pairs not late, each one free call, statistics fresh: before 95.1 ms (max 101.2), after 94.6 ms (max 100.1)
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST one late pair with 10,000 finished calls held, statistics none: before 12.6 ms (max 15.5), after 13.0 ms (max 15.8)
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after
+OPUS COST one late pair with 10,000 finished calls held, statistics fresh: before 5.3 ms (max 10.3), after 5.7 ms (max 8.9)
+
+ ✓ src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus cost of the late question, before and after 19916ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 34 skipped (35)
+   Start at  12:15:40
+   Duration  21.29s (tests 96%, transform 3%, import 1%)
+

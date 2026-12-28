@@ -1,0 +1,49 @@
+  it("Astra mixed pair", async()=>{
+    await pairLeft("mixed",65,"call")
+    await sql(ROOM.room_cleanup,["c_f_acct_mixed_b1","61 minutes"])
+    expect(await words("all")).toEqual(["erase_waits_for_room"])
+    await sql("INSERT INTO calls (id, friendship_id,caller,callee,state,created_at,ring_expires_at,accepted_at) SELECT 'second',friendship_id,caller,callee,'accepted',now(),now(),now() FROM calls")
+    expect(await words("all")).toEqual(["erase_late","erase_waits_for_room"])
+    await sql(ROOM.livekit_inbox,["second","5 minutes"])
+    expect(await words("all")).toEqual(["erase_late","erase_waits_for_room"])
+    expect(await sql("SELECT state FROM calls ORDER BY state")).toEqual([{state:"accepted"},{state:"declined"}])
+    await sql("UPDATE calls SET state='ended' WHERE id='second'")
+    expect(await words("all")).toEqual(["erase_waits_for_room"])
+  })
+  it("Astra future and NULL",async()=>{
+    await pairLeft("future",65,"call")
+    const q="SELECT "+allTroubles(60)[1][1]+" AS late"
+    await expect(sql("UPDATE calls SET state=NULL")).rejects.toMatchObject({code:"23502"})
+    for(const held of [false,true]){
+      if(held)await sql(ROOM.room_cleanup,["c_f_acct_future_b1","5 minutes"])
+      for(const value of ["future",null]){
+        const rows=await sql("WITH calls AS (SELECT id,kind,friendship_id,$1::text AS state FROM calls) "+q,[value])
+        process.stdout.write(JSON.stringify({value,held,rows})+"\n")
+        expect(rows).toEqual([{late:!held||value!==null}])
+      }
+    }
+  })
+  it("Astra cost",async()=>{
+    await pairLeft("cost",65,"call")
+    await sql("INSERT INTO calls (id, friendship_id,caller,callee,state,created_at,ring_expires_at) SELECT 'extra'||g,friendship_id,caller,callee,'ended',now(),now() FROM calls CROSS JOIN generate_series(1,19999) g")
+    await sql("INSERT INTO room_cleanup(call_id) SELECT id FROM calls")
+    for(const table of ["calls","room_cleanup","accounts","friendships"])await sql("ANALYZE "+table)
+    expect(await sql("SELECT count(*)::int AS n FROM calls")).toEqual([{n:20000}])
+    const head="SELECT 1 WHERE "+allTroubles(60)[1][1]
+    const old=head.replace("NOT (c.state IN ('ended', 'expired', 'declined', 'cancelled')) OR ","")
+    expect(old).not.toEqual(head)
+    process.stdout.write("ASTRA late SQL "+head+"\n")
+    for(const held of [true,false]){
+      if(!held)await sql("DELETE FROM room_cleanup")
+      const times={old:[],head:[]}
+      for(let i=0;i<10;i++)for(const name of (i%2?["old","head"]:["head","old"])){
+        const q=name==="head"?head:old
+        const start=performance.now()
+        const rows=await sql(q)
+        const ms=performance.now()-start
+        expect(rows).toHaveLength(held?0:1)
+        if(i)times[name].push(+ms.toFixed(3))
+      }
+      for(const [k,a] of Object.entries(times))process.stdout.write(JSON.stringify({calls:20000,held,k,ms:a.sort((x,y)=>x-y),median:a[4]})+"\n")
+    }
+  })

@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts
+ASTRA LOADED old EXISTS (SELECT 1 FROM calls c WHERE c.friendship_id = f.id AND c.kind = 'friend' AND NOT (EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) OR EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id) OR EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending'))) EXISTS (SELECT 1 FROM (SELECT call_id AS id FROM room_cleanup WHERE created_at <= statement_timestamp() - interval '1 hour' UNION ALL SELECT call_id AS id FROM room_provisioning WHERE started_at <= statement_timestamp() - interval '1 hour' UNION ALL SELECT room_name AS id FROM livekit_inbox WHERE received_at <= statement_timestamp() - interval '1 hour' AND state = 'pending') w
+  JOIN calls c ON c.id = w.id AND c.kind = 'friend' JOIN friendships f ON f.id = c.friendship_id
+  WHERE (LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) <= statement_timestamp() - interval '48 hours'))
+
+ ❯ src/safety/erase/loop-all.test.ts (34 tests | 4 failed | 27 skipped) 1233ms
+   ❯ the erase loop, mode all (T-052 S6b1) (34)
+     × keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 116ms
+     × keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 96ms
+     × keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 102ms
+     × asks the state of a call that young room work holds: ringing says ["erase_late"] 97ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820)
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820)
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820)
+AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:316:44
+    314|         await sql(`DELETE FROM ${table}`);
+    315|         if (held) await sql(hold, [`c_f_acct_live_${table}_b1`, held]);
+    316|         expect(await words("all"), moment).toEqual(said);
+       |                                            ^
+    317|       }
+    318|       expect(await sql("SELECT state FROM calls")).toEqual([{ state: "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"]
+AssertionError: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:327:34
+    325|       await sql("UPDATE calls SET state = $1", [state]);
+    326|       await sql(ROOM.room_cleanup, [`c_f_acct_${state}_b1`, "5 minutes…
+    327|       expect(await words("all")).toEqual(said);
+       |                                  ^
+    328|     });
+    329|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed | 27 skipped (34)
+   Start at  12:11:24
+   Duration  2.11s (tests 61%, transform 25%, import 14%)
+

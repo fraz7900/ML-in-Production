@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "9269e00e131e6ed92ce21462e99d5577200d266e",
+  "base": "cf54e45bb19a4022c61f72b0b3c443285bf66cb0",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "1847fe92-6c0c-4b53-a711-3c68be699a54"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.ts"
+  ],
+  "written_at": "2026-12-28T17:17:06.597542+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1820",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 32,
+      "title": "Fresh room work silences an overdue call that is also still accepted",
+      "evidence": "[ordinary mistake] Astra's case from live.txt, unchanged, now gives erase_late, erase_late, erase_late with erase_waits_for_room, erase_late, with the call accepted throughout (mine-cost.log). With the source of d86c7b89 loaded, four of the slice's tests fail, three of them with 'young row: expected [] to deeply equal [erase_late]' (faults.log, OLD).",
+      "test": "loop-all.test.ts:205 and :219; data/t052-s6bb2-o/live.txt, mine-cost.log, faults.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1960",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+      "line": 219,
+      "title": "No test of the late question has a second call, so lost brackets around the new OR stay green",
+      "evidence": "[ordinary mistake] The code is right. Two planted faults leave loop-all and call-step green (56 of 56): (1) the brackets around the new OR removed, so one free finished call of any pair makes every pair older than 60 hours late, a false alarm; (2) a finished held call of a pair excuses the pair's live held call, which is silence. My own tests turn red for both, so the faults were loaded. (2) is close to case (b) of the round 1 Opus finding on untested rules. Repair: one case with a quiet late pair beside another pair's free call, and one pair with a live and a finished call, both held.",
+      "test": "data/t052-s6bb2-o/mine.txt ('Opus the calls of another pair change nothing', 'Opus two calls of one pair, one of each sort'), review.mjs (parens, pair), faults.log, faults-mine.log",
+      "decision": null
+    }
+  ]
+}

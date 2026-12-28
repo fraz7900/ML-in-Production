@@ -1,0 +1,53 @@
+RED   OLD planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 104ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 100ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 99ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"] 129ms
+   Tests  4 failed | 52 passed (56)
+   AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"]
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+GREEN parens planted=true
+   Tests  56 passed (56)
+GREEN pair planted=true
+   Tests  56 passed (56)
+RED   acceptedIsOver planted=true
+   × src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 72ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 140ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 167ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 162ms
+   Tests  4 failed | 52 passed (56)
+   AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+   error: insert or update on table "room_cleanup" violates foreign key constraint "room_cleanup_call_id_fkey"
+   error: insert or update on table "room_provisioning" violates foreign key constraint "room_provisioning_call_id_fkey"
+   AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+RED   byTime planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"] 78ms
+   Tests  1 failed | 55 passed (56)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"]
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+RED   onlyCleanup planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 99ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 101ms
+   Tests  2 failed | 54 passed (56)
+   AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+RED   liveOnly planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before 190ms
+   Tests  1 failed | 55 passed (56)
+   AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+RED   stepLive planted=true
+   × src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 112ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 89ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 97ms
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 102ms
+   Tests  4 failed | 52 passed (56)
+   AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+   error: insert or update on table "room_cleanup" violates foreign key constraint "room_cleanup_call_id_fkey"
+   error: insert or update on table "room_provisioning" violates foreign key constraint "room_provisioning_call_id_fkey"
+   AssertionError: young row: expected [] to deeply equal [ 'erase_late' ]
+GREEN liveNames planted=true
+   Tests  56 passed (56)
+RED   oldWork planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 114ms
+   Tests  1 failed | 55 passed (56)
+   AssertionError: old row: expected [ 'erase_waits_for_room' ] to deeply equal [ Array(2) ]

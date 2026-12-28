@@ -1,0 +1,47 @@
+
+  it("Opus cost of the late question, before and after", async () => {
+    const now = allTroubles(60)[1]![1];
+    const start = now.indexOf("(NOT (c.state IN"), part = "OR NOT (EXISTS";
+    const at = now.indexOf(part, start);
+    if (start < 0 || at < 0) throw new Error("the new condition was not found");
+    const before = now.slice(0, start) + "(" + now.slice(at + 3); // the state goes, the room work stays
+    expect(before).not.toContain("c.state IN");
+    const ask = async (text: string) => {
+      const t = performance.now();
+      const { rowCount } = await world.pool.query(`SELECT 1 WHERE ${text}`);
+      return { ms: performance.now() - t, yes: rowCount };
+    };
+    const median = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]!;
+    const measure = async (what: string, answers: [number, number]) => {
+      await sql(`UPDATE friendships SET chat_erased_at = now(), ${[...consentEraseList.emptied.map((c) => `${c} = NULL`),
+        ...consentEraseList.zeroed.map((c) => `${c} = 0`)].join(", ")}`);
+      for (const t of consentEraseList.tables) await sql(`DELETE FROM ${t}`);
+      for (const statistics of ["none", "fresh"]) {
+        if (statistics === "fresh") for (const t of ["calls", "friendships", "room_cleanup", "accounts"]) await sql(`ANALYZE ${t}`);
+        const old: number[] = [], fresh: number[] = [];
+        for (let i = 0; i < 11; i++) {
+          const a = await ask(before), b = await ask(now);
+          expect([a.yes, b.yes], what).toEqual(answers);
+          old.push(a.ms); fresh.push(b.ms);
+        }
+        console.log(`OPUS COST ${what}, statistics ${statistics}: before ${median(old).toFixed(1)} ms (max ${Math.max(...old).toFixed(1)}), after ${median(fresh).toFixed(1)} ms (max ${Math.max(...fresh).toFixed(1)})`);
+      }
+    };
+    const hold = () => sql("INSERT INTO room_cleanup (call_id) SELECT id FROM calls");
+    const wipe = async () => { await sql("TRUNCATE accounts CASCADE"); await sql("DELETE FROM room_cleanup"); };
+
+    await seed("k1", 10_000, 65);
+    await hold();
+    await measure("10,000 late pairs, each one finished call held", [0, 0]);
+    await wipe();
+
+    await seed("k2", 20_000, 30);
+    await measure("20,000 pairs not late, each one free call", [0, 0]);
+    await wipe();
+
+    await seed("k3", 1, 65);
+    await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
+      SELECT 'k3_' || g, friendship_id, caller, callee, 'declined', now(), now() FROM calls, generate_series(1, 9999) g`);
+    await hold();
+    await measure("one late pair with 10,000 finished calls held", [0, 0]);
+  }, 180_000);

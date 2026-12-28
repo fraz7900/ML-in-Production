@@ -1,0 +1,12 @@
+RED   mine:parens planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus round 2 > Opus the calls of another pair change nothing 87ms
+   Tests  1 failed | 4 passed | 34 skipped (39)
+   AssertionError: expected [ 'erase_late' ] to deeply equal []
+RED   mine:pair planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus round 2 > Opus two calls of one pair, one of each sort 139ms
+   Tests  1 failed | 4 passed | 34 skipped (39)
+   AssertionError: live held young + over held young: expected [] to deeply equal [ 'erase_late' ]
+RED   mine:liveNames planted=true
+   × src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Opus round 2 > Opus every state, also one of a later migration, with every kind of room work, before and after 60 hours 79
+   Tests  1 failed | 4 passed | 34 skipped (39)
+   AssertionError: expected [ [ 'paused', 65, …(4) ], …(5) ] to deeply equal []

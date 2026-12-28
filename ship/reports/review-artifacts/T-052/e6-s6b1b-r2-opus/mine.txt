@@ -1,0 +1,97 @@
+
+  describe("Opus round 2", () => {
+    const OVER = ["ended", "expired", "declined", "cancelled"];
+    let n = 0;
+    // One pair with one call for each [state, what holds it]; all else of the pair is erased.
+    async function pairOf(hours: number, held: [state: string, table?: keyof typeof ROOM, age?: string][]) {
+      const tag = `o${++n}`;
+      await pairLeft(tag, hours, "call");
+      const people = await sql<{ caller: string; callee: string }>("SELECT caller, callee FROM calls WHERE id = $1", [`c_f_acct_${tag}_b1`]);
+      await sql("DELETE FROM calls WHERE id = $1", [`c_f_acct_${tag}_b1`]);
+      const ids: string[] = [];
+      for (const [i, [state, table, age]] of held.entries()) {
+        const id = `call_${tag}_${i}`;
+        await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+          VALUES ($1, $2, $3, $4, $5, now(), now(), CASE WHEN $5 IN ('accepted', 'ended') THEN now() END)`,
+        [id, `f_acct_${tag}_b1`, people[0]!.caller, people[0]!.callee, state]);
+        if (table) await sql(ROOM[table], [id, age]);
+        ids.push(id);
+      }
+      return ids;
+    }
+    const clear = async () => {
+      for (const table of Object.keys(ROOM)) await sql(`DELETE FROM ${table}`);
+      await sql("TRUNCATE accounts CASCADE");
+    };
+
+    it("Opus the state is never NULL and the table knows six states", async () => {
+      expect(await sql(`SELECT attnotnull FROM pg_attribute WHERE attrelid = 'calls'::regclass AND attname = 'state'`))
+        .toEqual([{ attnotnull: true }]);
+      const checks = await sql<{ d: string }>(`SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint
+        WHERE conrelid = 'calls'::regclass AND conname = 'calls_state_check'`);
+      expect([...checks[0]!.d.matchAll(/'(\w+)'/g)].map((m) => m[1]).sort())
+        .toEqual([...OVER, "ringing", "accepted"].sort());
+    });
+
+    it("Opus every state, also one of a later migration, with every kind of room work, before and after 60 hours", async () => {
+      await sql("ALTER TABLE calls DROP CONSTRAINT calls_state_check");
+      try {
+        const wrong: unknown[] = [];
+        let cases = 0;
+        for (const state of [...OVER, "ringing", "accepted", "paused"]) {
+          for (const hours of [55, 65]) {
+            for (const table of [undefined, ...Object.keys(ROOM)] as (keyof typeof ROOM | undefined)[]) {
+              for (const age of table ? ["5 minutes", "61 minutes"] : [""]) {
+                await clear();
+                await pairOf(hours, [[state, table, age]]);
+                const late = hours > 60 && (!OVER.includes(state) || !table);
+                const said = [...(late ? ["erase_late"] : []), ...(age === "61 minutes" ? ["erase_waits_for_room"] : [])];
+                const got = await words("all");
+                cases++;
+                if (JSON.stringify(got) !== JSON.stringify(said)) wrong.push([state, hours, table, age, got, said]);
+              }
+            }
+          }
+        }
+        console.log("OPUS STATES", cases, "wrong", JSON.stringify(wrong));
+        expect(wrong).toEqual([]);
+      } finally {
+        await clear();
+        await sql(`ALTER TABLE calls ADD CONSTRAINT calls_state_check
+          CHECK (state IN ('ringing','accepted','declined','cancelled','ended','expired'))`);
+      }
+    });
+
+    it("Opus two calls of one pair, one of each sort", async () => {
+      const young = "5 minutes", old = "61 minutes";
+      const worlds: [string, Parameters<typeof pairOf>[1], string[]][] = [
+        ["live held young + over held young", [["accepted", "livekit_inbox", young], ["ended", "room_cleanup", young]], ["erase_late"]],
+        ["live held young + over held old", [["accepted", "room_provisioning", young], ["ended", "room_cleanup", old]], ["erase_late", "erase_waits_for_room"]],
+        ["live free + over held young", [["ringing"], ["expired", "room_cleanup", young]], ["erase_late"]],
+        ["two over, both held young", [["declined", "livekit_inbox", young], ["cancelled", "room_cleanup", young]], []],
+        ["two over, both held old", [["declined", "livekit_inbox", old], ["cancelled", "room_cleanup", old]], ["erase_waits_for_room"]],
+      ];
+      for (const [what, held, said] of worlds) {
+        await clear();
+        await pairOf(65, held);
+        expect(await words("all"), what).toEqual(said);
+      }
+    });
+
+    it("Opus the calls of another pair change nothing", async () => {
+      await pairOf(65, [["ended", "room_cleanup", "5 minutes"]]);
+      await pairOf(30, [["accepted", "room_cleanup", "5 minutes"], ["ended"]]);
+      expect(await words("all")).toEqual([]);
+    });
+
+    it("Opus a live call that ends while the room holds it falls silent, and is erased once the room is gone", async () => {
+      const [id] = await pairOf(65, [["accepted", "room_cleanup", "5 minutes"]]);
+      expect(await words("all")).toEqual(["erase_late"]);
+      await sql("UPDATE calls SET state = 'ended' WHERE id = $1", [id]);
+      expect(await words("all")).toEqual([]);
+      expect(await sql("SELECT id FROM calls")).toEqual([{ id }]);
+      await sql("DELETE FROM room_cleanup");
+      await words("all");
+      expect(await sql("SELECT id FROM calls")).toEqual([]);
+    });
+  });

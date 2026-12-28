@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "9269e00e131e6ed92ce21462e99d5577200d266e",
+  "base": "cf54e45bb19a4022c61f72b0b3c443285bf66cb0",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d4e94eb9-13ee-4e87-88db-e14b1386db14"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.ts"
+  ],
+  "written_at": "2026-12-28T17:15:52.613241+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1820",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 34,
+      "title": "Fresh room work silences an overdue call that is also still accepted",
+      "evidence": "[ordinary mistake] The new tests fail on d86c7b89 at the young row for all three room sources and for held ringing. At 9269e00e the accepted call warns throughout and old work independently adds erase_waits_for_room. A mixed pair warned for both until the live call became terminal with room work still pending.",
+      "test": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts:308-328 and data/t052-s6bb2-a/{old.log,head.log,extra.txt,cost.log}",
+      "decision": null
+    }
+  ]
+}

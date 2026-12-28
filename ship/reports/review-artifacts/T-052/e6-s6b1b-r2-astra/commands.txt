@@ -1,0 +1,18 @@
+cd projects/yaarian/services/backend && flock -w 1500 /tmp/yaarian-tests-a.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=yaarian_t052bb2a_test ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 src/safety/erase src/lock-sites > ../../../../data/t052-s6bb2-a/head.log 2>&1
+
+cd projects/yaarian && flock -w 1500 /tmp/yaarian-tests-a.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=yaarian_t052bb2a_test NODE_ENV=test DEPLOY_ENV=test bash -c 'npm run typecheck > ../../data/t052-s6bb2-a/types.log 2>&1 && npm run lint > ../../data/t052-s6bb2-a/lint.log 2>&1'
+
+bash data/t052-s6bb2-a/faults.sh
+
+cd projects/yaarian/services/backend && flock -w 1500 /tmp/yaarian-tests-a.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=yaarian_t052bb2a_test ASTRA_CASE=controls ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 --config ../../../../data/t052-s6bb2-a/astra.config.mjs src/safety/erase/loop-all.test.ts --reporter=verbose -t Astra > ../../../../data/t052-s6bb2-a/cost.log 2>&1
+
+cd projects/yaarian/services/backend && flock -w 1500 /tmp/yaarian-tests-a.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=yaarian_t052bb2a_test NODE_ENV=test DEPLOY_ENV=test node --input-type=module -e 'import pg from "pg";
+const url=new URL(process.env.DATABASE_URL);
+url.pathname="/postgres";
+const db=new pg.Client({connectionString:url.href});
+await db.connect();
+try {
+ await db.query("DROP DATABASE IF EXISTS yaarian_t052bb2a_guard_test");
+ await db.query("DROP DATABASE IF EXISTS yaarian_t052bb2a_test");
+ console.log("Remaining", (await db.query("SELECT datname FROM pg_database WHERE datname=ANY($1)",[["yaarian_t052bb2a_guard_test","yaarian_t052bb2a_test"]])).rows);
+} finally {await db.end()}' > ../../../../data/t052-s6bb2-a/cleanup.log 2>&1
