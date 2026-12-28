@@ -92,6 +92,7 @@ async function story(how: "blocks" | "deletes") {
   const rung = rings.mock.calls.filter(([to]) => to === L.accountId).length;
   // Sorted: the server sends to several sockets and queues at once, so the order is chance.
   async function unasked(): Promise<string[]> {
+    await w.quiet();
     await new Promise((resolve) => setTimeout(resolve, 250));
     const toL = pushes.mock.calls.filter(([to]) => to === L.accountId);
     const fresh = toL.slice(pushed).map(([, payload]) => `push ${JSON.stringify(payload)}`);
