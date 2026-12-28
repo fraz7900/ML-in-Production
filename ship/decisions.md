@@ -7694,3 +7694,5 @@ Note (orchestrator, 2026-12-28, after 17:45):
 - T-052 S7 waits for the user's own typing (D-603). GitHub starts no checks at the moment, an account matter, the user's.
 
 Note (orchestrator, 2026-12-28, after 18:11): T-056 A4b at 92e83c24daa9eec70bae54931f10c44fdf83f014: my full run is green (3,797 passed, 10 skipped); Opus PASS (T-056.18, three MINOR), Astra FAIL (T-056.19): MAJOR F-T-056-350, after a lost answer to COMMIT one pass can delete 55 due files instead of 50; four MINOR. All files were due; none was deleted wrongly. Its one fix pass takes all of them; it began at 18:11.
+
+Note (orchestrator, 2026-12-28, after 18:12): dcg code 206111 (rule heredoc.posix:process-substitution), reported by the builder of T-056 A3 (agent 07f9652b). The command was one chain: commit an open merge on its own task branch, edit its own tracked file services/backend/src/files/store.test.ts with an inline python script, run two test files. Nothing of it ran, and it is not run again. The builder makes the same edits with the Edit tool under D-162; the commit and the test run are ordinary commands of its brief, each on its own.
