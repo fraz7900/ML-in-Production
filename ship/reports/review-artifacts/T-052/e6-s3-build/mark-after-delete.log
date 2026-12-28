@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-end.test.ts (33 tests | 1 failed | 32 skipped) 908ms
+   ❯ friend requests end by the stored line (33)
+     × preserves both usage answers for pending, held false, through closing 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing
+AssertionError: expected [ { used: false, recent: +0 }, …(1) ] to deeply equal [ { used: true, recent: 1 }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    {
+-     "recent": 1,
+-     "used": true,
++     "recent": 0,
++     "used": false,
+    },
+    {
+      "recent": 0,
+      "used": false,
+    },
+
+ ❯ src/friend-request-end.test.ts:110:32
+    108|       const before = await usage(ids);
+    109|       expect(await step()).toBe("erased");
+    110|       expect(await usage(ids)).toEqual(before);
+       |                                ^
+    111|       expect(await marks(ids)).toEqual(["reached", incoming]);
+    112|       await state(ids, "closed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  01:19:52
+   Duration  2.06s (tests 46%, transform 35%, import 19%)
+

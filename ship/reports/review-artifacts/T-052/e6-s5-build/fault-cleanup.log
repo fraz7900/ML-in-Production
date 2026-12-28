@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+S5 fault loaded: no-cleanup
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 3991ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 1148ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'waits_for_room', …(1) } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
+-   "status": "deleted_batch",
++   "deleted": 0,
++   "status": "waits_for_room",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:138:28
+    136|   await line(-48);
+    137|   const before = await snapshot(ids);
+    138|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+       |                            ^
+    139|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    140|   expect(await snapshot(ids)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  01:03:44
+   Duration  5.66s (tests 72%, transform 19%, import 9%)
+

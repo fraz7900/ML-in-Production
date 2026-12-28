@@ -7401,3 +7401,10 @@ Pull request #225 (T-052 T3, head 24f89a4a) was merged by the standing merge rul
 
 ### 2026-12-28 01:26 Note (orchestrator): the merge of #226 was refused by the session's permission check
 Checks green at ae197ceb73df811ae847ae045345578f3b09c58a, no conflict, the user's yes is D-597. The orchestrator's one merge command was refused by the automatic permission check ("Undermining Oversight"); it did not run and is not tried another way. The user merges on GitHub or decides otherwise. Only T-056 A3 and later wait for it.
+
+### 2026-12-28 01:33 Note (orchestrator): codex-work out of its window; S2a's joined head has one of its two looks
+- The two Sol builders on codex-work (T-052 S5, S3) stopped at 01:29 with "out of credits" (the seat's window is used up; nothing is bought). All code is pushed: S5 938cfa68522051c42415e83771f3d740f80777a6, S3 e13a4d430c691c2344f47c76db593d96b5b54cc6. They go on after the reset at 05:42.
+- S5: scoped suite 1,637 passed. Its last probe had 3 of 10 red. Checked by the orchestrator in a clean copy: the probe's own mistakes (a declined call has no participant rows; a late room message queues a clean-up that runs by itself). Corrected and with one more case: 11 of 11, three times. Opus review started (1ae49695-65e9-4daa-b297-a6b23df1a914, claude5).
+- S3: scoped suite 1,831 passed, 1 red: account-lines.test.ts (F-T-048-31) runs today's server on a schema from before erase_line, which a block now reads. To be repaired in that test only.
+- #228 (S2a, joined head 650eccd536e7725d7b705b95be324909e65937c2): Astra short look PASS (T-052.106); Opus running.
+- dcg heredoc.python:os_remove refused one script of the orchestrator that would have deleted three leftover test copies in its own clean copy; nothing was deleted, a new folder was used instead.

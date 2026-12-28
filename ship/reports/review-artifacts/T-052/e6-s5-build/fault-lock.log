@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+S5 fault loaded: no-pair-lock
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 4115ms
+   × takes only this pair's friend calls, with the pair key, even when two steps run 1050ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'retry_later', deleted: +0 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "retry_later",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:190:32
+    188|     await transact(suite.pool, async (db) => {
+    189|       await lockPairKeys(db, [p.caller.accountId, p.callee.accountId],…
+    190|       expect(await step(p.id)).toEqual({ status: "retry_later", delete…
+       |                                ^
+    191|     });
+    192|     expect((await snapshot(ids))[1]).toHaveLength(2);
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/call-step.test.ts:188:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  01:04:18
+   Duration  5.68s (tests 74%, transform 18%, import 8%)
+

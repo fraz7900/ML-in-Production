@@ -1,0 +1,7 @@
+{
+  "head": "650eccd536e7725d7b705b95be324909e65937c2",
+  "base": "f1f005c1dbd25db27e29887bc7011c22f18bccbc",
+  "verdict": "PASS",
+  "summary": "Astra join review #228. git diff --binary --full-index matched per file and in full for S2a (10 files), main #221-223 (17), and S1 squash (7). T1 leaves call reporting within the erase line available. Body limit precedes handler, then viewer, validation/self, rate, pair keys, reporter status, target and evidence. Staff read all four facts from one source. Migration 043 matches the map, A1 leaves Report unchanged. All 72 scanned lock sites match main, zero violations. npm run typecheck and npm run lint passed. vitest run --maxWorkers=2 --no-fsModuleCache --no-cache src/safety/erase/ src/staff/ src/report src/lock-sites*.test.ts src/t1-* src/app-body-limit.test.ts migration passed 1269 tests in 93 files. Removing the ended-call window failed reports-by-line.test.ts:177 as expected (blocked 47.9h, 404 instead of 204, 1 failed and 2 passed). Restored. git status --short showed only the existing .vitest/. Full suite not run. Scratch and databases left as requested.",
+  "findings": []
+}

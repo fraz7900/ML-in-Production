@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s5
+
+PAIR 5000
+Limit  (cost=0.84..171.77 rows=50 width=62) (actual time=0.222..2.543 rows=50 loops=1)
+  Buffers: shared hit=746 read=99
+  ->  LockRows  (cost=0.84..16605.08 rows=4857 width=62) (actual time=0.220..2.532 rows=50 loops=1)
+        Buffers: shared hit=746 read=99
+        ->  Nested Loop Anti Join  (cost=0.84..16556.51 rows=4857 width=62) (actual time=0.213..2.473 rows=50 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              Buffers: shared hit=696 read=99
+              ->  Merge Anti Join  (cost=0.71..16475.51 rows=4857 width=56) (actual time=0.182..2.417 rows=50 loops=1)
+                    Merge Cond: (c.id = room_provisioning.call_id)
+                    Buffers: shared hit=695 read=99
+                    ->  Merge Anti Join  (cost=0.57..16411.26 rows=4878 width=50) (actual time=0.166..2.391 rows=50 loops=1)
+                          Merge Cond: (c.id = room_cleanup.call_id)
+                          Buffers: shared hit=694 read=99
+                          ->  Index Scan using calls_pkey on calls c  (cost=0.42..16341.88 rows=4913 width=44) (actual time=0.144..2.355 rows=50 loops=1)
+                                Filter: ((friendship_id = 'fshp_YeyMu5cEPGZUf4zgtkK35Gcl'::text) AND (kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                Rows Removed by Filter: 733
+                                Buffers: shared hit=693 read=99
+                          ->  Index Scan using room_cleanup_pkey on room_cleanup  (cost=0.15..54.95 rows=720 width=38) (actual time=0.021..0.021 rows=0 loops=1)
+                                Buffers: shared hit=1
+                    ->  Index Scan using room_provisioning_pkey on room_provisioning  (cost=0.15..50.75 rows=440 width=38) (actual time=0.014..0.014 rows=0 loops=1)
+                          Buffers: shared hit=1
+              ->  Materialize  (cost=0.12..8.15 rows=1 width=38) (actual time=0.001..0.001 rows=0 loops=50)
+                    Buffers: shared hit=1
+                    ->  Index Scan using livekit_inbox_retry on livekit_inbox  (cost=0.12..8.14 rows=1 width=38) (actual time=0.022..0.022 rows=0 loops=1)
+                          Filter: (state = 'pending'::text)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=291 read=11
+Planning Time: 9.723 ms
+Execution Time: 2.785 ms
+PAIR 120
+Limit  (cost=211.28..212.04 rows=50 width=62) (actual time=0.499..0.548 rows=50 loops=1)
+  Buffers: shared hit=56
+  ->  LockRows  (cost=211.28..212.48 rows=79 width=62) (actual time=0.497..0.540 rows=50 loops=1)
+        Buffers: shared hit=56
+        ->  Merge Anti Join  (cost=211.28..211.69 rows=79 width=62) (actual time=0.485..0.499 rows=50 loops=1)
+              Merge Cond: (c.id = livekit_inbox.room_name)
+              Buffers: shared hit=6
+              ->  Sort  (cost=203.12..203.32 rows=79 width=56) (actual time=0.442..0.449 rows=50 loops=1)
+                    Sort Key: c.id
+                    Sort Method: quicksort  Memory: 33kB
+                    Buffers: shared hit=5
+                    ->  Hash Right Anti Join  (cost=180.72..200.63 rows=79 width=56) (actual time=0.281..0.298 rows=120 loops=1)
+                          Hash Cond: (room_cleanup.call_id = c.id)
+                          Buffers: shared hit=5
+                          ->  Seq Scan on room_cleanup  (cost=0.00..17.20 rows=720 width=38) (actual time=0.008..0.008 rows=0 loops=1)
+                          ->  Hash  (cost=179.72..179.72 rows=80 width=50) (actual time=0.238..0.240 rows=120 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                Buffers: shared hit=5
+                                ->  Hash Right Anti Join  (cost=164.15..179.72 rows=80 width=50) (actual time=0.170..0.189 rows=120 loops=1)
+                                      Hash Cond: (room_provisioning.call_id = c.id)
+                                      Buffers: shared hit=5
+                                      ->  Seq Scan on room_provisioning  (cost=0.00..14.40 rows=440 width=38) (actual time=0.008..0.008 rows=0 loops=1)
+                                      ->  Hash  (cost=163.15..163.15 rows=80 width=44) (actual time=0.146..0.147 rows=120 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                            Buffers: shared hit=5
+                                            ->  Index Scan using calls_friendship_id on calls c  (cost=0.29..163.15 rows=80 width=44) (actual time=0.044..0.093 rows=120 loops=1)
+                                                  Index Cond: (friendship_id = 'fshp_Ij9XXcdO4RUBSVvNd5NQayk7'::text)
+                                                  Filter: ((kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                                  Buffers: shared hit=5
+              ->  Sort  (cost=8.15..8.16 rows=1 width=38) (actual time=0.038..0.039 rows=0 loops=1)
+                    Sort Key: livekit_inbox.room_name
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=1
+                    ->  Index Scan using livekit_inbox_retry on livekit_inbox  (cost=0.12..8.14 rows=1 width=38) (actual time=0.015..0.015 rows=0 loops=1)
+                          Filter: (state = 'pending'::text)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.986 ms
+Execution Time: 0.953 ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  01:06:18
+   Duration  30.72s (tests 94%, transform 4%, import 3%)
+

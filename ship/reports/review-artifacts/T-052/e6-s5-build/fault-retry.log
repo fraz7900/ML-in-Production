@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+S5 fault loaded: no-deadlock-retry
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 4000ms
+   × handles 40P01 after participant deletion atomically 432ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically
+AssertionError: expected 'retry_later' to be 'deleted_batch' // Object.is equality
+
+Expected: "deleted_batch"
+Received: "retry_later"
+
+ ❯ src/safety/erase/call-step.test.ts:213:39
+    211|   try {
+    212|     const expected = fault === "line" ? "not_due" : fault === "23503" …
+    213|     expect((await step(p.id)).status).toBe(expected);
+       |                                       ^
+    214|     if (expected !== "deleted_batch") expect(await snapshot(ids)).toEq…
+    215|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  01:04:13
+   Duration  5.17s (tests 79%, transform 14%, import 7%)
+

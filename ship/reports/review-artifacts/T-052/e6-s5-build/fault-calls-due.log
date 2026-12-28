@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+S5 fault loaded: no-calls-due
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 3939ms
+   × handles line after participant deletion atomically 358ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > handles line after participant deletion atomically
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/call-step.test.ts:213:39
+    211|   try {
+    212|     const expected = fault === "line" ? "not_due" : fault === "23503" …
+    213|     expect((await step(p.id)).status).toBe(expected);
+       |                                       ^
+    214|     if (expected !== "deleted_batch") expect(await snapshot(ids)).toEq…
+    215|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  01:04:07
+   Duration  5.02s (tests 80%, transform 13%, import 7%)
+
