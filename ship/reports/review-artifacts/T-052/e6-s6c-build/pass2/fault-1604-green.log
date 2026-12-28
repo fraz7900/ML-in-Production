@@ -1,0 +1,224 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.round2-astra.test.ts (10 tests | 1 failed) 68ms
+   × unmodified fence 22ms
+
+[T-029 S0 scan] 77 lock sites, 0 S0 violations (enforced)
+
+ ❯ src/lock-sites.test.ts (71 tests | 9 failed) 259ms
+   ❯ T-029 S0a static lock-site scan (P-static) (70)
+     × [S0 rules] accept a complete fence 9ms
+     × [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 1ms
+     × [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 1ms
+     × [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 1ms
+     × [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 2ms
+     × [S0 rules] ignore comments when walking a membership route (F-T-029-462) 1ms
+     × 590: rejects a tombstone insert in read-only safety/erase/ended.ts 1ms
+     × 590: rejects a tombstone insert in read-only safety/erase/main.ts 1ms
+     × 590: rejects a tombstone insert in read-only staff/read.ts 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.round2-astra.test.ts > unmodified fence
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "db.ts",
++     "line": 0,
++     "rule": "T-052 lockErasePair not found as a helper in db.ts",
++     "text": "db.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.round2-astra.test.ts:13:54
+     11| const src = (file: string) => readFileSync(`${FIXTURES}${file}.txt`, "…
+     12| const base = new Map(["db.ts", "friends.ts", "safety/routes.ts", "room…
+     13| it("unmodified fence",()=>expect(s0Violations(base)).toEqual([]));
+       |                                                      ^
+     14| function check(name:string,file:string,edit:(text:string)=>string,rule…
+     15|   it(name,()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "db.ts",
++     "line": 0,
++     "rule": "T-052 lockErasePair not found as a helper in db.ts",
++     "text": "db.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.test.ts:72:36
+     70|
+     71|   it("[S0 rules] accept a complete fence", () => {
+     72|     expect(s0Violations(fenced())).toEqual([]);
+       |                                    ^
+     73|   });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "db.ts",
++     "line": 0,
++     "rule": "T-052 lockErasePair not found as a helper in db.ts",
++     "text": "db.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.test.ts:77:62
+     75|   it("[S0 rules] accept a multi-line key on the transaction's own clie…
+     76|     const own = 'await client.query(\n  "SELECT pg_advisory_xact_lock_…
+     77|     expect(s0Violations(fenced({ "calls/routes.ts": own }))).toEqual([…
+       |                                                              ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control)
+AssertionError: expected [ 'S0-2', 'T-05' ] to deeply equal [ 'S0-2' ]
+
+- Expected
++ Received
+
+  [
+    "S0-2",
++   "T-05",
+  ]
+
+ ❯ src/lock-sites.test.ts:93:97
+     91|
+     92|   it("[S0 rules] still flag an account lock taken inside the membershi…
+     93|     expect(s0Violations(blockWith("await cleanRoom(db);")).map(({ rule…
+       |                                                                                                 ^
+     94|     expect(s0Violations(blockWith("deliver.required(() => audit(db));\…
+     95|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166)
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "db.ts",
++     "line": 0,
++     "rule": "T-052 lockErasePair not found as a helper in db.ts",
++     "text": "db.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.test.ts:98:79
+     96|
+     97|   it("[S0 rules] do not follow a closure passed to deliver( or deliver…
+     98|     expect(s0Violations(blockWith("deliver.required(() => cleanRoom(db…
+       |                                                                               ^
+     99|     expect(s0Violations(blockWith("deliver([a], (account) => {\n  void…
+    100|     expect(s0Violations(blockWith("deliver.required(async () => (await…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461)
+AssertionError: deliver((await lockAccounts(db, a, b)).has(a) ? [a] : [], (account) => audit(account));: expected [ 'S0-2', 'T-05' ] to deeply equal [ 'S0-2' ]
+
+- Expected
++ Received
+
+  [
+    "S0-2",
++   "T-05",
+  ]
+
+ ❯ src/lock-sites.test.ts:116:87
+    114|       "deliver((await lockAccounts(db, a, b), [a]), (account) => notif…
+    115|     ]) {
+    116|       expect(s0Violations(blockWith(body)).map(({ rule }) => rule.slic…
+       |                                                                                       ^
+    117|     }
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462)
+AssertionError: // deliver( registers work for later
+await cleanRoom(db);: expected [ 'S0-2', 'T-05' ] to deeply equal [ 'S0-2' ]
+
+- Expected
++ Received
+
+  [
+    "S0-2",
++   "T-05",
+  ]
+
+ ❯ src/lock-sites.test.ts:131:87
+    129|       'log("deliver(");\nawait prepareCleanup(db);\nnotify(a);',
+    130|     ]) {
+    131|       expect(s0Violations(blockWith(body)).map(({ rule }) => rule.slic…
+       |                                                                                       ^
+    132|     }
+    133|     expect(s0Violations(blockWith("// await cleanRoom(db);\n/* await l…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/ended.ts
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/main.ts
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only staff/read.ts
+AssertionError: INSERT INTO account_erasures (account_id) VALUES ($1): expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "db.ts",
++     "line": 0,
++     "rule": "T-052 lockErasePair not found as a helper in db.ts",
++     "text": "db.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.test.ts:251:65
+    249|         }));
+    250|         for (const writer of ["auth/delete-account.ts", "staff/codes.t…
+    251|           expect(s0Violations(fenced({ [writer]: code })), sql).toEqua…
+       |                                                                 ^
+    252|         }
+    253|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  2 failed | 16 passed (18)
+      Tests  10 failed | 515 passed (525)
+   Start at  05:03:56
+   Duration  37.66s (tests 98%, import 1%, transform 1%)
+

@@ -1,0 +1,17 @@
+## none: exit 0; NOTHING LOADED; Tests  14 passed (14)
+## c_limit_1500: exit 1; [loaded] c_limit_1500 in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 2479ms
+   AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+## c_limit_1900: exit 1; [loaded] c_limit_1900 in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 2560ms
+   AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+## c_statement_only_300: exit 1; [loaded] c_statement_only_300 in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 4131ms
+   AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+## c_no_whole_limit: exit 1; [loaded] c_no_whole_limit in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 2434ms
+   AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+## c_limit_1250: exit 0; [loaded] c_limit_1250 in safety/erase/consent-step.ts; Tests  14 passed (14)
+## c_limit_1350: exit 1; [loaded] c_limit_1350 in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 3425ms
+   AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting

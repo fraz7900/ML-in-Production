@@ -1,0 +1,7 @@
+## none: exit 0; NOTHING LOADED; Tests  12 passed (12)
+## s_no_guard: exit 1; [loaded] s_no_guard in lock-sites.ts; Tests  1 failed | 11 passed (12)
+   × src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a db.ts in which the helper is not found 251ms
+   AssertionError: expected [] to deeply equal [ 'db.ts' ]
+## s_guard_on_name: exit 1; [loaded] s_guard_on_name in lock-sites.ts; Tests  1 failed | 11 passed (12)
+   × src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a db.ts in which the helper is not found 304ms
+   AssertionError: expected [] to deeply equal [ 'db.ts' ]

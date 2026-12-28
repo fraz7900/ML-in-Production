@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 2 failed) 21795ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × a report of the other person and the step, the action holding first 1166ms
+     × a report of the other person and the step, the step holding first 1515ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 44 passed (46)
+   Start at  04:22:39
+   Duration  27.43s (tests 96%, transform 2%, import 2%)
+
+
+APPLIED pairShared in safety/erase/last-step.ts
+APPLIED pairShared in safety/erase/last-step.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ lastStepWorld src/safety/erase/test-last-step.ts:37:3
+     35|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+     36|   });
+     37|   afterAll(async () => { try { await app?.close(); } finally { await s…
+       |   ^
+     38|
+     39|   const two = async () => [await people.person(), await people.person(…
+ ❯ src/safety/erase/last-step.test.ts:15:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the step holding first
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ waitsFor src/safety/erase/last-step.test.ts:118:110
+    116|   }
+    117|   const waitsFor = (pid: number) => expect.poll(async () => (await sql(
+    118|     "SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pi…
+       |                                                                                                              ^
+    119|
+    120|   // What L can do to the pair meanwhile. Each gives 204, or for the u…
+ ❯ src/safety/erase/last-step.test.ts:148:13
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/last-step.test.ts:148:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

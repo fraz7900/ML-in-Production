@@ -1,0 +1,127 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 22 ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 560ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 2876ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 551ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account 468ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter 522ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 1637ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person 508ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone 491ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone 467ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 1545ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody 481ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader 706ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false) 1612ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true) 419ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 326ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 3665ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > sees an erasing that commits just before the rows are read 516ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > sees an erasing that commits just before the row of the two is read 2213ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks about an account that was deleted while suspended: it is erased and never closed 453ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > holds no pair key while it waits for the era row 2897ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests, not of its successor's, that they are not stored 1710ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one 414ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one 506ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one 463ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends 524ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock 3620ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier 367ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends 399ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased 389ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false) 307ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 1490ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 362ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns 1263ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back 2876ms
+ ✓ src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns 2322ms
+ ✓ src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 767ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset -48) 414ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -48) 353ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset 24) 170ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50) 217ms
+ ✓ src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people 521ms
+ ✓ src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 483ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: true) 462ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later 6420ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: false) 570ms
+ ✓ src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run 1118ms
+ ✓ src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically 412ms
+ ✓ src/safety/erase/call-step.test.ts > handles 55P03 after participant deletion atomically 573ms
+ ✓ src/safety/erase/call-step.test.ts > handles 23503 after participant deletion atomically 399ms
+ ✓ src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 401ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased 4032ms
+ ✓ src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time 1344ms
+ ✓ src/safety/erase/call-step.test.ts > does not try a smaller batch after another error 303ms
+ ✓ src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice 608ms
+ ✓ src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 477ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work 3670ms
+ ✓ src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 2231ms
+ ✓ src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait 358ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 536ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 464ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 550ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 591ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 504ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 689ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 929ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the caller's suspension is lifted 710ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > knows the call again, for both, after the callee's suspension is lifted 690ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 1081ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > answers an old call exactly as an id that never was, after the same earlier refusals 460ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > changes nothing for a suspended viewer: the gate at the session answers first 612ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > does not count the viewer's own suspension 586ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > keeps the calls of an earlier friendship unknown after a new one, whose calls are known 1328ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > answers a practice call of the same two people as before, 49 hours after a block 859ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old accepted call whose pair key and row are held 506ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old ended call whose pair key and row are held 529ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > asks LiveKit nothing and stores no participant for an old call at the token door 475ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > the action door answers 404 when the ringing call is deleted between the look and the lock 423ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > the action door answers 404 when the ended call is deleted between the look and the lock 424ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > the token door answers 404 when the accepted call is deleted between the look and the lock 1046ms
+ ✓ src/t2-old-calls.test.ts > T2 old friend calls > gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 736ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff 20388ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 26ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 22ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 22ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 28ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 13ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (-1 minutes off) 9ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 11ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (-1 minutes off) 13ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 33ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 30ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 301ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 185ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 2654ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 48ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 79ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 106ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 79ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 112ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 141ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 163ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 108ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 22ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 18ms
+ ✓ src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 171ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > passes the real sources 260ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: alone in a route 181ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after a row lock 162ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after the pair keys 161ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet 2471ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: before the pair keys 179ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: under another name 170ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in safety/routes.ts 171ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in calls/routes.ts 189ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in consent/off.ts 150ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes a shared key 160ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes (hi, lo) 163ms
+
+ Test Files  6 passed (6)
+      Tests  117 passed (117)
+   Start at  04:28:20
+   Duration  62.29s (tests 98%, import 1%, transform 1%)
+

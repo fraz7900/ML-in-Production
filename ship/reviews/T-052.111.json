@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "be5f65ddb667abc1edb3946ce528f59356a1f28c",
+  "base": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "7c6b0ff4-5df0-4cb7-beb1-145ee818d420"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T09:36:31.066772+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1540",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/047_account_reference_indexes.sql",
+      "line": 1,
+      "title": "With statistics from nearly empty tables the count still reads whole indexes, so 047 does not help until ANALYZE has run",
+      "evidence": "[missing context] Measured at 1x (499,980 messages), autovacuum switched off: 63 ms with statistics of empty tables, 0.6 ms after ANALYZE, 54 ms without the six indexes. With the old statistics the planner takes the hashed form of the EXISTS and reads whole indexes (seen for consent_owners and friendships at one fifth of the size). That time grows with the tables, and the statement budget is 1 s, so on a much larger database the step could end in a time-out at each try. It never gives a wrong stamp, and autovacuum's own ANALYZE ends it. It matters after a restore or a big load. Wish: one line in the README's restore steps (run ANALYZE before the eraser is switched on), at the latest with S6b.",
+      "test": "PROBE=plan with data/t052-s6a-o/vitest.config.mjs (plan.probe.test.ts); logs plan-5.log and plan-6.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1541",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+      "line": 201,
+      "title": "No test asks what time erased_at holds, nor where the 25 hours of a code begin",
+      "evidence": "[ordinary mistake] Two planted faults leave all 46 tests green. (a) SET erased_at = a.closed_at in place of statement_timestamp(): the record would say that the erasing was complete on the day of the closing. The tests only see that the value is set and does not change at a second call. (b) 23 hours in place of 25 in linkedCodeLeftSql: a code that the small clean may not take yet would hold up the stamp; the tests ask only 1 second and 26 hours. The code itself is right in both. Wish: erased_at not before the time read just ahead of the step, and one more row for a code that ended 24.5 hours ago, result 'erased'.",
+      "test": "FAULT=stampFromClosing and FAULT=codeInTimeCounts with data/t052-s6a-o/vitest.config.mjs, src/safety/erase/last-step; logs fault-stampFromClosing.log and fault-codeInTimeCounts.log",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+ "task": "T-052",
+ "slice": "E6 part 2, S6c",
+ "round": 2,
+ "reviewer": "fresh second Opus (delta)",
+ "head": "a355809168a9d0f0adf8c6f4154e7d36acfcdecf",
+ "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+ "delta_from": "a3eb40bc93ae74c3376ce877530b278c3a254914",
+ "verdict": "PASS",
+ "summary": "1600, 1601, 1603, 1604 and 1605 are repaired; 1602 stays open for a later slice. Every fault the findings name, and mine, went red with the fault proved loaded. The two timed tests are not shaky. The call-step comment and the README are true. The delta changes nothing else except one lost space in a test (1606). The rest of the slice diff was read once; nothing new found in it.",
+ "round1": [
+  { "id": "F-T-052-1600", "result": "fixed", "evidence": "By reading: the loop allows at most three attempts, in exactly the combinations the comment names. 2.9 s is the first review's measurement, not repeated. A ROLLBACK of up to 0.5 s is not mentioned; 'about' covers it." },
+  { "id": "F-T-052-1601", "result": "fixed", "evidence": "faults-consent-1.txt: whole limit 1.5 s, 1.9 s, and statement limit of 300 ms alone are red. Mine: no whole limit and 1.35 s red; 1.25 s green, as 'just outside' says. time-1.log: without a near limit the step lasts 1,335 to 1,345 ms and the trigger runs 5 times, so 1.3 s is true and no cascade adds to it." },
+  { "id": "F-T-052-1603", "result": "fixed", "evidence": "faults-call-1.txt: counts as lock failure, count set to 0, no try after a lock failure are red. Mine: one failure given back, three lock failures allowed, retry_later at once after a lock failure and a time-out are red." },
+  { "id": "F-T-052-1604", "result": "fixed", "evidence": "The cheapest repair the finding asked for; its other ways round and wrong refusals remain as described there. faults-scan-1.txt: guard removed, and guard asking only for the name, are red. shapes-1.log: typed const, function expression, let, re-export and rename are refused; a plain arrow const is read as a segment, passes with the right key and is refused with a shared one. The real sources pass." },
+  { "id": "F-T-052-1605", "result": "fixed", "evidence": "By reading: staff/menu.ts:148-149 and staff/codes.ts:47 refuse while suspended or banned; lift (staff/decide.ts) closes an account that has a row in account_erasures, and a closed account gets the linked code (codes.ts:48-60, menu.ts closed branch)." }
+ ],
+ "slow_machine": "The five sleeps alone are 1.3 s, so a slower machine only moves the stop earlier; it cannot make the right program succeed. late-1.log: with every answer 0 to 450 ms late (24 values) the error was always one of the two accepted. The new call-step test sleeps nowhere and takes about 0.1 to 0.2 s. A planted repeat of both tests four times was stopped by dcg (redirect to a log name with a variable) and not run another way.",
+ "checks": {
+  "src/safety/erase": "24 files, 212 tests passed",
+  "src/lock-sites*": "18 files, 525 tests passed",
+  "src/staff/asked-erased.test.ts and src/t2-old-calls.test.ts": "2 files, 49 tests passed",
+  "typecheck": "exit 0",
+  "lint": "exit 0",
+  "whole suite": "not run by me"
+ },
+ "findings": [
+  {
+   "id": "F-T-052-1606",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/lock-sites.erase-key.test.ts",
+   "line": 56,
+   "title": "A space was lost in a line the repair did not need to touch",
+   "evidence": "[ordinary mistake] 'const ORDER = \"LEAST' became 'const ORDER =\"LEAST'. No effect on any test, and lint does not see it. In the same repair the comment at lock-sites.ts:782 says 'a helper written another way is no segment'; a plain arrow const is one and is read (shapes-1.log). Both only when the file is touched again.",
+   "test": null,
+   "decision": null
+  }
+ ]
+}

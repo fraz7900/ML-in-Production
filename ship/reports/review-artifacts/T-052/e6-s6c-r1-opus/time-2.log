@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order L      924 ms, 2 attempts, deleted_batch 2, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LL    1815 ms, 2 attempts, retry_later 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order T     1019 ms, 2 attempts, deleted_batch 1, calls left 1
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TT    2004 ms, 2 attempts, THROWN 57014 "canceling statement due to statement timeout", calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TLL   2822 ms, 3 attempts, retry_later 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LTL   2822 ms, 3 attempts, retry_later 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LTT   2913 ms, 3 attempts, THROWN 57014 "canceling statement due to statement timeout", calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TLT   2908 ms, 3 attempts, THROWN 57014 "canceling statement due to statement timeout", calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LT    1934 ms, 3 attempts, deleted_batch 1, calls left 1
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > orders 20372ms
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > a late lock failure, then the time, then a lock failure, by row locks alone
+NOTE row locks alone: {"ms":2116,"answer":"retry_later 0"}, calls left 8
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > a late lock failure, then the time, then a lock failure, by row locks alone 2252ms
+ ↓ ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 940 ms: {"ms":966,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 950 ms: {"ms":977,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 960 ms: {"ms":976,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 965 ms: {"ms":982,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 970 ms: {"ms":989,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 975 ms: {"ms":991,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 980 ms: {"ms":995,"answer":"deleted_batch 2"}, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 985 ms: {"ms":1001,"answer":"THROWN no code \"Query read timeout\""}, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 990 ms: {"ms":2005,"answer":"THROWN 57014 \"canceling statement due to statement timeout\""}, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest
+NOTE last DELETE 1000 ms: {"ms":2007,"answer":"THROWN 57014 \"canceling statement due to statement timeout\""}, calls left 2
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > window: a batch whose DELETE ends just inside the second leaves no time for the rest 13308ms
+ ↓ ../../../../data/t052-s6c-o/time.probe.test.ts > a pair whose calls are heavy: how far one minute of the step comes
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  04:41:43
+   Duration  37.74s (tests 99%, transform 1%, import 1%)
+

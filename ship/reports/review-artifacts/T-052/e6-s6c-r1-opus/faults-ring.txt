@@ -1,0 +1,8 @@
+## r10_loss_503: exit 1; [loaded] r10_loss_503 in calls/routes.ts; Tests  2 failed | 20 passed (22)
+   × src/t2-old-calls.test.ts > T2 old friend calls > the action door answers 404 when the ringing call is deleted between the look and the lock 220ms
+   × src/t2-old-calls.test.ts > T2 old friend calls > the token door answers 404 when the accepted call is deleted between the look and the lock 169ms
+   AssertionError: expected [ 503, '{"error":"unavailable"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+## r10_loss_503_slow: exit 1; [loaded] r10_loss_503_slow in t2-old-calls.test.ts; [loaded] r10_loss_503_slow in calls/routes.ts; Tests  2 failed | 20 passed (22)
+   × src/t2-old-calls.test.ts > T2 old friend calls > the action door answers 404 when the ringing call is deleted between the look and the lock 375ms
+   × src/t2-old-calls.test.ts > T2 old friend calls > the token door answers 404 when the accepted call is deleted between the look and the lock 277ms
+   AssertionError: expected [ 503, '{"error":"unavailable"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]

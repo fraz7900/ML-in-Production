@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+small tables, finish: planning 1.5 ms, execution 0.4 ms
+   whole reads: Seq call_participants, Seq calls, Seq calls, Seq consents, Seq messages, Seq consent_owners, Seq friendships, Seq friendships, Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts (2 tests | 1 failed | 1 skipped) 143082ms
+   ❯ S6a: migration 047 and the plans (2)
+     × reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan 22099ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/plan.probe.test.ts > S6a: migration 047 and the plans
+HookTimeoutError: Hook timed out in 120000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts:20:3
+     18|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     19|   beforeAll(async () => { suite = await isolatedDatabase(); }, 60_000);
+     20|   afterAll(async () => { await suite?.close(); }, 120_000);
+       |   ^
+     21|
+     22|   it("046 is applied after 047, and each stands without the other", as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/plan.probe.test.ts > S6a: migration 047 and the plans > reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan
+Error: Query read timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ load ../../../../data/t052-s6a-o/plan.probe.test.ts:107:68
+    105|     const loader = await suite.pool.connect();
+    106|     await loader.query("SET statement_timeout = 0");
+    107|     const load = async (text: string, values: unknown[] = []) => { awa…
+       |                                                                    ^
+    108|     await load(accounts, [51, 20_050]);
+    109|     await load(`INSERT INTO friendships (id, account_a, account_b, sin…
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts:111:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  04:18:22
+   Duration  143.93s (tests 99%)
+

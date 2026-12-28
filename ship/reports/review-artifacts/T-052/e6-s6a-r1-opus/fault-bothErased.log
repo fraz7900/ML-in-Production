@@ -1,0 +1,134 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 2 failed) 3725ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × ends an account that was closed 177ms
+     × ends an account that was deleted while suspended 187ms
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 7 failed) 3502ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 246ms
+     × waits for a message that arrives just before the row would go 173ms
+     × waits for a warm-up time that arrives just before the row would go 176ms
+     × a block of the other person and the step, the action holding first 156ms
+     × a report of the other person and the step, the action holding first 168ms
+     × twice at once: once deleted, once nothing there 138ms
+     × ends right after a stop behind every statement 196ms
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 37 passed (46)
+   Start at  04:22:21
+   Duration  8.64s (tests 85%, transform 9%, import 6%)
+
+
+APPLIED bothErased in safety/erase/last-step.ts
+APPLIED bothErased in safety/erase/last-step.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was closed
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was deleted while suspended
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:239:28
+    237|     await profile(d);
+    238|     await pairSteps(id);
+    239|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+    240|     await requestsGone(d);
+    241|     await hashesGone();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:38:28
+     36|     expect(await bare(id)).toBe("waits");
+     37|     await profile(d);
+     38|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a message that arrives just before the row would go
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:71:28
+     69|     expect(await eraseBarePairStep(late, id)).toBe("waits");
+     70|     await sql(leave, [id]);
+     71|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+     72|   });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the action holding first
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:151:20
+    149|       holder.go();
+    150|       const [step, done] = first === "step" ? await Promise.all([runni…
+    151|       expect(step).toBe("deleted");
+       |                    ^
+    152|       // An unfriending that comes after the row is gone finds nothing…
+    153|       expect(done).toBe(kind !== "unfriending" ? 204 : Number(first ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > twice at once: once deleted, once nothing there
+AssertionError: expected [ 'waits', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+
+- Expected
++ Received
+
+  [
+-   "deleted",
+-   "nothing_left",
++   "waits",
++   "waits",
+  ]
+
+ ❯ src/safety/erase/last-step.test.ts:159:62
+    157|   it("twice at once: once deleted, once nothing there", async () => {
+    158|     const { id } = await ready();
+    159|     expect((await Promise.all([bare(id), bare(id)])).sort()).toEqual([…
+       |                                                              ^
+    160|   });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > ends right after a stop behind every statement
+AssertionError: expected 'waits' to be 'nothing_left' // Object.is equality
+
+Expected: "nothing_left"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:166:20
+    164|     const { stops, result } = await stopped((pool) => eraseBarePairSte…
+    165|     // The last stop is behind the COMMIT: the run after it finds the …
+    166|     expect(result).toBe("nothing_left");
+       |                    ^
+    167|     expect(stops).toBeGreaterThan(3);
+    168|     expect(await rowThere(id)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+

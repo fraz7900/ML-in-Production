@@ -1,0 +1,12 @@
+## 20 ms, exit 0
+      Tests  10 passed | 10 skipped (20)
+## 30 ms, exit 0
+      Tests  10 passed | 10 skipped (20)
+## 40 ms, exit 1
+ × src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 1388ms
+AssertionError: expected Error: Query read timeout to match object { code: '57014' }
+      Tests  1 failed | 9 passed | 10 skipped (20)
+## 50 ms, exit 1
+ × src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 1468ms
+AssertionError: expected Error: Query read timeout to match object { code: '57014' }
+      Tests  1 failed | 9 passed | 10 skipped (20)

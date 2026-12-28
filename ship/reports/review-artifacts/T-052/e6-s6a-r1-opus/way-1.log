@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+states seen: 84
+asked while suspended: suspended -> closed
+asked while banned: banned -> closed
+back: 409 {"error":"conflict"}
+old account: {"status":"closed","handle":"end_205","stamped":true,"line":true}; ids: account_erasures.account_id, accounts.id, blocks.target, invitations.after_account_id
+era {"era":2,"reset":true}; deleted, deleted, deleted, deleted, deleted, deleted
+ ❯ ../../../../data/t052-s6a-o/way.probe.test.ts (6 tests | 2 failed) 26185ms
+   ❯ S6a: the whole way (6)
+     × leaves nothing but the shell, the receipt, blocks, reports and the staff log, and what hung on the pair is gone too 6187ms
+     × the person who stays hears the same from every route with the row there and with it gone 6106ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/way.probe.test.ts > S6a: the whole way > leaves nothing but the shell, the receipt, blocks, reports and the staff log, and what hung on the pair is gone too
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ rich ../../../../data/t052-s6a-o/way.probe.test.ts:87:158
+     85|       const on = await v3(who, id, true, writer, 2);
+     86|       expect(on.statusCode).toBe(200);
+     87|       expect((await people.send("POST", `/v3/friendships/${id}/call-co…
+       |                                                                                                                                                              ^
+     88|     }
+     89|     const ring = async () => {
+ ❯ ../../../../data/t052-s6a-o/way.probe.test.ts:137:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s6a-o/way.probe.test.ts > S6a: the whole way > the person who stays hears the same from every route with the row there and with it gone
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ rich ../../../../data/t052-s6a-o/way.probe.test.ts:87:158
+     85|       const on = await v3(who, id, true, writer, 2);
+     86|       expect(on.statusCode).toBe(200);
+     87|       expect((await people.send("POST", `/v3/friendships/${id}/call-co…
+       |                                                                                                                                                              ^
+     88|     }
+     89|     const ring = async () => {
+ ❯ way ../../../../data/t052-s6a-o/way.probe.test.ts:174:19
+ ❯ ../../../../data/t052-s6a-o/way.probe.test.ts:190:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  04:14:26
+   Duration  27.19s (tests 97%, transform 2%, import 1%)
+

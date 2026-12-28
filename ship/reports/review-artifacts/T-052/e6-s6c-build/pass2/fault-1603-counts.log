@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/call-step.test.ts (21 tests | 1 failed) 7751ms
+   × stops after a lock failure, a time-out and a second lock failure 128ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure
+AssertionError: expected 2 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 2
+
+ ❯ src/safety/erase/call-step.test.ts:273:114
+    271|   const body = `IF currval('s6c_tries') = 2 THEN RAISE SQLSTATE '57014…
+    272|     IF currval('s6c_tries') < 4 THEN RAISE SQLSTATE '55P03'; END IF;`;
+    273|   expect(await attempts(body, () => expect(step(p.id)).resolves.toEqua…
+       |                                                                                                                  ^
+    274|   expect((await snapshot(ids))[0]).toHaveLength(2);
+    275| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  05:03:01
+   Duration  8.88s (tests 88%, transform 7%, import 4%)
+

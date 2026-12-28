@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 28 ms
+ ❯ src/safety/erase/consent-step.test.ts (14 tests | 1 failed) 42238ms
+   ❯ eraseConsentStep (T-052 S4) (14)
+     × gives the whole call one second, not every statement 2564ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement
+AssertionError: promise resolved "{ status: 'erased', deleted: +0 }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "status": "erased",
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:146:27
+    144|     await sql("CREATE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql…
+    145|     for (const table of TABLES) await sql(`CREATE TRIGGER slow BEFORE …
+    146|     await expect(step(id)).rejects.toThrow(/statement timeout|Query re…
+       |                           ^
+    147|     expect(await everything(id)).toEqual(before);
+    148|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  05:02:13
+   Duration  42.95s (tests 99%, transform 1%, import 1%)
+

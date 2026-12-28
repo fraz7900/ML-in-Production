@@ -1,0 +1,85 @@
+## r3_two_minutes_early: exit 1; [loaded] r3_two_minutes_early in safety/erase/ended.ts; Tests  2 failed | 21 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (-1 minutes off) 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (-1 minutes off) 14ms
+   AssertionError: expected true to be false // Object.is equality
+## r3_two_minutes_late: exit 1; [loaded] r3_two_minutes_late in safety/erase/ended.ts; Tests  2 failed | 21 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 13ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 10ms
+   AssertionError: expected false to be true // Object.is equality
+## r3_only_closed: exit 1; [loaded] r3_only_closed in safety/erase/ended.ts; Tests  6 failed | 17 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 7ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 16ms
+   AssertionError: expected false to be true // Object.is equality
+## r4_languages_left: exit 1; [loaded] r4_languages_left in safety/erase/profile-step.ts; Tests  21 failed | 2 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 31ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 20ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 18ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 9ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 280ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 20ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 23ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 28ms
+   error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+## r4_revision_wrong: exit 1; [loaded] r4_revision_wrong in safety/erase/profile-step.ts; Tests  21 failed | 2 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 31ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 21ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 9ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 7ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 12ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 279ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 38ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 12ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 13ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 13ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 17ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 9ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 28ms
+   error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+## r4_adult_left: exit 1; [loaded] r4_adult_left in safety/erase/profile-step.ts; Tests  21 failed | 2 passed (23)
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 35ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 21ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 21ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 11ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 12ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 281ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 20ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 12ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 14ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 16ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 18ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 15ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 10ms
+   × src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 26ms
+   error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"

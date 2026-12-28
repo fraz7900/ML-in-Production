@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/call-step.test.ts (21 tests | 1 failed) 8241ms
+   × stops after a lock failure, a time-out and a second lock failure 151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'retry_later', deleted: +0 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "retry_later",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:273:55
+    271|   const body = `IF currval('s6c_tries') = 2 THEN RAISE SQLSTATE '57014…
+    272|     IF currval('s6c_tries') < 4 THEN RAISE SQLSTATE '55P03'; END IF;`;
+    273|   expect(await attempts(body, () => expect(step(p.id)).resolves.toEqua…
+       |                                                       ^
+    274|   expect((await snapshot(ids))[0]).toHaveLength(2);
+    275| });
+ ❯ attempts src/safety/erase/call-step.test.ts:236:11
+ ❯ src/safety/erase/call-step.test.ts:273:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  05:03:14
+   Duration  9.06s (tests 92%, transform 5%, import 3%)
+

@@ -1,0 +1,54 @@
+[
+ {
+  "head": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, S6a1 (eraseBarePairStep), round 1. No BLOCKER, no MAJOR, one MINOR (a comment). In 84 states of the two accounts the row goes exactly when one of its own two profiles is erased. After a real history over the routes the friendship id stands in no table. Thirteen real writers stopped behind their write all hold both the account key and the pair key. Twenty-four requests of the person who stays give the same status and body before and after the row goes. All five of my faults are red. At this head alone: src/safety/erase and the lock-site tests 728 passed, typecheck and lint exit 0.",
+  "findings": [
+   {
+    "id": "F-T-052-1520",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "line": 26,
+    "title": "The reason given for taking no consent era lock is not true for every writer of consent state",
+    "evidence": "[missing context] The comment says every writer of consent state holds these pair keys. Two do not. The era raise (consent/era.ts, resetConsent) takes no pair key; it is kept apart from this DELETE by its EXCLUSIVE lock on friendships. The notice job holds only its own row key and updates only pair_notice. No wrong result: with an era raise beside six bare steps every row was deleted, without a deadlock. Only the comment needs the second reason, so that nobody later drops friendships from LOCKED_TABLES trusting it. The line is 29 at be5f65dd.",
+    "test": "PROBE=way with data/t052-s6a-o/vitest.config.mjs (way.probe.test.ts, era raise beside six bare steps); log way-3.log",
+    "decision": null
+   }
+  ]
+ },
+ {
+  "head": "be5f65ddb667abc1edb3946ce528f59356a1f28c",
+  "base": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, S6a2 (finishAccountStep, migration 047), round 1. No BLOCKER, no MAJOR, two MINOR. No false erased_at found: 13 real writers on a second connection hold the account key until they commit, and 25 random rounds of two people deleted at once, with acts of the third person in between, never left a counted row under a set erased_at, without a deadlock. After the stamp the account id stands only in accounts, account_erasures, blocks and reports (and staff_log for a suspended or banned person). Six of my eight faults are red, two stay green (1541). 046 of S3 applies after 047 and neither needs the other. src/safety, src/staff, the lock-site tests and two more: 1323 passed; typecheck and lint exit 0.",
+  "findings": [
+   {
+    "id": "F-T-052-1540",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/migrations/047_account_reference_indexes.sql",
+    "line": 1,
+    "title": "With statistics from nearly empty tables the count still reads whole indexes, so 047 does not help until ANALYZE has run",
+    "evidence": "[missing context] Measured at 1x (499,980 messages), autovacuum switched off: 63 ms with statistics of empty tables, 0.6 ms after ANALYZE, 54 ms without the six indexes. With the old statistics the planner takes the hashed form of the EXISTS and reads whole indexes (seen for consent_owners and friendships at one fifth of the size). That time grows with the tables, and the statement budget is 1 s, so on a much larger database the step could end in a time-out at each try. It never gives a wrong stamp, and autovacuum's own ANALYZE ends it. It matters after a restore or a big load. Wish: one line in the README's restore steps (run ANALYZE before the eraser is switched on), at the latest with S6b.",
+    "test": "PROBE=plan with data/t052-s6a-o/vitest.config.mjs (plan.probe.test.ts); logs plan-5.log and plan-6.log",
+    "decision": null
+   },
+   {
+    "id": "F-T-052-1541",
+    "severity": "MINOR",
+    "class": "new",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "line": 201,
+    "title": "No test asks what time erased_at holds, nor where the 25 hours of a code begin",
+    "evidence": "[ordinary mistake] Two planted faults leave all 46 tests green. (a) SET erased_at = a.closed_at in place of statement_timestamp(): the record would say that the erasing was complete on the day of the closing. The tests only see that the value is set and does not change at a second call. (b) 23 hours in place of 25 in linkedCodeLeftSql: a code that the small clean may not take yet would hold up the stamp; the tests ask only 1 second and 26 hours. The code itself is right in both. Wish: erased_at not before the time read just ahead of the step, and one more row for a code that ended 24.5 hours ago, result 'erased'.",
+    "test": "FAULT=stampFromClosing and FAULT=codeInTimeCounts with data/t052-s6a-o/vitest.config.mjs, src/safety/erase/last-step; logs fault-stampFromClosing.log and fault-codeInTimeCounts.log",
+    "decision": null
+   }
+  ]
+ }
+]

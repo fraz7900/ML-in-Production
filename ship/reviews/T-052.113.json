@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "a355809168a9d0f0adf8c6f4154e7d36acfcdecf",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6689dc6a-193c-4765-9c88-4086a316aca5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts"
+  ],
+  "written_at": "2026-12-28T10:30:04.110015+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1606",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.erase-key.test.ts",
+      "line": 56,
+      "title": "A space was lost in a line the repair did not need to touch",
+      "evidence": "[ordinary mistake] 'const ORDER = \"LEAST' became 'const ORDER =\"LEAST'. No effect on any test, and lint does not see it. In the same repair the comment at lock-sites.ts:782 says 'a helper written another way is no segment'; a plain arrow const is one and is read (shapes-1.log). Both only when the file is touched again.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

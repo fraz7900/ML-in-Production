@@ -1,0 +1,86 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+report chat: 204
+report call: 204
+report chat: 404
+report call: 204
+consent_ops before: [{"n":"8"}]
+before, account: accounts.id, blocks.blocker, blocks.target, call_participants.account_id, calls.caller, consent_ops.account_id, consent_owners.account_id, consent_writers.account_id, consents.account_id, friend_requests.recipient, friend_requests.sender, friendships.account_a, messages.sender, reports.call_caller, reports.reporter, reports.target, sessions.account_id
+before, friendship: calls.friendship_id, consent_ops.friendship_id, consent_owners.friendship_id, consent_writers.friendship_id, consents.friendship_id, friendships.id, messages.friendship_id, pair_notice.friendship_id
+after, account: account_erasures.account_id, accounts.id, blocks.blocker, blocks.target, reports.call_caller, reports.reporter, reports.target
+after, friendship: 
+after, message: reports.message_id
+after, call: call_refs.id, reports.call_id
+  GET /v1/friendships  -> 200 {"items":[]}
+  GET /v1/friend-requests  -> 200 {"items":[{"id":"freq_TTrKvjjytcW1z1RqIpf9_JFU","from":"<d>","to":"<l>","introPromptId":"new_here","status":
+  GET /v1/discovery  -> 400 {"error":"invalid_request"}
+  GET /v1/profiles/<d>  -> 404 {"error":"not_found"}
+  GET /v1/friendships/<f>/messages  -> 404 {"error":"not_found"}
+  POST /v1/friendships/<f>/messages  -> 404 {"error":"not_found"}
+  GET /v1/friendships/<f>/call-consent  -> 404 {"error":"not_found"}
+  PUT /v1/friendships/<f>/call-consent  -> 404 {"error":"not_found"}
+  GET /v2/friendships/<f>/call-consent  -> 404 {"error":"not_found"}
+  PUT /v2/friendships/<f>/call-consent off  -> 404 {"error":"not_found"}
+  GET /v3/friendships/<f>/call-consent  -> 404 {"error":"not_found"}
+  PUT /v3/friendships/<f>/call-consent  -> 404 {"error":"not_found"}
+  PUT /v3/friendships/<f>/call-consent off  -> 404 {"error":"not_found"}
+  POST /v1/calls  -> 404 {"error":"not_found"}
+  GET /v1/calls/<c>  -> 404 {"error":"not_found"}
+  POST /v1/calls/<c>/token  -> 404 {"error":"not_found"}
+  POST /v1/calls/<c>/actions  -> 404 {"error":"not_found"}
+  POST /v1/friend-requests  -> 404 {"error":"not_found"}
+  POST /v1/talk-requests  -> 409 {"error":"not_available"}
+  POST /v1/reports "context":"chat" -> 404 {"error":"not_found"}
+  POST /v1/reports "context":"call" -> 404 {"error":"not_found"}
+  POST /v1/reports "context":"profile" -> 204 
+  POST /v1/blocks  -> 204 
+  POST /v1/blocks  -> 204 
+frames there 1, gone 1
+states seen: 84
+asked while suspended: suspended -> closed
+asked while banned: banned -> closed
+back: 201 {"accountId":"acct_0tOynSzJNLSbotr2zVWpomZV","handle":"end_2
+old account: {"status":"closed","handle":"closed.acct_pkKpKROfVxGr4zSdOKWy5-cs","stamped":true,"line":true}; ids: account_erasures.account_id, accounts.handle, accounts.id, blocks.target
+linked: [{"line":true,"blocked":true}]
+staff friend L asked about the new account: {"answer":"you_know_them"}
+era {"era":2,"reset":true}; deleted, deleted, deleted, deleted, deleted, deleted
+ ❯ ../../../../data/t052-s6a-o/way.probe.test.ts (6 tests | 1 failed) 75007ms
+   ❯ S6a: the whole way (6)
+     × the person who stays hears the same from every route with the row there and with it gone 37764ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/way.probe.test.ts > S6a: the whole way > the person who stays hears the same from every route with the row there and with it gone
+AssertionError: expected [ …(23) ] to deeply equal [ …(23) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    "GET /v1/friendships  -> 200 {\"items\":[]}",
+-   "GET /v1/friend-requests  -> 200 {\"items\":[{\"id\":\"freq_TTrKvjjytcW1z1RqIpf9_JFU\",\"from\":\"<d>\",\"to\":\"<l>\",\"introPromptId\":\"new_here\",\"status\":",
++   "GET /v1/friend-requests  -> 200 {\"items\":[{\"id\":\"freq_rSIBcIZA5M6ch5M51DXCPHl0\",\"from\":\"<d>\",\"to\":\"<l>\",\"introPromptId\":\"new_here\",\"status\":",
+    "GET /v1/profiles/<d>  -> 404 {\"error\":\"not_found\"}",
+    "GET /v1/friendships/<f>/messages  -> 404 {\"error\":\"not_found\"}",
+    "POST /v1/friendships/<f>/messages  -> 404 {\"error\":\"not_found\"}",
+    "GET /v1/friendships/<f>/call-consent  -> 404 {\"error\":\"not_found\"}",
+    "PUT /v1/friendships/<f>/call-consent  -> 404 {\"error\":\"not_found\"}",
+
+ ❯ ../../../../data/t052-s6a-o/way.probe.test.ts:195:28
+    193|     // The list of discovery holds whoever is there.
+    194|     const bare = (lines: string[]) => lines.filter((line) => !line.sta…
+    195|     expect(bare(gone.got)).toEqual(bare(there.got));
+       |                            ^
+    196|     expect(gone.frames).toBe(there.frames);
+    197|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  04:15:10
+   Duration  75.77s (tests 99%, transform 1%)
+

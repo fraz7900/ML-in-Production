@@ -58,3 +58,17 @@ After S6b2 nothing changes on a server by itself either: it does what `ERASING` 
 what goes into which of the two, with your estimate of lines.
 
 **From S6c:** one call of the call step can last about twice its limit (a second try with a batch of 1 after `57014`): the time budget of a minute counts with it.
+
+**From the review of S6a (into S6b1 unless it says otherwise):**
+- F-T-052-1520: the comment in `last-step.ts` about the consent era lock gets its second reason: the era raise takes no pair key, it is kept
+  apart by its EXCLUSIVE lock on `friendships`; the notice job changes only `pair_notice`. So `friendships` must stay in `LOCKED_TABLES`.
+- F-T-052-1541: `erased_at` is not before the time read just ahead of the step; a code that ended 24.5 hours ago gives `erased`.
+- F-T-052-1540 (S6b2, README): after a restore or a big load run `ANALYZE` before the eraser is switched on; else the last count can run out of
+  its second on a very large database.
+
+**From the review of S6c:**
+- One call of `eraseCallStep` ends after at most three attempts, measured 2.9 s (this replaces "twice" above); waits for a connection come on
+  top (2.5 s each). Heavy pairs: one call per second, each step first loses a second with the batch of 50. The minute's budget must not let one
+  such pair take the turn of the others.
+- F-T-052-1602: a thrown error, above all "Query read timeout" without a code, does NOT mean that nothing was deleted: the COMMIT may have gone
+  through. Ask the rows again; never count, log or decide from the error alone.

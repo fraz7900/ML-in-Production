@@ -1,0 +1,12 @@
+## r1_limit_1900: exit 0; [loaded] r1_limit_1900 in safety/erase/consent-step.ts; Tests  14 passed (14)
+## r1_limit_1500: exit 0; [loaded] r1_limit_1500 in safety/erase/consent-step.ts; Tests  14 passed (14)
+## r1_statement_only_300: exit 0; [loaded] r1_statement_only_300 in safety/erase/consent-step.ts; Tests  14 passed (14)
+## r2_shared_key_first: exit 1; [loaded] r2_shared_key_first in safety/erase/consent-step.ts; Tests  2 failed | 12 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > holds no pair key while it waits for the era row 1643ms
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 1992ms
+   AssertionError: expected [ { keys: 1 } ] to deeply equal [ { keys: +0 } ]
+   error: deadlock detected
+## r2_pair_row_first: exit 1; [loaded] r2_pair_row_first in safety/erase/consent-step.ts; Tests  1 failed | 13 passed (14)
+   × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back 3062ms
+   AssertionError: expected 0 to be greater than 0
+   error: canceling statement due to lock timeout

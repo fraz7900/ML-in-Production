@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+small tables, finish: planning 1.4 ms, execution 0.5 ms
+   whole reads: Seq call_participants, Seq calls, Seq calls, Seq consents, Seq messages, Seq consent_owners, Seq friendships, Seq friendships, Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+loaded in 49325 ms: [{"messages":"499980","calls":"99996","participants":"199992","friendships":"49998","owners":"99996"}]
+statistics of empty tables, finish: planning 12.4 ms, execution 63.4 ms
+   whole reads: Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+statistics of empty tables, finish, generic plan: planning 0.7 ms, execution 63.3 ms
+   whole reads: Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+statistics of empty tables, bare: planning 1.9 ms, execution 0.1 ms
+   whole reads: Seq consent_ops, Seq consent_writers
+statistics of empty tables: the real step took 54, 50, 45, 49 ms
+after ANALYZE, finish: planning 0.9 ms, execution 0.6 ms
+   whole reads: Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+after ANALYZE, finish, generic plan: planning 0.5 ms, execution 0.5 ms
+   whole reads: Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+after ANALYZE, bare: planning 0.3 ms, execution 0.1 ms
+   whole reads: Seq consent_ops, Seq consent_writers
+after ANALYZE, bare, generic plan: planning 0.2 ms, execution 0.1 ms
+   whole reads: Seq consent_ops, Seq consent_writers
+after ANALYZE: the real step took 4, 4, 4, 7 ms
+without the six of 047: planning 0.5 ms, execution 54.3 ms
+   whole reads: Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations, Seq consents, Seq call_participants, Seq messages, Seq consent_owners, Seq calls, Seq calls
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Start at  04:20:54
+   Duration  52.54s (tests 99%, transform 1%)
+

@@ -1,0 +1,33 @@
+## r6_batch_25: exit 1; [loaded] r6_batch_25 in safety/erase/call-step.ts; Tests  2 failed | 18 passed (20)
+   × src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time 1905ms
+   × src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 15002ms
+   AssertionError: expected { Object (status, deleted) } to deeply equal { status: 'deleted_batch', deleted: 1 }
+   TestTimeoutError: Test timed out in 15000ms.
+## r6_no_reduction_once: exit 1; [loaded] r6_no_reduction_once in safety/erase/call-step.ts; Tests  1 failed | 19 passed (20)
+   × src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time 2212ms
+   AssertionError: promise rejected "error: canceling statement due to stateme… { …(15) }" instead of resolving
+## r6_counts_as_lock: exit 0; [loaded] r6_counts_as_lock in safety/erase/call-step.ts; Tests  20 passed (20)
+## r6_lock_count_reset: exit 0; [loaded] r6_lock_count_reset in safety/erase/call-step.ts; Tests  20 passed (20)
+## r6_second_said_later: exit 1; [loaded] r6_second_said_later in safety/erase/call-step.ts; Tests  1 failed | 19 passed (20)
+   × src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 3103ms
+   AssertionError: promise resolved "{ status: 'retry_later', deleted: +0 }" instead of rejecting
+## r6_after_lock_no_try: exit 0; [loaded] r6_after_lock_no_try in safety/erase/call-step.ts; Tests  20 passed (20)
+## r7_inbox_unasked: exit 1; [loaded] r7_inbox_unasked in safety/erase/call-step.ts; Tests  2 failed | 18 passed (20)
+   × src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice 475ms
+   × src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 223ms
+   AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+   AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+## r7_count_says_word_only: exit 1; [loaded] r7_count_says_word_only in safety/erase/call-step.ts; Tests  3 failed | 17 passed (20)
+   × src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 151ms
+   × src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice 217ms
+   × src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 133ms
+   AssertionError: expected [ Array(3) ] to deeply equal [ Array(3) ]
+   AssertionError: expected [ 1, +0, 1 ] to deeply equal [ 1, 2, 1 ]
+   AssertionError: expected [ 1, +0, 2 ] to deeply equal [ 2, 4, 2 ]
+## r7_count_less_than_half: exit 1; [loaded] r7_count_less_than_half in safety/erase/call-step.ts; Tests  1 failed | 19 passed (20)
+   × src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 141ms
+   AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+## r7_limit_1900: exit 1; [loaded] r7_limit_1900 in safety/erase/call-step.ts; Tests  1 failed | 19 passed (20)
+   × src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 1367ms
+   AssertionError: promise resolved "{ status: 'deleted_batch', deleted: 2 }" instead of rejecting
+## r7_limit_1150: exit 0; [loaded] r7_limit_1150 in safety/erase/call-step.ts; Tests  20 passed (20)

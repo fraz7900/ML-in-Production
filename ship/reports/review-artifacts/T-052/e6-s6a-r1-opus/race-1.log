@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+message by the other: stopped, account key held, pair key held, then 201
+message by D: stopped, account key held, pair key held, then 201
+request to D: stopped, account key held, pair key held, then 201
+accept by the other: stopped, account key held, pair key held, then 200
+accept by D: stopped, account key held, pair key held, then 200
+v1 consent: stopped, account key held, pair key held, then 200
+v2 confirm: stopped, account key held, pair key held, then 200
+v3 consent: stopped, account key held, pair key held, then 200
+v3 confirm: answered 400, account key free, pair key free, then 400
+friend call: stopped, account key held, pair key held, then 201
+token: stopped, account key held, pair key held, then 200
+practice request: stopped, account key held, pair key held, then 201
+practice accept: stopped, account key held, pair key held, then 200
+code through an older account: key of the older held, of the newest free
+  bare: deleted x75
+  bare: nothing_left x716
+  bare: waits x109
+  block: 204 x300
+  call: nothing_left x900
+  chat: deleted_batch x75
+  chat: erased x75
+  chat: not_due x750
+  consent: erased x75
+  consent: not_due x9
+  consent: nothing_left x816
+  finish: already_done x910
+  finish: erased x50
+  finish: not_due x57
+  finish: waits x183
+  hash: ok x600
+  message: 404 x900
+  profile: false x550
+  profile: true x50
+  request: 404 x300
+  requests: ok x600
+ ❯ ../../../../data/t052-s6a-o/race.probe.test.ts (15 tests | 1 failed) 59831ms
+   ❯ S6a: writers beside the last step (15)
+     × v3 confirm: both keys are held while the row is not yet committed 4126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/race.probe.test.ts > S6a: writers beside the last step > v3 confirm: both keys are held while the row is not yet committed
+AssertionError: expected [ 'answered 400', 'free', 'free' ] to deeply equal [ 'stopped', 'held', 'held' ]
+
+- Expected
++ Received
+
+  [
+-   "stopped",
+-   "held",
+-   "held",
++   "answered 400",
++   "free",
++   "free",
+  ]
+
+ ❯ ../../../../data/t052-s6a-o/race.probe.test.ts:124:30
+    122|     const status = (await running).statusCode;
+    123|     say(`${name}: ${first}, account key ${keys[0]}, pair key ${keys[1]…
+    124|     expect([first, ...keys]).toEqual(["stopped", "held", "held"]);
+       |                              ^
+    125|     expect(status).toBeLessThan(300);
+    126|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  04:13:26
+   Duration  60.59s (tests 99%, transform 1%)
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.erase-key.test.ts (12 tests | 1 failed) 1660ms
+   ❯ T-052: the erasing call step's key (12)
+     × refuses a db.ts in which the helper is not found 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a db.ts in which the helper is not found
+AssertionError: expected [] to deeply equal [ 'db.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "db.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:53:33
+     51|   it("refuses a db.ts in which the helper is not found", () => {
+     52|     const sources = changed("db.ts", "function lockErasePair(", "const…
+     53|     expect(eraseRules(sources)).toEqual(["db.ts"]);
+       |                                 ^
+     54|   });
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  05:03:45
+   Duration  1.79s (tests 97%, transform 2%, import 1%)
+

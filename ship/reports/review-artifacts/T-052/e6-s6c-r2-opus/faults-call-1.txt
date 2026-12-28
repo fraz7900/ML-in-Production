@@ -1,0 +1,19 @@
+## none: exit 0; NOTHING LOADED; Tests  21 passed (21)
+## k_counts_as_lock: exit 1; [loaded] k_counts_as_lock in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 112ms
+   AssertionError: expected 2 to be 3 // Object.is equality
+## k_reset: exit 1; [loaded] k_reset in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 204ms
+   AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'retry_later', deleted: +0 }
+## k_after_lock_no_try: exit 1; [loaded] k_after_lock_no_try in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 105ms
+   AssertionError: promise rejected "error: 57014 { length: 112, …(14) }" instead of resolving
+## k_gives_one_back: exit 1; [loaded] k_gives_one_back in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 141ms
+   AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'retry_later', deleted: +0 }
+## k_three_locks: exit 1; [loaded] k_three_locks in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 109ms
+   AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'retry_later', deleted: +0 }
+## k_timeout_ends_later: exit 1; [loaded] k_timeout_ends_later in safety/erase/call-step.ts; Tests  1 failed | 20 passed (21)
+   × src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 137ms
+   AssertionError: expected 2 to be 3 // Object.is equality

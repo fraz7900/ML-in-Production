@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order L      924 ms, 2 attempts, deleted_batch 2, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LL     918 ms, 3 attempts, deleted_batch 2, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order T     1017 ms, 2 attempts, deleted_batch 1, calls left 1
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TT    1371 ms, 3 attempts, deleted_batch 1, calls left 1
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TLL   1022 ms, 4 attempts, deleted_batch 1, calls left 1
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LTL    928 ms, 4 attempts, deleted_batch 2, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LTT    930 ms, 4 attempts, deleted_batch 2, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order TLT   1020 ms, 4 attempts, deleted_batch 1, calls left 1
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > orders
+NOTE order LT     931 ms, 3 attempts, deleted_batch 2, calls left 0
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > orders 10064ms
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > a late lock failure, then the time, then a lock failure, by row locks alone
+NOTE row locks alone: {"ms":1853,"answer":"THROWN no code \"Query read timeout\""}, calls left 8
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > a late lock failure, then the time, then a lock failure, by row locks alone 2002ms
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 0 ms late, COMMIT's 0 ms more: {"ms":63,"answer":"deleted_batch 2"}, COMMITs sent 1, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 40 ms late, COMMIT's 0 ms more: {"ms":823,"answer":"deleted_batch 2"}, COMMITs sent 1, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 60 ms late, COMMIT's 0 ms more: {"ms":1190,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 1, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 70 ms late, COMMIT's 0 ms more: {"ms":1317,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 80 ms late, COMMIT's 0 ms more: {"ms":1258,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 90 ms late, COMMIT's 0 ms more: {"ms":1313,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 150 ms late, COMMIT's 0 ms more: {"ms":1535,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 0, calls left 2
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 0 ms late, COMMIT's 950 ms more: {"ms":1012,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 1, calls left 0
+
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client
+NOTE answers 0 ms late, COMMIT's 1500 ms more: {"ms":1012,"answer":"THROWN no code \"Query read timeout\""}, COMMITs sent 1, calls left 0
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > the time runs out in the client 12647ms
+stdout | ../../../../data/t052-s6c-o/time.probe.test.ts > a pair whose calls are heavy: how far one minute of the step comes
+NOTE heavy calls of 30 ms: 15 steps in 15821 ms, calls left of 60: 45; first 1054:deleted_batch 1, last 1058:deleted_batch 1
+
+ ✓ ../../../../data/t052-s6c-o/time.probe.test.ts > a pair whose calls are heavy: how far one minute of the step comes 16014ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:38:43
+   Duration  42.60s (tests 98%, transform 1%, import 1%)
+

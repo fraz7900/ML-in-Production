@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+small tables, finish: planning 1.6 ms, execution 0.4 ms
+   whole reads: Seq call_participants, Seq calls, Seq calls, Seq consents, Seq messages, Seq consent_owners, Seq friendships, Seq friendships, Seq file_days, Seq sessions, Seq talk_requests, Seq talk_requests, Seq invitations
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts (2 tests | 1 failed | 1 skipped) 23041ms
+   ❯ S6a: migration 047 and the plans (2)
+     × reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan 21887ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/plan.probe.test.ts > S6a: migration 047 and the plans > reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../../../data/t052-s6a-o/plan.probe.test.ts:18:93
+     16| describe("S6a: migration 047 and the plans", () => {
+     17|   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+     18|   const sql = async <T = Record<string, unknown>>(text: string, values…
+       |                                                                                             ^
+     19|   beforeAll(async () => { suite = await isolatedDatabase(); }, 60_000);
+     20|   afterAll(async () => { await suite?.close(); }, 120_000);
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts:108:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  04:17:46
+   Duration  23.95s (tests 97%, transform 2%, import 1%)
+

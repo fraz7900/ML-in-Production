@@ -1,0 +1,93 @@
+
+== bothErased: exit 1, applied 2, Tests  9 failed | 37 passed (46)
+     × ends an account that was closed 177ms
+     × ends an account that was deleted while suspended 187ms
+     × never takes the row of two people whose profiles are both there 246ms
+     × waits for a message that arrives just before the row would go 173ms
+     × waits for a warm-up time that arrives just before the row would go 176ms
+     × a block of the other person and the step, the action holding first 156ms
+     × a report of the other person and the step, the action holding first 168ms
+     × twice at once: once deleted, once nothing there 138ms
+     × ends right after a stop behind every statement 196ms
+   AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+   AssertionError: expected [ 'waits', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+   AssertionError: expected 'waits' to be 'nothing_left' // Object.is equality
+
+== anyProfile: exit 1, applied 2, Tests  1 failed | 45 passed (46)
+     × names the pair as work from the erased profile on, also while earlier steps are still to do 109ms
+   AssertionError: expected 1 to be +0 // Object.is equality
+
+== pairShared: exit 1, applied 2, Tests  2 failed | 44 passed (46)
+     × a report of the other person and the step, the action holding first 1166ms
+     × a report of the other person and the step, the step holding first 1515ms
+   AssertionError: expected +0 to be 1 // Object.is equality
+
+== removedOnly: exit 1, applied 2, Tests  3 failed | 43 passed (46)
+     × never takes the row of two people whose profiles are both there 278ms
+     × a block of the other person and the step, the action holding first 188ms
+     × a unfriending of the other person and the step, the action holding first 150ms
+   AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+== waitsAsNothing: exit 1, applied 2, Tests  8 failed | 38 passed (46)
+     × never takes the row of two people whose profiles are both there 263ms
+     × waits while the chat step is not done 77ms
+     × waits while the consent step is not done 142ms
+     × waits while the call step is not done 132ms
+     × waits for a message that arrives just before the row would go 235ms
+     × waits for a warm-up time that arrives just before the row would go 156ms
+     × twice at once: once deleted, once nothing there 201ms
+     × ends both of a pair, in either order and at once 1176ms
+   AssertionError: expected [ 'deleted', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+   AssertionError: expected 'nothing_left' to be 'waits' // Object.is equality
+
+== firstKeyOnly: exit 1, applied 2, Tests  5 failed | 41 passed (46)
+     × does not finish while calls.caller names the account 63ms
+     × does not finish while friend_requests.sender names the account 52ms
+     × does not finish while friendships.account_b names the account 56ms
+     × does not finish while talk_requests.requester names the account 46ms
+     × ends both of a pair, in either order and at once 470ms
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+== andForOr: exit 1, applied 2, Tests  21 failed | 25 passed (46)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 849ms
+     × does not finish while call_attendance.account_id names the account 275ms
+     × does not finish while call_participants.account_id names the account 65ms
+     × does not finish while calls.callee names the account 62ms
+     × does not finish while calls.caller names the account 51ms
+     × does not finish while consent_owners.account_id names the account 42ms
+     × does not finish while consents.account_id names the account 50ms
+     × does not finish while file_days.owner_id names the account 52ms
+     × does not finish while files.owner_id names the account 54ms
+     × does not finish while friend_requests.recipient names the account 47ms
+     × does not finish while friend_requests.sender names the account 51ms
+     × does not finish while friendships.account_a names the account 58ms
+     × does not finish while friendships.account_b names the account 48ms
+     × does not finish while invitations.after_account_id names the account 47ms
+     × does not finish while messages.sender names the account 41ms
+     × does not finish while sessions.account_id names the account 35ms
+     × does not finish while talk_requests.recipient names the account 56ms
+     × does not finish while talk_requests.requester names the account 37ms
+     × finishes only an erased profile, past no writer, and asks inside the statement that stamps 322ms
+     × a returning person's code ended 26 hours ago: -26 hours 44ms
+     × ends both of a pair, in either order and at once 260ms
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+== accountKeyShared: exit 1, applied 2, Tests  1 failed | 45 passed (46)
+     × finishes only an erased profile, past no writer, and asks inside the statement that stamps 45ms
+   AssertionError: promise resolved "'erased'" instead of rejecting
+
+== stampFromClosing: exit 0, applied 2, Tests  46 passed (46)
+
+== codeInTimeCounts: exit 0, applied 2, Tests  46 passed (46)
+
+== hashExpiredOnly: exit 1, applied 2, Tests  1 failed | 45 passed (46)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 427ms
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+== partialIndex: exit 1, applied 2, Tests  1 failed | 45 passed (46)
+     × finds by an index every column the count asks 7ms
+   AssertionError: index it, with this column first, or name it in READ_WHOLE: expected [ Array(2) ] to deeply equal [ 'invitations.after_account_id' ]
+
+== secondColumn: exit 1, applied 2, Tests  1 failed | 45 passed (46)
+     × finds by an index every column the count asks 11ms
+   AssertionError: index it, with this column first, or name it in READ_WHOLE: expected [ 'consents.account_id', …(1) ] to deeply equal [ 'invitations.after_account_id' ]

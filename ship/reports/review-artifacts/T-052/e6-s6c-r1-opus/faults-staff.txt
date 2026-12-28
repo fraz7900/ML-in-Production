@@ -1,0 +1,12 @@
+## r8_question_first_mine: exit 1; [loaded] r8_question_first_mine in staff/report.ts; Tests  1 failed | 26 passed (27)
+   × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > sees an erasing that commits just before the rows are read 375ms
+   AssertionError: expected { answer: 'shown', view: { …(19) } } to match object { answer: 'cannot_tell' }
+## r8_view_first_after_people: exit 1; [loaded] r8_view_first_after_people in staff/report.ts; Tests  1 failed | 26 passed (27)
+   × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > sees an erasing that commits just before the row of the two is read 391ms
+   AssertionError: expected { answer: 'shown', view: { …(19) } } to match object { view: { friendship: 'not_stored' } }
+## r8_closed_at: exit 1; [loaded] r8_closed_at in staff/report.ts; Tests  1 failed | 26 passed (27)
+   × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks about an account that was deleted while suspended: it is erased and never closed 353ms
+   AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+## r8_interests_of_line: exit 1; [loaded] r8_interests_of_line in staff/report.ts; Tests  1 failed | 26 passed (27)
+   × src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests, not of its successor's, that they are not stored 392ms
+   AssertionError: expected [ true, true ] to deeply equal [ true, false ]

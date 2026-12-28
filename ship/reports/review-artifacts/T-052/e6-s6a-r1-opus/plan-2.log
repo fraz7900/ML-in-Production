@@ -1,0 +1,23 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts (2 tests | 1 failed | 1 skipped) 1101ms
+   ❯ S6a: migration 047 and the plans (2)
+     × reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan 95ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6a-o/plan.probe.test.ts > S6a: migration 047 and the plans > reads none of the large tables whole, also with statistics taken while they were empty and with a generic plan
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ explain ../../../../data/t052-s6a-o/plan.probe.test.ts:62:18
+
+ ❯ ../../../../data/t052-s6a-o/plan.probe.test.ts:102:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  04:17:38
+   Duration  1.89s (tests 61%, transform 26%, import 12%)
+

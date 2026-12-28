@@ -1,0 +1,122 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 7 failed) 4740ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 263ms
+     × waits while the chat step is not done 77ms
+     × waits while the consent step is not done 142ms
+     × waits while the call step is not done 132ms
+     × waits for a message that arrives just before the row would go 235ms
+     × waits for a warm-up time that arrives just before the row would go 156ms
+     × twice at once: once deleted, once nothing there 201ms
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 1 failed) 6294ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × ends both of a pair, in either order and at once 1176ms
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 38 passed (46)
+   Start at  04:23:17
+   Duration  12.18s (tests 92%, transform 5%, import 3%)
+
+
+APPLIED waitsAsNothing in safety/erase/last-step.ts
+APPLIED waitsAsNothing in safety/erase/last-step.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends both of a pair, in either order and at once
+AssertionError: expected [ 'deleted', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+
+- Expected
++ Received
+
+  [
+    "deleted",
+-   "nothing_left",
++   "waits",
+  ]
+
+ ❯ src/safety/erase/last-step-finish.test.ts:255:66
+    253|       const both = order === "second" ? [e, d] : [d, e];
+    254|       if (order === "at once") {
+    255|         expect((await Promise.all([bare(id), bare(id)])).sort()).toEqu…
+       |                                                                  ^
+    256|         expect(await Promise.all([finish(d), finish(e)])).toEqual(["er…
+    257|       } else {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'nothing_left' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "nothing_left"
+
+ ❯ src/safety/erase/last-step.test.ts:34:28
+     32|     await sql("UPDATE friendships SET removed_at = removed_at - interv…
+     33|     await pairSteps(id);
+     34|     expect(await bare(id)).toBe("waits");
+       |                            ^
+     35|     await remove(d); // closed, asked and due, the profile step not ye…
+     36|     expect(await bare(id)).toBe("waits");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the chat step is not done
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the consent step is not done
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the call step is not done
+AssertionError: expected 'nothing_left' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "nothing_left"
+
+ ❯ src/safety/erase/last-step.test.ts:55:30
+     53|       await erased(d);
+     54|       for (const [name, step] of Object.entries(STEPS)) if (name !== s…
+     55|       expect(await bare(id)).toBe("waits");
+       |                              ^
+     56|       expect(await rowThere(id)).toBe(true);
+     57|       await STEPS[skipped](id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a message that arrives just before the row would go
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+AssertionError: expected 'nothing_left' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "nothing_left"
+
+ ❯ src/safety/erase/last-step.test.ts:69:47
+     67|     const { id } = await ready();
+     68|     const late = justBefore(/DELETE FROM friendships/, () => sql(arriv…
+     69|     expect(await eraseBarePairStep(late, id)).toBe("waits");
+       |                                               ^
+     70|     await sql(leave, [id]);
+     71|     expect(await bare(id)).toBe("deleted");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > twice at once: once deleted, once nothing there
+AssertionError: expected [ 'deleted', 'waits' ] to deeply equal [ 'deleted', 'nothing_left' ]
+
+- Expected
++ Received
+
+  [
+    "deleted",
+-   "nothing_left",
++   "waits",
+  ]
+
+ ❯ src/safety/erase/last-step.test.ts:159:62
+    157|   it("twice at once: once deleted, once nothing there", async () => {
+    158|     const { id } = await ready();
+    159|     expect((await Promise.all([bare(id), bare(id)])).sort()).toEqual([…
+       |                                                              ^
+    160|   });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

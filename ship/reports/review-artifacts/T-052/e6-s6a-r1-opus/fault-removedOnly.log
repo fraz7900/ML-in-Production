@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 3 failed) 3643ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 278ms
+     × a block of the other person and the step, the action holding first 188ms
+     × a unfriending of the other person and the step, the action holding first 150ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 43 passed (46)
+   Start at  04:23:07
+   Duration  9.93s (tests 89%, transform 6%, import 5%)
+
+
+APPLIED removedOnly in safety/erase/last-step.ts
+APPLIED removedOnly in safety/erase/last-step.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:38:28
+     36|     expect(await bare(id)).toBe("waits");
+     37|     await profile(d);
+     38|     expect(await bare(id)).toBe("deleted");
+       |                            ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a unfriending of the other person and the step, the action holding first
+AssertionError: expected 'waits' to be 'deleted' // Object.is equality
+
+Expected: "deleted"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step.test.ts:151:20
+    149|       holder.go();
+    150|       const [step, done] = first === "step" ? await Promise.all([runni…
+    151|       expect(step).toBe("deleted");
+       |                    ^
+    152|       // An unfriending that comes after the row is gone finds nothing…
+    153|       expect(done).toBe(kind !== "unfriending" ? 204 : Number(first ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

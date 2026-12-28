@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "96d00d4ce51a674bdd2295e6eb530c913b82f40b",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "7c6b0ff4-5df0-4cb7-beb1-145ee818d420"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-last-step.ts"
+  ],
+  "written_at": "2026-12-28T09:36:30.979679+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1520",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+      "line": 26,
+      "title": "The reason given for taking no consent era lock is not true for every writer of consent state",
+      "evidence": "[missing context] The comment says every writer of consent state holds these pair keys. Two do not. The era raise (consent/era.ts, resetConsent) takes no pair key; it is kept apart from this DELETE by its EXCLUSIVE lock on friendships. The notice job holds only its own row key and updates only pair_notice. No wrong result: with an era raise beside six bare steps every row was deleted, without a deadlock. Only the comment needs the second reason, so that nobody later drops friendships from LOCKED_TABLES trusting it. The line is 29 at be5f65dd.",
+      "test": "PROBE=way with data/t052-s6a-o/vitest.config.mjs (way.probe.test.ts, era raise beside six bare steps); log way-3.log",
+      "decision": null
+    }
+  ]
+}

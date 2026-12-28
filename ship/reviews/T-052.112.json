@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "a3eb40bc93ae74c3376ce877530b278c3a254914",
+  "base": "3856cd4b56bcc3e18e2bb9003c564bb0c5cfb4f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "63fdc5e3-e07a-4eee-8926-3e9277cbd9d7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts"
+  ],
+  "written_at": "2026-12-28T09:59:22.976706+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1600",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 65,
+      "title": "One call of eraseCallStep can last about three times BUDGET_MS, not twice",
+      "evidence": "[ordinary mistake] The time-out does not count as a lock failure, so one 57014 and two lock failures (or two 57014 and one lock failure) give three attempts. Measured with a trigger that fails or sleeps per attempt: TLL 2,822 ms and LTL 2,822 ms (retry_later), LTT 2,913 ms and TLT 2,908 ms (57014 thrown). Without a time-out LL 1,815 ms, with two TT 2,004 ms. With real row locks only (late lock failure, time-out, lock failure) 2,116 ms. Never more than three attempts. By reading, not measured: each attempt may also wait up to 2.5 s for a connection, which is outside the transaction's second, and up to 0.5 s for a ROLLBACK, so about 12 s at the very worst. The PR text says the same as the comment.",
+      "test": "PROBE=time YAARIAN_TEST_DATABASE=<own> vitest run --no-fsModuleCache --config data/t052-s6c-o/vitest.config.mjs; log time-2.log (the orders in time-1.log are wrong, my trigger counted per row)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1601",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 138,
+      "title": "The test for the consent step's whole second does not hold the second",
+      "evidence": "[ordinary mistake] Green with a whole-call limit of 1.5 s, green with 1.9 s, and green with no whole-call limit at all when a statement may take 300 ms. Five sleeps of 0.4 s are 2.0 s, and rejects.toThrow() takes any error, also the time-out of one statement. It does hold that a limit under 2 s of some kind exists. Suggestion: a total just above 1 s, the code of the error, and a check that no single statement was over its own limit.",
+      "test": "node data/t052-s6c-o/run-faults.mjs <new file> src/safety/erase/consent-step.test.ts r1_limit_1500 r1_limit_1900 r1_statement_only_300; log faults-consent.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1602",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 59,
+      "title": "The client's own time-out has no code, so it gets no second try, and the batch may have been committed",
+      "evidence": "[missing context] transact gives BEGIN, SET LOCAL and COMMIT only what is left of the second, while other statements get 500 ms more. When the second ends between statements, at COMMIT, or before an answer arrives, the error is 'Query read timeout' without a code and is thrown at line 59. Measured: every answer 60 ms late: thrown, COMMIT was sent, the calls are gone; 70 to 150 ms late: thrown, COMMIT not sent, the calls stay; only COMMIT's answer late: thrown after 1,012 ms, the calls are gone. With a prompt database the window is a few ms wide (last DELETE 980 ms succeeds, 985 ms gives this error, 990 ms gives 57014). No harm to data: the next call finds less or nothing. Lost are the second try and the count of that batch, so S6b must not read a thrown error as nothing deleted.",
+      "test": "PROBE=time as in 1600; logs time-1.log (late answers) and time-2.log (window)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 243,
+      "title": "No test holds how the time-out and the lock failures count together",
+      "evidence": "[ordinary mistake] Three faults stay green (20 of 20): the time-out also counts as a lock failure; the time-out sets the count of lock failures back to 0; no second try once a lock failure came before. The second of them allows four attempts. One test of the order lock failure, time-out, lock failure that expects three attempts and retry_later would turn all three red (by reasoning, not run).",
+      "test": "node data/t052-s6c-o/run-faults.mjs <new file> src/safety/erase/call-step.test.ts r6_counts_as_lock r6_lock_count_reset r6_after_lock_no_try; log faults-call.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1604",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "The rule for lockErasePair has accidental ways round it and refuses some right code",
+      "evidence": "[ordinary mistake] Passes: a new helper in db.ts that calls it and is used in a route; a second export name in db.ts; a new export of call-step.ts used in a route; the raw shared key in a route; both joins on account_a; the right key in one branch only and the shared key in the other; the helper as a typed const with a shared key, because then no segment is found and line 782 is skipped without a word. Refuses although right: the statement over two lines, other table aliases, the name inside a string. An import alias, a namespace import, a re-export, a raw exclusive key and a moved helper are caught. Cheapest repair: a violation when the helper is not found at all.",
+      "test": "PROBE=scan as in 1600; log scan-1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1605",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 458,
+      "title": "The sentence on returning people is silent about an account deleted while suspended or banned",
+      "evidence": "[missing context] Found by reading. An account deleted while suspended or banned keeps that status until it is lifted. 'Somebody lost their phone' then answers 'That account is suspended. A lost phone cannot be closed this way.' (staff/menu.ts:148-149) and makeInvitation answers barred (codes.test.ts:93-94), so this person gets no linked code. The danger is that staff then hand out the plain code. Suggestion: add that such a person gets no code until the suspension or ban is lifted. The rest of the sentence is right: the handle stays (map.ts:43), the menu offers a linked code for a closed account, a plain code carries no blocks. It works only while INVITATION_REQUIRED is on, which the paragraph above says.",
+      "test": null,
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+SHAPE real: NOTHING SAID
+SHAPE function, shared: T-052 lockErasePair takes something other than the pair's exclusive key
+SHAPE arrow const, right key: NOTHING SAID
+SHAPE arrow const, shared: T-052 lockErasePair takes something other than the pair's exclusive key
+SHAPE typed arrow const, shared: T-052 lockErasePair not found as a helper in db.ts
+SHAPE function expression const, shared: T-052 lockErasePair not found as a helper in db.ts
+SHAPE let, shared: T-052 lockErasePair not found as a helper in db.ts
+SHAPE re-exported from elsewhere: T-048 exclusive two-int key outside the lock helpers of db.ts | T-052 lockErasePair not found as a helper in db.ts
+SHAPE renamed: T-048 exclusive two-int key outside the lock helpers of db.ts | T-052 lockErasePair not found as a helper in db.ts
+SHAPE step file absent, helper there: 0 violations
+ ✓ ../../../../data/t052-s6c-d/shapes.probe.test.ts > scan shapes 2008ms
+LATE 0 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 1 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 3 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 5 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 8 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 12 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 16 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 20 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 25 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 30 ms: Cannot assign to read only property 'query' of object '#<Client>'
+LATE 40 ms: timeout exceeded when trying to connect
+LATE 50 ms: timeout exceeded when trying to connect
+LATE 60 ms: timeout exceeded when trying to connect
+LATE 80 ms: timeout exceeded when trying to connect
+LATE 100 ms: timeout exceeded when trying to connect
+LATE 130 ms: timeout exceeded when trying to connect
+LATE 160 ms: timeout exceeded when trying to connect
+LATE 200 ms: timeout exceeded when trying to connect
+LATE 300 ms: timeout exceeded when trying to connect
+LATE 450 ms: timeout exceeded when trying to connect
+ × ../../../../data/t052-s6c-d/shapes.probe.test.ts > late answers 25333ms
+   → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6c-d/shapes.probe.test.ts [ ../../../../data/t052-s6c-d/shapes.probe.test.ts ]
+HookTimeoutError: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ ../../../../data/t052-s6c-d/shapes.probe.test.ts:51:1
+     49|   app = buildApp({ ...suite, media: idleMedia, config: { ...suite.conf…
+     50| });
+     51| afterAll(async () => { try { await app.close(); } finally { await suit…
+       | ^
+     52|
+     53| it("late answers", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s6c-d/shapes.probe.test.ts > late answers
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/t052-s6c-d/shapes.probe.test.ts:82:96
+     80|     process.stdout.write(`LATE ${late} ms: ${said}\n`);
+     81|   }
+     82|   expect(Object.keys(seen).every((said) => /statement timeout|Query re…
+       |                                                                                                ^
+     83| });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:21:00
+   Duration  89.74s (tests 99%, transform 1%)
+

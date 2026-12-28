@@ -1,0 +1,14 @@
+## 20 ms, exit 0
+      Tests  4 passed | 10 skipped (14)
+## 40 ms, exit 1
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 3087ms
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 3078ms
+AssertionError: expected [Function] to throw error matching /lock timeout/i but got 'Query read timeout'
+      Tests  2 failed | 2 passed | 10 skipped (14)
+## 60 ms, exit 1
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 3395ms
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 3070ms
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > holds no pair key while it waits for the era row 3113ms
+AssertionError: expected [Function] to throw error matching /lock timeout/i but got 'Query read timeout'
+Error: Query read timeout
+      Tests  3 failed | 1 passed | 10 skipped (14)
