@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import type { Pool, PoolClient } from "pg";
 import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -6,9 +7,9 @@ import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { eraseMap } from "./map.js";
 
 const mapPath = "safety/erase/map.ts";
+type Queryable = Pick<Pool, "query">;
 
-it("keeps the erasure map as plain data", async () => {
-  const text = await readFile(new URL("./map.ts", import.meta.url), "utf8");
+function checkSource(text: string) {
   expect(text, "Keep SQL out of the erasure map").not.toMatch(/\b(?:SELECT|UPDATE|DELETE|INSERT|WHERE)\b/);
   const source = ts.createSourceFile(mapPath, text, ts.ScriptTarget.Latest);
   function check(node: ts.Node): void {
@@ -20,10 +21,12 @@ it("keeps the erasure map as plain data", async () => {
     ts.forEachChild(node, check);
   }
   check(source);
-});
+}
 
-it("gives disappearing rows and separately cleared columns a step", () => {
-  for (const [table, entry] of Object.entries(eraseMap)) {
+it("keeps the erasure map as plain data", async () => checkSource(await readFile(new URL("./map.ts", import.meta.url), "utf8")));
+
+function checkSteps(map = eraseMap) {
+  for (const [table, entry] of Object.entries(map)) {
     if (entry.disposition === "goes") {
       expect(entry.emptiedBy, `Give table ${table} an erasure step in ${mapPath}`).not.toBeNull();
       expect(entry.countBeforeFinish || Boolean(entry.countExemption?.trim()),
@@ -39,6 +42,16 @@ it("gives disappearing rows and separately cleared columns a step", () => {
       }
     }
   }
+}
+
+it("gives disappearing rows and separately cleared columns a step", () => checkSteps());
+it("rejects the end condition disguised as a string", () => {
+  expect(() => checkSource('const ended = "LEAST(f.removed_at, a.closed_at, e.asked_at)";')).toThrow(/end condition/);
+});
+it("rejects a column marked stays in a disappearing table", () => {
+  const messages = eraseMap.messages!;
+  const map = { ...eraseMap, messages: { ...messages, columns: [[["text"], "stays", "Keep.", "off", "chat"]] as const } };
+  expect(() => checkSteps(map)).toThrow(/messages\.text.*goes/);
 });
 
 describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
@@ -46,8 +59,8 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
   beforeAll(async () => { suite = await isolatedDatabase(); });
   afterAll(async () => { await suite?.close(); });
 
-  it("names exactly the migrated tables", async () => {
-    const { rows } = await suite.pool.query<{ name: string }>(`
+  async function checkTables(db: Queryable) {
+    const { rows } = await db.query<{ name: string }>(`
       SELECT c.relname AS name FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
@@ -59,10 +72,10 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
     for (const name of Object.keys(eraseMap)) {
       expect(actual.has(name), `Remove absent table ${name} from ${mapPath}`).toBe(true);
     }
-  });
+  }
 
-  it("names exactly the migrated columns and prevents sensitive text samples", async () => {
-    const { rows } = await suite.pool.query<{ name: string; sampleable: boolean; target: number }>(`
+  async function checkColumns(db: Queryable, map = eraseMap) {
+    const { rows } = await db.query<{ name: string; sampleable: boolean; target: number }>(`
       SELECT c.relname || '.' || a.attname AS name,
              coalesce(element.typcategory, t.typcategory) = 'S'
                OR coalesce(element.typname, t.typname) IN ('json', 'jsonb', 'bytea') AS sampleable,
@@ -75,7 +88,7 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
         AND a.attnum > 0 AND NOT a.attisdropped
     `);
     const actual = new Map(rows.map((row) => [row.name, row]));
-    for (const [table, entry] of Object.entries(eraseMap)) {
+    for (const [table, entry] of Object.entries(map)) {
       for (const [names, , reason, statistics] of entry.columns) {
         for (const column of names) {
           const name = `${table}.${column}`;
@@ -93,10 +106,10 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
       }
     }
     expect([...actual.keys()].sort(), `Add the missing columns to ${mapPath}`).toEqual([]);
-  });
+  }
 
-  it("names exactly the migrated foreign keys and their ordered links", async () => {
-    const { rows } = await suite.pool.query<{ name: string; link: string }>(`
+  async function checkForeignKeys(db: Queryable) {
+    const { rows } = await db.query<{ name: string; link: string }>(`
       SELECT src.relname || '.' || f.conname AS name,
         string_agg(a.attname, ', ' ORDER BY k.position) || ' → ' || dst.relname || '(' ||
         string_agg(b.attname, ', ' ORDER BY k.position) || ')' AS link
@@ -118,10 +131,10 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
       }
     }
     expect(Object.fromEntries(actual), `Add the missing foreign keys to ${mapPath}`).toEqual({});
-  });
+  }
 
-  it("names exactly the migrated index expressions and checks their statistics", async () => {
-    const { rows } = await suite.pool.query<{ name: string; target: number }>(`
+  async function checkExpressions(db: Queryable) {
+    const { rows } = await db.query<{ name: string; target: number }>(`
       SELECT t.relname || '.' || i.relname || '.' || k.position AS name, a.attstattarget AS target
       FROM pg_index x JOIN pg_class t ON t.oid = x.indrelid JOIN pg_class i ON i.oid = x.indexrelid
       JOIN pg_namespace n ON n.oid = t.relnamespace
@@ -142,5 +155,44 @@ describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
       }
     }
     expect([...actual.keys()].sort(), `Add statistics words for the missing index expressions to ${mapPath}`).toEqual([]);
+  }
+
+  it("names exactly the migrated tables", () => checkTables(suite.pool));
+  it("names exactly the migrated columns and prevents sensitive text samples", () => checkColumns(suite.pool));
+  it("names exactly the migrated foreign keys and their ordered links", () => checkForeignKeys(suite.pool));
+  it("names exactly the migrated index expressions and checks their statistics", () => checkExpressions(suite.pool));
+
+  async function withoutStatisticsWord(db: PoolClient) {
+    const accounts = eraseMap.accounts!;
+    await checkColumns(db, { ...eraseMap, accounts: {
+      ...accounts, columns: [...accounts.columns, [["fault_column"], "emptied", "Personal data."]],
+    } });
+  }
+
+  const faults: readonly (readonly [string, string, (db: PoolClient) => Promise<void>, RegExp])[] = [
+    ["materialized view", "CREATE MATERIALIZED VIEW fault_archive AS SELECT bio FROM accounts", checkTables, /fault_archive.*extend the map/i],
+    ["extended statistics", "CREATE STATISTICS fault_stats ON (lower(bio)) FROM accounts", checkTables, /fault_stats.*extend the map/i],
+    ["inet", "ALTER TABLE accounts ADD COLUMN fault_column inet", withoutStatisticsWord, /accounts\.fault_column.*statistics word/],
+    ["domain over jsonb", "CREATE DOMAIN fault_json AS jsonb; ALTER TABLE accounts ADD COLUMN fault_column fault_json",
+      withoutStatisticsWord, /accounts\.fault_column.*statistics word/],
+    ["bio sampled", "ALTER TABLE accounts ALTER COLUMN bio SET STATISTICS 100", async (db) => {
+      const accounts = eraseMap.accounts!;
+      await checkColumns(db, { ...eraseMap, accounts: { ...accounts, columns: accounts.columns.map((group) =>
+        group[0].includes("bio") ? [["bio"], "emptied", "Private text.", "sampled"] : group) } });
+    }, /accounts\.bio.*must be off/],
+    ["changed expression", "DROP INDEX active_call_pair; CREATE INDEX active_call_pair ON calls (lower(caller), greatest(caller, callee))",
+      checkExpressions, /active_call_pair\.1/],
+    ["changed delete action", "ALTER TABLE messages DROP CONSTRAINT messages_sender_fkey, ADD CONSTRAINT messages_sender_fkey"
+      + " FOREIGN KEY (sender) REFERENCES accounts(id) ON DELETE CASCADE", checkForeignKeys, /messages_sender_fkey/],
+  ];
+  it.each(faults)("rejects %s", async (_name, sql, guard, diagnostic) => {
+    const db = await suite.pool.connect();
+    try {
+      await db.query("BEGIN");
+      await db.query(sql);
+      await expect(guard(db)).rejects.toThrow(diagnostic);
+    } finally {
+      try { await db.query("ROLLBACK"); } finally { db.release(); }
+    }
   });
 });
