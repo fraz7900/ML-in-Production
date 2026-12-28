@@ -7398,3 +7398,6 @@ T-052 S2b has its Opus PASS at f8c48e07 (T-052.105), evidence `T-052/e6-s2b-r1-o
 Pull request #225 (T-052 T3, head 24f89a4a) was merged by the standing merge rule (D-261) as dcf1dc73; main's tree equals the expected one.
 
 **D-598 ANSWERED, 01:23 EST 2026-12-28 (question 81): a, by the operator session under D-593 (its own answer, not the user's words; second answer of this batch of ten).** Quoted: "branches starting agent/T-052- or agent/T-056- get `--merge`; all others still squash. Guards are unchanged (both reviews PASS at the exact head, no FAIL, checks green, no conflict, deny list, human paths)". Effect: only #228 needed a joined head; #229 and the later slices can be merged at their reviewed heads.
+
+### 2026-12-28 01:26 Note (orchestrator): the merge of #226 was refused by the session's permission check
+Checks green at ae197ceb73df811ae847ae045345578f3b09c58a, no conflict, the user's yes is D-597. The orchestrator's one merge command was refused by the automatic permission check ("Undermining Oversight"); it did not run and is not tried another way. The user merges on GitHub or decides otherwise. Only T-056 A3 and later wait for it.
