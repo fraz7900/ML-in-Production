@@ -6,12 +6,13 @@ export interface Kind {
   readonly name: string;
   /** The largest file of this kind in bytes. MAX_FILE_BYTES holds whatever this says. */
   readonly maxBytes: number;
-  /** New files a day. No limit is checked yet. */
+  /** New files a day of this kind, for the account or all of its line. */
   readonly perDay: number;
-  /** Whether this kind may use the last 10 % of the store. No limit is checked yet. */
+  /** Whether this kind may use the last 10 % of the store. */
   readonly lastTenth: boolean;
-  /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. It refuses
-   * nothing: with no such target it names nobody, and `rule` refuses, after the sign-in. */
+  /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. A refusal
+   * (HttpError) of the first call does not answer: no other key is taken, and the sign-in is read before the
+   * second call, or `rule`, refuses. */
   parties(db: PoolClient, owner: string, target: string): Promise<readonly string[]>;
   /** Whether the owner may save for this target now, read anew under the keys. It refuses with an HttpError. */
   rule(db: PoolClient, owner: string, target: string): Promise<void>;

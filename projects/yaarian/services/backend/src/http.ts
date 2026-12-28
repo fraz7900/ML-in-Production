@@ -5,6 +5,7 @@ import { z } from "zod";
 export const ERROR_CODES = [
   "bad_request", "invalid_request", "unauthorized", "not_found", "conflict", "rate_limited", "receipt_expired",
   "internal", "startup_failed", "runtime_failed", "invitation_required", "client_too_old",
+  "files_full",
 ] as const;
 export const LIST_LIMIT = 200;
 
