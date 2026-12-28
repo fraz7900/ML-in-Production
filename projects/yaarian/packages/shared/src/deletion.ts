@@ -27,11 +27,12 @@ import { UtcTimestamp } from "./common.js";
 
 /**
  * `eraseBy`: the time by which profile, chats, calls and requests are erased from the running system. The server chooses it,
- * and an app shows this time and no number of its own. What stays longer: reports by and about the person, each with the message
- * it is about, for the time of reports, and one that must be preserved for longer; the handle for a while, so that nobody else takes it; after a
- * suspension or ban what is needed to refuse the phone; what staff did about the account, in their log, without a name; and
- * encrypted backups until they are overwritten. The answer carries no id and no name. This field stays for good; a later one
- * may come beside it.
+ * and an app shows this time and no number of its own. What stays longer: the bare account with its handle, so that nobody else
+ * takes it; reports by and about the person, each with the message it is about or with what kind of call it is about, when,
+ * whether it was answered and who called, for the time of reports, and one that must be preserved for longer; the record that a
+ * call took place, if that call was not closed properly; after a suspension or ban what is needed to refuse the phone; and what
+ * staff did about the account, in their log, without a name. The answer carries no id and no name. This field stays for good; a
+ * later one may come beside it.
  */
 export const AccountDeleted = z.strictObject({ eraseBy: UtcTimestamp });
 export type AccountDeleted = z.infer<typeof AccountDeleted>;
