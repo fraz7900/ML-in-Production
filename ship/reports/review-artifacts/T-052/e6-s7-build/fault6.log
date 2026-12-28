@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 1 failed | 3 skipped) 36947ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 36938ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=116 last=[h537.6 clock 21; h538.6 clock 1; h561.6 clock 23; h562.6 clock 1; h585.6 clock 23; h608.6 clock 23; h631.6 clock 23; h654.6 clock 23; h675.6 clock 21; h676.6 clock 1] gone too early or must stay: consents fshp_Zn9c7tZow5Aar1EGXRT8zjYy acct_UaC6zqGYW5kDgk2QhHHfhD1Y: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:193:108
+    191|         const after = next.get(table)!.get(key);
+    192|         if (!after) {
+    193|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    194|           if (table === "friend_requests") {
+    195|             const used = [before.sender, before.recipient].map((x) => …
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:330:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseProfileStep src/safety/erase/profile-step.ts:15:16
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  12:19:16
+   Duration  38.13s (tests 97%, transform 2%, import 1%)
+

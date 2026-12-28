@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed | 1 skipped) 115912ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 53764ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 62147ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=116 last=[h537.6 clock 21; h538.6 clock 1; h561.6 clock 23; h562.6 clock 1; h585.6 clock 23; h608.6 clock 23; h631.6 clock 23; h654.6 clock 23; h675.6 clock 21; h676.6 clock 1] a held room and no word: expected [ 'erase_failed' ] to include 'erase_waits_for_room'
+ ❯ round src/safety/erase/s7-model.test.ts:118:59
+    116|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+    117|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    118|         expect(words, `${say()} a held room and no word`).toContain("e…
+       |                                                           ^
+    119|       }
+    120|     }
+ ❯ advance src/safety/erase/s7-model.test.ts:135:7
+ ❯ Object.runOut src/safety/erase/s7-model.test.ts:146:82
+ ❯ src/safety/erase/s7-model.test.ts:454:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=2 step=119 last=[h581.6 clock 23; h582.6 clock 1; h587.6 clock 5; h588.6 clock 1; h611.6 clock 23; h612.6 clock 1; h635.6 clock 23; h658.6 clock 23; h675.6 clock 16.980000000000018; h676.6 clock 1] a held room and no word: expected [ 'erase_failed' ] to include 'erase_waits_for_room'
+ ❯ round src/safety/erase/s7-model.test.ts:118:59
+    116|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+    117|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    118|         expect(words, `${say()} a held room and no word`).toContain("e…
+       |                                                           ^
+    119|       }
+    120|     }
+ ❯ advance src/safety/erase/s7-model.test.ts:135:7
+ ❯ Object.runOut src/safety/erase/s7-model.test.ts:146:82
+ ❯ src/safety/erase/s7-model.test.ts:454:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 skipped (3)
+   Start at  11:36:55
+   Duration  116.74s (tests 99%)
+

@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 4 failed) 76398ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 34842ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 37920ms
+     × does not finish an account while an invitation code that names it is still there 2615ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1020ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=141 last=[h944.6 clock 1; h951.6 clock 7; h952.6 clock 1; h975.6 clock 23; h987.6 clock 12; h988.6 clock 1; h991.6 clock 3; h992.6 clock 1; h1011.6 clock 19; h1012.6 clock 1] still 'either' after the last boundary: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ src/safety/erase/s7-model.test.ts:168:82
+    166|       expect(w.count.commits, "the watcher saw no commit").toBeGreater…
+    167|       expect(w.count.either, "the model never had an 'either'").toBeGr…
+    168|       expect(m.due(end, say), `${say()} still 'either' after the last …
+       |                                                                                  ^
+    169|       const shell = new Set<string>();
+    170|       for (const [account] of m.deleted) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=2 step=147 last=[h988.6 clock 1; h993.6 clock 5.019999999999982; h994.6 clock 1; h1001.6 clock 7; h1002.6 clock 1; h1011.6 clock 8.980000000000018; h1012.6 clock 1; h1035.6 clock 23; h1041.6 clock 6.019999999999982; h1042.6 clock 1] still 'either' after the last boundary: expected 3 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ src/safety/erase/s7-model.test.ts:168:82
+    166|       expect(w.count.commits, "the watcher saw no commit").toBeGreater…
+    167|       expect(w.count.either, "the model never had an 'either'").toBeGr…
+    168|       expect(m.due(end, say), `${say()} still 'either' after the last …
+       |                                                                                  ^
+    169|       const shell = new Set<string>();
+    170|       for (const [account] of m.deleted) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > does not finish an account while an invitation code that names it is still there
+AssertionError: seed=0 step=32 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h690.0 clock 23] forbidden: accounts.erased_at acct_5-7EMhPhGtPSOOxChupq6sNx [null,"2026-12-28T17:04:14.280447+00:00"] asked at h0, still held: invitations: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:205:14
+    203|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    204|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    205|             .toBe(true);
+       |              ^
+    206|         }
+    207|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:330:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:92:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15; h61.0 a fresh room event for the live call] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Object.round src/safety/erase/test-s7-world.ts:124:105
+    122|       const open = [...m.deleted].some(([account, at]) => m.v >= at + …
+    123|         && (m.held(account) || [...m.codes.values()].some((c) => c.aft…
+    124|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+       |                                                                                                         ^
+    125|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    126|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ src/safety/erase/s7-model.test.ts:238:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  12:02:58
+   Duration  77.32s (tests 99%, transform 1%)
+

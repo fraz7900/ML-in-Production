@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 1 failed | 3 skipped) 8171ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 8169ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "messages undefined -> {\"id\":\"msg_RKFXa4A4OwuxndoPtyjMWX2H\",\"text\":\"late\",\"sender\":\"acct_RGfL3jNW9gYbZzG3ksvPjUh1\",\"sent_at\":\"2026-12-28T17:20:55.56216+00:00\",\"friendship_id\":\"fshp_ml0DXdBnSb4veSe8GgjlkuSf\"}",
++ ]
+
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:294:90
+    292|     await quiet();
+    293|     const after = await db.snap();
+    294|     expect(changes(before, after), `${say()} something new between two…
+       |                                                                                          ^
+    295|     // The two that §5 lets through. A report writes its own table and…
+    296|     // writes its row, and what a block removes of the two: the friend…
+ ❯ src/safety/erase/s7-model.test.ts:74:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  12:20:46
+   Duration  8.98s (tests 92%, transform 5%, import 3%)
+

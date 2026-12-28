@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 3 failed) 50638ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 24718ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 24934ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 985ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=30 last=[h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A; h4.1 E deletes; h4.1 F tries everything towards E] POST /v1/calls/call_wRONhppgayIa9eXSz1A76jFR/actions {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/s7-model.test.ts:65:74
+     63|   async function send(...of: Parameters<typeof raw>) {
+     64|     const reply = await raw(...of);
+     65|     expect(reply.statusCode, `${say()} ${of[0]} ${of[1]} ${reply.body}…
+       |                                                                          ^
+     66|     return reply;
+     67|   }
+ ❯ Object.probe src/safety/erase/s7-model.test.ts:272:79
+ ❯ src/safety/erase/s7-model.test.ts:369:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=2 step=30 last=[h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A; h4.1 E deletes; h4.1 F tries everything towards E] POST /v1/calls/call_2H2RhuZ1rVDZ7ukAebfqF2UJ/actions {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/s7-model.test.ts:65:74
+     63|   async function send(...of: Parameters<typeof raw>) {
+     64|     const reply = await raw(...of);
+     65|     expect(reply.statusCode, `${say()} ${of[0]} ${of[1]} ${reply.body}…
+       |                                                                          ^
+     66|     return reply;
+     67|   }
+ ❯ Object.probe src/safety/erase/s7-model.test.ts:272:79
+ ❯ src/safety/erase/s7-model.test.ts:369:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15; h61.0 a fresh room event for the live call] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Object.round src/safety/erase/s7-model.test.ts:116:105
+    114|       const open = [...m.deleted].some(([account, at]) => m.v >= at + …
+    115|         && (m.held(account) || [...m.codes.values()].some((c) => c.aft…
+    116|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+       |                                                                                                         ^
+    117|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    118|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ src/safety/erase/s7-model.test.ts:512:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  11:35:49
+   Duration  51.57s (tests 98%, transform 1%)
+

@@ -1,0 +1,115 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+S4 longest step: 16 ms
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 2 failed) 81403ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × does not finish an account while an invitation code that names it is still there 5606ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2370ms
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 1 failed) 2281ms
+   ❯ F6b Part 2 static guards (550/538/539, 589/606) (1)
+     × flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 30ms
+ ❯ src/safety/erase/ended.test.ts (2 tests | 1 failed) 1434ms
+   ❯ single definition guard for ended / barred_at (1)
+     × only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 64ms
+
+[T-029 S0 scan] 81 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
++ ]
+
+ ❯ src/safety/erase/ended.test.ts:230:23
+    228|       }
+    229|     }
+    230|     expect(offenders).toEqual([]);
+       |                       ^
+    231|   });
+    232| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception)
+AssertionError: expected [ …(2) ] to deeply equal [ 'staff/read.ts' ]
+
+- Expected
++ Received
+
+  [
++   "safety/erase/test-s7-model.ts",
+    "staff/read.ts",
+  ]
+
+ ❯ src/safety/erase/f6b-hold.test.ts:55:21
+     53|       }
+     54|     }
+     55|     expect(matches).toEqual(["staff/read.ts"]);
+       |                     ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > does not finish an account while an invitation code that names it is still there
+AssertionError: seed=0 step=32 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h690.0 clock 23] forbidden: accounts.erased_at acct_NZeb4XqpfBAJ64eIN_kcRaqH [null,"2026-12-28T17:34:53.048807+00:00"] asked at h0, still held: invitations: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:205:14
+    203|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    204|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    205|             .toBe(true);
+       |              ^
+    206|         }
+    207|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:330:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:92:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15; h61.0 a fresh room event for the live call] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Object.round src/safety/erase/test-s7-world.ts:126:105
+    124|       const open = [...m.deleted].some(([account, at]) => m.v >= at + …
+    125|         && (m.held(account) || [...m.codes.values()].some((c) => c.aft…
+    126|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+       |                                                                                                         ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ src/safety/erase/s7-model.test.ts:238:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 45 passed (48)
+      Tests  4 failed | 847 passed (851)
+   Start at  12:33:33
+   Duration  210.93s (tests 97%, import 2%)
+
