@@ -327,6 +327,22 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
       expect(await words("all")).toEqual(said);
     });
 
+  // F-T-052-1960: the question is asked of one pair and its own calls, each call for itself.
+  it("says no erase_late for a late pair whose only call is over and held, beside a free call not yet late", async () => {
+    await pairLeft("onlyheld", 100, "call");
+    await seed("fresh", 1, 10);
+    await sql(ROOM.room_cleanup, ["c_f_acct_onlyheld_b1", "5 minutes"]);
+    expect(await words("all")).toEqual([]);
+  });
+
+  it("says erase_late for a pair whose finished held call stands beside a live held one", async () => {
+    await pairLeft("both", 100, "call");
+    await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+      SELECT 'c_live_both', friendship_id, caller, callee, 'accepted', now(), now(), now() FROM calls`);
+    for (const id of ["c_f_acct_both_b1", "c_live_both"]) await sql(ROOM.room_cleanup, [id, "5 minutes"]);
+    expect(await words("all")).toEqual(["erase_late"]);
+  });
+
   it("says erase_late for a pair whose consent step answers not_due every minute", async () => {
     await pairLeft("s", 100, "consent");
     await sql("CREATE FUNCTION keep_row() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END'");
