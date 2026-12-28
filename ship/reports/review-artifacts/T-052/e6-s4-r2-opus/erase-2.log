@@ -1,0 +1,108 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 85 ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 7877ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 7116ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 3961ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock 9200ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 3846ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back 6496ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later 8274ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased 4723ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work 4281ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff 21867ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 1806ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 2963ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 3325ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 2210ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 1542ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 2073ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 3323ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias 3050ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain 3216ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet 1496ms
+ ✓ src/safety/erase/map.test.ts > keeps the erasure map as plain data 19ms
+ ✓ src/safety/erase/map.test.ts > gives disappearing rows and separately cleared columns a step 4ms
+ ✓ src/safety/erase/map.test.ts > rejects the end condition disguised as a string 1ms
+ ✓ src/safety/erase/map.test.ts > rejects a column marked stays in a disappearing table 2ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > keeps migrations inside the active schema 1115ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object 1107ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object 1021ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object 888ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > refuses a database that is not empty, naming five objects 61ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > names the file of a migration that fails 865ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects SELECT INTO and leaves no object behind 944ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects nested comment and leaves no object behind 812ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects dynamic name and leaves no object behind 882ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects subtransaction and leaves no object behind 829ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects extra schema and leaves no object behind 953ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects search path and leaves no object behind 921ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects only search path and leaves no object behind 973ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a view and leaves no object behind 1133ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a partitioned table and leaves no object behind 1092ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table that stays and leaves no object behind 1370ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table dropped on commit and leaves no object behind 1288ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless' 1004ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$ 1082ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo 1199ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema 52ms
+ ✓ src/safety/erase/map.test.ts > names the guard's database, and refuses a name that PostgreSQL would cut 1ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank table reason 4ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank foreign key reason 2ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank reason on a disappearing table's column 1ms
+ ✓ src/safety/erase/map.test.ts > rejects a later clearing step on a disappearing table's column 3ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables 20ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples 16ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links 29ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics 12ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects materialized view 16ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects extended statistics 5ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects inet 13ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects domain over jsonb 10ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects bio sampled 10ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed expression 26ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed delete action 17ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects renamed protected column 9ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 4667ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1985ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 3074ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 1946ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 2938ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 427ms
+ ✓ src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 6944ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 3241ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 9457ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 2828ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all 1995ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 2926ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588) 3147ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588) 2949ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 7ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 2359ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 2578ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 1139ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 2685ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 3983ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 1999ms
+ ✓ src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing 2301ms
+ ✓ src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h 1641ms
+ ✓ src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it 1725ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 2049ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits 1647ms
+ ✓ src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard 1426ms
+ ✓ src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward 1453ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 2374ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 1517ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 3782ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 2051ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1958ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 1737ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 1635ms
+ ✓ src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 1811ms
+
+ Test Files  10 passed (10)
+      Tests  98 passed (98)
+   Start at  06:41:29
+   Duration  224.35s (tests 98%, import 2%, transform 1%)
+

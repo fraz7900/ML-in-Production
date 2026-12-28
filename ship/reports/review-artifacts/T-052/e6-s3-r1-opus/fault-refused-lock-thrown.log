@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/friend-request-end.test.ts
+FAULT LOADED refused-lock-thrown
+
+ ❯ src/friend-request-end.test.ts (34 tests | 2 failed) 7319ms
+   ❯ friend requests end by the stored line (34)
+     × skips already raised account rows and replays safely beside a second step 27ms
+     × retries a concurrent deletion of a different due request sharing an unmarked account 81ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 32 passed (34)
+   Start at  06:37:55
+   Duration  8.83s (tests 84%, transform 11%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step
+error: could not obtain lock on row in relation "friend_requests"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/request-step.ts:31:12
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:19:12
+ ❯ src/friend-request-end.test.ts:165:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account
+error: could not obtain lock on row in relation "accounts"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/request-step.ts:27:23
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:19:12
+ ❯ src/friend-request-end.test.ts:187:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+SUMMARY refused-lock-thrown | exit 1 | loaded true | error: could not obtain lock on row in relation "friend_requests" / error: could not obtain lock on row in relation "accounts"

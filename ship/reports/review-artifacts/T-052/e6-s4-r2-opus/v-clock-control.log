@@ -1,0 +1,259 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s4-o2/clock.test.ts
+FAULT LOADED no_question
+
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: ops
+ops back 7 forward 8 moves 2: error 23503 consent_writers_friendship_id_account_id_fkey, rows same, work true
+ops back 7 forward 9 moves 2: error 23503 consent_writers_friendship_id_account_id_fkey, rows same, work true
+ops back 7 forward 10 moves 2: erased, rows changed, work true
+ops back 7 forward 11 moves 2: erased, rows changed, work true
+ops back 7 forward 12 moves 2: erased, rows changed, work true
+ops back 7 forward 13 moves 2: nothing_left, rows same, work true
+ops back 7 forward 14 moves 1: nothing_left, rows same, work true
+ops back 8 forward 9 moves 1: deleted_batch, rows changed, work true
+ops back 8 forward 10 moves 1: deleted_batch, rows changed, work true
+ops back 8 forward 11 moves 1: deleted_batch, rows changed, work true
+ops back 8 forward 12 moves 1: deleted_batch, rows changed, work true
+ops back 8 forward 13 moves 1: deleted_batch, rows changed, work true
+ops back 8 forward 14 moves 1: deleted_batch, rows changed, work true
+ops back 9 forward 10 moves 0: deleted_batch, rows changed, work true
+ops back 9 forward 11 moves 0: deleted_batch, rows changed, work true
+ops back 9 forward 12 moves 0: deleted_batch, rows changed, work true
+ops back 9 forward 13 moves 0: deleted_batch, rows changed, work true
+ops back 9 forward 14 moves 0: deleted_batch, rows changed, work true
+ops back 10 forward 11 moves 0: deleted_batch, rows changed, work true
+ops back 10 forward 12 moves 0: deleted_batch, rows changed, work true
+ops back 10 forward 13 moves 0: deleted_batch, rows changed, work true
+ops back 10 forward 14 moves 0: deleted_batch, rows changed, work true
+ops back 11 forward 12 moves 0: deleted_batch, rows changed, work true
+ops back 11 forward 13 moves 0: deleted_batch, rows changed, work true
+ops back 11 forward 14 moves 0: deleted_batch, rows changed, work true
+ops back 12 forward 13 moves 0: deleted_batch, rows changed, work true
+ops back 12 forward 14 moves 0: deleted_batch, rows changed, work true
+ops back 13 forward 14 moves 0: deleted_batch, rows changed, work true
+
+ × ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: ops 4785ms
+   → expected [ …(5) ] to deeply equal []
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: writers
+writers back 7 forward 8 moves 2: deleted_batch, rows changed, work true
+writers back 7 forward 9 moves 2: error 23503 consent_writers_friendship_id_account_id_fkey, rows same, work true
+writers back 7 forward 10 moves 2: erased, rows changed, work true
+writers back 7 forward 11 moves 2: erased, rows changed, work true
+writers back 7 forward 12 moves 2: erased, rows changed, work true
+writers back 7 forward 13 moves 2: nothing_left, rows same, work true
+writers back 7 forward 14 moves 1: nothing_left, rows same, work true
+writers back 8 forward 9 moves 2: error 23503 consent_writers_friendship_id_account_id_fkey, rows same, work true
+writers back 8 forward 10 moves 2: erased, rows changed, work true
+writers back 8 forward 11 moves 2: erased, rows changed, work true
+writers back 8 forward 12 moves 2: erased, rows changed, work true
+writers back 8 forward 13 moves 2: nothing_left, rows same, work true
+writers back 8 forward 14 moves 1: nothing_left, rows same, work true
+writers back 9 forward 10 moves 1: deleted_batch, rows changed, work true
+writers back 9 forward 11 moves 1: deleted_batch, rows changed, work true
+writers back 9 forward 12 moves 1: deleted_batch, rows changed, work true
+writers back 9 forward 13 moves 1: deleted_batch, rows changed, work true
+writers back 9 forward 14 moves 1: deleted_batch, rows changed, work true
+writers back 10 forward 11 moves 0: deleted_batch, rows changed, work true
+writers back 10 forward 12 moves 0: deleted_batch, rows changed, work true
+writers back 10 forward 13 moves 0: deleted_batch, rows changed, work true
+writers back 10 forward 14 moves 0: deleted_batch, rows changed, work true
+writers back 11 forward 12 moves 0: deleted_batch, rows changed, work true
+writers back 11 forward 13 moves 0: deleted_batch, rows changed, work true
+writers back 11 forward 14 moves 0: deleted_batch, rows changed, work true
+writers back 12 forward 13 moves 0: deleted_batch, rows changed, work true
+writers back 12 forward 14 moves 0: deleted_batch, rows changed, work true
+writers back 13 forward 14 moves 0: deleted_batch, rows changed, work true
+
+ × ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: writers 4986ms
+   → expected [ …(10) ] to deeply equal []
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: bare
+bare back 7 forward 8 moves 2: erased, rows changed, work false
+bare back 7 forward 9 moves 2: erased, rows changed, work false
+bare back 7 forward 10 moves 2: erased, rows changed, work true
+bare back 7 forward 11 moves 2: erased, rows changed, work true
+bare back 7 forward 12 moves 2: erased, rows changed, work true
+bare back 7 forward 13 moves 2: nothing_left, rows same, work true
+bare back 7 forward 14 moves 1: nothing_left, rows same, work true
+bare back 8 forward 9 moves 2: erased, rows changed, work false
+bare back 8 forward 10 moves 2: erased, rows changed, work true
+bare back 8 forward 11 moves 2: erased, rows changed, work true
+bare back 8 forward 12 moves 2: erased, rows changed, work true
+bare back 8 forward 13 moves 2: nothing_left, rows same, work true
+bare back 8 forward 14 moves 1: nothing_left, rows same, work true
+bare back 9 forward 10 moves 2: erased, rows changed, work true
+bare back 9 forward 11 moves 2: erased, rows changed, work true
+bare back 9 forward 12 moves 2: erased, rows changed, work true
+bare back 9 forward 13 moves 2: nothing_left, rows same, work true
+bare back 9 forward 14 moves 1: nothing_left, rows same, work true
+bare back 10 forward 11 moves 2: erased, rows changed, work true
+bare back 10 forward 12 moves 2: erased, rows changed, work true
+bare back 10 forward 13 moves 2: erased, rows changed, work true
+bare back 10 forward 14 moves 1: erased, rows changed, work true
+bare back 11 forward 12 moves 2: erased, rows changed, work true
+bare back 11 forward 13 moves 2: erased, rows changed, work true
+bare back 11 forward 14 moves 1: erased, rows changed, work true
+bare back 12 forward 13 moves 2: erased, rows changed, work true
+bare back 12 forward 14 moves 1: erased, rows changed, work true
+bare back 13 forward 14 moves 1: erased, rows changed, work false
+
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > a row that comes back in the middle: not_due once, and the next step takes it
+1: SELECT era::text FROM consent_era FOR SHARE
+2: SELECT account_a, account_b FROM friendships WHERE id = $1
+3: SELECT lock_seq FROM accounts WHERE id = ANY($1) ORDER BY lock_seq
+4: SELECT pg_advisory_xact_lock_shared(0, $1)
+5: SELECT pg_advisory_xact_lock_shared(0, $1)
+6: SELECT pg_advisory_xact_lock($1, $2)
+7: SELECT 1 WHERE EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST( f.removed_a
+8: WITH victim AS MATERIALIZED ( SELECT friendship_id, account_id, writer, op FROM consent_op
+9: WITH victim AS MATERIALIZED ( SELECT friendship_id, account_id, writer FROM consent_writer
+10: DELETE FROM consent_owners WHERE friendship_id = $1 AND EXISTS (SELECT 1 FROM friendships 
+11: DELETE FROM consents WHERE friendship_id = $1 AND EXISTS (SELECT 1 FROM friendships f WHER
+12: DELETE FROM pair_notice WHERE friendship_id = $1 AND EXISTS (SELECT 1 FROM friendships f W
+13: UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revision_b
+
+ × ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: bare 4341ms
+   → expected [ …(24) ] to deeply equal []
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > a row that the step cannot take: what it answers, on a pair that IS due
+stuck: erased,nothing_left,nothing_left
+
+ × ../../../../data/t052-s4-o2/clock.test.ts > clock > a row that comes back in the middle: not_due once, and the next step takes it 178ms
+   → expected [ 'erased', 'nothing_left', …(2) ] to deeply equal [ 'erased', 'nothing_left', …(2) ]
+stdout | ../../../../data/t052-s4-o2/clock.test.ts > clock > takes any outer alias but its own inner name
+{"f":false,"t":false,"o":false,"c":false,"x":false,"friendships":false,"consents":false,"pair_notice":false,"consent_erase_row":"42703"}
+
+ ✓ ../../../../data/t052-s4-o2/clock.test.ts > clock > a row that the step cannot take: what it answers, on a pair that IS due 216ms
+ ✓ ../../../../data/t052-s4-o2/clock.test.ts > clock > takes any outer alias but its own inner name 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: ops
+AssertionError: expected [ …(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ops back 7 forward 10 moves 2: erased, rows changed, work true",
++   "ops back 7 forward 11 moves 2: erased, rows changed, work true",
++   "ops back 7 forward 12 moves 2: erased, rows changed, work true",
++   "ops back 7 forward 13 moves 2: nothing_left, rows same, work true",
++   "ops back 7 forward 14 moves 1: nothing_left, rows same, work true",
++ ]
+
+ ❯ ../../../../data/t052-s4-o2/clock.test.ts:71:19
+     69|     }
+     70|     console.info(table.join("\n"));
+     71|     expect(wrong).toEqual([]);
+       |                   ^
+     72|     expect(table).toHaveLength(28);
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: writers
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "writers back 7 forward 10 moves 2: erased, rows changed, work true",
++   "writers back 7 forward 11 moves 2: erased, rows changed, work true",
++   "writers back 7 forward 12 moves 2: erased, rows changed, work true",
++   "writers back 7 forward 13 moves 2: nothing_left, rows same, work true",
++   "writers back 7 forward 14 moves 1: nothing_left, rows same, work true",
++   "writers back 8 forward 10 moves 2: erased, rows changed, work true",
++   "writers back 8 forward 11 moves 2: erased, rows changed, work true",
++   "writers back 8 forward 12 moves 2: erased, rows changed, work true",
++   "writers back 8 forward 13 moves 2: nothing_left, rows same, work true",
++   "writers back 8 forward 14 moves 1: nothing_left, rows same, work true",
++ ]
+
+ ❯ ../../../../data/t052-s4-o2/clock.test.ts:71:19
+     69|     }
+     70|     console.info(table.join("\n"));
+     71|     expect(wrong).toEqual([]);
+       |                   ^
+     72|     expect(table).toHaveLength(28);
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  ../../../../data/t052-s4-o2/clock.test.ts > clock > never says done while something is left: bare
+AssertionError: expected [ …(24) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "bare back 7 forward 10 moves 2: erased, rows changed, work true",
++   "bare back 7 forward 11 moves 2: erased, rows changed, work true",
++   "bare back 7 forward 12 moves 2: erased, rows changed, work true",
++   "bare back 7 forward 13 moves 2: nothing_left, rows same, work true",
++   "bare back 7 forward 14 moves 1: nothing_left, rows same, work true",
++   "bare back 8 forward 10 moves 2: erased, rows changed, work true",
++   "bare back 8 forward 11 moves 2: erased, rows changed, work true",
++   "bare back 8 forward 12 moves 2: erased, rows changed, work true",
++   "bare back 8 forward 13 moves 2: nothing_left, rows same, work true",
++   "bare back 8 forward 14 moves 1: nothing_left, rows same, work true",
++   "bare back 9 forward 10 moves 2: erased, rows changed, work true",
++   "bare back 9 forward 11 moves 2: erased, rows changed, work true",
++   "bare back 9 forward 12 moves 2: erased, rows changed, work true",
++   "bare back 9 forward 13 moves 2: nothing_left, rows same, work true",
++   "bare back 9 forward 14 moves 1: nothing_left, rows same, work true",
++   "bare back 10 forward 11 moves 2: erased, rows changed, work true",
++   "bare back 10 forward 12 moves 2: erased, rows changed, work true",
++   "bare back 10 forward 13 moves 2: erased, rows changed, work true",
++   "bare back 10 forward 14 moves 1: erased, rows changed, work true",
++   "bare back 11 forward 12 moves 2: erased, rows changed, work true",
++   "bare back 11 forward 13 moves 2: erased, rows changed, work true",
++   "bare back 11 forward 14 moves 1: erased, rows changed, work true",
++   "bare back 12 forward 13 moves 2: erased, rows changed, work true",
++   "bare back 12 forward 14 moves 1: erased, rows changed, work true",
++ ]
+
+ ❯ ../../../../data/t052-s4-o2/clock.test.ts:71:19
+     69|     }
+     70|     console.info(table.join("\n"));
+     71|     expect(wrong).toEqual([]);
+       |                   ^
+     72|     expect(table).toHaveLength(28);
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  ../../../../data/t052-s4-o2/clock.test.ts > clock > a row that comes back in the middle: not_due once, and the next step takes it
+AssertionError: expected [ 'erased', 'nothing_left', …(2) ] to deeply equal [ 'erased', 'nothing_left', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "erased",
+    "nothing_left",
+-   "not_due",
++   "nothing_left",
+    "erased",
+  ]
+
+ ❯ ../../../../data/t052-s4-o2/clock.test.ts:85:19
+     83|     steps.push((await eraseConsentStep(suite.pool, "fshp_back", 1)).st…
+     84|     console.info(seen.map((text, index) => `${index + 1}: ${text.repla…
+     85|     expect(steps).toEqual(["erased", "nothing_left", "not_due", "erase…
+       |                   ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  06:39:13
+   Duration  20.11s (tests 92%, transform 5%, import 3%)
+

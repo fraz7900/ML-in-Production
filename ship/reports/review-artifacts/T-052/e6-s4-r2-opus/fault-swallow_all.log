@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts
+FAULT LOADED swallow_all
+
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 6461ms
+   → promise resolved "{ status: 'not_due', deleted: +0 }" instead of rejecting
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 5376ms
+   → promise resolved "{ status: 'not_due', deleted: +0 }" instead of rejecting
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 6594ms
+   → promise resolved "{ status: 'not_due', deleted: +0 }" instead of rejecting
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 5775ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 4304ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 5707ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 4712ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 5298ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 4036ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 1471ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships
+AssertionError: promise resolved "{ status: 'not_due', deleted: +0 }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "status": "not_due",
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:133:29
+    131|     await transact(suite.pool, async (db) => {
+    132|       await db.query(`SELECT 1 FROM ${table} WHERE ${table === "friend…
+    133|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+       |                             ^
+    134|     });
+    135|     expect(await everything(id)).toEqual(before);
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/consent-step.test.ts:131:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era
+AssertionError: promise resolved "{ status: 'not_due', deleted: +0 }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "status": "not_due",
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:186:29
+    184|       await lockPairKeys(db, keys, "shared");
+    185|       const started = performance.now();
+    186|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+       |                             ^
+    187|       expect(performance.now() - started).toBeLessThan(CONSENT_ERASE_B…
+    188|     });
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/consent-step.test.ts:183:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed | 10 skipped (20)
+   Start at  06:40:25
+   Duration  51.38s (tests 97%, transform 2%, import 1%)
+

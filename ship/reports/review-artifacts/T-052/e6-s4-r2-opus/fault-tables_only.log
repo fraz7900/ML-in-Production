@@ -1,0 +1,98 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts
+FAULT LOADED tables_only
+
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 6939ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 5411ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 4821ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 4576ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 5990ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 4206ms
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 5494ms
+   → expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 3597ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 4426ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 3971ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,40 +1,17 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "erased",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"account_id\":\"acct_Os8wNtcBnebvxFIXvl4qQkHD\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16911357",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"account_id\":\"acct_h2U-WWLzSS0wZsEdzSg-4x4b\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16911351",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"account_id\":\"acct_Os8wNtcBnebvxFIXvl4qQkHD\"}",
+-         "xmin": "16911357",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"account_id\":\"acct_h2U-WWLzSS0wZsEdzSg-4x4b\"}",
+-         "xmin": "16911351",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"announced_a\":1,\"announced_b\":1}",
+-         "xmin": "16911357",
+-       },
+-     ],
++     [],
++     [],
++     [],
+      [
+        {
+          "row": "{\"id\":\"fshp_7IKRtuX2RIhgRsnGndile4Jx\",\"account_a\":\"acct_Os8wNtcBnebvxFIXvl4qQkHD\",\"account_b\":\"acct_h2U-WWLzSS0wZsEdzSg-4x4b\",\"since\":\"2026-12-27T10:40:12.29361+00:00\",\"warmed_up_at\":\"2026-12-28T11:40:12.342+00:00\",\"removed_at\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":null,\"opener_prompt_id\":null,\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+          "xmin": "16911357",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed | 10 skipped (20)
+   Start at  06:39:33
+   Duration  51.18s (tests 97%, transform 2%, import 1%)
+

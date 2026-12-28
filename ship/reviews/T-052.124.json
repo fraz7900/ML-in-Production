@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "f0db268b9b9f06368e852e904524d5854a15fdbb",
+  "base": "e154f96b9ea280a0b72c0dc56bebda8e5815f3e8",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "e93c3eba-1e60-4d85-b3ce-07c8a5f094d4"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts"
+  ],
+  "written_at": "2026-12-28T11:50:43.885496+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1340",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 81,
+      "title": "A backward clock correction can commit a partial final group and report completion",
+      "evidence": "[ordinary mistake] Fixed. The final question asks for what is there, not whether it is due, in the same transaction and under the same keys, and a throw rolls everything back. 84 clock schedules are right at the head; without the question the probe is red for all three kinds of pair. Forward again before the owners go, with writers left, ends in 23503 (consent_writers_friendship_id_account_id_fkey) and changes nothing, as the fix brief expects.",
+      "test": "bash data/t052-s4-o2/run.sh clock-head; bash data/t052-s4-o2/run.sh clock-control (clock.test.ts, v-clock-head.log, v-clock-control.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 198,
+      "title": "An unrelated schema's lock chain can release the concurrency test barrier",
+      "evidence": "[ordinary mistake] Fixed. The helper asks for the chain holder, first, second by the process ids of the holder and of the two sessions of the test. It cannot wait for ever: the poll ends after its 1 s, the checkout after 2.5 s. The tests that use it passed four times on the busy machine. Their assertions are unchanged.",
+      "test": "bash data/t052-s4-o2/run.sh order-1 (also order-2, order-3)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 27,
+      "title": "The work predicate shadows a caller's friendship alias t",
+      "evidence": "[ordinary mistake] Fixed. The outer aliases f, t, o, c, x, friendships, consents and pair_notice work; only consent_erase_row itself fails, with 42703 and not with a wrong answer.",
+      "test": "bash data/t052-s4-o2/run.sh clock-head (clock.test.ts, last case)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1640",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 425,
+      "title": "The strange-chain test passes for a helper that no longer checks the chain",
+      "evidence": "[ordinary mistake] The test calls chained(0, 0, 0). Process 0 blocks nobody, so any helper that looks at its first argument answers 0, whatever the strange chain does. With the link between the second session and the first taken out of the helper, this test and the three that use the helper stay green (4 passed, fault proven loaded), so nothing holds the part that makes the second session really wait. Ask with the three process ids of the strange chain instead: 1 for holder, one, two; 0 for holder, two, one; and 0 with this test's own holder in the first place. The helper itself is right.",
+      "test": "bash data/t052-s4-o2/run.sh helper_one_link (vitest.config.mts, fault-helper_one_link.log)",
+      "decision": null
+    }
+  ]
+}

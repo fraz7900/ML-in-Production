@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/friend-request-end.test.ts
+FAULT LOADED marks-always-written
+
+ ❯ src/friend-request-end.test.ts (34 tests | 1 failed) 5273ms
+   ❯ friend requests end by the stored line (34)
+     × skips already raised account rows and replays safely beside a second step 47ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  06:38:23
+   Duration  6.38s (tests 84%, transform 11%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step
+AssertionError: expected [ 'try_again', 'try_again' ] to include 'erased'
+ ❯ src/friend-request-end.test.ts:165:51
+    163|     await transact(suite.pool, async (db) => {
+    164|       await db.query("SELECT id FROM accounts WHERE id = ANY($1) FOR N…
+    165|       expect(await Promise.all([step(), step()])).toContain("erased");
+       |                                                   ^
+    166|     });
+    167|     expect(await step()).toBe("nothing_due");
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/friend-request-end.test.ts:163:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+SUMMARY marks-always-written | exit 1 | loaded true | AssertionError: expected [ 'try_again', 'try_again' ] to include 'erased'

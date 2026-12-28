@@ -1,0 +1,8 @@
+{"cases":88,"firstWord":{"try_again":1,"erased":87,"status written too late":8}}
+FAIL pending statusAccepted before FOR NO KEY UPDATE NOWAIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusAccepted before FOR UPDATE NOWAIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before FOR NO KEY UPDATE NOWAIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before FOR UPDATE NOWAIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+RESULT red 4
+
+SUMMARY status-not-compared | exit 0 | loaded true | 

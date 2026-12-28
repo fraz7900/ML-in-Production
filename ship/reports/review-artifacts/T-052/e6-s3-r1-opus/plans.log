@@ -1,0 +1,22 @@
+step ->  Index Scan using erase_line_pkey on erase_line  (actual time=0.031..0.031 rows=1 loops=1)
+   ->  Index Scan using friend_requests_erase_order on friend_requests r  (actual time=0.055..0.055 rows=1 loops=
+   Execution Time: 0.092 ms
+work ->  Seq Scan on friend_requests r  (actual time=0.028..0.028 rows=1 loops=1)
+   ->  Index Scan using erase_line_pkey on erase_line  (actual time=0.017..0.018 rows=1 loops=1)
+   Execution Time: 0.062 ms
+late ->  Seq Scan on friend_requests  (actual time=0.007..0.008 rows=1 loops=1)
+   Execution Time: 0.023 ms
+sweepDue ->  Bitmap Heap Scan on friend_requests  (actual time=2.847..2.847 rows=0 loops=1)
+   ->  Bitmap Index Scan on friend_requests_expiry  (actual time=0.371..0.371 rows=3333 loops=1)
+   Execution Time: 2.928 ms
+list ->  Index Scan using erase_line_pkey on erase_line  (actual time=0.007..0.008 rows=1 loops=1)
+   ->  Bitmap Heap Scan on friend_requests r  (actual time=0.044..0.106 rows=12 loops=1)
+   ->  Bitmap Index Scan on friend_requests_by_sender  (actual time=0.020..0.020 rows=20 loops=1)
+   ->  Bitmap Index Scan on friend_requests_by_recipient  (actual time=0.007..0.007 rows=20 loops=1)
+   Execution Time: 0.227 ms
+mark Index Scan using accounts_pkey on accounts a  (actual time=0.038..0.049 rows=2 loops=1)
+   ->  Index Only Scan using friend_requests_by_sender on friend_requests r  (actual time=0.010..0.011 rows=1 loo
+   ->  Index Scan using friend_requests_by_recipient on friend_requests r_1  (never executed)
+   ->  Index Scan using friend_requests_by_recipient on friend_requests r_2  (never executed)
+   Execution Time: 0.108 ms
+RESULT green

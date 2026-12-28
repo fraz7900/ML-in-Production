@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 9174ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 6185ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 3766ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 6328ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 4207ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 3164ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 4814ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 5684ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 2496ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 3914ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 4421ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 5088ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 3624ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 2794ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 13432ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 3360ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 3593ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 1980ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 1641ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 546: preserves exact microseconds across two consecutive 24-hour advances 2280ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 2469ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 21116ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 2725ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 1959ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 1923ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 3020ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 3347ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 2242ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 1837ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 2366ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 2371ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 3224ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 2525ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 1912ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > A: releases client exactly once with the expiry error when an answer arrives after the deadline 1570ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 2515ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 1833ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 3373ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing 1756ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly 2579ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 2221ms
+ ✓ src/safety/erase/chat-step.test.ts > caller guard for eraseChatStep > only safety/erase/loop.ts imports or calls eraseChatStep 65ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 57ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563) 3239ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 3151ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 1737ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 2061ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 3256ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses ended chat reports when erase_line row is missing (unknown is not allowed) 2380ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 2292ms
+ ✓ src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, refuses all 44ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 2881ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 4278ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 1756ms
+ ✓ src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 2951ms
+ ✓ src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 52ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 566ms
+
+ Test Files  10 passed (10)
+      Tests  57 passed (57)
+   Start at  06:41:29
+   Duration  197.98s (tests 97%, import 2%, transform 1%)
+

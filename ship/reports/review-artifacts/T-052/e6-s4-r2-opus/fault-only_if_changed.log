@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts
+FAULT LOADED only_if_changed
+
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 3873ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 5502ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 5999ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 4928ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 4096ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 4360ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 3822ms
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 3638ms
+   → expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 5844ms
+   → expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 5620ms
+   → expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [],
+      [],
+      [
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_cjTtsouT2zIMGPVm-DRAResO\",\"account_id\":\"acct_B1nN20BH-MOyG8CuwhVefTYN\",\"writer\":\"54d815af-997b-a146-fee0-3d3e682e2d49\",\"op\":\"05ccd17f-9e41-5d22-d4ce-9d289133c192\"}",
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [],
+      [
+        {
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed | 10 skipped (20)
+   Start at  06:39:48
+   Duration  49.20s (tests 97%, transform 2%, import 1%)
+

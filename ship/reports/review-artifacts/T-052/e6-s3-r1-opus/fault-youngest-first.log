@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/friend-request-end.test.ts
+FAULT LOADED youngest-first
+
+ ❯ src/friend-request-end.test.ts (34 tests | 1 failed) 6407ms
+   ❯ friend requests end by the stored line (34)
+     × retries a concurrent deletion of a different due request sharing an unmarked account 1059ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  06:38:04
+   Duration  7.48s (tests 87%, transform 9%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account
+Error: Timed out in waitUntil!
+ ❯ src/friend-request-end.test.ts:184:16
+    182|     const running = step();
+    183|     try {
+    184|       await vi.waitUntil(() => spy.mock.calls.some(([, , args]) => arg…
+       |                ^
+    185|       expect(await marks([...first.ids, second.ids[1]!])).toEqual(["no…
+    186|       await sql("UPDATE friend_requests SET expires_at = now() - inter…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+SUMMARY youngest-first | exit 1 | loaded true | Error: Timed out in waitUntil!

@@ -1,0 +1,69 @@
+registration refused, a second one says 400 {"error":"invalid_request"} idle 2 of 2
+registration refused, a second one says 429 {"error":"rate_limited"} idle 2 of 2
+registration refused, a second one says 400 {"error":"invalid_request"} idle 2 of 2
+registration refused, a second one says 429 {"error":"rate_limited"} idle 2 of 2
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/test-call-ends.ts:41
+  const person = async () => RegisterResponse.parse((await send("POST", "/v1/accounts", undefined, { installId: randomUUID(),
+                                              ^
+
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+    at Object.person (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/test-call-ends.ts:41:47)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async make (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s3-o/gaps.mts:66:20)
+    at async world (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s3-o/gaps.mts:74:46)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s3-o/gaps.mts:89:17)
+
+Node.js v24.21.0

@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/friend-request-end.test.ts
+FAULT LOADED late-at-48
+
+ ❯ src/friend-request-end.test.ts (34 tests | 2 failed) 8146ms
+   ❯ friend requests end by the stored line (34)
+     × checks both clocks at 49 with line age 50 42ms
+     × checks both clocks at 49 with line age 48 28ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 32 passed (34)
+   Start at  06:38:12
+   Duration  9.95s (tests 83%, transform 11%, import 6%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50
+AssertionError: expected [ { due: false, late: true } ] to deeply equal [ { due: false, late: false } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "due": false,
+-     "late": false,
++     "late": true,
+    },
+  ]
+
+ ❯ src/friend-request-end.test.ts:123:8
+    121|     const due = hours >= 48 && hours > cutoff;
+    122|     expect((await sql(`SELECT ${requestEraseWorkSql} AS due, ${request…
+    123|       .toEqual([{ due, late: hours >= 60 }]);
+       |        ^
+    124|     expect(await step()).toBe(due ? "erased" : "nothing_due");
+    125|     expect(await marks(ids)).toEqual([due ? "reached" : "no", "reached…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48
+AssertionError: expected [ { due: true, late: true } ] to deeply equal [ { due: true, late: false } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "due": true,
+-     "late": false,
++     "late": true,
+    },
+  ]
+
+ ❯ src/friend-request-end.test.ts:123:8
+    121|     const due = hours >= 48 && hours > cutoff;
+    122|     expect((await sql(`SELECT ${requestEraseWorkSql} AS due, ${request…
+    123|       .toEqual([{ due, late: hours >= 60 }]);
+       |        ^
+    124|     expect(await step()).toBe(due ? "erased" : "nothing_due");
+    125|     expect(await marks(ids)).toEqual([due ? "reached" : "no", "reached…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+SUMMARY late-at-48 | exit 1 | loaded true | AssertionError: expected [ { due: false, late: true } ] to deeply equal [ { due: false, late: false } ] / AssertionError: expected [ { due: true, late: true } ] to deeply equal [ { due: true, late: false } ]

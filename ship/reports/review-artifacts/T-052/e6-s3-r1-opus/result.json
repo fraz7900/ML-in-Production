@@ -1,0 +1,57 @@
+{
+ "head": "8c3827630bce837a49372b9af74244a0473169e6",
+ "base": "ef0b726af9203f2bae7fdfe6f66ea7a8c257c91e",
+ "verdict": "PASS",
+ "summary": "PASS. Opus O, T-052 E6 S3, round 1 (full). No BLOCKER, no MAJOR, four MINOR. Unknown request against an id that never existed: 576 answers the same in status, body and headers. accountUsage: 1,608 comparisons between a world that is erased step by step and one that is kept, all equal; 264 cases with another writer in every gap between the statements of the step, all equal and without a deadlock. Scoped tests: 133 files, 2,055 tests green. The changed older test of F-T-048-31 still goes red (503 for 204) with the old table rewrite in 029 and is green in the control. Of 11 planted faults 7 were caught by the slice's tests; the 4 others are findings 1440 and 1441, where the code itself is right.",
+ "previous": {},
+ "findings": [
+  {
+   "id": "F-T-052-1440",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/tell.ts",
+   "line": 41,
+   "title": "No test holds the silence about an unknown request after a staff decision, a block or a closing",
+   "evidence": "[ordinary mistake] The code is right: at 49 h nobody is told in any of the three, at 47 h they are (answers.mts, part 4). But three faults, each loaded, leave the tests green (97 of 97): the condition taken out of FRIEND_SQL (tell.ts:41), and `known` always true in cancelRequests (friends.ts:162) and in endRequestsOf (friends.ts:176). Only the sweep has a test. Point 3 of the brief names all of them.",
+   "test": "node data/t052-s3-o/fault.mjs staff-tells-unknown | block-tells-unknown | closing-tells-unknown; bash data/t052-s3-o/probe.sh answers.mts",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1441",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/request-step.ts",
+   "line": 31,
+   "title": "No test holds the comparison of the request's status under the lock",
+   "evidence": "[ordinary mistake] `AND status = $2` is what makes it safe to read the mark without a lock. Without it the 34 tests of the slice stay green, but 4 of 88 cases of my gap probe lose `used` of the recipient (pending becomes accepted or declined between the first read and the lock). No writer in src does that today to a request that is due: all of them store `expired`. So it is a guard for later, and one that a later change could take out unseen.",
+   "test": "node data/t052-s3-o/fault.mjs status-not-compared; node data/t052-s3-o/fault.mjs status-not-compared gaps",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1442",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/friend-request-end.test.ts",
+   "line": 171,
+   "title": "The step beside the other writers, and killed in between, is proven only in the builder's scratch",
+   "evidence": "[ordinary mistake] The brief lists as tests: the step beside the sweep, a block, a closing, a profile save and a replacement in both orders, and killed after each transaction. In the repository only two steps beside each other are tested; the rest is order.mts and kill.mts, which are not committed. My own 264 cases found nothing wrong, so this is about later changes only. The limit of 350 lines explains it; S6 or the third author's test can take it.",
+   "test": "bash data/t052-s3-o/probe.sh gaps.mts pending | accepted | declined",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1443",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+   "line": 30,
+   "title": "With the stored line more than 14 days ahead of the clock, a new request is unknown at once",
+   "evidence": "[missing context] Seen with the line 15 days ahead: 201, then in no list, 404 for an action, and 409 when asked again, until its 14 days are over. With the line up to 13 days ahead everything is as usual. Not reachable in ordinary running: the line moves by itself only to the database clock less 48 h and never by more than 24 h at once, so the database clock must have been over 16 days ahead, an operator must have run `erase go-on` in that state, and the clock must then have been set back. Nobody using the app can cause it, nothing is deleted wrongly (the step also asks the clock), and erase_waits_for_clock is logged all the time. No acceptance point is broken.",
+   "test": "bash data/t052-s3-o/probe.sh answers.mts (part 2)",
+   "decision": null
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ ../../../../data/t052-s4-o2/cost.test.ts > costs a few index reads on a clean pair
+ ↓ ../../../../data/t052-s4-o2/cost.test.ts > stands inside the limit of the whole call: a slow question throws, and nothing is committed
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s4-o2/cost.test.ts [ ../../../../data/t052-s4-o2/cost.test.ts ]
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ ../../../../data/t052-s4-o2/cost.test.ts:15:3
+     13|   const { pool } = suite;
+     14|   await seedAccounts(pool);
+     15|   await pool.query(`INSERT INTO friendships (id, account_a, account_b,…
+       |   ^
+     16|     SELECT 'fshp_many_' || g, 'acct_a', 'acct_b', clock_timestamp() - …
+     17|       clock_timestamp() - interval '55 hours' FROM generate_series(1, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 336, severity: 'ERROR', code: '57014', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "INSERT INTO consent_owners (friendship_id, account_id) VALUES (NEW.id, NEW.account_a), (NEW.id, NEW.account_b)
+  ON CONFLICT DO NOTHING"
+PL/pgSQL function consent_owners_for_friendship() line 3 at SQL statement', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 skipped (2)
+   Start at  06:39:31
+   Duration  16.84s (tests 90%, transform 7%, import 3%)
+

@@ -1,0 +1,10 @@
+{"cases":88,"firstWord":{"erased":71,"try_again":17}}
+FAIL pending statusAccepted before UPDATE accounts a SET used: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusAccepted before DELETE FROM friend_requests: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusAccepted before SET CONSTRAINTS: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusAccepted before COMMIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before UPDATE accounts a SET used: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before DELETE FROM friend_requests: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before SET CONSTRAINTS: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+FAIL pending statusDeclined before COMMIT: [{"used":true,"recent":1},{"used":false,"recent":0}] instead of [{"used":true,"recent":1},{"used":true,"recent":1}]
+RESULT red 8
