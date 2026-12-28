@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "a3d7a0135d572a4fcb8d1831d74fc0d62236746d",
+  "base": "4388550f1455b35c4ced7575abcd1376f2fe5636",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d6de2105-a4ef-4655-b17a-458c230f0861"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-28T16:18:22.627559+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-220",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 226,
+      "title": "The counter batch test cannot detect a lost owner join",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "Evidence kept locally with the design of T-056.",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-221",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 218,
+      "title": "The late warning tests miss an old mark that the erase line has yet to pass",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "Evidence kept locally with the design of T-056.",
+      "decision": null
+    }
+  ]
+}
