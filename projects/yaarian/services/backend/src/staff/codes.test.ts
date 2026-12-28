@@ -136,7 +136,8 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
               }
               return origQuery(...args);
             },
-            release: () => client.release(),
+            // The program says here to throw away a connection that is left inside its transaction: say it on.
+            release: (discard?: boolean) => client.release(discard),
           });
         },
       } as unknown as Services["pool"];

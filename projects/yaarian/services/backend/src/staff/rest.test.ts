@@ -11,8 +11,7 @@ import { ago, readFixtures } from "./test-read-fixtures.js";
 const PHONE = "33333333-3333-4333-8333-333333333333";
 const OTHER_PHONE = "44444444-4444-4444-8444-444444444444";
 
-type PlanNode = { "Relation Name"?: string; "Actual Rows": number; "Actual Loops": number;
-  "Rows Removed by Filter"?: number; "Rows Removed by Index Recheck"?: number; Plans?: PlanNode[] };
+type PlanNode = { "Actual Rows": number; "Actual Loops": number; Plans?: PlanNode[] } & Record<string, unknown>;
 
 describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
   const t = readFixtures();
@@ -82,7 +81,7 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     await loader.query("ANALYZE accounts, reports, blocks");
   }
 
-  // The rows read from tables by every look that `run` sends, by running each look once more under EXPLAIN.
+  // The rows gone through by every look that `run` sends, by running each look once more under EXPLAIN.
   async function rowsRead<T>(loader: Client, run: () => Promise<T>): Promise<{ result: T; rows: number }> {
     const spy = vi.spyOn(Client.prototype, "query");
     let result: T;
@@ -98,16 +97,20 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
       const { text, values: given = values } = typeof query === "string" ? { text: query, values } : query as QueryConfig;
       // Every look that names one of the three tables, also one that begins with a comment.
       const look = text.replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)+/, "");
-      if (!/^(SELECT|WITH)\b/i.test(look) || !/\b(accounts|reports|blocks)\b/.test(look)) continue;
+      if (!/^(SELECT|WITH)\b/i.test(look) || !/\b(accounts|reports|blocks)\b/i.test(look)) continue;
       const plan = await loader.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${text}`, given as unknown[]);
       rows += readByPlan((plan.rows[0]["QUERY PLAN"] as { Plan: PlanNode }[])[0]!.Plan);
     }
     return { result, rows };
   }
 
-  const readByPlan = (node: PlanNode): number => (node["Relation Name"] === undefined ? 0 : (node["Actual Rows"]
-    + (node["Rows Removed by Filter"] ?? 0) + (node["Rows Removed by Index Recheck"] ?? 0)) * node["Actual Loops"])
-    + (node.Plans ?? []).reduce((sum, child) => sum + readByPlan(child), 0);
+  // What each step of a plan returned or threw out, for each time it ran. Every step, whatever it is called: rows that
+  // were gathered first and are gone through again stand in no table's step.
+  const readByPlan = (node: PlanNode): number => {
+    const dropped = Object.entries(node).filter(([key]) => key.startsWith("Rows Removed by"));
+    const own = dropped.reduce((sum, [, rows]) => sum + Number(rows), node["Actual Rows"]) * node["Actual Loops"];
+    return (node.Plans ?? []).reduce((sum, child) => sum + readByPlan(child), own);
+  };
 
   const MOST_ROWS = 200_000;
 
@@ -125,8 +128,8 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     }
   });
 
-  // What it reads, not how long it takes, says that only the ten shown are counted for: about 85,000 rows, and millions
-  // if all 800 were.
+  // What it goes through, not how long it takes, says that only the ten shown are counted for: about 88,000 rows, and
+  // over 3 million if all 800 were.
   it("answers the last page of 800 barred people, counting for its ten only", { timeout: 120_000 }, async () => {
     const loader = new Client({ connectionString: t.url });
     await loader.connect();
