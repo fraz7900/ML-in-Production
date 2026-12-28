@@ -9,11 +9,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { lockAccountForStatus, lockMembership, one, transact } from "../db.js";
 import { checkedFriendship } from "../friends.js";
 import { HttpError } from "../http.js";
+import { createLogging } from "../logging.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import type { Kind } from "./kinds.js";
-import { createFileStore, type Held } from "./store.js";
+import { createFileStore, mark, type Change, type Held } from "./store.js";
 
 const KEY = "SECRETKEY_SECRETKEY_01", CONTENT = Buffer.from("PRIVATE-BYTES of one person");
+const key = (n: number) => `SECRETKEY_SECRETKEY_0${n}`;
 const ONE = { files: 1, bytes: 1, days: 1, uses: 1 }, NOTHING = { files: 0, bytes: 0, days: 0, uses: 0 };
 const CLEAR = "DELETE FROM files; DELETE FROM file_days; DELETE FROM uses";
 const outcome = (act: () => unknown) => Promise.resolve().then(act)
@@ -52,7 +54,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   afterEach(async () => { await suite.pool.query(CLEAR); });
 
   const storeOn = (pool: Pool = suite.pool, ...kinds: Kind[]) =>
-    createFileStore({ pool, kinds: kinds.length ? kinds : [trial, loose] });
+    createFileStore({ pool, kinds: kinds.length ? kinds : [trial, loose], maxTotalMb: 100, warn: () => {} });
   const stored = async () => (await suite.pool.query(`SELECT (SELECT count(*) FROM files)::int AS files,
     (SELECT count(*) FROM file_bytes)::int AS bytes, (SELECT coalesce(sum(n), 0) FROM file_days)::int AS days,
     (SELECT count(*) FROM uses)::int AS uses`)).rows[0];
@@ -69,8 +71,34 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       friendship: await befriend(friend), second: await befriend(other) };
   }
   type People = Awaited<ReturnType<typeof people>>;
-  const save = (p: People, store = storeOn(), { bytes = CONTENT, target = p.friendship, kind = "trial" } = {}) =>
-    store.keep(store.take(kind, { target, key: KEY, bytes }), p.session);
+  const save = (p: People, store = storeOn(),
+    { bytes = CONTENT, target = p.friendship, kind = "trial", key = KEY } = {}) =>
+    store.keep(store.take(kind, { target, key, bytes }), p.session);
+  // A store with a total of so many bytes, and the lines it writes to the log, as the server writes them.
+  function sized(total: number, kind: Kind = trial) {
+    const lines: string[] = [];
+    const warn = createLogging((line) => lines.push(line)).warnNotice;
+    return { lines, store: createFileStore({ pool: suite.pool, kinds: [kind], maxTotalMb: total / 2 ** 20, warn }) };
+  }
+  // A file of so many bytes that is already there, without a count.
+  async function filled(owner: string, size: number) {
+    const id = newOpaqueId("fil");
+    await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, decode(repeat('00', $3::int), 'hex')))
+      INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $2, 'trial', $1, '', $3::int)`,
+    [id, owner, size]);
+    return id;
+  }
+  // A closed account in the same line as `member`.
+  async function lineOf(member: string) {
+    const closed = newOpaqueId("acct");
+    await suite.pool.query("UPDATE accounts SET line_id = gen_random_uuid() WHERE id = $1", [member]);
+    await suite.pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult, status, closed_at, line_id)
+      SELECT $1, $1, '2026-12-16', true, 'closed', now(), line_id FROM accounts WHERE id = $2`, [closed, member]);
+    return closed;
+  }
+  const marked = (id: string, change: Change) => transact(suite.pool, (db) => mark(db, id, change));
+  const row = async (id: string) => (await suite.pool.query<Record<"removed_at" | "replaced_at" | "taken_down_at", Date | null>>(
+    "SELECT removed_at, replaced_at, taken_down_at FROM files WHERE id = $1", [id])).rows[0]!;
   const signOut = (p: People) => suite.pool.query("DELETE FROM sessions WHERE account_id = $1", [p.me]);
   const block = (p: People) => suite.pool.query("INSERT INTO blocks VALUES ($1, $2)", [p.friend, p.me]);
 
@@ -267,7 +295,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
 
   it("ends after 5 s in all", async () => {
     const p = await people();
-    // Four short statements: each is within its own cap, and together they are longer than the whole save may take.
+    // Three short statements: each is within its own cap, and together they are longer than the whole save may take.
     const slow: Kind = { ...trial, use: async (db) => { for (const s of [2, 2, 2]) await db.query(`SELECT pg_sleep(${s})`); } };
     const began = performance.now();
     expect(await outcome(() => save(p, storeOn(suite.pool, slow)))).toBe("503 internal");
@@ -341,5 +369,136 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const seen = errors.map((error) => inspect(error, { showHidden: true, depth: 8 })).join() + written.join();
     const secrets = ["PRIVATE", CONTENT.toString("hex").slice(0, 14), "50 52 49 56", "SECRETKEY", digest as string];
     for (const secret of secrets) expect(seen).not.toContain(secret);
+  });
+
+  it("does not let a refusal of `parties` answer ahead of the sign-in", async () => {
+    const p = await people();
+    const refuses: Kind = { ...trial, parties: async () => { throw new HttpError(409, "conflict"); } };
+    const ask = (kind: Kind = refuses) => outcome(() => save(p, storeOn(suite.pool, kind)));
+    expect(await ask()).toBe("409 conflict");
+    // Refused once, then naming two people: their keys are not held.
+    let asked = 0;
+    const once: Kind = { ...trial, parties: async (...args) =>
+      asked++ ? trial.parties(...args) : refuses.parties(...args) };
+    expect(await ask(once)).toBe("404 not_found");
+    await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [p.me]);
+    expect(await ask()).toBe("403 suspended");
+    await signOut(p);
+    expect(await ask()).toBe("401 unauthorized");
+    // What is not a refusal stays an error of the server.
+    expect(await ask({ ...trial, parties: async () => { throw new Error("broken"); } })).toBe("503 internal");
+    expect(await stored()).toEqual(NOTHING);
+  });
+
+  it("takes the kind's new files of a day, counted for the line with its closed accounts", async () => {
+    const p = await people(), closed = await lineOf(p.me), theirs = await lineOf(p.friend);
+    // 8 of 10 are used by the line. Yesterday's, another kind's and another line's do not count.
+    await suite.pool.query(`INSERT INTO file_days (owner_id, kind, day, n)
+      SELECT owner, kind, (now() AT TIME ZONE 'UTC')::date - ago, n FROM (VALUES ($1, 'trial', 0, 8),
+        ($1, 'trial', 1, 99), ($1, 'trial2', 0, 99), ($2, 'trial', 0, 99)) AS v (owner, kind, ago, n)`, [closed, theirs]);
+    const first = await save(p);
+    expect(await outcome(() => save(p, storeOn(), { key: key(2) }))).toMatch(/^fil_/);
+    expect(await outcome(() => save(p, storeOn(), { key: key(3) }))).toBe("429 rate_limited");
+    expect(await save(p)).toBe(first);
+    expect(await stored()).toMatchObject({ files: 2, bytes: 2, uses: 2, days: 8 + 99 + 99 + 99 + 2 });
+  });
+
+  it("gives a line 2 % of the total, closed accounts counted, another line not", async () => {
+    const p = await people(), closed = await lineOf(p.me), theirs = await lineOf(p.friend);
+    const { store } = sized(10_000); // the share is 200 bytes
+    await filled(theirs, 500);
+    await filled(closed, 200 - CONTENT.length);
+    const first = await save(p, store);
+    const over = () => save(p, store, { key: key(2), bytes: Buffer.alloc(1) });
+    expect(await outcome(over)).toBe("429 rate_limited");
+    expect(await save(p, store)).toBe(first);
+    expect(await stored()).toMatchObject({ files: 3, days: 1, uses: 1 });
+  });
+
+  it.each([["a kind of the last tenth", true, 10_000], ["any other kind", false, 9_000]] as const)(
+    "fills the store for %s to its limit and not one byte more", async (_, lastTenth, limit) => {
+      const p = await people();
+      const { store, lines } = sized(10_000, { ...trial, lastTenth });
+      await filled(p.friend, limit - CONTENT.length);
+      const first = await save(p, store);
+      const over = () => outcome(() => save(p, store, { key: key(2), bytes: Buffer.alloc(1) }));
+      expect([await over(), await over()]).toEqual(["503 files_full", "503 files_full"]);
+      expect(await save(p, store)).toBe(first);
+      expect(await stored()).toMatchObject({ files: 2, days: 1, uses: 1 });
+      // Each word once, with nothing beside it.
+      expect(lines).toEqual(['{"error":"files_nearly_full"}\n', '{"error":"files_full"}\n']);
+    });
+
+  it("says nearly full from 80 % on, and not below", async () => {
+    const p = await people();
+    const { store, lines } = sized(10_000);
+    await filled(p.friend, 8_000 - CONTENT.length - 1);
+    await save(p, store);
+    expect(lines).toEqual([]);
+    await save(p, store, { key: key(2), bytes: Buffer.alloc(1) });
+    expect(lines).toEqual(['{"error":"files_nearly_full"}\n']);
+  });
+
+  it("sums with the day that the counter gave, not with the clock's", async () => {
+    // As if midnight had passed between the two: the counter's row is a day behind the clock.
+    await suite.pool.query(`CREATE FUNCTION day_before() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN NEW.day := NEW.day - 1; RETURN NEW; END $$;
+      CREATE TRIGGER day_before BEFORE INSERT ON file_days FOR EACH ROW EXECUTE FUNCTION day_before()`);
+    try {
+      const p = await people(), store = storeOn(suite.pool, { ...trial, perDay: 1 });
+      await save(p, store);
+      expect(await outcome(() => save(p, store, { key: key(2) }))).toBe("429 rate_limited");
+    } finally {
+      await suite.pool.query("DROP TRIGGER day_before ON file_days; DROP FUNCTION day_before()");
+    }
+  });
+
+  it("sets a mark once, the person's only for the owner, and empties only the takedown", async () => {
+    const p = await people();
+    const id = await save(p);
+    const all = async (...changes: Change[]) => {
+      const answers: string[] = [];
+      for (const change of changes) answers.push(await marked(id, change));
+      return answers;
+    };
+    const remove: Change = { change: "remove", owner: p.me }, replace: Change = { change: "replace", owner: p.me };
+    const down: Change = { change: "takeDown" }, undo: Change = { change: "restore" };
+    expect(await all({ ...remove, owner: p.friend }, { ...replace, owner: p.friend })).toEqual(["no_file", "no_file"]);
+    expect(await all(down, undo, undo, down)).toEqual(["set", "set", "stood", "set"]);
+    expect(await all(remove, replace)).toEqual(["set", "set"]);
+    const before = await row(id);
+    expect(await all(remove, replace, down)).toEqual(["stood", "stood", "stood"]);
+    expect(await row(id)).toEqual(before);
+    expect(await all(undo)).toEqual(["set"]);
+    expect(await save(p)).toBe(id);
+    expect(await row(id)).toEqual({ ...before, taken_down_at: null });
+    const none = newOpaqueId("fil");
+    expect(await Promise.all([remove, replace, down, undo].map((change) => marked(none, change))))
+      .toEqual(["no_file", "no_file", "no_file", "gone"]);
+    const broken = { query: async () => { throw new Error(CONTENT.toString()); } } as unknown as PoolClient;
+    expect(await outcome(() => mark(broken, id, down))).toBe("503 internal");
+  });
+
+  it.each([["removed_at", "47 hours 59 minutes", "set"], ["removed_at", "48 hours 1 minute", "gone"],
+    ["replaced_at", "48 hours 1 minute", "gone"], ["taken_down_at", "71 hours 59 minutes", "set"],
+    ["taken_down_at", "72 hours 1 minute", "gone"]])(
+    "undoes a takedown only before the earliest deadline: %s for %s is %s", async (column, age, expected) => {
+      const id = await filled((await people()).me, 5);
+      await suite.pool.query("UPDATE files SET taken_down_at = now() WHERE id = $1", [id]);
+      await suite.pool.query(`UPDATE files SET ${column} = now() - $2::interval WHERE id = $1`, [id, age]);
+      expect(await marked(id, { change: "restore" })).toBe(expected);
+      expect((await row(id)).taken_down_at === null).toBe(expected === "set");
+    });
+
+  it("marks with the database's clock", async () => {
+    const id = await filled((await people()).me, 5);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2000-01-01T00:00:00Z") });
+    try {
+      await marked(id, { change: "takeDown" });
+    } finally {
+      vi.useRealTimers();
+    }
+    const recent = "SELECT 1 FROM files WHERE id = $1 AND taken_down_at > now() - interval '1 minute'";
+    expect((await suite.pool.query(recent, [id])).rowCount).toBe(1);
   });
 });

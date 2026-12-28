@@ -18,9 +18,10 @@ const kind = (name: string, maxBytes: number): Kind => ({ name, maxBytes, perDay
   parties: async () => [], rule: async () => {}, use: async () => {} });
 // Any use of this pool would throw.
 const pool = {} as Pool;
+const settings = { pool, maxTotalMb: 1, warn: () => {} };
 
 describe("T-056 A3: take", () => {
-  const store = createFileStore({ pool, kinds: [kind("small", 1_000), kind("huge", 10 ** 9)] });
+  const store = createFileStore({ ...settings, kinds: [kind("small", 1_000), kind("huge", 10 ** 9)] });
   // What `take` answers: what it gave back, or the error it threw.
   function take(name: string, bytes: Buffer, key = KEY, from = store): unknown {
     try {
@@ -49,7 +50,7 @@ describe("T-056 A3: take", () => {
 
   it("knows no kind of its own", () => {
     expect(KINDS).toEqual([]);
-    expect(word(take("small", Buffer.alloc(1), KEY, createFileStore({ pool })))).toBe("404 not_found");
+    expect(word(take("small", Buffer.alloc(1), KEY, createFileStore(settings)))).toBe("404 not_found");
   });
 
   it("gives back nothing that shows what it took", () => {

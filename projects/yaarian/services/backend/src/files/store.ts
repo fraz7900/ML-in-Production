@@ -82,7 +82,14 @@ async function save(db: PoolClient, { kind, target, key, bytes, digest }: Taken,
   return id;
 }
 
-export function createFileStore({ pool, kinds = KINDS }: { pool: Pool; kinds?: readonly Kind[] }) {
+export type Change = { change: "remove" | "replace"; owner: string } | { change: "takeDown" | "restore" };
+export async function mark(_db: PoolClient, _fileId: string, _change: Change): Promise<"set" | "stood" | "no_file" | "gone"> {
+  throw new Error("not built");
+}
+
+export function createFileStore({ pool, kinds = KINDS }: {
+  pool: Pool; kinds?: readonly Kind[]; maxTotalMb: number; warn: (code: "files_full" | "files_nearly_full") => void;
+}) {
   const takenBy = new WeakMap<Held, Taken>();
   return {
     /** Refuses before the database is asked. */
