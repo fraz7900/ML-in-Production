@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/rest.test.ts (10 tests | 1 failed | 9 skipped) 2584ms
+   ❯ the rest of what a reader is told (10)
+     × counts the rows of a gathered list each time they are gone through 2106ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > counts the rows of a gathered list each time they are gone through
+AssertionError: expected 9000 to be greater than 200000
+ ❯ src/staff/rest.test.ts:122:75
+    120|       const gathered = `WITH targets AS MATERIALIZED (SELECT target FR…
+    121|         SELECT (SELECT count(*) FROM targets WHERE target = a.id) FROM…
+    122|       expect((await rowsRead(loader, () => loader.query(gathered))).ro…
+       |                                                                           ^
+    123|     } finally {
+    124|       await loader.end();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  12:34:06
+   Duration  3.74s (tests 71%, transform 15%, import 14%)
+
