@@ -7331,3 +7331,6 @@ T2 (an old friend call is no longer known once its pair ended before the line) i
 
 ### Log 2026-12-27 23:37 (T-052 T2 built, in review)
 T2 is built by Sonnet `18587748` (claude5): head `65dbf8e250c9d0dd399e260ff8566c3259f2557a` on `agent/T-052-t2-old-calls-404`, red commit `841078f6` first, evidence `T-052/e6-t2-build/`. I read the whole change. 333 added lines, 309 of them tests: accepted. The builder changed one line of an older test (F7 case 8: the token door answers 404 instead of 403, 49 hours after a block); approved afterwards, it is the rule of this slice. My full run has begun; a fresh Opus review starts on claude5, brief `T-052/e6-t2-review-brief.md`.
+
+### Log 2026-12-27 23:38 (T-052 S4 begins; T2's review has its go)
+S4 (the consent step, without a caller; `ERASING=all` stays refused) goes to a fresh Sonnet on claude5, brief `T-052/e6-s4-brief.md`, branch `agent/T-052-s4-consent-step` from S1's `997675bb9a956f23bce69dc1532e12d3e8bf08cb` joined with T1's `09bc5e81b64b9492c1df252bdde52e85fc13d47e`. Both bases passed Opus, their Astra reviews are outstanding: if one asks for a repair, it is merged into S4 before S4's own review ends. Not Helium or Sol for the same reasons as T2. The Opus review of T2 (`bbfa6add`) has its go at `65dbf8e250c9d0dd399e260ff8566c3259f2557a`. Review ids for S4: Opus F-T-052-1320 to 1339, Astra 1340 to 1359.
