@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 468: unknown-block-is-no, own-line-hidden, and falseReports vs noBreach counts 2ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 622: SIGCONT clears letters typed before Ctrl-Z so they are never submitted unseen 3ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it 384ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows 162ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 bar-is-any-line: person barred a second time is liftable from the menu 1228ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 expected-no-until (loseEnd): mismatched expected.until returns changed 568ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 confirm-never-newer / newer-unsaid-in-bar / lift-newer-unsaid / end-unsaid-in-bar 630ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories 2165ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter 70ms
+ × projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at) 465ms
+   → expected undefined to be close to 1798356189738, received difference is NaN, but expected 500
+ × projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 74ms
+   → expected null to deeply equal { since: Any<Date>, until: null, …(2) }
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored 48ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question 45ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader 66ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 479: confirmation screen prints the exact person-reads line for suspend and ban 559ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 2ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 491: end judged AFTER writeStaffLog rolls back both status and staff_log row 343ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 662: closeForPerson notifies ENDED_CHANNEL with decided immediately 514ms
+ × projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 382ms
+   → expected undefined to be false // Object.is equality
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 489ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone 1377ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 565ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 365ms
+ ✓ projects/yaarian/services/backend/src/staff/read-shape.test.ts > the shape of what staff see > gives out no value of any other column, row or account 981ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 414ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 513ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 352ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 309ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 389ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 376ms
+ × projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 354ms
+   → expected undefined to be false // Object.is equality
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 431ms
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  4 failed | 29 passed (33)
+   Start at  02:23:03
+   Duration  14.91s (tests 91%, import 5%, transform 4%)
+
+
+FAULT-LOADED always_null report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts:143:60
+    141|     const id = await t.report(a, b);
+    142|     const view = await t.shown(readReport(t.pool, staff, id));
+    143|     expect((view.friendship as Friendship | null)?.closed).toBe(false);
+       |                                                            ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing)
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts:107:60
+    105|     const id = await t.report(a, living);
+    106|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+    107|     expect((view.friendship as Friendship | null)?.closed).toBe(false);
+       |                                                            ^
+    108|     expect((view.friendship as Friendship | null)?.until).not.toBeNull…
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at)
+AssertionError: expected undefined to be close to 1798356189738, received difference is NaN, but expected 500
+ ❯ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts:174:75
+    172|     const view = await readReport(t.pool, staff, id, { confirmed: true…
+    173|     if (view.answer !== "shown") throw new Error("expected shown");
+    174|     expect((view.view.friendship as Friendship | null)?.until?.getTime…
+       |                                                                           ^
+    175|   });
+    176|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first
+AssertionError: expected null to deeply equal { since: Any<Date>, until: null, …(2) }
+
+- Expected:
+{
+  "closed": false,
+  "hiddenWhileBarred": false,
+  "since": Any<Date>,
+  "until": null,
+}
+
++ Received:
+null
+
+ ❯ projects/yaarian/services/backend/src/staff/truth.test.ts:161:41
+    159|     await accept(b);
+    160|     const id = await report(a, b);
+    161|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+       |                                         ^
+    162|     expect((await people.block(a, b)).statusCode).toBe(204);
+    163|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

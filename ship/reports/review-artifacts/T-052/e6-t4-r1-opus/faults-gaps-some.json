@@ -1,0 +1,50 @@
+[
+ {
+  "name": "q_order",
+  "loaded": 2,
+  "red": 1,
+  "tests": [
+   "T4: properties without a test > q_order: asks when both steps commit just before the rows are read 548ms"
+  ],
+  "where": [
+   "gaps.test.ts:51"
+  ],
+  "total": "Tests  1 failed | 3 passed (4)"
+ },
+ {
+  "name": "view_order",
+  "loaded": 2,
+  "red": 1,
+  "tests": [
+   "T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read 363ms"
+  ],
+  "where": [
+   "gaps.test.ts:58"
+  ],
+  "total": "Tests  1 failed | 3 passed (4)"
+ },
+ {
+  "name": "only_closed",
+  "loaded": 1,
+  "red": 1,
+  "tests": [
+   "T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed 414ms"
+  ],
+  "where": [
+   "gaps.test.ts:67"
+  ],
+  "total": "Tests  1 failed | 3 passed (4)"
+ },
+ {
+  "name": "interests_of_living",
+  "loaded": 1,
+  "red": 1,
+  "tests": [
+   "T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor 374ms"
+  ],
+  "where": [
+   "gaps.test.ts:80"
+  ],
+  "total": "Tests  1 failed | 3 passed (4)"
+ }
+]

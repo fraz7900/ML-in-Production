@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > in 200 random worlds nobody who was asked, and no friendship that was shown, is lost without a word
+{"shown -> cannot_tell":58,"you_know_them -> you_know_them":81,"shown -> shown":30,"you_know_them -> cannot_tell":31}
+
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > in 200 random worlds nobody who was asked, and no friendship that was shown, is lost without a word 46471ms
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: both steps before the rows are read
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: both steps between the two reads
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: the last step commits between the two reads while the profile was erased before
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the line about the two: both steps commit just before its row is read
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the line about the two: both steps commit between its two reads, no row was ever there
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > control: if the last step committed before the profile step, both reads would find nothing
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > a rolled back profile step changes nothing
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > next of the pair: asked again, a no returns to the open one, Enter reads again without a question or a line
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the profile goes, then the row, while the report is open: the line changes, no question, no second log line
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the question changes under the reader: the row goes while the first one stands (yes and no)
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the report itself goes while the new question stands: said so, no line, and the menu goes on
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > no line, no text: a log line that cannot be stored shows nothing after a yes to the new question
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > a person erased while suspended: asked, and what the screen then says
+ ↓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 14 skipped (15)
+   Start at  01:57:05
+   Duration  48.92s (tests 99%, import 1%)
+

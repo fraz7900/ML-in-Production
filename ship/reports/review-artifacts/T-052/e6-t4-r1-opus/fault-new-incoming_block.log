@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 534ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 613ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account 451ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter 1342ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person 1099ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone 1106ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone 775ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody 1328ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader 655ms
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false) 551ms
+   → expected 'cannot_tell' to be 'shown' // Object.is equality
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true) 419ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 466ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one 402ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one 390ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one 383ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends 357ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier 425ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends 554ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased 330ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false) 407ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 354ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns 1294ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns 1314ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  02:19:27
+   Duration  17.63s (tests 96%, transform 3%, import 1%)
+
+
+FAULT-LOADED incoming_block report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false)
+AssertionError: expected 'cannot_tell' to be 'shown' // Object.is equality
+
+Expected: "shown"
+Received: "cannot_tell"
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:88:63
+     86|     await t.block(p.about, p.me);
+     87|     await t.block(p.by, p.me);
+     88|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(bef…
+       |                                                               ^
+     89|   });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

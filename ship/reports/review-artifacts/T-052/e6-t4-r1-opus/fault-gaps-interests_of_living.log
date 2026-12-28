@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > q_order: asks when both steps commit just before the rows are read 394ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read 346ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed 337ms
+ × data/t052-t4-o/gaps.test.ts > T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor 374ms
+   → expected [ false, false ] to deeply equal [ true, false ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  02:24:03
+   Duration  3.45s (tests 72%, transform 19%, import 9%)
+
+
+FAULT-LOADED interests_of_living report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-t4-o/gaps.test.ts > T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor
+AssertionError: expected [ false, false ] to deeply equal [ true, false ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    false,
+  ]
+
+ ❯ data/t052-t4-o/gaps.test.ts:80:59
+     78|     const says = async (id: string) => reportScreen(await t.shown(read…
+     79|       .includes("Interests and languages of the reported account: not …
+     80|     expect([await says(aboutOld), await says(aboutNext)]).toEqual([tru…
+       |                                                           ^
+     81|   });
+     82| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

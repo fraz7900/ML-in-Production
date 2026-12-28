@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "9378616eb92c4ff133825aa52eef09637aca84f5",
+  "base": "f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "2eb9c717-501f-47ab-a04c-a174fb9394b2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-28T07:27:06.597207+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1480",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/asked-erased.test.ts",
+      "line": 91,
+      "title": "Four true properties of the slice have no test: both read orders, an account erased while suspended, and whose interests are not stored",
+      "evidence": "[ordinary mistake] asked-erased.test.ts stays 23 of 23 green with each of these faults, each proven loaded: (a) questionFor reads the erased profiles before the rows (report.ts:115 says why the order matters; the test at line 91 deletes the row AFTER it was read, so it cannot see the order); (b) the same swap in viewOf (report.ts:71); (c) anyErased also asks for status = 'closed', which loses an account that was deleted while suspended: it is erased and never closed; (d) profileErased taken from the living successor instead of the reported account. With (a) both steps committing between the two reads show the report without a question. The code at the head is right in all four; only the tests are missing. gaps.test.ts has one test for each, green at the head and red with exactly its own fault.",
+      "test": "data/t052-t4-o/gaps.test.ts; node data/t052-t4-o/run-faults.mjs gaps q_order view_order only_closed interests_of_living",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1481",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/read.ts",
+      "line": 58,
+      "title": "Somebody who deletes the account and comes back without a linked code is a stranger to the question, before and after this slice",
+      "evidence": "[missing context] DELETE /v1/account empties install_hash, so the same phone registers as new and gets no line_id, unless staff made a code linked to the old account. A reader who was a friend of the old account is not asked about the new one, and a reader who came back this way is not asked about old friends. Measured: 'shown' with the friendship row there and 'shown' after it is gone, on all three positions, so T4 changes nothing here and nothing stored could tell. The README says it holds for one installed app and not for a person, but not that a deletion with a plain code breaks the line. One sentence in the README or in the staff instructions (give a linked code to somebody who comes back) would be enough.",
+      "test": "data/t052-t4-o/lines.test.ts, 'deleted, then registers as a stranger'",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1482",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/asked-erased.test.ts",
+      "line": 23,
+      "title": "The tests' erase() runs the real profile step with its 1 s budget and can fail on a busy machine",
+      "evidence": "[missing context] Seen once in my runs of this file, on unchanged code at a load of about 6: 'Query read timeout' at the COMMIT of eraseProfileStep, called from the test's erase(). The budget is right for the job, which tries again later; a test that only needs an erased account could try again once. Not a fault of the slice's logic. If CI turns red here with these words, it is this.",
+      "test": "The first log was overwritten by a later run; the words and the stack are quoted here and in the review message.",
+      "decision": null
+    }
+  ]
+}

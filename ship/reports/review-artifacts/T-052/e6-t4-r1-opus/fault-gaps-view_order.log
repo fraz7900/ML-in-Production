@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > q_order: asks when both steps commit just before the rows are read 386ms
+ × data/t052-t4-o/gaps.test.ts > T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read 363ms
+   → expected { …(19) } to match object { friendship: 'not_stored' }
+(41 matching properties omitted from actual)
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed 378ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor 431ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  02:23:56
+   Duration  3.36s (tests 76%, transform 16%, import 8%)
+
+
+FAULT-LOADED view_order report.ts
+FAULT-LOADED view_order report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-t4-o/gaps.test.ts > T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read
+AssertionError: expected { …(19) } to match object { friendship: 'not_stored' }
+(41 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendship": "not_stored",
++   "friendship": null,
+  }
+
+ ❯ data/t052-t4-o/gaps.test.ts:58:87
+     56|     const p = await trio();
+     57|     const stop = before("FROM friendships f", () => both(p.about.id));
+     58|     expect(await t.shown(readReport(stop.pool, p.reader, p.id, { confi…
+       |                                                                                       ^
+     59|     expect(stop.met()).toBe(1);
+     60|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,334 @@
+[
+ {
+  "name": "q_order",
+  "loaded": 2,
+  "red": 0,
+  "tests": [],
+  "where": [],
+  "total": "Tests  23 passed (23)"
+ },
+ {
+  "name": "view_order",
+  "loaded": 2,
+  "red": 0,
+  "tests": [],
+  "where": [],
+  "total": "Tests  23 passed (23)"
+ },
+ {
+  "name": "q_without_mine",
+  "loaded": 1,
+  "red": 1,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reader's older account 435ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:67"
+  ],
+  "total": "Tests  1 failed | 22 passed (23)"
+ },
+ {
+  "name": "q_without_them",
+  "loaded": 1,
+  "red": 9,
+  "tests": [
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 420ms",
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 384ms",
+   "staff are asked when what was there may be erased > erased: the reporter 339ms",
+   "staff are asked when what was there may be erased > erased: the reported person 333ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 336ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 324ms",
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 407ms",
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 377ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 356ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:52",
+   "asked-erased.test.ts:67",
+   "asked-erased.test.ts:132",
+   "asked-erased.test.ts:122"
+  ],
+  "total": "Tests  9 failed | 14 passed (23)"
+ },
+ {
+  "name": "q_without_reporter",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reporter 409ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 343ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:67"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "q_without_older",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 346ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 344ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:67"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "view_only_about",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reporter 494ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 290ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:69"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "view_only_by",
+  "loaded": 1,
+  "red": 5,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reported person 371ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 400ms",
+   "staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 323ms",
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 388ms",
+   "staff are asked when what was there may be erased > says of the two: erased 391ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:69",
+   "asked-erased.test.ts:112",
+   "asked-erased.test.ts:133",
+   "asked-erased.test.ts:147"
+  ],
+  "total": "Tests  5 failed | 18 passed (23)"
+ },
+ {
+  "name": "only_closed",
+  "loaded": 1,
+  "red": 0,
+  "tests": [],
+  "where": [],
+  "total": "Tests  23 passed (23)"
+ },
+ {
+  "name": "closed_is_enough",
+  "loaded": 1,
+  "red": 3,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reader's older account 394ms",
+   "staff are asked when what was there may be erased > erased: nobody 339ms",
+   "staff are asked when what was there may be erased > says of the two: never friends 351ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:69",
+   "asked-erased.test.ts:66",
+   "asked-erased.test.ts:147"
+  ],
+  "total": "Tests  3 failed | 20 passed (23)"
+ },
+ {
+  "name": "last_step_only",
+  "loaded": 1,
+  "red": 12,
+  "tests": [
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 419ms",
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 1035ms",
+   "staff are asked when what was there may be erased > erased: the reader's older account 644ms",
+   "staff are asked when what was there may be erased > erased: the reporter 371ms",
+   "staff are asked when what was there may be erased > erased: the reported person 376ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 338ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 346ms",
+   "staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 412ms",
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 449ms",
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 416ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 477ms",
+   "staff are asked when what was there may be erased > says of the two: erased 371ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:52",
+   "asked-erased.test.ts:67",
+   "asked-erased.test.ts:112",
+   "asked-erased.test.ts:132",
+   "asked-erased.test.ts:122",
+   "asked-erased.test.ts:147"
+  ],
+  "total": "Tests  12 failed | 11 passed (23)"
+ },
+ {
+  "name": "incoming_block",
+  "loaded": 1,
+  "red": 1,
+  "tests": [
+   "staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false) 551ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:88"
+  ],
+  "total": "Tests  1 failed | 22 passed (23)"
+ },
+ {
+  "name": "dates",
+  "loaded": 1,
+  "red": 9,
+  "tests": [
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 464ms",
+   "staff are asked when what was there may be erased > erased: the reader's older account 399ms",
+   "staff are asked when what was there may be erased > erased: the reporter 425ms",
+   "staff are asked when what was there may be erased > erased: the reported person 499ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 700ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 415ms",
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 515ms",
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 355ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 364ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:52",
+   "asked-erased.test.ts:67",
+   "asked-erased.test.ts:132",
+   "asked-erased.test.ts:122"
+  ],
+  "total": "Tests  9 failed | 14 passed (23)"
+ },
+ {
+  "name": "decline_old_only",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 527ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 552ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:134"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "no_open_line",
+  "loaded": 1,
+  "red": 1,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 352ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:134"
+  ],
+  "total": "Tests  1 failed | 22 passed (23)"
+ },
+ {
+  "name": "know_them_too",
+  "loaded": 1,
+  "red": 5,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reader's older account 630ms",
+   "staff are asked when what was there may be erased > erased: the reporter 489ms",
+   "staff are asked when what was there may be erased > erased: the reported person 492ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 620ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 545ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:69"
+  ],
+  "total": "Tests  5 failed | 18 passed (23)"
+ },
+ {
+  "name": "no_account_asked",
+  "loaded": 1,
+  "red": 6,
+  "tests": [
+   "staff are asked when what was there may be erased > erased: the reporter 495ms",
+   "staff are asked when what was there may be erased > erased: the reported person 492ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reporter's phone 402ms",
+   "staff are asked when what was there may be erased > erased: an older account of the reported person's phone 473ms",
+   "staff are asked when what was there may be erased > says of the two: erased 510ms",
+   "staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 537ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:71",
+   "asked-erased.test.ts:146",
+   "asked-erased.test.ts:156"
+  ],
+  "total": "Tests  6 failed | 17 passed (23)"
+ },
+ {
+  "name": "hides_a_row",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 576ms",
+   "staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 770ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:50"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "interests_of_living",
+  "loaded": 1,
+  "red": 0,
+  "tests": [],
+  "where": [],
+  "total": "Tests  23 passed (23)"
+ },
+ {
+  "name": "menu_not_routed",
+  "loaded": 1,
+  "red": 3,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 529ms",
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 486ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 566ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:132"
+  ],
+  "total": "Tests  3 failed | 20 passed (23)"
+ },
+ {
+  "name": "menu_words_swapped",
+  "loaded": 1,
+  "red": 3,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 640ms",
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 762ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 620ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:132"
+  ],
+  "total": "Tests  3 failed | 20 passed (23)"
+ },
+ {
+  "name": "menu_no_reread",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"no\" to the new question as to the old one 277ms",
+   "staff are asked when what was there may be erased > logs \"\" to the new question as to the old one 281ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:134"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ },
+ {
+  "name": "screen_old_words",
+  "loaded": 1,
+  "red": 2,
+  "tests": [
+   "staff are asked when what was there may be erased > logs \"yes\" to the new question as to the old one 550ms",
+   "staff are asked when what was there may be erased > says of the two: erased 418ms"
+  ],
+  "where": [
+   "asked-erased.test.ts:133",
+   "asked-erased.test.ts:147"
+  ],
+  "total": "Tests  2 failed | 21 passed (23)"
+ }
+]

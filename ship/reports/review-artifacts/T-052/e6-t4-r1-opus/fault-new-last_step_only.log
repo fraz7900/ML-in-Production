@@ -1,0 +1,304 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago) 419ms
+   → expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago) 1035ms
+   → expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account 644ms
+   → expected 'shown' to be 'cannot_tell' // Object.is equality
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter 371ms
+   → expected 'shown' to be 'cannot_tell' // Object.is equality
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person 376ms
+   → expected 'shown' to be 'cannot_tell' // Object.is equality
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone 338ms
+   → expected 'shown' to be 'cannot_tell' // Object.is equality
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone 346ms
+   → expected 'shown' to be 'cannot_tell' // Object.is equality
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: nobody 397ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader 346ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false) 391ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: true) 479ms
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question 412ms
+   → expected { …(19) } to match object { youKnowThem: true, …(1) }
+(40 matching properties omitted from actual)
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one 449ms
+   → expected [ …(31) ] to include 'What was between you and these people…'
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one 416ms
+   → Number to open, n next, p previous, b back: 
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one 477ms
+   → Number to open, n next, p previous, b back: 
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends 423ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: friends earlier 390ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: never friends 328ms
+ × projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased 371ms
+   → expected [ …(19) ] to deep equally contain StringMatching{…}
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: false) 381ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true) 337ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 160 columns 1184ms
+ ✓ projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > shows the new question once on a real terminal of 80 columns 1286ms
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 11 passed (23)
+   Start at  02:19:13
+   Duration  13.66s (tests 94%, transform 4%, import 2%)
+
+
+FAULT-LOADED last_step_only report.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago)
+AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "cannot_tell",
++   "answer": "shown",
++   "view": {
++     "at": 2026-12-28T06:19:15.493Z,
++     "call": null,
++     "category": "other",
++     "context": "profile",
++     "decisions": [],
++     "friendship": null,
++     "keptBio": null,
++     "message": null,
++     "openedBefore": true,
++     "others": {
++       "byThisReporter": 0,
++       "categories": [],
++       "falseReports": 0,
++       "noBreach": 0,
++       "otherPeople": 0,
++       "reports": 0,
++     },
++     "preserved": false,
++     "reportId": "rpt_x9NSvhFLBJcCycIZroto_XgE",
++     "reported": {
++       "accountId": "acct_GbhJ2TKyLakIKf5iyWwXB4rT",
++       "bio": null,
++       "createdAt": 2026-11-28T17:19:15.504Z,
++       "deletedByPerson": false,
++       "handle": null,
++       "interests": [],
++       "languages": [],
++       "newerAccount": false,
++       "profileErased": true,
++       "reason": null,
++       "status": "closed",
++       "until": null,
++     },
++     "reporter": {
++       "falseReports": 0,
++       "handle": {
++         "unframed": "h4_AughxF",
++       },
++       "noBreach": 0,
++       "people": 1,
++       "reports": 1,
++     },
++     "reporterBlocked": false,
++     "result": null,
++     "samePair": [
++       "rpt_x9NSvhFLBJcCycIZroto_XgE",
++     ],
++     "words": null,
++     "youKnowThem": false,
++   },
+  }
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:52:54
+     50|       .toMatchObject({ youKnowThem: true, friendship: { closed: true }…
+     51|     await removeRows();
+     52|     expect(await readReport(t.pool, p.reader, p.id)).toEqual({ answer:…
+       |                                                      ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago)
+AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "cannot_tell",
++   "answer": "shown",
++   "view": {
++     "at": 2026-12-28T06:19:16.503Z,
++     "call": null,
++     "category": "other",
++     "context": "profile",
++     "decisions": [],
++     "friendship": null,
++     "keptBio": null,
++     "message": null,
++     "openedBefore": true,
++     "others": {
++       "byThisReporter": 0,
++       "categories": [],
++       "falseReports": 0,
++       "noBreach": 0,
++       "otherPeople": 0,
++       "reports": 0,
++     },
++     "preserved": false,
++     "reportId": "rpt_Q-NPp4srDzHwRy-qHK7KJxWU",
++     "reported": {
++       "accountId": "acct_wyBpXqLESN2Ex1YahU3BgjnI",
++       "bio": null,
++       "createdAt": 2026-12-25T21:19:16.522Z,
++       "deletedByPerson": false,
++       "handle": null,
++       "interests": [],
++       "languages": [],
++       "newerAccount": false,
++       "profileErased": true,
++       "reason": null,
++       "status": "closed",
++       "until": null,
++     },
++     "reporter": {
++       "falseReports": 0,
++       "handle": {
++         "unframed": "h10_TvxOxv",
++       },
++       "noBreach": 0,
++       "people": 1,
++       "reports": 1,
++     },
++     "reporterBlocked": false,
++     "result": null,
++     "samePair": [
++       "rpt_Q-NPp4srDzHwRy-qHK7KJxWU",
++     ],
++     "words": null,
++     "youKnowThem": false,
++   },
+  }
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:52:54
+     50|       .toMatchObject({ youKnowThem: true, friendship: { closed: true }…
+     51|     await removeRows();
+     52|     expect(await readReport(t.pool, p.reader, p.id)).toEqual({ answer:…
+       |                                                      ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone
+AssertionError: expected 'shown' to be 'cannot_tell' // Object.is equality
+
+Expected: "cannot_tell"
+Received: "shown"
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:67:63
+     65|     // Where no question is raised, declining writes nothing.
+     66|     else expect([await declineReport(t.pool, p.reader, p.id), await t.…
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+       |                                                               ^
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question
+AssertionError: expected { …(19) } to match object { youKnowThem: true, …(1) }
+(40 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendship": "not_stored",
++   "friendship": null,
+    "youKnowThem": true,
+  }
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:112:8
+    110|     } } as unknown as typeof t.pool;
+    111|     expect(await t.shown(readReport(pool, p.reader, p.id, { confirmed:…
+    112|       .toMatchObject({ youKnowThem: true, friendship: "not_stored" });
+       |        ^
+    113|     expect(deleted).toBe(true);
+    114|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "yes" to the new question as to the old one
+AssertionError: expected [ …(31) ] to include 'What was between you and these people…'
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:132:22
+    130|         },
+    131|       } as unknown as Parameters<typeof runMenu>[0]);
+    132|       expect(screen).toContain(`${QUESTION} `);
+       |                      ^
+    133|       expect(screen.includes(NOT_STORED)).toBe(typed === "yes");
+    134|       expect((await t.lines()).filter((line) => line.action !== "list"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "no" to the new question as to the old one
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > logs "" to the new question as to the old one
+Error: Number to open, n next, p previous, b back: 
+ ❯ Object.ask projects/yaarian/services/backend/src/staff/asked-erased.test.ts:129:105
+    127|           print: (lines: string[]) => screen.push(...lines),
+    128|           // An unexpected prompt ends the test: an empty answer would…
+    129|           ask: async (prompt: string) => { screen.push(prompt); return…
+       |                                                                                                         ^
+    130|         },
+    131|       } as unknown as Parameters<typeof runMenu>[0]);
+ ❯ reports projects/yaarian/services/backend/src/staff/menu.ts:342:35
+ ❯ runMenu projects/yaarian/services/backend/src/staff/menu.ts:303:36
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:122:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  projects/yaarian/services/backend/src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the two: erased
+AssertionError: expected [ …(19) ] to deep equally contain StringMatching{…}
+
+- Expected:
+StringMatching /^Whether the two were friends is not stored any more\.$/
+
++ Received:
+[
+  "Report: other, from a profile, 2026-12-28 06:19 UTC",
+  "Words of the reporter:",
+  "(no text)",
+  "No friendship between the two is stored.",
+  "The reporter has blocked the reported person: no.",
+  "",
+  "Reported person:",
+  "This account is closed. If the person has registered again, that is not seen here.",
+  "Interests and languages of the reported account: not stored any more.",
+  "Bio now: not shown.",
+  "Reported account made: 0 h ago",
+  "Now: closed",
+  "Other reports about this person: 0, by 0 other people; 0 by this reporter.",
+  "Of the other reports, closed as no breach: 0, as false: 0.",
+  "Earlier decisions: none",
+  "",
+  "Reporter:",
+  "│ h112_VrwBtq",
+  "Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.",
+]
+
+ ❯ projects/yaarian/services/backend/src/staff/asked-erased.test.ts:147:36
+    145|     if (kind === "erased") await erase(p.about);
+    146|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, p.i…
+    147|     expect(reportScreen(view, 80)).toContainEqual(expect.stringMatchin…
+       |                                    ^
+    148|   });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+

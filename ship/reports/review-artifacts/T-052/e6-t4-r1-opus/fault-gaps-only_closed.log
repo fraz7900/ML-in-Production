@@ -1,0 +1,93 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > q_order: asks when both steps commit just before the rows are read 337ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read 416ms
+ × data/t052-t4-o/gaps.test.ts > T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed 414ms
+   → expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor 380ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  02:24:00
+   Duration  3.30s (tests 75%, transform 16%, import 8%)
+
+
+FAULT-LOADED only_closed report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-t4-o/gaps.test.ts > T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed
+AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "cannot_tell",
++   "answer": "shown",
++   "view": {
++     "at": 2026-12-28T06:24:02.926Z,
++     "call": null,
++     "category": "other",
++     "context": "profile",
++     "decisions": [],
++     "friendship": null,
++     "keptBio": null,
++     "message": null,
++     "openedBefore": false,
++     "others": {
++       "byThisReporter": 0,
++       "categories": [],
++       "falseReports": 0,
++       "noBreach": 0,
++       "otherPeople": 0,
++       "reports": 0,
++     },
++     "preserved": false,
++     "reportId": "rpt_YCbTZRsVASpZjsUFxSWCl_no",
++     "reported": {
++       "accountId": "acct_m51sSc6CPHvtbgyhofFlhxUG",
++       "bio": null,
++       "createdAt": 2026-12-28T07:24:02.909Z,
++       "deletedByPerson": true,
++       "handle": {
++         "unframed": "h9_FlhxUG",
++       },
++       "interests": [],
++       "languages": [],
++       "newerAccount": false,
++       "profileErased": true,
++       "reason": "rules",
++       "status": "suspended",
++       "until": null,
++     },
++     "reporter": {
++       "falseReports": 0,
++       "handle": {
++         "unframed": "h8_vGuINx",
++       },
++       "noBreach": 0,
++       "people": 1,
++       "reports": 1,
++     },
++     "reporterBlocked": false,
++     "result": null,
++     "samePair": [
++       "rpt_YCbTZRsVASpZjsUFxSWCl_no",
++     ],
++     "words": null,
++     "youKnowThem": false,
++   },
+  }
+
+ ❯ data/t052-t4-o/gaps.test.ts:67:50
+     65|     await both(about.id);
+     66|     const [reader, id] = [{ staff: "s1", account: me.id }, await t.rep…
+     67|     expect(await readReport(t.pool, reader, id)).toEqual({ answer: "ca…
+       |                                                  ^
+     68|     expect(await declineReport(t.pool, reader, id)).toEqual({ answer: …
+     69|     expect(await t.shown(readReport(t.pool, reader, id, { confirmed: t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

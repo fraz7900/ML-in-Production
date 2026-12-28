@@ -1,0 +1,38 @@
+[
+ {
+  "name": "always_not_stored",
+  "loaded": 1,
+  "red": 4,
+  "tests": [
+   "T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at) 422ms",
+   "what staff read is true > shows a friendship with its end, the one with the living account first 83ms",
+   "T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 411ms",
+   "T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 399ms"
+  ],
+  "where": [
+   "k3f-repro.test.ts:143",
+   "k3g-closings.test.ts:107",
+   "k3h-missing.test.ts:174",
+   "truth.test.ts:161"
+  ],
+  "total": "Tests  4 failed | 29 passed (33)"
+ },
+ {
+  "name": "always_null",
+  "loaded": 1,
+  "red": 4,
+  "tests": [
+   "T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at) 465ms",
+   "what staff read is true > shows a friendship with its end, the one with the living account first 74ms",
+   "T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 382ms",
+   "T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 354ms"
+  ],
+  "where": [
+   "k3f-repro.test.ts:143",
+   "k3g-closings.test.ts:107",
+   "k3h-missing.test.ts:174",
+   "truth.test.ts:161"
+  ],
+  "total": "Tests  4 failed | 29 passed (33)"
+ }
+]

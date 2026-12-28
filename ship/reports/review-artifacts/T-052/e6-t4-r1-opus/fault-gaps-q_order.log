@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ × data/t052-t4-o/gaps.test.ts > T4: properties without a test > q_order: asks when both steps commit just before the rows are read 548ms
+   → expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > view_order: says not stored when both steps commit just before the row of the two is read 617ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > only_closed: asks about an account that was deleted while suspended, which is erased and never closed 542ms
+ ✓ data/t052-t4-o/gaps.test.ts > T4: properties without a test > interests_of_living: the interests line is that of the reported account, not of its successor 666ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  02:23:52
+   Duration  4.18s (tests 83%, transform 12%, import 6%)
+
+
+FAULT-LOADED q_order report.ts
+FAULT-LOADED q_order report.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-t4-o/gaps.test.ts > T4: properties without a test > q_order: asks when both steps commit just before the rows are read
+AssertionError: expected { answer: 'shown', view: { …(19) } } to deeply equal { answer: 'cannot_tell' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "cannot_tell",
++   "answer": "shown",
++   "view": {
++     "at": 2026-12-28T06:23:54.239Z,
++     "call": null,
++     "category": "other",
++     "context": "profile",
++     "decisions": [],
++     "friendship": "not_stored",
++     "keptBio": null,
++     "message": null,
++     "openedBefore": false,
++     "others": {
++       "byThisReporter": 0,
++       "categories": [],
++       "falseReports": 0,
++       "noBreach": 0,
++       "otherPeople": 0,
++       "reports": 0,
++     },
++     "preserved": false,
++     "reportId": "rpt_ikIXNAIQJC9Id8CBHL3UNyG0",
++     "reported": {
++       "accountId": "acct_9oS_EHB9FP-4dQyd6nBBGDF3",
++       "bio": null,
++       "createdAt": 2026-12-28T07:23:54.219Z,
++       "deletedByPerson": true,
++       "handle": null,
++       "interests": [],
++       "languages": [],
++       "newerAccount": false,
++       "profileErased": true,
++       "reason": null,
++       "status": "closed",
++       "until": null,
++     },
++     "reporter": {
++       "falseReports": 0,
++       "handle": {
++         "unframed": "h2_gIMxXn",
++       },
++       "noBreach": 0,
++       "people": 1,
++       "reports": 1,
++     },
++     "reporterBlocked": false,
++     "result": null,
++     "samePair": [
++       "rpt_ikIXNAIQJC9Id8CBHL3UNyG0",
++     ],
++     "words": null,
++     "youKnowThem": false,
++   },
+  }
+
+ ❯ data/t052-t4-o/gaps.test.ts:51:57
+     49|     const p = await trio();
+     50|     const stop = before("SELECT 1 FROM friendships WHERE", () => both(…
+     51|     expect(await readReport(stop.pool, p.reader, p.id)).toEqual({ answ…
+       |                                                         ^
+     52|     expect(stop.met()).toBe(1);
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

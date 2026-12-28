@@ -1,0 +1,145 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus
+
+ × data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > in 200 random worlds nobody who was asked, and no friendship that was shown, is lost without a word 120681ms
+   → Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: both steps before the rows are read 817ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: both steps between the two reads 518ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > order: the last step commits between the two reads while the profile was erased before 551ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the line about the two: both steps commit just before its row is read 568ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the line about the two: both steps commit between its two reads, no row was ever there 549ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > control: if the last step committed before the profile step, both reads would find nothing 550ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > a rolled back profile step changes nothing 444ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > next of the pair: asked again, a no returns to the open one, Enter reads again without a question or a line 663ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the profile goes, then the row, while the report is open: the line changes, no question, no second log line 604ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the question changes under the reader: the row goes while the first one stands (yes and no) 1319ms
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the report itself goes while the new question stands: said so, no line, and the menu goes on
+["<clear>","That report is not there any more.","Open reports: 0 in 0 lines. Page 1.","Number to open, n next, p previous, b back: "]
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the report itself goes while the new question stands: said so, no line, and the menu goes on
+["<clear>","That report is not there any more.","Open reports: 0 in 0 lines. Page 1.","Number to open, n next, p previous, b back: "]
+
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > the report itself goes while the new question stands: said so, no line, and the menu goes on 1461ms
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > no line, no text: a log line that cannot be stored shows nothing after a yes to the new question 573ms
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > a person erased while suspended: asked, and what the screen then says
+Report: other, from a profile, 2026-12-28 05:56 UTC
+Words of the reporter:
+(no text)
+Whether the two were friends is not stored any more.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h897_VdoxBl
+Interests and languages of the reported account: not stored any more.
+Bio now: not shown.
+Reported account made: 0 h ago
+Now: suspended until lifted, reason: rules
+The person has deleted this account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h896_BJxSuR
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > a person erased while suspended: asked, and what the screen then says 615ms
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+none / nobody
+   rows there: No friendship between the two is stored. | Interests and languages of the reported account:
+   after S6:   No friendship between the two is stored. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+none / by
+   rows there: Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+none / about
+   rows there: Whether the two were friends is not stored any more. | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+none / old by
+   rows there: Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+none / old about
+   rows there: Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+live / nobody
+   rows there: The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+live / by
+   rows there: The two were friends since 2026-12-26 06:56 UTC until the account was closed (2026-11-30 UTC). | Interests and languages of the reported account:
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+live / about
+   rows there: The two were friends since 2026-12-26 06:56 UTC until the account was closed (2026-11-30 UTC). | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+live / old by
+   rows there: The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+live / old about
+   rows there: The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two are friends since 2026-12-26 06:56 UTC. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+removed / nobody
+   rows there: The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+removed / by
+   rows there: The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+removed / about
+   rows there: The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+   after S6:   Whether the two were friends is not stored any more. | Interests and languages of the reported account: not stored any more. | The person has deleted this account.
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+removed / old by
+   rows there: The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+
+stdout | data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile
+removed / old about
+   rows there: The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+   after S6:   The two were friends from 2026-12-26 06:56 UTC to 2026-12-28 05:56 UTC. | Interests and languages of the reported account:
+
+ ✓ data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > prints the screen for each combination of row and erased profile 7341ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-t4-o/worlds.test.ts > T4 worlds, races and menu > in 200 random worlds nobody who was asked, and no friendship that was shown, is lost without a word
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ data/t052-t4-o/worlds.test.ts:32:3
+     30|   const lastStep = () => t.sql(`DELETE FROM consent_owners; DELETE FRO…
+     31|
+     32|   it("in 200 random worlds nobody who was asked, and no friendship tha…
+       |   ^
+     33|     let seed = 20261228;
+     34|     const rnd = (max: number) => { seed = (seed * 1103515245 + 12345) …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  01:54:35
+   Duration  140.41s (tests 100%)
+
