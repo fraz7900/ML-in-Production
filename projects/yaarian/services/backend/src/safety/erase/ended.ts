@@ -31,6 +31,11 @@ export const receiptHashLeftSql = (account: string): string =>
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
+const requestUnknownSql = (request: string): string => `${request}.expires_at < ${eraseLineSql}`;
+export const requestKnownSql = (request: string): string => `(${requestUnknownSql(request)}) IS NOT TRUE`;
+export const dueForRequestEraseSql = (request: string): string =>
+  `(${requestUnknownSql(request)} AND ${request}.expires_at <= statement_timestamp() - interval '48 hours')`;
+
 /**
  * True while a call is still known to the viewer (T-052 T2): not a friend call, or its pair is open for the viewer, or
  * the pair ended at or after `erase_line`. `call` is a calls table alias; the other person is the party who is not the

@@ -61,6 +61,8 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 **For a rollback past migration 032**, follow "Before a rollback" under "Practice calls: switching them on and off" below, with all its steps. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
 
+A friend request leaves the lists and answers 404 about 16 days after it was sent: 14 days until it expires, then 48 hours. Its stored row is not deleted yet.
+
 ## Invitation codes
 
 With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. A code linked to a closed account (which brings its blocks and restrictions along) works only while `INVITATION_REQUIRED` is on; with it off the header is not read, the code stays, and the new account starts with none of them. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
