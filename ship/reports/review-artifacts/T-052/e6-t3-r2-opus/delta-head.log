@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts (18 tests | 1 failed) 29055ms
+   ❯ delta probes (18)
+     × D3 the closing is stored exactly when the refusal commits 232ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  23:00:08
+   Duration  30.07s (tests 97%, transform 2%, import 1%)
+
+
+D1 head joins/pass=0: attempts after 40 passes: removals 10..11, erased rooms 4..5; late removal tried in pass 4 after its arrival; most joins left open after a pass 0
+D1 head joins/pass=1: attempts after 40 passes: removals 10..11, erased rooms 3..4; late removal tried in pass 4 after its arrival; most joins left open after a pass 0
+D1 head joins/pass=2: attempts after 40 passes: removals 10..11, erased rooms 1..2; late removal tried in pass 4 after its arrival; most joins left open after a pass 0
+D1 head joins/pass=3: attempts after 40 passes: removals 10..11, erased rooms 0..0; late removal tried in pass 4 after its arrival; most joins left open after a pass 0
+D1 head joins/pass=10: attempts after 40 passes: removals 10..11, erased rooms 0..0; late removal tried in pass 4 after its arrival; most joins left open after a pass 280
+D1b head 40 joins, 12 failing removals, 5 old erased rooms: joins all decided in pass 14, first room closed in pass 14, last in 15
+D2 head two servers, one request in four fails: all ended after 10 double passes; live rooms closed 0 of 6, erased rooms left 0 of 12; people removed from live rooms by a failed check 5
+D3 head closings stored: refusal rolled back 0, COMMIT lost (503) 1, calls that are there 0
+D4 head commits: blocked by holder=transactionid:ShareLock in INSERT INTO livekit_inbox (eve, reply 204 after 27 ms, person removed after 23 ms, inside 0 | hangs: blocked by holder=transactionid:ShareLock in INSERT INTO livekit_inbox (eve, reply 503 after 5016 ms, person removed after 5009 ms, inside 0
+D4b head 15 rounds of 8 joins: deadlocks 0, most closings of one room 1, slowest round 71 ms
+D5 head 150 joins: median 11.2 ms, 95% 14.2 ms
+D6 head first 204: EV_c remove pending, eras check pending | again 204: EV_c remove pending, eras check pending | again, LiveKit obeys 204: EV_c remove done, eras check pending | after the closing 204: EV_c remove done, eras check done
+D7 head webhook 400; sweep: closings stored for two rooms 1, rooms left 0, pending 0
+D8 head pending rows 4, alerts 4
+D9 head refused for ever: pending 2, alerts 2 | replacement: swp_a remove done, swp_b remove done, syn_5 check pending | inside at the end 0, pending removals 0
+D9b head pending removals of one participant after each of 8 sweeps: ended: 1,1,1,1,1,1,1,1 (failed decisions 0) | erased: 1,1,1,1,1,1,1,1 (failed decisions 0)
+D10 head alerted rows: NOT OURS remove, LIVE remove, erased check; the query lists: NOT OURS participant_joined remove 9, erased room_started check 9; columns call_id,kind,work,attempts,received_at
+D11 head real container: closed twice after joins alone, two different SIDs
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t3r2-o/delta.probe.ts > delta probes > D3 the closing is stored exactly when the refusal commits
+AssertionError: expected [ +0, 1, +0 ] to deeply equal [ +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+    0,
+  ]
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts:218:47
+    216|     expect(rooms.some((r) => r.name === live.id)).toBe(true);
+    217|     say(`D3 ${code} closings stored: refusal rolled back ${rolledBack}…
+    218|     expect([rolledBack, uncommitted, others]).toEqual([0, 0, 0]);
+       |                                               ^
+    219|   });
+    220|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

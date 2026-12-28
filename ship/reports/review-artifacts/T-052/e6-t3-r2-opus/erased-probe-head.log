@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-t3r2-o/erased.probe.ts (15 tests | 1 failed) 65482ms
+   ❯ own probes: rooms of erased calls (15)
+     × P3 LiveKit refuses the removal of an erased call's participant: stored, taken up after a restart 68ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  23:11:48
+   Duration  67.07s (tests 98%, transform 1%, import 1%)
+
+
+P7 rows of room_reconciliation for the alert: 0
+P8 {"ended":{"roomLeft":0,"stillInside":0,"pending":0},"erased":{"roomLeft":1,"stillInside":1,"pending":1}}
+P9 pending removals left: {"ended":1,"erased":2}
+P10 order= first join decided after 33 ms, all 20 after 7 passes, 6455 ms
+P11 order= join decided in pass 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t3r2-o/erased.probe.ts > own probes: rooms of erased calls > P3 LiveKit refuses the removal of an erased call's participant: stored, taken up after a restart
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "identity": "cp_DHW7J9lgQhjRDz20gg74d8bF",
++     "sid": "PA_80a58826-c9a4-40b8-b53d-9f1947679097",
++   },
++ ]
+
+ ❯ ../../../../data/t052-t3r2-o/erased.probe.ts:164:21
+    162|     await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_tim…
+    163|     await retryInbox(services(media({ participants: async () => presen…
+    164|     expect(present).toEqual([]);
+       |                     ^
+    165|     expect(await row(join.id)).toMatchObject({ state: "done" });
+    166|     expect(lines.join("\n")).not.toMatch(/call_|RM_|PA_|cp_|EV_/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

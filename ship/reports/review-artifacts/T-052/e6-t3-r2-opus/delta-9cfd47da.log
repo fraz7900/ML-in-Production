@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts (18 tests | 2 failed | 5 skipped) 25054ms
+   ❯ delta probes (18)
+     × D9 two swept removals: a replacement connection, and a refusal for ever 74ms
+     × D11 real LiveKit: a join alone, two rows of one room, and the room made again 74ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed | 5 skipped (18)
+   Start at  23:01:01
+   Duration  27.14s (tests 93%, transform 4%, import 2%)
+
+
+LOADED at-9cfd47da: /rooms/join-check.ts
+D1 at-9cfd47da joins/pass=0: attempts after 40 passes: removals 13..14, erased rooms 1..2; late removal tried in pass 3 after its arrival; most joins left open after a pass 0
+D1 at-9cfd47da joins/pass=1: attempts after 40 passes: removals 13..14, erased rooms 1..2; late removal tried in pass 3 after its arrival; most joins left open after a pass 32
+D1 at-9cfd47da joins/pass=2: attempts after 40 passes: removals 13..14, erased rooms 1..2; late removal tried in pass 3 after its arrival; most joins left open after a pass 70
+D1 at-9cfd47da joins/pass=3: attempts after 40 passes: removals 13..14, erased rooms 1..2; late removal tried in pass 3 after its arrival; most joins left open after a pass 108
+D1 at-9cfd47da joins/pass=10: attempts after 40 passes: removals 13..14, erased rooms 1..2; late removal tried in pass 3 after its arrival; most joins left open after a pass 386
+D1b at-9cfd47da 40 joins, 12 failing removals, 5 old erased rooms: joins all decided in pass 0, first room closed in pass 1, last in 5
+D4 at-9cfd47da commits: blocked by holder=no, reply 204 after 2951 ms, person removed after 98 ms, inside 0 | hangs: blocked by holder=no, reply 204 after 2736 ms, person removed after 29 ms, inside 0
+D5 at-9cfd47da 150 joins: median 10.3 ms, 95% 13.2 ms
+D8 at-9cfd47da pending rows 3, alerts 3
+D9 at-9cfd47da refused for ever: pending 0, alerts 0 | replacement: swp_a remove done, swp_b remove done | inside at the end 1, pending removals 0
+D9b at-9cfd47da pending removals of one participant after each of 8 sweeps: ended: 1,1,1,1,1,1,1,1 (failed decisions 16) | erased: 1,1,1,1,1,1,1,1 (failed decisions 16)
+D10 at-9cfd47da alerted rows: NOT OURS remove, LIVE remove, erased check; the query lists: NOT OURS participant_joined remove 9, erased room_started check 9; columns call_id,kind,work,attempts,received_at
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t3r2-o/delta.probe.ts > delta probes > D9 two swept removals: a replacement connection, and a refusal for ever
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "identity": "cp_ZIncM5fg-Zgu_ttEJLVOzp-b",
++     "sid": "PA_new",
++   },
++ ]
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts:380:21
+    378|     for (let i = 0; i < 3; i += 1) { await dueAgain(); await retryInbo…
+    379|     say(`D9 ${code} refused for ever: ${forever} | replacement: ${betw…
+    380|     expect(present).toEqual([]);
+       |                     ^
+    381|   });
+    382|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-t3r2-o/delta.probe.ts > delta probes > D11 real LiveKit: a join alone, two rows of one room, and the room made again
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts:443:76
+    441|           expect((await web.send({ ...joinedEvent(w, `PA_${randomUUID(…
+    442|         }
+    443|         expect(await count("state = 'pending' AND kind = 'room_started…
+       |                                                                            ^
+    444|         await retryInbox(on);
+    445|         expect(await live.probe(w.id)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

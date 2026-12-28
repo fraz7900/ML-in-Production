@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/rooms/erased-call.test.ts (18 tests | 1 failed) 4022ms
+   ❯ rooms whose calls were erased (18)
+     × closes an erased call's room after a join alone, and again when a room of that name is made again 119ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  23:02:58
+   Duration  5.37s (tests 77%, transform 15%, import 7%)
+
+
+LOADED close-per-join: /rooms/join-check.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/rooms/erased-call.test.ts > rooms whose calls were erased > closes an erased call's room after a join alone, and again when a room of that name is made again
+AssertionError: expected [ { kind: 'room_started' }, …(1) ] to deeply equal [ { kind: 'room_started' } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "kind": "room_started",
+    },
++   {
++     "kind": "room_started",
++   },
+  ]
+
+ ❯ src/rooms/erased-call.test.ts:195:33
+    193|         present = joins.map((join) => join.participant);
+    194|         for (const join of joins.slice(0, events)) expect((await web.s…
+    195|         expect(await pending()).toEqual([{ kind: "room_started" }]);
+       |                                 ^
+    196|         await retryInbox(on);
+    197|         expect(rooms).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,7 +1,7 @@
 # T-052 T3 — Clean up LiveKit rooms after the call row is erased
 
-Base `09bc5e81b64b9492c1df252bdde52e85fc13d47e`. Branch head `af04d736895ae4d3a5662838da7ee02ad01f6cec`. Fix pass 1 starts at
-`9cfd47da`: tests `947d4251`, repair `af04d736`. No change in `packages/shared`, no migration, no package. T3 erases no call data and
+Base `09bc5e81b64b9492c1df252bdde52e85fc13d47e`. Branch head `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6`. Fix pass 1 starts at
+`9cfd47da`: tests `947d4251`, repair `af04d736`, and `24f89a4a` only moves a README block. No change in `packages/shared`, no migration, no package. T3 erases no call data and
 `ERASING=all` stays refused.
 
 ## What it does
@@ -39,7 +39,7 @@ Ten due rows: one check, up to seven removals, two more checks, then the rest by
 before `room_started`, **also among the rest**: there a `room_started` goes after the left-over removals too.
 
 - The first due check has no row ahead of it. A removal waits for one check at most.
-- The second and third checks can wait behind seven removals: 87.5 s of configured budgets at the defaults (472.5 s at the largest
+- The second and third checks can wait behind the first check and seven removals: 100 s of configured budgets at the defaults (540 s at the largest
   `JOIN_CHECK_LOCK_WAIT_MS`), without batch selection or scheduler delay.
 - Cost: `room_started` rows (the closing of erased rooms, and a re-check of a live call's room that could not run at once) wait while
   three or more joins are due and joins and removals fill the ten places.

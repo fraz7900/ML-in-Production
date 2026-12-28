@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts (18 tests | 1 failed | 17 skipped) 1311ms
+   ❯ delta probes (18)
+     × D3 the closing is stored exactly when the refusal commits 284ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  23:09:42
+   Duration  2.25s (tests 60%, transform 28%, import 12%)
+
+
+LOADED close-live: /rooms/join-check.ts
+D3 close-live closings stored: refusal rolled back 0, COMMIT lost (503) 0, calls that are there 2
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t3r2-o/delta.probe.ts > delta probes > D3 the closing is stored exactly when the refusal commits
+AssertionError: expected [ +0, +0, 2 ] to deeply equal [ +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+    0,
+-   0,
++   2,
+  ]
+
+ ❯ ../../../../data/t052-t3r2-o/delta.probe.ts:223:47
+    221|     expect(rooms.some((r) => r.name === live.id)).toBe(true);
+    222|     say(`D3 ${code} closings stored: refusal rolled back ${rolledBack}…
+    223|     expect([rolledBack, uncommitted, others]).toEqual([0, 0, 0]);
+       |                                               ^
+    224|   });
+    225|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

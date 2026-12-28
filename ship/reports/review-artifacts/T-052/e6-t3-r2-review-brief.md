@@ -41,3 +41,6 @@ the user). `DROP DATABASE` can take minutes here: one drop, wait for it, end nob
 
 **Findings, rules of work, read-back and form of the report:** as in `e6-s1-review-brief.md` beside this file, from "**Findings:**" to the
 end. Ids, scratch folder and database as my message says. First the read-back in five lines, then stop and wait for my go.
+
+## Added for Astra, 2026-12-27
+The Opus delta review of this head is a PASS (T-052.97, evidence `e6-t3-r2-opus/`, read it only after your own first pass). Known and open MINOR, do not report again: F-T-052-1135 (one more pending removal per failing sweep of an erased call), 1136 (the operator's query should also ask that `call_refs` knows the name), 1137 (no test holds the closing to a committed refusal of an erased call). Your ids: F-T-052-1150 to 1169.

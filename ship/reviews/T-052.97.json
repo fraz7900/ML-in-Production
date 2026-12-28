@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6",
+  "base": "9cfd47da6d2f7d2a0bad24d2fef1f6889c165b66",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "ef7a8454-62e2-499a-a285-528061274a19"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+    "projects/yaarian/services/backend/src/rooms/join-check.ts"
+  ],
+  "written_at": "2026-12-28T04:20:06.998133+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1130",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 617,
+      "title": "With nine or more due removals only one check gets through per pass, last in it, and an older erased room takes that place before a join",
+      "evidence": "[ordinary mistake] 12 refused removals and 20 due joins, one version after the other: first join after 69 ms and all after 7 passes on the head; 1044 ms and 20 passes at 9cfd47da; 53 ms and 2 passes with the base's order. With five older erased rooms the join is decided in pass 1 (9cfd47da: 6, base order: 2). 25 removals and 25 rooms that fail for ever, 40 passes: every removal 10 to 11 attempts, every room 4 to 5 without joins, 3 to 4 with one and 1 to 2 with two new joins per pass, 0 with three or more (decided). A late removal is tried in pass 4 after its arrival (9cfd47da: 3, base order: 6 to 12).",
+      "test": "node data/t052-t3r2-o/run.mjs x none erased.probe -t \"P1[01] \" ; node data/t052-t3r2-o/run.mjs x none delta.probe -t D1 ; the same with at-9cfd47da and base-order in place of none",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1131",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 205,
+      "title": "A join to an erased call's room removes that one participant but leaves the room open, with nothing pending",
+      "evidence": "[missing context] A join alone now leaves one pending room_started check, and the next pass closes the room, also on the real LiveKit and again for a room made anew with another SID. Refusal rolled back or COMMIT refused: no closing is stored. Eight joins at once on two servers with two passes, 15 rounds: one closing per room, no deadlock.",
+      "test": "node data/t052-t3r2-o/run.mjs x none delta.probe -t \"D3 |D4b|D6|D11\"",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 473,
+      "title": "Two swept removals of one participant of an erased call can each take the other for the pending one, and both end",
+      "evidence": "[ordinary mistake] Both rows are kept (P9: 2 pending, before 0) and both end when the participant is gone or has been replaced; the replacement gets one fresh check and is removed. Refused for ever, both stay and each raises the alert once. The new way has a side effect of its own, F-T-052-1135.",
+      "test": "node data/t052-t3r2-o/run.mjs x none erased.probe -t P9 ; node data/t052-t3r2-o/run.mjs x none delta.probe -t \"D9 \"",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1133",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 352,
+      "title": "The operator text does not find an erased room that stays, and join-check.md still says that only rows of calls are in scope",
+      "evidence": "[missing context] The query finds the stuck erased room, is empty with nothing stuck, and does not list an alerted removal of a live call. join-check.md has its dated note at the three places. The query is a little too wide, F-T-052-1136.",
+      "test": "node data/t052-t3r2-o/run.mjs x none delta.probe -t D10",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1134",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+      "line": 205,
+      "title": "Two changed paths have no test, and the doubled name is caught only for some random names",
+      "evidence": "[ordinary mistake] The refused removal and the swept participant have tests, and the doubled name sorts first. My fault swept-ended turns two of the new tests red. The builder reports swept-404 and no-mark red and sweep-twice red in ten runs; I relied on the results the builder reports, did not open those logs and did not plant them again.",
+      "test": "node data/t052-t3r2-o/run.mjs x swept-ended src/rooms/erased-call.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1135",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+      "line": 473,
+      "title": "Each sweep whose decision fails adds one more pending removal for the same participant of an erased call",
+      "evidence": "[missing context] The look for another pending removal is skipped when the call is gone, so it no longer stops the row of the next sweep either. Decision made to fail for swept participants while LiveKit refuses the removal, 8 sweeps: pending removals of one participant 1,2,3,4,5,6,7,8 for an erased call; 1 throughout for an ended call, and for an erased one at 9cfd47da. The sweep says that a long partial failure must not grow the inbox without bound (F-T-019-2027), and the decision taken speaks of two rows. All rows end when the participant is gone. Needs the sweep, which staging and production refuse, a decision that fails in every sweep and a LiveKit that refuses, so MINOR. Repair without a lock: when the call is gone, end the new row only for a pending one that is older by (received_at, event_id); the oldest never ends, so two at once cannot both go.",
+      "test": "node data/t052-t3r2-o/run.mjs x none delta.probe -t \"D9b \" ; the same with at-9cfd47da in place of none",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1136",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 352,
+      "title": "The operator's query also lists a room that is not ours, and the text below it tells the operator to delete it",
+      "evidence": "[ordinary mistake] The query asks only that no call has the name, not that call_refs knows it. A join to an unknown name whose first check fails closed on a database error, while LiveKit refuses the removal, stays as an alerted removal and is never classified again; the query lists it beside the erased room. The text says to delete the room because 'that name is never used again', which is not true of that name: on a LiveKit shared by two backends (own_calls, D-188) it can be a live call of the other one. Staging and production require a LiveKit of their own, so MINOR. Repair: add AND EXISTS (SELECT 1 FROM call_refs WHERE id = i.room_name).",
+      "test": "node data/t052-t3r2-o/run.mjs x none delta.probe -t D10",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1137",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+      "line": 205,
+      "title": "No test holds that the closing is stored only with a committed refusal and only for an erased call",
+      "evidence": "[ordinary mistake] Two faults stay green in erased-call.test.ts: the closing written on another connection, so that it survives a rolled-back refusal (close-outside), and a closing stored for every refused join of a call that is there (close-live; also green in join-check, join-removal, stale-room and sweep tests, 114 tests). Both are red in my probe D3. The harm would be small: such a check is decided afresh and closes nothing of a live call. Repair: take D3 over.",
+      "test": "node data/t052-t3r2-o/run.mjs x close-outside src/rooms/erased-call.test.ts ; node data/t052-t3r2-o/run.mjs x close-outside delta.probe -t \"D3 \" ; the same with close-live",
+      "decision": null
+    }
+  ]
+}

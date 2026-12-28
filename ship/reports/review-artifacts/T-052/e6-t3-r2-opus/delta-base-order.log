@@ -1,0 +1,19 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 10 skipped (18)
+   Start at  23:01:29
+   Duration  21.16s (tests 96%, transform 3%, import 1%)
+
+
+LOADED base-order: /rooms/join-check.ts
+D1 base-order joins/pass=0: attempts after 40 passes: removals 7..8, erased rooms 8..8; late removal tried in pass 6 after its arrival; most joins left open after a pass 0
+D1 base-order joins/pass=1: attempts after 40 passes: removals 7..8, erased rooms 7..8; late removal tried in pass 6 after its arrival; most joins left open after a pass 5
+D1 base-order joins/pass=2: attempts after 40 passes: removals 6..7, erased rooms 6..7; late removal tried in pass 7 after its arrival; most joins left open after a pass 12
+D1 base-order joins/pass=3: attempts after 40 passes: removals 5..6, erased rooms 6..6; late removal tried in pass 7 after its arrival; most joins left open after a pass 21
+D1 base-order joins/pass=10: attempts after 40 passes: removals 3..4, erased rooms 3..4; late removal tried in pass 12 after its arrival; most joins left open after a pass 172
+D1b base-order 40 joins, 12 failing removals, 5 old erased rooms: joins all decided in pass 0, first room closed in pass 1, last in 1
+D10 base-order alerted rows: NOT OURS remove, LIVE remove, erased check; the query lists: NOT OURS participant_joined remove 9, erased room_started check 9; columns call_id,kind,work,attempts,received_at
+D11 base-order real container: closed twice after joins alone, two different SIDs
