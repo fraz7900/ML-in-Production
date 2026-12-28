@@ -279,6 +279,63 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     expect(await run()).toEqual(["files_clean_late"]);
   });
 
+  // A pass that also keeps the code of each statement that failed; `zone` sets the time zone inside each transaction.
+  const codesOf = async (zone?: string) => {
+    const codes: string[] = [];
+    const through = { connect: async () => {
+      const client = await pool.connect();
+      const db = Object.create(client) as PoolClient;
+      db.query = (async (...args: [string, unknown[]?]) => {
+        try {
+          const result = await client.query(...args);
+          if (zone && String(args[0]).startsWith("SET LOCAL")) await client.query(`SET LOCAL TIME ZONE '${zone}'`);
+          return result;
+        } catch (error) {
+          codes.push((error as { code: string }).code);
+          throw error;
+        }
+      }) as unknown as PoolClient["query"];
+      db.release = (error) => client.release(error);
+      return db;
+    } } as unknown as Pool;
+    return { words: await run(through), codes };
+  };
+
+  it("gives up each try after one second", async () => {
+    await add("slow", { removed: "49 hours" });
+    await slow(1.6);
+    expect(await codesOf()).toEqual({ words: ["file_clean_failed"], codes: ["57014", "57014"] });
+    expect(await left()).toEqual(["slow"]);
+  });
+
+  it("waits in each try at most the lock limit for bytes that somebody holds", async () => {
+    await add("held", { removed: "49 hours" });
+    await second("SELECT 1 FROM file_bytes WHERE file_id = 'held' FOR KEY SHARE");
+    expect(await codesOf()).toEqual({ words: ["file_clean_failed"], codes: ["55P03", "55P03"] });
+  });
+
+  // At every hour the day of one of the two zones is not the UTC day.
+  it.each(["Pacific/Kiritimati", "Etc/GMT+12"])("counts the day of a counter in UTC, also in a session of %s", async (zone) => {
+    await counters(0, 3);
+    expect(await codesOf(zone)).toEqual({ words: [], codes: [] });
+    expect(await backs()).toEqual([0, 1]);
+  });
+
+  it("takes at most 500 counters also when each has an owner of its own", async () => {
+    await pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult)
+      SELECT 'z' || i, 'z' || i, '2026-12-16', true FROM generate_series(1, 501) i`);
+    await pool.query(`INSERT INTO file_days SELECT 'z' || i, 'trial', ${TODAY} - 5, 1 FROM generate_series(1, 501) i`);
+    expect(await run()).toEqual([]);
+    expect(await backs()).toHaveLength(1);
+  });
+
+  it("says nothing about an old mark that the erase line has not passed yet, and keeps the file", async () => {
+    await line("120 hours");
+    await add("ahead-of-line", { removed: "100 hours" });
+    expect(await run()).toEqual([]);
+    expect(await left()).toEqual(["ahead-of-line"]);
+  });
+
   it("takes counters older than yesterday, at most 500 a pass, and passes over a locked one", async () => {
     await counters(0, 503);
     const db = await second(`SELECT 1 FROM file_days WHERE day = ${TODAY} - 2 FOR UPDATE`);
