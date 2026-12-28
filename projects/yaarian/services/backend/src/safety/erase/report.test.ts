@@ -1,6 +1,8 @@
 // T-052 S6b2a: `erase check`: what it counts, when it fails, and that it only reads.
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import type { Pool } from "pg";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
@@ -186,5 +188,31 @@ describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, (
       return run();
     });
     await expect(erase(command, {}, broken)).rejects.toThrow("x");
+  });
+
+  // F-T-052-1881: a cut connection emits on its client; without a listener the process ends in a raw error.
+  it.each(["check", "dry-run"] as const)("ends %s in erase_failed alone when its connection is cut as it reads", async (command) => {
+    const url = new URL(world.pool.options.connectionString!);
+    const name = `report_cut_${command}`;
+    url.searchParams.set("application_name", name);
+    const holder = await world.pool.connect();
+    let child: ReturnType<typeof spawn> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friendships IN ACCESS EXCLUSIVE MODE");
+      child = spawn(process.execPath, ["--import", "tsx", fileURLToPath(new URL("./main.ts", import.meta.url)), command],
+        { env: { ...process.env, DEPLOY_ENV: "test", ERASING: "chats", DATABASE_URL: url.href } });
+      let out = "", err = "";
+      child.stdout!.on("data", (data) => { out += data; });
+      child.stderr!.on("data", (data) => { err += data; });
+      const ended = new Promise((done) => child!.on("close", done));
+      await vi.waitFor(async () => expect(await sql(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+        WHERE application_name = $1 AND wait_event_type = 'Lock'`, [name])).toHaveLength(1), { timeout: 10_000 });
+      expect([await ended, out, err]).toEqual([1, "", "erase_failed\n"]);
+    } finally {
+      child?.kill();
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
   });
 });
