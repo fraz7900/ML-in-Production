@@ -20,7 +20,8 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   const { sql, two, friends, remove, tapped, hashesGone } = world;
   afterEach(async () => { await sql("TRUNCATE accounts CASCADE"); });
 
-  async function loop(mode: "off" | "chats" | "all", extra: { pool?: Pool; budgetMs?: number; consentEra?: number } = {}) {
+  async function loop(mode: "off" | "chats" | "all",
+    extra: { pool?: Pool; budgetMs?: number; consentEra?: number; candidateLimit?: number } = {}) {
     const [{ era }] = await sql<{ era: string }>("SELECT era FROM consent_era") as [{ era: string }];
     const words: string[] = [], pauses: number[] = [];
     let clock = 0;
@@ -85,7 +86,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     await sql("INSERT INTO room_cleanup (call_id) VALUES ('c_f_acct_w_b1')");
     const holder = await world.pool.connect();
     try {
-      await holder.query("BEGIN");
+      await holder.query("BEGIN; SET LOCAL idle_in_transaction_session_timeout = 0"); // idle longer than the pool's 30 s
       await holder.query("SELECT 1 FROM friendships WHERE id = 'f_acct_x_b1' FOR UPDATE");
       await holder.query("SELECT 1 FROM calls WHERE id = 'c_f_acct_x_b1' FOR UPDATE");
       await holder.query("SELECT 1 FROM friend_requests WHERE id = 'locked' FOR UPDATE");
@@ -103,13 +104,63 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   });
 
   it("pauses between two steps that did something, and not after an idle question", async () => {
-    await seed("p", 1, 100);
+    await seed("p", 2, 100);
+    await sql("INSERT INTO room_cleanup (call_id) VALUES ('c_f_acct_p_b1')");
     const run = await loop("all");
     await run.minute();
-    // Chat batch, chat done, consent, call batch, then a call question that finds nothing: a pause before each but the first.
-    expect(run.pauses).toEqual([20, 20, 20, 20]);
+    // 9 steps (2 chats of 2, 2 consents, a call that waits, a call of 2): no pause before the first or after the idle one.
+    expect(run.pauses).toEqual(Array(7).fill(20));
     await run.minute();
-    expect(run.pauses).toHaveLength(4);
+    expect(run.pauses).toHaveLength(7);
+  });
+
+  it("keeps each kind's place from minute to minute, so a head that waits does not keep the next one out", async () => {
+    await seed("k", 1, 100);
+    await seed("j", 1, 90);
+    await sql("INSERT INTO room_cleanup (call_id) VALUES ('c_f_acct_k_b1')");
+    const run = await loop("all", { candidateLimit: 1 });
+    await run.minute();
+    await run.minute();
+    expect(await left("j")).toEqual({ chats: 0, consents: 0, calls: 0 });
+  });
+
+  it("shares the time of a minute between the kinds", async () => {
+    await seed("t", 6, 100);
+    await (await loop("all", { budgetMs: 120 })).minute();
+    // Six turns of 20 ms, one pause each: two rounds, in which each kind gets on. Chats alone would else take them.
+    expect(await left("t")).toEqual({ chats: 5, consents: 4, calls: 4 });
+  });
+
+  it("goes on behind an item that fails and behind a list that cannot be read", async () => {
+    await seed("y", 2, 100);
+    await request("kept", "y", 300);
+    let failed = 0;
+    const tap = tapped((text, run) => {
+      if (text.includes("DELETE FROM consent") && !failed++) throw new Error("x");
+      return run();
+    });
+    // The lists are asked of the pool itself, the steps of a connection of it.
+    const pool = Object.create(tap, { query: { value: async (text: string, values?: unknown[]) => {
+      if (text.includes("FROM friend_requests r")) throw new Error("x");
+      return world.pool.query(text, values);
+    } } }) as Pool;
+    const run = await loop("all", { pool });
+    await expect(run.minute()).resolves.toBeUndefined();
+    expect(await left("y")).toEqual({ chats: 0, consents: 1, calls: 0 });
+    expect(await sql("SELECT id FROM friend_requests")).toEqual([{ id: "kept" }]);
+  });
+
+  it("says erase_failed for a request and for a call that must be tried again, each by itself", async () => {
+    for (const [tag, statement] of [["u", "DELETE FROM friend_requests"], ["v", "DELETE FROM call_participants"]] as const) {
+      await seed(tag, 1, 50); // not late yet, so there is no other word
+      await request(`busy_${tag}`, tag, 60);
+      const run = await loop("all", { pool: tapped((text, go) => {
+        if (text.includes(statement)) throw Object.assign(new Error("x"), { code: "55P03" });
+        return go();
+      }) });
+      await run.minute();
+      expect(run.words, tag).toEqual(["erase_failed"]);
+    }
   });
 
   it("gives the consent step its era: with another one nothing of consent goes, and it says so", async () => {
