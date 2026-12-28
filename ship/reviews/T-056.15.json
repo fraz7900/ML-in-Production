@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "8621a4a7d5423f0c84798a8d48087374071070b1",
+  "base": "3e5c3945fd132d09a01ab0f2a461fa2c3d361107",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ef1519bc-ba57-456c-80ae-6e7efb707617"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-28T22:41:34.404867+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-300",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 35,
+      "title": "A nonnumeric size limit disables the absolute byte cap",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-301",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 39,
+      "title": "Distinct accepted kind names can have identical serialized input",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-302",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 70,
+      "title": "Import check misses a constant passed to dynamic import",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

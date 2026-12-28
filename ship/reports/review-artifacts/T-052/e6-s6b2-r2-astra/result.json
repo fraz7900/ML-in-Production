@@ -1,0 +1,128 @@
+{
+  "S6b2a2": {
+    "head": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+    "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+    "verdict": "FAIL",
+    "summary": "The clock, readiness, timing and test repairs work. The new after_go_on promise overstates what a single turn will take. It forecasts all eligible rows with no work budget. F-T-052-2041 gates.",
+    "questions": [
+      "1921 clock stops fixed, see separate 2041 for the size of after_go_on. 1922/1882 held and live fixed. 1923 common time fixed. 1883 b1 and b3 fixed. 1884 stop and missing line documented, verified behavior, no prose mutation test. 2000 all six covered. 2010 scoped with database and random suffix, both safeCut tests passed with blocked peer, old selector hit that peer in both cases (scratch assertion, no committed collision test).",
+      "Interrupted 756-message chat shows 256 on resume then 0. 501 eligible requests, 500 processed in one turn with pauses disabled, 1 remaining then 0. Boundaries and random runs pending. 300 dry-run worlds versus one actual turn and 300 check worlds x 3 modes matched (150 each standard, 150 each HELD=young LIVE=1). No unexpected table count changes. review.log. Fixed initial wrapper timeout in edges.check.ts for future use. Exact ±24h and ±1us around both limits, and line behind by 1us, passed boundary.check.ts. Normal 501 after_go_on case FAIL F-T-052-2041.",
+      "PASS 20,000 friendships (4,000 due) preview 200ms and same table counts. Between-read deletion retained original snapshot, read_only=on xid=null. Blocked 60,003ms -> erase_timed_out exit 1. review.log.",
+      "Defaults preserve stored line SQL by inspection of 45f8d5cd..b3201be1",
+      "Setup alone changed. 39h shared guard red via dry-run, check-only green unless first line asserted (2043)."
+    ],
+    "findings": [
+      {
+        "id": "F-T-052-2041",
+        "part": "S6b2a2",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 484,
+        "title": "after_go_on reports the eligible backlog as the next turn’s deletions",
+        "evidence": "[ordinary mistake] Fix brief point 6 and the new sentence promise the counts of the turn after go-on --yes. With a 96-hour-old line and 501 expired requests, dry-run said 501. The first normal all tick erased 353, leaving 148. The next tick cleared them. No erase_failed. Even without pauses the first tick took 500. report.ts counts all eligible rows. loop.ts caps lists at 500 and budgets ten seconds. Preserve the complete risk total but describe it explicitly as eligible at the next cutoff, possibly over multiple turns, and test the residual. If exact one-turn counts remain required, the current implementation cannot supply them.",
+        "test": "cap.check.ts and retry.log, edges.check.ts and review.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-2042",
+        "part": "S6b2a2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+        "line": 406,
+        "title": "A slow start turns the new one-time preview test red",
+        "evidence": "[ordinary mistake] A 2300ms scheduling delay before starting the report, with correct production code, made all four first counts 1 rather than 0. The fixture starts its two-second window before acquiring the lock or starting the report. Synchronize on the query or control its database time.",
+        "test": "faults.mjs slow, faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-2043",
+        "part": "S6b2a2",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+        "line": 523,
+        "title": "Test 750 can miss a check-only regression",
+        "evidence": "[ordinary mistake] The setup change still detects a weakened shared guard via dry-run. A 39h cutoff only in check let the 40h chat count, but the test passed because unrelated lines match due=0 and oldest_hours=none. Checking checkOut[0] fails on the same fault. This weakness predates the setup change.",
+        "test": "faults.mjs guard39 and guardCheckOnly, faults.log, targeted.mjs checkScoped and targeted.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-2045",
+        "part": "S6b2a2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 484,
+        "title": "The dry-run mode is absent from two failure responses",
+        "evidence": "[ordinary mistake] The new clock_behind branch returns only a status and missing_line does too, despite the blanket statement that both reports show their ERASING. Qualify that claim for dry runs that include counts. The single-line stop response itself follows the repair brief.",
+        "test": "report.test.ts clock behind and missing line in source.log, boundary.check.ts in retry.log",
+        "decision": null
+      }
+    ],
+    "previous": {
+      "F-T-052-1921": "fixed",
+      "F-T-052-1922": "fixed",
+      "F-T-052-1882": "fixed",
+      "F-T-052-1923": "fixed",
+      "F-T-052-1883": "fixed",
+      "F-T-052-1884": "fixed",
+      "F-T-052-2000": "fixed",
+      "F-T-052-2010": "fixed"
+    }
+  },
+  "S6b2b": {
+    "head": "6397e1f3c43fa8886bd5aeda40cc26613b398029",
+    "base": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+    "verdict": "FAIL",
+    "summary": "Exact all enabled the intended server chain with no unexpected loss in the mixed world. F-T-052-2040 gates because the new restore instructions expose restored evidence to independent cleanup.",
+    "questions": [
+      "PASS erase chain. retry.log from restore.check.ts, all 12 accounts remained, 2 profiles cleared and stamped. Active and day-old pair rows unchanged. 3/6 calls and 6/12 participants gone. Four requests erased, 47h one left. 2 friendship rows gone. Deleted users had no remaining pair work, hash of suspended install retained. Blocks, receipt, 6 refs, preserved report, chat evidence and four call facts stayed. Empty tables recorded too. chats then removed 2 more messages and no calls. All children exited 0.",
+      "PASS 21 inputs x 4 environments including production and development. Unknown values rejected and missing off locally or flagged elsewhere. edges.check.ts.",
+      "FAIL F-T-052-2040. Simulated pre-preservation state via rollback, not physical backup restore. Real server and CLI, ANALYZE, go-on --yes and preview tested. Docker read only. 1900 request deletion corrected. 1901 practice maintenance named (24h default, configurable to 48). 1902 exact setting covered. 1903 container and retained rows clarified, rollback wording still too broad for maintenance.",
+      "real SIGTERM blocked on erase_line, waited 11,988 ms and exited 0 (review.log). Guards check before each trouble query. 15s per standalone question/list including checkout. advanceLine uses transact without a shared deadline, 2.5s checkout plus up to three 12.5s client waits including BEGIN and COMMIT or ROLLBACK, about 40s conservative nominal ceiling excluding scheduling. app.ts:460 awaits job after other maintenance. Whole server has additional waits.",
+      "Stop during line and later questions, account/profile and pair late warnings, held/live/free calls, exact setting, multi-row delete and SIGTERM have assertion reds. See 2044 for startup blind spots and 2042 for scheduling.",
+      "Marked assertion failures include heldParticipants, guard39, extraQuestion, stampSkew, multiCall, siblings, empty, mixup, missingAllowed and badExit. faults.log and targeted.log. Inverted held survived the symmetric fixture, caught by 59 minutes. Green mutants not counted as reds."
+    ],
+    "findings": [
+      {
+        "id": "F-T-052-2040",
+        "part": "S6b2b",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 446,
+        "title": "Starting with ERASING=off can delete restored evidence during inspection",
+        "evidence": "[ordinary mistake] S6b2 point 3 requires correct mode and restore instructions. The guide says nothing is deleted while looking. With a simulated pre-preservation backup and no app traffic, src/index.ts with off raised era 9, then reports fell from 4 to 3 and practice requests from 1 to 0 within seconds. The now-expired report whose later preservation was absent from the restored state disappeared. A still-preserved report survived. The first minute also removed the invitation and cleared the hash. app.ts:406-421 and 443 run these jobs independently of ERASING. Keep the backend stopped while reconciling lost preservation decisions and securing evidence. If that cannot be done, do not start from the backup. Scope the promises at 446, 449 and 487 to the erasing loop.",
+        "test": "restore.check.ts, retry.log (restored, off early, off after first minute)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-2044",
+        "part": "S6b2b",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+        "line": 63,
+        "title": "Generic startup failures conceal rejection of all",
+        "evidence": "[ordinary mistake] A load-time fault throwing after readConfig for all leaves both deployed tests green because a configuration error and the absent database give the same startup_failed. The development smoke test at app-wiring.test.ts:84 also passes when the executable forces off. Use a working isolated database and observe a due row or instrument mode delivery across the process boundary. The actual server erased correctly.",
+        "test": "faults.mjs prodRejectAll and childOff, faults.log, restore.check.ts and retry.log",
+        "decision": null
+      }
+    ]
+  },
+  "checks": {
+    "typecheck": "PASS projects/yaarian typecheck.log",
+    "lint": "PASS projects/yaarian lint.log",
+    "suite": "suite.log 3325 passed, 2 timeouts under backend/data/t052-sp copies. src-only rerun queued. PASS source.log 59 files 1225 passed via --dir src. No src/logging*.test.ts files, included log-word and createLogging callers.",
+    "faults": "faults.mjs 33 isolated projects, 28 with assertion failures, 5 green incl safe peer control. targeted.mjs 4 more with assertion failures. Logs retain markers. All tests run at 6397e1f3, part 1 also checked against the specified delta and base.",
+    "database": "db.mjs fresh recreated only the named pair. db.mjs clean exited 0 with [] for those names after tests. All real servers stopped."
+  }
+}

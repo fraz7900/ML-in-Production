@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "6397e1f3c43fa8886bd5aeda40cc26613b398029",
+  "base": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ee81f7c6-8d25-4262-866c-b22af6ab07b0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T22:49:15.725316+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2040",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 446,
+      "title": "Starting with ERASING=off can delete restored evidence during inspection",
+      "evidence": "[ordinary mistake] S6b2 point 3 requires correct mode and restore instructions. The guide says nothing is deleted while looking. With a simulated pre-preservation backup and no app traffic, src/index.ts with off raised era 9, then reports fell from 4 to 3 and practice requests from 1 to 0 within seconds. The now-expired report whose later preservation was absent from the restored state disappeared. A still-preserved report survived. The first minute also removed the invitation and cleared the hash. app.ts:406-421 and 443 run these jobs independently of ERASING. Keep the backend stopped while reconciling lost preservation decisions and securing evidence. If that cannot be done, do not start from the backup. Scope the promises at 446, 449 and 487 to the erasing loop.",
+      "test": "restore.check.ts, retry.log (restored, off early, off after first minute)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2044",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+      "line": 63,
+      "title": "Generic startup failures conceal rejection of all",
+      "evidence": "[ordinary mistake] A load-time fault throwing after readConfig for all leaves both deployed tests green because a configuration error and the absent database give the same startup_failed. The development smoke test at app-wiring.test.ts:84 also passes when the executable forces off. Use a working isolated database and observe a due row or instrument mode delivery across the process boundary. The actual server erased correctly.",
+      "test": "faults.mjs prodRejectAll and childOff, faults.log, restore.check.ts and retry.log",
+      "decision": null
+    }
+  ]
+}

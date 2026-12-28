@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+S4 longest step: 30 ms
+S4 longest step: 38 ms
+S4 longest step: 32 ms
+
+[T-029 S0 scan] 75 lock sites, 0 S0 violations (enforced)
+
+
+[T-029 S0 scan] 75 lock sites, 0 S0 violations (enforced)
+
+ ❯ data/t052-sp/new/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts (134 tests | 1 failed) 131457ms
+   ❯ T-048 S3a: the replacement key and the exclusive account key (65)
+     × allows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0) 46582ms
+ ❯ data/t052-sp/old/projects/yaarian/services/backend/src/lock-sites.calls-s5c.test.ts (34 tests | 1 failed) 105596ms
+   ❯ S0-9: POST /v1/calls and lockCall take no account row lock (25)
+     × rejects lockCall with a raw FOR SHARE 61979ms
+
+[T-029 S0 scan] 81 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp/new/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0)
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ data/t052-sp/new/projects/yaarian/services/backend/src/lock-sites.pstatic-s5d2.test.ts:299:5
+    297|     ["chat.ts", EXCLUSIVE, "hashtextextended($1, 0)"], ["chat.ts", EXC…
+    298|     ["chat.ts", EXCLUSIVE, "(least($1, $2))::bigint"],
+    299|   ])("allows in %s %s(%s)", (file, call, key) => {
+       |     ^
+    300|     // These rules only: S0-1 takes the first function with a shared a…
+    301|     expect(found(appended(file, call, key))).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  data/t052-sp/old/projects/yaarian/services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR SHARE
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ data/t052-sp/old/projects/yaarian/services/backend/src/lock-sites.calls-s5c.test.ts:66:43
+     64|   });
+     65|
+     66|   it.each(Object.entries(LOCK_STATEMENTS))("rejects lockCall with %s",…
+       |                                           ^
+     67|     expect(s09(mutate("calls/routes.ts", CALL_KEYS, `${CALL_KEYS}\n  $…
+     68|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 161 passed (163)
+      Tests  2 failed | 3325 passed (3327)
+   Start at  16:55:23
+   Duration  851.58s (tests 96%, import 3%)
+

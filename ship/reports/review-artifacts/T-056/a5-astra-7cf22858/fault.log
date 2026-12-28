@@ -1,0 +1,734 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+TRANSFORM collision files-switch
+TRANSFORM collision files-off
+stdout | src/files-off.test.ts
+LOADED collision files-off
+
+stdout | src/files-switch.test.ts
+LOADED collision files-switch
+
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 8ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 7ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 7ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 8ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 7ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 7ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 10ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 4ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 5ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 6ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 5ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 5ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 13ms
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 5ms
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+HELD 195994 yaarian_files
+
+stdout | src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files
+OBSERVED 195994 yaarian_files
+
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > does not start with files on
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 440ms
+ × |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 134ms
+   → expected [ '', 'astra_a5r2_waiting', '', …(4) ] to not include 'yaarian_files'
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in files
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in file_days
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in report_copies
+ ↓ |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the staff command of this build start on this database
+ ✓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 8ms
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |collision| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM close-borrowed app
+TRANSFORM suppress-files-log app
+stdout | src/files-switch.test.ts
+LOADED suppress-files-log app
+
+stdout | src/files-switch.test.ts
+LOADED close-borrowed app
+
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 10ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 9ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 8ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 9ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 8ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 9ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 8ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 5ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 8ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 7ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 7ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 7ms
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 16ms
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 9ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 7ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 6ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 9ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 7ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 8ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 11ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 4ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 8ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 9ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 7ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 9ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 12ms
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 6ms
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 6ms
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+WRONG OWNER CLOSED
+
+ × |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 171ms
+   → expected [] to deeply equal [ '{"error":"internal"}\n' ]
+ ✓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 7ms
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+ × |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 174ms
+   → expected true to be false // Object.is equality
+ ✓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 8ms
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM wrong-real-name app
+TRANSFORM trim-input config
+stdout | src/files-switch.test.ts
+LOADED trim-input config
+
+stdout | src/files-switch.test.ts
+LOADED wrong-real-name app
+
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 9ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 8ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 10ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 5ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 4ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 9ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 7ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 9ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 13ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 8ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 7ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 7ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 7ms
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 13ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 8ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 10ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 6ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 5ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 12ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 12ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 14ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 17ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 6ms
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 11ms
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+ × |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 6ms
+   → FILES_MAX_TOTAL_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 7ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 7ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 9ms
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+ ✓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 143ms
+ × |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 14ms
+   → expected { ended: [ …(6) ], failure: undefined } to deeply equal { ended: [ …(6) ], failure: undefined }
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 168ms
+ ✓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 5ms
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |trim-input| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM lose-safe-check config
+stdout | src/files-switch.test.ts
+LOADED lose-safe-check config
+
+TRANSFORM coerce-evidence config
+stdout | src/files-switch.test.ts
+LOADED coerce-evidence config
+
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 10ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 6ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 6ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 15ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 13ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 7ms
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 23ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 10ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 14ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 8ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 6ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 6ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 7ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 7ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 9ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 4ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 6ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 7ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 9ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 11ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 20ms
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 11ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 11ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 9ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 5ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ × |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 5ms
+   → FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 12ms
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+ × |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 5ms
+   → FILES_MAX_TOTAL_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 175ms
+ ✓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 6ms
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |lose-safe-check| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 183ms
+ ✓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 6ms
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |coerce-evidence| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM named-skip-now app
+stdout | src/files-switch.test.ts
+LOADED named-skip-now app
+
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 11ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 7ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 6ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 7ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 8ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 6ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 14ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 11ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 9ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 6ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 5ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 5ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 12ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 6ms
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop
+BYPASSED named listener
+
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 195ms
+ ✓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 6ms
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |named-skip-now| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM named-skip-prior files-switch
+TRANSFORM named-skip-prior app
+stdout | src/files-switch.test.ts
+LOADED named-skip-prior app
+
+stdout | src/files-switch.test.ts
+LOADED named-skip-prior files-switch
+
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit 8ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off 7ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off 11ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off 5ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off 6ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off 7ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off 6ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off 6ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off 12ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off 9ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off 11ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off 12ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off 12ms
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off 18ms
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+BYPASSED named listener
+
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop
+BYPASSED named listener
+
+ × |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close 247ms
+   → expected [] to deeply equal [ '{"error":"internal"}\n' ]
+ ✓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop 13ms
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+TRANSFORM pid-error safety/erase/files-ground
+stdout | src/safety/erase/files-ground.test.ts
+LOADED pid-error safety/erase/files-ground
+
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > allows no kind as migrated
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > writes a file whole or not at all
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > takes the largest size and not one byte more, no count of 0, and one key once for each kind
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with no mark, and takes the bytes along when it goes
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with removed, and takes the bytes along when it goes
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with replaced, and takes the bytes along when it goes
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with taken down, and takes the bytes along when it goes
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with all three marks, and takes the bytes along when it goes
+ × |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT 30ms
+   → division by zero
+ × |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK 13ms
+   → division by zero
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > lets staff empty their mark, and nobody a mark of the person
+ ↓ |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > keeps the report's copy unchanged when its file goes
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store
+AT TEARDOWN checked out 2 pool ended false
+
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store
+AFTER RESCUE pool ended true
+
+TRANSFORM false-alone safety/erase/files-ground
+TRANSFORM false-with-decoy safety/erase/files-ground
+stdout | src/safety/erase/files-ground.test.ts
+LOADED false-alone safety/erase/files-ground
+
+stdout | src/safety/erase/files-ground.test.ts
+LOADED false-with-decoy safety/erase/files-ground
+
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT
+NO WAITER COMMIT 196040 196043
+
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT
+DECOY WAITS COMMIT 196042 196046 second idle 196045
+
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > allows no kind as migrated
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > writes a file whole or not at all
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > takes the largest size and not one byte more, no count of 0, and one key once for each kind
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with no mark, and takes the bytes along when it goes
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with removed, and takes the bytes along when it goes
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with replaced, and takes the bytes along when it goes
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with taken down, and takes the bytes along when it goes
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with all three marks, and takes the bytes along when it goes
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > allows no kind as migrated
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > writes a file whole or not at all
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > takes the largest size and not one byte more, no count of 0, and one key once for each kind
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with no mark, and takes the bytes along when it goes
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with removed, and takes the bytes along when it goes
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with replaced, and takes the bytes along when it goes
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with taken down, and takes the bytes along when it goes
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with all three marks, and takes the bytes along when it goes
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+NO WAITER ROLLBACK 196043 196040
+
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+DECOY WAITS ROLLBACK 196045 196042 second idle 196046
+
+ × |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT 10050ms
+   → expected false to be true // Object.is equality
+ × |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT 10067ms
+   → expected false to be true // Object.is equality
+ × |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK 10015ms
+   → expected false to be true // Object.is equality
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > lets staff empty their mark, and nobody a mark of the person
+ ↓ |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > keeps the report's copy unchanged when its file goes
+ × |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK 10019ms
+   → expected false to be true // Object.is equality
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > lets staff empty their mark, and nobody a mark of the person
+ ↓ |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > keeps the report's copy unchanged when its file goes
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store
+AssertionError: no checked out client after PID failure: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ src/safety/erase/files-ground.test.ts:56:65
+     56|     try {
+     57|       await db.query("BEGIN");
+     58|       for (const statement of statements) await db.query(statement);
+       |                        ^
+     59|       await db.query("COMMIT");
+     60|       return "ok";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |suppress-files-log| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+AssertionError: expected [] to deeply equal [ '{"error":"internal"}\n' ]
+
+- Expected
++ Received
+
+- [
+-   "{\"error\":\"internal\"}
+- ",
+- ]
++ []
+
+ ❯ src/files-switch.test.ts:147:64
+    145|       await shared.query("SELECT pg_terminate_backend($1)", [own!.pid]…
+    146|       await expect.poll(() => files.totalCount, { timeout: 10_000 }).t…
+    147|       expect(lines.filter((line) => line.includes('"error"'))).toEqual…
+       |                                                                ^
+    148|       await app.close();
+    149|       expect(files.ended).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  |trim-input| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off
+AssertionError: FILES_MAX_TOTAL_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+
+Expected: "startup_failed"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:64:98
+     62|     "9007199254740993"])("refuses a limit of %j, also while off", (val…
+     63|     for (const name of LIMIT_NAMES) {
+     64|       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMIT…
+       |                                                                                                  ^
+     65|     }
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  |wrong-real-name| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop
+AssertionError: expected { ended: [ …(6) ], failure: undefined } to deeply equal { ended: [ …(6) ], failure: undefined }
+
+- Expected
++ Received
+
+  {
+    "ended": [
+      "yaarian_delivery",
+-     "yaarian_files",
+      "yaarian_foreground",
+      "yaarian_maintenance",
++     "yaarian_other",
+      "yaarian_pre_auth",
+      "yaarian_ready",
+    ],
+    "failure": undefined,
+  }
+
+ ❯ src/files-switch.test.ts:185:32
+    183|   it("is made with three connections when files are on, and closed at …
+    184|     const { ended, sizes, failure } = await stop("on");
+    185|     expect({ ended, failure }).toEqual({ ended: WITH_FILES, failure: u…
+       |                                ^
+    186|     expect(sizes.yaarian_files).toBe(3);
+    187|   }, 40_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  |close-borrowed| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/files-switch.test.ts:149:27
+    147|       expect(lines.filter((line) => line.includes('"error"'))).toEqual…
+    148|       await app.close();
+    149|       expect(files.ended).toBe(false);
+       |                           ^
+    150|     } finally {
+    151|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  |lose-safe-check| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off
+AssertionError: FILES_MAX_TOTAL_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+
+Expected: "startup_failed"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:64:98
+     62|     "9007199254740993"])("refuses a limit of %j, also while off", (val…
+     63|     for (const name of LIMIT_NAMES) {
+     64|       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMIT…
+       |                                                                                                  ^
+     65|     }
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  |collision| src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files
+AssertionError: expected [ '', 'astra_a5r2_waiting', '', …(4) ] to not include 'yaarian_files'
+ ❯ src/files-off.test.ts:97:23
+     95|       text: "hello", sentAt: new Date().toISOString() };
+     96|     expect([ProfileCard.safeParse(card).success, ChatMessage.safeParse…
+     97|     // The exact keys: a new field is noticed whatever its name and wh…
+       |                       ^
+     98|     expect(Object.keys(ProfileCard.shape).sort()).toEqual(["accountId"…
+     99|     expect(Object.keys(ChatMessage.shape).sort()).toEqual(["friendship…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off
+ FAIL  |coerce-evidence| src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off
+AssertionError: FILES_MAX_EVIDENCE_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+
+Expected: "startup_failed"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:64:98
+     62|     "9007199254740993"])("refuses a limit of %j, also while off", (val…
+     63|     for (const name of LIMIT_NAMES) {
+     64|       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMIT…
+       |                                                                                                  ^
+     65|     }
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  |named-skip-prior| src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+AssertionError: expected [] to deeply equal [ '{"error":"internal"}\n' ]
+
+- Expected
++ Received
+
+- [
+-   "{\"error\":\"internal\"}
+- ",
+- ]
++ []
+
+ ❯ src/files-switch.test.ts:147:64
+    145|       await shared.query("SELECT pg_terminate_backend($1)", [own!.pid]…
+    146|       await expect.poll(() => files.totalCount, { timeout: 10_000 }).t…
+    147|       expect(lines.filter((line) => line.includes('"error"'))).toEqual…
+       |                                                                ^
+    148|       await app.close();
+    149|       expect(files.ended).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT
+ FAIL  |pid-error| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+error: division by zero
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/files-ground.test.ts:145:36
+    143|       } finally {
+    144|         // Nothing to undo after the end above; after a failure it fre…
+    145|         await first.query("ROLLBACK");
+       |                                    ^
+    146|         first.release();
+    147|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 65, severity: 'ERROR', code: '22012', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'int.c', routine: 'int4div' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT
+ FAIL  |false-alone| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/files-ground.test.ts:145:30
+    143|       } finally {
+    144|         // Nothing to undo after the end above; after a failure it fre…
+    145|         await first.query("ROLLBACK");
+       |                              ^
+    146|         first.release();
+    147|       }
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/files-ground.test.ts:143:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT
+ FAIL  |false-with-decoy| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/files-ground.test.ts:150:30
+    148|     });
+    149|
+    150|     it("lets staff empty their mark, and nobody a mark of the person",…
+       |                              ^
+    151|       expect(await attempt(bytesOf("f"), fileOf("f"))).toBe("ok");
+    152|       expect(await attempt(mark("taken_down_at = now()"))).toBe("ok");
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/files-ground.test.ts:148:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  11 failed | 2 passed (13)
+      Tests  20 failed | 131 passed | 217 skipped (368)
+   Start at  17:34:02
+   Duration  39.68s (tests 82%, transform 12%, import 7%)
+

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+  "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ee81f7c6-8d25-4262-866c-b22af6ab07b0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts"
+  ],
+  "written_at": "2026-12-28T22:49:15.649067+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2041",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 484,
+      "title": "after_go_on reports the eligible backlog as the next turn’s deletions",
+      "evidence": "[ordinary mistake] Fix brief point 6 and the new sentence promise the counts of the turn after go-on --yes. With a 96-hour-old line and 501 expired requests, dry-run said 501. The first normal all tick erased 353, leaving 148. The next tick cleared them. No erase_failed. Even without pauses the first tick took 500. report.ts counts all eligible rows. loop.ts caps lists at 500 and budgets ten seconds. Preserve the complete risk total but describe it explicitly as eligible at the next cutoff, possibly over multiple turns, and test the residual. If exact one-turn counts remain required, the current implementation cannot supply them.",
+      "test": "cap.check.ts and retry.log, edges.check.ts and review.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2042",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 406,
+      "title": "A slow start turns the new one-time preview test red",
+      "evidence": "[ordinary mistake] A 2300ms scheduling delay before starting the report, with correct production code, made all four first counts 1 rather than 0. The fixture starts its two-second window before acquiring the lock or starting the report. Synchronize on the query or control its database time.",
+      "test": "faults.mjs slow, faults.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2043",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+      "line": 523,
+      "title": "Test 750 can miss a check-only regression",
+      "evidence": "[ordinary mistake] The setup change still detects a weakened shared guard via dry-run. A 39h cutoff only in check let the 40h chat count, but the test passed because unrelated lines match due=0 and oldest_hours=none. Checking checkOut[0] fails on the same fault. This weakness predates the setup change.",
+      "test": "faults.mjs guard39 and guardCheckOnly, faults.log, targeted.mjs checkScoped and targeted.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2045",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 484,
+      "title": "The dry-run mode is absent from two failure responses",
+      "evidence": "[ordinary mistake] The new clock_behind branch returns only a status and missing_line does too, despite the blanket statement that both reports show their ERASING. Qualify that claim for dry runs that include counts. The single-line stop response itself follows the repair brief.",
+      "test": "report.test.ts clock behind and missing line in source.log, boundary.check.ts in retry.log",
+      "decision": null
+    }
+  ]
+}

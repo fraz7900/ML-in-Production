@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "7cf228585c19bf1a8c6080755f717002936e9867",
+  "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f2b9f7df-f618-4ed5-8293-0e59100c1b88"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-28T22:49:15.799454+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-330",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+      "line": 134,
+      "title": "Failure reading the second PID leaves a client checked out",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-331",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+      "line": 132,
+      "title": "A listener failure specific to the production pool name now passes",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

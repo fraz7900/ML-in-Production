@@ -1,0 +1,148 @@
+selected b1   it.only("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+selected invert59   it.only("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+selected heldZero   it.only.each<[string, string, (callId: string) => Promise<unknown>]>([
+selected checkScoped   it.only("750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)", async () => {
+selected b1   it.only("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+selected invert59   it.only("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+selected heldZero   it.only.each<[string, string, (callId: string) => Promise<unknown>]>([
+selected checkScoped   it.only("750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)", async () => {
+selected b1   it.only("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+selected invert59   it.only("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+selected heldZero   it.only.each<[string, string, (callId: string) => Promise<unknown>]>([
+selected checkScoped   it.only("750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)", async () => {
+selected b1   it.only("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+selected invert59   it.only("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+selected heldZero   it.only.each<[string, string, (callId: string) => Promise<unknown>]>([
+selected checkScoped   it.only("750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)", async () => {
+selected b1   it.only("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+selected invert59   it.only("counts a call as waiting for a room once a room has held it an hour, and never as late", async () => {
+selected heldZero   it.only.each<[string, string, (callId: string) => Promise<unknown>]>([
+selected checkScoped   it.only("750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)", async () => {
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/f6d.test.ts
+MUTATION LOADED checkScoped
+
+ ❯ |checkScoped| src/safety/erase/f6d.test.ts (6 tests | 1 failed | 5 skipped) 1227ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 1226ms
+stdout | src/safety/erase/report.test.ts
+MUTATION LOADED b1
+
+ ❯ |b1| src/safety/erase/report.test.ts (29 tests | 1 failed | 28 skipped) 1309ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 280ms
+stdout | src/safety/erase/report.test.ts
+MUTATION LOADED invert59
+
+ ❯ |invert59| src/safety/erase/report.test.ts (29 tests | 1 failed | 28 skipped) 1034ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × counts a call as waiting for a room once a room has held it an hour, and never as late 178ms
+stdout | src/safety/erase/report.test.ts
+MUTATION LOADED heldZero
+
+ ❯ |heldZero| src/safety/erase/report.test.ts (29 tests | 4 failed | 25 skipped) 1695ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: cleanup, a young room cleanup 227ms
+     × says in dry-run what a turn then erases: provision, a young room provisioning 193ms
+     × says in dry-run what a turn then erases: inbox, a young pending webhook 177ms
+     × says in dry-run what a turn then erases: live, a call that is still live 197ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |b1| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+  {
+-   "calls": 1,
+-   "consentPairs": 1,
+-   "consentRows": 5,
++   "calls": 0,
++   "consentPairs": 0,
++   "consentRows": 0,
+    "due_chats": 1,
+    "due_messages": 1,
+-   "finished": 1,
++   "finished": 0,
+    "pairs": 0,
+    "participants": 0,
+-   "profiles": 1,
+-   "requests": 1,
++   "profiles": 0,
++   "requests": 0,
+  }
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |invert59| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late
+AssertionError: 59 minutes: expected 'kind=calls calls=0 participants=0 hel…' to be 'kind=calls calls=0 participants=0 hel…' // Object.is equality
+
+Expected: "kind=calls calls=0 participants=0 held=1 waiting_for_room=0"
+Received: "kind=calls calls=0 participants=0 held=0 waiting_for_room=0"
+
+ ❯ src/safety/erase/report.test.ts:266:10
+    264|       expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 w…
+    265|       expect((await erase("dry-run")).lines[5], age)
+    266|         .toBe(`kind=calls calls=0 participants=0 held=1 waiting_for_ro…
+       |          ^
+    267|     }
+    268|     // F-T-052-2000: two kinds of room work hold the one call; it is c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |heldZero| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup
+ FAIL  |heldZero| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning
+ FAIL  |heldZero| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook
+ FAIL  |heldZero| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live
+AssertionError: expected 'kind=calls calls=1 participants=1 hel…' to be 'kind=calls calls=1 participants=1 hel…' // Object.is equality
+
+Expected: "kind=calls calls=1 participants=1 held=1 waiting_for_room=0"
+Received: "kind=calls calls=1 participants=1 held=0 waiting_for_room=0"
+
+ ❯ src/safety/erase/report.test.ts:194:26
+    192|     await minute();
+    193|     const gone = await goneSince(before);
+    194|     expect(dry.lines[5]).toBe("kind=calls calls=1 participants=1 held=…
+       |                          ^
+    195|     expect(said(dry.lines)).toEqual(gone);
+    196|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |checkScoped| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+AssertionError: expected 'clock=2026-12-28T22:40:11.809Z line=2…' to match /due=0/
+
+- Expected:
+/due=0/
+
++ Received:
+"clock=2026-12-28T22:40:11.809Z line=2026-12-27T16:40:11.804Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=40.0"
+
+ ❯ src/safety/erase/f6d.test.ts:523:27
+    521|       const checkOut: string[] = [];
+    522|       expect(await runEraseCommand(suite.pool, ["check"], (s) => check…
+    523|       expect(checkOut.join("\n")).toMatch(/due=0/);
+       |                           ^
+    524|       expect(checkOut.join("\n")).toMatch(/oldest_hours=none/);
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  7 failed | 86 skipped (93)
+   Start at  17:40:09
+   Duration  5.26s (tests 55%, transform 32%, import 13%)
+

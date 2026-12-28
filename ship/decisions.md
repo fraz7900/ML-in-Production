@@ -7677,3 +7677,18 @@ Begun at 16:49: the Astra review of T-056 A3, third start. Correction: the entry
 ### 2026-12-28 17:32 - D-603 answered (question 84): option a
 
 Answered by the user, relayed by the operator session, which had shown the three options and asked whether to allow that one blocked command. The answer, word for word: "go with a." So: the user types `dcg allow-once 149163` in a terminal themself, no agent does; then the builder of T-052 S7 runs exactly the saved command (data/t052-s7/dcg-149163-command.txt in its folder), once and unchanged. Until the operator session says that the user has typed it, nothing runs. It covers this one command and no other. Afterwards, on the first slice: the one line for the guard `email-confirmed-at.test.ts` (entry of 16:50), joined upwards.
+
+## D-604 (2026-12-28, after 17:45 EST): one narrow pass for S6b2a2, under D-269
+Entry by the orchestrator; it uses the user's standing instruction D-269 ("go with the recommendations always.") for what docs/review-protocol.md would otherwise put to the user after round 2. No new words of the user.
+
+- Facts: T-052 S6b2a2 (the preview `erase dry-run`) at b3201be1e4d22614830fca660cf3e0a7121f64b7 had its round 2. Opus: PASS (T-052.156). Astra: FAIL (T-052.158), because of one MAJOR, F-T-052-2041: the guide promises that the numbers below `after_go_on:` are what one turn of the job deletes; with a backlog of 501 it took two turns. The numbers themselves are right, and nothing wrong is deleted. The orchestrator's own brief had asked for that wrong sentence.
+- Options: a) one narrow pass that puts the sentence right, adds a test for a backlog of more than 500 and takes the three MINOR findings 2042, 2043 and 2045 (recommended); b) change the job so that the promise holds; c) leave it.
+- Taken: a. No product code changes apart from comments. Afterwards a fresh Opus and a fresh Astra read the difference; if a BLOCKER or MAJOR is then still open, it goes to the user as a numbered question.
+- Not used for a deletion, money, a package, a merge or anything that relaxes security, privacy or safety.
+
+Note (orchestrator, 2026-12-28, after 17:45):
+- T-052 S6b2b at 6397e1f3c43fa8886bd5aeda40cc26613b398029: Opus PASS (T-052.157), first Astra review FAIL (T-052.159): MAJOR F-T-052-2040, the guide's steps for a restored database say that `ERASING=off` deletes nothing while a person looks; the server's ordinary upkeep still deletes reports whose time is over, also one whose mark "keep" was lost by the restore. MINOR 2044. Its fix pass 1 goes on together with the narrow pass of D-604, by the same builder. Evidence of both: T-052/e6-s6b2-r2-astra/.
+- T-056 A5 at 7cf228585c19bf1a8c6080755f717002936e9867: round 2, Opus PASS (T-056.14) and Astra PASS (T-056.17); two MINOR (F-T-056-330, 331, tests only) go to a later slice. My full run at this head is green. It is ready for a pull request.
+- T-056 A3: first Astra review FAIL for both slices (T-056.15 at 8621a4a7d5423f0c84798a8d48087374071070b1, T-056.16 at 4c15a11dcd3fb621dc820a8749f7c0ff3a27a796). Its one fix pass for both reviews began at 17:41.
+- T-056 A3b is built (1769343318fee8f9576bf83483f8873192f0e839) and waits for A3's new head. T-056 A4b is built (92e83c24daa9eec70bae54931f10c44fdf83f014), read by me; my full run and the first Opus review go on.
+- T-052 S7 waits for the user's own typing (D-603). GitHub starts no checks at the moment, an account matter, the user's.
