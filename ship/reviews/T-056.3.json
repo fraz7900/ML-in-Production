@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "b87021e422a2a1777498963d73a2a89fee60dc4e",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "c51f55a5-8bc7-4da4-8aff-fc010677cf0d"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/files.test.ts",
+    "projects/yaarian/packages/shared/src/files.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-28T03:16:19.458414+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-130",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/files.test.ts",
+      "line": 15,
+      "title": "No test holds the length, the letters or the end of a file id",
+      "evidence": "[ordinary mistake] Fixed. Only the prefix, any length, no end, and no end for every id: all four green with the test of cda2c021, all four red now with an AssertionError. Eight more are the same: no upper limit, 65, 21, line mode, any case, trimmed, no start, any visible letter. The rest about the letters is 135.",
+      "test": "node data/t056-a1r2-o/faults.mjs (01 to 12)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-131",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/deletion.ts",
+      "line": 32,
+      "title": "The list of what stays leaves out the copy of a bio, who blocked whom, and the account's dates",
+      "evidence": "[ordinary mistake] Fixed. All three are named and agree with e6-design sections 6 and 7 and with the app's sentences. The bio copy is at safety/routes.ts:117-120. A limit on kinds of calls is covered by 'what staff decided about the account'. The change from 'what staff did' to 'decided' is right: a line that names an account is a decision or a refused try, and a look at a report names only the report (migrations 037 and 041).",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-056-132",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/deletion.ts",
+      "line": 30,
+      "title": "'An app shows this time and no number of its own' is not true of our app",
+      "evidence": "[ordinary mistake] Fixed. 'An app takes the date from here' is what deletedText does with eraseBy (deletionTexts.ts:42-44).",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-056-133",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/deletion.ts",
+      "line": 29,
+      "title": "The comment does not say which part of the erasing exists",
+      "evidence": "[ordinary mistake] Fixed. It says that it describes the finished erasing, and points to the backend README, which does say what runs today (README.md:86: chats with ERASING=chats, the rest by hand). The README does not mention the four facts of a call, which are not stored yet; the comment does not claim that it does.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-056-134",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/packages/shared/src/files.ts",
+      "line": 4,
+      "title": "The description of an upload leaves out the content type",
+      "evidence": "[ordinary mistake] Fixed. Type, length and key in headers is what the store's design revision 3 asks for (line 98: Content-Type, Content-Length, Yaarian-Upload-Key).",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-056-135",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/packages/shared/src/files.test.ts",
+      "line": 15,
+      "title": "The new test says 'with other letters', but an id with a dot, a plus or an equals sign would pass it",
+      "evidence": "[ordinary mistake] With FileId, or the letters of every id in common.ts, widened by '.' or by '+' and '=', all 686 tests stay green. Of the letters in the body of an id only the slash and the line break are tried. FileId itself is right today: it uses opaqueId, and all three are refused. Suggestion: add `fil_${key}.`, `fil_${key}+` and `fil_${key}=` to the list; with them all four faults are red with an AssertionError and the head stays green. Not needed for the merge.",
+      "test": "node data/t056-a1r2-o/faults.mjs (13, 14); node data/t056-a1r2-o/letters.mjs",
+      "decision": null
+    }
+  ]
+}
