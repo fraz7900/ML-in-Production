@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED waiting-at-once
+ ❯ src/safety/erase/report.test.ts (11 tests | 1 failed) 3044ms
+   ❯ erase check (T-052 S6b2a) (11)
+     × counts a call as waiting for a room once a room has held it an hour, and never as late 134ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late
+AssertionError: 59 minutes: expected 'kind=calls due=1 late=0 waiting_for_r…' to contain 'kind=calls due=1 late=0 waiting_for_r…'
+
+Expected: "kind=calls due=1 late=0 waiting_for_room=0 "
+Received: "kind=calls due=1 late=0 waiting_for_room=1 oldest_hours=100.0"
+
+ ❯ src/safety/erase/report.test.ts:116:35
+    114|       const check = await erase("check", { erasing: "all" });
+    115|       expect(check.code, age).toBe(0);
+    116|       expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 w…
+       |                                   ^
+    117|     }
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  10:31:21
+   Duration  3.75s (tests 83%, transform 12%, import 6%)
+

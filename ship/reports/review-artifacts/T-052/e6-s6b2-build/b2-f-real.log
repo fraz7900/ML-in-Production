@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/app-wiring.test.ts (2 tests | 1 failed | 1 skipped) 20735ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (2)
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 20013ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'startup_failed\n' to contain '{"commit":'
+
+- Expected
++ Received
+
+- {"commit":
++ startup_failed
++
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:96:42
+     94|     const exited = new Promise<number | null>((resolve) => { child.onc…
+     95|     try {
+     96|       await vi.waitFor(() => expect(out).toContain('{"commit":'), { ti…
+       |                                          ^
+     97|       child.kill("SIGTERM");
+     98|       expect(await exited).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  10:46:18
+   Duration  21.72s (tests 96%, transform 3%, import 1%)
+

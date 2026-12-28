@@ -1,0 +1,69 @@
+{
+  "head": "8c3827630bce837a49372b9af74244a0473169e6",
+  "base": "ef0b726af9203f2bae7fdfe6f66ea7a8c257c91e",
+  "verdict": "PASS",
+  "summary": "PASS. Astra T-052 E6 S3 full review at 8c382763. No BLOCKER or MAJOR. Four new MINOR test gaps and one out-of-diff MINOR clock-reversal edge in profile visibility. 1,833 tests across 114 files passed, backend typecheck and lint clean. Both writer orders, shared usage, clock rollback and 100,000-row plans checked. Seven runtime faults loaded, two caught. S6 must skip busy oldest rows and revisit them. See review.md and logs.",
+  "previous": {},
+  "findings": [
+    {
+      "id": "F-T-052-1460",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 396,
+      "title": "An old pending request hidden by the line can still expose a signed-out profile after clock reversal",
+      "evidence": "[ordinary mistake] An existing pending request with expiry 30 minutes ahead of the corrected clock and the line one hour ahead is absent from the list and returns 404. Yet connectedSql treats it as live. With the recipient signed out and a late block against the viewer's closed predecessor, shown was true, lineBlocked false and GET /v1/profiles/:id returned 200. Changing only status to expired yielded false, true, 404. This requires an unswept row and a large clock reversal. The query predates S3. This concerns an existing relationship and visibility, separate from creating a new request with the line over 14 days ahead.",
+      "test": "data/t052-s3-a/ — probe2.mts, probe2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1461",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/friend-request-end.test.ts",
+      "line": 117,
+      "title": "No exact cutoff or missing-line assertion protects request visibility",
+      "evidence": "[ordinary mistake] Mutating strict < to <=, then separately IS NOT TRUE to IS FALSE, left all 34 tests green. The first would hide and erase at equality, the second would hide every request when the singleton is missing. The head kept equality known, hid one microsecond later and retained the missing-line row.",
+      "test": "data/t052-s3-a/ — faults.sh, equality.log, missing.log, probe2.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/friend-request-end.test.ts",
+      "line": 194,
+      "title": "The final delete test protects the line recheck alone",
+      "evidence": "[ordinary mistake] Removing just the clock condition in DELETE left 34 tests green. The current trigger moves the line only. guards.mts keeps the line at 46 hours and shifts expiry from 49 to 47 hours ago on the mark update. The head correctly rolls back both writes.",
+      "test": "data/t052-s3-a/ — faults.sh, skipclock.log, guards.mts, guards.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1463",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/request-step.ts",
+      "line": 27,
+      "title": "Binding the lock to the sender alone passes the scanner and focused tests",
+      "evidence": "[ordinary mistake] The exception matches the exact normalized SQL but ignores the argument. Substituting [[row.sender]] for [ids] kept all 34 tests green. The shared sender test still exercises the locked side. With the already marked sender locked elsewhere, the real step saves an unmarked accepted recipient without waiting. A sender-only lock would return try_again and miss the recipient's NOWAIT protection.",
+      "test": "data/t052-s3-a/ — faults.sh, lockargs.log, scan.mts, scan2.log, guards.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1464",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 370,
+      "title": "The index check discards uniqueness",
+      "evidence": "[ordinary mistake] The map compares only text after USING. Applying 046 as CREATE UNIQUE INDEX passed the map assertion while swapping the columns failed. There is no present data impact since id is already unique. Include pg_index.indisunique if the test should protect the full definition.",
+      "test": "data/t052-s3-a/ — faults.sh, unique.log, swapped.log",
+      "decision": null
+    }
+  ]
+}

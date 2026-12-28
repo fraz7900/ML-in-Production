@@ -33,3 +33,7 @@ does this yet. The modes `off` and `chats` must do exactly what they did.
 
 **Findings, form of the report, work rules:** as in `e6-s1-review-brief.md` from "**Findings:**" on; answers to 1 to 8. Logs: a new file name written out each time, no
 variable in a redirect, no loops with log names.
+
+**New since the Opus review (10:49, Dec 28), for the Astra review.** The head is now `bf1585b36fc90ee98704530fa15bba0adf07da2e`, a join with S3's final head `dc635630e344bf96f3292a2808f04da156f97cbe`, which is also the base. Files: exactly those of `cf54e45b`
+(tree `c7fd146f`); the diff is the same 465 lines. Do the full review at the new head. Beside it one short look with a verdict of its own at the join of S3: head `dc635630e344bf96f3292a2808f04da156f97cbe`, base `769f9c269472d1438670c522f579db0bd4b7b116`:
+it joins `8c3827630bce837a49372b9af74244a0473169e6` (Astra PASS T-052.133) and `769f9c26` with nothing added. Make the join again yourself, compare the trees, look at what the two sides touch in common, run the scoped tests there once.

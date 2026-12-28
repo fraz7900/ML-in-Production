@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/closings.test.ts (3 tests | 1 failed | 2 skipped) 1496ms
+   ❯ F6 closings (3)
+     × runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 1495ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db
+AssertionError: expected 'clock=2026-12-28T15:31:52.291Z line=2…' to contain '\nerasing=chats\n'
+
+- Expected
++ Received
+
+-
+- erasing=chats
++ clock=2026-12-28T15:31:52.291Z line=2026-12-26T15:31:51.603Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
++ erasing=off
++ kind=requests due=0 late=0 oldest_hours=none
++ kind=consents due=1 late=1 oldest_hours=65.0
++ kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
++ kind=profiles due=0 oldest_hours=none
++ kind=friendships due=0
++ kind=accounts due=0 late=0 oldest_hours=none
++ result=late
+
+
+ ❯ src/safety/erase/closings.test.ts:182:26
+    180|       expect(chk.stdout.trim()).toMatch(/due=1 late=1 old_hashes=0 wai…
+    181|       expect(chk.stdout).not.toContain(d.handle);
+    182|       expect(chk.stdout).toContain("\nerasing=chats\n"); // the comman…
+       |                          ^
+    183|
+    184|       await suite.pool.query("UPDATE erase_line SET line = clock_times…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  10:31:49
+   Duration  2.54s (tests 62%, transform 25%, import 13%)
+

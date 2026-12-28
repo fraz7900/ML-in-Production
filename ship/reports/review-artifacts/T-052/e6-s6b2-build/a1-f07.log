@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED snapshot-can-write
+ ❯ src/safety/erase/report.test.ts (11 tests | 1 failed) 3117ms
+   ❯ erase check (T-052 S6b2a) (11)
+     × reads check in one snapshot that can write nothing 120ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > reads check in one snapshot that can write nothing
+AssertionError: expected [ { only: 'off', …(1) } ] to deeply equal [ { only: 'on', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "level": "repeatable read",
+-     "only": "on",
++     "only": "off",
+    },
+  ]
+
+ ❯ src/safety/erase/report.test.ts:156:22
+    154|     const count = "kind=requests due=0 late=0 oldest_hours=none";
+    155|     expect((await erase(command, {}, pool)).lines).toContain(count);
+    156|     expect(settings).toEqual([{ only: "on", level: "repeatable read" }…
+       |                      ^
+    157|     expect((await erase(command)).lines).not.toContain(count);
+    158|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  10:30:34
+   Duration  4.03s (tests 79%, transform 15%, import 7%)
+

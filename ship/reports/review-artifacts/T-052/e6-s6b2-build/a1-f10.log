@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED account-day-off
+ ❯ src/safety/erase/report.test.ts (11 tests | 1 failed) 3386ms
+   ❯ erase check (T-052 S6b2a) (11)
+     × names the day on which each deleted account is due to be finished, with how many 69ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "account_day=2026-12-18 accounts=1",
+-   "account_day=2027-01-17 accounts=2",
++   "account_day=2026-12-17 accounts=1",
++   "account_day=2027-01-16 accounts=2",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:126:8
+    124|     const day = (days: number) => new Date(at(days).getTime() + 720 * …
+    125|     expect((await erase("check")).lines.filter((line) => line.startsWi…
+    126|       .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${da…
+       |        ^
+    127|   });
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  10:31:00
+   Duration  4.20s (tests 82%, transform 12%, import 6%)
+

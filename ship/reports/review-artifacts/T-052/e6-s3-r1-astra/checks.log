@@ -1,0 +1,2363 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/backend.test.ts (86 tests | 86 skipped) 32ms
+ ❯ src/t1-ended-pair.test.ts (41 tests | 41 skipped) 32ms
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 18 failed) 66ms
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 16ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 5ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 4ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 4ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 3ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 3ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 3ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 3ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 3ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 2ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 3ms
+   × F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 2ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 2ms
+   × F7 case 3: a block outlasts a suspension and starts its own report window 2ms
+   × F7 case 8: no pair writes before or after erasure 3ms
+   × F7 case 8: blocking stops tokens for a previously accepted call 3ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 3ms
+   × F7 case 10: off moves the line without erasing messages or opener 3ms
+ ❯ src/safety/erase/map.test.ts (43 tests | 34 skipped) 64ms
+ ❯ src/staff/decisions.test.ts (35 tests | 35 skipped) 23ms
+ ❯ src/staff/k3c1b.test.ts (18 tests | 18 skipped) 14ms
+ ❯ src/staff/k3s-menu.test.ts (31 tests | 31 skipped) 11ms
+ ❯ src/staff/k3k-terminal.test.ts (10 tests | 10 skipped) 31ms
+ ❯ src/safety/erase/line.test.ts (7 tests | 7 failed) 37ms
+   ❯ erase_line (7)
+     × throws when the singleton row is missing 15ms
+     × persists across reads and advances normally within 24h 6ms
+     × waits on first start when migration is older than 24h, and goOnLine clears it 5ms
+     × clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 2ms
+     × clock ahead by 23h moves the line; ahead by 25h waits 3ms
+     × enforces exact microsecond boundary on both sides of the 24h guard 3ms
+     × serializes two concurrent ticks without moving the line backward 2ms
+ ❯ src/auth/close-account.test.ts (56 tests | 53 skipped) 50ms
+ ❯ src/staff/main.test.ts (14 tests | 13 skipped) 29ms
+ ❯ src/safety/erase/f6c.test.ts (4 tests | 4 failed) 52ms
+   ❯ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     × 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 31ms
+     × 546: preserves exact microseconds across two consecutive 24-hour advances 8ms
+     × 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 6ms
+     × 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 5ms
+ ❯ src/safety/erase/f7-clock.test.ts (12 tests | 12 failed) 64ms
+   × F7 case 6: a 25-hour rollback keeps refusals and erases nothing 30ms
+   × F7 case 6: a 23-hour rollback protects a 30-hour-old chat 7ms
+   × F7 case 6: forward jump of 23 hours 2ms
+   × F7 case 6: forward jump of 25 hours 2ms
+   × F7 case 7: after three days idle, go-on erases only the due chats 2ms
+   × F7 case 7: a chat that cannot be erased does not stop the next due chat 2ms
+   × F7 case 4: a block before the last update goes through 2ms
+   × F7 case 4: a block during the last update goes through 9ms
+   × F7 case 4: a block after the last update goes through 2ms
+   × F7 case 5: report wins the race with complete evidence or refusal 2ms
+   × F7 case 5: erase wins the race with complete evidence or refusal 1ms
+   × F7 case 4: the last update checks again for messages 1ms
+ ❯ src/auth/replace.test.ts (33 tests | 33 skipped) 16ms
+ ❯ src/staff/k3i-terminal.test.ts (4 tests | 4 skipped) 24ms
+ ❯ src/staff/nobody-can-tell.test.ts (8 tests | 8 skipped) 11ms
+ ❯ src/staff/k3k-resize.test.ts (6 tests | 6 skipped) 26ms
+ ❯ src/auth/invitations.test.ts (28 tests | 2 failed | 21 skipped) 2500ms
+   ❯ T-051 H10: the invitation setting (7)
+     × stops the start of staging with a fixed code when unsaid 1520ms
+     × stops the start of production with a fixed code when unsaid 897ms
+ ❯ src/staff/codes.test.ts (14 tests | 14 skipped) 32ms
+ ❯ src/line-block.test.ts (18 tests | 18 skipped) 31ms
+ ❯ src/call-refs-reports.test.ts (11 tests | 11 skipped) 30ms
+ ❯ src/calls-closing.test.ts (16 tests | 16 skipped) 23ms
+ ❯ src/friend-request-end.test.ts (34 tests | 34 skipped) 31ms
+ ❯ src/auth/pr185-opus.test.ts (9 tests | 9 skipped) 25ms
+ ❯ src/auth/barred-routes.test.ts (4 tests | 4 skipped) 10ms
+ ❯ src/lock-sites.talk.test.ts (39 tests | 2 skipped) 12754ms
+ ❯ src/staff/command.test.ts (10 tests | 10 skipped) 31ms
+ ❯ src/staff/k3m-sorting.test.ts (18 tests | 18 skipped) 23ms
+ ❯ src/staff/decide.test.ts (21 tests | 21 skipped) 32ms
+ ❯ src/safety/erase/f6e.test.ts (5 tests | 5 failed) 44ms
+   ❯ F6e: deferred constraints before COMMIT, UTC mark, and guards (5)
+     × 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 27ms
+     × 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 5ms
+     × 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 6ms
+     × 753: fresh unmarked list with only a too-young pair tries no step at all 2ms
+     × 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 2ms
+ ❯ src/auth/account-lines.test.ts (11 tests | 11 skipped) 28ms
+ ❯ src/auth/delete-account.test.ts (10 tests | 9 skipped) 24ms
+ ❯ src/talk/block-closing.test.ts (43 tests | 43 skipped) 11ms
+ ❯ src/auth/suspended.test.ts (122 tests | 117 skipped) 19ms
+ ❯ src/shown.test.ts (9 tests | 9 skipped) 24ms
+ ❯ src/pair-lock.test.ts (9 tests | 9 skipped) 13ms
+ ❯ src/friend-request-answer.test.ts (7 tests | 7 skipped) 20ms
+ ❯ src/auth/session-deadline.test.ts (9 tests | 9 skipped) 32ms
+ ❯ src/staff/k3l-terminal.test.ts (4 tests | 4 skipped) 21ms
+ ❯ src/safety/erase/profile-step.test.ts (18 tests | 18 skipped) 30ms
+ ❯ src/auth/pr116-opus.test.ts (4 tests | 4 skipped) 27ms
+ ❯ src/staff/k3k-repro.test.ts (49 tests | 49 skipped) 10ms
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 6 failed) 413ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 12ms
+     × 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 6ms
+     × 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 6ms
+     × 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 12ms
+     × 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 2ms
+     × 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 373ms
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 8 failed) 2464ms
+   ❯ F6b start settings and logger clock (588, 594) (3)
+     × refuses to start staging without ERASING and with ERASING=all (588) 974ms
+     × refuses to start production without ERASING and with ERASING=all (588) 998ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 27ms
+     × counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 9ms
+     × refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 423ms
+     × does not start a step if closed while dueCandidates is in flight (605) 11ms
+     × createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 6ms
+     × leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 6ms
+ ❯ src/staff/k3e-repro.test.ts (12 tests | 12 skipped) 10ms
+ ❯ src/staff/k3h-missing.test.ts (10 tests | 1 failed | 7 skipped) 23ms
+   ❯ T-053 K3h: 661 linked code racing ordinary code on same phone (1)
+     × 661: never answers 409 handle taken when ordinary code wins on the same phone 3ms
+ ❯ src/staff/report.test.ts (9 tests | 9 skipped) 27ms
+ ❯ src/staff/k3m-terminal.test.ts (4 tests | 4 skipped) 19ms
+ ❯ src/safety/erase/f6c-ab.test.ts (3 tests | 3 failed) 32ms
+   ❯ F6c A & B: transact deadline fixes (3)
+     × A: releases client exactly once with the expiry error when an answer arrives after the deadline 20ms
+     × B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 6ms
+     × 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 4ms
+ ❯ src/staff/bio.test.ts (9 tests | 9 skipped) 33ms
+ ❯ src/staff/k3f-repro.test.ts (8 tests | 8 skipped) 10ms
+ ❯ src/safety/erase/f6c-d.test.ts (1 test | 1 failed) 33ms
+   ❯ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     × ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 30ms
+ ❯ src/staff/k3i-repro.test.ts (9 tests | 9 skipped) 30ms
+ ❯ src/staff/k3d2-points.test.ts (21 tests | 7 skipped) 20ms
+ ❯ src/staff/k3h-repro.test.ts (10 tests | 10 skipped) 20ms
+ ❯ src/auth/small-clean.test.ts (7 tests | 7 failed) 24ms
+   ❯ small cleaning (T-052 F4) (7)
+     × keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row 10ms
+     × deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply 3ms
+     × handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row 2ms
+     × logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run 2ms
+     × 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 2ms
+     × 520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after 2ms
+     × 521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass 3ms
+ ❯ src/staff/k3p-notice.test.ts (4 tests | 4 skipped) 24ms
+ ❯ src/staff/k3c2-codes.test.ts (10 tests | 10 skipped) 10ms
+ ❯ src/auth/session-routes.test.ts (10 tests | 10 skipped) 11ms
+ ❯ src/staff/k3i-missing.test.ts (5 tests | 5 skipped) 22ms
+ ❯ src/pair-lock-orderings.test.ts (6 tests | 6 skipped) 31ms
+ ❯ src/staff/read.test.ts (5 tests | 5 skipped) 32ms
+ ❯ src/account-created-at-migration.test.ts (2 tests | 2 failed) 15ms
+   ❯ account creation date and social index migrations (2)
+     × takes a database at 022 to 024: old accounts keep NULL and a new account gets a date 11ms
+     × has the four pair indexes, read from the catalog 3ms
+ ❯ src/safety/erase/closings.test.ts (3 tests | 3 failed) 29ms
+   ❯ F6 closings (3)
+     × moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 20ms
+     × handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 4ms
+     × runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 3ms
+ ❯ src/safety/erase/chat-step.test.ts (5 tests | 4 failed) 79ms
+   ❯ eraseChatStep (T-052 F3) (4)
+     × erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 14ms
+     × returns not_due when erase_line row is missing 6ms
+     × handles two steps at once and a report in flight cleanly 4ms
+     × handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 2ms
+ ❯ src/staff/k3d1-repro.test.ts (8 tests | 7 skipped) 17ms
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 4 failed) 44ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     × 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 22ms
+     × 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 5ms
+     × 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 9ms
+     × 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 6ms
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 4 failed) 78ms
+   ❯ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     × enforces exact microsecond boundary for report (message and call) and chat step (556/563) 9ms
+     × keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 3ms
+     × refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 2ms
+     × erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 4ms
+ ❯ src/safety/erase/f6f.test.ts (1 test | 1 failed) 16ms
+   × F-T-052-731: warns when the query for due chats fails 14ms
+ ❯ src/lock-sites.c-key.test.ts (8 tests | 1 skipped) 1681ms
+ ❯ src/staff/rest.test.ts (9 tests | 9 skipped) 10ms
+ ❯ src/staff/k3o-once.test.ts (5 tests | 5 skipped) 27ms
+ ❯ src/staff/k3j-repro.test.ts (6 tests | 6 skipped) 14ms
+ ❯ src/staff/read-shape.test.ts (1 test | 1 skipped) 12ms
+ ❯ src/staff/lift-and-end.test.ts (4 tests | 4 skipped) 11ms
+ ❯ src/staff/store.test.ts (60 tests | 60 skipped) 14ms
+ ❯ src/staff/k3g-closings.test.ts (6 tests | 4 skipped) 14ms
+ ❯ src/staff/k3j-missing.test.ts (3 tests | 3 skipped) 11ms
+ ❯ src/safety/erase/reports-by-line.test.ts (3 tests | 3 failed) 17ms
+   ❯ POST /v1/reports by erase_line (T-052 F2) (3)
+     × refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 11ms
+     × refuses ended chat reports when erase_line row is missing (unknown is not allowed) 3ms
+     × keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 2ms
+ ❯ src/staff/truth.test.ts (8 tests | 8 skipped) 14ms
+ ❯ src/staff/k3n-repro.test.ts (14 tests | 14 skipped) 10ms
+ ❯ src/safety/erase/loop.test.ts (4 tests | 3 failed) 57ms
+   ❯ erase loop and CLI (T-052 F6) (3)
+     × advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 17ms
+     × erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 6ms
+     × handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 5ms
+ ❯ src/staff/k3l-fresh.test.ts (11 tests | 11 skipped) 29ms
+ ❯ src/auth/F-T-033-81.test.ts (17 tests | 17 skipped) 23ms
+ ❯ src/staff/store-migration.test.ts (1 test | 1 failed) 20ms
+   ❯ report results migration (1)
+     × leaves every stored report as it was, preserved ones too 18ms
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 7 skipped) 12ms
+ ❯ src/staff/k3m-rule.test.ts (7 tests | 7 skipped) 11ms
+ ❯ src/safety/erase/ended.test.ts (2 tests | 1 failed) 73ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 12ms
+ ❯ src/voice-question-off.test.ts (4 tests | 4 skipped) 18ms
+ ❯ src/auth/account-status.test.ts (12 tests | 12 skipped) 12ms
+ ❯ src/bio-opener-missing.test.ts (4 tests | 4 skipped) 9ms
+ ❯ src/safety/erase/app-wiring.test.ts (1 test | 1 failed) 188ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (1)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 187ms
+ ❯ src/friend-request-expiry.test.ts (2 tests | 2 skipped) 12ms
+ ❯ src/friend-request-snapshot.test.ts (1 test | 1 failed) 15ms
+   × create precheck never combines a stale profile with a new friendship into 409 14ms
+ ❯ src/friend-request-precheck.test.ts (1 test | 1 failed) 13ms
+   × create cannot return conflict from two incompatible snapshots 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 73 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/backend.test.ts:75:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/136]⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/bio-opener-missing.test.ts:20:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/136]⎯
+
+ FAIL  src/call-refs-reports.test.ts > T-029 S5a report path and call_refs (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/call-refs-reports.test.ts:41:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/136]⎯
+
+ FAIL  src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/calls-closing.test.ts:33:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/136]⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-answer.test.ts:14:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/136]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-end.test.ts:27:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/136]⎯
+
+ FAIL  src/friend-request-expiry.test.ts > T-029 S1 expiry projection (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-expiry.test.ts:17:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/136]⎯
+
+ FAIL  src/line-block.test.ts > T-048 S4: a block that comes after the account was closed
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/line-block.test.ts:37:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/136]⎯
+
+ FAIL  src/lock-sites.c-key.test.ts > C key space (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/lock-sites.c-key.test.ts:21:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/136]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/lock-sites.talk.test.ts:145:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/136]⎯
+
+ FAIL  src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/pair-lock-orderings.test.ts:19:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/136]⎯
+
+ FAIL  src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/pair-lock.test.ts:17:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/136]⎯
+
+ FAIL  src/shown.test.ts > T-048 S6: who has no sign-in is not shown to strangers
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/shown.test.ts:25:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/136]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/t1-ended-pair.test.ts:35:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/136]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/voice-question-off.test.ts:12:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/136]⎯
+
+ FAIL  src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/F-T-033-81.test.ts:23:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/136]⎯
+
+ FAIL  src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/account-lines.test.ts:70:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/136]⎯
+
+ FAIL  src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/account-status.test.ts:19:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/136]⎯
+
+ FAIL  src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose)
+TypeError: Cannot read properties of undefined (reading 'finish')
+ ❯ src/auth/account-status.test.ts:23:34
+     21|     api = s.role("api");
+     22|   });
+     23|   afterAll(async () => { await s.finish(); await suite.close(); });
+       |                                  ^
+     24|
+     25|   const person = async () => (await s.users(1))[0]!;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/136]⎯
+
+ FAIL  src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ Module.isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/barred-routes.test.ts:37:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/136]⎯
+
+ FAIL  src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose)
+TypeError: Cannot read properties of undefined (reading 'finish')
+ ❯ src/auth/barred-routes.test.ts:42:34
+     40|     await api.app.ready();
+     41|   });
+     42|   afterAll(async () => { await s.finish(); await suite.close(); });
+       |                                  ^
+     43|
+     44|   // The socket reads its key from the subprotocol, every other route …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/136]⎯
+
+ FAIL  src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/close-account.test.ts:66:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/136]⎯
+
+ FAIL  src/auth/delete-account.test.ts > deleting one's own account (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/delete-account.test.ts:34:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/136]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/invitations.test.ts:89:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/136]⎯
+
+ FAIL  src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/pr116-opus.test.ts:31:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/136]⎯
+
+ FAIL  src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/auth/pr116-opus.test.ts:44:35
+     42|     await app.close();
+     43|   });
+     44|   afterAll(async () => { await db.close(); });
+       |                                   ^
+     45|
+     46|   // F-T-030-121: BEGIN (and the SET LOCAL caps it carries) is not bou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/136]⎯
+
+ FAIL  src/auth/pr185-opus.test.ts > PR #185 Opus probes
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/pr185-opus.test.ts:26:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/136]⎯
+
+ FAIL  src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/replace.test.ts:36:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/136]⎯
+
+ FAIL  src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/session-deadline.test.ts:36:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/136]⎯
+
+ FAIL  src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/auth/session-deadline.test.ts:46:35
+     44|     await app.close();
+     45|   });
+     46|   afterAll(async () => { await db.close(); });
+       |                                   ^
+     47|
+     48|   it("A1 refuses auth with 503 internal when the budget is already spe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/136]⎯
+
+ FAIL  src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/session-routes.test.ts:25:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/136]⎯
+
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/suspended.test.ts:163:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/136]⎯
+
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose)
+TypeError: Cannot read properties of undefined (reading 'finish')
+ ❯ src/auth/suspended.test.ts:205:34
+    203|   });
+    204|   afterEach(() => { vi.restoreAllMocks(); stacks.length = 0; });
+    205|   afterAll(async () => { await s.finish(); await suite.close(); });
+       |                                  ^
+    206|
+    207|   describe.each(CASES)("$site", ({ site, request, before, sessionOnly,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/136]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ Module.isolatedDatabase src/test-db.ts:50:15
+ ❯ src/talk/block-closing.test.ts:35:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/136]⎯
+
+ FAIL  src/staff/bio.test.ts > T-055: the bio in the staff command
+ FAIL  src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command
+ FAIL  src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone
+ FAIL  src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation
+ FAIL  src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484
+ FAIL  src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions
+ FAIL  src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions
+ FAIL  src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551
+ FAIL  src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662)
+ FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions
+ FAIL  src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage
+ FAIL  src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions
+ FAIL  src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage
+ FAIL  src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions
+ FAIL  src/staff/k3k-resize.test.ts > staff command width after foregrounding
+ FAIL  src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal
+ FAIL  src/staff/k3l-fresh.test.ts > Staff command K3l reproductions
+ FAIL  src/staff/k3l-terminal.test.ts > staff command K3l terminal reproductions
+ FAIL  src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions
+ FAIL  src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting
+ FAIL  src/staff/k3m-terminal.test.ts > staff command K3m terminal rules
+ FAIL  src/staff/k3n-repro.test.ts > Staff command K3n reproductions
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions
+ FAIL  src/staff/k3p-notice.test.ts > staff command K3p confirmation notices
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices
+ FAIL  src/staff/main.test.ts > T-053 K3b1: the command
+ FAIL  src/staff/read.test.ts > the lists staff see
+ FAIL  src/staff/report.test.ts > one report, as staff see it
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/test-read-fixtures.ts:15:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/136]⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/codes.test.ts:25:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/136]⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/staff/codes.test.ts:38:24
+     36|   });
+     37|
+     38|   afterAll(() => suite.close());
+       |                        ^
+     39|
+     40|   afterEach(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/136]⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/command.test.ts:32:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/136]⎯
+
+ FAIL  src/staff/decide.test.ts > staff decisions (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/decide.test.ts:32:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/136]⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/k3c1b.test.ts:35:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/136]⎯
+
+ FAIL  src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/k3i-terminal.test.ts:23:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/136]⎯
+
+ FAIL  src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/lift-and-end.test.ts:31:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/136]⎯
+
+ FAIL  src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/nobody-can-tell.test.ts:28:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/136]⎯
+
+ FAIL  src/staff/read-shape.test.ts > the shape of what staff see
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/read-shape.test.ts:43:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/136]⎯
+
+ FAIL  src/staff/store.test.ts > report results and the staff log
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/store.test.ts:17:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/136]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/truth.test.ts:26:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/136]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ src/safety/erase/map.test.ts:175:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/136]⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/map.test.ts:260:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/136]⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/profile-step.test.ts:14:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/136]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/report-call-facts.test.ts:29:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/136]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 103 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/account-created-at-migration.test.ts > account creation date and social index migrations > takes a database at 022 to 024: old accounts keep NULL and a new account gets a date
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/account-created-at-migration.test.ts:16:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/136]⎯
+
+ FAIL  src/account-created-at-migration.test.ts > account creation date and social index migrations > has the four pair indexes, read from the catalog
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/account-created-at-migration.test.ts:58:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/136]⎯
+
+ FAIL  src/friend-request-precheck.test.ts > create cannot return conflict from two incompatible snapshots
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-precheck.test.ts:7:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/136]⎯
+
+ FAIL  src/friend-request-snapshot.test.ts > create precheck never combines a stale profile with a new friendship into 409
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-snapshot.test.ts:11:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/136]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid
+AssertionError: expected { …(7) } to match object { status: 1, stdout: '', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "invitation_setting_required
+- ",
++   "stderr": "",
+    "stdout": "",
+  }
+
+ ❯ src/auth/invitations.test.ts:55:23
+     53|       cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding:…
+     54|       env: { PATH: process.env.PATH, ...deployed(DEPLOY_ENV), ERASING:…
+     55|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+       |                       ^
+     56|     // Said, it gets past this rule and fails at the database, which i…
+     57|     expect(start({ INVITATION_REQUIRED: "false" }).stderr).toBe("start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:27:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:90:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:134:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:189:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:255:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:315:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/136]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/small-clean.test.ts:403:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/136]⎯
+
+ FAIL  src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/k3h-missing.test.ts:241:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/136]⎯
+
+ FAIL  src/staff/store-migration.test.ts > report results migration > leaves every stored report as it was, preserved ones too
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/staff/store-migration.test.ts:13:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/136]⎯
+
+ FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ transact src/db.ts:89:18
+     87| export async function transact<T>(pool: Pool, operation: (client: Pool…
+     88|   hooks?: CommitHooks<T>): Promise<T> {
+     89|   const client = await pool.connect();
+       |                  ^
+     90|   const isPgClient: boolean = client instanceof Client;
+     91|   const deadline = hooks?.transactionTimeoutMs !== undefined
+ ❯ migrate src/db.ts:238:5
+ ❯ start src/app.ts:373:7
+ ❯ src/app.ts:383:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/136]⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/chat-step.test.ts:51:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/136]⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/chat-step.test.ts:194:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/136]⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/chat-step.test.ts:218:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/136]⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/chat-step.test.ts:286:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/136]⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/closings.test.ts:29:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/136]⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/closings.test.ts:88:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/136]⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/closings.test.ts:152:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/136]⎯
+
+ FAIL  src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/ended.test.ts:48:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/136]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b-hold.test.ts:62:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/136]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b-hold.test.ts:102:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/136]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b-hold.test.ts:190:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/136]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b-hold.test.ts:251:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588)
+ FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588)
+AssertionError: expected { …(7) } to match object { status: 1, stdout: '', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "erasing_setting_required
+- ",
++   "stderr": "",
+    "stdout": "",
+  }
+
+ ❯ src/safety/erase/f6b.test.ts:61:23
+     59|       env: { PATH: process.env.PATH, ...deployed(env), ...extra },
+     60|     });
+     61|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+       |                       ^
+     62|     expect(start({ ERASING: "all" })).toMatchObject({ status: 1, stdou…
+     63|     expect(start({ ERASING: "off" }).stderr).toBe("startup_failed\n");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b.test.ts:93:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b.test.ts:156:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected '' to match /usage:/
+
+- Expected:
+/usage:/
+
++ Received:
+""
+
+ ❯ src/safety/erase/f6b.test.ts:201:25
+    199|     });
+    200|     expect(help.status).toBe(1);
+    201|     expect(help.stdout).toMatch(/usage:/);
+       |                         ^
+    202|
+    203|     // Invalid settings: fixed word, no stack trace.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b.test.ts:232:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[82/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6b.test.ts:278:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[83/136]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ src/safety/erase/f6b.test.ts:301:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[84/136]⎯
+
+ FAIL  src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > A: releases client exactly once with the expiry error when an answer arrives after the deadline
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c-ab.test.ts:9:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[85/136]⎯
+
+ FAIL  src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c-ab.test.ts:65:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[86/136]⎯
+
+ FAIL  src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c-ab.test.ts:83:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[87/136]⎯
+
+ FAIL  src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c-d.test.ts:25:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[88/136]⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c.test.ts:29:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[89/136]⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 546: preserves exact microseconds across two consecutive 24-hour advances
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c.test.ts:78:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[90/136]⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c.test.ts:102:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[91/136]⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6c.test.ts:206:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[92/136]⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d-guards.test.ts:27:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[93/136]⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d-guards.test.ts:153:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[94/136]⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d-guards.test.ts:207:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[95/136]⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d-guards.test.ts:297:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[96/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d.test.ts:30:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[97/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d.test.ts:120:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[98/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d.test.ts:258:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[99/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d.test.ts:351:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[100/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6d.test.ts:503:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[101/136]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+AssertionError: expected '' to be 'erasing_setting_required' // Object.is equality
+
+- Expected
++ Received
+
+- erasing_setting_required
+
+ ❯ src/safety/erase/f6d.test.ts:557:31
+    555|     });
+    556|     expect(res.status).toBe(1);
+    557|     expect(res.stderr.trim()).toBe("erasing_setting_required");
+       |                               ^
+    558|   });
+    559| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[102/136]⎯
+
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6e.test.ts:26:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[103/136]⎯
+
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6e.test.ts:96:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[104/136]⎯
+
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6e.test.ts:188:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[105/136]⎯
+
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6e.test.ts:244:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[106/136]⎯
+
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6e.test.ts:296:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[107/136]⎯
+
+ FAIL  src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/f6f.test.ts:7:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[108/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:100:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[109/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:114:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[110/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:126:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[111/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:149:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[112/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:171:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[113/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[114/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[115/136]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startClock src/safety/erase/f7-clock.test.ts:35:17
+ ❯ withClock src/safety/erase/f7-clock.test.ts:22:17
+ ❯ src/safety/erase/f7-clock.test.ts:345:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[116/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[117/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:270:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[118/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:313:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[119/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:338:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[120/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:404:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[121/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:419:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[122/136]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ startStory src/safety/erase/f7-story.test.ts:47:17
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:17
+ ❯ src/safety/erase/f7-story.test.ts:440:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[123/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:9:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[124/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:20:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[125/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:39:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[126/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:58:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[127/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:93:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[128/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:115:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[129/136]⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/line.test.ts:148:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[130/136]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/loop.test.ts:59:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[131/136]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/loop.test.ts:110:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[132/136]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/loop.test.ts:188:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[133/136]⎯
+
+ FAIL  src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/reports-by-line.test.ts:49:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[134/136]⎯
+
+ FAIL  src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses ended chat reports when erase_line row is missing (unknown is not allowed)
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/reports-by-line.test.ts:239:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[135/136]⎯
+
+ FAIL  src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > keeps a report's evidence copy and bare message_id when the message is erased before COMMIT
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/reports-by-line.test.ts:272:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[136/136]⎯
+
+
+ Test Files  95 failed | 19 passed (114)
+      Tests  103 failed | 590 passed | 1140 skipped (1833)
+   Start at  10:36:01
+   Duration  84.75s (tests 74%, import 22%, transform 3%)
+
+    Isolate  114 workers spawned · ~113ms startup each (spawn + environment, per file)
+             at least ~6.34s faster with isolate: false — reuses workers across files instead of one per file
+

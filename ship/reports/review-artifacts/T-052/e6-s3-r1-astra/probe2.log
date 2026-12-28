@@ -1,0 +1,19 @@
+[ { known: true, due: false } ] 1
+[ { known: false, due: true } ] 0
+actions [ 404, 404, 404, 400 ]
+actions [ 404, 404, 404, 400 ]
+actions [ 404, 404, 404, 400 ]
+actions [ 401, 401, 401, 401 ]
+suspended 403
+missing line [ { known: true, due: false } ]
+blocked four times SELECT id FROM accounts WHERE id=$1 FOR UPDATE
+blocked four times SELECT id FROM friend_requests WHERE sender=$1 FOR UPDATE
+usage stable [
+  { used: true, recent: 1 },
+  { used: true, recent: 1 },
+  { used: false, recent: 0 }
+]
+profile pending 200
+line +1h, old request expiry +30m pending 0 404 shown true lineBlocked false nothing_due
+profile expired 404
+line +1h, old request expiry +30m expired 0 404 shown false lineBlocked true nothing_due

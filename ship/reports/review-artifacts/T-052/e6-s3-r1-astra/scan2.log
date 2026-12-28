@@ -1,0 +1,41 @@
+original [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [ids]);'
+] []
+wait [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE", [ids]);'
+] [
+  'S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper'
+]
+reverse [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id DESC FOR NO KEY UPDATE NOWAIT", [ids]);'
+] [
+  'S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper'
+]
+update [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE NOWAIT", [ids]);'
+] [
+  'S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper'
+]
+extra [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [ids]);',
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE NOWAIT", [ids]);'
+] [
+  'S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper'
+]
+duplicate [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [ids]);',
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [ids]);'
+] []
+otherIds [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [[row.recipient]]);'
+] []
+otherFunction [
+  '      if (ids.length) await db.query("SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE NOWAIT", [ids]);'
+] [
+  'S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper'
+]

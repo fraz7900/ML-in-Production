@@ -1,0 +1,233 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED side-b
+ ❯ |run1| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 852ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 53ms
+ ❯ |run10| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 861ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 49ms
+ ❯ |run3| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 823ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 64ms
+ ❯ |run2| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 841ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 63ms
+ ❯ |run4| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 829ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 70ms
+ ❯ |run5| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 822ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 71ms
+ ❯ |run7| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 806ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 51ms
+ ❯ |run6| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 816ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 50ms
+ ❯ |run8| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 832ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 54ms
+ ❯ |run9| src/safety/erase/last-step.test.ts (18 tests | 1 failed | 16 skipped) 838ms
+   ❯ the bare friendship row (T-052 S6a1) (18)
+     × takes only the row it is asked for, when another is ready too with the same second person 57ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |run1| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |run2| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |run3| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |run4| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |run5| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |run6| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |run7| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |run8| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |run9| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |run10| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:56:36
+     54|       for (const id of [asked, next]) await pairSteps(id);
+     55|       expect(await bare(asked)).toBe("deleted");
+     56|       expect(await rowThere(next)).toBe(true);
+       |                                    ^
+     57|       expect(await bare(next)).toBe("deleted");
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  10 failed (10)
+      Tests  10 failed | 10 passed | 160 skipped (180)
+   Start at  10:46:02
+   Duration  6.11s (tests 72%, import 18%, transform 9%)
+

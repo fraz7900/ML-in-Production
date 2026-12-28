@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED pair-late-by-own-rule
+ ❯ src/safety/erase/report.test.ts (11 tests | 3 failed) 2644ms
+   ❯ erase check (T-052 S6b2a) (11)
+     × finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 129ms
+     × finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 248ms
+     × finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 245ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+AssertionError: late: expected '0' to be '1' // Object.is equality
+
+Expected: "1"
+Received: "0"
+
+ ❯ src/safety/erase/report.test.ts:101:68
+     99|           const output = await erase("check", { erasing });
+    100|           seen.push(output.code);
+    101|           expect(pattern.exec(output.lines.join("\n"))?.[1], side).toB…
+       |                                                                    ^
+    102|           expect(output.lines.at(-1), side).toBe(output.code ? "result…
+    103|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+   Start at  10:31:04
+   Duration  3.69s (tests 73%, transform 18%, import 9%)
+

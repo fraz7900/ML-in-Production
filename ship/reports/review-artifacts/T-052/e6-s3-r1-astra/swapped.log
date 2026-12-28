@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/map.test.ts
+LOADED swapped
+
+stdout | src/safety/erase/map.test.ts > erase map against fresh migrations
+APPLY swapped
+
+ ❯ src/safety/erase/map.test.ts (43 tests | 1 failed | 42 skipped) 426ms
+   ❯ erase map against fresh migrations (13)
+     × checks the friend request erasure index across all statuses 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > erase map against fresh migrations > checks the friend request erasure index across all statuses
+AssertionError: expected { Object (friend_requests_erase_order) } to deeply equal { Object (friend_requests_erase_order) }
+
+- Expected
++ Received
+
+  {
+-   "friend_requests_erase_order": "btree (expires_at, id)",
++   "friend_requests_erase_order": "btree (id, expires_at)",
+  }
+
+ ❯ src/safety/erase/map.test.ts:374:8
+    372|       AND indexname = 'friend_requests_erase_order'`);
+    373|     expect(Object.fromEntries(rows.map(({ indexname, definition }) => …
+    374|       .toEqual(eraseMap.friend_requests?.indexes);
+       |        ^
+    375|   });
+    376|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 skipped (43)
+   Start at  10:44:07
+   Duration  1.40s (transform 38%, tests 32%, import 29%)
+

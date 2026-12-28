@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED f
+ ❯ src/safety/erase/loop-all.test.ts (35 tests | 1 failed) 14288ms
+   ❯ the erase loop, mode all (T-052 S6b1) (35)
+     × says the room word for a call that is still live 69ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says the room word for a call that is still live
+AssertionError: expected [] to deeply equal [ 'erase_waits_for_room' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_waits_for_room",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:327:32
+    325|     await sql("UPDATE calls SET state = $2 WHERE id = $1", [`c_f_acct_…
+    326|     await sql(ROOM.room_cleanup, [`c_f_acct_${state}_b1`, "61 minutes"…
+    327|     expect(await words("all")).toEqual(said);
+       |                                ^
+    328|   });
+    329|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  10:44:06
+   Duration  15.17s (tests 95%, transform 4%, import 2%)
+

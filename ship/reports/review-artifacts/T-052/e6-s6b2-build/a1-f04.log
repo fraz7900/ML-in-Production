@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED missing-line-not-late
+ ❯ src/safety/erase/report.test.ts (11 tests | 1 failed) 3230ms
+   ❯ erase check (T-052 S6b2a) (11)
+     × says if the loop waits for the clock, and fails for a missing line 127ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > says if the loop waits for the clock, and fails for a missing line
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/report.test.ts:137:24
+    135|     await sql("TRUNCATE accounts CASCADE"); // nothing is late: the mi…
+    136|     const check = await erase("check");
+    137|     expect(check.code).toBe(1);
+       |                        ^
+    138|     expect(check.lines[0]).toBe("status=erase_waits_for_clock reason=m…
+    139|     expect(check.lines.at(-1)).toBe("result=late");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  10:30:22
+   Duration  4.34s (tests 76%, transform 16%, import 7%)
+

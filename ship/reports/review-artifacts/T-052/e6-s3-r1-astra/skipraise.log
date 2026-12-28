@@ -1,0 +1,180 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/friend-request-end.test.ts
+LOADED skipraise
+
+ ❯ src/friend-request-end.test.ts (34 tests | 15 failed) 1740ms
+   ❯ friend requests end by the stored line (34)
+     × preserves both usage answers for pending, held false, through closing 21ms
+     × preserves both usage answers for pending, held true, through closing 19ms
+     × preserves both usage answers for accepted, held false, through closing 16ms
+     × preserves both usage answers for accepted, held true, through closing 18ms
+     × preserves both usage answers for declined, held false, through closing 16ms
+     × preserves both usage answers for declined, held true, through closing 17ms
+     × preserves both usage answers for cancelled, held false, through closing 15ms
+     × preserves both usage answers for cancelled, held true, through closing 16ms
+     × preserves both usage answers for expired, held false, through closing 16ms
+     × preserves both usage answers for expired, held true, through closing 16ms
+     × checks both clocks at 49 with line age 48 20ms
+     × keeps the replacement question and all three used accounts after erasure 33ms
+     × preserves usage across profile erasure in both orders, profile first false 15ms
+     × preserves usage across profile erasure in both orders, profile first true 14ms
+     × rolls back the usage mark when the final delete loses eligibility 16ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing
+AssertionError: expected [ { used: false, recent: +0 }, …(1) ] to deeply equal [ { used: true, recent: 1 }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    {
+-     "recent": 1,
+-     "used": true,
++     "recent": 0,
++     "used": false,
+    },
+    {
+      "recent": 0,
+      "used": false,
+    },
+
+ ❯ src/friend-request-end.test.ts:111:32
+    109|       const before = await usage(ids);
+    110|       expect(await step()).toBe("erased");
+    111|       expect(await usage(ids)).toEqual(before);
+       |                                ^
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+    113|       await state(ids, "closed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing
+AssertionError: expected [ { used: false, recent: +0 }, …(1) ] to deeply equal [ { used: true, recent: 1 }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "recent": 1,
+-     "used": true,
++     "recent": 0,
++     "used": false,
+    },
+    {
+-     "recent": 1,
+-     "used": true,
++     "recent": 0,
++     "used": false,
+    },
+  ]
+
+ ❯ src/friend-request-end.test.ts:111:32
+    109|       const before = await usage(ids);
+    110|       expect(await step()).toBe("erased");
+    111|       expect(await usage(ids)).toEqual(before);
+       |                                ^
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+    113|       await state(ids, "closed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48
+AssertionError: expected [ 'no', 'reached' ] to deeply equal [ 'reached', 'reached' ]
+
+- Expected
++ Received
+
+  [
+-   "reached",
++   "no",
+    "reached",
+  ]
+
+ ❯ src/friend-request-end.test.ts:125:30
+    123|       .toEqual([{ due, late: hours >= 60 }]);
+    124|     expect(await step()).toBe(due ? "erased" : "nothing_due");
+    125|     expect(await marks(ids)).toEqual([due ? "reached" : "no", "reached…
+       |                              ^
+    126|     expect((await sql("SELECT 1 FROM friend_requests WHERE id = $1", […
+    127|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure
+AssertionError: expected undefined to deeply equal Any<String>
+
+- Expected:
+Any<String>
+
++ Received:
+undefined
+
+ ❯ src/friend-request-end.test.ts:138:79
+    136|       [living.ids[0], createHash("sha256").update(installId).digest("h…
+    137|     expect(await step()).toBe("erased");
+    138|     expect((await register()).headers[EXISTING_ACCOUNT_HEADER.toLowerC…
+       |                                                                               ^
+    139|     for (let at = 0; at < 2; at++) {
+    140|       const { ids } = await seed("declined", false, 49);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true
+AssertionError: expected [ 'no', 'reached' ] to deeply equal [ 'reached', 'reached' ]
+
+- Expected
++ Received
+
+  [
+-   "reached",
++   "no",
+    "reached",
+  ]
+
+ ❯ src/friend-request-end.test.ts:156:30
+    154|     expect(await step()).toBe("erased");
+    155|     if (!first) expect(await eraseProfileStep(suite.pool, profile)).to…
+    156|     expect(await marks(ids)).toEqual(["reached", "reached"]);
+       |                              ^
+    157|   });
+    158|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility
+AssertionError: expected 'erased' to be 'nothing_due' // Object.is equality
+
+Expected: "nothing_due"
+Received: "erased"
+
+ ❯ src/friend-request-end.test.ts:201:28
+    199|       CREATE TRIGGER recede_line BEFORE UPDATE OF used ON accounts FOR…
+    200|     try {
+    201|       expect(await step()).toBe("nothing_due");
+       |                            ^
+    202|       expect(await marks(ids)).toEqual(["no", "no"]);
+    203|       expect((await sql("SELECT 1 FROM friend_requests WHERE id = $1",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 19 passed (34)
+   Start at  10:44:04
+   Duration  2.48s (tests 72%, transform 18%, import 9%)
+
