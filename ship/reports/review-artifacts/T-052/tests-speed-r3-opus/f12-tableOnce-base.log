@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+R3-TEST base
+R3-LOADED tableOnce
+ ❯ src/calls-keyed-lockcall.test.ts (20 tests | 1 failed | 19 skipped) 6958ms
+   ❯ T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ❯ H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked (7)
+       × V's v3 GET completes at its own commit, equal to its idle twin 6467ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin
+AssertionError: expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendBlocked": 1,
++   "friendBlocked": 0,
+    "kind": "completed",
+  }
+
+ ❯ src/calls-keyed-lockcall.test.ts:154:23
+    152|       const callId = await liveCall(g!, f!, gf);
+    153|       expect((await v3Off(s.role("setup"), vf, v!)()).statusCode).toBe…
+    154|       return { g: g!, f: f!, v: v!, vf, gf, callId };
+       |                       ^
+    155|     }
+    156|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  12:04:23
+   Duration  7.68s (tests 92%, transform 5%, import 3%)
+

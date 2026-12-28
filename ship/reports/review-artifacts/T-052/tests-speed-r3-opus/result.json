@@ -1,0 +1,51 @@
+{
+ "head": "88f53c446efbec83abc02a35daa4e1631e38379e",
+ "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, narrow delta review after D-600, T-052 tests-speed (delta from 170d4a30, one test file). F-T-052-1840, 1841 and 1842 are closed. Every wait I planted that somebody could write by accident is red at the head: a used-up pool of slots, a lock on everybody's calls, one key for all consent requests, a plain write to the locked table, a look that waits until F's request has ended (also when the test sees F parked late). Two waits still pass because of the retry, each only with something added that nobody writes by accident or with two changes together, so MINOR: the builder's named gap (1861), and an idle request that gives back fewer connections than V's and then counts as endlessly slow (1860, one line repairs it, tried in a copy). One older gap: a wait shorter than what is left of F's second passes, at the base too (1862). The unchanged file is green ten times out of ten (20 tests each, 28 to 34 s); typecheck and lint exit 0. The whole suite was not run by me.",
+ "previous": [
+  { "id": "F-T-052-1840", "status": "fixed", "proof": "My own rowOnce: green at 170d4a30 with viewer and idle role both waiting (f15), red at the head with only the viewer waiting (f02). mintOnce: red by the builder's log n02, not planted again." },
+  { "id": "F-T-052-1841", "status": "fixed", "proof": "By reading and by the builder's logs: lateLook and latePark red at 170d4a30 (o10, o11), green at the head (n10, n11). The rule 'quick' hides no steady wait: with F seen parked 0.82 s late, V waits 160 ms and the try is made again, then V waits 1007 ms and the test is red (k05)." },
+  { "id": "F-T-052-1842", "status": "fixed", "proof": "By reading and by the builder's log n12: 'expected 503 to be 200', where 170d4a30 was green (o12)." },
+  { "id": "F-T-052-1843", "status": "accepted", "proof": "Backlog by the narrow brief, not touched by the delta." },
+  { "id": "F-T-052-1844", "status": "accepted", "proof": "Pre-existing, backlog, not touched by the delta." }
+ ],
+ "findings": [
+  {
+   "id": "F-T-052-1860",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 183,
+   "title": "An idle request that gives back fewer connections than V's counts as endlessly slow, also when it is answered 200",
+   "evidence": "[missing context] idleTime waits for as many given-back connections as the twin of V's own pair had. The idle request now asks for another pair, and that pair is in another state: V is off toward F, the two others are both on. If a later change lets a viewer who is off cost one look more through the pool, the idle request never reaches the number, committedAt stays Infinity, Infinity is over SLOW_MS, and the idle request says 'slow machine' in every try, without a word. The check for 200 does not see it. Today the numbers are the same (f02 is red, which needs a finite idle time). Planted: offExtra (one harmless look more for a viewer who is off) alone is green (f09); with rowOnce the head is green although V waited 1339 ms and the idle request did not wait (f10); base red (f13); 170d4a30 green for its old reason, 1840 (f17). A wait in every try stays red, because the fifth try is never thrown away. Needs two changes at once, so MINOR. Repair, one line, tried in a copy: switch the idle user off toward the other, as V is; then offExtra with rowOnce is red (k07), offExtra, rowOnce and the control are as they should be (k08, k09, k10). An expect in idleTime that the number was reached would also say it aloud (not tried).",
+   "test": "fault.config.mjs with PLANT=offExtra,rowOnce on calls-keyed-lockcall -t 'completes at its own commit' (faults1.sh, faults2.sh, repair.test.txt); logs f09, f10, f13, f17, k07 to k10",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1861",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 179,
+   "title": "The builder's named gap is real: a GET that writes to call_participants and waits only the first time passes",
+   "evidence": "[missing context] The parked mint is held by a lock of the test on the whole table call_participants, so a write to that table by any pair waits, and the comment 'a pair that nothing held on F's side can slow' is not true for it. Planted as tableMet: V and the idle role wait 1002 ms each in the first try, it is thrown away, the second is green (k01); base red (k02), 170d4a30 green (k03). It is not a MAJOR: (1) a GET of the consent switch writes nothing today and has no reason to write to a table of calls; (2) a write with nothing caught is red with 503 (f06); (3) the usual way of catching it, a savepoint, cannot work in this transaction, because the budgeted client sends set_config before the ROLLBACK TO, so the reply is 500 and red (f07, f08); I had to go round that client and add a memory of 'waited once'; (4) the lock on the whole table is the test's own way to park the mint, the program takes none, so what V waits for there is the test, not F. Repair, if wanted: only the comment, naming the table.",
+   "test": "fault.config.mjs with PLANT=tableMet, tablePlain, tableAlways, tableOnce; logs f06, f07, f08, f12, f16, k01 to k03",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1862",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 187,
+   "title": "A wait of V for F's held row that ends before F's second is over passes",
+   "evidence": "[missing context] The test asks whether F is still waiting when V commits, not how long V took. Planted as short600: V tries F's held owner row for 600 ms and goes on; V waits 618 ms and the test is green at the head (f11), and the same at the base (619 ms, f14). A plain lock is not affected: it ends in 503 or is seen as 'coupled' (f04, f05). It needs a bounded look with SKIP LOCKED or NOWAIT that goes on without the row. Not made by this slice. A later repair could compare V's time with the idle request's in every try, but that would bring back a limit that a slow machine can break.",
+   "test": "fault.config.mjs with PLANT=short600; logs f11, f14",
+   "decision": null
+  }
+ ]
+}

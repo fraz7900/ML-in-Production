@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+R3-TEST prev
+R3-LOADED tableOnce
+ ❯ src/calls-keyed-lockcall.test.ts (20 tests | 1 failed | 19 skipped) 7066ms
+   ❯ T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ❯ H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked (7)
+       × V's v3 GET completes at its own commit, equal to its idle twin 6549ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin
+AssertionError: expected { status: 500, …(1) } to deeply equal { status: 200, body: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "body": {
+-     "high": 0,
+-     "offer": {
+-       "era": 1,
+-       "friendshipId": "fshp_4GkORxhdAzaEFFvdg_fJtfCe",
+-       "mine": false,
+-       "mutual": false,
+-       "ownVersion": 1,
+-       "receipt": "<generated>",
+-       "warmedUp": true,
+-     },
++     "error": "internal",
+    },
+-   "status": 200,
++   "status": 500,
+  }
+
+ ❯ src/calls-keyed-lockcall.test.ts:178:49
+    176|         // On a busy machine F's second can run out before the test se…
+    177|         // F's revoke ended with 503 and either V was quick (it waited…
+    178|         // V and an idle request, sent at once in the same try, were b…
+       |                                                 ^
+    179|         // idle request asks for a pair that nothing held on F's side …
+    180|         if (tries < TRIES && verdict.kind === "completed" && !verdict.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  12:06:36
+   Duration  7.87s (tests 91%, transform 6%, import 3%)
+
