@@ -215,6 +215,14 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
       expect(await run()).toEqual(["files_clean_late"]);
     });
 
+  it("moves only the clock back for the late word, and not the line", async () => {
+    // A line that has fallen behind: the file is due by it, and more than a day late by the clock.
+    await line("100 hours");
+    await add("behind", { removed: "110 hours" });
+    await hold("behind");
+    expect(await run()).toEqual(["files_clean_late"]);
+  });
+
   it("takes counters older than yesterday, at most 500 a pass, and passes over a locked one", async () => {
     await counters(0, 503);
     const db = await second(`SELECT 1 FROM file_days WHERE day = ${TODAY} - 2 FOR UPDATE`);
