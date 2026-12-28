@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "3d222b2a0163f5b3285c9e398f83dc91840ee349",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "4085deda-1195-4cc9-9936-64f7ff66f420"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T02:43:36.298545+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1070",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 118,
+      "title": "CREATE TABLE IF NOT EXISTS public.x is not refused once another suite has migrated the database",
+      "evidence": "[missing context] The guard counts what its own transaction sees and a second connection does not. Every other suite runs the same migrations and COMMITS them in the same database, and an object in public or in a schema of its own outlives the suite. After that, CREATE TABLE IF NOT EXISTS public.t052_bio_log_two (account_id text, bio text, ...) makes nothing in the guard's transaction, the second connection sees the committed table, and all is green. In the order of CI (no stored timings, larger files first): consent-receipts.test.ts, then map.test.ts, table never there before: 60 of 60 green, and the unmapped table with a bio column stays in public. On one developer's machine: red the first time, green on every repeat, because the second half of the map test commits the table itself. The same for CREATE SCHEMA IF NOT EXISTS t052_archive with CREATE TABLE IF NOT EXISTS t052_archive.old_accounts AS SELECT id, bio, and for CREATE OR REPLACE VIEW public.x. 36 of the database suites are larger than map.test.ts, so in CI it practically never comes first. The text guard at e85fae77 refused the IF NOT EXISTS table every time (run at the same state: red). Broken acceptance: fix2 brief, 'Refuse every such schema, and every such table ... whose schema is not the suite's own'; design section 6, 'a new table ... without a word is red'. It is an ordinary form in good faith: test-db.ts and migrate() write it themselves. In mitigation: no migration today uses it. A repair to consider (not tried): run the guard in a database in which nothing is ever committed, for instance a second one with a fixed name that only the guard uses; since the guard always rolls back, IF NOT EXISTS is then always decisive, and the comparison with other suites is no longer needed.",
+      "test": "LANE=lane3 python3 data/t052-s1r3-o/faults.py ine5-ci-order (with a table name that is new to the database); ine3-other-suite-first ine3-then-the-guard ine3-old-guard; if-not-exists-1 if-not-exists-2; schema-ine-1 schema-ine-2; replace-view-1 replace-view-2",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1071",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 123,
+      "title": "A migration with its own BEGIN and COMMIT leaves the guard's schemas and fault tables in the database for good",
+      "evidence": "[missing context] BEGIN; CREATE TABLE IF NOT EXISTS t052_commit (id int); COMMIT; at the end of 042 works on the server. In the guard it commits the whole transaction, so ROLLBACK has nothing to take back: a guard_* schema with all tables stays for each case, and public.guard_fault_* too. The test is red (12 of 28), but with 'Migrations must leave search_path set to the test schema: expected \"$user\", public', which does not say COMMIT. The fix brief named the case as absent today. Repair: after each text ask whether the transaction is still the same one (pg_current_xact_id) and name the file, or say it in the message.",
+      "test": "LANE=lane1 python3 data/t052-s1r3-o/faults.py own-commit; tsx data/t052-s1r3-o/look.mts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1072",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 113,
+      "title": "One transaction for all files refuses upgrades that the server accepts, and the message does not say why",
+      "evidence": "[missing context] The server commits after each file. (a) A type made in 040, ALTER TYPE ... ADD VALUE in 041, the value used in 042: the fresh-migration half is green, the guard red with 'unsafe use of new value' (PostgreSQL 16). (b) A deferred foreign key and an UPDATE in 041, ALTER TABLE in 042: the fresh half green, the guard red with 'cannot ALTER TABLE because it has pending trigger events'. No migration today has an enum type or a deferred key, and the ordinary ones tried are green: a new index, CHECK NOT VALID with VALIDATE, a default, an UPDATE, a function with a trigger, SET LOCAL lock_timeout, CREATE EXTENSION. The raw error names neither the file nor the guard. Repair: put the file name and 'the guard runs all files in one transaction' in front of the error.",
+      "test": "LANE=lane1 python3 data/t052-s1r3-o/faults.py enum-three-files deferred-key ordinary set-local-timeout extension",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1073",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 102,
+      "title": "A temporary table that is already dropped is refused as pg_temp_7, which names nothing that the author wrote",
+      "evidence": "[ordinary mistake] Refusing temporary tables is allowed by the brief and stated in the PR text. But CREATE TEMP TABLE todo ...; DROP TABLE todo; is red with 'Extend the map for migration objects outside the test schema: pg_temp_7, pg_toast_temp_7'. No map entry can cure that, and the table's name is missing. By the code, it is refused only because PostgreSQL makes pg_temp_N the first time a session slot uses it in a database, so the same migration would pass on a slot whose schema is already there (red in 5 of 5 runs here, each with another number). Repair: leave the schemas pg_temp_* and pg_toast_temp_* out of the first SELECT, and let the second refuse a temporary table that is left, by its name.",
+      "test": "LANE=lane1 python3 data/t052-s1r3-o/faults.py temp-dropped temp-on-commit-drop",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1074",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+      "line": 106,
+      "title": "Four parts of the new checks can be taken out and the suite stays green",
+      "evidence": "[ordinary mistake] Each taken out alone, 28 of 28 green: the first of the two own reads (it protects against a suite that commits between the second connection's read and the last one, and no test shows it); every kind but the plain table (relkind = 'r' only: views, sequences, partitioned and foreign tables and materialized views have no case, although each works when tried by hand); the reason rule for tables; the reason rule for foreign keys. Repair: one case each for a view and a partitioned table, and two more rows in the blank-reason test.",
+      "test": "LANE=lane2 python3 data/t052-s1r3-o/faults.py no-first-read kinds-only-r rule-table-reason-out rule-key-reason-out",
+      "decision": null
+    }
+  ]
+}

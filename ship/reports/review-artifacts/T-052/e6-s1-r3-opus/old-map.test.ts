@@ -1,0 +1,248 @@
+import { readFile } from "node:fs/promises";
+import type { Pool, PoolClient } from "pg";
+import ts from "typescript";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { migrationFiles } from "../../db.js";
+import { isolatedDatabase, skipDbTests } from "../../test-db.js";
+import { eraseMap, type SampleKind, type Statistics } from "./map.js";
+
+const mapPath = "safety/erase/map.ts";
+type Queryable = Pick<Pool, "query">;
+const privateColumns = new Set([
+  "accounts.handle", "accounts.bio", "accounts.install_hash", "messages.text", "reports.text", "reports.evidence_text",
+  "reports.note", "reports.bio", "sessions.token_hash", "invitations.code_hash", "account_erasures.sign_in_hash", "calls.accept_session_digest",
+]);
+const sampleKinds: readonly SampleKind[] = ["vocabulary", "opaque-id", "staff-code", "number-time", "external-id", "empty"];
+
+function checkStatistics(name: string, statistics: Statistics | undefined, reason: string, target: number | undefined) {
+  expect(statistics === "off" || (statistics?.[0] === "sampled" && sampleKinds.includes(statistics[1])),
+    `Give ${name} a statistics word in ${mapPath}: off or sampled with a sampling category`).toBe(true);
+  expect(reason.trim(), `Explain the statistics decision for ${name} in ${mapPath}`).not.toBe("");
+  if (statistics === "off") expect(target, `Disable statistics for ${name} in a migration per ${mapPath}`).toBe(0);
+}
+
+function checkSource(text: string) {
+  expect(text, "Keep SQL out of the erasure map").not.toMatch(/\b(?:SELECT|UPDATE|DELETE|INSERT|WHERE)\b/);
+  const source = ts.createSourceFile(mapPath, text, ts.ScriptTarget.Latest);
+  function check(node: ts.Node): void {
+    if (ts.isStringLiteral(node) && new Set(node.text.toLowerCase().match(/\b(?:removed_at|closed_at|asked_at|barred_at)\b/g)).size > 1) {
+      throw new Error("Keep the end condition out of the erasure map");
+    }
+    if (ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node) || ts.isImportTypeNode(node)
+        || ts.isFunctionLike(node) || ts.isCallExpression(node) || ts.isNewExpression(node)
+        || ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      throw new Error(`Keep ${ts.SyntaxKind[node.kind]} out of the erasure map`);
+    }
+    ts.forEachChild(node, check);
+  }
+  check(source);
+  function literal(node: ts.Expression): boolean {
+    if (ts.isObjectLiteralExpression(node)) return node.properties.every((property) => ts.isPropertyAssignment(property)
+      && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) && literal(property.initializer));
+    if (ts.isArrayLiteralExpression(node)) return node.elements.every(literal);
+    return ts.isStringLiteral(node) || ts.isNumericLiteral(node) || (ts.isIdentifier(node) && node.text === "undefined")
+      || [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(node.kind);
+  }
+  const [statement, ...other] = source.statements.filter((node) => !ts.isTypeAliasDeclaration(node));
+  const declaration = statement && ts.isVariableStatement(statement) && statement.declarationList.declarations.length === 1
+    && (statement.declarationList.flags & ts.NodeFlags.Const) !== 0
+    && statement.modifiers?.length === 1 && statement.modifiers[0]?.kind === ts.SyntaxKind.ExportKeyword
+    && statement.declarationList.declarations[0];
+  expect(Boolean(!other.length && declaration && ts.isIdentifier(declaration.name) && declaration.name.text === "eraseMap"
+    && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer) && literal(declaration.initializer)),
+  "Export only literal eraseMap data and its types").toBe(true);
+}
+
+it("keeps the erasure map as plain data", async () => checkSource(await readFile(new URL("./map.ts", import.meta.url), "utf8")));
+
+function checkSteps(map = eraseMap) {
+  for (const [table, entry] of Object.entries(map)) {
+    if (entry.disposition === "goes") {
+      expect(entry.emptiedBy, `Give table ${table} an erasure step in ${mapPath}`).not.toBeNull();
+    }
+    for (const [names, disposition, , , step] of entry.columns) {
+      if (entry.disposition === "goes") {
+        expect(disposition === "goes" || ((disposition === "emptied" || disposition === "reset") && !!step && step !== entry.emptiedBy),
+          `${table}.${names.join(", ")} in a table that goes must go or be cleared in an earlier step`).toBe(true);
+      }
+      // A retained row can inherit its table's in-place cleanup. A disappearing row's
+      // fields go with the row unless a different step clears them ahead of time.
+      const inherits = entry.disposition === "stays" && entry.emptiedBy !== null
+        && (disposition === "emptied" || disposition === "reset");
+      if (disposition !== entry.disposition && !inherits) {
+        expect(step, `Give ${table}.${names.join(", ")} its own erasure step in ${mapPath}`).toBeDefined();
+      }
+    }
+  }
+}
+
+it("gives disappearing rows and separately cleared columns a step", () => checkSteps());
+it("rejects the end condition disguised as a string", () => {
+  expect(() => checkSource('const ended = "LEAST(f.removed_at, a.closed_at, e.asked_at)";')).toThrow(/end condition/);
+});
+it("rejects a column marked stays in a disappearing table", () => {
+  const messages = eraseMap.messages!;
+  const map = { ...eraseMap, messages: { ...messages, columns: [[["text"], "stays", "Keep.", "off", "chat"]] as const } };
+  expect(() => checkSteps(map)).toThrow(/messages\.text.*goes/);
+});
+
+it("keeps migrations inside the active schema", async () => {
+  const migrations = new URL("../../../migrations/", import.meta.url);
+  const identifier = String.raw`(?:"(?:[^"]|"")*"|[\w$]+)`;
+  const relation = String.raw`(?:table|materialized\s+view|view|sequence|statistics|index)`;
+  const qualifiedRelation = new RegExp(String.raw`\b(?:create|alter)\s+(?:(?:global|local|temp|temporary|unlogged|foreign|unique)\s+)*${relation}\s+(?:(?:if\s+(?:not\s+)?exists|only|concurrently)\s+)*${identifier}\s*\.\s*${identifier}`, "i");
+  for (const file of await migrationFiles(migrations)) {
+    const sql = (await readFile(new URL(file, migrations), "utf8")).replace(
+      /("(?:[^"]|"")*"|'(?:[^']|'')*')|\/\*[\s\S]*?\*\/|--[^\n]*/g, (_match, quoted: string | undefined) => quoted ?? " ",
+    );
+    expect(sql, `${file}: extend the map before using another schema`).not.toMatch(qualifiedRelation);
+    expect(sql, `${file}: extend the map before using another schema`).not.toMatch(
+      /\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?search_path"?|schema)\b|\bset_config\s*\(\s*'search_path'/i,
+    );
+  }
+});
+
+describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  beforeAll(async () => { suite = await isolatedDatabase(); });
+  afterAll(async () => { await suite?.close(); });
+
+  async function checkTables(db: Queryable) {
+    const unsupported = await db.query<{ name: string }>(`
+      SELECT relname AS name FROM pg_class WHERE relnamespace = current_schema()::regnamespace
+        AND relkind NOT IN ('r', 'p', 'v', 'S', 'i', 'I')
+      UNION ALL SELECT s.stxname FROM pg_statistic_ext s JOIN pg_class c ON c.oid = s.stxrelid
+        WHERE current_schema()::regnamespace IN (s.stxnamespace, c.relnamespace)
+    `);
+    for (const { name } of unsupported.rows) throw new Error(`${name}: extend the map first for this schema object`);
+    const { rows } = await db.query<{ name: string }>(`
+      SELECT c.relname AS name FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
+    `);
+    const actual = new Set(rows.map(({ name }) => name));
+    for (const name of actual) {
+      expect(Object.hasOwn(eraseMap, name), `Add table ${name} to ${mapPath}`).toBe(true);
+    }
+    for (const name of Object.keys(eraseMap)) {
+      expect(actual.has(name), `Remove absent table ${name} from ${mapPath}`).toBe(true);
+    }
+  }
+
+  async function checkColumns(db: Queryable, map = eraseMap) {
+    const { rows } = await db.query<{ name: string; sampleable: boolean; target: number }>(`
+      SELECT c.relname || '.' || a.attname AS name, a.attstattarget AS target,
+             a.atttypid NOT IN ('bool'::regtype, 'int2'::regtype, 'int4'::regtype, 'int8'::regtype,
+                               'date'::regtype, 'timestamp'::regtype, 'timestamptz'::regtype) AS sampleable
+      FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = current_schema() AND c.relkind IN ('r', 'p')
+        AND a.attnum > 0 AND NOT a.attisdropped
+    `);
+    const actual = new Map(rows.map((row) => [row.name, row]));
+    for (const [table, entry] of Object.entries(map)) {
+      for (const [names, , reason, statistics] of entry.columns) {
+        for (const column of names) {
+          const name = `${table}.${column}`;
+          const row = actual.get(name);
+          if (!row) throw new Error(`Remove absent or duplicate column ${name} from ${mapPath}`);
+          actual.delete(name);
+          if (privateColumns.has(name)) expect(statistics, `${name} statistics must be off`).toBe("off");
+          if (row.sampleable || statistics !== undefined) checkStatistics(name, statistics, reason, row.target);
+        }
+      }
+    }
+    expect([...actual.keys()].sort(), `Add the missing columns to ${mapPath}`).toEqual([]);
+  }
+
+  async function checkForeignKeys(db: Queryable) {
+    const { rows } = await db.query<{ name: string; link: string; action: string }>(`
+      SELECT src.relname || '.' || f.conname AS name,
+        string_agg(a.attname, ', ' ORDER BY k.position) || ' → ' || dst.relname || '(' ||
+        string_agg(b.attname, ', ' ORDER BY k.position) || ')' AS link,
+        CASE f.confdeltype WHEN 'a' THEN 'no action' WHEN 'r' THEN 'restrict' WHEN 'c' THEN 'cascade'
+          WHEN 'n' THEN 'set null' WHEN 'd' THEN 'set default' END AS action
+      FROM pg_constraint f JOIN pg_class src ON src.oid = f.conrelid
+      JOIN pg_class dst ON dst.oid = f.confrelid
+      JOIN pg_namespace n ON n.oid = src.relnamespace
+      CROSS JOIN LATERAL unnest(f.conkey, f.confkey) WITH ORDINALITY AS k(source, target, position)
+      JOIN pg_attribute a ON a.attrelid = src.oid AND a.attnum = k.source
+      JOIN pg_attribute b ON b.attrelid = dst.oid AND b.attnum = k.target
+      WHERE f.contype = 'f' AND n.nspname = current_schema()
+      GROUP BY src.relname, f.conname, dst.relname, f.confdeltype
+    `);
+    const actual = new Map(rows.map(({ name, link, action }) => [name, { link, action }]));
+    for (const [table, entry] of Object.entries(eraseMap)) {
+      for (const [key, [link, , , action = "no action"]] of Object.entries(entry.foreignKeys ?? {})) {
+        const name = `${table}.${key}`;
+        expect(actual.get(name), `Correct or remove foreign key ${name} in ${mapPath}`).toEqual({ link, action });
+        actual.delete(name);
+      }
+    }
+    expect(Object.fromEntries(actual), `Add the missing foreign keys to ${mapPath}`).toEqual({});
+  }
+
+  async function checkExpressions(db: Queryable) {
+    const { rows } = await db.query<{ name: string; target: number; expression: string }>(`
+      SELECT t.relname || '.' || i.relname || '.' || k.position AS name, a.attstattarget AS target,
+             pg_get_indexdef(i.oid, k.position::int, false) AS expression
+      FROM pg_index x JOIN pg_class t ON t.oid = x.indrelid JOIN pg_class i ON i.oid = x.indexrelid
+      JOIN pg_namespace n ON n.oid = t.relnamespace
+      CROSS JOIN LATERAL unnest(x.indkey) WITH ORDINALITY AS k(column_number, position)
+      JOIN pg_attribute a ON a.attrelid = i.oid AND a.attnum = k.position
+      WHERE n.nspname = current_schema() AND k.column_number = 0
+    `);
+    const actual = new Map(rows.map((row) => [row.name, row]));
+    expect(eraseMap.accounts?.expressions?.["accounts_handle.1"]?.[0], "lower(handle) statistics must be off").toBe("off");
+    for (const [table, entry] of Object.entries(eraseMap)) {
+      for (const [slot, [statistics, reason, expression]] of Object.entries(entry.expressions ?? {})) {
+        const name = `${table}.${slot}`;
+        expect(actual.has(name), `Correct or remove absent index expression ${name} in ${mapPath}`).toBe(true);
+        expect(actual.get(name)?.expression, `Review the changed expression ${name} in ${mapPath}`).toBe(expression);
+        checkStatistics(name, statistics, reason, actual.get(name)?.target);
+        actual.delete(name);
+      }
+    }
+    expect([...actual.keys()].sort(), `Add statistics words for the missing index expressions to ${mapPath}`).toEqual([]);
+  }
+
+  it("names exactly the migrated tables", () => checkTables(suite.pool));
+  it("names exactly the migrated columns and prevents sensitive text samples", () => checkColumns(suite.pool));
+  it("names exactly the migrated foreign keys and their ordered links", () => checkForeignKeys(suite.pool));
+  it("names exactly the migrated index expressions and checks their statistics", () => checkExpressions(suite.pool));
+
+  async function withoutStatisticsWord(db: PoolClient) {
+    const accounts = eraseMap.accounts!;
+    await checkColumns(db, { ...eraseMap, accounts: {
+      ...accounts, columns: [...accounts.columns, [["fault_column"], "emptied", "Personal data."]],
+    } });
+  }
+
+  const faults: readonly (readonly [string, string, (db: PoolClient) => Promise<void>, RegExp])[] = [
+    ["materialized view", "CREATE MATERIALIZED VIEW fault_archive AS SELECT bio FROM accounts", checkTables, /fault_archive.*extend the map/i],
+    ["extended statistics", "CREATE STATISTICS fault_stats ON (lower(bio)) FROM accounts", checkTables, /fault_stats.*extend the map/i],
+    ["inet", "ALTER TABLE accounts ADD COLUMN fault_column inet", withoutStatisticsWord, /accounts\.fault_column.*statistics word/],
+    ["domain over jsonb", "CREATE DOMAIN fault_json AS jsonb; ALTER TABLE accounts ADD COLUMN fault_column fault_json",
+      withoutStatisticsWord, /accounts\.fault_column.*statistics word/],
+    ["bio sampled", "ALTER TABLE accounts ALTER COLUMN bio SET STATISTICS 100", async (db) => {
+      const accounts = eraseMap.accounts!;
+      await checkColumns(db, { ...eraseMap, accounts: { ...accounts, columns: accounts.columns.map((group) =>
+        group[0].includes("bio") ? [["bio"], "emptied", "Private text.", ["sampled", "vocabulary"]] : group) } });
+    }, /accounts\.bio.*must be off/],
+    ["changed expression", "DROP INDEX active_call_pair; CREATE INDEX active_call_pair ON calls (lower(caller), greatest(caller, callee))",
+      checkExpressions, /active_call_pair\.1/],
+    ["changed delete action", "ALTER TABLE messages DROP CONSTRAINT messages_sender_fkey, ADD CONSTRAINT messages_sender_fkey"
+      + " FOREIGN KEY (sender) REFERENCES accounts(id) ON DELETE CASCADE", checkForeignKeys, /messages_sender_fkey/],
+  ];
+  it.each(faults)("rejects %s", async (_name, sql, guard, diagnostic) => {
+    const db = await suite.pool.connect();
+    try {
+      await db.query("BEGIN");
+      await db.query(sql);
+      await expect(guard(db)).rejects.toThrow(diagnostic);
+    } finally {
+      try { await db.query("ROLLBACK"); } finally { db.release(); }
+    }
+  });
+});
