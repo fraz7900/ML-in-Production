@@ -43,6 +43,7 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
     await t.friends(p.me, p.about);
     await t.friends(p.by, p.about);
     await t.sql("UPDATE friendships SET since = now() - $1 * interval '1 hour'", [hours]);
+    await t.sql("UPDATE accounts SET created_at = now() - $1 * interval '1 hour'", [hours + 10]);
     await erase(p.about);
     expect(await readReport(t.pool, p.reader, p.id)).toEqual({ answer: "you_know_them" });
     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirmed: true })))
