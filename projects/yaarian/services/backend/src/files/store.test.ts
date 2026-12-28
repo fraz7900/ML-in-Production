@@ -395,6 +395,22 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await stored()).toEqual(NOTHING);
   });
 
+  it("answers for the sign-in and the ban when a block already refuses `parties`", async () => {
+    const p = await people();
+    // As a kind built on `checkedFriendship` begins: after a block it refuses before it names anybody.
+    const friendly: Kind = { ...trial, parties: async (db, owner, target) => {
+      const row = await checkedFriendship(db, target, owner);
+      return [row.account_a, row.account_b];
+    } };
+    const ask = () => outcome(() => save(p, storeOn(suite.pool, friendly)));
+    await block(p);
+    await suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [p.me]);
+    expect(await ask()).toBe("403 suspended");
+    await signOut(p);
+    expect(await ask()).toBe("401 unauthorized");
+    expect(await stored()).toEqual(NOTHING);
+  });
+
   it("takes the kind's new files of a day, counted for the line with its closed accounts", async () => {
     const p = await people(), closed = await lineOf(p.me), theirs = await lineOf(p.friend);
     // 8 of 10 are used by the line. Yesterday's, another kind's and another line's do not count.
