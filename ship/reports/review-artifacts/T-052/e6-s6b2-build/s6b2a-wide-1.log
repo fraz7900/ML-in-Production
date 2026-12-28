@@ -1,0 +1,694 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 16 ms
+ ❯ src/lock-sites.pstatic-s5d2.test.ts (134 tests | 3 failed) 21747ms
+   ❯ S5d-2 (P-static): backend-wide no account row lock (44)
+     × the real production sources pass with zero violations 405ms
+     × F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 139ms
+   ❯ S5d-2 (P-static): a lock that mentions accounts is refused (25)
+     × F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 140ms
+ ❯ src/lock-sites.talk.test.ts (39 tests | 16 failed) 6199ms
+   ❯ talk keys in the lock-site scan (S0-13) (37)
+     × accepts the create: pair keys, talk keys, then the rows 258ms
+     × refuses the talk keys after a row lock 184ms
+     × refuses the talk keys after a write 161ms
+     × refuses the talk keys before the pair keys 162ms
+     × refuses the talk keys without the pair keys 172ms
+     × refuses the talk keys for one person only, twice named 165ms
+     × refuses the talk keys for one person only 169ms
+     × refuses the talk keys twice 140ms
+     × refuses the talk keys beside the call key 141ms
+     × accepts two people named as members 137ms
+     × accepts two people named as elements 133ms
+     × accepts two people named as marked as there 135ms
+     × accepts two people named as on lines of their own 137ms
+     × reads a statement kept in a constant, and follows calls and other names 143ms
+     × follows the callers of a function that takes them 138ms
+     × refuses them outside talk/, and the key shape outside its helper 134ms
+ ❯ src/lock-sites.aliases.test.ts (27 tests | 10 failed) 3781ms
+   ❯ S0-10 and S5d-1: an account row lock is found however it is named or written (17)
+     × the real sources pass 239ms
+     × misses a statement split over two literals (D-207) 152ms
+   ❯ S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only (8)
+     × through every alias form: a plain account read 145ms
+     × through every alias form: a lock on calls only 143ms
+     × allows a plain read FROM ONLY accounts 148ms
+     × allows a plain read in a comma list 142ms
+     × allows a plain read joined to a table without an alias 142ms
+     × allows a lock FROM ONLY calls 145ms
+     × leaves to S5d-2 alone a comma list locking OF calls only 145ms
+     × leaves to S5d-2 alone a JOIN locking OF calls only 169ms
+ ❯ src/lock-sites.staff.test.ts (21 tests | 1 failed) 3520ms
+   ❯ T-053: the staff store's locks (21)
+     × passes the real sources, and the file it judges locks a report 282ms
+ ❯ src/lock-sites.alias-sides.test.ts (16 tests | 1 failed) 3089ms
+   × control: the real sources pass 238ms
+ ❯ src/lock-sites.notice.test.ts (13 tests | 1 failed) 2079ms
+   ❯ notice key R in the lock-site scan (S0-7) (13)
+     × accepts the real sources and a job that takes only R 256ms
+ ❯ src/lock-sites.c-key.test.ts (8 tests | 1 failed) 1608ms
+   ❯ C key in the lock-site scan (D-182) (7)
+     × accepts the real sources and a keyed caller 245ms
+ ❯ src/lock-sites.safety-s5a.test.ts (11 tests | 1 failed) 1973ms
+   ❯ S0-11: report route (11)
+     × the real sources pass, and the judged route exists 378ms
+ ❯ src/lock-sites.s2a.test.ts (3 tests | 1 failed) 585ms
+   ❯ own-row class in the lock-site scan (S0-1) (3)
+     × accepts the real sources 267ms
+
+[T-029 S0 scan] 81 lock sites, 1 S0 violations (enforced)
+T-052 account_erasures outside allowed files: safety/erase/report.ts:0
+ ❯ src/lock-sites.test.ts (71 tests | 1 failed) 286ms
+   ❯ T-029 S0a static lock-site scan (P-static) (70)
+     × reports the S0 rules against the backend sources (enforced once the fence lands) 225ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.alias-sides.test.ts > control: the real sources pass
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.alias-sides.test.ts:28:38
+     26|
+     27| it("control: the real sources pass", () => {
+     28|   expect(s0Violations(production())).toEqual([]);
+       |                                      ^
+     29| });
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/26]⎯
+
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > the real sources pass
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.aliases.test.ts:67:40
+     65| describe("S0-10 and S5d-1: an account row lock is found however it is …
+     66|   it("the real sources pass", () => {
+     67|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/26]⎯
+
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > misses a statement split over two literals (D-207)
+AssertionError: expected [ 'T-052' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052",
++ ]
+
+ ❯ src/lock-sites.aliases.test.ts:89:31
+     87|   it("misses a statement split over two literals (D-207)", () => {
+     88|     const line = 'await db.query("SELECT 1 FROM accounts WHERE id = $1…
+     89|     expect(rulesOf({ line })).toEqual([]);
+       |                               ^
+     90|   });
+     91| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/26]⎯
+
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a plain account read
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a lock on calls only
+AssertionError: an aliased import: expected [ 'T-052' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052",
++ ]
+
+ ❯ src/lock-sites.aliases.test.ts:104:40
+    102|       const rewritten = { ...mutant, helper: mutant.helper!.replace(LO…
+    103|       expect(rewritten.helper, name).not.toBe(mutant.helper);
+    104|       expect(rulesOf(rewritten), name).toEqual([]);
+       |                                        ^
+    105|     }
+    106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/26]⎯
+
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read FROM ONLY accounts
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read in a comma list
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read joined to a table without an alias
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a lock FROM ONLY calls
+AssertionError: expected [ 'T-052' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052",
++ ]
+
+ ❯ src/lock-sites.aliases.test.ts:114:43
+    112|     "a lock FROM ONLY calls": "SELECT 1 FROM ONLY calls WHERE id = $1 …
+    113|   }))("allows %s", (_name, sql) => {
+    114|     expect(rulesOf({ line: query(sql) })).toEqual([]);
+       |                                           ^
+    115|   });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/26]⎯
+
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a comma list locking OF calls only
+ FAIL  src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a JOIN locking OF calls only
+AssertionError: expected [ 'S5d-2', 'T-052' ] to deeply equal [ 'S5d-2' ]
+
+- Expected
++ Received
+
+  [
+    "S5d-2",
++   "T-052",
+  ]
+
+ ❯ src/lock-sites.aliases.test.ts:123:57
+    121|     "a JOIN locking OF calls only": `${JOINED} FOR UPDATE OF calls`,
+    122|   }))("leaves to S5d-2 alone %s", (_name, sql) => {
+    123|     expect([...new Set(rulesOf({ line: query(sql) }))]).toEqual(["S5d-…
+       |                                                         ^
+    124|   });
+    125| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/26]⎯
+
+ FAIL  src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > accepts the real sources and a keyed caller
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.c-key.test.ts:59:40
+     57|
+     58|   it("accepts the real sources and a keyed caller", () => {
+     59|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+     60|     expect(s0Violations(withFile("consent/x.ts", caller('await lockPai…
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/26]⎯
+
+ FAIL  src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > accepts the real sources and a job that takes only R
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.notice.test.ts:27:40
+     25|   it("accepts the real sources and a job that takes only R", () => {
+     26|     expect(production().get("db.ts")).toContain("lockNoticeKey");
+     27|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+     28|     expect(s0Violations(withFile("consent/x.ts", caller("await lockNot…
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/26]⎯
+
+ FAIL  src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > the real production sources pass with zero violations
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.pstatic-s5d2.test.ts:41:35
+     39|     const sources = production();
+     40|     expect(pStatic(sources)).toEqual([]);
+     41|     expect(s0Violations(sources)).toEqual([]);
+       |                                   ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/26]⎯
+
+ FAIL  src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > F-T-029-2604: accepts ordinary text such as 'could not lock both accounts'
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.pstatic-s5d2.test.ts:150:50
+    148|   it("F-T-029-2604: accepts ordinary text such as 'could not lock both…
+    149|     const msg = 'export const refuse = () => { throw new Error("could …
+    150|     expect(s0Violations(append("chat.ts", msg))).toEqual([]);
+       |                                                  ^
+    151|     expect(s0Violations(append("calls/routes.ts", msg))).toEqual([]);
+    152|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/26]⎯
+
+ FAIL  src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.pstatic-s5d2.test.ts:163:40
+    161|     const sql = "SELECT a.id FROM (SELECT sender FROM friend_requests …
+    162|       + "WHERE a.id = r.sender FOR UPDATE OF a";
+    163|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+    164|     expect(caught(sql.replace(" WHERE status = 'pending'", ""))).toEqu…
+    165|     expect(caught(sql)).toEqual(["chat.ts"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/26]⎯
+
+ FAIL  src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > accepts the real sources
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.s2a.test.ts:28:40
+     26|   it("accepts the real sources", () => {
+     27|     expect(production().get("consent/routes.ts")).toContain(OWN_ROW);
+     28|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+     29|   });
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/26]⎯
+
+ FAIL  src/lock-sites.safety-s5a.test.ts > S0-11: report route > the real sources pass, and the judged route exists
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.safety-s5a.test.ts:33:35
+     31|     expect(sources.get("safety/routes.ts")).toContain('app.post("/v1/r…
+     32|     expect(reportRules(sources)).toEqual([]);
+     33|     expect(s0Violations(sources)).toEqual([]);
+       |                                   ^
+     34|   });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/26]⎯
+
+ FAIL  src/lock-sites.staff.test.ts > T-053: the staff store's locks > passes the real sources, and the file it judges locks a report
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.staff.test.ts:23:35
+     21|     const sources = production();
+     22|     expect(sources.get("staff/store.ts")).toContain("FROM reports WHER…
+     23|     expect(s0Violations(sources)).toEqual([]);
+       |                                   ^
+     24|   });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts the create: pair keys, talk keys, then the rows
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "safety/erase/report.ts",
++     "line": 0,
++     "rule": "T-052 account_erasures outside allowed files",
++     "text": "safety/erase/report.ts",
++   },
++ ]
+
+ ❯ src/lock-sites.talk.test.ts:27:40
+     25|
+     26|   it("accepts the create: pair keys, talk keys, then the rows", () => {
+     27|     expect(s0Violations(production())).toEqual([]);
+       |                                        ^
+     28|     expect(found("talk/x.ts", fn("askToTalk", PAIR, TALK, ROW))).toEqu…
+     29|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a write
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining "after a row lock" ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "after a row lock",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys after a row lock or a write",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys before the pair keys
+AssertionError: expected [ …(3) ] to deeply equal [ StringContaining{…}, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "behind the talk keys",
+-   StringContaining "after the pair keys",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 another kind of key behind the talk keys",
++   "S0-13 the talk keys after the pair keys",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys without the pair keys
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "after the pair keys",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys after the pair keys",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only, twice named
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "two different people",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys for two different people",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys twice
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining "taken twice" ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "taken twice",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys are taken twice",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys beside the call key
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "beside the call key",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys beside the call key",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:41:58
+     39|     ["beside the call key", [PAIR, TALK, 'await lockCallKey(db, [a, b]…
+     40|   ])("refuses the talk keys %s", (_, body, why) => {
+     41|     expect(found("talk/x.ts", fn("askToTalk", ...body))).toEqual([why]…
+       |                                                          ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as members
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as elements
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as marked as there
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as on lines of their own
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052 account_erasures outside allowed files",
++ ]
+
+ ❯ src/lock-sites.talk.test.ts:72:106
+     70|     ["marked as there", [PAIR, "await lockTalkKeys(db, b!, a!);"]],
+     71|     ["on lines of their own", [PAIR, "await lockTalkKeys(\n  db,\n  a,…
+     72|   ])("accepts two people named as %s", (_, body) => expect(found("talk…
+       |                                                                                                          ^
+     73|
+     74|   it("reads a statement kept in a constant, and follows calls and othe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > reads a statement kept in a constant, and follows calls and other names
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining "after a row lock" ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "after a row lock",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys after a row lock or a write",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:77:8
+     75|     const rows = 'const ROWS = `SELECT id FROM talk_requests FOR UPDAT…
+     76|     expect(found("talk/x.ts", rows + fn("askToTalk", PAIR, "await db.q…
+     77|       .toEqual([expect.stringContaining("after a row lock")]);
+       |        ^
+     78|     expect(found("talk/x.ts", rows + fn("askToTalk", PAIR, TALK, "awai…
+     79|     // A key kept in a constant counts where it is passed (F-T-041-198…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > follows the callers of a function that takes them
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052 account_erasures outside allowed files",
++ ]
+
+ ❯ src/lock-sites.talk.test.ts:114:90
+    112|   it("follows the callers of a function that takes them", () => {
+    113|     const keys = fn("takeKeys", PAIR, TALK);
+    114|     expect(found("talk/x.ts", keys + fn("askToTalk", "await takeKeys(d…
+       |                                                                                          ^
+    115|     expect(found("talk/x.ts", keys + fn("askToTalk", ROW, "await takeK…
+    116|     expect(found("talk/x.ts", keys + fn("askToTalk", TALK.replace("db,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/26]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses them outside talk/, and the key shape outside its helper
+AssertionError: expected [ …(2) ] to deeply equal [ StringContaining "in talk/ only" ]
+
+- Expected
++ Received
+
+  [
+-   StringContaining "in talk/ only",
++   "T-052 account_erasures outside allowed files",
++   "S0-13 the talk keys are taken in talk/ only",
+  ]
+
+ ❯ src/lock-sites.talk.test.ts:121:62
+    119|
+    120|   it("refuses them outside talk/, and the key shape outside its helper…
+    121|     expect(found("calls/x.ts", fn("askToTalk", PAIR, TALK))).toEqual([…
+       |                                                              ^
+    122|     for (const mode of ["lock", "lock_shared"]) {
+    123|       expect(found("talk/x.ts", fn("askToTalk", `await db.query("SELEC…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/26]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands)
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052 account_erasures outside allowed files: safety/erase/report.ts:0",
++ ]
+
+ ❯ src/lock-sites.test.ts:181:37
+    179|       `${FENCE_LANDED ? "enforced" : "report only"})\n${lines.join("\n…
+    180|       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((…
+    181|     if (FENCE_LANDED) expect(lines).toEqual([]);
+       |                                     ^
+    182|   });
+    183|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/26]⎯
+
+
+ Test Files  10 failed | 106 passed (116)
+      Tests  36 failed | 1778 passed (1814)
+   Start at  09:47:31
+   Duration  279.72s (tests 96%, import 4%)
+

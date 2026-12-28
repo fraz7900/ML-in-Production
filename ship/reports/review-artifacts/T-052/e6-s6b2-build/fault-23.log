@@ -1,0 +1,827 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED chats-no-pause
+PROBE off: entries 5/5, deletes 0, pauses 0, words 0, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE chats, several pairs and one of many batches: entries 188/180, deletes 13, pauses 8, words 1, lists 2, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE chats, a short list: entries 196/188, deletes 13, pauses 8, words 3, lists 3, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE one pair always throws: entries 177/170, deletes 13, pauses 7, words 5, lists 2, LEFT [{"friendship_id":"f_acct_p_b3","left":3}]
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE the budget is used up mid-pair: entries 207/202, deletes 13, pauses 5, words 5, lists 4, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE a step throws after the budget is spent: entries 198/191, deletes 15, pauses 7, words 8, lists 3, LEFT [{"friendship_id":"f_acct_p_b4","left":3}]
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE the list takes longer than the budget: entries 182/174, deletes 13, pauses 8, words 1, lists 1, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE no budget: entries 8/8, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the list throws: entries 176/168, deletes 13, pauses 8, words 1, lists 0, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE stopped in the middle of a pair: entries 30/29, deletes 2, pauses 1, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":700}]
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE stopped at the list: entries 176/168, deletes 13, pauses 8, words 1, lists 0, LEFT []
+DIFF at 17
+BASE PAUSE 20
+NEW  BEGIN []
+PROBE the clock is waiting, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the clock is waiting, off: entries 6/6, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the line jumped, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the late question throws: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+ ❯ data/t052-s6b/probe.test.ts (15 tests | 9 failed) 26626ms
+   ❯ base loop and new loop, off and chats (15)
+     × chats, several pairs and one of many batches 1635ms
+     × chats, a short list 1479ms
+     × one pair always throws 1447ms
+     × the budget is used up mid-pair 1563ms
+     × a step throws after the budget is spent 1559ms
+     × the list takes longer than the budget 1383ms
+     × the list throws 1682ms
+     × stopped in the middle of a pair 2397ms
+     × stopped at the list 1700ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > chats, several pairs and one of many batches
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(178) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(186) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -392,11 +388,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -508,11 +503,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -624,11 +618,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -740,11 +733,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > chats, a short list
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(186) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(194) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -392,11 +388,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -582,11 +577,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -698,11 +692,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -888,11 +881,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > one pair always throws
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(168) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(175) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -392,11 +388,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -614,11 +609,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -804,11 +798,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the budget is used up mid-pair
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(200) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(205) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -343,11 +341,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -648,11 +645,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -838,11 +834,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > a step throws after the budget is spent
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(189) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(196) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -498,11 +494,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -614,11 +609,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -730,11 +724,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the list takes longer than the budget
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(172) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(180) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -392,11 +388,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -508,11 +503,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -624,11 +618,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -740,11 +733,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the list throws
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > stopped at the list
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(166) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(174) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -170,11 +169,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -223,11 +221,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -276,11 +273,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -392,11 +388,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -508,11 +503,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -624,11 +618,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+@@ -740,11 +733,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > stopped in the middle of a pair
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(27) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(28) ]
+
+- Expected
++ Received
+
+@@ -117,11 +117,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+-   "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "SET LOCAL lock_timeout = <ms> []",
+    "SET LOCAL statement_timeout = <ms> []",
+    "WITH victim AS (
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  9 failed | 12 passed (21)
+   Start at  06:46:08
+   Duration  27.75s (tests 96%, transform 3%, import 1%)
+

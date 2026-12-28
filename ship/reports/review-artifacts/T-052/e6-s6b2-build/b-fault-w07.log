@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED late-counts-held-call
+ ❯ src/safety/erase/loop-all.test.ts (21 tests | 3 failed) 11049ms
+   ❯ the erase loop, mode all (T-052 S6b1) (21)
+     × says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 81ms
+     × says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 77ms
+     × says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour
+AssertionError: 59 minutes: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:245:40
+    243|       await sql(`DELETE FROM ${table}`);
+    244|       await sql(hold, [`c_f_acct_${table}_b1`, held]);
+    245|       expect(await words("all"), held).toEqual(said);
+       |                                        ^
+    246|     }
+    247|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 18 passed (21)
+   Start at  08:34:33
+   Duration  11.79s (tests 94%, transform 4%, import 2%)
+

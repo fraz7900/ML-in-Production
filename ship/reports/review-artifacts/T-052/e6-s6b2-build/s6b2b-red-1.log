@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/loop.test.ts (4 tests | 1 failed) 5748ms
+   ❯ ERASING config switch (T-052 F6) (1)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 12ms
+ ❯ src/safety/erase/app-wiring.test.ts (1 test | 1 failed) 969ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (1)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 350ms
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 2 failed) 8975ms
+   ❯ F6b start settings and logger clock (588, 594) (3)
+     × refuses to start staging without ERASING, and takes off and all (588) 1962ms
+     × refuses to start production without ERASING, and takes off and all (588) 1485ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+Error: erasing_all_not_built
+ ❯ Module.readConfig src/config.ts:146:46
+    144|   // Unsaid, erasing stays off; `all` is not built yet and is refused …
+    145|   const erasing = values.ERASING;
+    146|   if (erasing === "all") throw Object.assign(new Error("erasing_all_no…
+       |                                              ^
+    147|   return { ...values, INVITATION_REQUIRED: said === undefined ? !allow…
+    148|     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls …
+ ❯ settings src/safety/erase/app-wiring.test.ts:32:5
+ ❯ src/safety/erase/app-wiring.test.ts:54:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588)
+ FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588)
+AssertionError: expected 'erasing_all_not_built\n' to be 'startup_failed\n' // Object.is equality
+
+- Expected
++ Received
+
+- startup_failed
++ erasing_all_not_built
+
+
+ ❯ src/safety/erase/f6b.test.ts:63:46
+     61|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+     62|     // "startup_failed" here is the database that is not there: the se…
+     63|     expect(start({ ERASING: "all" }).stderr).toBe("startup_failed\n");
+       |                                              ^
+     64|     expect(start({ ERASING: "off" }).stderr).toBe("startup_failed\n");
+     65|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+Error: erasing_all_not_built
+ ❯ readConfig src/config.ts:146:46
+    144|   // Unsaid, erasing stays off; `all` is not built yet and is refused …
+    145|   const erasing = values.ERASING;
+    146|   if (erasing === "all") throw Object.assign(new Error("erasing_all_no…
+       |                                              ^
+    147|   return { ...values, INVITATION_REQUIRED: said === undefined ? !allow…
+    148|     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls …
+ ❯ src/safety/erase/loop.test.ts:30:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 10 passed (14)
+   Start at  10:08:17
+   Duration  10.64s (tests 83%, transform 11%, import 7%)
+

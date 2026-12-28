@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED stop-not-seen-between-kinds
+ ❯ src/safety/erase/loop-all.test.ts (27 tests | 3 failed) 16791ms
+   ❯ the erase loop, mode all (T-052 S6b1) (27)
+     × stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 206ms
+     × stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 189ms
+     × stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 199ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 4 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   4,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:229:32
+    227|       close = first.close;
+    228|       await first.minute();
+    229|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    230|       const next = await loop("all");
+    231|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 3 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   3,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:229:32
+    227|       close = first.close;
+    228|       await first.minute();
+    229|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    230|       const next = await loop("all");
+    231|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 2 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   2,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:229:32
+    227|       close = first.close;
+    228|       await first.minute();
+    229|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    230|       const next = await loop("all");
+    231|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 24 passed (27)
+   Start at  08:58:36
+   Duration  17.90s (tests 94%, transform 4%, import 2%)
+

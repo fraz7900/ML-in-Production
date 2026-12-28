@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED dry-counts-to-stored-line
+ ❯ src/safety/erase/report.test.ts (14 tests | 1 failed) 3771ms
+   ❯ erase check and dry-run (T-052 S6b2a) (14)
+     × counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock
+AssertionError: expected 'due_chats=0 due_messages=0' to be 'due_chats=1 due_messages=1' // Object.is equality
+
+Expected: "due_chats=1 due_messages=1"
+Received: "due_chats=0 due_messages=0"
+
+ ❯ src/safety/erase/report.test.ts:219:26
+    217|     expect((await erase("check")).lines[0]).toMatch(/due=0 late=1 old_…
+    218|     const dry = await erase("dry-run");
+    219|     expect(dry.lines[0]).toBe("due_chats=1 due_messages=1");
+       |                          ^
+    220|     const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_…
+    221|     expect(Date.parse(countedTo!) - Date.parse(line!)).toBeGreaterThan…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  09:58:19
+   Duration  4.57s (tests 84%, transform 11%, import 5%)
+

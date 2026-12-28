@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED no-time-limit
+ ❯ src/safety/erase/report.test.ts (14 tests | 2 failed) 27222ms
+   ❯ erase check and dry-run (T-052 S6b2a) (14)
+     × ends check in a fixed word when it cannot be read in its time 12065ms
+     × ends dry-run in a fixed word when it cannot be read in its time 12049ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time
+AssertionError: expected 12006.933096 to be less than 5000
+ ❯ src/safety/erase/report.test.ts:257:40
+    255|       const from = performance.now();
+    256|       expect(await erase(command, { budgetMs: 500 })).toEqual({ code: …
+    257|       expect(performance.now() - from).toBeLessThan(5_000); // this po…
+       |                                        ^
+    258|     } finally {
+    259|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time
+AssertionError: expected 12011.939758999999 to be less than 5000
+ ❯ src/safety/erase/report.test.ts:257:40
+    255|       const from = performance.now();
+    256|       expect(await erase(command, { budgetMs: 500 })).toEqual({ code: …
+    257|       expect(performance.now() - from).toBeLessThan(5_000); // this po…
+       |                                        ^
+    258|     } finally {
+    259|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  10:00:45
+   Duration  28.15s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED unsaid-means-all
+ ❯ src/safety/erase/loop.test.ts (4 tests | 1 failed) 2054ms
+   ❯ ERASING config switch (T-052 F6) (1)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+AssertionError: expected { …(48) } to match object { ERASING: 'off', …(1) }
+(48 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ERASING": "off",
++   "ERASING": "all",
+    "erasingSettingMissing": false,
+  }
+
+ ❯ src/safety/erase/loop.test.ts:27:55
+     25| describe("ERASING config switch (T-052 F6)", () => {
+     26|   it("defaults to off in development and test, requires explicit value…
+     27|     expect(readConfig({ DEPLOY_ENV: "development" })).toMatchObject({ …
+       |                                                       ^
+     28|     expect(readConfig({ DEPLOY_ENV: "test" })).toMatchObject({ ERASING…
+     29|     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "chats" })…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  10:17:22
+   Duration  3.05s (tests 73%, transform 18%, import 9%)
+

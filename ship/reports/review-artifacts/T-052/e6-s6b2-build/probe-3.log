@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+PROBE off: entries 5/5, deletes 0, pauses 0, words 0, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE chats, several pairs and one of many batches: entries 188/188, deletes 13, pauses 8, words 1, lists 2, LEFT []
+PROBE chats, a short list: entries 196/196, deletes 13, pauses 8, words 3, lists 3, LEFT []
+PROBE one pair always throws: entries 177/177, deletes 13, pauses 7, words 5, lists 2, LEFT [{"friendship_id":"f_acct_p_b3","left":3}]
+PROBE the budget is used up mid-pair: entries 207/207, deletes 13, pauses 5, words 5, lists 4, LEFT []
+PROBE a step throws after the budget is spent: entries 198/198, deletes 15, pauses 7, words 8, lists 3, LEFT [{"friendship_id":"f_acct_p_b4","left":3}]
+PROBE the list takes longer than the budget: entries 182/182, deletes 13, pauses 8, words 1, lists 1, LEFT []
+PROBE no budget: entries 8/8, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the list throws: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE stopped in the middle of a pair: entries 30/30, deletes 2, pauses 1, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":700}]
+PROBE stopped at the list: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE the clock is waiting, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the clock is waiting, off: entries 6/6, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the line jumped, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the late question throws: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  06:29:07
+   Duration  27.87s (tests 95%, transform 3%, import 1%)
+

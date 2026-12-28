@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED pause-after-idle
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 1 failed) 15035ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × pauses between two steps that did something, and not after an idle question 171ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [ 20, 20, 20, 20, 20, 20, 20, 20 ] to deeply equal [ 20, 20, 20, 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+@@ -4,6 +4,7 @@
+    20,
+    20,
+    20,
+    20,
+    20,
++   20,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:112:24
+    110|     await run.minute();
+    111|     // 9 steps (2 chats of 2, 2 consents, a call that waits, a call of…
+    112|     expect(run.pauses).toEqual(Array(7).fill(20));
+       |                        ^
+    113|     await run.minute();
+    114|     expect(run.pauses).toHaveLength(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  07:52:58
+   Duration  15.95s (tests 91%, transform 6%, import 3%)
+

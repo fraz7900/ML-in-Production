@@ -1,0 +1,3224 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+PROBE off: entries 5/5, deletes 0, pauses 0, words 0, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE chats, several pairs and one of many batches: entries 188/188, deletes 13, pauses 8, words 1, lists 2, LEFT []
+PROBE chats, a short list: entries 196/196, deletes 13, pauses 8, words 3, lists 3, LEFT []
+PROBE one pair always throws: entries 177/177, deletes 13, pauses 7, words 5, lists 2, LEFT [{"friendship_id":"f_acct_p_b3","left":3}]
+PROBE the budget is used up mid-pair: entries 207/207, deletes 13, pauses 5, words 5, lists 4, LEFT []
+PROBE a step throws after the budget is spent: entries 198/198, deletes 15, pauses 7, words 8, lists 3, LEFT [{"friendship_id":"f_acct_p_b4","left":3}]
+PROBE the list takes longer than the budget: entries 182/182, deletes 13, pauses 8, words 1, lists 1, LEFT []
+PROBE no budget: entries 8/8, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the list throws: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE stopped in the middle of a pair: entries 30/30, deletes 2, pauses 1, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":700}]
+PROBE stopped at the list: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE the clock is waiting, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the clock is waiting, off: entries 6/6, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the line jumped, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the late question throws: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+ ❯ data/t052-s6b/probe.test.ts (15 tests | 9 failed) 48900ms
+   ❯ base loop and new loop, off and chats (15)
+     × chats, several pairs and one of many batches 3932ms
+     × chats, a short list 2923ms
+     × one pair always throws 2502ms
+     × the budget is used up mid-pair 4443ms
+     × a step throws after the budget is spent 3620ms
+     × the list takes longer than the budget 2113ms
+     × the list throws 2976ms
+     × stopped in the middle of a pair 2798ms
+     × stopped at the list 4423ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > chats, several pairs and one of many batches
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(186) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(186) ]
+
+- Expected
++ Received
+
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 985 []",
++   "SET LOCAL statement_timeout = 988 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,18 +114,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 979 []",
++   "SET LOCAL statement_timeout = 986 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 929 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 989 []",
++   "SET LOCAL statement_timeout = 920 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 985 []",
++   "SET LOCAL statement_timeout = 914 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 918 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,18 +220,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 913 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -254,11 +254,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -273,18 +273,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 988 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -307,17 +307,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -337,17 +337,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -370,11 +370,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -423,17 +423,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -453,11 +453,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -486,11 +486,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 936 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -505,18 +505,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 932 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -539,17 +539,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -569,11 +569,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -602,11 +602,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 928 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -621,18 +621,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 926 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -655,11 +655,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 903 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -718,11 +718,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -737,18 +737,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 918 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -771,17 +771,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -801,11 +801,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 1",
+    "BEGIN []",
+    "WITH sample AS (
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > chats, a short list
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(194) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(194) ]
+
+- Expected
++ Received
+
+@@ -68,11 +68,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 937 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 933 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,11 +220,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 987 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -254,11 +254,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -273,18 +273,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 985 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -307,17 +307,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -370,11 +370,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -389,18 +389,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -423,17 +423,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -453,11 +453,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 1",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -560,11 +560,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -579,18 +579,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -613,11 +613,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -643,11 +643,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -676,11 +676,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 964 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -695,11 +695,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 962 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -729,11 +729,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -759,11 +759,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 2",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -866,11 +866,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -885,18 +885,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -919,11 +919,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -949,11 +949,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 3",
+    "BEGIN []",
+    "WITH sample AS (
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > one pair always throws
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(175) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(175) ]
+
+- Expected
++ Received
+
+@@ -68,11 +68,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 986 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,11 +167,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 960 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,18 +220,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 986 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -254,11 +254,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -273,11 +273,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 987 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -307,11 +307,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -343,11 +343,11 @@
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -370,11 +370,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -389,18 +389,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -423,11 +423,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -453,11 +453,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 1",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -533,11 +533,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b4\",2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 986 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -592,11 +592,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -611,11 +611,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 989 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -645,17 +645,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -675,11 +675,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 2",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -755,11 +755,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b2\",2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -782,11 +782,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -801,11 +801,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -835,11 +835,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -865,11 +865,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the budget is used up mid-pair
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(205) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(205) ]
+
+- Expected
++ Received
+
+@@ -68,11 +68,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,18 +114,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 987 []",
++   "SET LOCAL statement_timeout = 984 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 987 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 976 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 970 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,11 +220,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 965 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 1",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -294,11 +294,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -321,11 +321,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -340,18 +340,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 982 []",
++   "SET LOCAL statement_timeout = 928 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -374,17 +374,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -404,17 +404,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -437,11 +437,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -456,11 +456,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 969 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 2",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -536,11 +536,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b5\",2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -563,17 +563,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -593,17 +593,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -626,11 +626,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -645,18 +645,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -679,11 +679,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -709,11 +709,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 958 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 3",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -816,11 +816,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -835,11 +835,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -869,17 +869,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -899,11 +899,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -932,11 +932,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -951,11 +951,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 4",
+    "BEGIN []",
+    "WITH sample AS (
+@@ -1031,11 +1031,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b2\",2]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -1058,17 +1058,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -1088,11 +1088,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 5",
+    "BEGIN []",
+    "WITH sample AS (
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > a step throws after the budget is spent
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(196) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(196) ]
+
+- Expected
++ Received
+
+@@ -68,11 +68,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [500]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 944 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 942 []",
++   "SET LOCAL statement_timeout = 940 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -174,11 +174,11 @@
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,18 +220,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -273,18 +273,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 989 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 947 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -307,11 +307,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 944 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -337,11 +337,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -449,11 +449,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b4\",500]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -476,11 +476,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -502,11 +502,11 @@
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -565,11 +565,11 @@
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -592,11 +592,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 950 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -611,11 +611,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 948 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -645,11 +645,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -675,11 +675,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -727,18 +727,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -791,11 +791,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -903,11 +903,11 @@
+  ) ASC, f.id ASC
+           LIMIT $3 [\"<time>\",\"f_acct_p_b4\",500]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the list takes longer than the budget
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(180) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(180) ]
+
+- Expected
++ Received
+
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 989 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 987 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 988 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,11 +220,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 984 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -254,11 +254,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 967 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -273,11 +273,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 966 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -396,11 +396,11 @@
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -423,17 +423,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -453,11 +453,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -486,11 +486,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -505,18 +505,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -539,11 +539,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -569,17 +569,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -602,11 +602,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -621,18 +621,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -655,11 +655,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -685,11 +685,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 968 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -718,11 +718,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -737,18 +737,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -771,17 +771,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -801,11 +801,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "MINUTE 1",
+    "BEGIN []",
+    "WITH sample AS (
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > the list throws
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(174) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(174) ]
+
+- Expected
++ Received
+
+@@ -114,18 +114,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 987 []",
++   "SET LOCAL statement_timeout = 989 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -148,11 +148,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,11 +220,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 987 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -254,11 +254,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -273,11 +273,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -307,17 +307,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -337,17 +337,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -370,11 +370,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -389,11 +389,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -453,17 +453,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -486,11 +486,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -505,18 +505,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -539,17 +539,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 953 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -569,17 +569,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 959 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -602,11 +602,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 954 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -621,11 +621,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 950 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -661,11 +661,11 @@
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -685,17 +685,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b2\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -718,11 +718,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -737,18 +737,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 991 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 941 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -771,17 +771,17 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 937 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -801,10 +801,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "LEFT []",
+  ]
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > stopped in the middle of a pair
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(28) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(28) ]
+
+- Expected
++ Received
+
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 983 []",
++   "SET LOCAL statement_timeout = 992 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -149,11 +149,11 @@
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+    "STOP",
+-   "SET LOCAL statement_timeout = 990 []",
++   "SET LOCAL statement_timeout = 943 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -168,10 +168,10 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 987 []",
++   "SET LOCAL statement_timeout = 938 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "LEFT [{\"friendship_id\":\"f_acct_p_b1\",\"left\":3},{\"friendship_id\":\"f_acct_p_b2\",\"left\":3},{\"friendship_id\":\"f_acct_p_b3\",\"left\":3},{\"friendship_id\":\"f_acct_p_b4\",\"left\":3},{\"friendship_id\":\"f_acct_p_b5\",\"left\":700}]",
+  ]
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > stopped at the list
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(174) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(174) ]
+
+- Expected
++ Received
+
+@@ -68,11 +68,11 @@
+  ) ASC, f.id ASC
+         LIMIT $1 [500]",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 997 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -95,11 +95,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 988 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -114,11 +114,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 984 []",
++   "SET LOCAL statement_timeout = 991 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -167,18 +167,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 990 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 942 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -201,11 +201,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 934 []",
++   "SET LOCAL statement_timeout = 939 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -220,18 +220,18 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 931 []",
++   "SET LOCAL statement_timeout = 935 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -273,11 +273,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -307,11 +307,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b5\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -337,11 +337,11 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b5\"]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -370,11 +370,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 939 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -389,11 +389,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 933 []",
++   "SET LOCAL statement_timeout = 934 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -423,11 +423,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b4\",500]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -453,17 +453,17 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b4\"]",
+-   "SET LOCAL statement_timeout = 993 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -486,11 +486,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 995 []",
++   "SET LOCAL statement_timeout = 994 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -505,11 +505,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b3\"]",
+-   "SET LOCAL statement_timeout = 992 []",
++   "SET LOCAL statement_timeout = 993 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+@@ -539,11 +539,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b3\",500]",
+-   "SET LOCAL statement_timeout = 994 []",
++   "SET LOCAL statement_timeout = 996 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -602,11 +602,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 995 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -628,11 +628,11 @@
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 940 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -655,11 +655,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b2\",500]",
+-   "SET LOCAL statement_timeout = 936 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+@@ -691,11 +691,11 @@
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 998 []",
++   "SET LOCAL statement_timeout = 999 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -718,11 +718,11 @@
+         )
+         DELETE FROM messages m
+         USING victim
+         WHERE m.id = victim.id
+         RETURNING m.id [\"f_acct_p_b1\",500]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SELECT count(*)::int AS c
+         FROM messages m
+         JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.friendship_id = $1
+           AND f.chat_erased_at IS NULL
+@@ -744,11 +744,11 @@
+    "COMMIT []",
+    "PAUSE 20",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "WITH victim AS (
+           SELECT m.id
+           FROM messages m
+           JOIN friendships f ON f.id = m.friendship_id
+           WHERE m.friendship_id = $1
+@@ -777,11 +777,11 @@
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "BEGIN []",
+    "SET LOCAL statement_timeout = 1000 []",
+    "SET LOCAL lock_timeout = 250 []",
+-   "SET LOCAL statement_timeout = 999 []",
++   "SET LOCAL statement_timeout = 998 []",
+    "UPDATE friendships f
+         SET opener_asked_by = NULL,
+             opener_prompt_id = NULL,
+             opener_language = NULL,
+             opener_interest = NULL,
+@@ -801,10 +801,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')
+           AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
+         RETURNING f.id [\"f_acct_p_b1\"]",
+-   "SET LOCAL statement_timeout = 996 []",
++   "SET LOCAL statement_timeout = 997 []",
+    "SET CONSTRAINTS ALL IMMEDIATE []",
+    "COMMIT []",
+    "LEFT []",
+  ]
+
+ ❯ data/t052-s6b/probe.test.ts:115:19
+    113|       process.stdout.write(`PROBE ${scenario.name}: entries ${base.len…
+    114|         `pauses ${count("PAUSE ")}, words ${count("WARN ")}, lists ${c…
+    115|       expect(now).toEqual(base);
+       |                   ^
+    116|     });
+    117|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 6 passed (15)
+   Start at  06:28:01
+   Duration  50.06s (tests 98%, transform 1%, import 1%)
+

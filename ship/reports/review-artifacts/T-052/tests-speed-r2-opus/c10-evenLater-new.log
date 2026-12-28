@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-sp-r2/new/projects/yaarian/services/backend
+
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ × src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5065ms
+   → expected { answer: 'busy' } to deeply equal { answer: 'not_stored' }
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 418ms
+ × src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 1089ms
+   → Command failed: /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --import tsx src/staff/test-decide-command.ts acct_Lt514nS50BtxZ4-Jv2h6x-wM
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error: Cannot use a pool after calling end on the pool
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45:11
+
+Node.js v24.21.0
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected { answer: 'busy' } to deeply equal { answer: 'not_stored' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "not_stored",
++   "answer": "busy",
+  }
+
+ ❯ src/staff/command.test.ts:147:81
+    145|     // Another person: the first ban may be stored all the same, which…
+    146|     const other = await people.person();
+    147|     expect(await ban(services, "SECRET", other.accountId, { reason: "r…
+       |                                                                                 ^
+    148|     expect(await status(other.accountId)).toBe("active");
+    149|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+Error: Command failed: /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --import tsx src/staff/test-decide-command.ts acct_Lt514nS50BtxZ4-Jv2h6x-wM
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error: Cannot use a pool after calling end on the pool
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45:11
+
+Node.js v24.21.0
+
+ ❯ ../../../../../../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 1, killed: false, signal: null, cmd: '/home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --import tsx src/staff/test-decide-command.ts acct_Lt514nS50BtxZ4-Jv2h6x-wM', stdout: '{"answer":"busy","at":1798471776955}
+', stderr: '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+Error: Cannot use a pool after calling end on the pool
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/node_modules/pg-pool/index.js:45:11
+
+Node.js v24.21.0
+' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 7 skipped (10)
+   Start at  10:29:29
+   Duration  7.84s (tests 91%, transform 6%, import 3%)
+

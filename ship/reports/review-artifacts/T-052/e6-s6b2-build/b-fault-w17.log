@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED late-chat-silent-in-all
+ ❯ src/safety/erase/loop-all.test.ts (22 tests | 1 failed) 11801ms
+   ❯ the erase loop, mode all (T-052 S6b1) (22)
+     × says erase_late for a chat from its time on, and not before 156ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a chat from its time on, and not before
+AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:232:40
+    230|     for (const [side, age, said] of [["early", hours - 1, []], ["late"…
+    231|       await make(`${kind.replaceAll(" ", "")}${side}`, age);
+    232|       expect(await words("all"), side).toEqual(said);
+       |                                        ^
+    233|     }
+    234|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  08:37:03
+   Duration  12.84s (tests 93%, transform 4%, import 3%)
+

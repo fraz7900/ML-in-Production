@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED all-read-as-chats
+ ❯ src/safety/erase/app-wiring.test.ts (2 tests | 1 failed) 2105ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (2)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 323ms
+ ❯ src/safety/erase/loop.test.ts (4 tests | 1 failed) 2136ms
+   ❯ ERASING config switch (T-052 F6) (1)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+AssertionError: expected 'chats' to be 'all' // Object.is equality
+
+Expected: "all"
+Received: "chats"
+
+ ❯ src/safety/erase/app-wiring.test.ts:62:32
+     60|       });
+     61|       expect(created).toHaveLength(1);
+     62|       expect(created[0]!.mode).toBe(mode);
+       |                                ^
+     63|       expect(created[0]!.consentEra).toBe(7);
+     64|       expect(created[0]!.start).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+AssertionError: expected { …(48) } to match object { ERASING: 'all', …(1) }
+(48 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ERASING": "all",
++   "ERASING": "chats",
+    "erasingSettingMissing": false,
+  }
+
+ ❯ src/safety/erase/loop.test.ts:30:71
+     28|     expect(readConfig({ DEPLOY_ENV: "test" })).toMatchObject({ ERASING…
+     29|     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "chats" })…
+     30|     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).…
+       |                                                                       ^
+     31|     expect(readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toMatch…
+     32|     expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "every" }))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  10:17:19
+   Duration  3.16s (tests 70%, transform 22%, import 8%)
+

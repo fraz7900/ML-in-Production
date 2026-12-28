@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED dry-bare-later-lost
+ ❯ src/safety/erase/report.test.ts (14 tests | 1 failed) 4401ms
+   ❯ erase check and dry-run (T-052 S6b2a) (14)
+     × counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 950ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing
+AssertionError: expected { due_chats: 5, due_messages: 6, …(8) } to deeply equal { due_chats: 5, due_messages: 6, …(8) }
+
+- Expected
++ Received
+
+@@ -3,10 +3,10 @@
+    "consentPairs": 5,
+    "consentRows": 17,
+    "due_chats": 5,
+    "due_messages": 6,
+    "finished": 3,
+-   "pairs": 2,
++   "pairs": 1,
+    "participants": 1,
+    "profiles": 1,
+    "requests": 3,
+  }
+
+ ❯ src/safety/erase/report.test.ts:159:8
+    157|       pairs: said["friendships.rows"]! + said["friendships.after_the_o…
+    158|       finished: said["finished.accounts"]! + said["finished.after_the_…
+    159|     }).toEqual(gone);
+       |        ^
+    160|     expect(Object.values(gone).filter((n) => n <= 0), JSON.stringify(g…
+    161|     expect([said["calls.waiting_for_room"], said["friendships.rows"], …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  09:58:40
+   Duration  5.41s (tests 83%, transform 11%, import 6%)
+

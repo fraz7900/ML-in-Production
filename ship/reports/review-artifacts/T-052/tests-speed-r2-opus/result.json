@@ -1,0 +1,77 @@
+{
+ "head": "170d4a30f1fb111efec39d30fe9d11315b234200",
+ "base": "6526c6aa72fd03f8497a26fc556c8168f584a650",
+ "verdict": "FAIL",
+ "summary": "FAIL. Opus, round 2 (delta), T-052 tests-speed. Every finding of round 1 is closed for the faults it named. One MAJOR stays in the lock test: the idle request that shows the machine was slow asks for the same pair while F's row and F's mint are still held, so a wait of V for F's side can make it slow too, and the try is thrown away (1840: base red, head green, and seen by none of 23 neighbouring files for the mint form). It needs a wait that happens only the first time a process meets the held row; a wait in every try is red. A repair of a few lines, tried in a copy, makes it red and also closes 1841 and 1842. Four MINOR findings, one of them pre-existing. The unchanged head is green in the five changed files, src/staff and src/admission; lint of the five files exits 0. The whole suite and typecheck were not run.",
+ "previous": [
+  { "id": "F-T-052-1760", "status": "fixed", "proof": "oddDone and slowEnd,lateDone: red at the head by nothingDone (c03, c04). Two more, oddStored/evenStored and oddWord/evenWord: red by the row or by the word (c05 to c08); evenStored is green in the proxy test at 6526c6aa (c24)." },
+  { "id": "F-T-052-1761", "status": "fixed", "proof": "waitFirst: green at 6526c6aa, red at the head (a21, a02). waitTwice: green, red (a22, a03). rowAlways: red (a04). A wrong first reply in a slow try: green, red (a24, a08). Another form of the same gap is open as 1840." },
+  { "id": "F-T-052-1762", "status": "fixed", "proof": "A failed build ends in about 4 s, exit 1, and leaves no database and no folder (b01)." },
+  { "id": "F-T-052-1763", "status": "fixed", "proof": "By reading, and by the builder's logs f27 to f30; not planted again." },
+  { "id": "F-T-052-1764", "status": "accepted", "proof": "Accepted by the orchestrator, no change." },
+  { "id": "F-T-052-1765", "status": "fixed", "proof": "leak: the test itself is red with 57014 after 25 s (c11). When the test goes on for more than 5 s after the leak the clearing is green at 30 s, and only the 15 s of the afterAll make the file red (c12)." },
+  { "id": "F-T-052-1766", "status": "fixed", "proof": "By reading: 5 and 6 minutes against the 30 of the job." }
+ ],
+ "findings": [
+  {
+   "id": "F-T-052-1840",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 177,
+   "title": "The idle request asks for the same pair while F's row and mint are held, so a wait for F's side slows it too and the try is thrown away",
+   "evidence": "[missing context] Breaks 'no assertion is dropped or made weaker, and that holds for every try' and 'still catches the fault it was written for'. The first twin ran before anything was parked; the one in the try runs under the holder's lock on F's owner row and the parked mint's lock on the call. Fault mintOnce: V's look tries the call of F's parked mint with FOR SHARE SKIP LOCKED for up to 1.3 s, and a pool that once waited in vain does not wait again. Viewer and idle role each wait once in the first try: both slow, 503, thrown away; the second try is fast and green. Base red (a45), head green (a43, 9.8 s). rowOnce, the same on F's owner row: base red (a32), 6526c6aa green (a23), head green (a44). mintOnce is seen by none of the 22 other files run (a42; its one red, H-2081c, came from an error in my first form of the fault and is green with the corrected one, a43). rowOnce is still caught by H-2081c in consent-s2a-locks (a46). Limit: the wait has to happen only sometimes; rowAlways is red at the head after five tries (a04), and a wait for F's request itself is red at once (a02, a03). Repair, tried in a copy (repair.mjs): the idle request asks for a pair of two other users. Then rowOnce, mintOnce and waitFirst are red (r01 to r03), the control and slowSpell green (r05, r06).",
+   "test": "node cut.mjs, plant2.mjs, fixfault.mjs; PLANT=mintOnce and PLANT=rowOnce on calls-keyed-lockcall -t 'completes at its own commit'; logs a23, a32, a42 to a46, r01, r02",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1841",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 179,
+   "title": "A fast V is red when only the test's own look at F came late",
+   "evidence": "[missing context] An innocent red beyond the decided 'V slow, twin not'. If V commits in under 250 ms but the look at F comes 1.1 s later (lateLook), or F's parking is seen 0.98 s late (latePark), F's second is over and the try is red although V waited for nobody. Both: red at the base, green at 6526c6aa, red at the head (a35, a36, a25, a26, a10, a11). 15 runs without a fault: V 20 to 57 ms, the look 36 to 70 ms, so a stall of about 0.9 s at that spot is needed: rare. Repair: try again when V was fast too; tried in the copy, both green (r07, r08), waitFirst still red (r03).",
+   "test": "PLANT=lateLook, PLANT=latePark; logs a10, a11, a25, a26, a35, a36, b04, r07, r08",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1842",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 134,
+   "title": "An idle request that is refused at once counts as slow",
+   "evidence": "[ordinary mistake] idleTime does not look at its reply. A request that ends early gives back fewer connections, committedAt stays Infinity, and Infinity counts as slow. Fault waitFirst with the first try's twin refused with 503 at once: base red, head green (a34, a09). It needs two faults at the same time, so MINOR. Repair: expect status 200 in idleTime (r04 red).",
+   "test": "PLANT=waitFirst,twinRefused; logs a09, a34, r04",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1843",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/command.test.ts",
+   "line": 118,
+   "title": "The row of a thrown-away try is looked at once, at once: what is stored a moment later is not seen",
+   "evidence": "[ordinary mistake] Fault oddLater (busy is said, the ban is stored 700 ms later, outside the transaction): the loop of 'says unsure' passes it, and the test is red only later, at the other person (c09). The program as it is cannot do this: without a COMMIT its transaction stores nothing, so an early look is no innocent red. Repair, if wanted: look at all thrown-away persons once more after the loop.",
+   "test": "PLANT=oddLater, PLANT=evenLater; logs c09, c10",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1844",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/build.test.ts",
+   "line": 70,
+   "title": "A build that takes longer than the hook's limit leaves a folder or a database behind",
+   "evidence": "[missing context] The build blocks the process, so the hook's limit is noticed only after it; the clean-up then runs while beforeAll goes on to make the folder and the database. With the limit set to 1.5 s in copies: head red, one empty folder left (b02); base red, one empty database left (b03). In the repository it needs a build of more than 120 s. A build that fails leaves nothing.",
+   "test": "prep.mjs, build.sh; logs b01, b02, b03 and the output of dbs.mjs",
+   "decision": null
+  }
+ ]
+}

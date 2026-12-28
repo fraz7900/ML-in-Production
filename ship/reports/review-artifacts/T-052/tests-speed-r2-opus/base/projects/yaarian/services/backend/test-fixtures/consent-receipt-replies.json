@@ -1,0 +1,45 @@
+{
+  "consentGet": {
+    "friendshipId": "fshp_AAAAAAAAAAAAAAAAAAAAAA",
+    "mine": true,
+    "mutual": false,
+    "warmedUp": true,
+    "receipt": "cr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "consentConfirmed": {
+    "revision": 1
+  },
+  "consentUpdatedEvent": {
+    "v": 2,
+    "eventId": "evt_AAAAAAAAAAAAAAAAAAAAAA",
+    "type": "consent.updated",
+    "offer": {
+      "friendshipId": "fshp_AAAAAAAAAAAAAAAAAAAAAA",
+      "mine": true,
+      "mutual": false,
+      "warmedUp": true,
+      "receipt": "cr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "settingsGet": {
+    "receiveCalls": false,
+    "quietHours": {
+      "startUtcMinute": 700,
+      "endUtcMinute": 1000
+    },
+    "revision": 2
+  },
+  "callSettingsUpdatedEvent": {
+    "v": 2,
+    "eventId": "evt_AAAAAAAAAAAAAAAAAAAAAA",
+    "type": "call_settings.updated",
+    "settings": {
+      "receiveCalls": false,
+      "quietHours": {
+        "startUtcMinute": 700,
+        "endUtcMinute": 1000
+      },
+      "revision": 2
+    }
+  }
+}

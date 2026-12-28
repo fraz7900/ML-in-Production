@@ -1,0 +1,57 @@
+// T-052 F1: the single SQL definitions of `ended` and "ended for good" (e6-design section 2).
+// Every later slice uses these expressions inside its SQL statement; nobody writes the condition twice.
+
+/**
+ * Earliest time the chat has ended for the viewer looking at `other` (SQL expressions: a friendship table alias and
+ * the other person's account id). NULL means the chat is open. The viewer's own suspension does not count.
+ */
+export const endedAtSql = (friendship: string, other: string): string => `LEAST(
+  ${friendship}.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${other}),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${other}),
+  (SELECT a.barred_at FROM accounts a WHERE a.id = ${other})
+)`;
+
+/**
+ * Earliest time the chat has ended permanently for either side (never includes `barred_at`). NULL means the chat has
+ * not ended for good. Only this allows erasing.
+ */
+export const endedForGoodAtSql = (friendship: string): string => `LEAST(
+  ${friendship}.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_b)
+)`;
+
+/** Scalar subquery reading the single stored cutoff line. */
+export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
+
+/**
+ * True while a call is still known to the viewer (T-052 T2): not a friend call, or its pair is open for the viewer, or
+ * the pair ended at or after `erase_line`. `call` is a calls table alias; the other person is the party who is not the
+ * viewer. Without a line row, the call of an ended pair is not known, as for reports.
+ */
+export const callKnownSql = (call: string, viewer: string): string => {
+  const other = `CASE WHEN ${call}.caller = ${viewer} THEN ${call}.callee ELSE ${call}.caller END`;
+  return `(${call}.kind <> 'friend' OR EXISTS (SELECT 1 FROM
+    (SELECT ${endedAtSql("f", other)} AS at FROM friendships f WHERE f.id = ${call}.friendship_id) ended
+    WHERE ended.at IS NULL OR ended.at >= ${eraseLineSql}))`;
+};
+
+/**
+ * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock
+ * at that statement (T-052 F6c, F-T-052-598). Uses `statement_timestamp()` (STABLE). Reports stay `ended < line`.
+ */
+export const dueForChatEraseSql = (friendship: string): string => {
+  const ended = endedForGoodAtSql(friendship);
+  return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
+};
+
+// The deadline is 720 hours after the earlier end. Start 48 hours before it using both clocks.
+// Without the singleton line the scalar subquery is null, and nothing is selected.
+export const dueForProfileEraseSql = (account: string): string => `(LEAST(
+  ${account}.closed_at,
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${account}.id)
+) <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
+      FROM erase_line WHERE id = 1))`;

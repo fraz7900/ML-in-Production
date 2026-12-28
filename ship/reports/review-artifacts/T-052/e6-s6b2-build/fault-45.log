@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED no-pause-in-all
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 2 failed) 11932ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × pauses between two steps that did something, and not after an idle question 178ms
+     × shares the time of a minute between the kinds 291ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [] to deeply equal [ 20, 20, 20, 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+- [
+-   20,
+-   20,
+-   20,
+-   20,
+-   20,
+-   20,
+-   20,
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:112:24
+    110|     await run.minute();
+    111|     // 9 steps (2 chats of 2, 2 consents, a call that waits, a call of…
+    112|     expect(run.pauses).toEqual(Array(7).fill(20));
+       |                        ^
+    113|     await run.minute();
+    114|     expect(run.pauses).toHaveLength(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+AssertionError: expected { chats: +0, consents: +0, calls: +0 } to deeply equal { chats: 5, consents: 4, calls: 4 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 4,
+-   "chats": 5,
+-   "consents": 4,
++   "calls": 0,
++   "chats": 0,
++   "consents": 0,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:131:29
+    129|     await (await loop("all", { budgetMs: 120 })).minute();
+    130|     // Six turns of 20 ms, one pause each: two rounds, in which each k…
+    131|     expect(await left("t")).toEqual({ chats: 5, consents: 4, calls: 4 …
+       |                             ^
+    132|   });
+    133|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 9 passed (11)
+   Start at  07:53:14
+   Duration  13.19s (tests 86%, transform 10%, import 4%)
+

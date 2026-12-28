@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED account-late-ignored
+ ❯ src/safety/erase/report.test.ts (14 tests | 1 failed) 4356ms
+   ❯ erase check and dry-run (T-052 S6b2a) (14)
+     × finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 182ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+AssertionError: late: expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
+-   1,
++   0,
++   0,
++   0,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:187:28
+    185|           expect(output.lines.at(-1), side).toBe(output.code ? "result…
+    186|         }
+    187|         expect(seen, side).toEqual(late ? codes : [0, 0, 0]);
+       |                            ^
+    188|         expect(await minute(), side).toEqual(late ? ["erase_late"] : […
+    189|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  09:58:08
+   Duration  5.22s (tests 85%, transform 11%, import 4%)
+

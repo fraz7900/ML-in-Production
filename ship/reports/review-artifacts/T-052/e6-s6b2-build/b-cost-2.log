@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ data/t052-s6b/cost.test.ts (2 tests | 2 skipped) 10748ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-s6b/cost.test.ts > cost of the loop's questions
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ load data/t052-s6b/cost.test.ts:17:41
+     15|   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+     16|   let loader: pg.Pool;
+     17|   const load = async (text: string) => (await loader.query(text)).rowC…
+       |                                         ^
+     18|   const pieces = async (total: number, size: number, text: (from: numb…
+     19|     for (let from = 0; from < total; from += size) await load(text(fro…
+ ❯ data/t052-s6b/cost.test.ts:53:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 skipped (2)
+   Start at  08:39:46
+   Duration  11.55s (tests 94%, transform 4%, import 2%)
+

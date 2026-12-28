@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED narrow-one-side
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 2 failed) 25134ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 1688ms
+     × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 663ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [ 'chat', 'request', 'profile', …(1) ] to deeply equal [ 'chat', 'request', 'consent', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "chat",
+    "request",
+-   "consent",
+-   "call",
+    "profile",
+-   "bare",
+    "finish",
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:72:35
+     70|     expect(await wrote("off")).toEqual([]);
+     71|     expect(await wrote("chats", 0)).toEqual([]);
+     72|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+       |                                   ^
+     73|     expect(await wrote("chats")).toEqual(["chat"]);
+     74|     await wrote("all");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+AssertionError: expected [ 'f_acct_m_b1', 'f_acct_n_b1', …(1) ] to deeply equal [ 'f_acct_m_b1', 'f_acct_n_b1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "f_acct_m_b1",
+    "f_acct_n_b1",
+-   "f_acct_n_b2",
+-   "f_acct_n_b3",
+-   "f_acct_n_b4",
+    "f_acct_n_b5",
+  ]
+
+ ❯ same src/safety/erase/loop-all.test.ts:161:103
+    159|       await sql("UPDATE erase_line SET line = now() - make_interval(ho…
+    160|       const pairs = await ids("friendships", dueForChatEraseSql("t"));
+    161|       expect(await ids("friendships", `${endableFriendshipSql("t")} AN…
+       |                                                                                                       ^
+    162|       const accounts = await ids("accounts", dueForProfileEraseSql("t"…
+    163|       expect(await ids("accounts", `${endableAccountSql("t")} AND ${du…
+ ❯ src/safety/erase/loop-all.test.ts:166:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  06:42:37
+   Duration  26.80s (tests 91%, transform 5%, import 3%)
+

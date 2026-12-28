@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED off-does-the-work
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 1 failed) 24381ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 954ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [ 'chat' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "chat",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:70:32
+     68|       return [...seen];
+     69|     };
+     70|     expect(await wrote("off")).toEqual([]);
+       |                                ^
+     71|     expect(await wrote("chats", 0)).toEqual([]);
+     72|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  06:44:51
+   Duration  26.18s (tests 89%, transform 7%, import 3%)
+

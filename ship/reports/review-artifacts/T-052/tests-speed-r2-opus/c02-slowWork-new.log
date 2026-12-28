@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-sp-r2/new/projects/yaarian/services/backend
+
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 7327ms
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ × src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 13352ms
+   → expected [ +0, 'busy' ] to deeply equal [ 1, 'unsure' ]
+ × src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 13175ms
+   → expected [ +0, 'busy' ] to deeply equal [ 1, 'unsure' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+AssertionError: expected [ +0, 'busy' ] to deeply equal [ 1, 'unsure' ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   "unsure",
++   0,
++   "busy",
+  ]
+
+ ❯ src/staff/command.test.ts:255:60
+    253|         if (commits === 0) await nothingDone(JSON.parse(output.stdout)…
+    254|       }
+    255|       expect([commits, JSON.parse(output!.stdout).answer]).toEqual([1,…
+       |                                                            ^
+    256|       await finished;
+    257|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 7 skipped (10)
+   Start at  10:29:52
+   Duration  35.44s (tests 98%, transform 1%, import 1%)
+

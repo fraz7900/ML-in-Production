@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED request-id-ignored
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 2 failed) 66240ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 36512ms
+     × takes exactly the request it is given, and only a due one 1023ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ lastStepWorld src/safety/erase/test-last-step.ts:37:3
+     35|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+     36|   });
+     37|   afterAll(async () => { try { await app?.close(); } finally { await s…
+       |   ^
+     38|
+     39|   const two = async () => [await people.person(), await people.person(…
+ ❯ src/safety/erase/loop-all.test.ts:19:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+Error: Client has encountered a connection error and is not queryable
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/loop-all.test.ts:100:7
+     98|       expect(run.words.filter((word) => word === "erase_failed")).toHa…
+     99|     } finally {
+    100|       await holder.query("ROLLBACK");
+       |       ^
+    101|       holder.release();
+    102|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes exactly the request it is given, and only a due one
+AssertionError: expected 'erased' to be 'nothing_due' // Object.is equality
+
+Expected: "nothing_due"
+Received: "erased"
+
+ ❯ src/safety/erase/loop-all.test.ts:128:57
+    126|     await request("younger", "r", 200);
+    127|     await request("early", "r", 1);
+    128|     expect(await eraseRequestStep(world.pool, "early")).toBe("nothing_…
+       |                                                         ^
+    129|     expect(await eraseRequestStep(world.pool, "younger")).toBe("erased…
+    130|     expect(await sql("SELECT id FROM friend_requests ORDER BY id")).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  06:39:17
+   Duration  67.58s (tests 97%, transform 2%, import 1%)
+

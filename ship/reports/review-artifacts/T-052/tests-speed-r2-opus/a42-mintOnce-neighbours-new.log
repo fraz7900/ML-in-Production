@@ -1,0 +1,196 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-sp-r2/new/projects/yaarian/services/backend
+
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2338ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 132ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2246ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 144ms
+ × src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 4184ms
+   → expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 9856ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall) 2274ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin 4239ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked 2296ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 2109ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > settings: a friend's key share on V's account row does not delay V's call-settings PUT 284ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > V's call-settings PUT completes while F's legacy OFF waits at the live call behind a grant 218ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy: a redundant OFF takes nothing at C; a real OFF waits for the call key 294ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status 2288ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 2152ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c) 2304ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 2207ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03 2383ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X) 2127ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 2246ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 305ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait 4354ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 778ms
+ ↓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X)
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint 580ms
+ ✓ src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 520ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key 439ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it 331ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin 340ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing 202ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it) 504ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint 402ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes 286ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes 370ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes 284ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release 2146ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it 443ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused 2571ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks 357ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body 4096ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's chat to F completes while F's mint is parked in its probe 486ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's report of F completes while F's mint is parked in its probe 261ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > V's block of F completes while F's mint is parked in its probe 296ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: the probe RPC runs before the locks (parked probe holds nothing) > F's own call-settings PUT completes while F's mint is parked in its probe 286ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a generation rotated while the probe is parked is rechecked: one retry from the probe, then a token for the new room 251ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a generation that moves again on the retry is refused with 503 internal and no token 218ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up 2039ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: one-step decision with a recheck of the snapshot the probe was taken against > a call ended while the probe is parked is refused (403) without a second probe 271ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > F's own call-settings PUT completes while the join check is parked after its prelock 389ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > a FOR UPDATE probe on both account rows is granted while the join check is parked, and fails on the call row 241ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it 2545ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > H-102d: the join allow holds the call, F's OFF waits; the call stays accepted and no join is allowed after the OFF commits 2292ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) > a pair warm only by the age rule is allowed without persisting the edge; a cold pair is denied 308ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: warm-up is read through the one projection > a pair warm only by the age rule (edge not persisted) mints like main, and the mint does not persist the edge 249ms
+ ✓ src/rooms-s4.test.ts > T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) > mint: warm-up is read through the one projection > a cold pair (younger than the age rule, edge not persisted) is refused not_warmed_up and gets no token 234ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates yaarian.v3 by subprotocol only when the switch is on; v1 and v2 stay, and two protocols are refused 173ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release 4024ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route 4110ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > echoes a v3 write once to the writer's v3 sockets with the offer the PUT sealed, and to no v2 socket or friend 6165ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > mints an ordered offer for a legacy producer's consent.updated on a v3 socket, and a v2 offer on a v2 socket 116ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1323 never shows the friend's toggle on a v3 socket: recipient off and friend on mints mutual false 129ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > mirrors non-consent events with v: 3 and gives every socket only frames of its own protocol 42ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1301 never mints mutual when A switches off before B switches on 2137ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1302 drops a queued legacy mutual rise after revoke on both protocols 209ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981) 8095ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1303 holds the writer echo until release and expires its receipt from ingress 2042ms
+ ✓ src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a v3 socket instead of sending an unminted consent event when the era fence refuses the mint 51ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required 12052ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op 12191ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy) 14107ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > A: a mint whose toggles are old never seals them under a newer generation (the stale offer confirms 409, not 200) 8109ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs 16051ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once 12115ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > A control: the same pause with nothing changed in between gives an offer that confirms 200 2026ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > B: a viewer write that commits after the mint's own_version read never goes out with the old ownVersion 2025ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > B control: a mint that starts after the viewer's write reads the new toggle and the new ownVersion 2038ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > warm-up and receipt TTL follow the mint snapshot 23ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-2022: a warm-up read before the toggles never goes out with newer toggles 13ms
+ ✓ src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > the viewer's offer and waiting do not depend on the friend's toggle while the viewer is OFF 4043ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043) 14062ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged 128ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202) 2115ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF before facts -> dropped 6149ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF between facts and verdict -> dropped 6090ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call 10110ms
+ ✓ src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back 4734ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF after verdict -> sent mutual=true (same as main) 6090ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's chat to F completes 400ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's report of F completes 323ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's block of F completes 297ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > recheck under the locks and the POST warm-up edge (D-215 flag) > a previous call that turned accepted after the decision's probe is refused 409 conflict and left untouched 378ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > recheck under the locks and the POST warm-up edge (D-215 flag) > an accept of the pair's ringing call completes while F's POST waits on the warm-up edge write 362ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102a: creation holds C X and F's OFF is parked behind it > the OFF commits after the call row exists, and the call stays live (an OFF never ends a call) 2182ms
+stdout | src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE
+{"app":"t029_setup_suite_onzv3pww5u2w_x8myeusn5bt","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_setup_suite_onzv3pww5u2w_x8myeusn5bt","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_onzv3pww5u2w_x8myeusn5bt","state":"idle","wait":"Client","blockers":"{}","query":"\n    SELECT clock_timestamp()\n    FROM friendships f\n    JOI"}
+{"app":"t029_friend_suite_onzv3pww5u2w_x8myeusn5bt","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_gate_suite_onzv3pww5u2w_x8myeusn5bt","state":"idle in transaction","wait":"Client","blockers":"{}","query":"LOCK TABLE consents IN SHARE ROW EXCLUSIVE MODE"}
+
+ ✓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1201: redundant v2 OFF must not attempt DELETE 249ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF before facts -> dropped 6073ms
+ ✓ src/pr145-r2-astra-park.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > 1003: original delayed release must not pass while F has already timed out 4625ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF between facts and verdict -> dropped 6075ms
+ ✓ src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v1 after pairFacts verdict: friend v3 OFF sends mutual=true (post-verdict, no mutual=false) 4108ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF after verdict -> sent mutual=true (same as main) 6066ms
+ ✓ src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v2 after pairFacts verdict: friend v3 OFF sends mutual=true (post-verdict, no mutual=false) 4092ms
+ ✓ src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v3 after pairFacts verdict: friend v3 OFF never sends mutual=false 4079ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm before facts -> sent generation=1 8052ms
+ ✓ src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v3 between mintFacts and pairFacts verdict: friend v3 OFF drops the rise 4099ms
+ ✓ src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c cannot count a still blocked GET as committed 4702ms
+ ✓ src/pr145-astra-pair.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy OFF must hold P exclusive and C shared 519ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm between facts and verdict -> sent generation=0 8050ms
+ ✓ src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > control: an unrevoked rise arrives once with mutual=true 4154ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm after verdict -> sent generation=0 8067ms
+ ✓ src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > a friend's OFF between the verdict and the facts never sends a mutual=false frame 6080ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON before facts -> dropped (stamp mismatch) 6100ms
+ ✓ src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > the viewer's own OFF in that gap never leaves an unsolicited frame that exists only because the friend is ON 6071ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON between facts and verdict -> dropped (stamp mismatch) 6170ms
+ ✓ src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v3 legacy echo reflects an own OFF committed during session wait 2382ms
+ ✓ src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v3 legacy echo control: with no write during session wait, keeps mine true and ownVersion 0 224ms
+ ✓ src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v1 and v2 socket delivery is unchanged for a legacy consent echo 208ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON after verdict -> sent mutual=true (same as main) 6099ms
+ ✓ src/pr159-astra.test.ts > PR #159 Astra repros > 1781 V already OFF must not queue behind F's v3 OFF at C 4381ms
+ ✓ src/pr159-astra.test.ts > PR #159 Astra repros > 1782 the probed call ended during occupied, so refuse the stale replacement 204ms
+ ✓ src/pr159-astra.test.ts > PR #159 Astra repros > 1783 receive disabled before the previous ringing call releases the pair 2138ms
+ ✓ src/pr159-astra.test.ts > PR #159 Astra repros > 1784 an empty result for the evicted room must not end its occupied repair 265ms
+ ✓ src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's call-settings PUT completes while F's legacy OFF meets a held live call (H-2081b, legacy) 368ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON before facts -> sent mutual=true 4089ms
+ ✓ src/pr145-opus-1023-legacy-off-wait.test.ts > PR #145 Opus F-T-029-1023: legacy OFF waits on a live call while holding V's account row > V's v2 consent GET gets its idle twin's status while F's legacy OFF meets a held live call (2044 class) 277ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON between facts and verdict -> sent mutual=false 4087ms
+ ✓ src/cleanup-lock-mode.test.ts > T-029 S2a0: a consent OFF during a stale-room repair (requires compose; YAARIAN_DB_TESTS=0 skips) > F's v2 OFF returns 200 and removes the consent while cleanRoom is blocked in its RPC 4234ms
+ ✓ src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON after verdict -> sent mutual=false 4073ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > sanity: the real sources pass 263ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1021: rejects an account FOR UPDATE placed after the own-row NKU in the settings handler 151ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1022: rejects a FOR NO KEY UPDATE on the friend's account row after the keys 188ms
+ ✓ src/cleanup-lock-mode.test.ts > T-029 S2a0: a consent OFF during a stale-room repair (requires compose; YAARIAN_DB_TESTS=0 skips) > F's v3 OFF returns 200 and removes the consent while cleanRoom is blocked in its RPC 4256ms
+ ✓ src/pr145-opus-1026-v3-off-behind-call-hold.test.ts > PR #145 Opus F-T-029-1026: a v3 OFF during a 2 s hold on the live call row > F's v3 OFF is applied while cleanRoom-like work holds the accepted call's row for 2 s 2284ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects explicit non-owner binding 23ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects both accounts via a loop after real pair keys 7ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU after own NKU 10ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU with SQL line break 7ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR SHARE after quoted SQL identifier 25ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR KEY SHARE after quoted SQL identifier 21ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR NO KEY UPDATE after quoted SQL identifier 20ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects join lock on calls 21ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects missing A(me) despite an empty key request 8ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU on joined accounts 7ms
+ ✓ src/pr145-opus-1024-v2-off-fails.test.ts > PR #145 Opus F-T-029-1024: a legacy v2 OFF during a long hold on the live call row > F's v2 OFF commits (the revoke is immediate) while cleanRoom-like work holds the accepted call's row for 4 s 4270ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR SHARE on a quoted "calls" identifier 305ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR KEY SHARE on a quoted "calls" identifier 156ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR NO KEY UPDATE on a quoted "calls" identifier 140ms
+ ✓ src/pr145-astra-scan.test.ts > rejects non-owner NKU 16ms
+ ✓ src/pr145-astra-scan.test.ts > rejects FU following allowed own NKU 3ms
+ ✓ src/pr145-astra-scan.test.ts > rejects FU alone (control) 3ms
+ ✓ src/pr145-astra-scan.test.ts > rejects unkeyed own NKU (control) 3ms
+ ✓ src/pr145-r2-astra-noop.test.ts > 1201: a redundant OFF cannot hold up the other party's v3 GET behind a table writer fence 2957ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin
+AssertionError: expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendBlocked": 1,
++   "friendBlocked": 0,
+    "kind": "completed",
+  }
+
+ ❯ src/consent-s2a-locks.test.ts:97:23
+     95|       // F's request is still blocked when V's transaction is complete…
+     96|       // holds to t+2 s), for all three kinds (F-T-029-1003, design se…
+     97|       expect(verdict).toMatchObject({ kind: "completed", friendBlocked…
+       |                       ^
+     98|       expect(await s.blockedBackends(viewer)).toEqual([]);
+     99|       if (verdict.kind === "completed") expect(shape(await verdict.res…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 22 passed (23)
+      Tests  1 failed | 148 passed | 3 skipped (152)
+   Start at  10:23:53
+   Duration  173.98s (tests 98%, import 1%)
+

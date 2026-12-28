@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED mark-never-moves
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 1 failed) 10756ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 173ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+AssertionError: expected { chats: +0, consents: +0, calls: 1 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 0,
++   "calls": 1,
+    "chats": 0,
+    "consents": 0,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:124:29
+    122|     await run.minute();
+    123|     await run.minute();
+    124|     expect(await left("j")).toEqual({ chats: 0, consents: 0, calls: 0 …
+       |                             ^
+    125|   });
+    126|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  07:51:24
+   Duration  11.48s (tests 90%, transform 6%, import 4%)
+

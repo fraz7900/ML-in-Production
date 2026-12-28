@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED any-word-taken
+ ❯ src/safety/erase/loop.test.ts (4 tests | 1 failed) 2044ms
+   ❯ ERASING config switch (T-052 F6) (1)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+AssertionError: expected [Function] to throw an error
+ ❯ src/safety/erase/loop.test.ts:32:72
+     30|     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).…
+     31|     expect(readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toMatch…
+     32|     expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "every" }))…
+       |                                                                        ^
+     33|
+     34|     const baseStaging = {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  10:17:25
+   Duration  3.15s (tests 68%, transform 23%, import 9%)
+

@@ -1,0 +1,119 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+jit on; load 4.55 3.51 3.19
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+loaded {"accounts":"11000","friendships":"50000","calls":"5000","messages":"10000","requests":"2000","owners":"100000","notices":"50000","consents":"0"}
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### nothing ended | check | exit 0 | ms 1031 954 1151; load 4.59 3.57 3.21
+clock=2026-12-28T15:04:18.562Z line=2026-12-26T15:04:03.324Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+slowest of the last run:
+  1067 ms: [object Object]
+  25 ms: [object Object]
+  12 ms: [object Object]
+  11 ms: [object Object]
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### nothing ended | dry-run | exit 0 | ms 962 739 763; load 4.59 3.57 3.21
+due_chats=0 due_messages=0
+line=2026-12-26T15:04:03.324Z counted_to=2026-12-26T15:04:20.500Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+slowest of the last run:
+  444 ms: [object Object]
+  166 ms: [object Object]
+  40 ms: [object Object]
+  28 ms: [object Object]
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### 10,000 pairs ended, 500 accounts deleted | check | exit 1 | ms 1540 1334 1291; load 4.70 3.61 3.23
+clock=2026-12-28T15:04:25.247Z line=2026-12-26T15:04:03.324Z would_move_hours=0.0 due=12074 late=12074 old_hashes=0 waiting_for_clock=false oldest_hours=900.0
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=12074 late=12074 oldest_hours=900.0
+kind=calls due=5000 late=5000 waiting_for_room=0 oldest_hours=900.0
+kind=profiles due=500 oldest_hours=900.0
+kind=friendships due=0
+kind=accounts due=500 late=500 oldest_hours=900.0
+account_day=2026-12-21 accounts=500
+result=late
+slowest of the last run:
+  890 ms: [object Object]
+  136 ms: [object Object]
+  102 ms: [object Object]
+  94 ms: [object Object]
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### 10,000 pairs ended, 500 accounts deleted | dry-run | exit 0 | ms 1070 1090 1122; load 4.65 3.62 3.23
+due_chats=12074 due_messages=10000
+line=2026-12-26T15:04:03.324Z counted_to=2026-12-26T15:04:28.033Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=12074 rows=36222
+kind=calls calls=5000 participants=0 waiting_for_room=0
+kind=profiles accounts=500
+kind=friendships rows=0 after_the_others=2575
+kind=finished accounts=0 after_the_others=500
+slowest of the last run:
+  414 ms: [object Object]
+  135 ms: [object Object]
+  119 ms: [object Object]
+  109 ms: [object Object]
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### all 50,000 ended, 5,500 accounts deleted | check | exit 1 | ms 3607 3436 3121; load 4.61 3.65 3.25
+clock=2026-12-28T15:04:37.600Z line=2026-12-26T15:04:03.324Z would_move_hours=0.0 due=50000 late=50000 old_hashes=0 waiting_for_clock=false oldest_hours=900.0
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=50000 late=50000 oldest_hours=900.0
+kind=calls due=5000 late=5000 waiting_for_room=0 oldest_hours=900.0
+kind=profiles due=5500 oldest_hours=900.0
+kind=friendships due=0
+kind=accounts due=5500 late=5500 oldest_hours=900.0
+account_day=2026-12-21 accounts=5500
+result=late
+slowest of the last run:
+  1351 ms: [object Object]
+  534 ms: [object Object]
+  432 ms: [object Object]
+  430 ms: [object Object]
+
+stdout | data/t052-s6b/report-cost.test.ts > cost of check and dry-run
+### all 50,000 ended, 5,500 accounts deleted | dry-run | exit 0 | ms 3057 3294 3217; load 4.29 3.61 3.24
+due_chats=50000 due_messages=10000
+line=2026-12-26T15:04:03.324Z counted_to=2026-12-26T15:04:46.387Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=50000 rows=150000
+kind=calls calls=5000 participants=0 waiting_for_room=0
+kind=profiles accounts=5500
+kind=friendships rows=0 after_the_others=27575
+kind=finished accounts=0 after_the_others=5500
+slowest of the last run:
+  586 ms: [object Object]
+  506 ms: [object Object]
+  484 ms: [object Object]
+  476 ms: [object Object]
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:04:00
+   Duration  49.06s (tests 96%, transform 3%, import 1%)
+

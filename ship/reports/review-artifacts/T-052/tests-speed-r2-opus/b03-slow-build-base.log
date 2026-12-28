@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-sp-r2/slowbuild-base/projects/yaarian/services/backend
+
+ ↓ src/build.test.ts > the built server > holds no test, test helper or seed file
+ ↓ src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word
+ ↓ src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM
+ ↓ src/build.test.ts > the built server > still answers a request that is open at the SIGTERM
+ ↓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts
+ ↓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/build.test.ts > the built server
+HookTimeoutError: Hook timed out in 1500ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/build.test.ts:61:3
+     59|   let child: ChildProcess | undefined;
+     60|
+     61|   beforeAll(async () => {
+       |   ^
+     62|     await mkdir(join(backend, "dist"), { recursive: true });
+     63|     await writeFile(join(backend, "dist/left-over.js"), "// of an earl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 skipped (6)
+   Start at  10:34:18
+   Duration  3.88s (tests 77%, transform 16%, import 7%)
+

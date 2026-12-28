@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED old-hashes-lost
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 7774ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 521ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/f6b.test.ts:168:80
+    166|       );
+    167|       const out: string[] = [];
+    168|       expect(await runEraseCommand(suite.pool, ["check"], (s) => out.p…
+       |                                                                                ^
+    169|       expect(out.join("\n")).toMatch(/old_hashes=1/);
+    170|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 22 passed (23)
+   Start at  10:00:12
+   Duration  13.19s (tests 92%, transform 4%, import 4%)
+
