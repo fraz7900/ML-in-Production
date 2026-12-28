@@ -227,6 +227,16 @@ describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, (
     expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
   });
 
+  // D-400: a statement this large is compiled for longer than it runs. This pool's own connections have JIT on.
+  it("reads with JIT off", async () => {
+    let jit: unknown;
+    await erase("check", {}, tapped(async (text, run, db) => {
+      if (text.includes("FROM friend_requests r")) jit = (await db.query("SHOW jit")).rows;
+      return run();
+    }));
+    expect(jit).toEqual([{ jit: "off" }]);
+  });
+
   it.each(["check"] as const)("ends %s in a fixed word when it cannot be read in its time", async (command) => {
     const holder = await world.pool.connect();
     try {
