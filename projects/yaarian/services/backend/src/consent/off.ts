@@ -1,8 +1,7 @@
 import type { PoolClient } from "pg";
 
-import { lockPairKeys, one } from "../db.js";
+import { lockPairKeys } from "../db.js";
 import { checkedFriendship, type FriendRow } from "../friends.js";
-import { HttpError } from "../http.js";
 
 /**
  * The locks of a consent OFF that the v3 and the legacy route share (lock-coupling-design section 3, "One serialization point
@@ -12,13 +11,11 @@ import { HttpError } from "../http.js";
  * the friend's rows.
  */
 
-// Levels 2-3 of a legacy OFF: the plain party read (not a party: 404), then A shared on both accounts and P EXCLUSIVE (the key
+// Levels 2-3 of a legacy OFF: the plain open-friendship check, then A shared on both accounts and P EXCLUSIVE (the key
 // table: legacy consent routes take P exclusive; this OFF holds no account FOR UPDATE, so P orders it against lockCall, the join
 // check and call creation, which reach P shared). The v3 route keeps P shared.
 export async function lockOffKeys(db: PoolClient, friendshipId: string, me: string): Promise<void> {
-  const friendship = await one<{ account_a: string; account_b: string }>(db,
-    "SELECT account_a, account_b FROM friendships WHERE id = $1", [friendshipId]);
-  if (!friendship || (friendship.account_a !== me && friendship.account_b !== me)) throw new HttpError(404, "not_found");
+  const friendship = await checkedFriendship(db, friendshipId, me);
   await lockPairKeys(db, [friendship.account_a, friendship.account_b], "exclusive");
 }
 
