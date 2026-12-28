@@ -3,13 +3,14 @@ import type { Pool, PoolClient } from "pg";
 
 import { isQueryExpiry, one, transact } from "../../db.js";
 import { duePairSql, dueProfileSql, lateAccountSql, latePairSql } from "./all-queues.js";
-import { callFreeSql, friendCallSql, waitingCallsSql } from "./call-step.js";
+import { callNotExcusedSql, callReadySql, friendCallSql, waitingCallsSql } from "./call-step.js";
 import { consentEraseList, consentEraseWorkSql } from "./consent-step.js";
 import {
   deletedAtSql, dueForChatEraseSql, dueForProfileEraseSql, dueForRequestEraseSql, endableAccountSql,
-  endedForGoodAtSql, friendshipsOfSql, lateChatSql, oldHashCountSql,
+  endedForGoodAtSql, eraseLineSql, friendshipsOfSql, lateChatSql, oldHashCountSql,
 } from "./ended.js";
 import { accountDoneSql, accountEraseWorkSql, bareNowSql } from "./last-step.js";
+import { lineAheadSql, lineBehindSql } from "./line.js";
 import { ERASE_LATE_HOURS } from "./loop.js";
 import { lateRequestSql } from "./request-step.js";
 
@@ -19,38 +20,59 @@ export interface EraseReport { lines: string[]; code: number }
 /** Each statement, and the whole snapshot, ends after this long in the word `erase_timed_out`. */
 const REPORT_BUDGET_MS = 60_000;
 
-const waitsForClockSql = (now: string) =>
-  `line > (${now} - interval '24 hours') OR (${now} - interval '48 hours') - line > interval '24 hours'`;
+// F-T-052-1924: every count, age and clock question of a report that is judged by the time stands in ONE statement, so
+// all are judged at its one `statement_timestamp()`, the time that the shared due rules ask.
+const NOW = "statement_timestamp()";
+
+/** The report's time, and what it says of the line. */
+const CLOCK_COLUMNS = {
+  db_now: NOW,
+  line: eraseLineSql,
+  behind: `(SELECT ${lineBehindSql(NOW)} FROM erase_line WHERE id = 1)`,
+  waiting_for_clock: `COALESCE((SELECT ${lineBehindSql(NOW)} OR ${lineAheadSql(NOW)} FROM erase_line WHERE id = 1), true)`,
+  would_move_hours: `(SELECT GREATEST(0, EXTRACT(EPOCH FROM ((statement_timestamp() - interval '48 hours') - line)) / 3600.0)::float
+    FROM erase_line WHERE id = 1)`,
+};
 /** Where the loop's next turn puts the line, so that `dry-run` counts what that turn finds. */
 const COUNTED_TO = "(SELECT GREATEST(line, statement_timestamp() - interval '48 hours') FROM erase_line WHERE id = 1)";
 
 interface Counted { n: number; hours: number | null }
 
-async function count(db: PoolClient, from: string, where: string, at = "NULL::timestamptz"): Promise<Counted> {
-  const row = await one<Counted>(db, `SELECT count(*)::int AS n,
-    (EXTRACT(EPOCH FROM (clock_timestamp() - min(${at}))) / 3600.0)::float AS hours FROM ${from} WHERE ${where}`);
+/** A bare count as one column of a statement. */
+const numberSql = (from: string, where: string) => `(SELECT count(*)::int FROM ${from} WHERE ${where})`;
+
+type DryRunRow = Record<"chats" | "messages" | "requests" | "pairs" | "consent_rows" | "calls" | "participants" | "held"
+  | "waiting" | "profiles" | "bare_later" | "finished" | "finished_later", number> & {
+  line: Date | null; counted_to: Date; behind: boolean; waiting_for_clock: boolean;
+};
+
+/** A count as one column of the statement, with the hours since the earliest `at`. */
+const countSql = (from: string, where: string, at = "NULL::timestamptz") => `(SELECT json_build_object('n', count(*),
+  'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(${at}))) / 3600.0)::float) FROM ${from} WHERE ${where})`;
+
+/** Runs the named expressions as one statement. */
+async function oneStatement<T extends object>(db: PoolClient, columns: Record<string, string>): Promise<T> {
+  const list = Object.entries(columns).map(([name, expression]) => `${expression} AS ${name}`);
+  const row = await one<T>(db, `SELECT ${list.join(", ")}`);
   if (!row) throw new Error("erase_report_no_row");
   return row;
 }
 
-const oldestText = (...hours: (number | null | undefined)[]): string => {
+const oldestText = (...hours: (number | null)[]): string => {
   const known = hours.filter((value): value is number => typeof value === "number");
   return known.length ? Math.max(...known).toFixed(1) : "none";
 };
 
 interface Kind { from: string; due: string; at: string; late?: string }
 
-async function kindCounts(db: PoolClient, { from, due, at, late }: Kind) {
-  const dueNow = await count(db, from, due, at);
-  const lateNow = late === undefined ? undefined : await count(db, from, late, at);
-  const oldest = oldestText(dueNow.hours, lateNow?.hours);
-  return { due: dueNow.n, late: lateNow?.n ?? 0, oldest };
-}
-
 const PAIRS = "friendships f";
 const PAIR_CALLS = "calls c JOIN friendships f ON f.id = c.friendship_id";
 
 const KINDS = {
+  chats: {
+    from: PAIRS, due: `f.chat_erased_at IS NULL AND ${dueForChatEraseSql("f")}`, at: endedForGoodAtSql("f"),
+    late: lateChatSql("f", ERASE_LATE_HOURS),
+  },
   requests: {
     from: "friend_requests r", due: dueForRequestEraseSql("r"), at: "r.expires_at", late: lateRequestSql("r"),
   },
@@ -60,7 +82,7 @@ const KINDS = {
   },
   calls: {
     from: PAIR_CALLS, due: duePairSql("f", friendCallSql), at: endedForGoodAtSql("f"),
-    late: latePairSql("f", `${friendCallSql} AND ${callFreeSql}`, ERASE_LATE_HOURS),
+    late: latePairSql("f", `${friendCallSql} AND ${callNotExcusedSql}`, ERASE_LATE_HOURS),
   },
   profiles: { from: "accounts a", due: dueProfileSql("a"), at: deletedAtSql("a") },
   accounts: {
@@ -69,65 +91,65 @@ const KINDS = {
   },
 } satisfies Record<string, Kind>;
 
+type KindName = keyof typeof KINDS;
+
+/** The two counts of every kind, as columns. */
+const KIND_COLUMNS = Object.fromEntries(Object.entries<Kind>(KINDS).flatMap(([kind, { from, due, at, late = "false" }]) =>
+  [[`${kind}_due`, countSql(from, due, at)], [`${kind}_late`, countSql(from, late, at)]]));
+
 const erasedProfiles = "SELECT id FROM accounts WHERE profile_erased_at IS NOT NULL";
 const bareRows = (accounts: string) => `f.id = ANY(ARRAY(${friendshipsOfSql(accounts)}))`;
 
-interface CheckRow {
+type CheckRow = Record<`${KindName}_due` | `${KindName}_late`, Counted> & {
   db_now: Date; line: Date | null; waiting_for_clock: boolean; would_move_hours: number | null;
-  due: number; late: number; old_hashes: number; oldest_hours: number | null;
+  old_hashes: number; waiting_for_room: number; friendships: Counted;
+};
+
+function kindCounts(row: CheckRow, kind: KindName) {
+  const due = row[`${kind}_due`], late = row[`${kind}_late`];
+  return { due: due.n, late: late.n, oldest: oldestText(due.hours, late.hours) };
 }
 
 /** The first line, of the chats: as it was before the other kinds were counted. */
-async function chatCheck(db: PoolClient): Promise<{ row: CheckRow; text: string }> {
-  const ended = endedForGoodAtSql("f");
-  const row = await one<CheckRow>(db,
-    `WITH state AS (SELECT line, clock_timestamp() AS now FROM erase_line WHERE id = 1),
-     pending AS (SELECT ${ended} AS ended_at, ${dueForChatEraseSql("f")} AS is_due, ${lateChatSql("f", ERASE_LATE_HOURS)} AS is_late
-       FROM friendships f WHERE f.chat_erased_at IS NULL AND ${ended} IS NOT NULL)
-     SELECT clock_timestamp() AS db_now,
-       (SELECT line FROM state) AS line,
-       COALESCE((SELECT ${waitsForClockSql("now")} FROM state), true) AS waiting_for_clock,
-       (SELECT GREATEST(0, EXTRACT(EPOCH FROM ((now - interval '48 hours') - line)) / 3600.0)::float FROM state) AS would_move_hours,
-       (SELECT count(*)::int FROM pending WHERE is_due) AS due,
-       (SELECT count(*)::int FROM pending WHERE is_late) AS late,
-       ${oldHashCountSql} AS old_hashes,
-       (SELECT (EXTRACT(EPOCH FROM (clock_timestamp() - min(ended_at))) / 3600.0)::float
-          FROM pending WHERE is_due OR is_late) AS oldest_hours`);
-  if (!row) throw new Error("erase_report_no_row");
-  const rest = `due=${row.due} late=${row.late} old_hashes=${row.old_hashes}`;
-  const oldest = `oldest_hours=${oldestText(row.oldest_hours)}`;
-  const text = row.line
+function chatLine(row: CheckRow): string {
+  const chats = kindCounts(row, "chats");
+  const rest = `due=${chats.due} late=${chats.late} old_hashes=${row.old_hashes}`;
+  const oldest = `oldest_hours=${chats.oldest}`;
+  return row.line
     ? `clock=${row.db_now.toISOString()} line=${row.line.toISOString()} would_move_hours=${(row.would_move_hours ?? 0).toFixed(1)} ${rest} waiting_for_clock=${row.waiting_for_clock} ${oldest}`
     : `status=erase_waits_for_clock reason=missing_line ${rest} ${oldest}`;
-  return { row, text };
 }
 
 async function checkReport(db: PoolClient, erasing: string): Promise<EraseReport> {
-  const chats = await chatCheck(db);
-  const requests = await kindCounts(db, KINDS.requests);
-  const consents = await kindCounts(db, KINDS.consents);
-  const calls = await kindCounts(db, KINDS.calls);
-  const waiting = await one<{ n: number }>(db, `SELECT count(DISTINCT c.id)::int AS n ${waitingCallsSql()}`);
-  const profiles = await kindCounts(db, KINDS.profiles);
-  const friendships = await count(db, PAIRS, `${bareRows(erasedProfiles)} AND ${bareNowSql("f")}`);
-  const accounts = await kindCounts(db, KINDS.accounts);
+  // The days use no time. Read first, they also take the snapshot, ahead of the statement that holds the time.
   const days = await db.query<{ day: string; n: number }>(
     `SELECT to_char((${deletedAtSql("a")} + interval '720 hours') AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
        count(*)::int AS n FROM accounts a WHERE ${endableAccountSql("a")} AND a.erased_at IS NULL GROUP BY 1 ORDER BY 1`);
+  const row = await oneStatement<CheckRow>(db, {
+    ...CLOCK_COLUMNS,
+    ...KIND_COLUMNS,
+    old_hashes: oldHashCountSql,
+    waiting_for_room: `(SELECT count(DISTINCT c.id)::int ${waitingCallsSql()})`,
+    friendships: countSql(PAIRS, `${bareRows(erasedProfiles)} AND ${bareNowSql("f")}`),
+  });
+  const chats = kindCounts(row, "chats");
+  const requests = kindCounts(row, "requests"), consents = kindCounts(row, "consents");
+  const calls = kindCounts(row, "calls"), profiles = kindCounts(row, "profiles");
+  const accounts = kindCounts(row, "accounts");
 
   // Before `all` is chosen, what only `all` erases is shown and is not a failure.
   const lateInAll = erasing === "all" ? requests.late + consents.late + calls.late : 0;
-  const late = !chats.row.line || chats.row.late + chats.row.old_hashes + accounts.late + lateInAll > 0;
+  const late = !row.line || chats.late + row.old_hashes + accounts.late + lateInAll > 0;
   return {
     code: late ? 1 : 0,
     lines: [
-      chats.text,
+      chatLine(row),
       `erasing=${erasing}`,
       `kind=requests due=${requests.due} late=${requests.late} oldest_hours=${requests.oldest}`,
       `kind=consents due=${consents.due} late=${consents.late} oldest_hours=${consents.oldest}`,
-      `kind=calls due=${calls.due} late=${calls.late} waiting_for_room=${waiting?.n ?? 0} oldest_hours=${calls.oldest}`,
+      `kind=calls due=${calls.due} late=${calls.late} waiting_for_room=${row.waiting_for_room} oldest_hours=${calls.oldest}`,
       `kind=profiles due=${profiles.due} oldest_hours=${profiles.oldest}`,
-      `kind=friendships due=${friendships.n}`,
+      `kind=friendships due=${row.friendships.n}`,
       `kind=accounts due=${accounts.due} late=${accounts.late} oldest_hours=${accounts.oldest}`,
       ...days.rows.map(({ day, n }) => `account_day=${day} accounts=${n}`),
       `result=${late ? "late" : "ok"}`,
@@ -136,50 +158,61 @@ async function checkReport(db: PoolClient, erasing: string): Promise<EraseReport
 }
 
 async function dryRunReport(db: PoolClient, erasing: string): Promise<EraseReport> {
-  const state = await one<{ line: Date; counted_to: Date; waiting_for_clock: boolean }>(db,
-    `SELECT line, GREATEST(line, statement_timestamp() - interval '48 hours') AS counted_to,
-       (${waitsForClockSql("clock_timestamp()")}) AS waiting_for_clock FROM erase_line WHERE id = 1`);
-  if (!state) return { code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] };
-  const rows = async (from: string, where: string) => (await count(db, from, where)).n;
+  // This count uses no time. Read first, it also takes the snapshot, ahead of the statement that holds the time.
+  const { bare } = await oneStatement<{ bare: number }>(db,
+    { bare: numberSql(PAIRS, `${bareRows(erasedProfiles)} AND ${bareNowSql("f")}`) });
 
   const chatPairs = `f.chat_erased_at IS NULL AND ${dueForChatEraseSql("f", COUNTED_TO)}`;
-  const chats = await rows(PAIRS, chatPairs);
-  const messages = await rows("messages m", `m.friendship_id IN (SELECT f.id FROM friendships f WHERE ${chatPairs})`);
-  const requests = await rows("friend_requests r", dueForRequestEraseSql("r", COUNTED_TO));
   const consentPairs = duePairSql("f", consentEraseWorkSql("f"), COUNTED_TO);
-  const pairs = await rows(PAIRS, consentPairs);
-  let consentRows = 0;
-  for (const table of consentEraseList.tables) {
-    consentRows += await rows(`${table} t`, `t.friendship_id IN (SELECT f.id FROM friendships f WHERE ${consentPairs})`);
-  }
-  // The calls of due pairs that no room holds: those the loop takes. A held one has a count of its own.
-  const held = `SELECT c.id ${waitingCallsSql(COUNTED_TO)}`;
-  const going = `SELECT c.id FROM ${PAIR_CALLS} WHERE ${duePairSql("f", friendCallSql, COUNTED_TO)} AND c.id NOT IN (${held})`;
-  const calls = await rows("calls c", `c.id IN (${going})`);
-  const participants = await rows("call_participants p", `p.call_id IN (${going})`);
-  const waiting = await one<{ n: number }>(db, `SELECT count(DISTINCT c.id)::int AS n ${waitingCallsSql(COUNTED_TO)}`);
+  // F-T-052-1922: of the calls of due pairs, those that the step takes now, and those it leaves, so that none is silent.
+  const ofPairs = (which: string) =>
+    `SELECT c.id FROM ${PAIR_CALLS} WHERE ${duePairSql("f", `${friendCallSql} AND ${which}`, COUNTED_TO)}`;
+  const going = ofPairs(callReadySql);
   const profileDue = dueProfileSql("a", COUNTED_TO);
-  const profiles = await rows("accounts a", profileDue);
-  const bare = await rows(PAIRS, `${bareRows(erasedProfiles)} AND ${bareNowSql("f")}`);
   // Rows and accounts that wait for an earlier step: whether each can go is not asked here.
   const erasedOrDue = `${erasedProfiles} UNION SELECT a.id FROM accounts a WHERE ${profileDue}`;
-  const bareLater = await rows(PAIRS, `${bareRows(erasedOrDue)} AND NOT ${bareNowSql("f")}`);
-  const finished = await rows("accounts a", accountDoneSql("a"));
-  const finishedLater = await rows("accounts a",
-    `(${accountEraseWorkSql("a")} AND NOT ${accountDoneSql("a")}) OR (${profileDue})`);
 
+  // F-T-052-1923: one statement, so that where the line is counted to and every count are judged at one time.
+  const row = await oneStatement<DryRunRow>(db, {
+    line: CLOCK_COLUMNS.line,
+    counted_to: COUNTED_TO,
+    behind: CLOCK_COLUMNS.behind,
+    waiting_for_clock: CLOCK_COLUMNS.waiting_for_clock,
+    chats: numberSql(PAIRS, chatPairs),
+    messages: numberSql("messages m", `m.friendship_id IN (SELECT f.id FROM friendships f WHERE ${chatPairs})`),
+    requests: numberSql("friend_requests r", dueForRequestEraseSql("r", COUNTED_TO)),
+    pairs: numberSql(PAIRS, consentPairs),
+    consent_rows: consentEraseList.tables.map((table) => numberSql(`${table} t`,
+      `t.friendship_id IN (SELECT f.id FROM friendships f WHERE ${consentPairs})`)).join(" + "),
+    calls: numberSql("calls c", `c.id IN (${going})`),
+    participants: numberSql("call_participants p", `p.call_id IN (${going})`),
+    held: numberSql("calls c", `c.id IN (${ofPairs(`NOT (${callReadySql})`)})`),
+    waiting: `(SELECT count(DISTINCT c.id)::int ${waitingCallsSql(COUNTED_TO)})`,
+    profiles: numberSql("accounts a", profileDue),
+    bare_later: numberSql(PAIRS, `${bareRows(erasedOrDue)} AND NOT ${bareNowSql("f")}`),
+    finished: numberSql("accounts a", accountDoneSql("a")),
+    finished_later: numberSql("accounts a",
+      `(${accountEraseWorkSql("a")} AND NOT ${accountDoneSql("a")}) OR (${profileDue})`),
+  });
+  if (!row.line) return { code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] };
+
+  // F-T-052-1921: while the loop waits for the clock a turn erases nothing. `go-on` helps only when the clock is ahead,
+  // and the counts are then those of the turn after it.
+  const waits = (reason: string) => `status=erase_waits_for_clock reason=${reason} now=nothing`;
+  if (row.behind) return { code: 1, lines: [waits("clock_behind")] };
   return {
-    code: 0,
+    code: row.waiting_for_clock ? 1 : 0,
     lines: [
-      `due_chats=${chats} due_messages=${messages}`,
-      `line=${state.line.toISOString()} counted_to=${state.counted_to.toISOString()} waiting_for_clock=${state.waiting_for_clock}`,
+      ...(row.waiting_for_clock ? [waits("clock_ahead"), "after_go_on:"] : []),
+      `due_chats=${row.chats} due_messages=${row.messages}`,
+      `line=${row.line.toISOString()} counted_to=${row.counted_to.toISOString()} waiting_for_clock=${row.waiting_for_clock}`,
       `erasing=${erasing}`,
-      `kind=requests rows=${requests}`,
-      `kind=consents pairs=${pairs} rows=${consentRows}`,
-      `kind=calls calls=${calls} participants=${participants} waiting_for_room=${waiting?.n ?? 0}`,
-      `kind=profiles accounts=${profiles}`,
-      `kind=friendships rows=${bare} after_the_others=${bareLater}`,
-      `kind=finished accounts=${finished} after_the_others=${finishedLater}`,
+      `kind=requests rows=${row.requests}`,
+      `kind=consents pairs=${row.pairs} rows=${row.consent_rows}`,
+      `kind=calls calls=${row.calls} participants=${row.participants} held=${row.held} waiting_for_room=${row.waiting}`,
+      `kind=profiles accounts=${row.profiles}`,
+      `kind=friendships rows=${bare} after_the_others=${row.bare_later}`,
+      `kind=finished accounts=${row.finished} after_the_others=${row.finished_later}`,
     ],
   };
 }
@@ -190,6 +223,8 @@ export async function eraseReport(pool: Pool, command: "check" | "dry-run", opti
   try {
     return await transact(pool, async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY");
+      // D-400: one large statement is compiled for longer than it runs. The server's own connections have JIT off too.
+      await db.query("SET LOCAL jit = off");
       return command === "check" ? checkReport(db, erasing) : dryRunReport(db, erasing);
     }, { statementTimeoutMs: budgetMs, transactionTimeoutMs: budgetMs });
   } catch (error) {

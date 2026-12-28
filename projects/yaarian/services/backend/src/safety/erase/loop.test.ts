@@ -52,6 +52,11 @@ describe("ERASING config switch (T-052 F6)", () => {
     expect(readConfig({ ...baseStaging, ERASING: "chats" })).toMatchObject({ ERASING: "chats", erasingSettingMissing: false });
     expect(readConfig({ ...baseStaging, ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
   });
+
+  it.each(["ALL", "All", " all", "all ", "all,chats", ""])(
+    "refuses the start for %j: only the exact word switches erasing on (F-T-052-1902)", (word) => {
+      expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: word })).toThrow();
+    });
 });
 
 describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 }, () => {

@@ -20,6 +20,10 @@ interface LineState {
 
 const MISSING_LINE = "erase_line row is missing";
 
+/** The two stops of the loop at the time `now`: asked by the step that moves the line and by the report. */
+export const lineBehindSql = (now: string): string => `line > (${now} - interval '24 hours')`;
+export const lineAheadSql = (now: string): string => `(${now} - interval '48 hours') - line > interval '24 hours'`;
+
 export async function readLine(db: Db): Promise<Date> {
   const row = await one<{ line: Date }>(db, "SELECT line FROM erase_line WHERE id = 1");
   if (!row) throw new Error(MISSING_LINE);
@@ -39,8 +43,8 @@ async function stepLine(pool: Pool, options: { goOn: boolean; now?: string }): P
          SELECT
            line,
            (now - interval '48 hours') AS target,
-           line > (now - interval '24 hours') AS behind,
-           (now - interval '48 hours') - line > interval '24 hours' AS ahead
+           ${lineBehindSql("now")} AS behind,
+           ${lineAheadSql("now")} AS ahead
          FROM sample
        ),
        moved AS (
