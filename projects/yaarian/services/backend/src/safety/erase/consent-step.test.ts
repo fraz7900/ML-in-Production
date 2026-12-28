@@ -135,14 +135,15 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     expect(await drain(id)).toEqual([["erased", 0]]);
   });
 
-  // F-T-052-1321: five deletes of 0.4 s are each inside the limit of a statement, and together not inside the call's.
+  // F-T-052-1321, 1601: five deletes of 0.26 s are each far inside the limit of a statement, and together, 1.3 s, just
+  // outside the call's. The error is that of the time running out, during a statement or between two.
   it("gives the whole call one second, not every statement", async () => {
     const { id } = await pair();
     await end(id);
     const before = await everything(id);
-    await sql("CREATE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN PERFORM pg_sleep(0.4); RETURN NULL; END'");
+    await sql("CREATE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN PERFORM pg_sleep(0.26); RETURN NULL; END'");
     for (const table of TABLES) await sql(`CREATE TRIGGER slow BEFORE DELETE ON ${table} FOR EACH STATEMENT EXECUTE FUNCTION slow()`);
-    await expect(step(id)).rejects.toThrow();
+    await expect(step(id)).rejects.toThrow(/statement timeout|Query read timeout/);
     expect(await everything(id)).toEqual(before);
   });
 

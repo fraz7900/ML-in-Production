@@ -779,6 +779,11 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   const eraseKey = helpers.find((segment) => segment.name === "lockErasePair");
   const orderedKey = "pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))";
+  // F-T-052-1604: a helper written another way is no segment, and its key must then not go unread. Asked of every scan
+  // that has the step; a made-up set of files without it needs no helper.
+  if (sources.has("safety/erase/call-step.ts") && !eraseKey) {
+    out.push({ rule: "T-052 lockErasePair not found as a helper in db.ts", file: "db.ts", line: 0, text: "db.ts" });
+  }
   if (eraseKey && !stripComments(eraseKey.text).includes(orderedKey)) {
     out.push(violation("T-052 lockErasePair takes something other than the pair's exclusive key", eraseKey, eraseKey.name));
   }

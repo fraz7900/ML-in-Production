@@ -47,7 +47,13 @@ describe("T-052: the erasing call step's key", () => {
     expect(eraseRules(changed(file, at, `await lockErasePair(db, "x"); ${at}`))).toEqual([file]);
   });
 
-  const ORDER = "LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq)";
+  // F-T-052-1604: as a typed constant the helper is no segment of its own, and its key would go unread.
+  it("refuses a db.ts in which the helper is not found", () => {
+    const sources = changed("db.ts", "function lockErasePair(", "const lockErasePair: Take = async function (");
+    expect(eraseRules(sources)).toEqual(["db.ts"]);
+  });
+
+  const ORDER ="LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq)";
   it.each([
     ["a shared key", "pg_advisory_xact_lock(LEAST(", "pg_advisory_xact_lock_shared(LEAST("],
     ["(hi, lo)", ORDER, "GREATEST(a.lock_seq, b.lock_seq), LEAST(a.lock_seq, b.lock_seq)"],

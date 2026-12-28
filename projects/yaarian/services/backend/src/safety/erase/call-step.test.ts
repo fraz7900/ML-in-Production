@@ -263,6 +263,17 @@ it.skipIf(skipDbTests)("does not try a smaller batch after another error", async
   expect((await snapshot(ids))[0]).toHaveLength(2);
 });
 
+// F-T-052-1603: a time-out is counted apart from the two lock failures: it neither uses one up nor gives them back.
+it.skipIf(skipDbTests)("stops after a lock failure, a time-out and a second lock failure", async () => {
+  const p = await pair(), ids = await seed(p, "ended", 2);
+  await removed(p.id, 49);
+  await line(-48);
+  const body = `IF currval('s6c_tries') = 2 THEN RAISE SQLSTATE '57014'; END IF;
+    IF currval('s6c_tries') < 4 THEN RAISE SQLSTATE '55P03'; END IF;`;
+  expect(await attempts(body, () => expect(step(p.id)).resolves.toEqual({ status: "retry_later", deleted: 0 }))).toBe(3);
+  expect((await snapshot(ids))[0]).toHaveLength(2);
+});
+
 // F-T-052-1362: room work that arrives between the step's choice and its last DELETE. With one call the DELETE's room
 // check keeps it; with two, the other one is deleted and only the count brings it back.
 it.skipIf(skipDbTests).each([["the only call", 1], ["one of two calls", 2]])(

@@ -62,7 +62,9 @@ export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<C
         return result("waits_for_room");
       }
       // 57014: the batch did not fit in its time (every report of a deleted call is written inside it). One more try, of
-      // one call; a second 57014 is thrown. So one call of this function can last about twice BUDGET_MS.
+      // one call; a second 57014 is thrown. So one call of this function makes at most three attempts (one time-out and up
+      // to two lock failures, or two time-outs and one lock failure): about three times BUDGET_MS (measured 2.9 s), waits
+      // for a connection not counted.
       if (error.code === "57014" && batchSize > 1) {
         batchSize = 1;
         continue;
