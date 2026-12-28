@@ -20,11 +20,22 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
   const t = readFixtures();
 
   // The real profile step, so that the account is as the server leaves it.
-  async function erase(who: Account) {
+  async function step(who: Account) {
     await t.sql(`INSERT INTO erase_line (id, line) VALUES (1, now() - interval '48 hours')
       ON CONFLICT (id) DO UPDATE SET line = EXCLUDED.line`);
+    const run = () => eraseProfileStep(t.pool, who.id);
+    // F-T-052-1482: the step has one second, and a loaded host can take longer. One more try then.
+    const done = await run().catch(async (error: { code?: string; message: string }) => {
+      if (error.code !== "57014" && error.message !== "Query read timeout") throw error;
+      // The answer can be lost after the commit: then nothing is left to do.
+      const rows = await t.sql("SELECT 1 FROM accounts WHERE id = $1 AND profile_erased_at IS NOT NULL", [who.id]);
+      return rows.length === 1 || run();
+    });
+    expect(done).toBe(true);
+  }
+  async function erase(who: Account) {
     await t.sql("UPDATE accounts SET status = 'closed', closed_at = now() - interval '673 hours' WHERE id = $1", [who.id]);
-    expect(await eraseProfileStep(t.pool, who.id)).toBe(true);
+    await step(who);
   }
   // As the last step will: the rows that hang on a friendship, then the row.
   const removeRows = () => t.sql("DELETE FROM consent_owners; DELETE FROM pair_notice; DELETE FROM friendships");
@@ -111,6 +122,54 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
     expect(await t.shown(readReport(pool, p.reader, p.id, { confirmed: true })))
       .toMatchObject({ youKnowThem: true, friendship: "not_stored" });
     expect(deleted).toBe(true);
+  });
+
+  // F-T-052-1480. Runs `act` on other connections just before the first statement that contains `where`.
+  function before(where: string, act: () => Promise<unknown>) {
+    let met = 0;
+    const pool = { connect: async () => {
+      const client = await t.pool.connect();
+      return Object.create(client, {
+        release: { value: (...args: []) => client.release(...args) },
+        query: { value: async (sql: string, ...args: []) => {
+          if (sql.includes(where) && ++met === 1) await act();
+          return client.query(sql, ...args);
+        } },
+      });
+    } } as unknown as typeof t.pool;
+    return { pool, met: () => met };
+  }
+
+  it.each([
+    ["before the rows are read", "SELECT 1 FROM friendships WHERE", false, { answer: "cannot_tell" }],
+    ["before the row of the two is read", "FROM friendships f", true, { view: { friendship: "not_stored" } }],
+  ])("sees an erasing that commits just %s", async (_when, where, confirmed, expected) => {
+    const p = await people();
+    await t.friends(p.me, p.about);
+    await t.friends(p.by, p.about);
+    const stop = before(where, async () => { await erase(p.about); await removeRows(); });
+    expect(await readReport(stop.pool, p.reader, p.id, { confirmed })).toMatchObject(expected);
+    expect(stop.met()).toBe(1);
+  });
+
+  it("asks about an account that was deleted while suspended: it is erased and never closed", async () => {
+    const [me, by, about] = [await t.account(), await t.account(), await t.account(null, "suspended")];
+    await t.sql(`INSERT INTO account_erasures (account_id, asked_at, due_at)
+      VALUES ($1, now() - interval '673 hours', now() + interval '47 hours')`, [about.id]);
+    await step(about);
+    const [reader, id] = [{ staff: "s1", account: me.id }, await t.report(by, about)];
+    expect(await readReport(t.pool, reader, id)).toEqual({ answer: "cannot_tell" });
+    expect(await declineReport(t.pool, reader, id)).toEqual({ answer: "noted" });
+    expect(await t.shown(readReport(t.pool, reader, id, { confirmed: true }))).toMatchObject({ friendship: "not_stored" });
+  });
+
+  it("says of the reported account's interests, not of its successor's, that they are not stored", async () => {
+    const p = await people();
+    const ids = [await t.report(p.by, p.oldAbout), p.id];
+    await erase(p.oldAbout);
+    const says = async (id: string) => reportScreen(await t.shown(readReport(t.pool, { staff: "s1" }, id)), 80)
+      .includes("Interests and languages of the reported account: not stored any more.");
+    expect([await says(ids[0]!), await says(ids[1]!)]).toEqual([true, false]);
   });
 
   it.each([["yes", "open_report"], ["no", "refused"], ["", "refused"]])(
