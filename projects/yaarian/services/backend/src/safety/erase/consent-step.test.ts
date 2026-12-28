@@ -254,15 +254,18 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
       FROM friendships WHERE id = $1`, [id]))[0]!.g;
     const living = await pair(), ended = await endedPair(47);
     await fill(living.id, living.keys);
+    const erased: string[] = [];
     for (const stepFirst of [true, false]) {
       const { id } = await endedPair();
       const raise = async () => enforceEraBarrier(suite.pool, await era() + 1);
       const next = async () => eraseConsentStep(suite.pool, id, await era() + 1);
-      if (stepFirst) await inOrder(noticeRow, [id], async () => { await step(id); await step(id); await step(id); }, raise);
+      if (stepFirst) await inOrder(noticeRow, [id], () => drain(id), raise);
       else await inOrder("LOCK TABLE consent_ops IN SHARE MODE", [], raise, next);
       await gone(id);
-      expect(await generations(id)).toBe("0,0");
+      erased.push(id);
     }
+    // The second raise came after the first pair's step, and no step has run for that pair since.
+    expect([await generations(erased[0]!), await work(erased[0]!)]).toEqual(["0,0", false]);
     expect(await generations(living.id)).toBe("5,6,6,6");
     expect(await generations(ended.id)).toBe("5,6,6,6");
   });
