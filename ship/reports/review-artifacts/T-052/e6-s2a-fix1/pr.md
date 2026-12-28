@@ -17,7 +17,7 @@ So that a call can be erased later, a report about a call keeps its own copy of 
 
 ## Locks
 
-No path holds a report's row and then locks or writes a call's row: opening, closing and reopening a report, preserving it and the clean-up of old reports touch `reports` and the staff log only. The staff screen reads the call without a row lock. So the trigger's write can wait for such a transaction, and never the other way round.
+No path holds a report's row and then locks or writes a call's row: opening, closing and reopening a report, preserving it and the clean-up of old reports touch `reports` and the staff log only. The staff screen reads the call without a row lock. So the trigger's write can wait for such a transaction. The other way round is possible in one case only (F-T-052-1240): a transaction that deletes several calls holds the reports of the first ones, and the clean-up of old reports deletes several reports in one statement, so the two can close a circle (`40P01`; nothing is lost, one of them is tried again). Nothing in `src/` deletes a call today; the step that will (S5) deletes with a short lock limit and tries again after `55P03` and `40P01`, or one call per transaction.
 
 Migration order: `reports` first, then `calls`. Account replacement reads `reports` (`auth/replace.ts`) and then ends a call (`auth/close-account.ts`) in one transaction. `POST /v1/reports` reads `calls` before it writes `reports`, and a read does not conflict with the trigger's lock.
 

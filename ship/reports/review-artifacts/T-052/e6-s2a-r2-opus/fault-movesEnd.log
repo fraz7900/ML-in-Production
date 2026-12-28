@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+APPLIED movesEnd
+APPLIED movesEnd
+APPLIED movesEnd
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 1 failed) 3725ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 460ms
+APPLIED movesEnd
+APPLIED movesEnd
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected { …(24) } to deeply equal { …(24) }
+
+- Expected
++ Received
+
+@@ -18,9 +18,9 @@
+    "opened_at": null,
+    "outcome": null,
+    "preserved": true,
+    "preserved_at": "2026-12-28T03:48:14.556208+00:00",
+    "reporter": "acct_bsE6_sqChYGk2xvFwkizLQUA",
+-   "retain_until": "2027-12-28T03:48:14.556208+00:00",
++   "retain_until": "2027-12-29T03:48:14.556208+00:00",
+    "target": "acct_VpdIOL3onFhTCtB8n69duBSc",
+    "text": null,
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:115:99
+    113|       expect(await rowFacts(id)).toEqual(facts);
+    114|       // Nothing else in the row changed.
+    115|       expect({ ...await row(id), ...Object.fromEntries(FACTS.map((key)…
+       |                                                                                                   ^
+    116|     }
+    117|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 25 passed (26)
+   Start at  22:48:10
+   Duration  17.44s (tests 90%, transform 6%, import 5%)
+

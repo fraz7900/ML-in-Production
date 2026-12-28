@@ -34,3 +34,5 @@ Not here: refusing friend calls by the line (T2), the third answer (T4), erasing
 - Lock time of the migrations on a filled table: say for each statement whether it reads or rewrites the whole table.
 - **Checks:** `src/safety/**`, `src/auth/**`, `src/staff/**`, `src/lock-sites*.test.ts`, `src/erase-migration.test.ts`, every test whose name holds "migration", typecheck, lint. I run the whole server suite.
 - Read-back for both slices at once: five lines, and at most 15 lines of plan. Then stop for my go. After S2a: push, report, and go on with S2b without waiting for the review.
+
+- Added 2026-12-27 (F-T-052-1241): after README.md line 479 (what a report keeps) add two sentences: a report of a call also keeps its kind, time, whether it was answered and who called; deleting a call writes them.

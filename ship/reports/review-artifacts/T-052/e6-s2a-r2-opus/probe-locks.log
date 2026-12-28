@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+NOTE L2 replacement stopped at: INSERT INTO room_cleanup (call_id, stale_sid) VALUES ($1, $2) ON CONFLICT (call_id) DO UPD; holds accounts:AccessShareLock, accounts:RowExclusiveLock, accounts:RowShareLock, calls:RowExclusiveLock, calls:RowShareLock, reports:AccessShareLock
+NOTE L2 deletion waits for the replacement; holds calls:AccessExclusiveLock, calls:RowExclusiveLock
+NOTE L2 deletion after it: "23503"
+NOTE L3 early: waits for the deletion: DELETE FROM reports WHERE NOT preserved AND retain_until <= clock_timestamp()
+NOTE L3 early: deletion: done; clean-up: 40P01
+NOTE L3 late: waits for the deletion: DELETE FROM reports WHERE NOT preserved AND retain_until <= clock_timestamp()
+NOTE L3 late: deletion: 40P01; clean-up: 2 reports
+NOTE L3 no trigger: deletion: done; clean-up: 2 reports
+NOTE L4 replacement stopped at: DELETE FROM sessions WHERE account_id = $1; holds accounts:AccessShareLock, reports:AccessShareLock
+NOTE L4 migration waits: reports:AccessExclusiveLock (waits)
+NOTE L4 migration waits for a writer of calls: calls:ShareRowExclusiveLock (waits), reports:AccessExclusiveLock, reports:ShareLock
+NOTE L4 behind the migration:  INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, ; holds accounts:AccessShareLock, calls:AccessShareLock, reports:RowExclusiveLock (waits)
+NOTE L4 behind the migration:  SELECT bool_or(a.id = $1 AND (a.profile_set OR EXISTS (SELECT 1 FROM friend_requests r WH; holds accounts:AccessShareLock, reports:AccessShareLock (waits)
+NOTE L4 ALTER TABLE reports   ADD COLUMN: 39 ms, rewritten false; reports:AccessExclusiveLock
+NOTE L4 CREATE INDEX reports_call_id ON : 274 ms, rewritten false; reports:AccessExclusiveLock, reports:ShareLock
+NOTE L4 CREATE FUNCTION keep_reported_ca: 6 ms, rewritten false; reports:AccessExclusiveLock, reports:ShareLock
+NOTE L4 CREATE TRIGGER calls_keep_report: 6 ms, rewritten false; calls:ShareRowExclusiveLock, reports:AccessExclusiveLock, reports:ShareLock
+NOTE L4 migrate() of 043: 376 ms
+NOTE L4 plan: Update on reports  (cost=23.92..2171.81 rows=0 width=0) / ->  Bitmap Heap Scan on reports  (cost=23.92..2171.81 rows=10 width=38) / Recheck Cond: (call_id = 'call_fill777'::text) / Filter: (('acct_x'::text = reporter) OR ('acct_x'::text = target)) / ->  Bitmap Index Scan on reports_call_id  (cost=0.00..23.92 rows=1000 width=0) / Index Cond: (call_id = 'call_fill777'::text)
+NOTE L4 500 calls deleted: Trigger for constraint call_participants_call_id_fkey: time=137.761 calls=500 / Trigger for constraint room_cleanup_call_id_fkey: time=89.249 calls=500 / Trigger for constraint room_provisioning_call_id_fkey: time=94.358 calls=500 / Trigger calls_keep_reported_facts: time=85.188 calls=500 / Execution Time: 557.578 ms
+ ❯ ../../../../data/t052-s2ar2-o/locks.probe.test.ts (12 tests | 2 failed) 59345ms
+   ❯ L3: the trigger and those who write reports (5)
+     × the clean-up of old reports and a deletion of two calls in one transaction (early) 1889ms
+     × the clean-up of old reports and a deletion of two calls in one transaction (late) 3468ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar2-o/locks.probe.test.ts > L3: the trigger and those who write reports > the clean-up of old reports and a deletion of two calls in one transaction (early)
+ FAIL  ../../../../data/t052-s2ar2-o/locks.probe.test.ts > L3: the trigger and those who write reports > the clean-up of old reports and a deletion of two calls in one transaction (late)
+AssertionError: expected [ '40P01' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "40P01",
++ ]
+
+ ❯ ../../../../data/t052-s2ar2-o/locks.probe.test.ts:193:22
+    191|       note(`L3 ${when}: deletion: ${rest.ok ? "done" : rest.code}; cle…
+    192|       const circle = [rest.ok ? "" : rest.code, cleaned.ok ? "" : clea…
+    193|       expect(circle).toEqual([]);
+       |                      ^
+    194|     } finally {
+    195|       await end(deleter);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  22:44:49
+   Duration  60.76s (tests 98%, transform 2%, import 1%)
+

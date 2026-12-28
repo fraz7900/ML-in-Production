@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "4a271561ee249080401f25be70235ce1a3e04e5a",
+  "base": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "90d3849e-b5c2-44e8-aba0-7ea7bc73b373"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-28T04:01:58.619701+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1240",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/043_report_call_facts.sql",
+      "line": 26,
+      "title": "One transaction that deletes several calls can deadlock with the clean-up of old reports",
+      "evidence": "[missing context] pr.md, 'Locks', says that the trigger's write can wait for the clean-up of old reports 'and never the other way round'. It can. deleteExpiredReports (safety/routes.ts:29) deletes all expired reports in one statement and keeps each row it has deleted. A transaction that deletes call 2 (the trigger now holds report 2) and then call 1 meets a clean-up that holds report 1 and waits for report 2: 40P01. Tried on two connections: the victim is the clean-up when the circle closes at once, and the deletion when the clean-up has already waited longer than deadlock_timeout. Control: the same schedule with the trigger disabled passes. MINOR: no code in src/ deletes a call today, nothing is lost or half done, and the maintenance pass comes again after a second (it logs 'maintenance'). But e6-design section 5 deletes friend calls 'by 50', about when their reports run out. Smallest repair: correct the sentence in pr.md and put into the S5 brief that the call step has a short lock limit and is tried again after 55P03 and 40P01, or deletes one call in each transaction (tried: no circle).",
+      "test": "data/t052-s2ar2-o/locks.probe.test.ts, group L3: from projects/yaarian/services/backend, bash ../../../../data/t052-s2ar2-o/run.sh probe locks (early and late red with 40P01; 'no trigger' and one call for each transaction green)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1241",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 479,
+      "title": "The README lists the copies that a report keeps, but not the four facts of its call",
+      "evidence": "[ordinary mistake] Lines 473 to 479 say what is kept with a report and for how long: the result of staff, and the copy of a message with where it may appear. 043 adds kind, time, answered and caller of a call, which outlive the call's row, for a preserved report by a year or more. Nothing in the README says so, nor that deleting a call writes them. Smallest repair: two sentences after line 479.",
+      "test": "read; grep -n report README.md",
+      "decision": null
+    }
+  ]
+}

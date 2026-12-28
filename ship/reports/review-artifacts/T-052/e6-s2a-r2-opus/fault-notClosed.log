@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+APPLIED notClosed
+APPLIED notClosed
+APPLIED notClosed
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 1 failed) 5212ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 749ms
+APPLIED notClosed
+APPLIED notClosed
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
+-   "at": 2026-12-28T03:46:35.457Z,
++   "answered": false,
++   "at": 2026-12-28T03:46:35.349Z,
+    "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:112:31
+    110|     expect(await removeCall(call.id)).toBe(1);
+    111|     for (const [id, view, before] of cases) {
+    112|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    113|       expect(await rowFacts(id)).toEqual(facts);
+    114|       // Nothing else in the row changed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 25 passed (26)
+   Start at  22:46:30
+   Duration  18.59s (tests 90%, transform 6%, import 4%)
+

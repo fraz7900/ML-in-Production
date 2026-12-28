@@ -7313,3 +7313,9 @@ T3's five MINOR are repaired by Sonnet `de67214b`, head `af04d736895ae4d3a566283
 
 ### Log 2026-12-27 22:56 (T-052 T3 round 2 begun)
 T3's head is `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6` (README block moved, nothing else). A fresh Opus delta review `ef7a8454` (claude5) is started, brief `T-052/e6-t3-r2-review-brief.md`; my full run is queued.
+
+### Log 2026-12-27 22:59 (T-056 A2: whole server suite green at the merged head)
+Orchestrator's own full run at `4ff86f332fbcd2b11c7f2619babf85100228d065`: 3,674 passed, 10 skipped, typecheck and lint clean. Its Opus review goes on after 00:20. My full run on T3's `24f89a4afa24eb4d56bc6faf30f04ff5bf4f09c6` has begun; its Opus round 2 is running.
+
+### Log 2026-12-27 23:02 (T-052 S2a: Opus round 2 PASS)
+Fresh Opus delta review `90d3849e` (claude5) at `4a271561ee249080401f25be70235ce1a3e04e5a`: PASS = T-052.96, evidence `T-052/e6-s2a-r2-opus/`. F-T-052-1170, 1171 and 1172 fixed. Two new MINOR, no repair pass: F-T-052-1240 (one transaction that deletes several calls can deadlock with the clean-up of old reports; nothing in `src/` deletes a call today) goes into the brief of S5 as a rule: a short lock limit and a new try after `55P03` and `40P01`, or one call per transaction; that brief also has to deal with `23503` while `room_cleanup` still names a call. The wrong sentence in the PR text `e6-s2a-fix1/pr.md` is corrected. F-T-052-1241 (README does not name the four call facts a report keeps) is taken with S2b. The Astra review is outstanding.

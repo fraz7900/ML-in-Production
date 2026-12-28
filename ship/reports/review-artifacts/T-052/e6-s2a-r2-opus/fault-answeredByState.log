@@ -1,0 +1,94 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+APPLIED answeredByState
+APPLIED answeredByState
+APPLIED answeredByState
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 3 failed) 3578ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 534ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee) 103ms
+     × shows a report without a copy from the call, and gives it the copy when the call goes 198ms
+APPLIED answeredByState
+APPLIED answeredByState
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
++   "answered": false,
+    "at": 2026-12-28T03:47:59.456Z,
+    "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:112:31
+    110|     expect(await removeCall(call.id)).toBe(1);
+    111|     for (const [id, view, before] of cases) {
+    112|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    113|       expect(await rowFacts(id)).toEqual(facts);
+    114|       // Nothing else in the row changed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
++   "answered": false,
+    "at": 2026-12-24T10:21:22.123Z,
+    "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:129:31
+    127|       expect(await shown(id)).toEqual(view);
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    130|     });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
++   "answered": false,
+    "at": 2026-12-24T10:21:22.123Z,
+    "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:183:31
+    181|     expect(await removeCall(call.id)).toBe(1);
+    182|     for (const [id, view] of cases) {
+    183|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    184|       expect(await rowFacts(id)).toEqual(facts);
+    185|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 23 passed (26)
+   Start at  22:47:55
+   Duration  13.81s (tests 90%, transform 5%, import 5%)
+

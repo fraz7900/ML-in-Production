@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+APPLIED allReports
+APPLIED allReports
+APPLIED allReports
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 1 failed) 3947ms
+   ❯ report call facts (7)
+     × shows a report without a copy from the call, and gives it the copy when the call goes 426ms
+APPLIED allReports
+APPLIED allReports
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected { kind: 'friend', …(3) } to be 'not_stored' // Object.is equality
+
+- Expected:
+"not_stored"
+
++ Received:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
+ ❯ src/safety/erase/report-call-facts.test.ts:186:31
+    184|       expect(await rowFacts(id)).toEqual(facts);
+    185|     }
+    186|     expect(await shown(lost)).toBe("not_stored");
+       |                               ^
+    187|     expect(await rowFacts(lost)).toEqual(EMPTY);
+    188|     for (const set of ["call_answered = NULL", "call_id = NULL", "call…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 25 passed (26)
+   Start at  22:48:29
+   Duration  16.33s (tests 86%, transform 9%, import 5%)
+

@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+APPLIED oneReport
+APPLIED oneReport
+APPLIED oneReport
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 2 failed) 4026ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 506ms
+     × shows a report without a copy from the call, and gives it the copy when the call goes 310ms
+APPLIED oneReport
+APPLIED oneReport
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
+-   "at": 2026-12-28T03:47:08.348Z,
++   "answered": false,
++   "at": 2026-12-28T03:47:08.259Z,
+    "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:112:31
+    110|     expect(await removeCall(call.id)).toBe(1);
+    111|     for (const [id, view, before] of cases) {
+    112|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    113|       expect(await rowFacts(id)).toEqual(facts);
+    114|       // Nothing else in the row changed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reporter",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:183:31
+    181|     expect(await removeCall(call.id)).toBe(1);
+    182|     for (const [id, view] of cases) {
+    183|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    184|       expect(await rowFacts(id)).toEqual(facts);
+    185|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 24 passed (26)
+   Start at  22:47:04
+   Duration  16.08s (tests 90%, transform 6%, import 4%)
+
