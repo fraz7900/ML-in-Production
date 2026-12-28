@@ -59,7 +59,9 @@ describe("F6b start settings and logger clock (588, 594)", () => {
       env: { PATH: process.env.PATH, ...deployed(env), ...extra },
     });
     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "erasing_setting_required\n" });
-    // "startup_failed" here is the database that is not there: the setting itself was taken.
+    // "startup_failed" here is the database that is not there: the configuration took the setting. It does not show
+    // that the program goes on with it: one that refused `all` after reading it would print the same (F-T-052-2044).
+    // app-wiring.test.ts, "the real server starts with ERASING=all on a database", shows that.
     expect(start({ ERASING: "all" }).stderr).toBe("startup_failed\n");
     expect(start({ ERASING: "off" }).stderr).toBe("startup_failed\n");
   }, 60_000);
