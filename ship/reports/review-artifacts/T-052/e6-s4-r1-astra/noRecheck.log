@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED noRecheck /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/consent-step.ts 9f8be1015d14353e30100e6542fa4eafc16794a27a3574dbb4e04c3da0155f55
+{"afterStatement":"DELETE FROM consent_writers","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],"clock moved back 2h",["DELETE FROM consent_owners WHERE",2],["DELETE FROM consents WHERE frien",2],["DELETE FROM pair_notice WHERE fr",1],["UPDATE friendships f SET consent",0]],"result":{"status":"erased","deleted":0},"counts":[0,0,0,0,0],"work":true}
+ ❯ src/safety/erase/consent-step.test.ts (24 tests | 1 failed | 19 skipped) 7029ms
+   ❯ eraseConsentStep (T-052 S4) (24)
+     × Astra late recheck protects each delete after the clock retreats before owners 974ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra late recheck protects each delete after the clock retreats before owners
+AssertionError: expected [ [], [], [], [], [], [ { …(2) } ] ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+@@ -1,34 +1,11 @@
+  [
+    [],
+    [],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"account_id\":\"acct_-fd1jnjsTuOdoGl59cZF_Rja\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16534247",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"account_id\":\"acct_Kd4TF3rEXWjPdkordQT94A_e\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16534252",
+-     },
+-   ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"account_id\":\"acct_-fd1jnjsTuOdoGl59cZF_Rja\"}",
+-       "xmin": "16534247",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"account_id\":\"acct_Kd4TF3rEXWjPdkordQT94A_e\"}",
+-       "xmin": "16534252",
+-     },
+-   ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"announced_a\":1,\"announced_b\":1}",
+-       "xmin": "16534252",
+-     },
+-   ],
++   [],
++   [],
++   [],
+    [
+      {
+        "row": "{\"id\":\"fshp_OZro5P0hu0-quuHs9CK3GL6f\",\"account_a\":\"acct_-fd1jnjsTuOdoGl59cZF_Rja\",\"account_b\":\"acct_Kd4TF3rEXWjPdkordQT94A_e\",\"since\":\"2026-12-27T09:50:13.884986+00:00\",\"warmed_up_at\":\"2026-12-28T10:50:13.906+00:00\",\"removed_at\":\"2026-12-26T09:50:13.951637+00:00\",\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":null,\"opener_prompt_id\":null,\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+        "xmin": "16534254",
+      },
+
+ ❯ src/safety/erase/consent-step.test.ts:417:34
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed | 19 skipped (24)
+   Start at  05:50:06
+   Duration  8.01s (tests 89%, transform 8%, import 3%)
+

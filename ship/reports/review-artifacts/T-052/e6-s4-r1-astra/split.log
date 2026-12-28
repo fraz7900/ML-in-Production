@@ -1,0 +1,113 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED split /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/consent-step.ts f361a9c6644ae6d172b20bbbb1c13817409a54bfa0872dc76e0bad05b2bdee87
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 2 failed | 10 skipped) 2742ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × changes nothing of the last group when it is stopped at pair_notice 1264ms
+     × changes nothing of the last group when it is stopped at friendships 1476ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice
+AssertionError: expected [ [], [], [], [], [ { …(2) } ], …(1) ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+@@ -1,28 +1,10 @@
+  [
+    [],
+    [],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_FDHxl-hsFzGj6lHs63qyMgKX\",\"account_id\":\"acct_fkailNExQ5ESe-esaf8M7rvS\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16530026",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_FDHxl-hsFzGj6lHs63qyMgKX\",\"account_id\":\"acct_gSggprU3KbteGPYBU5qCB-DJ\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16530031",
+-     },
+-   ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_FDHxl-hsFzGj6lHs63qyMgKX\",\"account_id\":\"acct_fkailNExQ5ESe-esaf8M7rvS\"}",
+-       "xmin": "16530026",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_FDHxl-hsFzGj6lHs63qyMgKX\",\"account_id\":\"acct_gSggprU3KbteGPYBU5qCB-DJ\"}",
+-       "xmin": "16530031",
+-     },
+-   ],
++   [],
++   [],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_FDHxl-hsFzGj6lHs63qyMgKX\",\"announced_a\":1,\"announced_b\":1}",
+        "xmin": "16530031",
+      },
+
+ ❯ src/safety/erase/consent-step.test.ts:134:34
+    132|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+    133|     });
+    134|     expect(await everything(id)).toEqual(before);
+       |                                  ^
+    135|     expect(await drain(id)).toEqual([["erased", 0]]);
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships
+AssertionError: expected [ [], [], [], [], [ { …(2) } ], …(1) ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+@@ -1,28 +1,10 @@
+  [
+    [],
+    [],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_zgYEjdFTEx63bePexwSeuKLP\",\"account_id\":\"acct_6nGdJiBkBoRq-z45d7uVL4Yo\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16530317",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_zgYEjdFTEx63bePexwSeuKLP\",\"account_id\":\"acct_ymzduQTJ5xw2LOfdGKxBAS7x\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-       "xmin": "16530312",
+-     },
+-   ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_zgYEjdFTEx63bePexwSeuKLP\",\"account_id\":\"acct_6nGdJiBkBoRq-z45d7uVL4Yo\"}",
+-       "xmin": "16530317",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_zgYEjdFTEx63bePexwSeuKLP\",\"account_id\":\"acct_ymzduQTJ5xw2LOfdGKxBAS7x\"}",
+-       "xmin": "16530312",
+-     },
+-   ],
++   [],
++   [],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_zgYEjdFTEx63bePexwSeuKLP\",\"announced_a\":1,\"announced_b\":1}",
+        "xmin": "16530317",
+      },
+
+ ❯ src/safety/erase/consent-step.test.ts:134:34
+    132|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+    133|     });
+    134|     expect(await everything(id)).toEqual(before);
+       |                                  ^
+    135|     expect(await drain(id)).toEqual([["erased", 0]]);
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+   Start at  05:49:47
+   Duration  3.62s (tests 78%, transform 16%, import 6%)
+

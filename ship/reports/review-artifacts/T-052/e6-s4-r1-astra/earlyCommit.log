@@ -1,0 +1,95 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED earlyCommit /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/consent-step.ts d85c47dd1e03c2bde61ee3853b748c07a25aee74bc35119ca8180cb2b71bbc45
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 2 failed | 10 skipped) 2574ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × changes nothing of the last group when it is stopped at pair_notice 1384ms
+     × changes nothing of the last group when it is stopped at friendships 1189ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice
+AssertionError: expected [ Array(6) ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+@@ -9,20 +9,11 @@
+      {
+        "row": "{\"friendship_id\":\"fshp_jM6EOgpzmP1XVPFFH98o9QNO\",\"account_id\":\"acct_H_VcXu257B7-iFUEOuwsukMg\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+        "xmin": "16542345",
+      },
+    ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_jM6EOgpzmP1XVPFFH98o9QNO\",\"account_id\":\"acct_APNTSkOUc9tvrMYy9SeMbnXe\"}",
+-       "xmin": "16542347",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_jM6EOgpzmP1XVPFFH98o9QNO\",\"account_id\":\"acct_H_VcXu257B7-iFUEOuwsukMg\"}",
+-       "xmin": "16542345",
+-     },
+-   ],
++   [],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_jM6EOgpzmP1XVPFFH98o9QNO\",\"announced_a\":1,\"announced_b\":1}",
+        "xmin": "16542347",
+      },
+
+ ❯ src/safety/erase/consent-step.test.ts:134:34
+    132|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+    133|     });
+    134|     expect(await everything(id)).toEqual(before);
+       |                                  ^
+    135|     expect(await drain(id)).toEqual([["erased", 0]]);
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships
+AssertionError: expected [ Array(6) ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+@@ -9,20 +9,11 @@
+      {
+        "row": "{\"friendship_id\":\"fshp_3eQB7sRYEYmUGjzgWeatKYQo\",\"account_id\":\"acct_yAWNK97JLN9Gq8qF_-BB8CfK\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+        "xmin": "16542489",
+      },
+    ],
+-   [
+-     {
+-       "row": "{\"friendship_id\":\"fshp_3eQB7sRYEYmUGjzgWeatKYQo\",\"account_id\":\"acct_TU3BHx2vHvhB6M3HYME1gArN\"}",
+-       "xmin": "16542484",
+-     },
+-     {
+-       "row": "{\"friendship_id\":\"fshp_3eQB7sRYEYmUGjzgWeatKYQo\",\"account_id\":\"acct_yAWNK97JLN9Gq8qF_-BB8CfK\"}",
+-       "xmin": "16542489",
+-     },
+-   ],
++   [],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_3eQB7sRYEYmUGjzgWeatKYQo\",\"announced_a\":1,\"announced_b\":1}",
+        "xmin": "16542489",
+      },
+
+ ❯ src/safety/erase/consent-step.test.ts:134:34
+    132|       await expect(step(id)).rejects.toThrow(/lock timeout/i);
+    133|     });
+    134|     expect(await everything(id)).toEqual(before);
+       |                                  ^
+    135|     expect(await drain(id)).toEqual([["erased", 0]]);
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+   Start at  05:52:27
+   Duration  3.38s (tests 78%, transform 15%, import 7%)
+

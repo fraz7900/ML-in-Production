@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED extraTable /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/map.ts d1dc1c4dbb0bb6e1daa3ee9ca8df3d902a14e8c7a067734d89878c2f5cf4416c
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed | 11 skipped) 949ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × lists what the map gives to it, and sees each leftover as work 946ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+AssertionError: expected [ 'consent_ops', …(4) ] to deeply equal [ 'consent_ops', …(5) ]
+
+- Expected
++ Received
+
+  [
+    "consent_ops",
+    "consent_owners",
+    "consent_writers",
+    "consents",
+-   "new_consent_table",
+    "pair_notice",
+  ]
+
+ ❯ src/safety/erase/consent-step.test.ts:275:49
+    273|   it("lists what the map gives to it, and sees each leftover as work",…
+    274|     const tables = Object.entries(eraseMap).filter(([, table]) => tabl…
+    275|     expect([...consentEraseList.tables].sort()).toEqual(tables.sort());
+       |                                                 ^
+    276|     const mapped = (disposition: string) => Object.entries(eraseMap).f…
+    277|       .filter((group) => group[4] === "consent" && group[1] === dispos…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  05:49:59
+   Duration  1.84s (tests 54%, transform 30%, import 15%)
+

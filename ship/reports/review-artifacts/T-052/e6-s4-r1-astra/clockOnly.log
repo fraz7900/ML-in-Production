@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED clockOnly /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/ended.ts c9c300ddb79e9791f271053c1cb6034881877707eb9239afabc19ae990294101
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed | 11 skipped) 2050ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × is due only when the pair ended for good, by the line and by the database's clock 2047ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+AssertionError: 49 hours with a line that stood still: expected 'erased' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "erased"
+
+ ❯ src/safety/erase/consent-step.test.ts:171:55
+    169|       await ending(made);
+    170|       const before = await everything(made.id);
+    171|       expect((await drain(made.id)).at(-1)![0], name).toBe(status);
+       |                                                       ^
+    172|       if (status === "not_due") expect(await everything(made.id), name…
+    173|       else expect([await counts(made.id), await work(made.id)], name).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  05:49:31
+   Duration  3.25s (tests 65%, transform 25%, import 10%)
+

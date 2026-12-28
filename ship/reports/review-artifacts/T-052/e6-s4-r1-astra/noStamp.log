@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED noStamp /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/consent-step.ts 7c2117817eff2afc7068d40c319073e7dfc208f74cd536c39cc7b810d12af1bb
+S4 longest step: 18 ms
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed | 11 skipped) 1129ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 1127ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+AssertionError: expected { …(10) } to deeply equal { removed: true, …(9) }
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  {
+    "consent_confirmed_revision_a": null,
+    "consent_confirmed_revision_b": null,
+    "consent_confirmed_value_a": null,
+    "consent_confirmed_value_b": null,
+-   "consent_generation_a": "0",
++   "consent_generation_a": "3",
+    "consent_generation_b": "0",
+    "consent_write_stamp_a": "0",
+    "consent_write_stamp_b": "0",
+    "removed": true,
+    "warmed_up_at": null,
+
+ ❯ src/safety/erase/consent-step.test.ts:118:17
+    116|     const [row] = await sql(`SELECT ${[...consentEraseList.emptied, ..…
+    117|       removed_at IS NOT NULL AS removed FROM friendships WHERE id = $1…
+    118|     expect(row).toEqual({ removed: true, ...Object.fromEntries(consent…
+       |                 ^
+    119|       ...Object.fromEntries(consentEraseList.zeroed.map((c) => [c, "0"…
+    120|     expect(await work(id)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  05:49:42
+   Duration  1.99s (tests 59%, transform 28%, import 12%)
+

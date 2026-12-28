@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED noWarm /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/consent-step.ts f1e0f10589d95057214dfc4e5bdd576a7c2c01ef28446f67bab733b7f0bc3503
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed | 11 skipped) 1303ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × lists what the map gives to it, and sees each leftover as work 1301ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+AssertionError: UPDATE friendships SET warmed_up_at = since WHERE id = $1 AND $2 <> '': expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/consent-step.test.ts:294:46
+    292|     for (const inserts of leftovers) {
+    293|       for (const insert of inserts) await sql(insert, [id, a.accountId…
+    294|       expect(await work(id), inserts.at(-1)).toBe(true);
+       |                                              ^
+    295|       await gone(id);
+    296|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  05:49:44
+   Duration  2.35s (tests 58%, transform 30%, import 13%)
+

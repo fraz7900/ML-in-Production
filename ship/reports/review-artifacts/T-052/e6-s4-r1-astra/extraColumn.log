@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED extraColumn /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/map.ts 4d058d2c15b072e1fda8fed3ab15a800e4a4aa98df5a76b8eb546949a23cc93e
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed | 11 skipped) 914ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × lists what the map gives to it, and sees each leftover as work 913ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+AssertionError: expected [ …(5) ] to deeply equal [ …(6) ]
+
+- Expected
++ Received
+
+  [
+    "friendships.consent_confirmed_revision_a",
+    "friendships.consent_confirmed_revision_b",
+    "friendships.consent_confirmed_value_a",
+    "friendships.consent_confirmed_value_b",
+-   "friendships.new_consent",
+    "friendships.warmed_up_at",
+  ]
+
+ ❯ src/safety/erase/consent-step.test.ts:279:76
+    277|       .filter((group) => group[4] === "consent" && group[1] === dispos…
+    278|       .flatMap((group) => group[0].map((column) => `${name}.${column}`…
+    279|     expect(consentEraseList.emptied.map((c) => `friendships.${c}`).sor…
+       |                                                                            ^
+    280|     expect(consentEraseList.zeroed.map((c) => `friendships.${c}`).sort…
+    281|     const { a, id } = await endedPair();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  05:49:57
+   Duration  1.98s (tests 49%, transform 35%, import 16%)
+

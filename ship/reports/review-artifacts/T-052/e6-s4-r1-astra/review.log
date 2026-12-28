@@ -1,0 +1,201 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+{"afterStatement":"DELETE FROM consent_owners","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],["DELETE FROM consent_owners WHERE",2],"clock moved back 2h",["DELETE FROM consents WHERE frien",0],["DELETE FROM pair_notice WHERE fr",0],["UPDATE friendships f SET consent",0]],"result":{"status":"erased","deleted":0},"counts":[0,0,0,2,1],"work":true}
+{"unchanged":false,"retry":[["erased",0]],"remaining":false}
+{"afterStatement":"DELETE FROM consents","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],["DELETE FROM consent_owners WHERE",2],["DELETE FROM consents WHERE frien",2],"clock moved back 2h",["DELETE FROM pair_notice WHERE fr",0],["UPDATE friendships f SET consent",0]],"result":{"status":"erased","deleted":0},"counts":[0,0,0,0,1],"work":true}
+{"unchanged":false,"retry":[["erased",0]],"remaining":false}
+{"afterStatement":"DELETE FROM pair_notice","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],["DELETE FROM consent_owners WHERE",2],["DELETE FROM consents WHERE frien",2],["DELETE FROM pair_notice WHERE fr",1],"clock moved back 2h",["UPDATE friendships f SET consent",0]],"result":{"status":"erased","deleted":0},"counts":[0,0,0,0,0],"work":true}
+{"unchanged":false,"retry":[["erased",0]],"remaining":false}
+{"afterStatement":"SELECT 1 WHERE EXISTS","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],"clock moved back 2h",["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],["DELETE FROM consent_owners WHERE",0],["DELETE FROM consents WHERE frien",0],["DELETE FROM pair_notice WHERE fr",0],["UPDATE friendships f SET consent",0]],"result":{"status":"nothing_left","deleted":0},"counts":[0,0,2,2,1],"work":true}
+{"unchanged":true,"retry":[["erased",0]],"remaining":false}
+{"afterStatement":"DELETE FROM consent_writers","seen":[["SELECT 1 WHERE EXISTS (SELECT 1 ",1],["WITH victim AS MATERIALIZED (",0],["WITH victim AS MATERIALIZED (",0],"clock moved back 2h",["DELETE FROM consent_owners WHERE",0],["DELETE FROM consents WHERE frien",0],["DELETE FROM pair_notice WHERE fr",0],["UPDATE friendships f SET consent",0]],"result":{"status":"nothing_left","deleted":0},"counts":[0,0,2,2,1],"work":true}
+{"after":[{"consent_generation_a":"0","consent_generation_b":"0"}],"counts":[0,0,0,0,0],"work":false}
+consent_ops 1 BEGIN
+consent_ops 2 SET LOCAL statement_timeout = 1000
+consent_ops 3 SET LOCAL lock_timeout = 250
+consent_ops 4 SET LOCAL statement_timeout = 998
+consent_ops 5 SELECT era::text FROM consent_era FOR 
+consent_ops 6 SET LOCAL statement_timeout = 997
+consent_ops 7 SELECT account_a, account_b FROM frien
+consent_ops 8 SET LOCAL statement_timeout = 996
+consent_ops 9 SELECT lock_seq FROM accounts WHERE id
+consent_ops 10 SET LOCAL statement_timeout = 989
+consent_ops 11 SELECT pg_advisory_xact_lock_shared(0,
+consent_ops 12 SET LOCAL statement_timeout = 993
+consent_ops 13 SELECT pg_advisory_xact_lock_shared(0,
+consent_ops 14 SET LOCAL statement_timeout = 992
+consent_ops 15 SELECT pg_advisory_xact_lock($1, $2)
+consent_ops 16 SET LOCAL statement_timeout = 989
+consent_ops 17 SELECT 1 WHERE EXISTS (SELECT 1 FROM f
+consent_ops 18 SET LOCAL statement_timeout = 986
+consent_ops 19 WITH victim AS MATERIALIZED (
+        
+consent_ops 20 SET LOCAL statement_timeout = 982
+consent_ops 21 SET CONSTRAINTS ALL IMMEDIATE
+consent_ops 22 COMMIT
+consent_writers 1 BEGIN
+consent_writers 2 SET LOCAL statement_timeout = 1000
+consent_writers 3 SET LOCAL lock_timeout = 250
+consent_writers 4 SET LOCAL statement_timeout = 998
+consent_writers 5 SELECT era::text FROM consent_era FOR 
+consent_writers 6 SET LOCAL statement_timeout = 998
+consent_writers 7 SELECT account_a, account_b FROM frien
+consent_writers 8 SET LOCAL statement_timeout = 995
+consent_writers 9 SELECT lock_seq FROM accounts WHERE id
+consent_writers 10 SET LOCAL statement_timeout = 995
+consent_writers 11 SELECT pg_advisory_xact_lock_shared(0,
+consent_writers 12 SET LOCAL statement_timeout = 995
+consent_writers 13 SELECT pg_advisory_xact_lock_shared(0,
+consent_writers 14 SET LOCAL statement_timeout = 993
+consent_writers 15 SELECT pg_advisory_xact_lock($1, $2)
+consent_writers 16 SET LOCAL statement_timeout = 992
+consent_writers 17 SELECT 1 WHERE EXISTS (SELECT 1 FROM f
+consent_writers 18 SET LOCAL statement_timeout = 987
+consent_writers 19 WITH victim AS MATERIALIZED (
+        
+consent_writers 20 SET LOCAL statement_timeout = 990
+consent_writers 21 WITH victim AS MATERIALIZED (
+        
+consent_writers 22 SET LOCAL statement_timeout = 986
+consent_writers 23 SET CONSTRAINTS ALL IMMEDIATE
+consent_writers 24 COMMIT
+final 1 BEGIN
+final 2 SET LOCAL statement_timeout = 1000
+final 3 SET LOCAL lock_timeout = 250
+final 4 SET LOCAL statement_timeout = 998
+final 5 SELECT era::text FROM consent_era FOR 
+final 6 SET LOCAL statement_timeout = 997
+final 7 SELECT account_a, account_b FROM frien
+final 8 SET LOCAL statement_timeout = 997
+final 9 SELECT lock_seq FROM accounts WHERE id
+final 10 SET LOCAL statement_timeout = 994
+final 11 SELECT pg_advisory_xact_lock_shared(0,
+final 12 SET LOCAL statement_timeout = 992
+final 13 SELECT pg_advisory_xact_lock_shared(0,
+final 14 SET LOCAL statement_timeout = 994
+final 15 SELECT pg_advisory_xact_lock($1, $2)
+final 16 SET LOCAL statement_timeout = 991
+final 17 SELECT 1 WHERE EXISTS (SELECT 1 FROM f
+final 18 SET LOCAL statement_timeout = 988
+final 19 WITH victim AS MATERIALIZED (
+        
+final 20 SET LOCAL statement_timeout = 943
+final 21 WITH victim AS MATERIALIZED (
+        
+final 22 SET LOCAL statement_timeout = 981
+final 23 DELETE FROM consent_owners WHERE frien
+final 24 SET LOCAL statement_timeout = 974
+final 25 DELETE FROM consents WHERE friendship_
+final 26 SET LOCAL statement_timeout = 980
+final 27 DELETE FROM pair_notice WHERE friendsh
+final 28 SET LOCAL statement_timeout = 978
+final 29 UPDATE friendships f SET consent_confi
+final 30 SET LOCAL statement_timeout = 977
+final 31 SET CONSTRAINTS ALL IMMEDIATE
+final 32 COMMIT
+ ❯ src/safety/erase/consent-step.test.ts (24 tests | 6 failed | 12 skipped) 27841ms
+   ❯ eraseConsentStep (T-052 S4) (24)
+     × Astra clock retreat after DELETE FROM consent_owners never reports a partial group as complete 1840ms
+     × Astra clock retreat after DELETE FROM consents never reports a partial group as complete 2213ms
+     × Astra clock retreat after DELETE FROM pair_notice never reports a partial group as complete 1919ms
+     × Astra clock retreat after SELECT 1 WHERE EXISTS never reports a partial group as complete 1711ms
+     × Astra unrelated lock chain cannot satisfy inOrder 4877ms
+     × Astra outer alias t has the same semantics as f 1609ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra clock retreat after DELETE FROM consent_owners never reports a partial group as complete
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra clock retreat after DELETE FROM consents never reports a partial group as complete
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra clock retreat after DELETE FROM pair_notice never reports a partial group as complete
+AssertionError: expected { unchanged: false, done: true } to deeply equal { unchanged: true, done: false }
+
+- Expected
++ Received
+
+  {
+-   "done": false,
+-   "unchanged": true,
++   "done": true,
++   "unchanged": false,
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:409:82
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra clock retreat after SELECT 1 WHERE EXISTS never reports a partial group as complete
+AssertionError: expected { unchanged: true, done: true } to deeply equal { unchanged: true, done: false }
+
+- Expected
++ Received
+
+  {
+-   "done": false,
++   "done": true,
+    "unchanged": true,
+  }
+
+ ❯ src/safety/erase/consent-step.test.ts:409:82
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra unrelated lock chain cannot satisfy inOrder
+AssertionError: all three connections belong to a different schema: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/consent-step.test.ts:434:86
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra outer alias t has the same semantics as f
+AssertionError: expected { code: '42703', …(1) } to deeply equal [ { work: true } ]
+
+- Expected:
+[
+  {
+    "work": true,
+  },
+]
+
++ Received:
+{
+  "code": "42703",
+  "message": "column t.id does not exist",
+}
+
+ ❯ src/safety/erase/consent-step.test.ts:454:20
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 6 passed | 12 skipped (24)
+   Start at  05:48:17
+   Duration  28.78s (tests 97%, transform 2%, import 1%)
+

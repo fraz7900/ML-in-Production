@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/consent-step.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts [ src/safety/erase/consent-step.test.ts ]
+Error: missing change point     ${friendship}.removed_at,
+  Plugin: s4-review
+  File: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/safety/erase/ended.ts
+ ❯ change ../../../../node_modules/.vite-temp/review.config.mjs.timestamp-1798454978091-2a6f0956570d08.mjs:7:34
+ ❯ TransformPluginContext.transform ../../../../node_modules/.vite-temp/review.config.mjs.timestamp-1798454978091-2a6f0956570d08.mjs:107:12
+ ❯ TransformPluginContext.<anonymous> ../../node_modules/vite/dist/node/chunks/node.js:35003:27
+ ❯ EnvironmentPluginContainer.transform ../../node_modules/vite/dist/node/chunks/node.js:8625:51
+ ❯ loadAndTransform ../../node_modules/vite/dist/node/chunks/node.js:19367:48
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  05:49:38
+   Duration  1.10s (worker 98%, environment 2%)
+

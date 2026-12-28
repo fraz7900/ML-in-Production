@@ -1,0 +1,44 @@
+{
+  "head": "fada9b4e725cb9d490c8f169477f31b415619ee1",
+  "base": "e154f96b9ea280a0b72c0dc56bebda8e5815f3e8",
+  "verdict": "FAIL",
+  "summary": "FAIL. T-052 E6 part 2 S4, round 1, Astra. A clock retreat can commit only part of the final group and return erased, or return nothing_left while the group is intact. Retry can recover. The requested suite passed 1482 tests with 3 skipped. Typecheck and lint passed. Six of twelve additional probes failed assertions, four on this clock defect. No production caller yet.",
+  "findings": [
+    {
+      "id": "F-T-052-1340",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 79,
+      "title": "A backward clock correction can commit a partial final group and report completion",
+      "evidence": "[ordinary mistake] S4 brief items 1–3 require a result for one bounded step and owners, consents, notice and columns together in the last transaction. The initial due check only guards the forward crossing. Later statements independently skip work if statement_timestamp() retreats, but line 79 treats any change as completion and zero changes as nothing left. On a deleted account aged 49 h with the line at minus 48 h, moving only the test connection's clock back two hours after deleting owners committed zero owners, two consents and one notice, returned erased and left consentEraseWorkSql true. Moving it after consents or notice also committed a partial group. Moving it after the initial check returned nothing_left with all five rows intact. All four failed assertions. A retry after clock recovery finished each. Before returning completion, check for remaining work under the same keys and roll back the final group if anything remains. Keep the per-statement due checks.",
+      "test": "bash data/t052-s4-a/review.sh (review.inc lines 1–57, four Astra clock retreat cases, review.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 197,
+      "title": "An unrelated schema's lock chain can release the concurrency test barrier",
+      "evidence": "[ordinary mistake] The first waiter is checked against the holder, but chained() accepts any blocked waiter behind another waiter in the database. Three sessions in a different isolated schema blocked on their own pair_notice table produced 1 with no waiters in the tested suite. This can let inOrder release before the second operation actually waits. Match the chain to the specific holder and both expected sessions.",
+      "test": "bash data/t052-s4-a/review.sh (review.inc lines 66–87, Astra unrelated lock chain, review.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 27,
+      "title": "The work predicate shadows a caller's friendship alias t",
+      "evidence": "[ordinary mistake] SELECT with consentEraseWorkSql('t') over friendships t fails with PostgreSQL 42703, column t.id does not exist. The inner t hides the outer friendship. The tested alias f works and S4 has no production caller. Use a noncolliding inner alias or document and enforce a reserved alias before S6.",
+      "test": "bash data/t052-s4-a/review.sh (review.inc lines 96–102, Astra outer alias, review.log)",
+      "decision": null
+    }
+  ]
+}

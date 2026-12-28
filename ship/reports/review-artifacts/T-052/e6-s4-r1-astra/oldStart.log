@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED oldStart /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/consent/era.ts befa55a1d95a604f17d7951f12dfa9c942b9d966baa17a3f172adedba11c2824
+{"after":[{"consent_generation_a":"1","consent_generation_b":"1"}],"counts":[0,0,0,0,0],"work":true}
+ ❯ src/safety/erase/consent-step.test.ts (24 tests | 1 failed | 23 skipped) 1068ms
+   ❯ eraseConsentStep (T-052 S4) (24)
+     × Astra restart at equal then higher era after S4 1066ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > Astra restart at equal then higher era after S4
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/consent-step.test.ts:465:28
+    360|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    361|   });
+    362| });
+       |    ^
+    363|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 skipped (24)
+   Start at  05:50:19
+   Duration  1.91s (tests 58%, transform 30%, import 12%)
+
