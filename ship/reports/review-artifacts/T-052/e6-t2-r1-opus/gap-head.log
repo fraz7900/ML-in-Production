@@ -1,0 +1,57 @@
+
+> test
+> vitest run --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache gap.probe
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+GAP read of an ended call: usual 200, 4 statements, {"the row goes, gone true: 404":4,"the line passes, gone false: 404":4,"both, gone true: 404":4}
+GAP repeated end: usual 200, 10 statements, {"the row goes, gone true: 404":6,"the row goes, gone false: 200":3,"the row goes, gone true: 200":1,"the line passes, gone false: 404":4,"the line passes, gone false: 200":6,"both, gone true: 404":6,"both, gone false: 200":3,"both, gone true: 200":1}
+GAP accept of an ended call: usual 409, 8 statements, {"the row goes, gone true: 404":6,"the row goes, gone false: 409":2,"the line passes, gone false: 404":4,"the line passes, gone false: 409":4,"both, gone true: 404":6,"both, gone false: 409":2}
+GAP token of an ended call: usual 403, 8 statements, {"the row goes, gone true: 404":5,"the row goes, gone true: 403":3,"the line passes, gone false: 404":5,"the line passes, gone false: 403":3,"both, gone true: 404":5,"both, gone true: 403":3}
+GAP end of a live call: usual 200, 29 statements, {"the row goes, gone true: 404":11,"the row goes, gone false: 200":15,"the row goes, gone true: 200":3}
+GAP token of a live call: usual 200, 37 statements, {"the row goes, gone true: 404":20,"the row goes, gone false: 200":17}
+GAP token with a repair of the room: usual 503, 80 statements, {"the row goes, gone true: 404":47,"the row goes, gone false: 503":33}
+GAP a live call left over of an ended pair, token: usual 403, 13 statements, {"the row goes, gone true: 404":5,"the row goes, gone true: 403":8,"the line passes, gone false: 404":5,"the line passes, gone false: 403":8,"both, gone true: 404":5,"both, gone true: 403":8}
+GAP a live call left over of an ended pair, end: usual 200, 29 statements, {"the row goes, gone true: 404":11,"the row goes, gone false: 200":15,"the row goes, gone true: 200":3,"the line passes, gone false: 404":4,"the line passes, gone false: 200":25,"both, gone true: 404":11,"both, gone false: 200":15,"both, gone true: 200":3}
+ ❯ ../../../../data/t052-t2-o/gap.probe.ts (10 tests | 1 failed) 70935ms
+   × accept of a ring, with its room 7676ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-t2-o/gap.probe.ts > accept of a ring, with its room
+AssertionError: the row goes before statement 51 of 67: SELECT pg_advisory_lock(hashtextextended('room_send:' || $1::text, 0)) (gone: true) -> 503 {"error":"internal"}: expected [ 503, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   503,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ ../../../../data/t052-t2-o/gap.probe.ts:118:96
+    116|       const about = `${what} before statement ${at} of ${count}: ${tex…
+    117|       seen[`${what}, gone ${gone}: ${reply.statusCode}`] = (seen[`${wh…
+    118|       if (reply.statusCode !== usual.statusCode) expect([reply.statusC…
+       |                                                                                                ^
+    119|       if (gone) expect(Number(await left(call.id)), `left behind, ${ab…
+    120|       expect(lines.filter((line) => /"level":50/.test(line)), about).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  23:53:05
+   Duration  72.06s (tests 99%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache gap.probe

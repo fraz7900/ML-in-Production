@@ -1,0 +1,110 @@
+
+> test
+> vitest run --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache src/calls-kind.test.ts src/rooms-kind.test.ts src/talk/accept.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED open-counts: /safety/erase/ended.ts
+ ❯ src/rooms-kind.test.ts (50 tests | 2 failed) 4968ms
+   ❯ T-041 S4b: token and join check by the kind of the call (50)
+     × S4b-4: a open call gives no token and no join (not_supported) 29ms
+     × S4b-4: a future call gives no token and no join (unknown_kind) 35ms
+ ❯ src/calls-kind.test.ts (15 tests | 1 failed) 3383ms
+   ❯ T-041 S3b: practice and friend calls (12)
+     × reads an open call and a call without a planned end as ended (F-T-041-642, 663) 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reads an open call and a call without a planned end as ended (F-T-041-642, 663)
+Error: not_found
+ ❯ readCall src/calls/routes.ts:149:91
+    147|     FROM calls c WHERE c.id = $1
+    148|   `, [id, requester, maxDurationMinutes]);
+    149|   if (!row || !row.known || (requester !== row.caller && requester !==…
+       |                                                                                           ^
+    150|   if (row.requester_status !== "active") throw new HttpError(401, "una…
+    151|   return { ...row, state: row.projected_state } as CallRow;
+ ❯ src/calls-kind.test.ts:158:15
+ ❯ withoutStageCheck src/calls-kind.test.ts:129:7
+ ❯ src/calls-kind.test.ts:154:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-4: a open call gives no token and no join (not_supported)
+AssertionError: expected { status: 404, …(3) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+  {
+    "body": {
+-     "error": "not_accepted",
++     "error": "not_found",
+    },
+-   "code": "not_supported",
++   "code": "not_found",
+    "headers": {
+      "connection": "keep-alive",
+      "content-length": "21",
+      "content-type": "application/json; charset=utf-8",
+    },
+-   "status": 403,
++   "status": 404,
+  }
+
+ ❯ src/rooms-kind.test.ts:245:42
+    243|     // Such a call has no deadline yet, so this first request ends it.…
+    244|     // before its kind is read.
+    245|     expect(await ask(call, call.caller)).toEqual(refused(reason));
+       |                                          ^
+    246|     expect(await join(call, call.callee)).toBe("denied");
+    247|     expect(await ask(call, call.caller)).toEqual(refused("not_accepted…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/rooms-kind.test.ts > T-041 S4b: token and join check by the kind of the call > S4b-4: a future call gives no token and no join (unknown_kind)
+AssertionError: expected { status: 404, …(3) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+  {
+    "body": {
+-     "error": "not_accepted",
++     "error": "not_found",
+    },
+-   "code": "unknown_kind",
++   "code": "not_found",
+    "headers": {
+      "connection": "keep-alive",
+      "content-length": "21",
+      "content-type": "application/json; charset=utf-8",
+    },
+-   "status": 403,
++   "status": 404,
+  }
+
+ ❯ src/rooms-kind.test.ts:245:42
+    243|     // Such a call has no deadline yet, so this first request ends it.…
+    244|     // before its kind is read.
+    245|     expect(await ask(call, call.caller)).toEqual(refused(reason));
+       |                                          ^
+    246|     expect(await join(call, call.callee)).toBe("denied");
+    247|     expect(await ask(call, call.caller)).toEqual(refused("not_accepted…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 129 passed (132)
+   Start at  00:00:54
+   Duration  34.74s (tests 95%, import 3%, transform 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache src/calls-kind.test.ts src/rooms-kind.test.ts src/talk/accept.test.ts

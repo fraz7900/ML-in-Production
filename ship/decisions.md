@@ -7340,3 +7340,6 @@ Builder `0546a453` found that raising `CONSENT_ERA` adds 1 to the generations of
 
 ### Log 2026-12-27 23:46 (T-052 T2: whole server suite green)
 Orchestrator's own full run at `65dbf8e250c9d0dd399e260ff8566c3259f2557a`: 3,677 passed, 10 skipped, typecheck and lint clean. Its Opus review (`bbfa6add`) is running; the Astra review is outstanding.
+
+### Log 2026-12-28 00:03 (T-052 T2: Opus round 1 PASS)
+Fresh Opus review `bbfa6add` (claude5) at `65dbf8e250c9d0dd399e260ff8566c3259f2557a`: PASS = T-052.98, evidence `T-052/e6-t2-r1-opus/` (two answer lists of 0.6 MB only as checksums). One new MINOR, F-T-052-1280: the token door answers an old call about a millisecond later than an unknown id. It says nothing while no call is erased, so it is a condition of S5 (`T-052/e6-s5-notes.md`), not a repair now. The PR text is corrected where it claimed more than the builder's log shows. The Astra review is outstanding.

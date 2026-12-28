@@ -1,0 +1,20 @@
+{
+ "head": "65dbf8e250c9d0dd399e260ff8566c3259f2557a",
+ "base": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+ "verdict": "PASS",
+ "summary": "PASS. Opus O, T-052 T2, round 1 (full). No BLOCKER, no MAJOR, one MINOR (F-T-052-1280, the time of the token door's 404). 1640 replies for calls of pairs ended 49 hours before equal those for an id that never was in status, body and headers (Date left out), for both sides, eight stored forms of a call, nine ways to end a pair, old app headers and another sign-in; no row changes and LiveKit is not asked. 1960 replies for open pairs and pairs ended 47 hours before are byte-identical to those with the base's answer. The rule agrees with an independent model and with the report rule over 42000 (call, viewer, line) cases. Everything dueForChatEraseSql names is unknown to each party who can still sign in. Deleting the row, moving the line, or both, before every statement of each door gives only the usual reply or 404, or the usual 503 for a live ring that S5 never takes. 17 faults planted one at a time, each shown as loaded: 15 are red in the new tests, the other two in older tests.",
+ "findings": [
+  {
+   "id": "F-T-052-1280",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+   "line": 28,
+   "title": "The token door answers an old call measurably later than an id that never was",
+   "evidence": "[ordinary mistake] mintPrecheck reads the snapshot (one statement), and only for a row that exists a second statement with callKnownSql; an unknown id is refused after the first. 3000 turns in rotating order on loopback: median 2.449 ms (old) against 1.646 (never) and 1.665 (row erased) in the first half, 3.270 against 2.210 and 2.216 in the second. The read and action doors differ by about 0.1 ms only (300 turns each). Status, body and headers are equal, so no accepted behaviour is broken. What it could tell: once S5 erases rows, a party who kept the id could tell 'row still there' from 'row erased', and a pair ended only by a suspension is never erased, so a suspension could in principle be told from a block or a deletion. The token limit of 20 a minute and network noise make it slow, not impossible; it was measured on loopback only. Fix idea: read `known` in the first statement (readMintSnapshot, or one select that gives both), so both 404s cost one round trip.",
+   "test": "YAARIAN_TEST_DATABASE=yaarian_t052t2o_test npm run test -w @yaarian/backend -- --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache time.probe",
+   "decision": null
+  }
+ ]
+}

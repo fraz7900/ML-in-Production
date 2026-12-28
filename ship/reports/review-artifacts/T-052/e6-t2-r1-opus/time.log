@@ -1,0 +1,19 @@
+
+> test
+> vitest run --config ../../../../data/t052-t2-o/config.mjs --no-fsModuleCache time.probe
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+TIME first half old: p25 2.222 median 2.449 p75 2.865 ms
+TIME first half erased: p25 1.496 median 1.665 p75 1.983 ms
+TIME first half never: p25 1.482 median 1.646 p75 1.966 ms
+TIME second half old: p25 2.400 median 3.270 p75 3.850 ms
+TIME second half erased: p25 1.656 median 2.216 p75 2.618 ms
+TIME second half never: p25 1.635 median 2.210 p75 2.611 ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  00:01:38
+   Duration  23.50s (tests 96%, transform 3%, import 2%)
+

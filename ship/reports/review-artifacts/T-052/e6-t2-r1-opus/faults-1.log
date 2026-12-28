@@ -1,0 +1,188 @@
+=== none
+      Tests  22 passed (22)
+=== base
+LOADED base: /safety/erase/ended.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 248ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 162ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 157ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 185ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 183ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 161ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 167ms
+     × knows the call again, for both, after the caller's suspension is lifted 119ms
+     × knows the call again, for both, after the callee's suspension is lifted 151ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 264ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 127ms
+     × does not count the viewer's own suspension 109ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 140ms
+     × answers a practice call of the same two people as before, 49 hours after a block 143ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 110ms
+     × answers 404 at once for an old ended call whose pair key and row are held 131ms
+     × asks LiveKit nothing and stores no participant for an old call at the token door 186ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 139ms
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: 49 hours, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: read, caller: expected 200 to be 404 // Object.is equality
+AssertionError: expected [ true, true ] to deeply equal [ true, false ]
+AssertionError: the new pair is open, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: caller: expected [ 403, '{"error":"not_accepted"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: accept: expected [ 409, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  18 failed | 4 passed (22)
+=== for-good-only
+LOADED for-good-only: /safety/erase/ended.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 261ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 132ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 121ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 114ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 109ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 104ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 178ms
+     × knows the call again, for both, after the caller's suspension is lifted 152ms
+     × knows the call again, for both, after the callee's suspension is lifted 161ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 167ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 159ms
+     × changes nothing for a suspended viewer: the gate at the session answers first 161ms
+     × does not count the viewer's own suspension 150ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 148ms
+     × answers a practice call of the same two people as before, 49 hours after a block 159ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 159ms
+     × answers 404 at once for an old ended call whose pair key and row are held 187ms
+     × asks LiveKit nothing and stores no participant for an old call at the token door 153ms
+     × the action door answers 404 when the ringing call is deleted between the look and the lock 195ms
+     × the action door answers 404 when the ended call is deleted between the look and the lock 119ms
+     × the token door answers 404 when the accepted call is deleted between the look and the lock 156ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 159ms
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+Error: accept failed
+Error: accept failed
+AssertionError: accept: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  22 failed (22)
+=== removed-only
+LOADED removed-only: /safety/erase/ended.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 185ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 108ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 108ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 95ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 103ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 106ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 104ms
+     × knows the call again, for both, after the caller's suspension is lifted 101ms
+     × knows the call again, for both, after the callee's suspension is lifted 107ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 97ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 100ms
+     × changes nothing for a suspended viewer: the gate at the session answers first 96ms
+     × does not count the viewer's own suspension 96ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 95ms
+     × answers a practice call of the same two people as before, 49 hours after a block 94ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 101ms
+     × answers 404 at once for an old ended call whose pair key and row are held 98ms
+     × asks LiveKit nothing and stores no participant for an old call at the token door 110ms
+     × the action door answers 404 when the ringing call is deleted between the look and the lock 128ms
+     × the action door answers 404 when the ended call is deleted between the look and the lock 79ms
+     × the token door answers 404 when the accepted call is deleted between the look and the lock 91ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 96ms
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+Error: accept failed
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+Error: accept failed
+Error: accept failed
+AssertionError: accept: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  22 failed (22)
+=== viewer-is-other
+LOADED viewer-is-other: /safety/erase/ended.ts
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 159ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 150ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 122ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 130ms
+     × knows the call again, for both, after the caller's suspension is lifted 119ms
+     × knows the call again, for both, after the callee's suspension is lifted 158ms
+     × does not count the viewer's own suspension 114ms
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: expected [ false, true ] to deeply equal [ true, false ]
+      Tests  7 failed | 15 passed (22)
+=== caller-is-other
+LOADED caller-is-other: /safety/erase/ended.ts
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 166ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 150ms
+     × knows the call again, for both, after the callee's suspension is lifted 137ms
+     × does not count the viewer's own suspension 124ms
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: expected [ false, false ] to deeply equal [ true, false ]
+      Tests  4 failed | 18 passed (22)
+=== any-friendship
+LOADED any-friendship: /safety/erase/ended.ts
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 268ms
+AssertionError: the new pair is open, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+      Tests  1 failed | 21 passed (22)
+=== no-line-known
+LOADED no-line-known: /safety/erase/ended.ts
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 536ms
+AssertionError: no line, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+      Tests  1 failed | 21 passed (22)
+=== strict
+LOADED strict: /safety/erase/ended.ts
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 598ms
+AssertionError: on the line, caller: expected [ 404, 404, 404 ] to deeply equal [ 200, 200, 403 ]
+      Tests  1 failed | 21 passed (22)
+=== clock
+LOADED clock: /safety/erase/ended.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 404ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 262ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 229ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 231ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 323ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 282ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 209ms
+     × knows the call again, for both, after the caller's suspension is lifted 250ms
+     × knows the call again, for both, after the callee's suspension is lifted 258ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 550ms
+     × does not count the viewer's own suspension 208ms
+     × answers a practice call of the same two people as before, 49 hours after a block 283ms
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: 49 hours, the job stood still, caller: expected [ 404, 404, 404 ] to deeply equal [ 200, 200, 403 ]
+AssertionError: expected [ true, true ] to deeply equal [ true, false ]
+AssertionError: caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+      Tests  12 failed | 10 passed (22)

@@ -1,0 +1,114 @@
+=== open-counts
+LOADED open-counts: /safety/erase/ended.ts
+      Tests  22 passed (22)
+=== read-off
+LOADED read-off: /calls/routes.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 498ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 280ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 259ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 304ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 281ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 281ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 303ms
+     × knows the call again, for both, after the caller's suspension is lifted 232ms
+     × knows the call again, for both, after the callee's suspension is lifted 248ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 495ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 222ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 219ms
+     × answers a practice call of the same two people as before, 49 hours after a block 261ms
+     × answers 404 at once for an old accepted call whose pair key and row are held 218ms
+     × answers 404 at once for an old ended call whose pair key and row are held 221ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 181ms
+AssertionError: caller: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], …(2) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 404, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: 49 hours, caller: expected [ 200, 404, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: read, caller: expected 200 to be 404 // Object.is equality
+AssertionError: the new pair is open, caller: expected [ 200, 404, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: caller: expected [ 200, 404, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: read, caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: caller: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  16 failed | 6 passed (22)
+=== action-terminal-only
+LOADED action-terminal-only: /calls/terminal.ts
+     × answers 404 at once for an old accepted call whose pair key and row are held 143ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 99ms
+AssertionError: action, caller: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: accept: expected [ 409, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  2 failed | 20 passed (22)
+=== action-live-only
+LOADED action-live-only: /calls/terminal.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 248ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 222ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 237ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 362ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 276ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 284ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 281ms
+     × knows the call again, for both, after the caller's suspension is lifted 246ms
+     × knows the call again, for both, after the callee's suspension is lifted 286ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 573ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 194ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 276ms
+     × answers a practice call of the same two people as before, 49 hours after a block 320ms
+     × answers 404 at once for an old ended call whose pair key and row are held 257ms
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: 49 hours, caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: action, caller: expected 200 to be 404 // Object.is equality
+AssertionError: the new pair is open, caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: caller: expected [ 404, 200, 404 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: action, caller: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  14 failed | 8 passed (22)
+=== token-late
+LOADED token-late: /rooms/mint-precheck.ts
+     × after a block by the caller: known at 47 hours, unknown at every door at 49, and a report agrees 400ms
+     × after a block by the callee: known at 47 hours, unknown at every door at 49, and a report agrees 321ms
+     × after a removal in SQL: known at 47 hours, unknown at every door at 49, and a report agrees 294ms
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 255ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 253ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 223ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 204ms
+     × knows the call again, for both, after the caller's suspension is lifted 163ms
+     × knows the call again, for both, after the callee's suspension is lifted 198ms
+     × measures by the stored line, knows a call that ended on it, and knows no ended pair without a line 480ms
+     × answers an old call exactly as an id that never was, after the same earlier refusals 193ms
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 152ms
+     × answers a practice call of the same two people as before, 49 hours after a block 166ms
+     × answers 404 at once for an old ended call whose pair key and row are held 155ms
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 117ms
+AssertionError: caller: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ …(3) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 404, 404, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: 49 hours, caller: expected [ 404, 404, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: token, caller: expected 403 to be 404 // Object.is equality
+AssertionError: the new pair is open, caller: expected [ 404, 404, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: caller: expected [ 404, 404, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: token, caller: expected [ 403, '{"error":"not_accepted"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+AssertionError: caller: expected [ 403, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  15 failed | 7 passed (22)
+=== token-after-due
+LOADED token-after-due: /rooms/mint-precheck.ts
+     × gives 404 and writes nothing for a ring left over from before the line; the sweep still expires it 108ms
+AssertionError: caller: expected [ 403, '{"error":"ring_expired"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 21 passed (22)
+=== no-1001
+LOADED no-1001: /calls/routes.ts
+      Tests  22 passed (22)
+=== lockcall-gone-loud
+LOADED lockcall-gone-loud: /calls/routes.ts
+     × the token door answers 404 when the accepted call is deleted between the look and the lock 205ms
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+      Tests  1 failed | 21 passed (22)

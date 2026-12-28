@@ -1,0 +1,28 @@
+=== for-good-only
+LOADED for-good-only: /safety/erase/ended.ts
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 246ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 186ms
+     × knows the call again, for both, after the caller's suspension is lifted 165ms
+     × knows the call again, for both, after the callee's suspension is lifted 177ms
+     × does not count the viewer's own suspension 181ms
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: expected [ true, true ] to deeply equal [ true, false ]
+      Tests  5 failed | 17 passed (22)
+=== removed-only
+LOADED removed-only: /safety/erase/ended.ts
+     × after the caller's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 174ms
+     × after the callee's deletion: known at 47 hours, unknown at every door at 49, and a report agrees 170ms
+     × after the caller's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 140ms
+     × after the callee's suspension: known at 47 hours, unknown at every door at 49, and a report agrees 134ms
+     × knows the call again, for both, after the caller's suspension is lifted 123ms
+     × knows the call again, for both, after the callee's suspension is lifted 125ms
+     × does not count the viewer's own suspension 101ms
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: callee: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: caller: expected [ [ 200, …(1) ], [ 200, …(1) ], …(1) ] to deeply equal [ …(3) ]
+AssertionError: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+AssertionError: expected [ true, true ] to deeply equal [ true, false ]
+      Tests  7 failed | 15 passed (22)

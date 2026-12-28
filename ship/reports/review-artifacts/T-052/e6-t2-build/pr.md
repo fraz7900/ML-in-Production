@@ -31,11 +31,15 @@ block the token door now answers 404 `not_found` instead of 403. The assertion c
 ## Tests
 
 `src/t2-old-calls.test.ts` (22 tests). The red commit came first (17 of its 21 tests failed on the base). At this head
-`src/calls`, `src/rooms`, `src/safety`, the lock-site scans and the `t1-` tests passed, as did typecheck and lint.
+the whole server suite passed (3,677 passed, 10 skipped), as did typecheck and lint.
 The "viewer's own suspension" test asks the SQL rule directly, because the session gate hides that case from the routes.
 
 ## Size
 
-333 added lines: 24 of source and 309 of tests. That is above the slice's limit of 250 (270 allowed).
+333 added lines: 24 of source and 309 of tests. That is above the slice's limit of 250; accepted by the orchestrator, because nearly all of it is tests.
+
+## Known, not repaired here
+
+F-T-052-1280 (MINOR): the token door answers an old call about a millisecond later than an unknown id, because it asks the database twice. It tells nothing while no call is erased; slice S5, which begins to erase calls, brings both answers to one read first.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
