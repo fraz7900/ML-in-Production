@@ -53,7 +53,13 @@ describe("T-056 A5: the settings for files", () => {
     expect(word({ FILES, ...LIMITS })).toBe("startup_failed");
   });
 
-  it.each(["0", "-1", "1.5", "", "many"])("refuses a limit of %j, also while off", (value) => {
+  it("takes the largest safe integer as a limit", () => {
+    for (const name of LIMIT_NAMES) expect(read({ [name]: "9007199254740991" })[name]).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  // F-T-056-260: the text itself is held, because 0.99999999999999999 becomes the number 1.
+  it.each(["0", "-1", "1.5", "", "many", "0.99999999999999999", "1.0", "1e3", "0x10", " 5", "05", "+5",
+    "9007199254740993"])("refuses a limit of %j, also while off", (value) => {
     for (const name of LIMIT_NAMES) {
       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMITS, [name]: value }), name).toBe("startup_failed");
     }
@@ -122,7 +128,8 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
   afterAll(async () => { await suite?.close(); });
 
   it("is used by nobody, reports an idle connection that breaks, and stays its owner's to close", async () => {
-    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_files");
+    // Not the production name: files-off.test.ts looks for that one in the whole database (F-T-056-261).
+    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_test_handed_in");
     const lines: string[] = [];
     const shared = suite.pool;
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, log: (line) => lines.push(line),
@@ -142,7 +149,7 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
       expect(files.ended).toBe(false);
     } finally {
       await app.close();
-      await files.end();
+      if (!files.ended) await files.end();
     }
   }, 40_000);
 
