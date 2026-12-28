@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-sp2/old/projects/yaarian/services/backend
+
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 8389ms
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+   Start at  09:41:16
+   Duration  9.53s (tests 93%, transform 5%, import 2%)
+

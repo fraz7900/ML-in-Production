@@ -1,0 +1,33 @@
+import { HttpError } from "../http.js";
+import { deadlineAfter } from "./deadline.js";
+import { lookupSession } from "./session-lookup.js";
+export const isBarred = ({ status }) => status === "suspended" || status === "banned";
+// The second look has a time of its own: a v3 reply is held until its budget is spent, and another may have waited its
+// out. It runs on 401 only, which concerns nobody but the person who asks.
+const SECOND_LOOK_MS = 1_000;
+// Only a request that passed the sign-in is here: nobody learns a status by guessing keys.
+const signedIn = new WeakMap();
+export function markSignedIn(request, session) {
+    signedIn.set(request, session.tokenHash);
+    return session;
+}
+/**
+ * The reply for an error. A 401 found after the sign-in may mean no more than "not active at this moment", so the
+ * session is read once more. Where that does not show that the sign-in is over, the app must keep its key: 403, or 503
+ * to try again (active again, or not to be read).
+ */
+export async function secondLook(pool, request, error) {
+    const tokenHash = signedIn.get(request);
+    if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined)
+        return error;
+    try {
+        const session = await lookupSession(pool, tokenHash, deadlineAfter(SECOND_LOOK_MS));
+        if (!session || session.status === "closed")
+            return error;
+        return isBarred(session) ? new HttpError(403, "suspended") : new HttpError(503, "internal");
+    }
+    catch {
+        // Not knowing is not "signed out". The 503 is the request's logged error.
+        return new HttpError(503, "internal");
+    }
+}

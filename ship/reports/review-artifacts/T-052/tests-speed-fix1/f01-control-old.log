@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-sp2/old/projects/yaarian/services/backend
+
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 55ms
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests
+ ↓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5076ms
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 6466ms
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it)
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused
+ ↓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 657ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 459ms
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people, counting for its ten only 1946ms
+ ↓ src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+
+ Test Files  4 passed (4)
+      Tests  6 passed | 47 skipped (53)
+   Start at  09:38:48
+   Duration  10.59s (tests 90%, transform 5%, import 5%)
+

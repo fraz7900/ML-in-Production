@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-sp2/new/projects/yaarian/services/backend
+
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ × src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 35ms
+   → expected [ 'busy', 'unsure' ] to include 'done'
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 452ms
+ × src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 375ms
+   → expected [ 'busy', 'unsure' ] to include 'done'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected [ 'busy', 'unsure' ] to include 'done'
+ ❯ nothingDone src/staff/command.test.ts:119:32
+    117|   const TRIES = 5;
+    118|   async function nothingDone(answer: unknown, accountId: string) {
+    119|     expect(["busy", "unsure"]).toContain((answer as { answer: string }…
+       |                                ^
+    120|     expect([await status(accountId), await lines(accountId)]).toEqual(…
+    121|   }
+ ❯ src/staff/command.test.ts:137:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+AssertionError: expected [ 'busy', 'unsure' ] to include 'done'
+ ❯ nothingDone src/staff/command.test.ts:119:32
+    117|   const TRIES = 5;
+    118|   async function nothingDone(answer: unknown, accountId: string) {
+    119|     expect(["busy", "unsure"]).toContain((answer as { answer: string }…
+       |                                ^
+    120|     expect([await status(accountId), await lines(accountId)]).toEqual(…
+    121|   }
+ ❯ src/staff/command.test.ts:253:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 7 skipped (10)
+   Start at  09:39:18
+   Duration  2.07s (tests 67%, transform 21%, import 11%)
+
