@@ -1,5 +1,6 @@
 // T-052 S6b2a: `erase check` and `erase dry-run`: what they count, when check fails, and that they only read.
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { Pool } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -264,6 +265,10 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       expect((await erase("dry-run")).lines[5], age)
         .toBe(`kind=calls calls=0 participants=0 held=1 waiting_for_room=${waiting}`);
     }
+    // F-T-052-2000: two kinds of room work hold the one call; it is counted once.
+    await sql(`INSERT INTO room_provisioning (call_id, kind, nonce, state, started_at)
+      VALUES ('c_f_acct_r_b1', 'repair', 'c_f_acct_r_b1', 'released', now() - interval '61 minutes')`);
+    expect((await erase("check")).lines[4]).toContain(" waiting_for_room=1 ");
   });
 
   // F-T-052-1820: the room is not what keeps a live call, so no room work excuses it.
@@ -280,10 +285,20 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
   it("names the day on which each deleted account is due to be finished, with how many", async () => {
     const noon = new Date().setUTCHours(12, 0, 0, 0);
     const at = (days: number) => new Date(noon - days * 86_400_000);
-    for (const [id, days] of [["one", 10], ["two", 10], ["over", 40]] as const) await closed(id, at(days));
+    for (const [id, days] of [["one", 10], ["two", 10], ["over", 40], ["finished", 40]] as const) await closed(id, at(days));
+    // F-T-052-2000: a finished account does not count in its day.
+    expect(await eraseProfileStep(world.pool, "finished")).toBe(true);
+    await sql("UPDATE accounts SET erased_at = now() WHERE id = 'finished'");
     const day = (days: number) => new Date(at(days).getTime() + 720 * 3_600_000).toISOString().slice(0, 10);
     expect((await erase("check")).lines.filter((line) => line.startsWith("account_day=")))
       .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${day(10)} accounts=2`]);
+    // F-T-052-2000: a sign-in hash is old from an hour after its end, not from its end.
+    await sql(`INSERT INTO account_erasures (account_id, asked_at, due_at, sign_in_hash, sign_in_kept_until)
+      SELECT id, closed_at, closed_at, id, now() FROM accounts WHERE id = 'one'`);
+    for (const [ago, old] of [["59 minutes", 0], ["61 minutes", 1]] as const) {
+      await sql("UPDATE account_erasures SET sign_in_kept_until = now() - $1::interval", [ago]);
+      expect((await erase("check")).lines[0], ago).toContain(` old_hashes=${old} `);
+    }
   });
 
   // F-T-052-1880, -1920: each kind has rows that count and rows that do not, and its own age of the oldest.
@@ -319,13 +334,17 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
   it("counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock", async () => {
     await seed("o", 1, 100);
     await sql("UPDATE erase_line SET line = clock_timestamp() - interval '30 days'");
-    expect((await erase("check")).lines[0]).toMatch(/due=0 late=1 old_hashes=0 waiting_for_clock=true /);
+    // F-T-052-2000: 30 days back, the line would move 720 - 48 hours.
+    expect((await erase("check")).lines[0]).toMatch(/ would_move_hours=672\.0 due=0 late=1 old_hashes=0 waiting_for_clock=true /);
     // F-T-052-1921: while the loop waits, nothing is erased now; the counts are those of the turn after `go-on`.
     const dry = await erase("dry-run");
     expect([dry.code, ...dry.lines.slice(0, 3)]).toEqual([1,
       "status=erase_waits_for_clock reason=clock_ahead now=nothing", "after_go_on:", "due_chats=1 due_messages=1"]);
     const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_for_clock=true$/.exec(dry.lines[3]!)!;
     expect(Date.parse(countedTo!) - Date.parse(line!)).toBeGreaterThan(27 * 86_400_000);
+
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '12 hours'"); // F-T-052-2000: behind
+    expect((await erase("check")).lines[0]).toMatch(/ waiting_for_clock=true /);
 
     await sql("DELETE FROM erase_line");
     expect(await erase("dry-run")).toEqual({ code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] });
@@ -376,7 +395,8 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     }
     expect(late((await running).lines)).toEqual(["0", "0"]);
     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); // both hours have passed by now
-    expect(texts.filter((text) => text.includes("clock_timestamp()"))).toEqual([]);
+    // F-T-052-2000: nor now(), which is the start of the transaction and not of the statement.
+    expect(texts.filter((text) => /(clock_timestamp|\bnow)\(\)/.test(text))).toEqual([]);
     expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
   });
 
@@ -436,7 +456,8 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
   // F-T-052-1881: a cut connection emits on its client; without a listener the process ends in a raw error.
   it.each(["check", "dry-run"] as const)("ends %s in erase_failed alone when its connection is cut as it reads", async (command) => {
     const url = new URL(world.pool.options.connectionString!);
-    const name = `report_cut_${command}`;
+    // F-T-052-2010: pg_stat_activity is of the whole server, where another copy of this suite may run.
+    const name = `report_cut_${command}_${randomUUID().slice(0, 8)}`;
     url.searchParams.set("application_name", name);
     const holder = await world.pool.connect();
     let child: ReturnType<typeof spawn> | undefined;
@@ -450,7 +471,8 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       child.stderr!.on("data", (data) => { err += data; });
       const ended = new Promise((done) => child!.on("close", done));
       await vi.waitFor(async () => expect(await sql(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity
-        WHERE application_name = $1 AND wait_event_type = 'Lock'`, [name])).toHaveLength(1), { timeout: 10_000 });
+        WHERE application_name = $1 AND datname = current_database() AND wait_event_type = 'Lock'`, [name]))
+        .toHaveLength(1), { timeout: 10_000 });
       expect([await ended, out, err]).toEqual([1, "", "erase_failed\n"]);
     } finally {
       child?.kill();
