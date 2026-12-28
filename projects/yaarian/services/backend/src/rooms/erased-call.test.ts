@@ -11,7 +11,7 @@ import { createWorld, insertJoin, joinedEvent, postSigned, type World } from "..
 import { idleMedia } from "../pair-lock-harness.js";
 import type { Services } from "../services.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { joinChecker, retryInbox } from "./join-check.js";
+import { joinChecker, removeUncheckable, retryInbox } from "./join-check.js";
 import { liveKitMedia, type Media, type RoomInfo } from "./media.js";
 import { sweepPass } from "./sweep.js";
 import { buildWebhookApp } from "./webhook.js";
@@ -173,8 +173,127 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
     }
   });
 
+  const pending = async () => (await db.pool.query("SELECT kind FROM livekit_inbox WHERE state = 'pending'")).rows;
+  const refused = async () => { throw new Error("removal refused"); };
+
+  it("closes an erased call's room after a join alone, and again when a room of that name is made again", async () => {
+    const w = await world();
+    const fake = media();
+    let present: Array<{ identity: string; sid: string }> = [];
+    fake.participants = async () => present;
+    fake.remove = async (_name, identity) => { present = present.filter((p) => p.identity !== identity); };
+    const on = services(fake);
+    const web = await listener(on);
+    try {
+      // Two people are inside: one join event the first time, one for each the second time.
+      for (const [sid, events] of [[w.sid, 1], [`RM_${randomUUID()}`, 2]] as const) {
+        rooms = [{ ...listed(w), sid }];
+        const joins = [w.identity.callee, w.identity.caller].map((identity) =>
+          ({ ...joinedEvent(w, `PA_${randomUUID()}`, identity), room: { name: w.id, sid } }));
+        present = joins.map((join) => join.participant);
+        for (const join of joins.slice(0, events)) expect((await web.send(join)).status).toBe(204);
+        expect(await pending()).toEqual([{ kind: "room_started" }]);
+        await retryInbox(on);
+        expect(rooms).toEqual([]);
+        expect(await pending()).toEqual([]);
+      }
+    } finally { await web.app.close(); }
+  });
+
+  it("stores the refused removal of an erased call's participant and makes it after a restart", async () => {
+    const w = await world();
+    const join = joinedEvent(w, `PA_${randomUUID()}`);
+    const fake = media();
+    let present = [join.participant];
+    fake.participants = async () => present;
+    fake.remove = refused;
+    const web = await listener(services(fake));
+    try { expect((await web.send(join)).status).toBe(204); } finally { await web.app.close(); }
+    expect(await state(join.id)).toMatchObject({ state: "pending", work: "remove", attempts: 1 });
+    // The room stays listed, so that the removal itself has to be made.
+    fake.close = async () => undefined;
+    fake.remove = async () => { present = []; };
+    await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_timestamp()");
+    await retryInbox(services(fake));
+    expect(present).toEqual([]);
+    expect(await state(join.id)).toMatchObject({ state: "done" });
+  });
+
+  it("stores a swept participant of an erased call that cannot be removed", async () => {
+    const w = await world();
+    const item = { id: `swp_${randomUUID()}`, roomName: w.id, roomSid: w.sid, identity: w.identity.callee, participantSid: "PA_swept" };
+    const fake = media();
+    fake.participants = async () => [{ identity: item.identity, sid: item.participantSid }];
+    fake.remove = refused;
+    const retained: unknown[] = [];
+    await removeUncheckable(services(fake), item, undefined, (kept) => { retained.push(kept); });
+    expect(retained).toEqual([]);
+    expect(await state(item.id)).toMatchObject({ state: "pending", work: "remove" });
+  });
+
+  it("keeps the swept removals of an erased call's participant when two fail closed at once", async () => {
+    const w = await world();
+    const target = { roomName: w.id, roomSid: w.sid, identity: w.identity.callee, participantSid: "PA_twice" };
+    const ids = [`swp_${randomUUID()}`, `swp_${randomUUID()}`];
+    await db.pool.query(`INSERT INTO livekit_inbox (event_id, kind, work, event_created_at, room_name, room_sid, identity, participant_sid)
+      SELECT id, 'participant_joined', 'remove', 0, $2, $3, $4, $5 FROM unnest($1::text[]) AS id`,
+    [ids, target.roomName, target.roomSid, target.identity, target.participantSid]);
+    const fake = media();
+    let present = [{ identity: target.identity, sid: target.participantSid }];
+    fake.participants = async () => present;
+    fake.remove = refused;
+    // Holds a look for the other removal until both have looked, or until nobody else comes.
+    let looked = 0;
+    let release!: () => void;
+    const both = new Promise<void>((resolve) => { release = resolve; });
+    const original = database.one;
+    const hook = vi.spyOn(database, "one").mockImplementation(async (client, sql, args) => {
+      const row = await original(client, sql, args);
+      if (sql.includes("event_id <> $1 AND room_sid")) {
+        if (++looked === 2) release();
+        await Promise.race([both, delay(700)]);
+      }
+      return row as never;
+    });
+    try { await Promise.all(ids.map((id) => removeUncheckable(services(fake), { id, ...target }))); } finally { hook.mockRestore(); }
+    expect(await pending()).toHaveLength(2);
+    present = [];
+    await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_timestamp()");
+    await retryInbox(services(fake));
+    expect(await pending()).toEqual([]);
+  });
+
+  it.each([{ removals: 12, perPass: 3 }, { removals: 0, perPass: 10 }])(
+    "decides joins before older erased rooms, behind $removals refused removals", async ({ removals, perPass }) => {
+      const w = await world(false);
+      await db.pool.query(`INSERT INTO livekit_inbox (event_id, kind, work, event_created_at, room_name, room_sid, identity, participant_sid)
+        SELECT 'fail_' || n, 'participant_joined', 'remove', 0, $1, $2, 'member_' || n, 'sid_' || n FROM generate_series(1, $3::int) n`,
+      [w.id, w.sid, removals]);
+      const names = Array.from({ length: 5 }, () => newOpaqueId("call"));
+      await db.pool.query("INSERT INTO call_refs (id) SELECT unnest($1::text[])", [names]);
+      await db.pool.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, retry_at)
+        SELECT id, 'room_started', 0, id, 'old_room', clock_timestamp() - interval '1 hour' FROM unnest($1::text[]) AS id`, [names]);
+      for (let i = 0; i < 20; i += 1) await insertJoin(db.pool, w);
+      const count = async (where: string) => (await db.pool.query(`SELECT 1 FROM livekit_inbox WHERE ${where}`)).rowCount;
+      const decided = () => count("kind = 'participant_joined' AND work = 'check' AND state = 'done'");
+      const fake = media();
+      fake.participants = async () => Array.from({ length: removals }, (_, i) => ({ identity: `member_${i + 1}`, sid: `sid_${i + 1}` }));
+      let decidedBeforeRemoval: number | null | undefined;
+      fake.remove = async () => { decidedBeforeRemoval ??= await decided(); await refused(); };
+      for (const pass of [1, 2]) {
+        await retryInbox(services(fake));
+        expect(await decided()).toBe(pass * perPass);
+        // The failed removals are due again, as after a pass that lasted longer than their pause.
+        await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_timestamp() WHERE work = 'remove'");
+      }
+      expect(decidedBeforeRemoval).toBe(removals ? 1 : undefined);
+      expect(await count("kind = 'room_started' AND state = 'pending' AND attempts = 0")).toBe(5);
+    });
+
   it.each(["own_calls", "exclusive"] as const)("in %s, ignores unknown names and budgets erased rooms in the sweep", async (scope) => {
-    const [a, b, duplicate] = await Promise.all([world(), world(), world()]);
+    // The doubled name sorts first, so that a sweep that took it would take it in the first pass.
+    const [duplicate, a, b] = (await Promise.all([world(), world(), world()]))
+      .sort((x, y) => (x.id < y.id ? -1 : 1)) as [World, World, World];
     const unknown = { name: newOpaqueId("call"), sid: `RM_${randomUUID()}`, metadata: "" };
     rooms.push(unknown, { ...listed(duplicate), sid: `RM_${randomUUID()}` });
     const on = services(media(), scope);
@@ -214,7 +333,7 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
     fake.remove = async () => { order.push("remove"); present = false; };
     await retryInbox(services(fake));
     expect(present).toBe(false);
-    expect(order.slice(0, 2)).toEqual(["remove", "erased"]);
+    expect(order.slice(0, 2)).toEqual(["erased", "remove"]);
     expect(await state(join.id)).toMatchObject({ state: "done" });
   });
 
@@ -263,11 +382,13 @@ describe.skipIf(skipDbTests)("rooms whose calls were erased", () => {
   it("closes an erased call's name in the real LiveKit container", async () => {
     const w = await world();
     const live = liveKitMedia(db.config);
-    await live.open(w.id, "late-create");
+    const first = await live.open(w.id, "late-create");
     try {
       expect(await live.probe(w.id)).not.toBeNull();
       await sweepPass(services(live));
       expect(await live.probe(w.id)).toBeNull();
+      // A room made again under the name has another SID: the closing of a join is stored once per SID.
+      expect(await live.open(w.id, "late-create")).not.toBe(first);
     } finally { await live.close(w.id, []); }
   }, 30_000);
 });
