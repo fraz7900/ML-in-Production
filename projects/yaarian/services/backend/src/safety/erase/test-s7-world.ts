@@ -115,15 +115,17 @@ export async function world(seed: number) {
     await runSmallCleanOnce(job, warn);
     failed();
     if (going) {
-      // At rest, what a server that starts now says. A call never ended is late; one that only room work holds waits.
+      // At rest, what a server that starts now says; it asks its questions before it works, so the rows are read first.
+      // §3: "erase_late (a chat 60 hours after its end; an account 24 hours before its day)": no exception for an
+      // account, so a held room adds its own word and takes none away. A call that only room work holds waits.
+      const asked = await db.snap();
       words.length = 0;
       await freshLoop().tick();
       failed();
-      const late = [...m.calls.values()].some((c) => c.live && m.endedFor(c.pair, H.late));
-      // Either word is right for an account that its day finds held by a room or by a code that has just ended.
-      const open = [...m.deleted].some(([account, at]) => m.v >= at + H.accountLate && (m.held(account)
-        || [...m.codes.values()].some((c) => c.after === account && m.v >= c.expires && m.v < c.expires + H.smallLate)));
-      if (late || !open) expect(words.includes("erase_late"), `${say()} erase_late: said, or not said`).toBe(late);
+      const late = [...m.calls.values()].some((c) => c.live && m.endedFor(c.pair, H.late))
+        || [...m.deleted].some(([account, at]) => m.v >= at + H.accountLate - 0.001    // the hours are sums of fractions
+          && asked.get("accounts")!.get(account)!.erased_at === null);
+      expect(words.includes("erase_late"), `${say()} erase_late: said, or not said`).toBe(late);
       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pair, H.promise))) {
         expect(words, `${say()} a held room and no word`).toContain("erase_waits_for_room");
       }

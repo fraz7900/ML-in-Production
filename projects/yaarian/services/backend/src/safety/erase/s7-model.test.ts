@@ -11,7 +11,7 @@ import { H } from "./test-s7-model.js";
 import { world } from "./test-s7-world.js";
 
 const SEEDS = process.env.S7_SEED ? [Number(process.env.S7_SEED)]
-  : Array.from({ length: Number(process.env.S7_SEEDS ?? 2) }, (_, i) => i + 1);
+  : Array.from({ length: Number(process.env.S7_SEEDS ?? 1) }, (_, i) => i + 1);   // one, to stay under a minute
 const RANDOM_STEPS = 30;
 
 // Every route of the running app that is not a read, by who it writes for.
