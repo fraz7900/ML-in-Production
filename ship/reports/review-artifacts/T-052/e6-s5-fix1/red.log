@@ -1,0 +1,156 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.erase-key.test.ts (12 tests | 11 failed) 2924ms
+   ❯ T-052: the erasing call step's key (12)
+     × refuses it outside the step: alone in a route 191ms
+     × refuses it outside the step: after a row lock 274ms
+     × refuses it outside the step: after the pair keys 310ms
+     × refuses it outside the step: before the pair keys 221ms
+     × refuses it outside the step: under another name 214ms
+     × refuses it in safety/routes.ts 217ms
+     × refuses it in calls/routes.ts 234ms
+     × refuses it in consent/off.ts 216ms
+     × refuses a db.ts in which the helper is not found 257ms
+     × refuses a helper that takes a shared key 203ms
+     × refuses a helper that takes (hi, lo) 246ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: alone in a route
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after a row lock
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after the pair keys
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: before the pair keys
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: under another name
+AssertionError: expected [] to deeply equal [ 'friends/planted.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "friends/planted.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:39:77
+     37|     ["under another name", 'const take = lockErasePair; await take(db,…
+     38|   ])("refuses it outside the step: %s", (_where, body) => {
+     39|     expect(eraseRules(production().set("friends/planted.ts", route(bod…
+       |                                                                             ^
+     40|   });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in safety/routes.ts
+AssertionError: expected [] to deeply equal [ 'safety/routes.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "safety/routes.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:47:82
+     45|     ["consent/off.ts", "await lockPairKeys("],
+     46|   ])("refuses it in %s", (file, at) => {
+     47|     expect(eraseRules(changed(file, at, `await lockErasePair(db, "x");…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in calls/routes.ts
+AssertionError: expected [] to deeply equal [ 'calls/routes.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "calls/routes.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:47:82
+     45|     ["consent/off.ts", "await lockPairKeys("],
+     46|   ])("refuses it in %s", (file, at) => {
+     47|     expect(eraseRules(changed(file, at, `await lockErasePair(db, "x");…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in consent/off.ts
+AssertionError: expected [] to deeply equal [ 'consent/off.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "consent/off.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:47:82
+     45|     ["consent/off.ts", "await lockPairKeys("],
+     46|   ])("refuses it in %s", (file, at) => {
+     47|     expect(eraseRules(changed(file, at, `await lockErasePair(db, "x");…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a db.ts in which the helper is not found
+AssertionError: expected [] to deeply equal [ 'db.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "db.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:53:33
+     51|   it("refuses a db.ts in which the helper is not found", () => {
+     52|     const sources = changed("db.ts", "function lockErasePair(", "const…
+     53|     expect(eraseRules(sources)).toEqual(["db.ts"]);
+       |                                 ^
+     54|   });
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes a shared key
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes (hi, lo)
+AssertionError: expected [] to deeply equal [ 'db.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "db.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:61:52
+     59|     ["(hi, lo)", ORDER, "GREATEST(a.lock_seq, b.lock_seq), LEAST(a.loc…
+     60|   ])("refuses a helper that takes %s", (_what, from, to) => {
+     61|     expect(eraseRules(changed("db.ts", from, to))).toEqual(["db.ts"]);
+       |                                                    ^
+     62|   });
+     63| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 1 passed (12)
+   Start at  05:59:41
+   Duration  3.14s (tests 97%, transform 2%)
+
