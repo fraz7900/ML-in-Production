@@ -133,7 +133,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       w.newLoop();
       await w.round();
       await w.block(one!, two!);
-      await w.advance(m.v + 30);
+      await w.advance(m.v + H.erase - 0.5);     // half an hour before anything of theirs may go
       await w.clock(25);
       w.newLoop();
       const stored = async () => (await rows("SELECT line FROM erase_line"))[0].line.getTime() as number;
