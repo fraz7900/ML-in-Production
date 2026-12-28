@@ -45,6 +45,8 @@ describe("F6b Part 2 static guards (550/538/539, 589/606)", () => {
     const matches: string[] = [];
     for (const file of files) {
       if (file.endsWith("/safety/erase/ended.ts")) continue;
+      // The map names columns and decides nothing. map.test.ts checks that it is plain data.
+      if (file.endsWith("/safety/erase/map.ts")) continue;
       const text = await readFile(file, "utf8");
       if (/\bremoved_at\b/.test(text) && /\bclosed_at\b/.test(text) && /\basked_at\b/.test(text)) {
         matches.push(file.slice(srcRoot.length));
