@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/staff/codes.test.ts (14 tests | 1 failed | 13 skipped) 15677ms
+   ❯ T-053 K3c1: linked invitations and closeForPerson (14)
+     ❯ makeInvitation (4)
+       × resolves an older closed account to the newest closed account of its line 12189ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line
+error: canceling statement due to statement timeout
+ ❯ ../../../../../../../../../node_modules/pg-pool/index.js:45:11
+ ❯ src/staff/codes.test.ts:41:5
+     39|
+     40|   afterEach(async () => {
+     41|     await suite.pool.query(process.env.FAULT === "noclear" ? "SELECT 1…
+       |     ^
+     42|       "TRUNCATE invitations, account_erasures, blocks, call_kind_restr…
+     43|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 skipped (14)
+   Start at  08:09:08
+   Duration  16.63s (tests 95%, transform 4%, import 2%)
+

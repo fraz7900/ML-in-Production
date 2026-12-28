@@ -1,0 +1,42 @@
+GREEN e queue.ts: a stop is not seen between two items
+   Tests  17 passed (17)
+GREEN f queue.ts: a stop is not seen between two kinds, nor after a pause
+   Tests  17 passed (17)
+RED   g all-queues.ts: a call step that must be tried again says nothing
+   × says erase_failed for a request and for a call that must be tried again, each by itself 466ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself
+GREEN h all-queues.ts: a batch of consent is taken as finished for this minute
+   Tests  17 passed (17)
+RED   i all-queues.ts: the marks are not used: each list from the start
+   × keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 391ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+RED   j ended.ts: an account that asked while barred is not in the narrowing
+   × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 92ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+RED   k ended.ts: the pairs of the second side are not in the narrowing
+   × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 53ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+RED   l ended.ts: removed pairs are not in the narrowing
+   × finishes 200 pairs behind one that always fails and one that waits for a room 2280ms
+   × pauses between two steps that did something, and not after an idle question 66ms
+   × keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 71ms
+   × shares the time of a minute between the kinds 69ms
+   × goes on behind an item that fails and behind a list that cannot be read 72ms
+   × says erase_failed for a request and for a call that must be tried again, each by itself 83ms
+   × gives the consent step its era: with another one nothing of consent goes, and it says so 79ms
+   × takes the consent step's not_due as nothing done and never as finished 56ms
+   × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 45ms
+   Tests  9 failed | 8 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands

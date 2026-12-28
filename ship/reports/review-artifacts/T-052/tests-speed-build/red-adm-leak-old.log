@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/admission.test.ts (3 tests | 1 failed | 2 skipped) 6698ms
+   × P4 one viewer can repeatedly reacquire their slot after each exit 6697ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ src/admission.test.ts:125:34
+    123|     for (let i = 0; i < 60; ++i) {
+    124|       const success = await f.consent(viewer, pair);
+    125|       expect(success.statusCode).toBe(200);
+       |                                  ^
+    126|       const invalid = await f.send(viewer, "PUT", path, { friendshipId…
+    127|       expect(invalid.statusCode).toBe(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  08:13:12
+   Duration  7.40s (tests 91%, transform 6%, import 3%)
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/build.test.ts (6 tests | 1 failed | 5 skipped) 3895ms
+   ❯ the built server (6)
+     × holds no test, test helper or seed file 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/build.test.ts > the built server > holds no test, test helper or seed file
+AssertionError: expected [ 'seed.js' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed.js",
++ ]
+
+ ❯ src/build.test.ts:93:110
+     91|     expect(files).toContain("index.js");
+     92|     expect(files).not.toContain("left-over.js");
+     93|     expect(files.filter((file) => /\.test\.|(^|\/)test-|harness|fixtur…
+       |                                                                                                              ^
+     94|   });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  08:49:56
+   Duration  4.62s (tests 86%, transform 9%, import 5%)
+

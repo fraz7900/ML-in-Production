@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 42 ms
+ ❯ src/safety/erase/consent-step.test.ts (14 tests | 1 failed) 52079ms
+   ❯ eraseConsentStep (T-052 S4) (14)
+     × is due only when the pair ended for good, by the line and by the database's clock 2972ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ Object.enabled src/test-call-ends.ts:56:35
+     54|     const { rows } = await pool.query<{ id: string }>(`UPDATE friendsh…
+     55|       WHERE account_a = $1 AND account_b = $2 RETURNING id`, [caller.a…
+     56|     const friendshipId = rows[0]!.id;
+       |                                   ^
+     57|     for (const one of [caller, callee]) {
+     58|       await send("POST", `/v1/friendships/${friendshipId}/messages`, o…
+ ❯ pair src/safety/erase/consent-step.test.ts:62:16
+ ❯ src/safety/erase/consent-step.test.ts:191:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  06:00:10
+   Duration  53.86s (tests 97%, transform 2%, import 1%)
+

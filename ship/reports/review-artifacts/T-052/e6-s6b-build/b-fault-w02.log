@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED late-pair-silent
+ ❯ src/safety/erase/loop-all.test.ts (21 tests | 4 failed) 11080ms
+   ❯ the erase loop, mode all (T-052 S6b1) (21)
+     × says erase_late for a consent from its time on, and not before 122ms
+     × says erase_late for a call from its time on, and not before 114ms
+     × says erase_late for a pair whose consent step answers not_due every minute 93ms
+     × says them while the clock waits, in the mode all only, and one question that fails hides no other 79ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before
+AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:227:40
+    225|     for (const [side, age, said] of [["early", hours - 1, []], ["late"…
+    226|       await make(`${kind.replaceAll(" ", "")}${side}`, age);
+    227|       expect(await words("all"), side).toEqual(said);
+       |                                        ^
+    228|     }
+    229|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute
+AssertionError: expected [] to deeply equal [ 'erase_late', 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:257:23
+    255|     await run.minute();
+    256|     await sql("DROP FUNCTION keep_row CASCADE");
+    257|     expect(run.words).toEqual(["erase_late", "erase_late"]);
+       |                       ^
+    258|   });
+    259|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says them while the clock waits, in the mode all only, and one question that fails hides no other
+AssertionError: expected [ 'erase_waits_for_clock', …(1) ] to deeply equal [ 'erase_waits_for_clock', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "erase_waits_for_clock",
+-   "erase_late",
+    "erase_waits_for_room",
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:269:32
+    267|       return world.pool.query(text, values);
+    268|     } } }) as Pool;
+    269|     expect(await words("all")).toEqual(["erase_waits_for_clock", "eras…
+       |                                ^
+    270|     expect(await words("all", broken))
+    271|       .toEqual(["erase_waits_for_clock", "erase_failed", "erase_late",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 17 passed (21)
+   Start at  08:33:26
+   Duration  11.91s (tests 94%, transform 4%, import 2%)
+

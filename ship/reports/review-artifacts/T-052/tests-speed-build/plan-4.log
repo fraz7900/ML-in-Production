@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+load ms 4712
+inForce ms 30
+calls 10 [
+  'BEGIN',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'SAVEPOINT staff_store',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'INSERT INTO staff_log (staff, action, ac',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'RELEASE SAVEPOINT staff_store',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'WITH barred AS (\n        SELECT x.id, x.',
+  'COMMIT'
+]
+after restore 10 string [
+  '0',  '1',  '2',  '3',  '4',  '5',  '6',  '7',  '8',  '9',
+  '10', '11', '12', '13', '14', '15', '16', '17', '18', '19',
+  '20', '21', '22', '23', '24', '25', '26', '27', '28', '29',
+  '30', '31', '32', '33', '34', '35', '36', '37', '38', '39',
+  '40', '41', '42', '43', '44', '45', '46', '47', '48', '49',
+  '50', '51', '52', '53', '54', '55', '56', '57', '58', '59',
+  '60', '61', '62', '63', '64', '65', '66', '67', '68', '69',
+  '70', '71', '72', '73', '74', '75', '76', '77', '78', '79',
+  '80', '81', '82', '83', '84', '85', '86', '87', '88', '89',
+  '90', '91', '92', '93', '94', '95', '96', '97', '98', '99',
+  ... 1688 more items
+] 9 0 d = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id))) END\n        ) END AS \"reporterBlocked\",\n        tot.total\n      FROM tot LEFT JOIN chosen c ON true ORDER BY lower(c.handle), c.id"
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:58:38
+   Duration  7.15s (tests 81%, transform 14%, import 5%)
+

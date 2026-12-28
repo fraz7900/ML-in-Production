@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+load ms 6317
+inForce ms 60
+root buffers hit 1933 read 0
+ Sort   rows 10 loops 1 removed 0 0 
+  Seq Scan accounts  rows 800 loops 1 removed 4200 0 CTE barred
+  Nested Loop   rows 10 loops 1 removed 0 0 
+   Aggregate   rows 1 loops 1 removed 0 0 
+    CTE Scan   rows 800 loops 1 removed 0 0 
+   Limit   rows 10 loops 1 removed 0 0 
+    Sort   rows 800 loops 1 removed 0 0 
+     CTE Scan   rows 800 loops 1 removed 0 0 
+   Seq Scan account_erasures  rows 0 loops 1 removed 0 0 SubPlan 3
+   Aggregate   rows 1 loops 10 removed 0 0 SubPlan 4
+    Hash Join   rows 5 loops 10 removed 0 0 
+     Seq Scan reports  rows 4000 loops 10 removed 0 0 
+     Hash   rows 1 loops 10 removed 0 0 
+      Bitmap Heap Scan accounts  rows 1 loops 10 removed 0 0 
+       BitmapOr   rows 0 loops 10 removed 0 0 
+        Bitmap Index Scan  accounts_pkey rows 1 loops 10 removed 0 0 
+        Bitmap Index Scan  accounts_by_line rows 1 loops 10 removed 0 0 
+   Result   rows 1 loops 10 removed 0 0 SubPlan 8
+    Hash Join   rows 5 loops 10 removed 0 0 CTE sent
+     Seq Scan reports  rows 4000 loops 10 removed 0 0 
+     Hash   rows 1 loops 10 removed 0 0 
+      Bitmap Heap Scan accounts  rows 1 loops 10 removed 0 0 
+       BitmapOr   rows 0 loops 10 removed 0 0 
+        Bitmap Index Scan  accounts_pkey rows 1 loops 10 removed 0 0 
+        Bitmap Index Scan  accounts_by_line rows 1 loops 10 removed 0 0 
+    CTE Scan   rows 1 loops 10 removed 0 0 InitPlan 6 (returns $8)
+    Nested Loop   rows 0 loops 10 removed 0 0 InitPlan 7 (returns $13)
+     Bitmap Heap Scan accounts  rows 1 loops 10 removed 0 0 
+      BitmapOr   rows 0 loops 10 removed 0 0 
+       Bitmap Index Scan  accounts_pkey rows 1 loops 10 removed 0 0 
+       Bitmap Index Scan  accounts_by_line rows 1 loops 10 removed 0 0 
+     Nested Loop   rows 0 loops 10 removed 0 0 
+      Aggregate   rows 5 loops 10 removed 0 0 
+       Append   rows 10 loops 10 removed 0 0 
+        CTE Scan   rows 5 loops 10 removed 0 0 
+        Nested Loop   rows 5 loops 10 removed 0 0 
+         Nested Loop   rows 5 loops 10 removed 0 0 
+          CTE Scan   rows 5 loops 10 removed 0 0 
+          Index Scan accounts accounts_pkey rows 1 loops 50 removed 0 0 
+         Index Scan accounts accounts_by_line rows 1 loops 50 removed 0 0 
+      Index Only Scan blocks blocks_pkey rows 0 loops 50 removed 0 0 
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:58:52
+   Duration  10.14s (tests 88%, transform 8%, import 4%)
+

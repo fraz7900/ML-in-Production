@@ -1,0 +1,115 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED narrow-loses-removed
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 4 failed) 20777ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 10116ms
+     × pauses between two steps that did something, and not after an idle question 940ms
+     × gives the consent step its era: with another one nothing of consent goes, and it says so 1164ms
+     × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 809ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+AssertionError: expected { Object (chats, consents, ...) } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 0,
++   "calls": 200,
+    "chats": 0,
+-   "consents": 0,
++   "consents": 200,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:94:31
+     92|       const run = await loop("all");
+     93|       for (let minutes = 0; minutes < 3; minutes++) await run.minute();
+     94|       expect(await left("h")).toEqual({ chats: 0, consents: 0, calls: …
+       |                               ^
+     95|       expect(await left("w")).toEqual({ chats: 0, consents: 0, calls: …
+     96|       expect(await left("x")).toEqual({ chats: 1, consents: 1, calls: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [ 20 ] to deeply equal [ 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+  [
+    20,
+-   20,
+-   20,
+-   20,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:110:24
+    108|     await run.minute();
+    109|     // Chat batch, chat done, consent, call batch, then a call questio…
+    110|     expect(run.pauses).toEqual([20, 20, 20, 20]);
+       |                        ^
+    111|     await run.minute();
+    112|     expect(run.pauses).toHaveLength(4);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+AssertionError: expected { chats: +0, consents: 1, calls: 1 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 0,
++   "calls": 1,
+    "chats": 0,
+    "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:119:29
+    117|     const run = await loop("all", { consentEra: 999 });
+    118|     await run.minute();
+    119|     expect(await left("e")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    120|     expect(run.words).toContain("erase_failed");
+    121|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+AssertionError: expected [ 'f_acct_m_b1', 'f_acct_n_b2', …(3) ] to deeply equal [ 'f_acct_m_b1', 'f_acct_n_b1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "f_acct_m_b1",
+-   "f_acct_n_b1",
+    "f_acct_n_b2",
+    "f_acct_n_b3",
+    "f_acct_n_b4",
+    "f_acct_n_b5",
+  ]
+
+ ❯ same src/safety/erase/loop-all.test.ts:161:103
+    159|       await sql("UPDATE erase_line SET line = now() - make_interval(ho…
+    160|       const pairs = await ids("friendships", dueForChatEraseSql("t"));
+    161|       expect(await ids("friendships", `${endableFriendshipSql("t")} AN…
+       |                                                                                                       ^
+    162|       const accounts = await ids("accounts", dueForProfileEraseSql("t"…
+    163|       expect(await ids("accounts", `${endableAccountSql("t")} AND ${du…
+ ❯ src/safety/erase/loop-all.test.ts:166:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 3 passed (7)
+   Start at  06:42:15
+   Duration  21.93s (tests 93%, transform 5%, import 3%)
+

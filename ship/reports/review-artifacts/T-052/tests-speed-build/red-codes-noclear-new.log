@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/new/projects/yaarian/services/backend
+
+ ❯ src/staff/codes.test.ts (14 tests | 2 failed) 1507ms
+   ❯ T-053 K3c1: linked invitations and closeForPerson (14)
+     ❯ makeInvitation (4)
+       × refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 43ms
+     ❯ registration with a linked code (7)
+       × two phones with two linked codes at once: first wins, second gets 403 and its code stays 102ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned
+AssertionError: expected '1' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1"
+
+ ❯ src/staff/codes.test.ts:106:104
+    104|       expect(await makeInvitation(services, STAFF, { days: 14, after: …
+    105|       expect(await makeInvitation(services, STAFF, { days: 14, after: …
+    106|       expect((await one<{ c: string }>(suite.pool, "SELECT count(*)::t…
+       |                                                                                                        ^
+    107|       expect(await logCount()).toBe(before);
+    108|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays
+AssertionError: expected '4' to be '1' // Object.is equality
+
+Expected: "1"
+Received: "4"
+
+ ❯ src/staff/codes.test.ts:217:104
+    215|       expect(rejected).toHaveLength(1);
+    216|       expect((rejected[0] as PromiseRejectedResult).reason).toMatchObj…
+    217|       expect((await one<{ c: string }>(suite.pool, "SELECT count(*)::t…
+       |                                                                                                        ^
+    218|     });
+    219|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  08:10:14
+   Duration  2.72s (tests 58%, transform 30%, import 13%)
+

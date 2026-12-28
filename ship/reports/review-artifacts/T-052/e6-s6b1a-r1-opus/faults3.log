@@ -1,0 +1,10 @@
+GREEN a queue.ts: a repeat visit moves the mark too
+   Tests  8 passed (8)
+GREEN b queue.ts: an item with more goes to the front again, not behind the others
+   Tests  8 passed (8)
+RED   d queue.ts: a failed item keeps its place: the mark does not move
+   × 1200 that are "throws" with one same time in front of a good one: the good one goes, in every kind 3470ms
+   × random worlds: every item that can go goes, every item is visited within a bound, every minute ends 67ms
+   Tests  2 failed | 6 passed (8)
+   FAIL  queue.check.ts > 1200 that are "throws" with one same time in front of a good one: the good one goes, in every kind
+   FAIL  queue.check.ts > random worlds: every item that can go goes, every item is visited within a bound, every minute ends

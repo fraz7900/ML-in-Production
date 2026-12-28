@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/admission.test.ts (3 tests | 1 failed | 2 skipped) 15004ms
+   × P4 one viewer can repeatedly reacquire their slot after each exit 15003ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/admission.test.ts:98:23
+     96| }, 15_000);
+     97|
+     98| it.skipIf(skipDbTests)("P4 one viewer can repeatedly reacquire their s…
+       |                       ^
+     99|   const f = await fixture(1);
+    100|   const abort = new AbortController();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  08:12:56
+   Duration  16.05s (tests 94%, transform 4%, import 2%)
+

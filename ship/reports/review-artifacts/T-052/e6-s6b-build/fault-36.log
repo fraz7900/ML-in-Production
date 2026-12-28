@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED stop-ignored
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 8250ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × does not start a step if closed while dueCandidates is in flight (605) 686ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605)
+AssertionError: expected 2026-12-28T11:57:18.491Z to be null
+
+- Expected:
+null
+
++ Received:
+2026-12-28T11:57:18.491Z
+
+ ❯ src/safety/erase/f6b.test.ts:270:150
+    268|       await closePromise;
+    269|       expect(triggered).toBe(true);
+    270|       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "…
+       |                                                                                                                                                      ^
+    271|     } finally {
+    272|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 74 passed (75)
+   Start at  06:56:34
+   Duration  58.40s (tests 96%, import 3%, transform 1%)
+

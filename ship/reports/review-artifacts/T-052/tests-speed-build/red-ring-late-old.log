@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/staff/k3c1b.test.ts (18 tests | 4 failed | 10 skipped) 29781ms
+   ❯ T-053 K3c1b: linked codes and closing during a call (18)
+     × tells the other person once: accepted call, the caller leaves by staff close (532, 533) 3050ms
+     × tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 2890ms
+     × tells the other person once: accepted call, the callee leaves by staff close (532, 533) 2877ms
+     × tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 2843ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533)
+AssertionError: expected [ 'call.accepted', 'call.ended' ] to deeply equal [ 'call.ended' ]
+
+- Expected
++ Received
+
+  [
++   "call.accepted",
+    "call.ended",
+  ]
+
+ ❯ src/staff/k3c1b.test.ts:249:79
+    247|         const [event, stored] = EXPECTED[state][leaves];
+    248|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    249|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    250|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    251|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/staff/k3c1b.test.ts:249:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed | 10 skipped (18)
+   Start at  08:28:02
+   Duration  30.84s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,72 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 674ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 290ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 99ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 68ms
+ ✓ src/admission.test.ts > P1 a friend with both slots occupied cannot consume the viewer's capacity 12376ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5423ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2043ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 71ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 220ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 800ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 1069ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report 405ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report 266ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report 210ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts 194ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one 222ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone 203ms
+ ✓ src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit 11159ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block 671ms
+ ✓ src/admission.test.ts > P4 (F-T-030-902) a slot is released after an admitted handler throws 503 3606ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 895ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 800ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 495ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 209ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 693ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 1197ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 1008ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 799ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 899ms
+ × src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second 13502ms
+   → canceling statement due to statement timeout
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 618ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 177ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found 796ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 299ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 207ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown 195ms
+ ✓ src/consent-ordering-migration.test.ts > consent ordering migration > backfills one owner row per friendship and account from the legacy columns, with no writers or ops 3692ms
+ ✓ src/build.test.ts > the built server > holds no test, test helper or seed file 9ms
+ ✓ src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word 140ms
+ ✓ src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM 1996ms
+ ✓ src/build.test.ts > the built server > still answers a request that is open at the SIGTERM 740ms
+ ✓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts 377ms
+ ✓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1 395ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ src/staff/rest.test.ts:73:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 247, severity: 'ERROR', code: '57014', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "SELECT 1 FROM ONLY "suite__9v78zevq46ckb_xqf3pqqh9"."accounts" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 42 passed (43)
+   Start at  07:54:53
+   Duration  52.14s (tests 95%, import 3%, transform 2%)
+

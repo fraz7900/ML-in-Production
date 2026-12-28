@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED not-due-counted-as-done
+ ❯ src/safety/erase/loop-all.test.ts (11 tests | 1 failed) 13694ms
+   ❯ the erase loop, mode all (T-052 S6b1) (11)
+     × takes the consent step's not_due as nothing done and never as finished 89ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished
+AssertionError: expected [ 4, [] ] to deeply equal [ 3, [] ]
+
+- Expected
++ Received
+
+  [
+-   3,
++   4,
+    [],
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:183:44
+    181|     expect(await left("d")).toEqual({ chats: 0, consents: 1, calls: 0 …
+    182|     // Chat of 2, the consent step, a call of 2: no pause after the co…
+    183|     expect([run.pauses.length, run.words]).toEqual([3, []]);
+       |                                            ^
+    184|     await sql("DROP FUNCTION keep_row CASCADE");
+    185|     await run.minute();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  08:01:48
+   Duration  14.67s (tests 94%, transform 4%, import 2%)
+

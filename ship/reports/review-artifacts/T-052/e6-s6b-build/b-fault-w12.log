@@ -1,0 +1,109 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED room-forgets-inbox
+ ❯ src/safety/erase/call-step.test.ts (22 tests | 3 failed) 6185ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 86ms
+   × takes nothing when room work for the only call arrives after the choice 67ms
+   × takes nothing when room work for one of two calls arrives after the choice 71ms
+ ❯ src/safety/erase/loop-all.test.ts (21 tests | 1 failed) 11520ms
+   ❯ the erase loop, mode all (T-052 S6b1) (21)
+     × says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
++   "deleted": 2,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:142:28
+    140|   await line(-48);
+    141|   const before = await snapshot(ids);
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+       |                            ^
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    144|   expect(await snapshot(ids)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour
+AssertionError: 59 minutes: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:245:40
+    243|       await sql(`DELETE FROM ${table}`);
+    244|       await sql(hold, [`c_f_acct_${table}_b1`, held]);
+    245|       expect(await words("all"), held).toEqual(said);
+       |                                        ^
+    246|     }
+    247|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 39 passed (43)
+   Start at  08:35:42
+   Duration  12.40s (tests 92%, transform 6%, import 3%)
+

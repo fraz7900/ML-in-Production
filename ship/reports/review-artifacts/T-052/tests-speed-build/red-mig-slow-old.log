@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/consent-ordering-migration.test.ts (1 test | 1 failed) 15007ms
+   ❯ consent ordering migration (1)
+     × backfills one owner row per friendship and account from the legacy columns, with no writers or ops 15006ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/consent-ordering-migration.test.ts > consent ordering migration > backfills one owner row per friendship and account from the legacy columns, with no writers or ops
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/consent-ordering-migration.test.ts:15:3
+     13|
+     14| describe.skipIf(skipDbTests)("consent ordering migration", () => {
+     15|   it("backfills one owner row per friendship and account from the lega…
+       |   ^
+     16|     const db = await isolatedDatabase();
+     17|     const url = new URL(db.config.DATABASE_URL);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  08:13:20
+   Duration  15.71s (tests 96%, transform 2%, import 1%)
+

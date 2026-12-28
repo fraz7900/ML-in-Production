@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED one-queue-takes-the-minute
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 1 failed) 10796ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × shares the time of a minute between the kinds 122ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+AssertionError: expected { chats: 3, consents: 5, calls: 5 } to deeply equal { chats: 5, consents: 4, calls: 4 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 4,
+-   "chats": 5,
+-   "consents": 4,
++   "calls": 5,
++   "chats": 3,
++   "consents": 5,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:131:29
+    129|     await (await loop("all", { budgetMs: 120 })).minute();
+    130|     // Six turns of 20 ms, one pause each: two rounds, in which each k…
+    131|     expect(await left("t")).toEqual({ chats: 5, consents: 4, calls: 4 …
+       |                             ^
+    132|   });
+    133|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  07:51:36
+   Duration  11.41s (tests 92%, transform 5%, import 3%)
+

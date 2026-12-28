@@ -1,0 +1,666 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+loaded {"accounts":"21000","friendships":"50000","calls":"9000","requests":"10000","owners":"100000","notices":"50000"}; load 3.00 3.99 3.85
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | late requests | not due | median 0.1 ms, worst 0.1; load 3.00 3.99 3.85
+Result  (cost=6.06..6.07 rows=1 width=4) (actual time=0.011..0.012 rows=0 loops=1)
+  One-Time Filter: $0
+  Buffers: shared hit=2
+  InitPlan 1 (returns $0)
+    ->  Index Only Scan using friend_requests_erase_order on friend_requests  (cost=0.29..6.06 rows=1 width=0) (actual time=0.011..0.011 rows=0 loops=1)
+          Index Cond: (expires_at <= (statement_timestamp() - '60:00:00'::interval))
+          Heap Fetches: 0
+          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.083 ms
+Execution Time: 0.024 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | late pairs | not due | median 14.0 ms, worst 14.3; load 3.00 3.99 3.85
+Result  (cost=5328.33..5328.34 rows=1 width=4) (actual time=13.173..13.181 rows=0 loops=1)
+  One-Time Filter: $23
+  Buffers: shared hit=2853
+  InitPlan 24 (returns $23)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=5184.64..5615.70 rows=3 width=0) (actual time=13.172..13.180 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((LEAST(removed_at, (SubPlan 2), (SubPlan 3), (SubPlan 4), (SubPlan 5)) <= (statement_timestamp() - '60:00:00'::interval)) AND ((SubPlan 6) OR (SubPlan 8) OR (SubPlan 10) OR (SubPlan 12) OR (SubPlan 14) OR (consent_confirmed_revision_a IS NOT NULL) OR (consent_confirmed_revision_b IS NOT NULL) OR (consent_confirmed_value_a IS NOT NULL) OR (consent_confirmed_value_b IS NOT NULL) OR (warmed_up_at IS NOT NULL) OR (consent_generation_a <> 0) OR (consent_generation_b <> 0) OR (consent_write_stamp_a <> 0) OR (consent_write_stamp_b <> 0) OR (SubPlan 22)))
+          Buffers: shared hit=2853
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=5133.65..5184.35 rows=5070 width=32) (actual time=13.147..13.152 rows=0 loops=1)
+                  Group Key: friendships.id
+                  Batches: 1  Memory Usage: 217kB
+                  Buffers: shared hit=2853
+                  ->  Append  (cost=0.00..5120.98 rows=5070 width=32) (actual time=13.126..13.131 rows=0 loops=1)
+                        Buffers: shared hit=2853
+                        ->  Seq Scan on friendships  (cost=0.00..1167.00 rows=1 width=8) (actual time=1.654..1.654 rows=0 loops=1)
+                              Filter: (removed_at IS NOT NULL)
+                              Rows Removed by Filter: 50000
+                              Buffers: shared hit=667
+                        ->  Hash Join  (cost=666.03..1964.31 rows=2532 width=8) (actual time=5.888..5.891 rows=0 loops=1)
+                              Hash Cond: (friendships_1.account_a = accounts.id)
+                              Buffers: shared hit=1093
+                              ->  Seq Scan on friendships friendships_1  (cost=0.00..1167.00 rows=50000 width=16) (actual time=0.004..2.283 rows=50000 loops=1)
+                                    Buffers: shared hit=667
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.374..1.376 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.251..1.294 rows=1000 loops=1)
+                                          Group Key: accounts.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=1.019..1.129 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=1.019..1.088 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+                        ->  Hash Join  (cost=666.03..1964.31 rows=2537 width=8) (actual time=5.582..5.583 rows=0 loops=1)
+                              Hash Cond: (friendships_2.account_b = accounts_1.id)
+                              Buffers: shared hit=1093
+                              ->  Seq Scan on friendships friendships_2  (cost=0.00..1167.00 rows=50000 width=16) (actual time=0.004..2.124 rows=50000 loops=1)
+                                    Buffers: shared hit=667
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.337..1.338 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.215..1.257 rows=1000 loops=1)
+                                          Group Key: accounts_1.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=0.978..1.085 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts accounts_1  (cost=0.00..636.00 rows=1000 width=8) (actual time=0.977..1.044 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures account_erasures_1  (cost=0.00..0.00 rows=1 width=32) (actual time=0.003..0.003 rows=0 loops=1)
+          SubPlan 2
+            ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                  Index Cond: (id = f.account_a)
+          SubPlan 3
+            ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                  Index Cond: (id = f.account_b)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                  Filter: (account_id = f.account_a)
+          SubPlan 5
+            ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on consent_ops consent_erase_row  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                  Filter: (friendship_id = f.id)
+          SubPlan 8
+            ->  Seq Scan on consent_writers consent_erase_row_1  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                  Filter: (friendship_id = f.id)
+          SubPlan 10
+            ->  Index Only Scan using consent_owners_pkey on consent_owners consent_erase_row_2  (cost=0.29..10.08 rows=2 width=0) (never executed)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+          SubPlan 12
+            ->  Seq Scan on consents consent_erase_row_3  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                  Filter: (friendship_id = f.id)
+          SubPlan 14
+            ->  Index Only Scan using pair_notice_pkey on pair_notice consent_erase_row_4  (cost=0.29..8.31 rows=1 width=0) (never executed)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+          SubPlan 22
+            ->  Index Scan using calls_friendship_id on calls c  (cost=0.29..8.30 rows=1 width=0) (never executed)
+                  Index Cond: (friendship_id = f.id)
+                  Filter: ((NOT (SubPlan 16)) AND (NOT (SubPlan 18)) AND (NOT (SubPlan 20)) AND (kind = 'friend'::text))
+                  SubPlan 16
+                    ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: (call_id = c.id)
+                  SubPlan 18
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: (call_id = c.id)
+                  SubPlan 20
+                    ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: ((room_name = c.id) AND (state = 'pending'::text))
+Planning:
+  Buffers: shared hit=55
+Planning Time: 0.862 ms
+Execution Time: 13.487 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | late accounts | not due | median 2.3 ms, worst 2.5; load 3.00 3.99 3.85
+Result  (cost=669.43..669.44 rows=1 width=4) (actual time=2.108..2.109 rows=0 loops=1)
+  One-Time Filter: $2
+  Buffers: shared hit=2449
+  InitPlan 3 (returns $2)
+    ->  Index Scan using accounts_pkey on accounts a  (cost=653.81..700.67 rows=3 width=0) (actual time=2.108..2.109 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((erased_at IS NULL) AND (LEAST(closed_at, (SubPlan 2)) <= (statement_timestamp() - '696:00:00'::interval)))
+          Rows Removed by Filter: 1000
+          Buffers: shared hit=2449
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.011..1.054 rows=1000 loops=1)
+                  Group Key: accounts.id
+                  Batches: 1  Memory Usage: 129kB
+                  Buffers: shared hit=426
+                  ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=0.802..0.907 rows=1000 loops=1)
+                        Buffers: shared hit=426
+                        ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=0.802..0.867 rows=1000 loops=1)
+                              Filter: (closed_at IS NOT NULL)
+                              Rows Removed by Filter: 20000
+                              Buffers: shared hit=426
+                        ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+          SubPlan 2
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                  Filter: (account_id = a.id)
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.078 ms
+Execution Time: 2.177 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | waits for room | not due | median 0.4 ms, worst 0.5; load 3.00 3.99 3.85
+Result  (cost=127.66..127.67 rows=1 width=4) (actual time=0.003..0.003 rows=0 loops=1)
+  One-Time Filter: $11
+  InitPlan 10 (returns $11)
+    ->  Nested Loop  (cost=1.59..127.66 rows=1 width=0) (actual time=0.002..0.003 rows=0 loops=1)
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line  (cost=0.00..1.01 rows=1 width=8) (never executed)
+                  Filter: (id = 1)
+          ->  Nested Loop  (cost=0.29..24.93 rows=3 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                ->  Append  (cost=0.00..0.01 rows=3 width=32) (actual time=0.002..0.002 rows=0 loops=1)
+                      ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+                            Filter: (created_at <= (statement_timestamp() - '01:00:00'::interval))
+                      ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=32) (actual time=0.000..0.000 rows=0 loops=1)
+                            Filter: (started_at <= (statement_timestamp() - '01:00:00'::interval))
+                      ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=32) (actual time=0.000..0.000 rows=0 loops=1)
+                            Filter: ((state = 'pending'::text) AND (received_at <= (statement_timestamp() - '01:00:00'::interval)))
+                ->  Index Scan using calls_id_kind_key on calls c  (cost=0.29..8.30 rows=1 width=17) (never executed)
+                      Index Cond: ((id = room_cleanup.call_id) AND (kind = 'friend'::text))
+          ->  Index Scan using friendships_pkey on friendships f  (cost=0.29..33.90 rows=1 width=8) (never executed)
+                Index Cond: (id = c.friendship_id)
+                Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+                SubPlan 1
+                  ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_a)
+                SubPlan 2
+                  ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_b)
+                SubPlan 3
+                  ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_a)
+                SubPlan 4
+                  ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_b)
+                SubPlan 6
+                  ->  Index Scan using accounts_pkey on accounts a_2  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_a)
+                SubPlan 7
+                  ->  Index Scan using accounts_pkey on accounts a_3  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_b)
+                SubPlan 8
+                  ->  Seq Scan on account_erasures e_2  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_a)
+                SubPlan 9
+                  ->  Seq Scan on account_erasures e_3  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_b)
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.382 ms
+Execution Time: 0.056 ms
+### nothing ended | the four new questions together 16.9 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | whole minute, mode chats | median 335 ms, all 287 394 335 322 402 339 217; words []; load 3.00 3.99 3.85
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### nothing ended | whole minute, mode all | median 264 ms, all 278 289 304 258 252 254 264; words []; load 3.00 3.97 3.84
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | late requests | not due | median 0.1 ms, worst 0.2; load 3.00 3.97 3.84
+Result  (cost=6.06..6.07 rows=1 width=4) (actual time=0.008..0.009 rows=0 loops=1)
+  One-Time Filter: $0
+  Buffers: shared hit=2
+  InitPlan 1 (returns $0)
+    ->  Index Only Scan using friend_requests_erase_order on friend_requests  (cost=0.29..6.06 rows=1 width=0) (actual time=0.008..0.008 rows=0 loops=1)
+          Index Cond: (expires_at <= (statement_timestamp() - '60:00:00'::interval))
+          Heap Fetches: 0
+          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.091 ms
+Execution Time: 0.022 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | late pairs | not due | median 93.4 ms, worst 101.5; load 3.00 3.97 3.84
+Result  (cost=5944.85..5944.86 rows=1 width=4) (actual time=89.359..89.373 rows=0 loops=1)
+  One-Time Filter: $23
+  Buffers: shared hit=163889
+  InitPlan 24 (returns $23)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=5789.18..6256.19 rows=3 width=0) (actual time=89.357..89.371 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((LEAST(removed_at, (SubPlan 2), (SubPlan 3), (SubPlan 4), (SubPlan 5)) <= (statement_timestamp() - '60:00:00'::interval)) AND ((SubPlan 6) OR (SubPlan 8) OR (SubPlan 10) OR (SubPlan 12) OR (SubPlan 14) OR (consent_confirmed_revision_a IS NOT NULL) OR (consent_confirmed_revision_b IS NOT NULL) OR (consent_confirmed_value_a IS NOT NULL) OR (consent_confirmed_value_b IS NOT NULL) OR (warmed_up_at IS NOT NULL) OR (consent_generation_a <> 0) OR (consent_generation_b <> 0) OR (consent_write_stamp_a <> 0) OR (consent_write_stamp_b <> 0) OR (SubPlan 22)))
+          Rows Removed by Filter: 10000
+          Buffers: shared hit=163889
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=5637.88..5788.89 rows=15101 width=32) (actual time=16.127..16.851 rows=10000 loops=1)
+                  Group Key: friendships.id
+                  Batches: 1  Memory Usage: 1297kB
+                  Buffers: shared hit=3282
+                  ->  Append  (cost=0.00..5600.13 rows=15101 width=32) (actual time=1.666..14.899 rows=10000 loops=1)
+                        Buffers: shared hit=3282
+                        ->  Seq Scan on friendships  (cost=0.00..1310.00 rows=10037 width=8) (actual time=1.666..2.266 rows=10000 loops=1)
+                              Filter: (removed_at IS NOT NULL)
+                              Rows Removed by Filter: 40000
+                              Buffers: shared hit=810
+                        ->  Hash Join  (cost=666.03..2107.31 rows=2531 width=8) (actual time=6.195..6.200 rows=0 loops=1)
+                              Hash Cond: (friendships_1.account_a = accounts.id)
+                              Buffers: shared hit=1236
+                              ->  Seq Scan on friendships friendships_1  (cost=0.00..1310.00 rows=50000 width=16) (actual time=0.068..2.553 rows=50000 loops=1)
+                                    Buffers: shared hit=810
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.556..1.559 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.435..1.477 rows=1000 loops=1)
+                                          Group Key: accounts.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=1.197..1.317 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=1.196..1.274 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.004..0.004 rows=0 loops=1)
+                        ->  Hash Join  (cost=666.03..2107.31 rows=2533 width=8) (actual time=6.053..6.056 rows=0 loops=1)
+                              Hash Cond: (friendships_2.account_b = accounts_1.id)
+                              Buffers: shared hit=1236
+                              ->  Seq Scan on friendships friendships_2  (cost=0.00..1310.00 rows=50000 width=16) (actual time=0.059..2.480 rows=50000 loops=1)
+                                    Buffers: shared hit=810
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.449..1.451 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.325..1.368 rows=1000 loops=1)
+                                          Group Key: accounts_1.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=1.085..1.193 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts accounts_1  (cost=0.00..636.00 rows=1000 width=8) (actual time=1.084..1.153 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures account_erasures_1  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+          SubPlan 2
+            ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=10000)
+                  Index Cond: (id = f.account_a)
+                  Buffers: shared hit=30000
+          SubPlan 3
+            ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=10000)
+                  Index Cond: (id = f.account_b)
+                  Buffers: shared hit=30000
+          SubPlan 4
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (account_id = f.account_a)
+          SubPlan 5
+            ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on consent_ops consent_erase_row  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 8
+            ->  Seq Scan on consent_writers consent_erase_row_1  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 10
+            ->  Index Only Scan using consent_owners_pkey on consent_owners consent_erase_row_2  (cost=0.29..10.08 rows=2 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+                  Buffers: shared hit=20000
+          SubPlan 12
+            ->  Seq Scan on consents consent_erase_row_3  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 14
+            ->  Index Only Scan using pair_notice_pkey on pair_notice consent_erase_row_4  (cost=0.29..8.31 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+                  Buffers: shared hit=20000
+          SubPlan 22
+            ->  Index Scan using calls_friendship_id on calls c  (cost=0.29..8.30 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Filter: ((NOT (SubPlan 16)) AND (NOT (SubPlan 18)) AND (NOT (SubPlan 20)) AND (kind = 'friend'::text))
+                  Buffers: shared hit=20000
+                  SubPlan 16
+                    ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: (call_id = c.id)
+                  SubPlan 18
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: (call_id = c.id)
+                  SubPlan 20
+                    ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: ((room_name = c.id) AND (state = 'pending'::text))
+Planning:
+  Buffers: shared hit=55
+Planning Time: 0.636 ms
+Execution Time: 90.139 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | late accounts | not due | median 3.1 ms, worst 5.2; load 3.00 3.97 3.84
+Result  (cost=669.43..669.44 rows=1 width=4) (actual time=2.044..2.046 rows=0 loops=1)
+  One-Time Filter: $2
+  Buffers: shared hit=2449
+  InitPlan 3 (returns $2)
+    ->  Index Scan using accounts_pkey on accounts a  (cost=653.81..700.67 rows=3 width=0) (actual time=2.044..2.045 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((erased_at IS NULL) AND (LEAST(closed_at, (SubPlan 2)) <= (statement_timestamp() - '696:00:00'::interval)))
+          Rows Removed by Filter: 1000
+          Buffers: shared hit=2449
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.022..1.064 rows=1000 loops=1)
+                  Group Key: accounts.id
+                  Batches: 1  Memory Usage: 129kB
+                  Buffers: shared hit=426
+                  ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=0.817..0.920 rows=1000 loops=1)
+                        Buffers: shared hit=426
+                        ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=0.817..0.880 rows=1000 loops=1)
+                              Filter: (closed_at IS NOT NULL)
+                              Rows Removed by Filter: 20000
+                              Buffers: shared hit=426
+                        ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.002..0.002 rows=0 loops=1)
+          SubPlan 2
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                  Filter: (account_id = a.id)
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.138 ms
+Execution Time: 2.142 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | waits for room | not due | median 0.4 ms, worst 0.5; load 3.00 3.97 3.84
+Result  (cost=127.89..127.90 rows=1 width=4) (actual time=0.003..0.003 rows=0 loops=1)
+  One-Time Filter: $11
+  InitPlan 10 (returns $11)
+    ->  Nested Loop  (cost=1.59..127.89 rows=1 width=0) (actual time=0.002..0.003 rows=0 loops=1)
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line  (cost=0.00..1.01 rows=1 width=8) (never executed)
+                  Filter: (id = 1)
+          ->  Nested Loop  (cost=0.29..24.93 rows=3 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                ->  Append  (cost=0.00..0.01 rows=3 width=32) (actual time=0.002..0.002 rows=0 loops=1)
+                      ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+                            Filter: (created_at <= (statement_timestamp() - '01:00:00'::interval))
+                      ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=32) (actual time=0.000..0.000 rows=0 loops=1)
+                            Filter: (started_at <= (statement_timestamp() - '01:00:00'::interval))
+                      ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=32) (actual time=0.000..0.000 rows=0 loops=1)
+                            Filter: ((state = 'pending'::text) AND (received_at <= (statement_timestamp() - '01:00:00'::interval)))
+                ->  Index Scan using calls_id_kind_key on calls c  (cost=0.29..8.30 rows=1 width=17) (never executed)
+                      Index Cond: ((id = room_cleanup.call_id) AND (kind = 'friend'::text))
+          ->  Index Scan using friendships_pkey on friendships f  (cost=0.29..33.98 rows=1 width=8) (never executed)
+                Index Cond: (id = c.friendship_id)
+                Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+                SubPlan 1
+                  ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_a)
+                SubPlan 2
+                  ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_b)
+                SubPlan 3
+                  ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_a)
+                SubPlan 4
+                  ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_b)
+                SubPlan 6
+                  ->  Index Scan using accounts_pkey on accounts a_2  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_a)
+                SubPlan 7
+                  ->  Index Scan using accounts_pkey on accounts a_3  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_b)
+                SubPlan 8
+                  ->  Seq Scan on account_erasures e_2  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_a)
+                SubPlan 9
+                  ->  Seq Scan on account_erasures e_3  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_b)
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.247 ms
+Execution Time: 0.052 ms
+### 10,000 pairs erased | the four new questions together 97.0 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | whole minute, mode chats | median 186 ms, all 170 187 167 180 186 204 299; words []; load 3.00 3.97 3.84
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 10,000 pairs erased | whole minute, mode all | median 438 ms, all 415 545 604 392 438 443 426; words []; load 2.92 3.94 3.83
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | late requests | not due | median 0.1 ms, worst 0.2; load 2.92 3.94 3.83
+Result  (cost=6.06..6.07 rows=1 width=4) (actual time=0.012..0.013 rows=0 loops=1)
+  One-Time Filter: $0
+  Buffers: shared hit=2
+  InitPlan 1 (returns $0)
+    ->  Index Only Scan using friend_requests_erase_order on friend_requests  (cost=0.29..6.06 rows=1 width=0) (actual time=0.011..0.012 rows=0 loops=1)
+          Index Cond: (expires_at <= (statement_timestamp() - '60:00:00'::interval))
+          Heap Fetches: 0
+          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.112 ms
+Execution Time: 0.034 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | late pairs | not due | median 127.7 ms, worst 158.7; load 2.92 3.94 3.83
+Result  (cost=5972.50..5972.51 rows=1 width=4) (actual time=87.029..87.042 rows=0 loops=1)
+  One-Time Filter: $23
+  Buffers: shared hit=163889
+  InitPlan 24 (returns $23)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=5789.18..6339.12 rows=3 width=0) (actual time=87.028..87.040 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((LEAST(removed_at, (SubPlan 2), (SubPlan 3), (SubPlan 4), (SubPlan 5)) <= (statement_timestamp() - '60:00:00'::interval)) AND ((SubPlan 6) OR (SubPlan 8) OR (SubPlan 10) OR (SubPlan 12) OR (SubPlan 14) OR (consent_confirmed_revision_a IS NOT NULL) OR (consent_confirmed_revision_b IS NOT NULL) OR (consent_confirmed_value_a IS NOT NULL) OR (consent_confirmed_value_b IS NOT NULL) OR (warmed_up_at IS NOT NULL) OR (consent_generation_a <> 0) OR (consent_generation_b <> 0) OR (consent_write_stamp_a <> 0) OR (consent_write_stamp_b <> 0) OR (SubPlan 22)))
+          Rows Removed by Filter: 10000
+          Buffers: shared hit=163889
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=5637.88..5788.89 rows=15101 width=32) (actual time=16.667..17.310 rows=10000 loops=1)
+                  Group Key: friendships.id
+                  Batches: 1  Memory Usage: 1297kB
+                  Buffers: shared hit=3282
+                  ->  Append  (cost=0.00..5600.13 rows=15101 width=32) (actual time=1.760..15.371 rows=10000 loops=1)
+                        Buffers: shared hit=3282
+                        ->  Seq Scan on friendships  (cost=0.00..1310.00 rows=10037 width=8) (actual time=1.760..2.399 rows=10000 loops=1)
+                              Filter: (removed_at IS NOT NULL)
+                              Rows Removed by Filter: 40000
+                              Buffers: shared hit=810
+                        ->  Hash Join  (cost=666.03..2107.31 rows=2531 width=8) (actual time=6.916..6.921 rows=0 loops=1)
+                              Hash Cond: (friendships_1.account_a = accounts.id)
+                              Buffers: shared hit=1236
+                              ->  Seq Scan on friendships friendships_1  (cost=0.00..1310.00 rows=50000 width=16) (actual time=0.113..3.072 rows=50000 loops=1)
+                                    Buffers: shared hit=810
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.624..1.627 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.493..1.538 rows=1000 loops=1)
+                                          Group Key: accounts.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=1.243..1.370 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=1.243..1.324 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.002..0.002 rows=0 loops=1)
+                        ->  Hash Join  (cost=666.03..2107.31 rows=2533 width=8) (actual time=5.637..5.640 rows=0 loops=1)
+                              Hash Cond: (friendships_2.account_b = accounts_1.id)
+                              Buffers: shared hit=1236
+                              ->  Seq Scan on friendships friendships_2  (cost=0.00..1310.00 rows=50000 width=16) (actual time=0.038..2.138 rows=50000 loops=1)
+                                    Buffers: shared hit=810
+                              ->  Hash  (cost=653.52..653.52 rows=1001 width=32) (actual time=1.414..1.416 rows=1000 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 48kB
+                                    Buffers: shared hit=426
+                                    ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.290..1.333 rows=1000 loops=1)
+                                          Group Key: accounts_1.id
+                                          Batches: 1  Memory Usage: 129kB
+                                          Buffers: shared hit=426
+                                          ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=1.056..1.165 rows=1000 loops=1)
+                                                Buffers: shared hit=426
+                                                ->  Seq Scan on accounts accounts_1  (cost=0.00..636.00 rows=1000 width=8) (actual time=1.056..1.123 rows=1000 loops=1)
+                                                      Filter: (closed_at IS NOT NULL)
+                                                      Rows Removed by Filter: 20000
+                                                      Buffers: shared hit=426
+                                                ->  Seq Scan on account_erasures account_erasures_1  (cost=0.00..0.00 rows=1 width=32) (actual time=0.002..0.002 rows=0 loops=1)
+          SubPlan 2
+            ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=10000)
+                  Index Cond: (id = f.account_a)
+                  Buffers: shared hit=30000
+          SubPlan 3
+            ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=10000)
+                  Index Cond: (id = f.account_b)
+                  Buffers: shared hit=30000
+          SubPlan 4
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (account_id = f.account_a)
+          SubPlan 5
+            ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on consent_ops consent_erase_row  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 8
+            ->  Seq Scan on consent_writers consent_erase_row_1  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 10
+            ->  Index Only Scan using consent_owners_pkey on consent_owners consent_erase_row_2  (cost=0.29..10.08 rows=2 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+                  Buffers: shared hit=20000
+          SubPlan 12
+            ->  Seq Scan on consents consent_erase_row_3  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0 loops=10000)
+                  Filter: (friendship_id = f.id)
+          SubPlan 14
+            ->  Index Only Scan using pair_notice_pkey on pair_notice consent_erase_row_4  (cost=0.29..8.31 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Heap Fetches: 0
+                  Buffers: shared hit=20000
+          SubPlan 22
+            ->  Index Scan using calls_friendship_id on calls c  (cost=0.29..16.60 rows=1 width=0) (actual time=0.001..0.001 rows=0 loops=10000)
+                  Index Cond: (friendship_id = f.id)
+                  Filter: ((NOT (SubPlan 18)) AND (NOT (SubPlan 20)) AND (kind = 'friend'::text) AND (NOT (SubPlan 16)))
+                  Buffers: shared hit=20000
+                  SubPlan 18
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: (call_id = c.id)
+                  SubPlan 20
+                    ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=0) (never executed)
+                          Filter: ((room_name = c.id) AND (state = 'pending'::text))
+                  SubPlan 16
+                    ->  Index Only Scan using room_cleanup_pkey on room_cleanup  (cost=0.28..8.29 rows=1 width=0) (never executed)
+                          Index Cond: (call_id = c.id)
+                          Heap Fetches: 0
+Planning:
+  Buffers: shared hit=58
+Planning Time: 0.843 ms
+Execution Time: 87.771 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | late accounts | not due | median 2.6 ms, worst 3.6; load 2.92 3.94 3.83
+Result  (cost=669.43..669.44 rows=1 width=4) (actual time=2.101..2.104 rows=0 loops=1)
+  One-Time Filter: $2
+  Buffers: shared hit=2449
+  InitPlan 3 (returns $2)
+    ->  Index Scan using accounts_pkey on accounts a  (cost=653.81..700.67 rows=3 width=0) (actual time=2.100..2.103 rows=0 loops=1)
+          Index Cond: (id = ANY ($0))
+          Filter: ((erased_at IS NULL) AND (LEAST(closed_at, (SubPlan 2)) <= (statement_timestamp() - '696:00:00'::interval)))
+          Rows Removed by Filter: 1000
+          Buffers: shared hit=2449
+          InitPlan 1 (returns $0)
+            ->  HashAggregate  (cost=643.51..653.52 rows=1001 width=32) (actual time=1.014..1.065 rows=1000 loops=1)
+                  Group Key: accounts.id
+                  Batches: 1  Memory Usage: 129kB
+                  Buffers: shared hit=426
+                  ->  Append  (cost=0.00..641.00 rows=1001 width=32) (actual time=0.814..0.915 rows=1000 loops=1)
+                        Buffers: shared hit=426
+                        ->  Seq Scan on accounts  (cost=0.00..636.00 rows=1000 width=8) (actual time=0.814..0.876 rows=1000 loops=1)
+                              Filter: (closed_at IS NOT NULL)
+                              Rows Removed by Filter: 20000
+                              Buffers: shared hit=426
+                        ->  Seq Scan on account_erasures  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+          SubPlan 2
+            ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                  Filter: (account_id = a.id)
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.079 ms
+Execution Time: 2.180 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | waits for room | not due | median 4.5 ms, worst 4.9; load 2.92 3.94 3.83
+Result  (cost=317.31..317.32 rows=1 width=4) (actual time=4.153..4.156 rows=0 loops=1)
+  One-Time Filter: $11
+  Buffers: shared hit=12010
+  InitPlan 10 (returns $11)
+    ->  Nested Loop  (cost=1.59..35046.82 rows=111 width=0) (actual time=4.152..4.154 rows=0 loops=1)
+          Buffers: shared hit=12010
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line  (cost=0.00..1.01 rows=1 width=8) (actual time=0.002..0.003 rows=1 loops=1)
+                  Filter: (id = 1)
+                  Buffers: shared hit=1
+          ->  Nested Loop  (cost=0.29..1001.12 rows=1002 width=8) (actual time=0.012..1.042 rows=1000 loops=1)
+                Buffers: shared hit=3009
+                ->  Append  (cost=0.00..31.51 rows=1002 width=9) (actual time=0.003..0.109 rows=1000 loops=1)
+                      Buffers: shared hit=9
+                      ->  Seq Scan on room_cleanup  (cost=0.00..26.50 rows=1000 width=9) (actual time=0.003..0.064 rows=1000 loops=1)
+                            Filter: (created_at <= (statement_timestamp() - '01:00:00'::interval))
+                            Buffers: shared hit=9
+                      ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+                            Filter: (started_at <= (statement_timestamp() - '01:00:00'::interval))
+                      ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=32) (actual time=0.001..0.001 rows=0 loops=1)
+                            Filter: ((state = 'pending'::text) AND (received_at <= (statement_timestamp() - '01:00:00'::interval)))
+                ->  Index Scan using calls_id_kind_key on calls c  (cost=0.29..0.97 rows=1 width=17) (actual time=0.001..0.001 rows=1 loops=1000)
+                      Index Cond: ((id = room_cleanup.call_id) AND (kind = 'friend'::text))
+                      Buffers: shared hit=3000
+          ->  Index Scan using friendships_pkey on friendships f  (cost=0.29..33.98 rows=1 width=8) (actual time=0.003..0.003 rows=0 loops=1000)
+                Index Cond: (id = c.friendship_id)
+                Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+                Rows Removed by Filter: 1
+                Buffers: shared hit=9001
+                SubPlan 1
+                  ->  Index Scan using accounts_pkey on accounts a  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1000)
+                        Index Cond: (id = f.account_a)
+                        Buffers: shared hit=3000
+                SubPlan 2
+                  ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.29..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1000)
+                        Index Cond: (id = f.account_b)
+                        Buffers: shared hit=3000
+                SubPlan 3
+                  ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=1000)
+                        Filter: (account_id = f.account_a)
+                SubPlan 4
+                  ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=1000)
+                        Filter: (account_id = f.account_b)
+                SubPlan 6
+                  ->  Index Scan using accounts_pkey on accounts a_2  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_a)
+                SubPlan 7
+                  ->  Index Scan using accounts_pkey on accounts a_3  (cost=0.29..8.30 rows=1 width=8) (never executed)
+                        Index Cond: (id = f.account_b)
+                SubPlan 8
+                  ->  Seq Scan on account_erasures e_2  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_a)
+                SubPlan 9
+                  ->  Seq Scan on account_erasures e_3  (cost=0.00..0.00 rows=1 width=8) (never executed)
+                        Filter: (account_id = f.account_b)
+Planning:
+  Buffers: shared hit=22
+Planning Time: 0.250 ms
+Execution Time: 4.224 ms
+### 1,000 old room rows, no pair ended | the four new questions together 135.0 ms
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | whole minute, mode chats | median 173 ms, all 168 173 172 187 286 298 172; words []; load 2.92 3.94 3.83
+
+stdout | data/t052-s6b/cost.test.ts > cost of the new questions and of the idle minute
+### 1,000 old room rows, no pair ended | whole minute, mode all | median 604 ms, all 507 604 740 721 567 690 474; words []; load 2.85 3.91 3.82
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:03:09
+   Duration  29.40s (tests 97%, transform 2%, import 1%)
+

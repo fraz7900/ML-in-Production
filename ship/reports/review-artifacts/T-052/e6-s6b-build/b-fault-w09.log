@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED late-account-on-its-day
+ ❯ src/safety/erase/loop-all.test.ts (21 tests | 2 failed) 13300ms
+   ❯ the erase loop, mode all (T-052 S6b1) (21)
+     × says erase_late for a closed account from its time on, and not before 132ms
+     × says erase_late for an account asked to be deleted from its time on, and not before 114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account asked to be deleted from its time on, and not before
+AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:227:40
+    225|     for (const [side, age, said] of [["early", hours - 1, []], ["late"…
+    226|       await make(`${kind.replaceAll(" ", "")}${side}`, age);
+    227|       expect(await words("all"), side).toEqual(said);
+       |                                        ^
+    228|     }
+    229|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 19 passed (21)
+   Start at  08:35:00
+   Duration  14.33s (tests 93%, transform 4%, import 2%)
+

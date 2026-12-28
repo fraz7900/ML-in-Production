@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+PROBE DATABASE yaarian_built_35dbb8d1dce0f615deb8bd99
+ ❯ src/build.test.ts (6 tests) 64233ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/build.test.ts > the built server
+HookTimeoutError: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/build.test.ts:78:3
+     76|   const holder = new Client({ connectionString: databaseUrl("postgres"…
+     77|
+     78|   afterAll(async () => {
+       |   ^
+     79|     if (child && child.exitCode === null && child.signalCode === null)…
+     80|       const gone = once(child, "exit");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 passed (6)
+   Start at  08:51:49
+   Duration  65.13s (tests 99%, transform 1%)
+

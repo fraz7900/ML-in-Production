@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/new/projects/yaarian/services/backend
+
+ ❯ src/staff/command.test.ts (10 tests | 1 failed | 9 skipped) 6199ms
+   ❯ decisions for the command (requires compose) (10)
+     × says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5169ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected { answer: 'unsure' } to deeply equal { answer: 'not_stored' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "not_stored",
++   "answer": "unsure",
+  }
+
+ ❯ src/staff/command.test.ts:140:81
+    138|     // Another person: the first ban may be stored all the same, which…
+    139|     const other = await people.person();
+    140|     expect(await ban(services, "SECRET", other.accountId, { reason: "r…
+       |                                                                                 ^
+    141|     expect(await status(other.accountId)).toBe("active");
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  08:12:29
+   Duration  7.82s (tests 81%, transform 13%, import 6%)
+

@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/new/projects/yaarian/services/backend
+
+ ❯ src/staff/k3c1b.test.ts (18 tests | 8 failed | 10 skipped) 22282ms
+   ❯ T-053 K3c1b: linked codes and closing during a call (18)
+     × tells the other person once: accepted call, the caller leaves by staff close (532, 533) 2772ms
+     × tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 2760ms
+     × tells the other person once: accepted call, the callee leaves by staff close (532, 533) 2697ms
+     × tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 2639ms
+     × tells the other person once: ringing call, the caller leaves by staff close (532, 533) 2692ms
+     × tells the other person once: ringing call, the caller leaves by the person's own app (532, 533) 2716ms
+     × tells the other person once: ringing call, the callee leaves by staff close (532, 533) 2645ms
+     × tells the other person once: ringing call, the callee leaves by the person's own app (532, 533) 2674ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533)
+AssertionError: expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+
+- Expected
++ Received
+
+  [
+    "call.ended",
++   "call.ended",
+  ]
+
+ ❯ src/staff/k3c1b.test.ts:255:79
+    253|         const [event, stored] = EXPECTED[state][leaves];
+    254|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    255|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    256|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    257|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/staff/k3c1b.test.ts:255:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533)
+AssertionError: expected [ 'call.cancelled', 'call.cancelled' ] to deeply equal [ 'call.cancelled' ]
+
+- Expected
++ Received
+
+  [
+    "call.cancelled",
++   "call.cancelled",
+  ]
+
+ ❯ src/staff/k3c1b.test.ts:255:79
+    253|         const [event, stored] = EXPECTED[state][leaves];
+    254|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    255|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    256|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    257|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/staff/k3c1b.test.ts:255:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533)
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533)
+AssertionError: expected [ 'call.declined', 'call.declined' ] to deeply equal [ 'call.declined' ]
+
+- Expected
++ Received
+
+  [
+    "call.declined",
++   "call.declined",
+  ]
+
+ ❯ src/staff/k3c1b.test.ts:255:79
+    253|         const [event, stored] = EXPECTED[state][leaves];
+    254|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    255|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    256|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    257|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/staff/k3c1b.test.ts:255:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 10 skipped (18)
+   Start at  08:29:39
+   Duration  23.34s (tests 96%, transform 2%, import 2%)
+

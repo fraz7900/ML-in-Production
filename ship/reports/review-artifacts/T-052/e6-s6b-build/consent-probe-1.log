@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+PROBE case a block, 47 hours
+PROBE case a block, 49 hours
+PROBE case 47 hours with a line moved by a wrong clock
+PROBE case 49 hours with a line that stood still
+PROBE 404 {"error":"not_found"} {"id":"freq_BLLrnbC8zyVmCRqGqiCsF2jW","from":"acct_m7pCZuqPKoIBwELNnnVPDvnF","to":"acct_saB3GUHvf1V7YEG0rYiLBBDX","introPromptId":"new_here","status":"pending","createdAt":"2026-12-28T11:01:55.662Z","expiresAt":"2027-01-11T11:01:55.662Z"}
+ ❯ src/safety/erase/consent-step.test.ts (14 tests | 1 failed | 13 skipped) 3948ms
+   ❯ eraseConsentStep (T-052 S4) (14)
+     × is due only when the pair ended for good, by the line and by the database's clock 3946ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ Object.enabled src/test-call-ends.ts:57:35
+     55|     const { rows } = await pool.query<{ id: string }>(`UPDATE friendsh…
+     56|       WHERE account_a = $1 AND account_b = $2 RETURNING id`, [caller.a…
+     57|     const friendshipId = rows[0]!.id;
+       |                                   ^
+     58|     for (const one of [caller, callee]) {
+     59|       await send("POST", `/v1/friendships/${friendshipId}/messages`, o…
+ ❯ pair src/safety/erase/consent-step.test.ts:62:16
+ ❯ src/safety/erase/consent-step.test.ts:192:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 skipped (14)
+   Start at  06:01:50
+   Duration  5.89s (tests 69%, transform 21%, import 10%)
+

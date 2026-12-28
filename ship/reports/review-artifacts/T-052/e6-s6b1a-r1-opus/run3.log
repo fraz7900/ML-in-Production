@@ -1,0 +1,23 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1a-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1a-o
+
+stdout | diff.check.ts > old and new loop do the same, statement for statement
+runs 6000, stopped one list earlier 52 entries 872655 {
+  close: 5003,
+  '"pause"': 2077,
+  erase_failed: 4519,
+  erase_waits_for_clock: 2897,
+  'CASE WHEN': 2539,
+  'chat_erased_at = clock': 2761,
+  erase_late: 3906
+}
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:30:34
+   Duration  6.18s (tests 91%, transform 6%, import 2%)
+

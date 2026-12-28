@@ -1,0 +1,210 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1a-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1a-o
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 140 ms: INSERT INTO accounts (id, handle, terms_
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 31 ms: ANALYZE accounts
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 8907 ms: INSERT INTO friendships (id, account_a, 
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 80 ms: ANALYZE friendships
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 5939 ms: INSERT INTO calls (id, friendship_id, ca
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 load 654 ms: INSERT INTO friend_requests (id, sender,
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | late chats | median 166.1 ms, worst 182.3 | rows 0 | Buffers: shared hit=300910
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | chats | median 123.2 ms, worst 175.2 | rows 0 | Buffers: shared hit=300911
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | requests | median 0.1 ms, worst 6.9 | rows 0 | Buffers: shared hit=3
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | consents | median 5.2 ms, worst 7.5 | rows 0 | Buffers: shared hit=1728
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | calls | median 4.3 ms, worst 7.9 | rows 0 | Buffers: shared hit=1728
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | profiles | median 0.9 ms, worst 1.0 | rows 0 | Buffers: shared hit=409
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | bare | median 2.4 ms, worst 2.6 | rows 0 | Buffers: shared hit=818
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | last | median 1.0 ms, worst 1.5 | rows 0 | Buffers: shared hit=409
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | (chats, if it were narrowed too) | median 3.8 ms, worst 4.7 | rows 0 | Buffers: shared hit=1728
+7 nothing ended | together 303.3 ms, of it the six new questions 14.0
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | whole minute, mode chats | median 243 ms, all 224,242,245,243,302,242,249
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 nothing ended | whole minute, mode all | median 329 ms, all 271,258,338,358,397,298,329
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | late chats | median 100.3 ms, worst 108.7 | rows 0 | Buffers: shared hit=241102
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | chats | median 99.4 ms, worst 102.3 | rows 0 | Buffers: shared hit=241103
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | requests | median 0.1 ms, worst 0.3 | rows 0 | Buffers: shared hit=3
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | consents | median 53.0 ms, worst 66.5 | rows 0 | Buffers: shared hit=115582
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | calls | median 93.8 ms, worst 103.9 | rows 0 | Buffers: shared hit=205583
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | profiles | median 1.0 ms, worst 1.4 | rows 0 | Buffers: shared hit=409
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | bare | median 2.5 ms, worst 2.9 | rows 0 | Buffers: shared hit=818
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | last | median 1.1 ms, worst 1.2 | rows 0 | Buffers: shared hit=409
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | (chats, if it were narrowed too) | median 25.2 ms, worst 26.2 | rows 0 | Buffers: shared hit=55582
+7 10,000 pairs erased | together 351.3 ms, of it the six new questions 151.5
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | whole minute, mode chats | median 197 ms, all 209,218,190,192,197,197,286
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 10,000 pairs erased | whole minute, mode all | median 405 ms, all 460,379,344,343,405,520,414
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | late chats | median 0.1 ms, worst 0.2 | rows 1 | Buffers: shared hit=11
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | chats | median 196.1 ms, worst 202.6 | rows 500 | Buffers: shared hit=459316
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | requests | median 3.4 ms, worst 4.3 | rows 500 | Buffers: shared hit=164
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | consents | median 371.6 ms, worst 497.4 | rows 500 | Buffers: shared hit=713388
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | calls | median 375.7 ms, worst 437.5 | rows 500 | Buffers: shared hit=808191
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | profiles | median 15.0 ms, worst 16.2 | rows 500 | Buffers: shared hit=13557
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | bare | median 2.7 ms, worst 3.2 | rows 0 | Buffers: shared hit=1050
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | last | median 1.1 ms, worst 1.2 | rows 0 | Buffers: shared hit=525
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, not analysed | (chats, if it were narrowed too) | median 228.7 ms, worst 230.1 | rows 500 | Buffers: shared hit=484941
+7 5,000 of each due, not analysed | together 965.7 ms, of it the six new questions 769.4
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | late chats | median 0.1 ms, worst 0.6 | rows 1 | Buffers: shared hit=11
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | chats | median 188.9 ms, worst 202.0 | rows 500 | Buffers: shared hit=459316
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | requests | median 4.5 ms, worst 5.7 | rows 500 | Buffers: shared hit=433
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | consents | median 322.2 ms, worst 345.4 | rows 500 | Buffers: shared hit=661038
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | calls | median 352.7 ms, worst 355.8 | rows 500 | Buffers: shared hit=755841
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | profiles | median 14.8 ms, worst 15.1 | rows 500 | Buffers: shared hit=10681
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | bare | median 2.6 ms, worst 3.0 | rows 0 | Buffers: shared hit=1050
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | last | median 1.2 ms, worst 1.2 | rows 0 | Buffers: shared hit=525
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due | (chats, if it were narrowed too) | median 217.8 ms, worst 234.8 | rows 500 | Buffers: shared hit=432591
+7 5,000 of each due | together 886.9 ms, of it the six new questions 697.9
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | late chats | median 0.1 ms, worst 0.2 | rows 1 | Buffers: shared hit=11
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | chats | median 185.6 ms, worst 198.9 | rows 500 | Buffers: shared hit=459316
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | requests | median 4.8 ms, worst 5.6 | rows 500 | Buffers: shared hit=433
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | consents | median 338.8 ms, worst 383.0 | rows 500 | Buffers: shared hit=661038
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | calls | median 353.6 ms, worst 359.4 | rows 500 | Buffers: shared hit=755841
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | profiles | median 14.5 ms, worst 15.4 | rows 500 | Buffers: shared hit=10681
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | bare | median 2.6 ms, worst 3.0 | rows 0 | Buffers: shared hit=1050
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | last | median 1.1 ms, worst 1.2 | rows 0 | Buffers: shared hit=525
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 of each due, with a mark | (chats, if it were narrowed too) | median 220.0 ms, worst 222.0 | rows 500 | Buffers: shared hit=432591
+7 5,000 of each due, with a mark | together 901.2 ms, of it the six new questions 715.4
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | late chats | median 0.1 ms, worst 0.4 | rows 1 | Buffers: shared hit=7
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | chats | median 187.3 ms, worst 189.1 | rows 500 | Buffers: shared hit=431638
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | requests | median 4.9 ms, worst 5.3 | rows 500 | Buffers: shared hit=433
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | consents | median 319.0 ms, worst 320.9 | rows 500 | Buffers: shared hit=624502
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | calls | median 360.1 ms, worst 379.8 | rows 500 | Buffers: shared hit=714705
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | profiles | median 8.3 ms, worst 10.1 | rows 0 | Buffers: shared hit=10740
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | bare | median 102.1 ms, worst 112.5 | rows 500 | Buffers: shared hit=144143
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | last | median 3.7 ms, worst 4.0 | rows 500 | Buffers: shared hit=631
+
+stdout | cost2.check.ts > 7: cost with jit off
+7 5,000 profiles erased, pairs still there | (chats, if it were narrowed too) | median 202.6 ms, worst 216.2 | rows 500 | Buffers: shared hit=405593
+7 5,000 profiles erased, pairs still there | together 985.5 ms, of it the six new questions 798.1
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:40:31
+   Duration  55.67s (tests 99%, transform 1%)
+

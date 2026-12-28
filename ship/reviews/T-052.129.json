@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "cf54e45bb19a4022c61f72b0b3c443285bf66cb0",
+  "base": "50191c9ba868ce98c78465406505e698d39c03e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "ecf3ef5b-e96b-4e3c-8440-8a0fbd8992c3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-lines.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/use-mark.ts"
+  ],
+  "written_at": "2026-12-28T13:51:00.185780+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1720",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+      "line": 75,
+      "title": "An idle minute in the mode all costs about 300 ms, not under 100: the two old chat questions are not narrowed",
+      "evidence": "[missing context] e6-s6b-brief.md S6b1 point 7 asks for under 100 ms together with 50,000 friendships and 20,000 accounts, nothing due. Measured with jit=off, medians of 5: late chats 166 ms, chat list 123 ms, the six new questions together 14 ms; sum 303 ms; whole minute 243 ms in chats, 329 ms in all. The two slow statements stood on the base, and point 6 forbids changing them for chats. In the mode all the narrowing would bring the chat list to 4 ms. With 10,000 pairs that ended, are erased and keep their bare row, the new questions cost 152 ms each minute (consents 53, calls 94), growing with every ended pair. Little harm: once a minute, one connection.",
+      "test": "vitest run --config data/t052-s6b1a-o/vitest.config.ts cost2.check.ts (run7.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1721",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+      "line": 106,
+      "title": "No test holds three rules of the new queue: the stop between two kinds, the mark moved by the first visit only, and a pair's further batches in the same minute",
+      "evidence": "[ordinary mistake] Planted faults that stay green in loop-all, loop and ended: (f) queue.ts:43 without the check for a stop, also green in f6b, f6c, f6c-d, f6d, f6d-guards, f6e and f7-clock: close() would then wait for up to six more lists; (a) queue.ts:66 moves the mark on every visit, also green in my own queue model, so the comment in line 65 is held by nothing; (h) all-queues.ts:45 takes deleted_batch of the consent step as did, so a pair with many operations gets one batch of 500 a minute. e6-s6b-brief.md also asks for a stop at any moment and two servers at once; loop-all.test.ts has neither for the new kinds. The code itself is right: my db.check.ts stops at each of 271 statements and runs two loops at once.",
+      "test": "node data/t052-s6b1a-o/faults.mjs a f h; SET=old node data/t052-s6b1a-o/faults.mjs f",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1722",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/queue.ts",
+      "line": 31,
+      "title": "The comment on how far a minute can run over leaves out the lists and the second transaction of the chat step",
+      "evidence": "[ordinary mistake] READ, not measured. It counts seven steps: the call step 2.9 s, each other one 1 s, plus waits for a connection. eraseChatStep runs two transactions of 1 s when no message is left. In the first round every queue also asks its list after the deadline, by pool.query with the pool's limits (12 s for the statement, 12.5 s in the client, 2.5 s for a connection). So the longest wait of close() is one list, about 15 s, not a step.",
+      "test": "read: chat-step.ts:30 and 75, queue.ts:47, app.ts createAppPool",
+      "decision": null
+    }
+  ]
+}

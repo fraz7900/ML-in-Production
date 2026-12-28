@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED step-error-not-caught
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 2 failed) 9806ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 1858ms
+     × gives the consent step its era: with another one nothing of consent goes, and it says so 576ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ src/safety/erase/chat-step.ts:70:22
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+Error: internal
+ ❯ readServingEra src/consent/era.ts:138:36
+    136|   const row = await one<{ era: string }>(db, "SELECT era::text FROM co…
+    137|   const stored = Number(row!.era);
+    138|   if (stored !== processEra) throw new HttpError(503, "internal");
+       |                                    ^
+    139|   return stored;
+    140| }
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:54:5
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/all-queues.ts:44:28
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+ ❯ Object.minute src/safety/erase/loop-all.test.ts:29:51
+ ❯ src/safety/erase/loop-all.test.ts:118:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  06:37:01
+   Duration  11.07s (tests 86%, transform 9%, import 4%)
+

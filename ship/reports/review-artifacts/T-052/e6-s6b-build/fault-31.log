@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED step-error-not-caught
+ ❯ src/safety/erase/f7-clock.test.ts (12 tests | 2 failed) 12635ms
+   × F7 case 7: a chat that cannot be erased does not stop the next due chat 1267ms
+   × F7 case 4: a block during the last update goes through 1075ms
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 2 failed) 9489ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 1894ms
+     × 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 691ms
+ ❯ src/safety/erase/f6e.test.ts (5 tests | 1 failed) 9323ms
+   ❯ F6e: deferred constraints before COMMIT, UTC mark, and guards (5)
+     × 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 2946ms
+ ❯ src/safety/erase/f6c.test.ts (4 tests | 1 failed) 9345ms
+   ❯ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     × 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 4774ms
+ ❯ src/safety/erase/closings.test.ts (3 tests | 1 failed) 9485ms
+   ❯ F6 closings (3)
+     × moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 2067ms
+ ❯ src/safety/erase/f6c-d.test.ts (1 test | 1 failed) 2268ms
+   ❯ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     × ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 2267ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed
+ FAIL  src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick
+ FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ src/safety/erase/chat-step.ts:70:22
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Object.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ src/safety/erase/chat-step.ts:70:22
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+Error: simulated slow failure
+ ❯ Proxy.<anonymous> src/safety/erase/f6d.test.ts:161:33
+    159|                           // Slow failure: blows past the budget AND t…
+    160|                           mono += 15_000;
+    161|                           throw new Error("simulated slow failure");
+       |                                 ^
+    162|                         }
+    163|                       }
+ ❯ runRaw src/db.ts:113:32
+ ❯ Object.query src/db.ts:145:19
+ ❯ src/safety/erase/chat-step.ts:31:25
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:61:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  6 failed | 7 passed (13)
+      Tests  8 failed | 67 passed (75)
+   Start at  06:50:26
+   Duration  68.80s (tests 95%, import 3%, transform 2%)
+

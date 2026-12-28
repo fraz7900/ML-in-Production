@@ -1,0 +1,16 @@
+RED   d queue.ts: a failed item keeps its place: the mark does not move
+   × 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 2330ms
+   × 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 3039ms
+   × 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1020ms
+   × ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 3727ms
+   Tests  4 failed | 37 passed (41)
+   FAIL  src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds fai
+   FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with
+   FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it 
+   FAIL  src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / A
+RED   e queue.ts: a stop is not seen between two items
+   × does not start a step if closed while dueCandidates is in flight (605) 739ms
+   Tests  1 failed | 40 passed (41)
+   FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in f
+GREEN f queue.ts: a stop is not seen between two kinds, nor after a pause
+   Tests  41 passed (41)

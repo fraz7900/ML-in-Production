@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED chat-not-narrowed
+ ❯ src/safety/erase/loop-all.test.ts (23 tests | 1 failed) 12466ms
+   ❯ the erase loop, mode all (T-052 S6b1) (23)
+     × asks for chats by the narrowed rows in the mode all, and as before in the mode chats 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks for chats by the narrowed rows in the mode all, and as before in the mode chats
+AssertionError: all: expected [ false, false ] to deeply equal [ true, true ]
+
+- Expected
++ Received
+
+  [
+-   true,
+-   true,
++   false,
++   false,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:245:27
+    243|         return world.pool.query(text, values);
+    244|       } } }) as Pool);
+    245|       expect(chats, mode).toEqual([narrowed, narrowed]); // the late q…
+       |                           ^
+    246|     }
+    247|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  08:44:40
+   Duration  13.34s (tests 94%, transform 4%, import 2%)
+

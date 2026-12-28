@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/new/projects/yaarian/services/backend
+
+ ❯ src/staff/rest.test.ts (9 tests | 1 failed | 8 skipped) 18631ms
+   ❯ the rest of what a reader is told (9)
+     × answers the last page of 800 barred people, counting for its ten only 15898ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people, counting for its ten only
+AssertionError: expected 'busy' to be 'shown' // Object.is equality
+
+Expected: "shown"
+Received: "busy"
+
+ ❯ Object.shown src/staff/test-read-fixtures.ts:64:29
+     62|     async shown<T>(answer: Promise<{ answer: string; view?: T }>): Pro…
+     63|       const result = await answer;
+     64|       expect(result.answer).toBe("shown");
+       |                             ^
+     65|       return result.view!;
+     66|     },
+ ❯ src/staff/rest.test.ts:118:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  08:05:25
+   Duration  19.55s (tests 96%, transform 3%, import 1%)
+

@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED late-pair-at-48h
+ ❯ src/safety/erase/loop-all.test.ts (21 tests | 9 failed) 11227ms
+   ❯ the erase loop, mode all (T-052 S6b1) (21)
+     × says erase_failed for a request and for a call that must be tried again, each by itself 92ms
+     × takes the consent step's not_due as nothing done and never as finished 81ms
+     × says erase_late for a consent from its time on, and not before 71ms
+     × says erase_late for a call from its time on, and not before 85ms
+     × says erase_late for a friend request from its time on, and not before 84ms
+     × says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 81ms
+     × says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 89ms
+     × says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 84ms
+     × says erase_late for a pair whose consent step answers not_due every minute 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself
+AssertionError: u: expected [ 'erase_late', 'erase_failed' ] to deeply equal [ 'erase_failed' ]
+
+- Expected
++ Received
+
+  [
++   "erase_late",
+    "erase_failed",
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:162:30
+    160|       }) });
+    161|       await run.minute();
+    162|       expect(run.words, tag).toEqual(["erase_failed"]);
+       |                              ^
+    163|     }
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished
+AssertionError: expected [ 3, [ 'erase_late' ] ] to deeply equal [ 3, [] ]
+
+- Expected
++ Received
+
+  [
+    3,
+-   [],
++   [
++     "erase_late",
++   ],
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:183:44
+    181|     expect(await left("d")).toEqual({ chats: 0, consents: 1, calls: 0 …
+    182|     // Chat of 2, the consent step, a call of 2: no pause after the co…
+    183|     expect([run.pauses.length, run.words]).toEqual([3, []]);
+       |                                            ^
+    184|     await sql("DROP FUNCTION keep_row CASCADE");
+    185|     await run.minute();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before
+AssertionError: early: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:227:40
+    225|     for (const [side, age, said] of [["early", hours - 1, []], ["late"…
+    226|       await make(`${kind.replaceAll(" ", "")}${side}`, age);
+    227|       expect(await words("all"), side).toEqual(said);
+       |                                        ^
+    228|     }
+    229|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour
+AssertionError: 59 minutes: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:245:40
+    243|       await sql(`DELETE FROM ${table}`);
+    244|       await sql(hold, [`c_f_acct_${table}_b1`, held]);
+    245|       expect(await words("all"), held).toEqual(said);
+       |                                        ^
+    246|     }
+    247|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute
+error: function "keep_row" already exists with same argument types
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ src/safety/erase/loop-all.test.ts:251:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 12 passed (21)
+   Start at  08:34:45
+   Duration  12.05s (tests 94%, transform 4%, import 2%)
+

@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 3 failed) 11677ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × pauses between two steps that did something, and not after an idle question 196ms
+     × keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 66ms
+     × shares the time of a minute between the kinds 104ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [ 20, 20, 20, 20, 20, 20, 20 ] to deeply equal [ 20, 20, 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+@@ -3,6 +3,7 @@
+    20,
+    20,
+    20,
+    20,
+    20,
++   20,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:114:24
+    112|     // Two chats (batch, done), two consents, a call that waits, the o…
+    113|     // and a pause before each but the first and the one that follows …
+    114|     expect(run.pauses).toEqual(Array(6).fill(20));
+       |                        ^
+    115|     await run.minute();
+    116|     expect(run.pauses).toHaveLength(6);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ src/safety/erase/loop-all.test.ts:120:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+AssertionError: expected { chats: 5, consents: 4, calls: 4 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 0,
+-   "chats": 0,
+-   "consents": 0,
++   "calls": 4,
++   "chats": 5,
++   "consents": 4,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:132:29
+    130|     await seed("t", 6, 100);
+    131|     await (await loop("all", { budgetMs: 120 })).minute();
+    132|     expect(await left("t")).toEqual({ chats: 0, consents: 0, calls: 0 …
+       |                             ^
+    133|   });
+    134|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+   Start at  07:50:09
+   Duration  12.56s (tests 94%, transform 4%, import 3%)
+

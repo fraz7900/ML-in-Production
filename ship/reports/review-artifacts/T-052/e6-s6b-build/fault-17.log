@@ -1,0 +1,90 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED loop-gives-wrong-era
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 3 failed) 19178ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 1100ms
+     × finishes 200 pairs behind one that always fails and one that waits for a room 12226ms
+     × pauses between two steps that did something, and not after an idle question 696ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [ 'chat', 'request', 'call', …(3) ] to deeply equal [ 'chat', 'request', 'consent', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "chat",
+    "request",
+-   "consent",
+    "call",
+    "profile",
+    "bare",
+    "finish",
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:72:35
+     70|     expect(await wrote("off")).toEqual([]);
+     71|     expect(await wrote("chats", 0)).toEqual([]);
+     72|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+       |                                   ^
+     73|     expect(await wrote("chats")).toEqual(["chat"]);
+     74|     await wrote("all");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+AssertionError: expected { chats: +0, consents: 200, calls: +0 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+    "chats": 0,
+-   "consents": 0,
++   "consents": 200,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:94:31
+     92|       const run = await loop("all");
+     93|       for (let minutes = 0; minutes < 3; minutes++) await run.minute();
+     94|       expect(await left("h")).toEqual({ chats: 0, consents: 0, calls: …
+       |                               ^
+     95|       expect(await left("w")).toEqual({ chats: 0, consents: 0, calls: …
+     96|       expect(await left("x")).toEqual({ chats: 1, consents: 1, calls: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [ 20, 20, 20 ] to deeply equal [ 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+  [
+    20,
+    20,
+    20,
+-   20,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:110:24
+    108|     await run.minute();
+    109|     // Chat batch, chat done, consent, call batch, then a call questio…
+    110|     expect(run.pauses).toEqual([20, 20, 20, 20]);
+       |                        ^
+    111|     await run.minute();
+    112|     expect(run.pauses).toHaveLength(4);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 4 passed (7)
+   Start at  06:43:32
+   Duration  21.38s (tests 85%, transform 11%, import 4%)
+

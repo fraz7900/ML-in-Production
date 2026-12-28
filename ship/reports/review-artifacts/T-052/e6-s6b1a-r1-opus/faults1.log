@@ -1,0 +1,12 @@
+GREEN a queue.ts: a repeat visit moves the mark too
+   Tests  17 passed (17)
+RED   b queue.ts: an item with more goes to the front again, not behind the others
+   × shares the time of a minute between the kinds 100ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+RED   c queue.ts: no owed first step for a late kind
+   × does every kind of work in order, each at least once however late it is; off and chats none of the new 283ms
+   Tests  1 failed | 16 passed (17)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+GREEN d queue.ts: a failed item keeps its place: the mark does not move
+   Tests  17 passed (17)

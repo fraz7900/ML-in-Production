@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED failed-item-blocks-its-queue
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 1 failed) 10976ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × goes on behind an item that fails and behind a list that cannot be read 83ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read
+AssertionError: expected { chats: +0, consents: 2, calls: +0 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+    "chats": 0,
+-   "consents": 1,
++   "consents": 2,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:149:29
+    147|     const run = await loop("all", { pool });
+    148|     await expect(run.minute()).resolves.toBeUndefined();
+    149|     expect(await left("y")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    150|     expect(await sql("SELECT id FROM friend_requests")).toEqual([{ id:…
+    151|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  07:51:48
+   Duration  11.61s (tests 92%, transform 5%, import 3%)
+

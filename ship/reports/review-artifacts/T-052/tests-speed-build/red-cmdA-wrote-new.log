@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/new/projects/yaarian/services/backend
+
+ ❯ src/staff/command.test.ts (10 tests | 1 failed | 9 skipped) 6822ms
+   ❯ decisions for the command (requires compose) (10)
+     × says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5141ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected [ true, { answer: 'busy' } ] to deeply equal [ true, { answer: 'unsure' } ]
+
+- Expected
++ Received
+
+  [
+    true,
+    {
+-     "answer": "unsure",
++     "answer": "busy",
+    },
+  ]
+
+ ❯ src/staff/command.test.ts:132:41
+    130|         answer = await ban(services, "s1", (await people.person()).acc…
+    131|       }
+    132|       expect([await reached(), answer]).toEqual([true, { answer: "unsu…
+       |                                         ^
+    133|     } finally {
+    134|       await sql("DROP TRIGGER k2d_slow ON staff_log");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  08:12:21
+   Duration  7.81s (tests 88%, transform 8%, import 4%)
+

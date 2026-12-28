@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/data/t052-sp/old/projects/yaarian/services/backend
+
+ ❯ src/staff/command.test.ts (10 tests | 1 failed | 9 skipped) 4227ms
+   ❯ decisions for the command (requires compose) (10)
+     × ends a command of its own with a fixed answer when the connection breaks after the COMMIT 2567ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+AssertionError: expected { answer: 'busy', at: 1798463524689 } to match object { answer: 'unsure' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "answer": "unsure",
++   "answer": "busy",
+  }
+
+ ❯ src/staff/command.test.ts:222:34
+    220|         ["--import", "tsx", "src/staff/test-decide-command.ts", gone.a…
+    221|         { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: …
+    222|       expect(JSON.parse(stdout)).toMatchObject({ answer: "unsure" });
+       |                                  ^
+    223|       expect(stderr).toBe("");
+    224|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  08:11:59
+   Duration  5.53s (tests 78%, transform 15%, import 7%)
+

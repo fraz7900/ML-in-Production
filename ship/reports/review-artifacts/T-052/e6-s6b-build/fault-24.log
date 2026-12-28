@@ -1,0 +1,136 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED chats-steps-after-budget
+PROBE off: entries 5/5, deletes 0, pauses 0, words 0, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE chats, several pairs and one of many batches: entries 188/188, deletes 13, pauses 8, words 1, lists 2, LEFT []
+PROBE chats, a short list: entries 196/196, deletes 13, pauses 8, words 3, lists 3, LEFT []
+PROBE one pair always throws: entries 177/177, deletes 13, pauses 7, words 5, lists 2, LEFT [{"friendship_id":"f_acct_p_b3","left":3}]
+PROBE the budget is used up mid-pair: entries 207/207, deletes 13, pauses 5, words 5, lists 4, LEFT []
+PROBE a step throws after the budget is spent: entries 198/198, deletes 15, pauses 7, words 8, lists 3, LEFT [{"friendship_id":"f_acct_p_b4","left":3}]
+PROBE the list takes longer than the budget: entries 182/182, deletes 13, pauses 8, words 1, lists 1, LEFT []
+PROBE no budget: entries 8/18, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+DIFF at 7
+BASE LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+NEW  BEGIN []
+PROBE the list throws: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE stopped in the middle of a pair: entries 30/30, deletes 2, pauses 1, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":700}]
+PROBE stopped at the list: entries 176/176, deletes 13, pauses 8, words 1, lists 0, LEFT []
+PROBE the clock is waiting, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the clock is waiting, off: entries 6/6, deletes 0, pauses 0, words 1, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+PROBE the line jumped, a chat is late: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 1 failed) 27344ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 1195ms
+PROBE the late question throws: entries 8/8, deletes 0, pauses 0, words 2, lists 0, LEFT [{"friendship_id":"f_acct_p_b1","left":3},{"friendship_id":"f_acct_p_b2","left":3},{"friendship_id":"f_acct_p_b3","left":3},{"friendship_id":"f_acct_p_b4","left":3},{"friendship_id":"f_acct_p_b5","left":1700}]
+ ❯ data/t052-s6b/probe.test.ts (15 tests | 1 failed) 28713ms
+   ❯ base loop and new loop, off and chats (15)
+     × no budget 1447ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-s6b/probe.test.ts > base loop and new loop, off and chats > no budget
+AssertionError: expected [ 'MINUTE 0', 'BEGIN []', …(16) ] to deeply equal [ 'MINUTE 0', 'BEGIN []', …(6) ]
+
+- Expected
++ Received
+
+@@ -65,7 +65,59 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) ASC, f.id ASC
+         LIMIT $1 [500]",
+-   "LEFT [{\"friendship_id\":\"f_acct_p_b1\",\"left\":3},{\"friendship_id\":\"f_acct_p_b2\",\"left\":3},{\"friendship_id\":\"f_acct_p_b3\",\"left\":3},{\"friendship_id\":\"f_acct_p_b4\",\"left\":3},{\"friendship_id\":\"f_acct_p_b5\",\"left\":1700}]",
++   "BEGIN []",
++   "SET LOCAL statement_timeout = <ms> []",
++   "SET LOCAL lock_timeout = <ms> []",
++   "SET LOCAL statement_timeout = <ms> []",
++   "WITH victim AS (
++          SELECT m.id
++          FROM messages m
++          JOIN friendships f ON f.id = m.friendship_id
++          WHERE m.friendship_id = $1
++            AND f.chat_erased_at IS NULL
++            AND (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours')
++          ORDER BY m.sent_at, m.id
++          LIMIT $2
++        )
++        DELETE FROM messages m
++        USING victim
++        WHERE m.id = victim.id
++        RETURNING m.id [\"f_acct_p_b5\",500]",
++   "SET LOCAL statement_timeout = <ms> []",
++   "SELECT count(*)::int AS c
++        FROM messages m
++        JOIN friendships f ON f.id = m.friendship_id
++        WHERE m.friendship_id = $1
++          AND f.chat_erased_at IS NULL
++          AND (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours') [\"f_acct_p_b5\"]",
++   "SET LOCAL statement_timeout = <ms> []",
++   "SET CONSTRAINTS ALL IMMEDIATE []",
++   "COMMIT []",
++   "LEFT [{\"friendship_id\":\"f_acct_p_b1\",\"left\":3},{\"friendship_id\":\"f_acct_p_b2\",\"left\":3},{\"friendship_id\":\"f_acct_p_b3\",\"left\":3},{\"friendship_id\":\"f_acct_p_b4\",\"left\":3},{\"friendship_id\":\"f_acct_p_b5\",\"left\":1200}]",
+  ]
+
+ ❯ data/t052-s6b/probe.test.ts:118:19
+    116|       const at = base.findIndex((entry, i) => entry !== now[i]);
+    117|       if (at >= 0) process.stdout.write(`DIFF at ${at}\nBASE ${base[at…
+    118|       expect(now).toEqual(base);
+       |                   ^
+    119|     });
+    120|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [ 'chat' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "chat",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:71:37
+     69|     };
+     70|     expect(await wrote("off")).toEqual([]);
+     71|     expect(await wrote("chats", 0)).toEqual([]);
+       |                                     ^
+     72|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+     73|     expect(await wrote("chats")).toEqual(["chat"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 19 passed (21)
+   Start at  06:46:36
+   Duration  30.16s (tests 96%, transform 3%, import 2%)
+

@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED consent-batch-taken-as-did
+ ❯ src/safety/erase/loop-all.test.ts (27 tests | 1 failed) 15918ms
+   ❯ the erase loop, mode all (T-052 S6b1) (27)
+     × takes a pair's further batches of consent in the same minute 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute
+AssertionError: expected { chats: +0, consents: 1, calls: +0 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+    "chats": 0,
+-   "consents": 0,
++   "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:208:29
+    206|     [CONSENT_ERASE_BATCH_SIZE + 1]);
+    207|     await (await loop("all")).minute();
+    208|     expect(await left("b")).toEqual({ chats: 0, consents: 0, calls: 0 …
+       |                             ^
+    209|   });
+    210|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  08:58:05
+   Duration  16.78s (tests 95%, transform 3%, import 2%)
+

@@ -1,0 +1,256 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED chat-narrow-loses-removed
+ ❯ src/safety/erase/loop-all.test.ts (23 tests | 12 failed) 10535ms
+   ❯ the erase loop, mode all (T-052 S6b1) (23)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 7187ms
+     × pauses between two steps that did something, and not after an idle question 123ms
+     × keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 98ms
+     × shares the time of a minute between the kinds 118ms
+     × goes on behind an item that fails and behind a list that cannot be read 102ms
+     × gives the consent step its era: with another one nothing of consent goes, and it says so 74ms
+     × takes the consent step's not_due as nothing done and never as finished 83ms
+     × says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 80ms
+     × says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 95ms
+     × says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 107ms
+     × says erase_late for a pair whose consent step answers not_due every minute 100ms
+     × narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 54ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+AssertionError: expected { chats: 200, consents: +0, calls: +0 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+-   "chats": 0,
++   "chats": 200,
+    "consents": 0,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:97:31
+     95|       const run = await loop("all");
+     96|       for (let minutes = 0; minutes < 3; minutes++) await run.minute();
+     97|       expect(await left("h")).toEqual({ chats: 0, consents: 0, calls: …
+       |                               ^
+     98|       expect(await left("w")).toEqual({ chats: 0, consents: 0, calls: …
+     99|       expect(await left("x")).toEqual({ chats: 1, consents: 1, calls: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question
+AssertionError: expected [ 20, 20, 20 ] to deeply equal [ 20, 20, 20, 20, 20, 20, 20 ]
+
+- Expected
++ Received
+
+  [
+    20,
+    20,
+    20,
+-   20,
+-   20,
+-   20,
+-   20,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:114:24
+    112|     await run.minute();
+    113|     // 9 steps (2 chats of 2, 2 consents, a call that waits, a call of…
+    114|     expect(run.pauses).toEqual(Array(7).fill(20));
+       |                        ^
+    115|     await run.minute();
+    116|     expect(run.pauses).toHaveLength(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out
+AssertionError: expected { chats: 1, consents: +0, calls: +0 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+-   "chats": 0,
++   "chats": 1,
+    "consents": 0,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:126:29
+    124|     await run.minute();
+    125|     await run.minute();
+    126|     expect(await left("j")).toEqual({ chats: 0, consents: 0, calls: 0 …
+       |                             ^
+    127|   });
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds
+AssertionError: expected { chats: 6, consents: 2, calls: 3 } to deeply equal { chats: 5, consents: 4, calls: 4 }
+
+- Expected
++ Received
+
+  {
+-   "calls": 4,
+-   "chats": 5,
+-   "consents": 4,
++   "calls": 3,
++   "chats": 6,
++   "consents": 2,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:133:29
+    131|     await (await loop("all", { budgetMs: 120 })).minute();
+    132|     // Six turns of 20 ms, one pause each: two rounds, in which each k…
+    133|     expect(await left("t")).toEqual({ chats: 5, consents: 4, calls: 4 …
+       |                             ^
+    134|   });
+    135|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read
+AssertionError: expected { chats: 2, consents: 1, calls: +0 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+-   "chats": 0,
++   "chats": 2,
+    "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:151:29
+    149|     const run = await loop("all", { pool });
+    150|     await expect(run.minute()).resolves.toBeUndefined();
+    151|     expect(await left("y")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    152|     expect(await sql("SELECT id FROM friend_requests")).toEqual([{ id:…
+    153|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+AssertionError: expected { chats: 1, consents: 1, calls: +0 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+-   "chats": 0,
++   "chats": 1,
+    "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:172:29
+    170|     const run = await loop("all", { consentEra: 999 });
+    171|     await run.minute();
+    172|     expect(await left("e")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    173|     expect(run.words).toContain("erase_failed");
+    174|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished
+AssertionError: expected { chats: 1, consents: 1, calls: +0 } to deeply equal { chats: +0, consents: 1, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+-   "chats": 0,
++   "chats": 1,
+    "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:183:29
+    181|     const run = await loop("all");
+    182|     await run.minute();
+    183|     expect(await left("d")).toEqual({ chats: 0, consents: 1, calls: 0 …
+       |                             ^
+    184|     // Chat of 2, the consent step, a call of 2: no pause after the co…
+    185|     expect([run.pauses.length, run.words]).toEqual([3, []]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour
+AssertionError: 59 minutes: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:263:40
+    261|       await sql(`DELETE FROM ${table}`);
+    262|       await sql(hold, [`c_f_acct_${table}_b1`, held]);
+    263|       expect(await words("all"), held).toEqual(said);
+       |                                        ^
+    264|     }
+    265|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute
+error: function "keep_row" already exists with same argument types
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ src/safety/erase/loop-all.test.ts:269:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands
+AssertionError: chats: expected [ 'f_acct_m_b1', 'f_acct_n_b2', …(3) ] to deeply equal [ 'f_acct_m_b1', 'f_acct_n_b1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "f_acct_m_b1",
+-   "f_acct_n_b1",
+    "f_acct_n_b2",
+    "f_acct_n_b3",
+    "f_acct_n_b4",
+    "f_acct_n_b5",
+  ]
+
+ ❯ same src/safety/erase/loop-all.test.ts:323:106
+    321|       const pairs = await ids("friendships", dueForChatEraseSql("t"));
+    322|       expect(await ids("friendships", `${endableFriendshipSql("t")} AN…
+    323|       expect(await ids("friendships", `${endableChatSql("t")} AND ${du…
+       |                                                                                                          ^
+    324|       const accounts = await ids("accounts", dueForProfileEraseSql("t"…
+    325|       expect(await ids("accounts", `${endableAccountSql("t")} AND ${du…
+ ❯ src/safety/erase/loop-all.test.ts:328:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 11 passed (23)
+   Start at  08:43:58
+   Duration  11.47s (tests 93%, transform 5%, import 2%)
+

@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED profiles-before-calls
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 1 failed) 21607ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × does every kind of work in order, each at least once however late it is; off and chats none of the new 786ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new
+AssertionError: expected [ 'chat', 'request', 'consent', …(4) ] to deeply equal [ 'chat', 'request', 'consent', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "chat",
+    "request",
+    "consent",
+-   "call",
+    "profile",
++   "call",
+    "bare",
+    "finish",
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:72:35
+     70|     expect(await wrote("off")).toEqual([]);
+     71|     expect(await wrote("chats", 0)).toEqual([]);
+     72|     expect(await wrote("all", 0)).toEqual(WRITES.map(([kind]) => kind)…
+       |                                   ^
+     73|     expect(await wrote("chats")).toEqual(["chat"]);
+     74|     await wrote("all");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  06:33:07
+   Duration  22.81s (tests 92%, transform 6%, import 2%)
+

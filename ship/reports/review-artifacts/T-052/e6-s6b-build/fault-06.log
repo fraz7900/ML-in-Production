@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED failed-item-blocks-its-queue
+ ❯ src/safety/erase/loop-all.test.ts (6 tests | 1 failed) 64240ms
+   ❯ the erase loop, mode all (T-052 S6b1) (6)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 32090ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ lastStepWorld src/safety/erase/test-last-step.ts:37:3
+     35|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+     36|   });
+     37|   afterAll(async () => { try { await app?.close(); } finally { await s…
+       |   ^
+     38|
+     39|   const two = async () => [await people.person(), await people.person(…
+ ❯ src/safety/erase/loop-all.test.ts:19:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+Error: Client has encountered a connection error and is not queryable
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/loop-all.test.ts:100:7
+     98|       expect(run.words.filter((word) => word === "erase_failed")).toHa…
+     99|     } finally {
+    100|       await holder.query("ROLLBACK");
+       |       ^
+    101|       holder.release();
+    102|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  06:35:54
+   Duration  65.89s (tests 96%, transform 3%, import 1%)
+

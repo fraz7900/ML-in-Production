@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED step-error-not-caught
+ ❯ src/safety/erase/loop-all.test.ts (10 tests | 3 failed) 2675ms
+   ❯ the erase loop, mode all (T-052 S6b1) (10)
+     × finishes 200 pairs behind one that always fails and one that waits for a room 423ms
+     × goes on behind an item that fails and behind a list that cannot be read 108ms
+     × gives the consent step its era: with another one nothing of consent goes, and it says so 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ src/safety/erase/chat-step.ts:70:22
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read
+AssertionError: promise rejected "Error: x" instead of resolving
+ ❯ src/safety/erase/loop-all.test.ts:148:31
+    146|     } } }) as Pool;
+    147|     const run = await loop("all", { pool });
+    148|     await expect(run.minute()).resolves.toBeUndefined();
+       |                               ^
+    149|     expect(await left("y")).toEqual({ chats: 0, consents: 1, calls: 0 …
+    150|     expect(await sql("SELECT id FROM friend_requests")).toEqual([{ id:…
+
+Caused by: Error: x
+ ❯ src/safety/erase/loop-all.test.ts:139:68
+ ❯ Client.value src/safety/erase/test-last-step.ts:80:93
+ ❯ runRaw src/db.ts:113:32
+ ❯ Client.query src/db.ts:145:19
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:64:28
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/all-queues.ts:44:28
+ ❯ src/safety/erase/queue.ts:61:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so
+Error: internal
+ ❯ readServingEra src/consent/era.ts:138:36
+    136|   const row = await one<{ era: string }>(db, "SELECT era::text FROM co…
+    137|   const stored = Number(row!.era);
+    138|   if (stored !== processEra) throw new HttpError(503, "internal");
+       |                                    ^
+    139|   return stored;
+    140| }
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:54:5
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.step src/safety/erase/all-queues.ts:44:28
+ ❯ src/safety/erase/queue.ts:61:20
+ ❯ tick src/safety/erase/loop.ts:138:5
+ ❯ Object.minute src/safety/erase/loop-all.test.ts:30:51
+ ❯ src/safety/erase/loop-all.test.ts:169:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 8 passed (11)
+   Start at  07:52:12
+   Duration  3.25s (tests 80%, transform 12%, import 8%)
+

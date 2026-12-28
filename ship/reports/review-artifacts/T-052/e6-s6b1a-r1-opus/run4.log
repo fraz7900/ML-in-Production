@@ -1,0 +1,86 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1a-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1a-o
+
+stdout | db.check.ts > 4 and 5: a stop (close) at any statement, a crash at any statement, a COMMIT whose answer is lost: the same end
+4/5: {"close":{"runs":271,"words":0,"statementsAfterClose":33,"moreThanOneCommitAfterClose":14},"crash":{"runs":271,"words":271,"statementsAfterClose":0,"moreThanOneCommitAfterClose":0},"lost commit":{"runs":19,"words":19,"statementsAfterClose":0,"moreThanOneCommitAfterClose":0}}
+
+stdout | db.check.ts > 5: two servers at once: the same end, nobody throws
+5: first minute of both ms 8381 words [ 'erase_late' ] [ 'erase_late', 'erase_failed' ]
+
+stdout | db.check.ts > 4: work of all kinds at once, real clock: how much goes in a minute
+4: ["start",{"chats":1500,"requests":1500,"consents":1500,"calls":1500,"profiles":1500,"bare":1500,"stamps":1500}]
+4: [1,10010,{"chats":1476,"requests":1410,"consents":1456,"calls":1446,"profiles":1440,"bare":1500,"stamps":1500}]
+4: [2,10020,{"chats":1446,"requests":1353,"consents":1414,"calls":1391,"profiles":1378,"bare":1452,"stamps":1458}]
+4: [3,10004,{"chats":1418,"requests":1296,"consents":1369,"calls":1340,"profiles":1318,"bare":1418,"stamps":1418}]
+4: [4,10015,{"chats":1382,"requests":1239,"consents":1326,"calls":1292,"profiles":1257,"bare":1389,"stamps":1389}]
+4: [5,10007,{"chats":1351,"requests":1181,"consents":1279,"calls":1238,"profiles":1196,"bare":1353,"stamps":1353}]
+4: [6,10019,{"chats":1321,"requests":1123,"consents":1238,"calls":1189,"profiles":1134,"bare":1321,"stamps":1324}]
+4: [7,10004,{"chats":1292,"requests":1066,"consents":1196,"calls":1139,"profiles":1074,"bare":1295,"stamps":1295}]
+4: [8,10011,{"chats":1264,"requests":1009,"consents":1157,"calls":1088,"profiles":1015,"bare":1264,"stamps":1266}]
+4: [9,10003,{"chats":1234,"requests":949,"consents":1112,"calls":1041,"profiles":957,"bare":1239,"stamps":1239}]
+4: [10,10007,{"chats":1205,"requests":892,"consents":1066,"calls":989,"profiles":899,"bare":1205,"stamps":1217}]
+4: [11,10006,{"chats":1176,"requests":833,"consents":1021,"calls":938,"profiles":838,"bare":1194,"stamps":1194}]
+4: [12,10009,{"chats":1148,"requests":773,"consents":975,"calls":886,"profiles":777,"bare":1148,"stamps":1173}]
+4: [13,10005,{"chats":1118,"requests":718,"consents":936,"calls":839,"profiles":718,"bare":1148,"stamps":1148}]
+4: [14,10029,{"chats":1089,"requests":660,"consents":894,"calls":786,"profiles":659,"bare":1111,"stamps":1136}]
+4: [15,10006,{"chats":1060,"requests":604,"consents":849,"calls":734,"profiles":597,"bare":1060,"stamps":1086}]
+4: [16,10005,{"chats":1032,"requests":544,"consents":803,"calls":683,"profiles":538,"bare":1056,"stamps":1056}]
+4: [17,10004,{"chats":1001,"requests":484,"consents":761,"calls":634,"profiles":478,"bare":1036,"stamps":1056}]
+4: [18,10008,{"chats":973,"requests":430,"consents":726,"calls":586,"profiles":418,"bare":983,"stamps":1036}]
+4: [19,10019,{"chats":945,"requests":377,"consents":684,"calls":531,"profiles":355,"bare":945,"stamps":982}]
+4: [20,10007,{"chats":918,"requests":321,"consents":643,"calls":483,"profiles":298,"bare":945,"stamps":945}]
+4: [21,10008,{"chats":889,"requests":261,"consents":596,"calls":431,"profiles":240,"bare":932,"stamps":945}]
+4: [22,10028,{"chats":860,"requests":203,"consents":551,"calls":378,"profiles":178,"bare":874,"stamps":926}]
+4: [23,10014,{"chats":833,"requests":146,"consents":511,"calls":329,"profiles":118,"bare":833,"stamps":875}]
+4: [24,10004,{"chats":803,"requests":86,"consents":467,"calls":282,"profiles":60,"bare":833,"stamps":833}]
+4: [25,10006,{"chats":773,"requests":28,"consents":422,"calls":236,"profiles":3,"bare":833,"stamps":833}]
+4: words ["erase_late","erase_late","erase_late","erase_late","erase_late"]
+
+ ❯ db.check.ts (5 tests | 2 failed) 448904ms
+   × 3: each list gives exactly what the same question without the narrowing gives, for every way to end 724ms
+   × 4: work of all kinds at once, real clock: how much goes in a minute 251985ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  db.check.ts > 3: each list gives exactly what the same question without the narrowing gives, for every way to end
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ db.check.ts:50:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  db.check.ts > 4: work of all kinds at once, real clock: how much goes in a minute
+AssertionError: expected 833 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 833
+
+ ❯ db.check.ts:196:33
+    194|   for (const row of rows) console.log("4:", JSON.stringify(row));
+    195|   console.log("4: words", JSON.stringify(run.words));
+    196|   expect((await left()).stamps).toBe(0);
+       |                                 ^
+    197| });
+    198|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  08:30:41
+   Duration  449.91s (tests 100%)
+

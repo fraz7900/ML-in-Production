@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+load ms 5796
+inForce ms 40
+calls 10 [
+  'BEGIN',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'SAVEPOINT staff_store',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'INSERT INTO staff_log (staff, action, ac',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'RELEASE SAVEPOINT staff_store',
+  "SELECT set_config('lock_timeout', $1, tr",
+  'WITH barred AS (\n        SELECT x.id, x.',
+  'COMMIT'
+]
+after restore 10
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:58:15
+   Duration  7.77s (tests 89%, transform 7%, import 3%)
+
