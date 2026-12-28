@@ -159,6 +159,8 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       const [holder, friend, viewer, idleViewer] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle")];
       const twinRequest = v3Get(vf, v, idleViewer);
       const twin = shape(await twinRequest.send());
+      // Counted now: the idle role asks again below, and `twinRequest` would count those releases as well.
+      const releases = twinRequest.released();
       // The mint first: parking it is the slow step, and the program lets F's revoke wait 1 s at its lock and no longer.
       // The mint runs on its own role so that `friendBlocked` still counts only F's parked revoke (a blocked mint would make it 2).
       await parkMintWithLocks(s.role("minter"), callId, f);
@@ -166,13 +168,13 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
       for (let tries = 1; ; tries++) {
         const revoking = await s.park(friend, v3Off(friend, vf, f), holder);
         const parkedAt = performance.now();
-        const request = v3Get(vf, v, viewer, twinRequest.released());
+        const request = v3Get(vf, v, viewer, releases);
         const verdict = await s.observe(viewer, friend, request.send, request.committed);
         // On a busy machine F's second can run out before V commits. But a V that waits for F without a lock looks the
         // same, so a try is thrown away only when an idle request, sent at once in the same try, was slow as well. V's
         // reply has to be the twin's in that try too.
         if (tries < TRIES && verdict.kind === "completed" && !verdict.friendBlocked) {
-          const idling = idleTime(vf, v, idleViewer, twinRequest.released());
+          const idling = idleTime(vf, v, idleViewer, releases);
           expect(shape(await verdict.response)).toEqual(twin);
           const slow = request.committedAt() - parkedAt >= SLOW_MS && await idling >= SLOW_MS;
           if (slow && (await revoking.promise).statusCode === 503) continue;
