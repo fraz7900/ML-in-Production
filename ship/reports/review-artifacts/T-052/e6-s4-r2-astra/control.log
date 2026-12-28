@@ -1,0 +1,108 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts
+LOADED probes
+
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back 5901ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later 6597ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased 3087ms
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 2071ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 1966ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 1964ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 2449ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 4201ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 4959ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias 3730ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain 4494ms
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 clock or line toggles between statements
+A2 final masks { not_due: 120, erased: 2 }
+
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 clock or line toggles between statements 12278ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 batch oscillation and recovery 2392ms
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 empty cost, aliases and shared deadline
+A2 empty read and full median/max ms [ 0.7833659999960219, 2.7194000000017695 ] [ 32.826444999998785, 76.20243599999958 ]
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 empty cost, aliases and shared deadline
+Index Scan using friendships_pkey on friendships f  (cost=0.14..38.01 rows=1 width=4) (actual time=0.066..0.066 rows=0 loops=1)
+  Index Cond: (id = 'fshp_72WV7WMA1GLnt_q1lSD86H0q'::text)
+  Filter: ((SubPlan 1) OR (SubPlan 3) OR (SubPlan 5) OR (SubPlan 7) OR (SubPlan 9) OR (consent_confirmed_revision_a IS NOT NULL) OR (consent_confirmed_revision_b IS NOT NULL) OR (consent_confirmed_value_a IS NOT NULL) OR (consent_confirmed_value_b IS NOT NULL) OR (warmed_up_at IS NOT NULL) OR (consent_generation_a <> 0) OR (consent_generation_b <> 0) OR (consent_write_stamp_a <> 0) OR (consent_write_stamp_b <> 0))
+  Rows Removed by Filter: 1
+  Buffers: shared hit=12
+  SubPlan 1
+    ->  Index Only Scan using consent_ops_pkey on consent_ops consent_erase_row  (cost=0.15..16.20 rows=3 width=0) (actual time=0.014..0.014 rows=0 loops=1)
+          Index Cond: (friendship_id = f.id)
+          Heap Fetches: 6
+          Buffers: shared hit=2
+  SubPlan 3
+    ->  Index Only Scan using consent_writers_pkey on consent_writers consent_erase_row_1  (cost=0.15..16.20 rows=3 width=0) (actual time=0.009..0.009 rows=0 loops=1)
+          Index Cond: (friendship_id = f.id)
+          Heap Fetches: 4
+          Buffers: shared hit=2
+  SubPlan 5
+    ->  Index Only Scan using consent_owners_pkey on consent_owners consent_erase_row_2  (cost=0.15..16.20 rows=3 width=0) (actual time=0.011..0.011 rows=0 loops=1)
+          Index Cond: (friendship_id = f.id)
+          Heap Fetches: 2
+          Buffers: shared hit=2
+  SubPlan 7
+    ->  Index Only Scan using consents_pkey on consents consent_erase_row_3  (cost=0.15..20.22 rows=4 width=0) (actual time=0.009..0.009 rows=0 loops=1)
+          Index Cond: (friendship_id = f.id)
+          Heap Fetches: 2
+          Buffers: shared hit=2
+  SubPlan 9
+    ->  Index Only Scan using pair_notice_pkey on pair_notice consent_erase_row_4  (cost=0.15..8.17 rows=1 width=0) (actual time=0.008..0.008 rows=0 loops=1)
+          Index Cond: (friendship_id = f.id)
+          Heap Fetches: 1
+          Buffers: shared hit=2
+Planning Time: 0.154 ms
+Execution Time: 0.171 ms
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 empty cost, aliases and shared deadline
+A2 remaining ms at recheck 379
+
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 empty cost, aliases and shared deadline 6112ms
+ ✓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 chain requires both edges 3083ms
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 unrelated extra checkout on same pool
+A2 distinct second and extra 1293569 1293602
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 unrelated extra checkout on same pool
+A2 same pool [ undefined, 'did not wait' ]
+
+ × src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 unrelated extra checkout on same pool 3004ms
+   → expected true to be false // Object.is equality
+ ↓ src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has no caller in src/ yet
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > A2 unrelated extra checkout on same pool
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/consent-step.test.ts:579:30
+    439|     expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    440|   });
+    441| });
+       |    ^
+    442|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed | 9 skipped (25)
+   Start at  06:41:05
+   Duration  69.75s (tests 98%, transform 1%, import 1%)
+

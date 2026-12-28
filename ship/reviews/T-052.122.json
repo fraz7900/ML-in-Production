@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "f0db268b9b9f06368e852e904524d5854a15fdbb",
+  "base": "e154f96b9ea280a0b72c0dc56bebda8e5815f3e8",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "943a2927-593e-407c-a50d-eebd98d1c429"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts"
+  ],
+  "written_at": "2026-12-28T11:43:49.718874+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1340",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 81,
+      "title": "Clock retreat could commit a partial final group",
+      "evidence": "[ordinary mistake] The unconditional work query runs before commit under the pair keys. Recheck rolls the transaction back before returning not_due. All six committed retreat tests passed. In 120 interrupted final groups all row values and xmin survived. A resumed owner deletion with dependent writers threw 23503 and rolled back.",
+      "test": "bash data/t052-s4-a2/probes.sh (control.log lines 18–30, probes.inc, partial.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1341",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 198,
+      "title": "Another schema’s lock chain could release the barrier",
+      "evidence": "[ordinary mistake] The predicate checks both PID edges. The holder is known and the first waiter belongs to the suite. The foreign-schema reproduction and both single-edge negative controls passed. The new way of choosing the second PID has a separate same-pool limitation in F-T-052-1650.",
+      "test": "bash data/t052-s4-a2/probes.sh (control.log lines 24–25 and 72, edge.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 27,
+      "title": "Outer alias t was shadowed",
+      "evidence": "[ordinary mistake] All uses at this head pass f or t and succeed. The inner name consent_erase_row is effectively reserved. No caller uses it.",
+      "test": "bash data/t052-s4-a2/probes.sh (control.log and probes.inc, A2 empty cost)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1650",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+      "line": 214,
+      "title": "An extra checkout on the same pool can stand in for the second waiter",
+      "evidence": "[ordinary mistake] inOrder takes the most recent promise from the whole pool. The intended second checkout (PID 1293569) returned without waiting. A separate transaction (PID 1293602) then waited behind the first. The helper accepted that chain and resolved with did not wait. Bind the second PID to the transaction under test, for example through a dedicated pool or explicit checkout callback. No existing S4 case was observed to hit this schedule.",
+      "test": "bash data/t052-s4-a2/probes.sh (probes.inc lines 127–147, control.log lines 73–105, A2 unrelated extra checkout on same pool)",
+      "decision": null
+    }
+  ]
+}
