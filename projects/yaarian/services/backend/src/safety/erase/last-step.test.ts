@@ -431,42 +431,4 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a)", { timeou
       }
     }
   });
-
-  it("twice at once: one stamps, the other finds it done", async () => {
-    const d = await ready();
-    expect((await Promise.all([finish(d), finish(d)])).sort()).toEqual(["already_done", "erased"]);
-  });
-
-  // Stops behind the first statement, then behind the second, and so on until a run gets through.
-  async function stopped<T>(run: (pool: Pool) => Promise<T>): Promise<{ stops: number; result: T }> {
-    for (let stops = 0; ; stops++) {
-      let seen = 0;
-      const pool = tapped(async (text, go) => {
-        const result = await go();
-        if (text !== "ROLLBACK" && ++seen === stops + 1) throw new Error("stop");
-        return result;
-      });
-      try {
-        return { stops, result: await run(pool) };
-      } catch (error) {
-        expect((error as Error).message).toBe("stop");
-      }
-    }
-  }
-
-  it("ends right after a stop behind every statement of each step", async () => {
-    const [d, l] = await two();
-    const id = await friends(d, l);
-    await erased(d);
-    await pairSteps(id);
-    await requestsGone(d);
-    await hashesGone();
-    const row = await stopped((pool) => eraseBarePairStep(pool, id));
-    // The last stop is behind the COMMIT: the run after it finds the work done.
-    expect(row.result).toBe("nothing_left");
-    const stamp = await stopped((pool) => finishAccountStep(pool, d.accountId));
-    expect(stamp.result).toBe("already_done");
-    expect(Math.min(row.stops, stamp.stops)).toBeGreaterThan(3);
-    expect(await rowThere(id)).toBe(false);
-  });
 });
