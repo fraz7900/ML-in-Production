@@ -1,0 +1,47 @@
+[
+  {
+    "slice": "S5",
+    "verdict": "PASS",
+    "head": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+    "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+    "summary": "The changed lines are those of the reviewed head aff97431 over cf570e02, file by file (10 files, 435 added, 16 removed). Both merges have an empty remerge-diff, and main is an ancestor. Typecheck and lint 0; 634 tests in 24 files pass at this head, the whole lock scan and main's consent step among them.",
+    "findings": []
+  },
+  {
+    "slice": "S6c",
+    "verdict": "PASS",
+    "head": "c5d0b7b24add19af4900cb3b5dc86f1517a0f37e",
+    "base": "14b8751b0eccc4da9511f18f56213a4811d295d6",
+    "summary": "The reviewed change less exactly the 80 lines of lock-sites.ts (17) and lock-sites.erase-key.test.ts (63), which S5 now has byte for byte. Nothing else is lost, added or doubled. The second try and S5's 'asked again' work together. Typecheck and lint 0; 198 tests in 7 files pass at this head.",
+    "findings": [
+      {
+        "id": "F-T-052-1680",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+        "line": 243,
+        "title": "No test holds that the second try, of one call, takes the pair's key too",
+        "evidence": "[ordinary mistake] The code is right: both tries run the same function, which takes the key first. Planted at the top head: 'if (batchSize > 1 && !await lockErasePair(...))', so that only the try of 50 takes the key. call-step.test.ts, lock-sites.erase-key.test.ts and lock-sites.test.ts stay green (104 of 104, fault-secondTryNoKey.log). The key test holds the shared key against the first try only, and the scan asks where the helper is named, not whether every try reaches it.",
+        "test": "data/t052-join4-o/faults.mjs (secondTryNoKey)",
+        "decision": null
+      }
+    ]
+  },
+  {
+    "slice": "S6a1",
+    "verdict": "PASS",
+    "head": "ff8bb957b2336c668f367923ad9292d87a571fb1",
+    "base": "c5d0b7b24add19af4900cb3b5dc86f1517a0f37e",
+    "summary": "The changed lines are those of the reviewed head 96d00d4c over 3856cd4b (4 files, 316 added, 3 removed). S4's repair changed the inner name in consentEraseWorkSql and not its meaning; the bare row goes exactly when that condition is false, also after a clock that went back and with the line ahead or behind. Typecheck and lint 0; 201 tests in 7 files pass at this head.",
+    "findings": []
+  },
+  {
+    "slice": "S6a2",
+    "verdict": "PASS",
+    "head": "769f9c269472d1438670c522f579db0bd4b7b116",
+    "base": "ff8bb957b2336c668f367923ad9292d87a571fb1",
+    "summary": "The changed lines are those of the reviewed head be5f65dd over 96d00d4c (7 files, 342 added, 4 removed). A whole history over the real routes ends with erased_at stamped, in both orders of pair and profile, and at no earlier step. The missing migration 046 is refused nowhere. Typecheck and lint 0; 887 tests in 58 files pass at this head.",
+    "findings": []
+  }
+]

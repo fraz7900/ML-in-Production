@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+APPLIED workReadyCallsOnly
+ ❯ src/safety/erase/call-step.test.ts (21 tests | 1 failed) 19910ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 396ms
+APPLIED workReadyCallsOnly
+APPLIED workReadyCallsOnly
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'nothing_left', deleted: +0 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+    "deleted": 0,
+-   "status": "waits_for_room",
++   "status": "nothing_left",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:143:28
+    141|   const before = await snapshot(ids);
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+       |                            ^
+    144|   expect(await snapshot(ids)).toEqual(before);
+    145|   await sql("UPDATE calls SET state = 'ringing', accepted_at = NULL WH…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 66 passed (67)
+   Start at  08:02:29
+   Duration  43.99s (tests 96%, import 2%, transform 2%)
+

@@ -1,0 +1,120 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+APPLIED workWithoutColumns
+S4 longest step: 190 ms
+ ❯ src/safety/erase/consent-step.test.ts (22 tests | 2 failed) 69986ms
+   ❯ eraseConsentStep (T-052 S4) (22)
+     × lists what the map gives to it, and sees each leftover as work 1614ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 708ms
+APPLIED workWithoutColumns
+APPLIED workWithoutColumns
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 1 failed) 3221ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × waits for a warm-up time that arrives just before the row would go 138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+AssertionError: UPDATE friendships SET warmed_up_at = since WHERE id = $1 AND $2 <> '': expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/consent-step.test.ts:331:46
+    329|     for (const inserts of leftovers) {
+    330|       for (const insert of inserts) await sql(insert, [id, a.accountId…
+    331|       expect(await work(id), inserts.at(-1)).toBe(true);
+       |                                              ^
+    332|       await gone(id);
+    333|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,40 +1,17 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "erased",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"account_id\":\"acct_tTPjf2Nx9Av0H8GPfE2yP862\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "297491",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"account_id\":\"acct_usHNPXPujTU1srZp4Nr0IUGY\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "297494",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"account_id\":\"acct_tTPjf2Nx9Av0H8GPfE2yP862\"}",
+-         "xmin": "297491",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"account_id\":\"acct_usHNPXPujTU1srZp4Nr0IUGY\"}",
+-         "xmin": "297494",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"announced_a\":1,\"announced_b\":1}",
+-         "xmin": "297494",
+-       },
+-     ],
++     [],
++     [],
++     [],
+      [
+        {
+          "row": "{\"id\":\"fshp_suugBosDgcSsHJSjWhP9TcnH\",\"account_a\":\"acct_tTPjf2Nx9Av0H8GPfE2yP862\",\"account_b\":\"acct_usHNPXPujTU1srZp4Nr0IUGY\",\"since\":\"2026-12-27T12:03:36.29958+00:00\",\"warmed_up_at\":\"2026-12-28T13:03:36.315+00:00\",\"removed_at\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":null,\"opener_prompt_id\":null,\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+          "xmin": "297494",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:424:8
+    422|     const result = await eraseConsentStep(pool, id, await era());
+    423|     expect({ moved, result, rows: await everything(id) })
+    424|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    425|     await gone(id);
+    426|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+AssertionError: expected 'deleted' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "deleted"
+
+ ❯ src/safety/erase/last-step.test.ts:69:47
+     67|     const { id } = await ready();
+     68|     const late = justBefore(/DELETE FROM friendships/, () => sql(arriv…
+     69|     expect(await eraseBarePairStep(late, id)).toBe("waits");
+       |                                               ^
+     70|     await sql(leave, [id]);
+     71|     expect(await bare(id)).toBe("deleted");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 65 passed (68)
+   Start at  08:02:29
+   Duration  78.79s (tests 97%, transform 1%, import 1%)
+

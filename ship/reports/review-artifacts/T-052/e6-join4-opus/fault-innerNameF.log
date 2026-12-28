@@ -1,0 +1,417 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+APPLIED innerNameF
+ ❯ src/safety/erase/consent-step.test.ts (22 tests | 16 failed) 51708ms
+   ❯ eraseConsentStep (T-052 S4) (22)
+     × removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 6608ms
+     × changes nothing of the last group when it is stopped at pair_notice 3782ms
+     × changes nothing of the last group when it is stopped at friendships 4116ms
+     × is due only when the pair ended for good, by the line and by the database's clock 3165ms
+     × keeps another pair of the same person to the byte, and needs the pair key and the served era 4512ms
+     × goes before or after a second block and a notice job without a deadlock, and nothing comes back 3280ms
+     × erases what a v3 write under way stores, and refuses one that comes later 3825ms
+     × goes before or after a raise of the era, and a raise moves only what is not erased 2604ms
+     × lists what the map gives to it, and sees each leftover as work 1476ms
+     × changes no answer to the other person, and none to staff 5957ms
+     × rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 492ms
+     × rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 616ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 621ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 600ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 807ms
+     × rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 1300ms
+APPLIED innerNameF
+ ❯ src/safety/erase/last-step-finish.test.ts (30 tests | 4 failed) 4012ms
+   ❯ the last step of an erasing (T-052 S6a2) (30)
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 803ms
+     × ends an account that was closed 152ms
+     × ends an account that was deleted while suspended 113ms
+     × ends both of a pair, in either order and at once 110ms
+APPLIED innerNameF
+ ❯ src/safety/erase/last-step.test.ts (16 tests | 15 failed) 7724ms
+   ❯ the bare friendship row (T-052 S6a1) (16)
+     × never takes the row of two people whose profiles are both there 659ms
+     × waits while the chat step is not done 208ms
+     × waits while the consent step is not done 495ms
+     × waits while the call step is not done 250ms
+     × waits for a message that arrives just before the row would go 376ms
+     × waits for a warm-up time that arrives just before the row would go 303ms
+     × answers the staff question of another report as before, until the row is gone 389ms
+     × a block of the other person and the step, the action holding first 574ms
+     × a block of the other person and the step, the step holding first 896ms
+     × a report of the other person and the step, the action holding first 631ms
+     × a report of the other person and the step, the step holding first 488ms
+     × a unfriending of the other person and the step, the action holding first 273ms
+     × a unfriending of the other person and the step, the step holding first 410ms
+     × twice at once: once deleted, once nothing there 391ms
+     × ends right after a stop behind every statement 309ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 35 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/consent-step.test.ts:107:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ src/safety/erase/consent-step.test.ts:136:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ src/safety/erase/consent-step.test.ts:196:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ src/safety/erase/consent-step.test.ts:215:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ Object.whileHeld src/test-call-ends.ts:98:14
+ ❯ inOrder src/safety/erase/consent-step.test.ts:228:17
+ ❯ src/safety/erase/consent-step.test.ts:259:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ gone src/safety/erase/consent-step.test.ts:248:5
+ ❯ src/safety/erase/consent-step.test.ts:283:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ Object.whileHeld src/test-call-ends.ts:98:14
+ ❯ inOrder src/safety/erase/consent-step.test.ts:228:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ gone src/safety/erase/consent-step.test.ts:248:5
+ ❯ src/safety/erase/consent-step.test.ts:319:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:49:35
+ ❯ gone src/safety/erase/consent-step.test.ts:248:5
+ ❯ src/safety/erase/consent-step.test.ts:375:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0)
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Object.query src/safety/erase/consent-step.test.ts:410:26
+    408|         release: client.release.bind(client),
+    409|         query: async (text: string, values?: unknown[]) => {
+    410|           const result = await client.query(text, values);
+       |                          ^
+    411|           if (text === "BEGIN")
+    412|             await client.query("SELECT set_config('search_path', quote…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ src/safety/erase/last-step-finish.test.ts:71:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was closed
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was deleted while suspended
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ src/safety/erase/last-step-finish.test.ts:238:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends both of a pair, in either order and at once
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ src/safety/erase/last-step-finish.test.ts:250:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ src/safety/erase/last-step.test.ts:33:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the chat step is not done
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the call step is not done
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ src/safety/erase/last-step.test.ts:54:79
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the consent step is not done
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ src/safety/erase/last-step.ts:32:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/last-step.test.ts:55:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a message that arrives just before the row would go
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the step holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the step holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a unfriending of the other person and the step, the action holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a unfriending of the other person and the step, the step holding first
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > twice at once: once deleted, once nothing there
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > ends right after a stop behind every statement
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ ready src/safety/erase/last-step.test.ts:24:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > answers the staff question of another report as before, until the row is gone
+error: column f.id does not exist
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ one src/db.ts:33:11
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:81:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ consent src/safety/erase/test-last-step.ts:67:15
+ ❯ pairSteps src/safety/erase/test-last-step.ts:71:86
+ ❯ src/safety/erase/last-step.test.ts:82:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  35 failed | 33 passed (68)
+   Start at  08:02:28
+   Duration  65.73s (tests 97%, import 2%, transform 1%)
+

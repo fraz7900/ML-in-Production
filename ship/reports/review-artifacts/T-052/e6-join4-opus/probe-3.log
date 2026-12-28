@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-join4-o/join.probe.test.ts > the joins > erases a whole history, pair first, and never stamps early
+pair first
+  before the deletion: not_due
+  deletion: not_due
+  30 days: not_due
+  chat batch: not_due
+  chat: not_due
+  consent erased: not_due
+  call deleted_batch 2: not_due
+  room rows taken: 0 cleanup, 0 provisioning
+  call nothing_left 0: not_due
+  bare waits: not_due
+  profile: waits
+  bare deleted: waits
+  requests: waits
+
+ ✓ ../../../../data/t052-join4-o/join.probe.test.ts > the joins > erases a whole history, pair first, and never stamps early 1552ms
+stdout | ../../../../data/t052-join4-o/join.probe.test.ts > the joins > erases a whole history, profile first, and never stamps early
+profile first
+  before the deletion: not_due
+  deletion: not_due
+  30 days: not_due
+  profile: waits
+  chat batch: waits
+  chat: waits
+  consent erased: waits
+  call deleted_batch 2: waits
+  room rows taken: 0 cleanup, 0 provisioning
+  call nothing_left 0: waits
+  bare deleted: waits
+  requests: waits
+
+ ✓ ../../../../data/t052-join4-o/join.probe.test.ts > the joins > erases a whole history, profile first, and never stamps early 1212ms
+ ✓ ../../../../data/t052-join4-o/join.probe.test.ts > the joins > the clock goes back in the consent step: both sides wait, and both go on afterwards 3183ms
+ ✓ ../../../../data/t052-join4-o/join.probe.test.ts > the joins > a line that stands ahead, or behind: the bare row goes exactly when the consent step has nothing left 2100ms
+ ✓ ../../../../data/t052-join4-o/join.probe.test.ts > the joins > each single thing the consent step counts holds the bare row, and no other column or table is missed 1301ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  08:04:19
+   Duration  12.25s (tests 90%, transform 7%, import 3%)
+

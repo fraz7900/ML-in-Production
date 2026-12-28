@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ ../../../../data/t052-join4-o/join.probe.test.ts (5 tests | 1 failed) 14891ms
+   ❯ the joins (5)
+     × the clock goes back in the consent step: both sides wait, and both go on afterwards 3232ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-join4-o/join.probe.test.ts > the joins > the clock goes back in the consent step: both sides wait, and both go on afterwards
+error: cannot drop function statement_timestamp() because it is required by the database system
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ ../../../../data/t052-join4-o/join.probe.test.ts:128:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  08:02:29
+   Duration  16.27s (tests 92%, transform 5%, import 3%)
+

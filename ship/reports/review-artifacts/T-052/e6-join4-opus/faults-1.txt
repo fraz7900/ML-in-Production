@@ -1,0 +1,53 @@
+
+== secondTryNoKey: exit 0, applied 1, Tests  104 passed (104)
+
+== recheckByBatchSize: exit 1, applied 2, Tests  4 failed | 33 passed (37)
+   × handles line after participant deletion atomically 927ms
+   × takes nothing when room work for the only call arrives after the choice 109ms
+   × takes nothing when room work for one of two calls arrives after the choice 126ms
+   × rechecks due before deleting any participant when the line changes during a lock wait 297ms
+
+== workReadyCallsOnly: exit 1, applied 3, Tests  1 failed | 66 passed (67)
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 396ms
+
+== innerNameF: exit 1, applied 3, Tests  35 failed | 33 passed (68)
+     × removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 6608ms
+     × changes nothing of the last group when it is stopped at pair_notice 3782ms
+     × changes nothing of the last group when it is stopped at friendships 4116ms
+     × is due only when the pair ended for good, by the line and by the database's clock 3165ms
+     × keeps another pair of the same person to the byte, and needs the pair key and the served era 4512ms
+     × goes before or after a second block and a notice job without a deadlock, and nothing comes back 3280ms
+     × erases what a v3 write under way stores, and refuses one that comes later 3825ms
+     × goes before or after a raise of the era, and a raise moves only what is not erased 2604ms
+     × lists what the map gives to it, and sees each leftover as work 1476ms
+     × changes no answer to the other person, and none to staff 5957ms
+     × rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 492ms
+     × rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 616ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 621ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 600ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 807ms
+     × rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 1300ms
+     × leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 803ms
+     × ends an account that was closed 152ms
+     × ends an account that was deleted while suspended 113ms
+     × ends both of a pair, in either order and at once 110ms
+     × never takes the row of two people whose profiles are both there 659ms
+     × waits while the chat step is not done 208ms
+     × waits while the consent step is not done 495ms
+     × waits while the call step is not done 250ms
+     × waits for a message that arrives just before the row would go 376ms
+     × waits for a warm-up time that arrives just before the row would go 303ms
+     × answers the staff question of another report as before, until the row is gone 389ms
+     × a block of the other person and the step, the action holding first 574ms
+     × a block of the other person and the step, the step holding first 896ms
+     × a report of the other person and the step, the action holding first 631ms
+     × a report of the other person and the step, the step holding first 488ms
+     × a unfriending of the other person and the step, the action holding first 273ms
+     × a unfriending of the other person and the step, the step holding first 410ms
+     × twice at once: once deleted, once nothing there 391ms
+     × ends right after a stop behind every statement 309ms
+
+== workWithoutColumns: exit 1, applied 3, Tests  3 failed | 65 passed (68)
+     × lists what the map gives to it, and sees each leftover as work 1614ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 708ms
+     × waits for a warm-up time that arrives just before the row would go 138ms
