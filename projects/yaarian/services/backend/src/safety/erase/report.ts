@@ -152,6 +152,8 @@ export async function eraseReport(pool: Pool, options: ReportOptions): Promise<E
   try {
     return await transact(pool, async (db) => {
       await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY");
+      // D-400: one large statement is compiled for longer than it runs. The server's own connections have JIT off too.
+      await db.query("SET LOCAL jit = off");
       return checkReport(db, erasing);
     }, { statementTimeoutMs: budgetMs, transactionTimeoutMs: budgetMs });
   } catch (error) {
