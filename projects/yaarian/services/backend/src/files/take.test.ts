@@ -48,6 +48,25 @@ describe("T-056 A3: take", () => {
     }
   });
 
+  it("is not made with a kind that is wrong, so nothing starts with one", () => {
+    const made = (...kinds: Kind[]) => word((() => {
+      try {
+        return createFileStore({ pool, kinds });
+      } catch (error) {
+        return error;
+      }
+    })());
+    for (const bad of [Number.NaN, 0, 1.5, Number.POSITIVE_INFINITY]) {
+      expect(made(kind("small", bad)), `maxBytes ${bad}`).toBe("a kind of file is wrong");
+      expect(made({ ...kind("small", 1), perDay: bad }), `perDay ${bad}`).toBe("a kind of file is wrong");
+    }
+    for (const name of ["", "x\ud800", "Small", "1a", "a-b", "a\n"]) {
+      expect(made(kind(name, 1)), JSON.stringify(name)).toBe("a kind of file is wrong");
+    }
+    expect(made(kind("small", 1), kind("small", 2))).toBe("a kind of file is wrong");
+    expect(made(kind("a_2", 1), kind("b", 10 ** 9))).toBe("taken");
+  });
+
   it("knows no kind of its own", () => {
     expect(KINDS).toEqual([]);
     expect(word(take("small", Buffer.alloc(1), KEY, createFileStore(settings)))).toBe("404 not_found");

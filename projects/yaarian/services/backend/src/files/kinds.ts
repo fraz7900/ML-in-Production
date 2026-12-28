@@ -12,7 +12,8 @@ export interface Kind {
   readonly lastTenth: boolean;
   /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. A refusal
    * (HttpError) of the first call does not answer: no other key is taken, and the sign-in is read before the
-   * second call, or `rule`, refuses. */
+   * second call, or `rule`, refuses. It names at most one person besides the owner, as there is a pair key for two
+   * only: with more the store saves nothing. A kind refuses without the `commit` mark; the store drops it. */
   parties(db: PoolClient, owner: string, target: string): Promise<readonly string[]>;
   /** Whether the owner may save for this target now, read anew under the keys. It refuses with an HttpError. */
   rule(db: PoolClient, owner: string, target: string): Promise<void>;

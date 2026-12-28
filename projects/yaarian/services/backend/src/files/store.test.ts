@@ -273,14 +273,19 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       const saving = paused(match, "after");
       const answer = outcome(() => save(p, saving.store));
       await until(saving.reached, answer);
+      let pid = 0;
       const blocking = transact(suite.pool, async (db) => {
+        pid = (db as unknown as { processID: number }).processID;
         await lockMembership(db, p.me, p.friend);
         await db.query("INSERT INTO blocks VALUES ($1, $2)", [p.friend, p.me]);
       });
-      const blocked = await Promise.race([blocking.then(() => "done"), delay(250, "waits")]);
+      // Either the block is through while the save pauses, or the database says that it waits for that save.
+      const waits = async () => (await suite.pool.query<{ yes: boolean }>(
+        "SELECT $1::int = ANY(pg_blocking_pids($2)) AS yes", [saving.pid(), pid])).rows[0]!.yes;
+      if (expected === "waits") await expect.poll(waits, { timeout: 800, interval: 20 }).toBe(true).finally(saving.go);
+      else await expect(Promise.race([blocking.then(() => "done"), delay(800, "waits")])).resolves.toBe("done");
       saving.go();
       await blocking;
-      expect(blocked).toBe(expected);
       expect(await answer).toMatch(expected === "done" ? /^404 not_found$/ : /^fil_/);
       expect(await stored()).toEqual(expected === "done" ? NOTHING : ONE);
     });
@@ -302,6 +307,92 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(performance.now() - began).toBeLessThan(6_500);
     expect(await stored()).toEqual(NOTHING);
   }, 20_000);
+
+  it.each([["3.5 s", 3_500, 2], ["4.7 s", 4_700, 1]] as const)(
+    "holds the 5 s over both attempts: the first takes %s", async (_, first, asks) => {
+      const p = await people();
+      await save(p);
+      const { rows: [row] } = await suite.pool.query("SELECT digest FROM files");
+      await suite.pool.query(CLEAR);
+      // The first attempt loses at the unique key; the second waits 3 s for its connection.
+      const losing = at([/INSERT INTO files/, async (run) => {
+        await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
+          INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, $5, $6)`,
+        [newOpaqueId("fil"), CONTENT, p.me, KEY, row.digest, CONTENT.length]);
+        await delay(first);
+        return run();
+      }]);
+      let asked = 0, used = 0;
+      const back = gate();
+      const unused = { query: async () => { used++; throw new Error("used"); }, release: back.open };
+      const pool = { connect: async () => asked++ ? delay(3_000, unused) : losing.connect() } as unknown as Pool;
+      const began = performance.now();
+      expect(await outcome(() => save(p, storeOn(pool)))).toBe("503 internal");
+      expect(performance.now() - began).toBeLessThan(5_600);
+      expect(asked).toBe(asks);
+      // A connection that comes after the end goes back, and nothing was run on it.
+      if (asks === 2) await back.opened;
+      expect(used).toBe(0);
+    }, 20_000);
+
+  it("is over at 5 s when a kind waits without a statement: the keys are free and nothing comes later", async () => {
+    const p = await people(), go = gate(), ended = gate();
+    let late = "not tried";
+    const stuck: Kind = { ...trial, use: async (db, owner, target, fileId) => {
+      await trial.use(db, owner, target, fileId);
+      await Promise.race([go.opened, delay(6_500)]);
+      late = await db.query("INSERT INTO uses VALUES ('late')").then(() => "ran", () => "refused");
+      ended.open();
+    } };
+    const began = performance.now();
+    expect(await outcome(() => save(p, storeOn(suite.pool, stuck)))).toBe("503 internal");
+    expect(performance.now() - began).toBeLessThan(5_600);
+    await transact(suite.pool, async (db) => {
+      await db.query("SET LOCAL lock_timeout = 1000");
+      await lockMembership(db, p.me, p.friend);
+    });
+    expect(await stored()).toEqual(NOTHING);
+    go.open();
+    await ended.opened;
+    expect([late, await stored()]).toEqual(["refused", NOTHING]);
+  }, 20_000);
+
+  it("refuses a kind that names two others, and keeps the pair key when the owner is named too", async () => {
+    const p = await people(), q = await people();
+    const three: Kind = { ...trial, parties: async () => [p.me, p.friend, q.me] };
+    expect(await outcome(() => save(p, storeOn(suite.pool, three)))).toBe("503 internal");
+    expect(await stored()).toEqual(NOTHING);
+    let block = "not tried";
+    const twice: Kind = { ...trial, parties: async () => [p.me, p.friend, p.me], use: async (...args) => {
+      await trial.use(...args);
+      block = await transact(suite.pool, async (db) => {
+        await db.query("SET LOCAL lock_timeout = 200");
+        await lockMembership(db, p.me, p.friend);
+        return "went through";
+      }).catch((error: { code: string }) => error.code);
+    } };
+    expect(await outcome(() => save(p, storeOn(suite.pool, twice)))).toMatch(/^fil_/);
+    expect(block).toBe("55P03");
+  });
+
+  it("sees the people change also when a kind hands out one array that it changes", async () => {
+    const p = await people(), q = await people();
+    const ids = [p.friend];
+    let calls = 0;
+    const shared: Kind = { ...trial, parties: async () => {
+      if (++calls === 2) ids.push(q.me);
+      return ids;
+    } };
+    expect(await outcome(() => save(p, storeOn(suite.pool, shared)))).toBe("404 not_found");
+    expect([calls, await stored()]).toEqual([2, NOTHING]);
+  });
+
+  it("commits nothing for a refusal that asks for it", async () => {
+    const p = await people();
+    const commits: Kind = { ...trial, rule: async () => { throw new HttpError(409, "conflict", true); } };
+    expect(await outcome(() => save(p, storeOn(suite.pool, commits)))).toBe("409 conflict");
+    expect(await stored()).toEqual(NOTHING);
+  });
 
   it("waits 1 s for a lock and leaves nothing half", async () => {
     const p = await people();

@@ -1,4 +1,5 @@
 // T-056 A2: the database itself refuses every change of a stored file. Only these tests open a kind, in their own schema.
+import type { PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
@@ -48,7 +49,10 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
 
   // All statements in one transaction with COMMIT, as a caller would. The answer is "ok" or the reason of the refusal.
   async function attempt(...statements: string[]): Promise<string> {
-    const db = await suite.pool.connect();
+    return attemptOn(await suite.pool.connect(), statements);
+  }
+  // The same on a connection of the caller's choice, which is released at the end.
+  async function attemptOn(db: PoolClient, statements: string[]): Promise<string> {
     try {
       await db.query("BEGIN");
       for (const statement of statements) await db.query(statement);
@@ -126,11 +130,13 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
         await first.query("BEGIN");
         await first.query(DROP_FILE);
         const { rows: [holder] } = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
-        const second = attempt(DROP_BYTES, bytesOf("f", "626262"));
-        // The second has really met the first: it waits for that very connection (F-T-056-173).
-        await expect.poll(async () => (await suite.pool.query(
-          "SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [holder!.pid])).rowCount,
-        { timeout: 10_000 }).toBe(1);
+        const other = await suite.pool.connect();
+        const { rows: [waiter] } = await other.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+        const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626262")]);
+        // The second has really met the first: that very connection waits for it (F-T-056-173, 264).
+        await expect.poll(async () => (await suite.pool.query<{ waits: boolean }>(
+          "SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS waits", [holder!.pid, waiter!.pid])).rows[0]!.waits,
+        { timeout: 10_000 }).toBe(true);
         await first.query(end);
         expect(await second).toMatch(end === "COMMIT" ? /^23503 / : BYTES_STAY);
         expect(await byteRows()).toEqual(end === "COMMIT" ? [] : [{ hex: "616161" }]);
