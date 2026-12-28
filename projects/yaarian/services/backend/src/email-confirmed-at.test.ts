@@ -11,8 +11,8 @@ import { migrate } from "./db.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const MIGRATION = "028_email_confirmed_at.sql";
-// Files under src/ that may name the column. Empty until the email task adds the writer.
-const MAY_NAME_IT: string[] = [];
+// The erasure map inventories the column and is held to plain data by map.test.ts.
+const MAY_NAME_IT: string[] = ["safety/erase/map.ts"];
 
 // The two reads: whether both accounts of a practice call have a time (T-041 S4b), and whether each of two people has one
 // when somebody asks to talk (S6a1a). Only these exact forms, only in these files.
