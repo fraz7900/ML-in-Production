@@ -16,7 +16,9 @@ const friendCalls = (id: string) => `c.friendship_id = ${id} AND ${friendKind}`;
 const ROOM_WORK = [["room_cleanup", "call_id", "created_at", ""], ["room_provisioning", "call_id", "started_at", ""],
   ["livekit_inbox", "room_name", "received_at", " AND state = 'pending'"]] as const;
 const roomWork = ROOM_WORK.map(([table, key,, only]) => `EXISTS (SELECT 1 FROM ${table} WHERE ${key} = c.id${only})`);
-const ready = `c.state IN ('ended', 'expired', 'declined', 'cancelled')
+// A call that is over: only such a call is deleted.
+const over = "c.state IN ('ended', 'expired', 'declined', 'cancelled')";
+const ready = `${over}
   AND ${roomWork.map((held) => `NOT ${held}`).join("\n  AND ")}`;
 const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;
 
@@ -28,9 +30,13 @@ export const callEraseWorkSql = (friendship: string): string =>
 export const friendCallSql = friendKind;
 export const callFreeSql = `NOT (${roomWork.join(" OR ")})`;
 
-/** A call that is left and that no room work holds: long after the end of the pair it is late. */
+/**
+ * A call that is left, unless it is over and room work holds it: long after the end of the pair it is late. A call that
+ * is not over would stay without the room work too, so no room work excuses it.
+ */
 export const callNotHeldSql = (friendship: string): string =>
-  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)} AND ${callFreeSql})`;
+  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)}
+    AND (NOT (${over}) OR NOT (${roomWork.join(" OR ")})))`;
 
 /**
  * The calls `c` of due pairs `f` that are held by room work made or received an hour ago or more: the hour counts from
