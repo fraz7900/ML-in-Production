@@ -171,6 +171,21 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     expect(run.words).toContain("erase_failed");
   });
 
+  it("takes the consent step's not_due as nothing done and never as finished", async () => {
+    await seed("d", 1, 50); // not late yet, so there is no word
+    // The update of the step goes nowhere, so work is left when it asks again: it rolls back and answers not_due.
+    await sql("CREATE FUNCTION keep_row() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END'");
+    await sql("CREATE TRIGGER keep_row BEFORE UPDATE OF warmed_up_at ON friendships FOR EACH ROW EXECUTE FUNCTION keep_row()");
+    const run = await loop("all");
+    await run.minute();
+    expect(await left("d")).toEqual({ chats: 0, consents: 1, calls: 0 });
+    // Chat of 2, the consent step, a call of 2: no pause after the consent step.
+    expect([run.pauses.length, run.words]).toEqual([3, []]);
+    await sql("DROP FUNCTION keep_row CASCADE");
+    await run.minute();
+    expect(await left("d")).toEqual({ chats: 0, consents: 0, calls: 0 });
+  });
+
   it("takes exactly the request it is given, and only a due one", async () => {
     await seed("r", 1, 100);
     await request("older", "r", 300);
