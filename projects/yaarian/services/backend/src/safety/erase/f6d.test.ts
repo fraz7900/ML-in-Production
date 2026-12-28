@@ -510,13 +510,13 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
       await people.send("POST", `/v1/friend-requests/${req.id}/actions`, d, { requestId: req.id, action: "accept" });
       const fr = await getFriendshipId(suite.pool, l, d);
       await suite.pool.query(
-        "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ('msg_f6d_750', $1, $2, 'hello', clock_timestamp() - interval '10 hours')",
+        "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ('msg_f6d_750', $1, $2, 'hello', clock_timestamp() - interval '41 hours')",
         [fr, l.accountId],
       );
       await people.block(l, d);
-      // Pair ended only 10 hours ago, but line is pushed ahead to now.
-      await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '10 hours' WHERE id = $1", [fr]);
-      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() WHERE id = 1");
+      // Pair ended 40 hours ago, before a line 30 hours back, so only the 48-hour guard excludes it.
+      await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '40 hours' WHERE id = $1", [fr]);
+      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '30 hours' WHERE id = 1");
 
       const checkOut: string[] = [];
       expect(await runEraseCommand(suite.pool, ["check"], (s) => checkOut.push(s))).toBe(0);
