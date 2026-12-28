@@ -108,28 +108,39 @@ async function story(how: "blocks" | "deletes") {
   const theirs = messages.find(({ sender }) => sender === D.accountId)!.id;
   async function answers(day: number): Promise<string[]> {
     const lines: string[] = [];
-    async function ask(route: string, url: string, payload?: object, headers?: object) {
+    async function line(route: string, url: string, payload?: object, headers?: object): Promise<string> {
       const method = route.split(" ")[0] as HTTPMethods;
       asked.add(route);
       const reply = await w.send(method, url, L, payload, headers);
       const what = `${method} ${url}${payload ? ` ${JSON.stringify(payload)}` : ""}`;
-      lines.push(`day ${day} ${named(what, names, false).replace(/"op":"<uuid>",?/, "")} -> ${reply.statusCode} ${
-        named(reply.body, names, route === "GET /v1/discovery" && reply.statusCode === 200)}`);
+      return `day ${day} ${named(what, names, false).replace(/"op":"<uuid>",?/, "")} -> ${reply.statusCode} ${
+        named(reply.body, names, route === "GET /v1/discovery" && reply.statusCode === 200)}`;
     }
+    const ask = async (...of: Parameters<typeof line>) => { lines.push(await line(...of)); };
+    // The version 3 consent GET only reads and answers after a fixed 2 s, so these go after the other reads, two at a
+    // time, and their lines are put back in their places. Two, because the app gives one account two database slots
+    // (DB_VIEWER_SLOTS) and this GET keeps its slot for the 2 s: a third would end as 503. The other reads go one by
+    // one, and the v1 and v2 consent GETs may write the warm-up. No read moves across a write.
     async function reads() {
       for (const url of ["/v1/friendships", "/v1/friend-requests", "/v1/talk-requests", "/v1/me/practice", "/v1/me/profile",
         "/v1/me/call-settings", "/v1/account/status", "/v1/catalog"]) await ask(`GET ${url}`, url);
       await ask("GET /v1/discovery", "/v1/discovery?languages=en&interests=chess");
       await ask("GET /v1/talk-requests/:id", `/v1/talk-requests/treq_${"a".repeat(22)}`);
       for (const who of [D, E, F, G, H, C]) await ask("GET /v1/profiles/:accountId", `/v1/profiles/${who.accountId}`);
+      const held: { at: number; url: string }[] = [];
       for (const f of [d, g, c]) {
         await ask("GET /v1/friendships/:id/messages", `/v1/friendships/${f}/messages`);
-        for (const version of ["v1", "v2", "v3"]) {
-          await ask(`GET /${version}/friendships/:id/call-consent`, `/${version}/friendships/${f}/call-consent`,
-            undefined, version === "v3" ? { "consent-writer": writer } : undefined);
+        for (const version of ["v1", "v2"]) {
+          await ask(`GET /${version}/friendships/:id/call-consent`, `/${version}/friendships/${f}/call-consent`);
         }
+        held.push({ at: lines.push("") - 1, url: `/v3/friendships/${f}/call-consent` });
       }
       for (const id of [hungUp, rang, withC]) await ask("GET /v1/calls/:callId", `/v1/calls/${id}`);
+      for (const two of [held.slice(0, 2), held.slice(2)]) {
+        await Promise.all(two.map(async ({ at, url }) => {
+          lines[at] = await line("GET /v3/friendships/:id/call-consent", url, undefined, { "consent-writer": writer });
+        }));
+      }
     }
     // What L can still try towards the others. The same is tried in both worlds, so what one of them writes is in both.
     async function writes() {
@@ -189,13 +200,13 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
   it("answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts", async () => {
     vi.spyOn(Delivery.prototype, "standard");
     vi.spyOn(Delivery.prototype, "voip");
-    const blocks = await story("blocks");
-    const deletes = await story("deletes");
+    // Side by side: each has its own schema and app, and what the shared spies saw is counted for its own L only.
+    const [blocks, deletes] = await Promise.all([story("blocks"), story("deletes")]);
     try {
       const differ: string[] = [];
       for (const day of DAYS) {
         const [a, b] = await Promise.all([blocks.answers(day), deletes.answers(day)]);
-        expect(b.length, `day ${day}: as many answers`).toBe(a.length);
+        expect(b.length,`day ${day}: as many answers`).toBe(a.length);
         a.forEach((line, i) => { if (line !== b[i]) differ.push(`blocks:  ${line}\ndeletes: ${b[i]}`); });
         // Not the same because both are empty: what stays is there to be seen.
         const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
