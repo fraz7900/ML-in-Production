@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s1r4-o/lab/c/services/backend
+
+ ↓ src/safety/erase/map.test.ts > keeps the erasure map as plain data
+ ↓ src/safety/erase/map.test.ts > gives disappearing rows and separately cleared columns a step
+ ↓ src/safety/erase/map.test.ts > rejects the end condition disguised as a string
+ ↓ src/safety/erase/map.test.ts > rejects a column marked stays in a disappearing table
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > keeps migrations inside the active schema
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > refuses a database that is not empty, naming five objects
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > names the file of a migration that fails
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects SELECT INTO and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects nested comment and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects dynamic name and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects subtransaction and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects extra schema and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects search path and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects only search path and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects a view and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects a partitioned table and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table that stays and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table dropped on commit and leaves no object behind
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless'
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$
+ ↓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema 7071ms
+ ↓ src/safety/erase/map.test.ts > names the guard's database, and refuses a name that PostgreSQL would cut
+ ↓ src/safety/erase/map.test.ts > rejects a blank table reason
+ ↓ src/safety/erase/map.test.ts > rejects a blank foreign key reason
+ ↓ src/safety/erase/map.test.ts > rejects a blank reason on a disappearing table's column
+ ↓ src/safety/erase/map.test.ts > rejects a later clearing step on a disappearing table's column
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects materialized view
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects extended statistics
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects inet
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects domain over jsonb
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects bio sampled
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed expression
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed delete action
+ ↓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects renamed protected column
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 41 skipped (42)
+   Start at  22:38:50
+   Duration  8.26s (tests 87%, transform 7%, import 6%)
+

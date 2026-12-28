@@ -1,0 +1,128 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s1r4-o/lab/b/services/backend
+
+ ✓ src/safety/erase/map.test.ts > keeps the erasure map as plain data 17ms
+ ✓ src/safety/erase/map.test.ts > gives disappearing rows and separately cleared columns a step 4ms
+ ✓ src/safety/erase/map.test.ts > rejects the end condition disguised as a string 1ms
+ ✓ src/safety/erase/map.test.ts > rejects a column marked stays in a disappearing table 4ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > keeps migrations inside the active schema 1120ms
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object 926ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object 889ms
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object 867ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > refuses a database that is not empty, naming five objects 94ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > names the file of a migration that fails 917ms
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects SELECT INTO and leaves no object behind 821ms
+   → promise resolved "undefined" instead of rejecting
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects nested comment and leaves no object behind 1019ms
+   → promise resolved "undefined" instead of rejecting
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects dynamic name and leaves no object behind 2000ms
+   → promise resolved "undefined" instead of rejecting
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects subtransaction and leaves no object behind 862ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects extra schema and leaves no object behind 831ms
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects search path and leaves no object behind 831ms
+   → expected [Function] to throw error including 'guard_fault_0c8244ebe0bc43f2a8f0ba619…' but got 'Migrations must leave search_path set…'
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects only search path and leaves no object behind 1819ms
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects a view and leaves no object behind 829ms
+   → promise resolved "undefined" instead of rejecting
+ × src/safety/erase/map.test.ts > migration schema isolation > rejects a partitioned table and leaves no object behind 769ms
+   → promise resolved "undefined" instead of rejecting
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table that stays and leaves no object behind 1258ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table dropped on commit and leaves no object behind 1365ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless' 745ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$ 669ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo 636ms
+ ✓ src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema 27ms
+ ✓ src/safety/erase/map.test.ts > names the guard's database, and refuses a name that PostgreSQL would cut 0ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank table reason 1ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank foreign key reason 2ms
+ ✓ src/safety/erase/map.test.ts > rejects a blank reason on a disappearing table's column 2ms
+ ✓ src/safety/erase/map.test.ts > rejects a later clearing step on a disappearing table's column 1ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables 6ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples 4ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links 6ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics 5ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects materialized view 10ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects extended statistics 3ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects inet 4ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects domain over jsonb 3ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects bio sampled 3ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed expression 9ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed delete action 10ms
+ ✓ src/safety/erase/map.test.ts > erase map against fresh migrations > rejects renamed protected column 3ms
+ ✓ src/safety/erase/map.test.ts > LAB public-excused is loaded 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:191:58
+    189|     await shared.query(sql);
+    190|     try {
+    191|       await expect(checkMigrationScope(pool, after(sql))).rejects.toTh…
+       |                                                          ^
+    192|     } finally {
+    193|       await shared.query(`DROP ${object.replaceAll("guard_fault", outs…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects SELECT INTO and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects nested comment and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects dynamic name and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects subtransaction and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects a view and leaves no object behind
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects a partitioned table and leaves no object behind
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/map.test.ts:219:91
+    217|   ])("rejects %s and leaves no object behind", async (_label, sql) => {
+    218|     const diagnostic = sql.includes("guard_fault") ? outside : "search…
+    219|     await expect(checkMigrationScope(pool, after(sql.replaceAll("guard…
+       |                                                                                           ^
+    220|     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to…
+    221|       .toEqual([{ schema: null, relation: null }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/map.test.ts > migration schema isolation > rejects search path and leaves no object behind
+AssertionError: expected [Function] to throw error including 'guard_fault_0c8244ebe0bc43f2a8f0ba619…' but got 'Migrations must leave search_path set…'
+
+Expected: "guard_fault_0c8244ebe0bc43f2a8f0ba6195d6786c"
+Received: "Migrations must leave search_path set to the test schema: expected 'public' to be 'guard_419e423408cc4888a94d4c7e9edfab9e' // Object.is equality"
+
+ ❯ src/safety/erase/map.test.ts:219:91
+    217|   ])("rejects %s and leaves no object behind", async (_label, sql) => {
+    218|     const diagnostic = sql.includes("guard_fault") ? outside : "search…
+    219|     await expect(checkMigrationScope(pool, after(sql.replaceAll("guard…
+       |                                                                                           ^
+    220|     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to…
+    221|       .toEqual([{ schema: null, relation: null }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 34 passed (43)
+   Start at  22:29:36
+   Duration  22.14s (tests 94%, transform 4%, import 2%)
+

@@ -1,0 +1,71 @@
+{
+ "head": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+ "base": "3d222b2a0163f5b3285c9e398f83dc91840ee349",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, T-052 E6 part 2 slice S1, delta 3d222b2a..997675bb after the last narrow repair. 1070 to 1074 are fixed. All three forms of round 3 and six of my own (sequence, materialized view, two DO blocks, a partitioned table with a partition, public.suite_lock_block) are refused by name after another suite has committed them in the ordinary database. Four new MINOR findings, none gating: the README does not know the second database, a wait for the guard's lock ends in a bare timeout, no test holds the lock, one sentence of the PR text is too wide. 685 scoped tests, backend typecheck and workspace lint are green. The whole server suite was not run by this reviewer.",
+ "previous": {
+  "F-T-052-1070": "fixed: nine forms, each after another suite had committed it, red by name",
+  "F-T-052-1071": "fixed: COMMIT, BEGIN..COMMIT, COMMIT; BEGIN and ROLLBACK in 041 are each red with the file's name, and the guard's own schema is gone afterwards",
+  "F-T-052-1072": "fixed: the error starts with the file's name and says that all migrations run in one transaction",
+  "F-T-052-1073": "fixed: a temporary table that is dropped again passes, one that stays is refused as pg_temp_22.r4_todo",
+  "F-T-052-1074": "fixed: the view, partitioned-table, table-reason and key-reason cases are there; the builder's logs show each red when its rule is out"
+ },
+ "findings": [
+  {
+   "id": "F-T-052-1200",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/README.md",
+   "line": 13,
+   "title": "The README does not say that each test database now has a second one beside it, nor that 57 characters is the longest usable name",
+   "evidence": "[missing context] The README says that tests use schemas inside yaarian_t009_test, and that every agent and worktree names its own database 'and drops only its own'. Since this commit each name also makes <name>_guard_test, which no test drops. Whoever follows the README leaves one database behind for each name used. testDatabaseName still accepts names of up to 63 characters, but the map test refuses anything above 57. The message is clear, the README is silent. The brief allowed no other file, so this is for S2 or a small docs change: one sentence.",
+   "test": "Read the README line; projects/yaarian/node_modules/.bin/tsx data/t052-s1r4-o/db.mts list (three names used, three guard databases made)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1201",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 127,
+   "title": "A guard that waits too long for the lock is red with 'Test timed out in 15000ms', which names neither the lock nor the other run",
+   "evidence": "[ordinary mistake] pg_advisory_lock waits without a limit. While another session held the lock for 38 s, two of four cases were red with only the bare Vitest timeout; the rest passed once the lock was free. This needs a stopped process or many runs on one database. Two runs at once are fine, and a killed run frees the lock at once. Repair: a lock_timeout on that connection for this one statement, below 15 s, and an error that says another run holds the guard's database.",
+   "test": "DB=yaarian_t052s1r4o_race_test python3 data/t052-s1r4-o/lock.py held (lock-held.log)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1202",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+   "line": 127,
+   "title": "The advisory lock can be taken out, or kept on a pooled connection, and all cases stay green",
+   "evidence": "[ordinary mistake] Each planted alone: 43 of 43 green (42 and my marker). The lock is needed: a second run inside the moment in which the COMMIT case has its schema saved is red with 'is not empty: it holds guard_...' without the lock, and waits and is green with it. So the code is right and only the proof is missing. Repair: one case that holds the lock on a second connection, starts the guard and sees it wait.",
+   "test": "python3 data/t052-s1r4-o/lab.py b lock-out release-kept; DB=yaarian_t052s1r4o_race_test python3 data/t052-s1r4-o/window.py",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1203",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "ship/reports/review-artifacts/T-052/e6-s1-fix3/pr.md",
+   "line": 37,
+   "title": "PR text: 'The next run then refuses that database as not empty' does not hold when the commit saved only a function or a type",
+   "evidence": "[ordinary mistake] After CREATE TYPE public.r4_kind ...; COMMIT; in 041, the guard's database keeps the type, and the next clean run is green, 43 of 43. That follows from the limit stated two lines above it (functions and types are not looked at) and does no harm to a clean run. A later migration that makes the same type in public is then red with 'already exists', without the hint to drop the database. Repair: 'refuses that database if it holds a schema or a relation'.",
+   "test": "DB=yaarian_t052s1r4o_race_test python3 data/t052-s1r4-o/lab.py c type-commits type-repaired clean",
+   "decision": null
+  }
+ ],
+ "checks": [
+  "src/safety: 19 files, 135 tests passed",
+  "src/lock-sites*, src/test-db*, src/accept-marker.test.ts, src/email-confirmed-at.test.ts: 21 files, 550 tests passed, 72 lock sites, 0 S0 violations",
+  "backend typecheck exit 0; eslint . in projects/yaarian exit 0",
+  "two full map test runs at once on a database that did not exist: 43 passed each (42 and my marker)",
+  "eight callers of testDatabaseUrl(name) at once for a missing database: all eight resolved",
+  "a run killed (SIGKILL) while it held the lock: lock free at the first look, next run green"
+ ]
+}
