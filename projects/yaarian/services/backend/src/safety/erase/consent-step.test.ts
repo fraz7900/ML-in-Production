@@ -194,15 +194,27 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     expect(await step("fshp_unknown")).toEqual({ status: "nothing_left", deleted: 0 });
   });
 
-  // A backend waits for another one which waits itself.
-  const chained = async (_holder?: number, _first?: number, _second?: number) => (await sql(`SELECT 1 FROM pg_stat_activity s JOIN pg_stat_activity f
-    ON f.pid = ANY(pg_blocking_pids(s.pid)) WHERE cardinality(pg_blocking_pids(f.pid)) > 0 AND s.datname = current_database()`)).length;
+  // The second session waits for the first, and the first waits for the holder.
+  const chained = async (holder: number, first: number, second: number) => (await sql(`SELECT 1
+    WHERE $1 = ANY(pg_blocking_pids($2)) AND $2 = ANY(pg_blocking_pids($3))`, [holder, first, second])).length;
   // `first` stops at what `hold` takes, keeping its own locks; `second` then waits for `first`; then the hold goes.
   async function inOrder<A, B>(hold: string, values: unknown[], first: () => Promise<A>, second: () => Promise<B>): Promise<[A, B]> {
     let two: Promise<B> | undefined;
-    const one = await people.whileHeld((db) => db.query(hold, values), first, async () => {
+    let holder = 0;
+    const one = await people.whileHeld(async (db) => {
+      holder = (await db.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      await db.query(hold, values);
+    }, first, async () => {
+      const waiting = await sql<{ pid: number }>(`SELECT pid FROM pg_stat_activity
+        WHERE application_name = $1 AND $2 = ANY(pg_blocking_pids(pid))`, [suite.redisPrefix, holder]);
+      expect(waiting).toHaveLength(1);
+      const checkouts = vi.spyOn(suite.pool, "connect");
       two = second();
-      await expect.poll(() => chained(), { interval: 5 }).toBeGreaterThan(0);
+      await expect.poll(async () => {
+        const checkout: unknown = checkouts.mock.results.findLast(({ value }: { value: unknown }) => value instanceof Promise)?.value;
+        const client = await (checkout as Promise<PoolClient & { processID: number }> | undefined);
+        return chained(holder, waiting[0]!.pid, client?.processID ?? 0);
+      }, { interval: 5 }).toBeGreaterThan(0).finally(() => { checkouts.mockRestore(); });
     });
     return [one, await two!];
   }
