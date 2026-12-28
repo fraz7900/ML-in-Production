@@ -1,0 +1,21 @@
+{
+ "head": "0f32ac3d021b49d272e772fb431dfeca245d2bf5",
+ "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, T-056 X1, round 1 (full). Over real sockets each of the 22 routes with a body answers 413 bad_request to 16,385 bytes, with a length (no body byte sent) and chunked (no end sent), and lets 16,384 bytes through. The largest body the real ApiClient sends is 6,234 bytes (a report with 1,000 letters that JSON writes as 6 bytes each); 768 KiB of outer spaces are cut off before sending. The text limits were never larger in the history. 230 replies under the limit are the same with and without the change. After a 413 the server closes the connection; Node's fetch heard the 413 in 125 of 125 tries up to 8 MiB on loopback. No log line holds anything of the body. The new tests are red without the limit for the right reason, and red when the message limit in the shared build grows to 2,800. One MINOR: the route test reads the declared limit, so a limit raised by a later hook passes.",
+ "previous": {},
+ "findings": [
+  {
+   "id": "F-T-056-90",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/app-body-limit.test.ts",
+   "line": 24,
+   "title": "The test of every route reads the declared limit, so a limit raised by a later onRoute hook stays green",
+   "evidence": "[ordinary mistake] The test's hook runs first and notes route.bodyLimit or the server option; it sends no request to the routes. Planted in the onRoute hook of admission.ts: `if (route.url === \"/v1/reports\") route.bodyLimit = 1_048_576;`. All 4 tests pass, while over a real socket POST /v1/reports no longer answers 413 to 16,385 bytes. The PR text names this gap. No such hook exists today: all 22 routes were measured and are right. Sending 16,385 bytes to every noted route would close it.",
+   "test": "plant the line above, then: vitest run --no-fsModuleCache src/app-body-limit.test.ts (4 passed) and NODE_ENV=test tsx data/t056x1-o/probe.mts routes (WRONG POST /v1/reports)",
+   "decision": null
+  }
+ ]
+}

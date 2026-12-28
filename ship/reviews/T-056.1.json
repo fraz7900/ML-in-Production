@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "0f32ac3d021b49d272e772fb431dfeca245d2bf5",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "96e68ddc-5502-4240-b6ff-bf194e8c21a9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-28T02:13:31.878961+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-90",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app-body-limit.test.ts",
+      "line": 24,
+      "title": "The test of every route reads the declared limit, so a limit raised by a later onRoute hook stays green",
+      "evidence": "[ordinary mistake] The test's hook runs first and notes route.bodyLimit or the server option; it sends no request to the routes. Planted in the onRoute hook of admission.ts: `if (route.url === \"/v1/reports\") route.bodyLimit = 1_048_576;`. All 4 tests pass, while over a real socket POST /v1/reports no longer answers 413 to 16,385 bytes. The PR text names this gap. No such hook exists today: all 22 routes were measured and are right. Sending 16,385 bytes to every noted route would close it.",
+      "test": "plant the line above, then: vitest run --no-fsModuleCache src/app-body-limit.test.ts (4 passed) and NODE_ENV=test tsx data/t056x1-o/probe.mts routes (WRONG POST /v1/reports)",
+      "decision": null
+    }
+  ]
+}

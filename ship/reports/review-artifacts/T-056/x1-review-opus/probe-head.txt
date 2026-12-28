@@ -1,0 +1,279 @@
+routes 42 with a body 22
+POST /v1/accounts
+POST /v1/session/renew
+DELETE /v1/session
+DELETE /v1/account
+PUT /v1/me/profile
+POST /v1/friend-requests
+POST /v1/friend-requests/:id/actions
+POST /v1/friendships/:id/messages
+PUT /v1/friendships/:id/call-consent
+PUT /v2/friendships/:id/call-consent
+POST /v2/friendships/:id/call-consent/confirm
+PUT /v1/me/call-settings
+PUT /v3/friendships/:id/call-consent
+POST /v3/friendships/:id/call-consent/confirm
+POST /v1/blocks
+POST /v1/reports
+POST /v1/talk-requests
+PUT /v1/me/practice
+POST /v1/talk-requests/:id/actions
+POST /v1/calls
+POST /v1/calls/:callId/actions
+POST /v1/calls/:callId/token
+every route {
+  'length 16385, no body byte sent: as wanted': 22,
+  'chunked 16385, no end: as wanted': 22,
+  'length 16384 whole: as wanted': 22
+}
+other: unknown path 413 "{\"error\":\"bad_request\"}" connection=close closed
+other: text/plain 413 "{\"error\":\"bad_request\"}" connection=close closed
+other: unknown type 415 "{\"error\":\"bad_request\"}" connection=keep-alive stays open
+other: no type 415 "{\"error\":\"bad_request\"}" connection=keep-alive stays open
+other: GET with a body 200 "{\"ok\":true}" connection=keep-alive stays open
+other: Expect: 100-continue 100 "HTTP/1.1 413 Payload Too Large\r\nconnection: close\r\ncontent-t" connection=- closed
+other: upgrade with a length 401 "{\"error\":\"unauthorized\"}" connection=keep-alive closed
+other: old app, closed route 403 "{\"error\":\"client_too_old\"}" connection=keep-alive stays open
+other: old app, report 413 "{\"error\":\"bad_request\"}" connection=close closed
+other: new app, closed route 403 "{\"error\":\"client_too_old\"}" connection=keep-alive stays open
+connection: length 1 GiB, keeps sending no answer read closed after 11 ms client wrote 196706 bytes answers 0
+connection: chunked, keeps sending no answer read closed after 1 ms client wrote 196733 bytes answers 0
+connection: length, then silent 413 closed after 1 ms client wrote 0 bytes answers 1
+connection: chunked, then silent 413 closed after 1 ms client wrote 0 bytes answers 1
+connection: second request behind it 413 closed after 1 ms client wrote 0 bytes answers 1
+fetch 16385 {"413 {\"error\":\"bad_request\"}":25}
+fetch 65536 {"413 {\"error\":\"bad_request\"}":25}
+fetch 262144 {"413 {\"error\":\"bad_request\"}":25}
+fetch 1048576 {"413 {\"error\":\"bad_request\"}":25}
+fetch 8388608 {"413 {\"error\":\"bad_request\"}":25}
+log lines at 413: 178 keys method,route,status,duration,error | error words bad_request | any line with the body: false
+parity POST /v1/accounts empty, no type: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/accounts empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/accounts broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/accounts null: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/accounts object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/accounts text: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/accounts xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/accounts proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/accounts bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/accounts chunked object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/session/renew empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/session/renew empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/session/renew broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/session/renew null: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/session/renew object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/session/renew text: 400 {"error":"invalid_request"} Connection: keep-alive
+parity POST /v1/session/renew xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/session/renew proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/session/renew bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/session/renew chunked object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/session empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity DELETE /v1/session empty json: 400 {"error":"bad_request"} connection: close
+parity DELETE /v1/session broken json: 400 {"error":"bad_request"} connection: close
+parity DELETE /v1/session null: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/session object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/session text: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/session xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity DELETE /v1/session proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity DELETE /v1/session bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity DELETE /v1/session chunked object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/account empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity DELETE /v1/account empty json: 400 {"error":"bad_request"} connection: close
+parity DELETE /v1/account broken json: 400 {"error":"bad_request"} connection: close
+parity DELETE /v1/account null: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/account object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/account text: 400 {"error":"invalid_request"} Connection: keep-alive
+parity DELETE /v1/account xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity DELETE /v1/account proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity DELETE /v1/account bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity DELETE /v1/account chunked object: 400 {"error":"invalid_request"} Connection: keep-alive
+parity PUT /v1/me/profile empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/profile empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/profile broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/profile null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/profile object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/profile text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/profile xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v1/me/profile proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/profile bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/profile chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friend-requests broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friend-requests null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/friend-requests proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friend-requests bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friend-requests chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friend-requests/:id/actions broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friend-requests/:id/actions null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/friend-requests/:id/actions proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friend-requests/:id/actions bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friend-requests/:id/actions chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friendships/:id/messages broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/friendships/:id/messages null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/friendships/:id/messages proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friendships/:id/messages bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/friendships/:id/messages chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/friendships/:id/call-consent broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/friendships/:id/call-consent null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v1/friendships/:id/call-consent proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/friendships/:id/call-consent bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/friendships/:id/call-consent chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v2/friendships/:id/call-consent broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v2/friendships/:id/call-consent null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v2/friendships/:id/call-consent proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v2/friendships/:id/call-consent bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v2/friendships/:id/call-consent chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v2/friendships/:id/call-consent/confirm broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v2/friendships/:id/call-consent/confirm null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v2/friendships/:id/call-consent/confirm proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v2/friendships/:id/call-consent/confirm bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v2/friendships/:id/call-consent/confirm chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/call-settings empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/call-settings empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/call-settings broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/call-settings null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/call-settings object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/call-settings text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/call-settings xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v1/me/call-settings proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/call-settings bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/call-settings chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v3/friendships/:id/call-consent broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v3/friendships/:id/call-consent null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v3/friendships/:id/call-consent proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v3/friendships/:id/call-consent bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v3/friendships/:id/call-consent chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v3/friendships/:id/call-consent/confirm broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v3/friendships/:id/call-consent/confirm null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v3/friendships/:id/call-consent/confirm proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v3/friendships/:id/call-consent/confirm bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v3/friendships/:id/call-consent/confirm chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/blocks empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/blocks empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/blocks broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/blocks null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/blocks object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/blocks text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/blocks xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/blocks proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/blocks bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/blocks chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/reports empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/reports empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/reports broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/reports null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/reports object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/reports text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/reports xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/reports proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/reports bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/reports chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/talk-requests broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/talk-requests null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/talk-requests proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/talk-requests bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/talk-requests chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/practice empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/practice empty json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/practice broken json: 400 {"error":"bad_request"} connection: close
+parity PUT /v1/me/practice null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/practice object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/practice text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity PUT /v1/me/practice xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity PUT /v1/me/practice proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/practice bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity PUT /v1/me/practice chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/talk-requests/:id/actions broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/talk-requests/:id/actions null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/talk-requests/:id/actions proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/talk-requests/:id/actions bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/talk-requests/:id/actions chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/calls proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls/:callId/actions broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls/:callId/actions null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/calls/:callId/actions proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls/:callId/actions bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls/:callId/actions chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/token empty, no type: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/token empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls/:callId/token broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/calls/:callId/token null: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/token object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/token text: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/calls/:callId/token xml: 415 {"error":"bad_request"} Connection: keep-alive
+parity POST /v1/calls/:callId/token proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls/:callId/token bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/calls/:callId/token chunked object: 401 {"error":"unauthorized"} Connection: keep-alive
+parity POST /v1/nothing empty, no type: 404 {"error":"not_found"} Connection: keep-alive
+parity POST /v1/nothing empty json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/nothing broken json: 400 {"error":"bad_request"} connection: close
+parity POST /v1/nothing null: 404 {"error":"not_found"} Connection: keep-alive
+parity POST /v1/nothing object: 404 {"error":"not_found"} Connection: keep-alive
+parity POST /v1/nothing text: 404 {"error":"not_found"} Connection: keep-alive
+parity POST /v1/nothing xml: 404 {"error":"not_found"} Connection: keep-alive
+parity POST /v1/nothing proto: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/nothing bad length: 400 {"error":"Bad Request","message":"Client Error","statusCode":400} 
+parity POST /v1/nothing chunked object: 404 {"error":"not_found"} Connection: keep-alive
