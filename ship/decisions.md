@@ -7432,3 +7432,10 @@ T4 at 9378616eb92c4ff133825aa52eef09637aca84f5: 3,704 passed, 10 skipped, typech
 
 ### 2026-12-28 02:00 Note (orchestrator): #229 (T-056 A2) is on main
 Main 4388550f1455b35c4ced7575abcd1376f2fe5636, parents a297b60d and the reviewed head 4ff86f332fbcd2b11c7f2619babf85100228d065; tree c578edf594eb3e1f8e53a7eef6d00fe5175bebb1, as calculated. The branches of S2b, S4, S5, S3 and T4 still join without a conflict. #226 on this main: 3371fb8761346f3a8c52071bc6926a70dfca8126.
+
+### 2026-12-28 02:01 Note (orchestrator): T-056 A4 starts
+Slice A4 (the regular clean-up also takes stored files that are due) from main 4388550f, under D-592 a: switched off, no kind allowed. Builder Sonnet on claude5 instead of Helium (D-237, D-281): the Gemini week stands at its stop until 2026-12-28 22:00. The open test findings F-T-056-170 to 173, 190 and 191 go with A5.
+
+### 2026-12-28 02:04 Note (orchestrator): T-052 S5, first review PASS
+Opus on claude5 at 938cfa68 (base cf570e02): PASS, three MINOR. F-T-052-1360 (after 57014 one more try with a batch of 1; S6 catches what is left for each pair, never counts it as done or as waits_for_room, and raises an alert when the same pair keeps failing), 1361 (one rule: the name lockErasePair stands only in db.ts and safety/erase/call-step.ts, with its exact statement), 1362 (take over test G1). All three go into S6. The Astra review of S5 follows when its seat has room.
+dcg in that review: 087282 (heredoc.posix:substitution-unverified; an inline python edit of the reviewer's own untracked probe, made with the Edit tool under D-583) and 542383 (redirect-truncate-dynamic-path; run in the plain form without a variable in the redirect). Both commands are in e6-s5-r1-opus/blocked-commands.txt.

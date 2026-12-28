@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s5-o/scan.probe.test.ts > scan
+SCAN nothing planted => []
+SCAN control: an exclusive two-int key written out in the step => ["safety/erase/call-step.ts: T-048 exclusive two-int key outside the lock helpers of db.ts"]
+SCAN control: a session lock in the step => ["safety/erase/call-step.ts: S0-5 session-level advisory lock beyond the one media send fence"]
+SCAN a user's route takes the erase key => []
+SCAN a user's route takes it after a call row lock => []
+SCAN after the pair keys => []
+SCAN before the pair keys => []
+SCAN under another name => []
+SCAN the step takes its key after the rows => []
+SCAN the step takes no key => []
+SCAN the key helper takes it shared => []
+SCAN the key helper takes (hi, lo) => []
+SCAN beside the call key => ["friends/planted.ts: S0-6 lockCallKey taken before the pair keys A and P"]
+SCAN in the call read, that may take no key => NOT PLANTED Error: no such text in calls/routes.ts: app.get("/v1/calls/:id"
+SCAN in talk/, after the talk keys => ["talk/planted.ts: S0-13 another kind of key behind the talk keys"]
+SCAN control: in talk/, pair keys after the talk keys => ["talk/planted.ts: S0-13 another kind of key behind the talk keys"]
+SCAN in the report route, before its keys => []
+SCAN in lockCall, after the call row => []
+SCAN in the consent switch, before its keys => []
+
+ ✓ ../../../../data/t052-s5-o/scan.probe.test.ts > scan 3353ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:52:03
+   Duration  3.58s (tests 96%, transform 3%)
+

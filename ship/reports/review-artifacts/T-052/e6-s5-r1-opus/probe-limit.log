@@ -1,0 +1,22 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s5-o/limit.probe.test.ts > time by number of reports for each call
+NOTE 20 reports for each of 50 calls: [{"ms":69,"answer":{"status":"deleted_batch","deleted":50}},{"ms":10,"answer":{"status":"nothing_left","deleted":0}}] calls left 0
+
+stdout | ../../../../data/t052-s5-o/limit.probe.test.ts > time by number of reports for each call
+NOTE 100 reports for each of 50 calls: [{"ms":401,"answer":{"status":"deleted_batch","deleted":50}},{"ms":82,"answer":{"status":"nothing_left","deleted":0}}] calls left 0
+
+stdout | ../../../../data/t052-s5-o/limit.probe.test.ts > time by number of reports for each call
+NOTE 300 reports for each of 50 calls: [{"ms":244,"answer":{"status":"deleted_batch","deleted":50}},{"ms":6,"answer":{"status":"nothing_left","deleted":0}}] calls left 0
+
+stdout | ../../../../data/t052-s5-o/limit.probe.test.ts > time by number of reports for each call
+NOTE 600 reports for each of 50 calls: [{"ms":882,"answer":{"status":"deleted_batch","deleted":50}},{"ms":11,"answer":{"status":"nothing_left","deleted":0}}] calls left 0
+
+ ✓ ../../../../data/t052-s5-o/limit.probe.test.ts > time by number of reports for each call 37671ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:39:46
+   Duration  40.35s (tests 97%, transform 2%, import 1%)
+

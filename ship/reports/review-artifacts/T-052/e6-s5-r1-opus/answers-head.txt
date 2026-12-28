@@ -1,0 +1,79 @@
+live | caller | 200 {"token":"*","serverUrl":"ws://localhost:7880","expiresAt":"*"} | probe
+live | callee | 200 {"token":"*","serverUrl":"ws://localhost:7880","expiresAt":"*"} | probe
+live | stranger | 404 {"error":"not_found"} | 
+ringing | caller | 403 {"error":"not_accepted"} | 
+ringing | callee | 403 {"error":"not_accepted"} | 
+ringing | stranger | 404 {"error":"not_found"} | 
+ring over | caller | 403 {"error":"ring_expired"} | close
+ring over | callee | 403 {"error":"ring_expired"} | close
+ring over | stranger | 404 {"error":"not_found"} | 
+deadline over | caller | 403 {"error":"not_accepted"} | close
+deadline over | callee | 403 {"error":"not_accepted"} | close
+deadline over | stranger | 404 {"error":"not_found"} | 
+ended | caller | 403 {"error":"not_accepted"} | 
+ended | callee | 403 {"error":"not_accepted"} | 
+ended | stranger | 404 {"error":"not_found"} | 
+expired | caller | 403 {"error":"ring_expired"} | 
+expired | callee | 403 {"error":"ring_expired"} | 
+expired | stranger | 404 {"error":"not_found"} | 
+declined | caller | 403 {"error":"not_accepted"} | 
+declined | callee | 403 {"error":"not_accepted"} | 
+declined | stranger | 404 {"error":"not_found"} | 
+cancelled | caller | 403 {"error":"not_accepted"} | 
+cancelled | callee | 403 {"error":"not_accepted"} | 
+cancelled | stranger | 404 {"error":"not_found"} | 
+another session accepted | caller | 200 {"token":"*","serverUrl":"ws://localhost:7880","expiresAt":"*"} | probe
+another session accepted | callee | 403 {"error":"not_accepted"} | 
+another session accepted | stranger | 404 {"error":"not_found"} | 
+blocked by callee | caller | 403 {"error":"not_accepted"} | 
+blocked by callee | callee | 403 {"error":"not_accepted"} | 
+blocked by callee | stranger | 404 {"error":"not_found"} | 
+removed just now | caller | 403 {"error":"not_accepted"} | 
+removed just now | callee | 403 {"error":"not_accepted"} | 
+removed just now | stranger | 404 {"error":"not_found"} | 
+removed 47 hours ago | caller | 403 {"error":"not_accepted"} | 
+removed 47 hours ago | callee | 403 {"error":"not_accepted"} | 
+removed 47 hours ago | stranger | 404 {"error":"not_found"} | 
+removed 49 hours ago | caller | 404 {"error":"not_found"} | 
+removed 49 hours ago | callee | 404 {"error":"not_found"} | 
+removed 49 hours ago | stranger | 404 {"error":"not_found"} | 
+ended, removed 49 hours ago | caller | 404 {"error":"not_found"} | 
+ended, removed 49 hours ago | callee | 404 {"error":"not_found"} | 
+ended, removed 49 hours ago | stranger | 404 {"error":"not_found"} | 
+caller suspended | caller | 403 {"error":"suspended"} | 
+caller suspended | callee | 403 {"error":"not_accepted"} | 
+caller suspended | stranger | 404 {"error":"not_found"} | 
+callee suspended | caller | 403 {"error":"not_accepted"} | 
+callee suspended | callee | 403 {"error":"suspended"} | 
+callee suspended | stranger | 404 {"error":"not_found"} | 
+callee banned | caller | 403 {"error":"not_accepted"} | 
+callee banned | callee | 403 {"error":"suspended"} | 
+callee banned | stranger | 404 {"error":"not_found"} | 
+caller not adult | caller | 403 {"error":"not_accepted"} | 
+caller not adult | callee | 403 {"error":"not_accepted"} | 
+caller not adult | stranger | 404 {"error":"not_found"} | 
+caller's consent off | caller | 403 {"error":"not_accepted"} | 
+caller's consent off | callee | 403 {"error":"not_accepted"} | 
+caller's consent off | stranger | 404 {"error":"not_found"} | 
+callee's consent off | caller | 403 {"error":"not_accepted"} | 
+callee's consent off | callee | 403 {"error":"not_accepted"} | 
+callee's consent off | stranger | 404 {"error":"not_found"} | 
+clean-up open | caller | 503 {"error":"internal"} | 
+clean-up open | callee | 503 {"error":"internal"} | 
+clean-up open | stranger | 404 {"error":"not_found"} | 
+provisioning open | caller | 503 {"error":"internal"} | probe
+provisioning open | callee | 503 {"error":"internal"} | probe
+provisioning open | stranger | 404 {"error":"not_found"} | 
+room gone | caller | 200 {"token":"*","serverUrl":"ws://localhost:7880","expiresAt":"*"} | probe,open,probe
+room gone | callee | 200 {"token":"*","serverUrl":"ws://localhost:7880","expiresAt":"*"} | probe,open,probe
+room gone | stranger | 404 {"error":"not_found"} | 
+room of another nonce | caller | 503 {"error":"internal"} | probe,probe,close
+room of another nonce | callee | 503 {"error":"internal"} | probe,probe,close
+room of another nonce | stranger | 404 {"error":"not_found"} | 
+practice live | caller | 403 {"error":"not_accepted"} | 
+practice live | callee | 403 {"error":"not_accepted"} | 
+practice live | stranger | 404 {"error":"not_found"} | 
+practice ended | caller | 403 {"error":"not_accepted"} | 
+practice ended | callee | 403 {"error":"not_accepted"} | 
+practice ended | stranger | 404 {"error":"not_found"} | 
+never | caller | 404 {"error":"not_found"} | 

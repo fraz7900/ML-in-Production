@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "938cfa68522051c42415e83771f3d740f80777a6",
+  "base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ae49695-65e9-4daa-b297-a6b23df1a914"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.test.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts"
+  ],
+  "written_at": "2026-12-28T07:04:59.668778+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1360",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 9,
+      "title": "A batch of 50 whose reports need more than one second fails with 57014 at every try, because the batch never gets smaller",
+      "evidence": "[missing context] The trigger of 043 writes every report of a deleted call inside the step's one second. Measured: 120,000 reports on 50 calls: three tries, each about 1,005 ms, 57014, all 50 calls left; 60,000: 863 ms, deleted. With batches of 10 the same 120,000 go in 401 to 725 ms for each batch. Reachable: there is no limit for each call, only 10 reports a minute for each account (limits.ts), and the route refuses no repeat. So one person can file 14,400 a day, 432,000 inside the 30 days of retention, two people twice that, and all may name one call. The threshold needs about 4 days of non-stop reporting by one person or 2 by both. MINOR: no code calls the step yet, nothing is half done, no new report is possible once the pair is past the line, and the reports expire after 30 days. The promise 'your calls within 30 days' (e6-design section 7) is not broken by it on this machine: reports filed before the account was deleted have expired by day 30, and the other person can file at most 28,800 in the 48 hours after it; one call with 28,800 goes in 281 ms, with 57,600 in 626 ms. A smaller batch does not help one call with 150,000 (57014 at every try). Repair: after 57014 the step tries once more in a new transaction with a batch of 1; S6 keeps the rule of pr.md (catch for each pair, go on, never count it as done or as waits_for_room) and raises an alert when the same pair keeps failing.",
+      "test": "data/t052-s5-o/repeat.probe.test.ts R1 (red on purpose; green with FAULT=batch10) and heavy.probe.test.ts H1: from projects/yaarian/services/backend, PROBE=repeat YAARIAN_TEST_DATABASE=<own database> ../../node_modules/.bin/vitest run --config ../../../../data/t052-s5-o/vitest.config.mjs --no-fsModuleCache -t R1",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1361",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 765,
+      "title": "The lock scan stays green when lockErasePair is used in a user's route, or takes a shared or a turned key",
+      "evidence": "[missing context] The scan knows lockErasePair as an inventory entry and as a helper that may hold an exclusive two-int key, but no S0 rule names it. Planted and green: in a user's route; there after a row lock, before and after lockPairKeys, and under another name; in the report route before its keys; in lockCall after its keys; in the consent switch before its keys; the helper itself with a shared lock or with (hi, lo). Red already: in the step after the rows or left out (the new inventory test), after the talk keys (S0-13), beside the call key without the pair keys (S0-6). The step's own test turns red for the shared key. MINOR: nothing uses it wrongly today. Smallest guard, tried on all plants that stayed green, all red with it and the real code green: one rule 'the name lockErasePair stands only in db.ts and safety/erase/call-step.ts, and its statement in db.ts is pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))'.",
+      "test": "data/t052-s5-o/scan.probe.test.ts (PROBE=scan; it prints each plant with the answer of the scan, of the inventory test and of the guard)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1362",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 130,
+      "title": "No test holds the last DELETE's room check, its count check, or the one-second limit",
+      "evidence": "[ordinary mistake] Three faults, each proven loaded, leave all 15 tests green: 'AND ready' left out of the DELETE of calls; the count check weakened to 'nothing was deleted'; transactionTimeoutMs left out. The first two guard a real path: a webhook stored between the step's choice and its last DELETE. With the real webhook app the code answers waits_for_room and keeps the call; with the first fault it deletes the call. The product is right, so this is a test gap only. Repair: take over G1 (two calls, room work for one arrives while the step waits for the other; it expects waits_for_room, two calls and four participants). It is green on the head and red with an AssertionError for both faults. For the limit: a test like R2 (short waits that together pass one second), or a sentence that it is not tested.",
+      "test": "data/t052-s5-o/heavy.probe.test.ts G1 (PROBE=heavy, -t G1, FAULT=noReadyInDelete or FAULT=noRecheckCount) and rooms.probe.test.ts, 'arrives while the step waits between its choice and its DELETE'",
+      "decision": null
+    }
+  ]
+}

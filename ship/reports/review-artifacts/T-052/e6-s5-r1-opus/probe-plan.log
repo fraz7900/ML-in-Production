@@ -1,0 +1,368 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times
+PLAN empty room tables: {"status":"deleted_batch","deleted":50}
+SELECT 1 WHERE EXISTS (SELECT 1 FROM fri
+Result (actual rows=1 loops=1)
+  One-Time Filter: $9
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_SO5x2CB5JABMQhfR1bYQSZMj'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+Planning Time: 2.112 ms
+Execution Time: 0.276 ms
+
+SELECT c.id FROM calls c           WHERE
+Limit (actual rows=50 loops=1)
+  ->  LockRows (actual rows=50 loops=1)
+        ->  Nested Loop Anti Join (actual rows=50 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              ->  Nested Loop Anti Join (actual rows=50 loops=1)
+                    Join Filter: (room_provisioning.call_id = c.id)
+                    ->  Nested Loop Anti Join (actual rows=50 loops=1)
+                          Join Filter: (room_cleanup.call_id = c.id)
+                          ->  Index Scan using calls_pkey on calls c (actual rows=50 loops=1)
+                                Filter: ((friendship_id = 'fshp_SO5x2CB5JABMQhfR1bYQSZMj'::text) AND (kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                Rows Removed by Filter: 977
+                          ->  Seq Scan on room_cleanup (actual rows=0 loops=50)
+                    ->  Seq Scan on room_provisioning (actual rows=0 loops=50)
+              ->  Seq Scan on livekit_inbox (actual rows=0 loops=50)
+                    Filter: (state = 'pending'::text)
+Planning Time: 4.499 ms
+Execution Time: 1.547 ms
+
+DELETE FROM call_participants WHERE call
+Delete on call_participants (actual rows=0 loops=1)
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_SO5x2CB5JABMQhfR1bYQSZMj'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+  ->  Result (actual rows=100 loops=1)
+        One-Time Filter: $9
+        ->  Bitmap Heap Scan on call_participants (actual rows=100 loops=1)
+              Recheck Cond: (call_id = ANY ('{call_000fa90fdb4ea9852417c6c175e02706,call_0010dcd8a280b0b92d89784896cce1af,call_001649e9ca3f2635e843d52fad862370,call_001b3e71f96982cb03b64e3d5dd63e67,call_0022708ed9bc6b7389bdcd2e941748ac,call_003964b9b75dcd5af0dd1ed53e834dc9,call_003c803e94be3649891cab13c8d3cc4c,call_003daffd96e906c6103edf8602b91630,call_0049e139290cc47c7c6da894ff747c92,call_004be5bfe132b7b8aa5150b67960d4c9,call_0054c25c2b2ffa4e95d522b08c34fffa,call_0054f10b94d7ecee24f9374b743a9bc9,call_0059127abe2031aebe9b668ece5b8572,call_006a3b8b9e55e2de232b7c2f47e79cb2,call_007c27e8f92a10a5ac29e41ab7d7d3b6,call_007fd4bca4e6147954d4f688d3c01b20,call_008126220fe44859db91613ce2baa4d5,call_0089c016cd0391c6d83bb9bf4fc038dc,call_00901184da8cebbaa1bff1c80f88cc28,call_00afddcd01fb0430cccd624d4a45e251,call_00b36cd3eff3138e0a0c18bdb8cf1900,call_00c03346e763a958ba4b5cd1966a0932,call_00c1515a7525a66967550c645081ac85,call_00c614e8f68760452278cf43cf9903ff,call_00e59134d1ef0f2e504a03724f4a8c5e,call_00f3e7ff25fcaca047d553e2503778e8,call_010b13cb5c335adf1aea7d7c2d3d449d,call_011d7d483db8044f4856b7d83c99cecc,call_012b0af858b8c52edcad04ba4ae93302,call_0138c471b4102647847611b6b357612c,call_013eb41606da9d16ce573b3b82e65d49,call_014691b4f3f3d7406101980ae4950b06,call_0147b226d99390ccb7cbe1e82918360f,call_015019f92f1da9b9214030a0672cea75,call_0150ea08198a1dc187eab974cb622f51,call_017d18fbc42c66d1018b96cc868bc38d,call_01a9749da732610b058a73e6e4a317fc,call_01abdaf07387c53ef44c46403bc27da0,call_01ac1628e408956b96a889c5c9ba542c,call_01aeb7d338c1d961f1e12efa4f5b30f0,call_01e34c999edebe1affd6098c38c6b270,call_01fbbea2c193b2fd8422aa7e18ef22d5,call_02093ac68a72baaa7f04e619acc5ba6f,call_020f2b8dd36aec3e7e46c04ed93f9f83,call_0228dbbbb8351dbad7c1cb3ca1eaa52d,call_02298031b6b94356b670c292499b8b1b,call_0230c440befaa4a5096aedebb0109708,call_0230cbff53860c47657d2678e74ca7cc,call_023d4448b48d8371c2a196e79f12fe80,call_025c76960626f1afebbe58c0d23fea05}'::text[]))
+              Heap Blocks: exact=45
+              ->  Bitmap Index Scan on call_participants_pkey (actual rows=100 loops=1)
+                    Index Cond: (call_id = ANY ('{call_000fa90fdb4ea9852417c6c175e02706,call_0010dcd8a280b0b92d89784896cce1af,call_001649e9ca3f2635e843d52fad862370,call_001b3e71f96982cb03b64e3d5dd63e67,call_0022708ed9bc6b7389bdcd2e941748ac,call_003964b9b75dcd5af0dd1ed53e834dc9,call_003c803e94be3649891cab13c8d3cc4c,call_003daffd96e906c6103edf8602b91630,call_0049e139290cc47c7c6da894ff747c92,call_004be5bfe132b7b8aa5150b67960d4c9,call_0054c25c2b2ffa4e95d522b08c34fffa,call_0054f10b94d7ecee24f9374b743a9bc9,call_0059127abe2031aebe9b668ece5b8572,call_006a3b8b9e55e2de232b7c2f47e79cb2,call_007c27e8f92a10a5ac29e41ab7d7d3b6,call_007fd4bca4e6147954d4f688d3c01b20,call_008126220fe44859db91613ce2baa4d5,call_0089c016cd0391c6d83bb9bf4fc038dc,call_00901184da8cebbaa1bff1c80f88cc28,call_00afddcd01fb0430cccd624d4a45e251,call_00b36cd3eff3138e0a0c18bdb8cf1900,call_00c03346e763a958ba4b5cd1966a0932,call_00c1515a7525a66967550c645081ac85,call_00c614e8f68760452278cf43cf9903ff,call_00e59134d1ef0f2e504a03724f4a8c5e,call_00f3e7ff25fcaca047d553e2503778e8,call_010b13cb5c335adf1aea7d7c2d3d449d,call_011d7d483db8044f4856b7d83c99cecc,call_012b0af858b8c52edcad04ba4ae93302,call_0138c471b4102647847611b6b357612c,call_013eb41606da9d16ce573b3b82e65d49,call_014691b4f3f3d7406101980ae4950b06,call_0147b226d99390ccb7cbe1e82918360f,call_015019f92f1da9b9214030a0672cea75,call_0150ea08198a1dc187eab974cb622f51,call_017d18fbc42c66d1018b96cc868bc38d,call_01a9749da732610b058a73e6e4a317fc,call_01abdaf07387c53ef44c46403bc27da0,call_01ac1628e408956b96a889c5c9ba542c,call_01aeb7d338c1d961f1e12efa4f5b30f0,call_01e34c999edebe1affd6098c38c6b270,call_01fbbea2c193b2fd8422aa7e18ef22d5,call_02093ac68a72baaa7f04e619acc5ba6f,call_020f2b8dd36aec3e7e46c04ed93f9f83,call_0228dbbbb8351dbad7c1cb3ca1eaa52d,call_02298031b6b94356b670c292499b8b1b,call_0230c440befaa4a5096aedebb0109708,call_0230cbff53860c47657d2678e74ca7cc,call_023d4448b48d8371c2a196e79f12fe80,call_025c76960626f1afebbe58c0d23fea05}'::text[]))
+Planning Time: 1.153 ms
+Execution Time: 0.806 ms
+
+DELETE FROM calls c WHERE c.id = ANY($2)
+Delete on calls c (actual rows=0 loops=1)
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_SO5x2CB5JABMQhfR1bYQSZMj'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+  ->  Result (actual rows=50 loops=1)
+        One-Time Filter: $9
+        ->  Nested Loop Anti Join (actual rows=50 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              ->  Nested Loop Anti Join (actual rows=50 loops=1)
+                    Join Filter: (room_provisioning.call_id = c.id)
+                    ->  Nested Loop Anti Join (actual rows=50 loops=1)
+                          Join Filter: (room_cleanup.call_id = c.id)
+                          ->  Bitmap Heap Scan on calls c (actual rows=50 loops=1)
+                                Recheck Cond: (id = ANY ('{call_000fa90fdb4ea9852417c6c175e02706,call_0010dcd8a280b0b92d89784896cce1af,call_001649e9ca3f2635e843d52fad862370,call_001b3e71f96982cb03b64e3d5dd63e67,call_0022708ed9bc6b7389bdcd2e941748ac,call_003964b9b75dcd5af0dd1ed53e834dc9,call_003c803e94be3649891cab13c8d3cc4c,call_003daffd96e906c6103edf8602b91630,call_0049e139290cc47c7c6da894ff747c92,call_004be5bfe132b7b8aa5150b67960d4c9,call_0054c25c2b2ffa4e95d522b08c34fffa,call_0054f10b94d7ecee24f9374b743a9bc9,call_0059127abe2031aebe9b668ece5b8572,call_006a3b8b9e55e2de232b7c2f47e79cb2,call_007c27e8f92a10a5ac29e41ab7d7d3b6,call_007fd4bca4e6147954d4f688d3c01b20,call_008126220fe44859db91613ce2baa4d5,call_0089c016cd0391c6d83bb9bf4fc038dc,call_00901184da8cebbaa1bff1c80f88cc28,call_00afddcd01fb0430cccd624d4a45e251,call_00b36cd3eff3138e0a0c18bdb8cf1900,call_00c03346e763a958ba4b5cd1966a0932,call_00c1515a7525a66967550c645081ac85,call_00c614e8f68760452278cf43cf9903ff,call_00e59134d1ef0f2e504a03724f4a8c5e,call_00f3e7ff25fcaca047d553e2503778e8,call_010b13cb5c335adf1aea7d7c2d3d449d,call_011d7d483db8044f4856b7d83c99cecc,call_012b0af858b8c52edcad04ba4ae93302,call_0138c471b4102647847611b6b357612c,call_013eb41606da9d16ce573b3b82e65d49,call_014691b4f3f3d7406101980ae4950b06,call_0147b226d99390ccb7cbe1e82918360f,call_015019f92f1da9b9214030a0672cea75,call_0150ea08198a1dc187eab974cb622f51,call_017d18fbc42c66d1018b96cc868bc38d,call_01a9749da732610b058a73e6e4a317fc,call_01abdaf07387c53ef44c46403bc27da0,call_01ac1628e408956b96a889c5c9ba542c,call_01aeb7d338c1d961f1e12efa4f5b30f0,call_01e34c999edebe1affd6098c38c6b270,call_01fbbea2c193b2fd8422aa7e18ef22d5,call_02093ac68a72baaa7f04e619acc5ba6f,call_020f2b8dd36aec3e7e46c04ed93f9f83,call_0228dbbbb8351dbad7c1cb3ca1eaa52d,call_02298031b6b94356b670c292499b8b1b,call_0230c440befaa4a5096aedebb0109708,call_0230cbff53860c47657d2678e74ca7cc,call_023d4448b48d8371c2a196e79f12fe80,call_025c76960626f1afebbe58c0d23fea05}'::text[]))
+                                Filter: (state = ANY ('{ended,expired,declined,cancelled}'::text[]))
+                                Heap Blocks: exact=43
+                                ->  Bitmap Index Scan on calls_id_kind_key (actual rows=50 loops=1)
+                                      Index Cond: (id = ANY ('{call_000fa90fdb4ea9852417c6c175e02706,call_0010dcd8a280b0b92d89784896cce1af,call_001649e9ca3f2635e843d52fad862370,call_001b3e71f96982cb03b64e3d5dd63e67,call_0022708ed9bc6b7389bdcd2e941748ac,call_003964b9b75dcd5af0dd1ed53e834dc9,call_003c803e94be3649891cab13c8d3cc4c,call_003daffd96e906c6103edf8602b91630,call_0049e139290cc47c7c6da894ff747c92,call_004be5bfe132b7b8aa5150b67960d4c9,call_0054c25c2b2ffa4e95d522b08c34fffa,call_0054f10b94d7ecee24f9374b743a9bc9,call_0059127abe2031aebe9b668ece5b8572,call_006a3b8b9e55e2de232b7c2f47e79cb2,call_007c27e8f92a10a5ac29e41ab7d7d3b6,call_007fd4bca4e6147954d4f688d3c01b20,call_008126220fe44859db91613ce2baa4d5,call_0089c016cd0391c6d83bb9bf4fc038dc,call_00901184da8cebbaa1bff1c80f88cc28,call_00afddcd01fb0430cccd624d4a45e251,call_00b36cd3eff3138e0a0c18bdb8cf1900,call_00c03346e763a958ba4b5cd1966a0932,call_00c1515a7525a66967550c645081ac85,call_00c614e8f68760452278cf43cf9903ff,call_00e59134d1ef0f2e504a03724f4a8c5e,call_00f3e7ff25fcaca047d553e2503778e8,call_010b13cb5c335adf1aea7d7c2d3d449d,call_011d7d483db8044f4856b7d83c99cecc,call_012b0af858b8c52edcad04ba4ae93302,call_0138c471b4102647847611b6b357612c,call_013eb41606da9d16ce573b3b82e65d49,call_014691b4f3f3d7406101980ae4950b06,call_0147b226d99390ccb7cbe1e82918360f,call_015019f92f1da9b9214030a0672cea75,call_0150ea08198a1dc187eab974cb622f51,call_017d18fbc42c66d1018b96cc868bc38d,call_01a9749da732610b058a73e6e4a317fc,call_01abdaf07387c53ef44c46403bc27da0,call_01ac1628e408956b96a889c5c9ba542c,call_01aeb7d338c1d961f1e12efa4f5b30f0,call_01e34c999edebe1affd6098c38c6b270,call_01fbbea2c193b2fd8422aa7e18ef22d5,call_02093ac68a72baaa7f04e619acc5ba6f,call_020f2b8dd36aec3e7e46c04ed93f9f83,call_0228dbbbb8351dbad7c1cb3ca1eaa52d,call_02298031b6b94356b670c292499b8b1b,call_0230c440befaa4a5096aedebb0109708,call_0230cbff53860c47657d2678e74ca7cc,call_023d4448b48d8371c2a196e79f12fe80,call_025c76960626f1afebbe58c0d23fea05}'::text[]))
+                          ->  Seq Scan on room_cleanup (actual rows=0 loops=50)
+                    ->  Seq Scan on room_provisioning (actual rows=0 loops=50)
+              ->  Seq Scan on livekit_inbox (actual rows=0 loops=50)
+                    Filter: (state = 'pending'::text)
+Planning Time: 0.969 ms
+Trigger for constraint call_participants_call_id_fkey: calls=50
+Trigger for constraint room_cleanup_call_id_fkey: calls=50
+Trigger for constraint room_provisioning_call_id_fkey: calls=50
+Trigger calls_keep_reported_facts: calls=50
+Execution Time: 11.189 ms
+
+
+stdout | ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times
+NOTE 5,000 calls, empty room tables: 100 runs, median 75.2 ms, longest 187.2 ms, all 7771 ms, [["deleted_batch",99],["nothing_left",1]]
+
+stdout | ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times
+NOTE full room tables, before ANALYZE: 5 runs, median 208.0 ms, longest 268.5 ms, all 1072 ms, [["deleted_batch",5]]
+
+stdout | ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times
+PLAN full room tables: {"status":"deleted_batch","deleted":50}
+SELECT 1 WHERE EXISTS (SELECT 1 FROM fri
+Result (actual rows=1 loops=1)
+  One-Time Filter: $9
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_KnCsPUgBQUFp_zsXvA1jNmq3'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+Planning Time: 0.553 ms
+Execution Time: 0.267 ms
+
+SELECT c.id FROM calls c           WHERE
+Limit (actual rows=50 loops=1)
+  ->  LockRows (actual rows=50 loops=1)
+        ->  Nested Loop Anti Join (actual rows=50 loops=1)
+              Join Filter: (room_provisioning.call_id = c.id)
+              ->  Merge Anti Join (actual rows=50 loops=1)
+                    Merge Cond: (c.id = livekit_inbox.room_name)
+                    ->  Merge Anti Join (actual rows=50 loops=1)
+                          Merge Cond: (c.id = room_cleanup.call_id)
+                          ->  Index Scan using calls_pkey on calls c (actual rows=4050 loops=1)
+                                Filter: ((friendship_id = 'fshp_KnCsPUgBQUFp_zsXvA1jNmq3'::text) AND (kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                Rows Removed by Filter: 87132
+                          ->  Index Scan using room_cleanup_pkey on room_cleanup (actual rows=21399 loops=1)
+                    ->  Sort (actual rows=1 loops=1)
+                          Sort Key: livekit_inbox.room_name
+                          Sort Method: quicksort  Memory: 1706kB
+                          ->  Seq Scan on livekit_inbox (actual rows=20000 loops=1)
+                                Filter: (state = 'pending'::text)
+              ->  Seq Scan on room_provisioning (actual rows=0 loops=50)
+Planning Time: 3.049 ms
+Execution Time: 174.109 ms
+
+DELETE FROM call_participants WHERE call
+Delete on call_participants (actual rows=0 loops=1)
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_KnCsPUgBQUFp_zsXvA1jNmq3'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+  ->  Result (actual rows=100 loops=1)
+        One-Time Filter: $9
+        ->  Bitmap Heap Scan on call_participants (actual rows=100 loops=1)
+              Recheck Cond: (call_id = ANY ('{call_dbb75e514759365cf634cae219a318f7,call_dbba17dc6a9574414c0a7a0e9cfa7c53,call_dbc53f5648fa5cb4b32be36ff007c875,call_dbc9a5ae29b95f7db5a69a9ca5c9cc69,call_dbcd589e3e503218d37dc1060abe48b6,call_dc14cddf41d82135814ea76e7eeaa34a,call_dc1bce8c0b12c849b1490bdf75b71c3a,call_dc26cd1f451d6ff11f55e854f3e1b63d,call_dc2dc01b1748e76ce73327b6cb3c92df,call_dc2ebda37f3b870392626b59bd4b4a55,call_dc3ef4fa2cac78fbe44c16e45acd69dd,call_dc3f8ebb95e500ec4a5c50529599eda9,call_dc4ea919a729b0655861ff92c2526b74,call_dc5ce32179867f0f74b77fa7baaed2d9,call_dc6499c5c0589eb7bf73c1cdf9b39921,call_dc72d742c9de15dffd15c0f634eebfe7,call_dc73260d28c748c96eaa9a07a65b1d4f,call_dc7464d39d05ef66b3d2605d5b194a96,call_dc92f41d27afe23bf94a79136f71c2cb,call_dc94a8992fecd345c7926c8942f0dcba,call_dc9c54510fccb39fd806d6d07b61e7b0,call_dcacd35580e75af776459fece629dd3b,call_dcb3277c14a66906a6634e5a8677d715,call_dcb8ddb18c140fc88fb81111ce719e0f,call_dcba31d6cf420d67fe94865e59e62f7a,call_dccd5044fc7d0d16fc9fcce9d8fe9c36,call_dcd2856dcbf5924eb88d4f0ff1eb87b6,call_dcd4b5d46b69abc932ab0c23fb275492,call_dce901c2d1f275b482808b8955a450a7,call_dced5c6a01b1c0f40878dbca6f87a357,call_dcf54d49ed2f437f4c8bccc177648dd4,call_dcfd27cb57060708f287af5c3cff4029,call_dcff44260751fcd888a73f1ad68be182,call_dd06988fb5af6e63cb2d307b750c5a08,call_dd0be9d02f49dd88287249c0d6bbaa6e,call_dd12a9f507e3b970d67127b508993f8d,call_dd1a987b829d16904ce628ed8ec02b0e,call_dd597e70ab969ec240a585dbf6468dbf,call_dd5eed94f3a2c0a71a218fed28ef2231,call_dd7db74ddc617c568dd974f0075b7e5d,call_dd88d1fa4b6a17ec340e2459bbf442b4,call_dd897403b357ace7f9785e6592994938,call_ddc48a87630dad1d1bac9210aca62a5a,call_ddf085e2faf2bfd49168e61054b7ad01,call_de013271eedfed53a7174c549a34d688,call_de1ec79bb52c4df6dc1149aa87df078a,call_de265a9f0e885f2d22db97466cbfec89,call_de453088401821a6784dda016d81a910,call_de5772875f0b152bb78e474cd599abbc,call_de74cb1e8833611bafe4749ab61ad94b}'::text[]))
+              Heap Blocks: exact=42
+              ->  Bitmap Index Scan on call_participants_pkey (actual rows=100 loops=1)
+                    Index Cond: (call_id = ANY ('{call_dbb75e514759365cf634cae219a318f7,call_dbba17dc6a9574414c0a7a0e9cfa7c53,call_dbc53f5648fa5cb4b32be36ff007c875,call_dbc9a5ae29b95f7db5a69a9ca5c9cc69,call_dbcd589e3e503218d37dc1060abe48b6,call_dc14cddf41d82135814ea76e7eeaa34a,call_dc1bce8c0b12c849b1490bdf75b71c3a,call_dc26cd1f451d6ff11f55e854f3e1b63d,call_dc2dc01b1748e76ce73327b6cb3c92df,call_dc2ebda37f3b870392626b59bd4b4a55,call_dc3ef4fa2cac78fbe44c16e45acd69dd,call_dc3f8ebb95e500ec4a5c50529599eda9,call_dc4ea919a729b0655861ff92c2526b74,call_dc5ce32179867f0f74b77fa7baaed2d9,call_dc6499c5c0589eb7bf73c1cdf9b39921,call_dc72d742c9de15dffd15c0f634eebfe7,call_dc73260d28c748c96eaa9a07a65b1d4f,call_dc7464d39d05ef66b3d2605d5b194a96,call_dc92f41d27afe23bf94a79136f71c2cb,call_dc94a8992fecd345c7926c8942f0dcba,call_dc9c54510fccb39fd806d6d07b61e7b0,call_dcacd35580e75af776459fece629dd3b,call_dcb3277c14a66906a6634e5a8677d715,call_dcb8ddb18c140fc88fb81111ce719e0f,call_dcba31d6cf420d67fe94865e59e62f7a,call_dccd5044fc7d0d16fc9fcce9d8fe9c36,call_dcd2856dcbf5924eb88d4f0ff1eb87b6,call_dcd4b5d46b69abc932ab0c23fb275492,call_dce901c2d1f275b482808b8955a450a7,call_dced5c6a01b1c0f40878dbca6f87a357,call_dcf54d49ed2f437f4c8bccc177648dd4,call_dcfd27cb57060708f287af5c3cff4029,call_dcff44260751fcd888a73f1ad68be182,call_dd06988fb5af6e63cb2d307b750c5a08,call_dd0be9d02f49dd88287249c0d6bbaa6e,call_dd12a9f507e3b970d67127b508993f8d,call_dd1a987b829d16904ce628ed8ec02b0e,call_dd597e70ab969ec240a585dbf6468dbf,call_dd5eed94f3a2c0a71a218fed28ef2231,call_dd7db74ddc617c568dd974f0075b7e5d,call_dd88d1fa4b6a17ec340e2459bbf442b4,call_dd897403b357ace7f9785e6592994938,call_ddc48a87630dad1d1bac9210aca62a5a,call_ddf085e2faf2bfd49168e61054b7ad01,call_de013271eedfed53a7174c549a34d688,call_de1ec79bb52c4df6dc1149aa87df078a,call_de265a9f0e885f2d22db97466cbfec89,call_de453088401821a6784dda016d81a910,call_de5772875f0b152bb78e474cd599abbc,call_de74cb1e8833611bafe4749ab61ad94b}'::text[]))
+Planning Time: 1.003 ms
+Execution Time: 0.876 ms
+
+DELETE FROM calls c WHERE c.id = ANY($2)
+Delete on calls c (actual rows=0 loops=1)
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_KnCsPUgBQUFp_zsXvA1jNmq3'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          InitPlan 5 (returns $4)
+            ->  Seq Scan on erase_line (actual rows=1 loops=1)
+                  Filter: (id = 1)
+          SubPlan 1
+            ->  Seq Scan on accounts a (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 3
+            ->  Seq Scan on account_erasures e (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 4
+            ->  Seq Scan on account_erasures e_1 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+          SubPlan 6
+            ->  Seq Scan on accounts a_2 (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3 (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 3
+          SubPlan 8
+            ->  Seq Scan on account_erasures e_2 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_a)
+          SubPlan 9
+            ->  Seq Scan on account_erasures e_3 (actual rows=0 loops=1)
+                  Filter: (account_id = f.account_b)
+  ->  Result (actual rows=50 loops=1)
+        One-Time Filter: $9
+        ->  Nested Loop Anti Join (actual rows=50 loops=1)
+              ->  Hash Right Anti Join (actual rows=50 loops=1)
+                    Hash Cond: (livekit_inbox.room_name = c.id)
+                    ->  Seq Scan on livekit_inbox (actual rows=20000 loops=1)
+                          Filter: (state = 'pending'::text)
+                    ->  Hash (actual rows=50 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                          ->  Nested Loop Anti Join (actual rows=50 loops=1)
+                                Join Filter: (room_provisioning.call_id = c.id)
+                                ->  Bitmap Heap Scan on calls c (actual rows=50 loops=1)
+                                      Recheck Cond: (id = ANY ('{call_dbb75e514759365cf634cae219a318f7,call_dbba17dc6a9574414c0a7a0e9cfa7c53,call_dbc53f5648fa5cb4b32be36ff007c875,call_dbc9a5ae29b95f7db5a69a9ca5c9cc69,call_dbcd589e3e503218d37dc1060abe48b6,call_dc14cddf41d82135814ea76e7eeaa34a,call_dc1bce8c0b12c849b1490bdf75b71c3a,call_dc26cd1f451d6ff11f55e854f3e1b63d,call_dc2dc01b1748e76ce73327b6cb3c92df,call_dc2ebda37f3b870392626b59bd4b4a55,call_dc3ef4fa2cac78fbe44c16e45acd69dd,call_dc3f8ebb95e500ec4a5c50529599eda9,call_dc4ea919a729b0655861ff92c2526b74,call_dc5ce32179867f0f74b77fa7baaed2d9,call_dc6499c5c0589eb7bf73c1cdf9b39921,call_dc72d742c9de15dffd15c0f634eebfe7,call_dc73260d28c748c96eaa9a07a65b1d4f,call_dc7464d39d05ef66b3d2605d5b194a96,call_dc92f41d27afe23bf94a79136f71c2cb,call_dc94a8992fecd345c7926c8942f0dcba,call_dc9c54510fccb39fd806d6d07b61e7b0,call_dcacd35580e75af776459fece629dd3b,call_dcb3277c14a66906a6634e5a8677d715,call_dcb8ddb18c140fc88fb81111ce719e0f,call_dcba31d6cf420d67fe94865e59e62f7a,call_dccd5044fc7d0d16fc9fcce9d8fe9c36,call_dcd2856dcbf5924eb88d4f0ff1eb87b6,call_dcd4b5d46b69abc932ab0c23fb275492,call_dce901c2d1f275b482808b8955a450a7,call_dced5c6a01b1c0f40878dbca6f87a357,call_dcf54d49ed2f437f4c8bccc177648dd4,call_dcfd27cb57060708f287af5c3cff4029,call_dcff44260751fcd888a73f1ad68be182,call_dd06988fb5af6e63cb2d307b750c5a08,call_dd0be9d02f49dd88287249c0d6bbaa6e,call_dd12a9f507e3b970d67127b508993f8d,call_dd1a987b829d16904ce628ed8ec02b0e,call_dd597e70ab969ec240a585dbf6468dbf,call_dd5eed94f3a2c0a71a218fed28ef2231,call_dd7db74ddc617c568dd974f0075b7e5d,call_dd88d1fa4b6a17ec340e2459bbf442b4,call_dd897403b357ace7f9785e6592994938,call_ddc48a87630dad1d1bac9210aca62a5a,call_ddf085e2faf2bfd49168e61054b7ad01,call_de013271eedfed53a7174c549a34d688,call_de1ec79bb52c4df6dc1149aa87df078a,call_de265a9f0e885f2d22db97466cbfec89,call_de453088401821a6784dda016d81a910,call_de5772875f0b152bb78e474cd599abbc,call_de74cb1e8833611bafe4749ab61ad94b}'::text[]))
+                                      Filter: (state = ANY ('{ended,expired,declined,cancelled}'::text[]))
+                                      Heap Blocks: exact=40
+                                      ->  Bitmap Index Scan on calls_id_kind_key (actual rows=50 loops=1)
+                                            Index Cond: (id = ANY ('{call_dbb75e514759365cf634cae219a318f7,call_dbba17dc6a9574414c0a7a0e9cfa7c53,call_dbc53f5648fa5cb4b32be36ff007c875,call_dbc9a5ae29b95f7db5a69a9ca5c9cc69,call_dbcd589e3e503218d37dc1060abe48b6,call_dc14cddf41d82135814ea76e7eeaa34a,call_dc1bce8c0b12c849b1490bdf75b71c3a,call_dc26cd1f451d6ff11f55e854f3e1b63d,call_dc2dc01b1748e76ce73327b6cb3c92df,call_dc2ebda37f3b870392626b59bd4b4a55,call_dc3ef4fa2cac78fbe44c16e45acd69dd,call_dc3f8ebb95e500ec4a5c50529599eda9,call_dc4ea919a729b0655861ff92c2526b74,call_dc5ce32179867f0f74b77fa7baaed2d9,call_dc6499c5c0589eb7bf73c1cdf9b39921,call_dc72d742c9de15dffd15c0f634eebfe7,call_dc73260d28c748c96eaa9a07a65b1d4f,call_dc7464d39d05ef66b3d2605d5b194a96,call_dc92f41d27afe23bf94a79136f71c2cb,call_dc94a8992fecd345c7926c8942f0dcba,call_dc9c54510fccb39fd806d6d07b61e7b0,call_dcacd35580e75af776459fece629dd3b,call_dcb3277c14a66906a6634e5a8677d715,call_dcb8ddb18c140fc88fb81111ce719e0f,call_dcba31d6cf420d67fe94865e59e62f7a,call_dccd5044fc7d0d16fc9fcce9d8fe9c36,call_dcd2856dcbf5924eb88d4f0ff1eb87b6,call_dcd4b5d46b69abc932ab0c23fb275492,call_dce901c2d1f275b482808b8955a450a7,call_dced5c6a01b1c0f40878dbca6f87a357,call_dcf54d49ed2f437f4c8bccc177648dd4,call_dcfd27cb57060708f287af5c3cff4029,call_dcff44260751fcd888a73f1ad68be182,call_dd06988fb5af6e63cb2d307b750c5a08,call_dd0be9d02f49dd88287249c0d6bbaa6e,call_dd12a9f507e3b970d67127b508993f8d,call_dd1a987b829d16904ce628ed8ec02b0e,call_dd597e70ab969ec240a585dbf6468dbf,call_dd5eed94f3a2c0a71a218fed28ef2231,call_dd7db74ddc617c568dd974f0075b7e5d,call_dd88d1fa4b6a17ec340e2459bbf442b4,call_dd897403b357ace7f9785e6592994938,call_ddc48a87630dad1d1bac9210aca62a5a,call_ddf085e2faf2bfd49168e61054b7ad01,call_de013271eedfed53a7174c549a34d688,call_de1ec79bb52c4df6dc1149aa87df078a,call_de265a9f0e885f2d22db97466cbfec89,call_de453088401821a6784dda016d81a910,call_de5772875f0b152bb78e474cd599abbc,call_de74cb1e8833611bafe4749ab61ad94b}'::text[]))
+                                ->  Seq Scan on room_provisioning (actual rows=0 loops=50)
+              ->  Index Scan using room_cleanup_pkey on room_cleanup (actual rows=0 loops=50)
+                    Index Cond: (call_id = c.id)
+Planning Time: 0.402 ms
+Trigger for constraint call_participants_call_id_fkey: calls=50
+Trigger for constraint room_cleanup_call_id_fkey: calls=50
+Trigger for constraint room_provisioning_call_id_fkey: calls=50
+Trigger calls_keep_reported_facts: calls=50
+Execution Time: 7.068 ms
+
+
+stdout | ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times
+NOTE 1,000 free calls behind 4,000 that wait, full room tables: 15 runs, median 149.5 ms, longest 233.6 ms, all 2343 ms, [["deleted_batch",14],["waits_for_room",1]]
+
+ ✓ ../../../../data/t052-s5-o/plan.probe.test.ts > plans and times 33474ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:44:17
+   Duration  35.55s (tests 98%, transform 2%, import 1%)
+

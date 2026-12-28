@@ -1,0 +1,18 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+APPLIED batch10
+stdout | ../../../../data/t052-s5-o/repeat.probe.test.ts > R1 a batch with too many reports fails at every try
+NOTE R1 120,000 reports on 50 calls: [{"ms":725,"status":"deleted_batch","deleted":10},{"ms":402,"status":"deleted_batch","deleted":10},{"ms":401,"status":"deleted_batch","deleted":10}] calls left 20
+
+ ✓ ../../../../data/t052-s5-o/repeat.probe.test.ts > R1 a batch with too many reports fails at every try 61859ms
+ ↓ ../../../../data/t052-s5-o/repeat.probe.test.ts > R2 five short waits, each below the lock limit, use up the second
+ ↓ ../../../../data/t052-s5-o/repeat.probe.test.ts > R3 the clean-up of old reports holds the report of call 0, then wants the one of call 1
+ ↓ ../../../../data/t052-s5-o/repeat.probe.test.ts > R3 the clean-up of old reports holds the report of call 1, then wants the one of call 0
+ ↓ ../../../../data/t052-s5-o/repeat.probe.test.ts > R4 forty pairs, everything at once
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  01:54:13
+   Duration  64.69s (tests 98%, transform 1%, import 1%)
+

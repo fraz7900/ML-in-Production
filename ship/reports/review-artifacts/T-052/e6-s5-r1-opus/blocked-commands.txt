@@ -1,0 +1,40 @@
+=== toolu_01WjSuEy9eum5uBzhTPtv2qq
+python3 -c "
+import re
+p='../../../../data/t052-s5-o/repeat.probe.test.ts'
+s=open(p).read()
+s=s.replace('generate_series(1, 1200)','generate_series(1, 2400)').replace('60,000 reports','120,000 reports').replace('n < 5; n++) tries','n < 3; n++) tries')
+a=s.index('it.each([0, 900])'); b=s.index('it(\"R4')
+new='''it.each([[0, 1], [1, 0]])(\"R3 the clean-up of old reports holds the report of call %i, then wants the one of call %i\", async (held, wanted) => {
+  const p = await pairOf(2, false), stranger = await pairOf(1, false);
+  for (const [q, call] of [[p, p.calls[held]!], [stranger, stranger.calls[0]!], [p, p.calls[wanted]!]] as const) {
+    expect((await report(q, call)).statusCode).toBe(204);
+  }
+  await over(p.id);
+  await suite.pool.query(\"UPDATE reports SET retain_until = now() + interval '1 day'\");
+  await suite.pool.query(\"VACUUM FULL reports\");
+  for (const call of [p.calls[held], stranger.calls[0], p.calls[wanted]]) {
+    await suite.pool.query(\"UPDATE reports SET retain_until = now() - interval '1 minute' WHERE call_id = \$1\", [call]);
+  }
+  const holder = await suite.pool.connect();
+  await holder.query(\"BEGIN\");
+  await holder.query(\"SELECT 1 FROM reports WHERE call_id = \$1 FOR UPDATE\", [stranger.calls[0]]);
+  const purge = deleteExpiredReports(suite.pool).catch((error: { code?: string }) => \`THROWN \${error.code}\`);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const step = run(p.id);
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  await holder.query(\"ROLLBACK\");
+  holder.release();
+  const [one, two] = await Promise.all([step, purge]);
+  console.log(\`NOTE R3 holds \${held}: step \${JSON.stringify(one)}, purge \${two}, calls left \${await left(p.id)}\`);
+  expect([one.status, two]).toEqual([\"deleted_batch\", 3]);
+}, 30_000);
+
+'''
+s=s[:a]+new+s[b:]
+open(p,'w').write(s)
+"
+bash ../../../../data/t052-s5-o/probe.sh repeat -t "R1|R3"; grep -E -A9 "AssertionError|Error:" ../../../../data/t052-s5-o/probe-repeat.log | cut -c1-200 | head -40
+
+=== toolu_01Ns89g2Nzj1dihGcCa19GhX
+for f in noForUpdate noReadyInDelete pairShared; do echo "== $f"; YAARIAN_TEST_DATABASE=yaarian_t052s5o_test FAULT=$f ../../node_modules/.bin/vitest run --config ../../../../data/t052-s5-o/vitest.config.mjs --no-fsModuleCache src/safety/erase/call-step.test.ts > ../../../../data/t052-s5-o/fault-$f.log 2>&1; grep -E "APPLIED|×|Tests  |AssertionError" ../../../../data/t052-s5-o/fault-$f.log | cut -c1-230 | sort | uniq -c | head -14; done
