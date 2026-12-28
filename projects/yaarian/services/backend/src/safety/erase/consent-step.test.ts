@@ -340,6 +340,18 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     }
   });
 
+  it("leaves no part of the last group behind when the line passes the pair in the middle of a call", async () => {
+    const { id } = await pair();
+    await end(id);
+    await lineNow("-50 hours");
+    await sql(`CREATE FUNCTION move_line() RETURNS trigger LANGUAGE plpgsql AS
+      'BEGIN UPDATE erase_line SET line = clock_timestamp(); RETURN NULL; END'`);
+    await sql("CREATE TRIGGER move_line BEFORE DELETE ON consent_owners FOR EACH STATEMENT EXECUTE FUNCTION move_line()");
+    const before = await everything(id);
+    expect((await step(id)).status).toBe("not_due");
+    expect(await everything(id)).toEqual(before);
+  });
+
   it("has no caller in src/ yet", async () => {
     const root = new URL("../../", import.meta.url);
     const files = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
