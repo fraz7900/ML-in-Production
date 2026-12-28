@@ -7673,3 +7673,7 @@ Full run at 385e34525ab178172b965171f5d2721bdf23fbb8: 4,044 passed, 10 skipped, 
 Decision of the orchestrator: the list joins the guard's existing `MAY_NAME_IT`, next to `safety/erase/map.ts` and for the same reason (an inventory; plain data that can write nothing), as that one file by its full name. The guard's rule, its other files and its planted cases stay as they are. This goes into the first of the S7 slices, the one that brings the list. It is made AFTER the split, because question 84 (D-603) asks the user about one exact command, which takes its files from 385e34525; the branch stays untouched until the answer. Then my full run again, then both reviews.
 
 Begun at 16:49: the Astra review of T-056 A3, third start. Correction: the entry headed 16:36 above was written at 16:35.
+
+### 2026-12-28 17:32 - D-603 answered (question 84): option a
+
+Answered by the user, relayed by the operator session, which had shown the three options and asked whether to allow that one blocked command. The answer, word for word: "go with a." So: the user types `dcg allow-once 149163` in a terminal themself, no agent does; then the builder of T-052 S7 runs exactly the saved command (data/t052-s7/dcg-149163-command.txt in its folder), once and unchanged. Until the operator session says that the user has typed it, nothing runs. It covers this one command and no other. Afterwards, on the first slice: the one line for the guard `email-confirmed-at.test.ts` (entry of 16:50), joined upwards.
