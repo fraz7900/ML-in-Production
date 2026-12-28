@@ -7374,3 +7374,8 @@ T-052 S2a has both reviews PASS (T-052.96, T-052.102). F-T-052-1261 (a lost test
 
 ### 2026-12-28 01:03 Note (orchestrator): #222 merged, #225 opened
 Pull request #222 (T-052 T1, head 09bc5e81) was merged by the standing merge rule (D-261) as 6d28719f; main's tree equals the expected one. T-052 T3 is pull request #225 at its reviewed head 24f89a4a.
+
+### 2026-12-28 01:05 Note (orchestrator): #223 merged
+Pull request #223 (T-056 A1, head b87021e4) was merged by the standing merge rule (D-261) as 02cb6483; main's tree equals the expected one.
+
+**D-597 (PENDING), 01:05 EST 2026-12-28, question 80, asked by the orchestrator, for the user only.** Pull request #226 at ae197ceb73df811ae847ae045345578f3b09c58a changes `ship/critical_paths.txt` and the one sentence of `PROJECT.md` that repeats the list. Question: may I merge pull request #226 (the staff tool and the two future folders for photos and voice notes always need the second careful review) into main, once GitHub's checks on it are green? a) yes (recommended), b) not yet. Waits on it: only the later file store slices A3 and after. Note: dcg stopped two of my own commands while I made this branch (`core.git:branch-dynamic-token` 830126, `heredoc.python:subprocess_run.argv_unverified` 549263); neither ran. The change was then made with the Edit tool and written-out git commands in the folder docs-project-map.
