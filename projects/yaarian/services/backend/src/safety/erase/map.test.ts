@@ -5,7 +5,7 @@ import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { migrationFiles } from "../../db.js";
-import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "../../test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseName, testDatabaseUrl } from "../../test-db.js";
 import { eraseMap, type SampleKind, type Statistics, type Step } from "./map.js";
 
 const mapPath = "safety/erase/map.ts";
@@ -96,45 +96,112 @@ it("rejects a column marked stays in a disappearing table", () => {
   expect(() => checkSteps(map)).toThrow(/messages\.text.*goes/);
 });
 
-async function checkMigrationScope(pool: Pool, texts: readonly string[]) {
-  const schema = `guard_${randomUUID().replaceAll("-", "")}`;
-  const catalog = async (db: Queryable) => new Map((await db.query<{ key: string; name: string }>(`
-    SELECT 'schema:' || oid AS key, nspname AS name FROM pg_namespace WHERE nspname <> $1
+type Migration = readonly [file: string, sql: string];
+
+// The guard's own database: nothing is committed there, so IF NOT EXISTS and OR REPLACE always make their object.
+function guardDatabaseName(test = testDatabaseName()) {
+  const name = test.replace(/_test$/, "_guard_test");
+  // PostgreSQL would cut a longer name, and two runs would then meet.
+  if (name.length > 63) throw new Error(`Guard database name ${name} is longer than 63 characters: shorten YAARIAN_TEST_DATABASE`);
+  return name;
+}
+
+async function outsideObjects(db: Queryable, own: string) {
+  const { rows } = await db.query<{ name: string }>(`
+    SELECT nspname AS name FROM pg_namespace
+      WHERE nspname NOT IN ($1, 'public', 'information_schema') AND nspname !~ '^pg_'
     UNION ALL
-    SELECT 'relation:' || c.oid, n.nspname || '.' || c.relname FROM pg_class c
+    SELECT n.nspname || '.' || c.relname FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname <> $1 AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','m','f','v','S','i','I')
-  `, [schema])).rows.map(({ key, name }) => [key, name]));
+      WHERE n.nspname NOT IN ($1, 'pg_catalog', 'information_schema') AND n.nspname !~ '^pg_toast'
+        AND c.relkind IN ('r','p','m','f','v','S','i','I')
+    ORDER BY name
+  `, [own]);
+  return rows.map(({ name }) => name);
+}
+
+// One guard at a time in a database: what a migration commits can be seen until it is dropped again.
+async function alone<T>(pool: Pool, run: (db: PoolClient) => Promise<T>) {
   const db = await pool.connect();
   try {
-    await db.query("BEGIN");
-    await db.query(`CREATE SCHEMA ${schema}`);
-    await db.query("SELECT set_config('search_path', $1, true)", [schema]);
-    for (const sql of texts) await db.query(sql);
-    // Only this transaction sees its new objects. Bracket the observer read to ignore concurrent suite churn.
-    const first = await catalog(db);
-    const observed = await catalog(pool);
-    const last = await catalog(db);
-    const made = [...last].filter(([key]) => first.has(key) && !observed.has(key)).map(([, name]) => name);
-    expect(made, `Extend the map for migration objects outside the test schema: ${made.join(", ")}`).toEqual([]);
-    const path = await db.query<{ search_path: string }>("SHOW search_path");
-    expect(path.rows[0]?.search_path, "Migrations must leave search_path set to the test schema").toBe(schema);
-  } finally {
-    try { await db.query("ROLLBACK"); } finally { db.release(); }
-  }
+    await db.query("SELECT pg_advisory_lock(786195052)");
+    return await run(db);
+  } finally { db.release(true); }
+}
+
+async function checkMigrationScope(pool: Pool, migrations: readonly Migration[]) {
+  const schema = `guard_${randomUUID().replaceAll("-", "")}`;
+  await alone(pool, async (db) => {
+    const transaction = async () => (await db.query<{ id: string }>("SELECT pg_current_xact_id()::text AS id")).rows[0]!.id;
+    try {
+      await db.query("BEGIN");
+      const found = await outsideObjects(db, "");
+      if (found.length) {
+        const database = (await db.query<{ name: string }>("SELECT current_database() AS name")).rows[0]!.name;
+        const rest = found.length > 5 ? ` and ${found.length - 5} more` : "";
+        throw new Error(`Database ${database} is not empty: it holds ${found.slice(0, 5).join(", ")}${rest}. `
+          + "It belongs to the guard alone and may be dropped; it is then made again.");
+      }
+      await db.query(`CREATE SCHEMA ${schema}`);
+      await db.query("SELECT set_config('search_path', $1, true)", [schema]);
+      const started = await transaction();
+      for (const [file, sql] of migrations) {
+        try {
+          await db.query(sql);
+        } catch (error) {
+          throw new Error(`${file} (the guard runs all migrations in one transaction): ${(error as Error).message}`, { cause: error });
+        }
+        if (await transaction() !== started) throw new Error(`${file}: a migration must not commit or roll back`);
+      }
+      const made = await outsideObjects(db, schema);
+      expect(made, `Extend the map for migration objects outside the test schema: ${made.join(", ")}`).toEqual([]);
+      const path = await db.query<{ search_path: string }>("SHOW search_path");
+      expect(path.rows[0]?.search_path, "Migrations must leave search_path set to the test schema").toBe(schema);
+    } finally {
+      await db.query("ROLLBACK");
+      // Finds something only if a migration committed.
+      await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    }
+  });
 }
 
 describe.skipIf(skipDbTests)("migration schema isolation", () => {
   let pool: Pool;
-  let migrations: string[];
+  let shared: Pool; // the ordinary test database, where other suites commit
+  let migrations: Migration[];
   const outside = `guard_fault_${randomUUID().replaceAll("-", "")}`;
+  const after = (sql: string) => [...migrations, ["900_fault.sql", sql] as const];
   beforeAll(async () => {
-    pool = new Pool({ connectionString: (await testDatabaseUrl()).href, max: 2 });
+    pool = new Pool({ connectionString: (await testDatabaseUrl(guardDatabaseName())).href, max: 2 });
+    shared = new Pool({ connectionString: (await testDatabaseUrl()).href, max: 2 });
     const directory = new URL("../../../migrations/", import.meta.url);
-    migrations = await Promise.all((await migrationFiles(directory)).map((file) => readFile(new URL(file, directory), "utf8")));
+    migrations = await Promise.all((await migrationFiles(directory))
+      .map(async (file) => [file, await readFile(new URL(file, directory), "utf8")] as const));
   });
-  afterAll(async () => { await pool?.end(); });
+  afterAll(async () => { await pool?.end(); await shared?.end(); });
   it("keeps migrations inside the active schema", () => checkMigrationScope(pool, migrations));
+  it.each([
+    ["CREATE TABLE IF NOT EXISTS", "CREATE TABLE IF NOT EXISTS public.guard_fault (id int)", "TABLE public.guard_fault"],
+    ["CREATE SCHEMA IF NOT EXISTS", "CREATE SCHEMA IF NOT EXISTS guard_fault", "SCHEMA guard_fault"],
+    ["CREATE OR REPLACE VIEW", "CREATE OR REPLACE VIEW public.guard_fault AS SELECT 1 AS id", "VIEW public.guard_fault"],
+  ])("rejects %s although another suite has saved the object", async (_label, text, object) => {
+    const sql = text.replaceAll("guard_fault", outside);
+    await shared.query(sql);
+    try {
+      await expect(checkMigrationScope(pool, after(sql))).rejects.toThrow(new RegExp(`Extend the map.*${outside}`));
+    } finally {
+      await shared.query(`DROP ${object.replaceAll("guard_fault", outside)}`);
+    }
+  });
+  it("refuses a database that is not empty, naming five objects", async () => {
+    await shared.query([`CREATE SCHEMA ${outside}`, ...[1, 2, 3, 4, 5, 6].map((i) => `CREATE TABLE ${outside}.t${i} ()`)].join("; "));
+    try {
+      await expect(checkMigrationScope(shared, migrations)).rejects.toThrow(new RegExp(
+        `^Database ${testDatabaseName()} is not empty: it holds ([^ ]+, ){4}[^ ]+ and \\d+ more\\. It belongs to the guard alone`));
+    } finally { await shared.query(`DROP SCHEMA ${outside} CASCADE`); }
+  });
+  it("names the file of a migration that fails", () => expect(checkMigrationScope(pool, after("SELECT 1/0")))
+    .rejects.toThrow(/^900_fault\.sql \(the guard runs all migrations in one transaction\): division by zero/));
   it.each([
     ["SELECT INTO", "SELECT 1 AS id INTO public.guard_fault"],
     ["nested comment", "/* outer /* inner */ not a string ' */ SELECT 1 AS id INTO public.guard_fault"],
@@ -143,16 +210,42 @@ describe.skipIf(skipDbTests)("migration schema isolation", () => {
     ["extra schema", "CREATE SCHEMA guard_fault"],
     ["search path", "SET search_path TO public; CREATE TABLE guard_fault (id int)"],
     ["only search path", "SET search_path TO public"],
+    ["a view", "CREATE VIEW public.guard_fault AS SELECT 1 AS id"],
+    ["a partitioned table", "CREATE TABLE public.guard_fault (id int) PARTITION BY RANGE (id)"],
+    ["a temporary table that stays", "CREATE TEMP TABLE guard_fault (id int)"],
+    ["a temporary table dropped on commit", "CREATE TEMP TABLE guard_fault (id int) ON COMMIT DROP"],
   ])("rejects %s and leaves no object behind", async (_label, sql) => {
     const diagnostic = sql.includes("guard_fault") ? outside : "search_path";
-    await expect(checkMigrationScope(pool, [...migrations, sql.replaceAll("guard_fault", outside)])).rejects.toThrow(diagnostic);
+    await expect(checkMigrationScope(pool, after(sql.replaceAll("guard_fault", outside)))).rejects.toThrow(diagnostic);
     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to_regclass('public.' || $1) AS relation", [outside])).rows)
       .toEqual([{ schema: null, relation: null }]);
   });
   it.each([
     "COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless'",
     "CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$",
-  ])("allows harmless migration text: %s", (sql) => checkMigrationScope(pool, [...migrations, sql]));
+    "CREATE TEMP TABLE todo (id int); DROP TABLE todo",
+  ])("allows harmless migration text: %s", (sql) => checkMigrationScope(pool, after(sql)));
+  it("stops at a migration that commits, and drops its own schema", async () => {
+    // Without the real migrations: the COMMIT here would also save whatever they had made outside the guard's schema.
+    await expect(checkMigrationScope(pool, [
+      ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commit (id int); COMMIT;"],
+      ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rejects.toThrow(/^900_commit\.sql: a migration must not commit/);
+    expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual([]);
+  });
+});
+
+it("names the guard's database, and refuses a name that PostgreSQL would cut", () => {
+  expect(guardDatabaseName("yaarian_t009_test")).toBe("yaarian_t009_guard_test");
+  expect(guardDatabaseName(`yaarian_${"a".repeat(44)}_test`)).toHaveLength(63);
+  expect(() => guardDatabaseName(`yaarian_${"a".repeat(45)}_test`)).toThrow("longer than 63 characters");
+});
+
+it.each([
+  ["table", { reason: " " }, "Give table messages a reason"],
+  ["foreign key", { foreignKeys: { messages_sender_fkey: ["sender → accounts(id)", "goes", " "] as const } },
+    "Give foreign key messages.messages_sender_fkey a reason"],
+])("rejects a blank %s reason", (_label, entry, diagnostic) => {
+  expect(() => checkSteps({ ...eraseMap, messages: { ...eraseMap.messages!, ...entry } })).toThrow(diagnostic);
 });
 
 it.each([
