@@ -144,11 +144,15 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     // b2 closed, b3 asked while suspended, b4 both, b5 removed and closed, b6 only barred, b7 open; then the other side.
     await close(b(2), 800);
     await ask(b(3), 700);
-    await close(b(4), 200);
     await ask(b(4), 75);
+    await close(b(4), 200);
     await sql("UPDATE friendships SET removed_at = now() - interval '60 hours' WHERE id = $1", [f(5)]);
     await close(b(5), 55);
     await sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [b(6)]);
+    // The other side of a pair asks too.
+    await seed("m", 1, 100);
+    await sql("UPDATE friendships SET removed_at = NULL WHERE id = 'f_acct_m_b1'");
+    await ask("acct_m_a", 700);
     const ids = async (table: string, where: string) =>
       (await sql<{ id: string }>(`SELECT id FROM ${table} t WHERE ${where} ORDER BY id`)).map(({ id }) => id);
     const same = async (hours: number) => {
@@ -159,11 +163,11 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
       expect(await ids("accounts", `${endableAccountSql("t")} AND ${dueForProfileEraseSql("t")}`)).toEqual(accounts);
       return [pairs.length, accounts.length];
     };
-    expect(await same(48)).toEqual([5, 2]);
-    expect(await same(73)).toEqual([4, 2]);
-    expect(await same(250)).toEqual([2, 2]);
+    expect(await same(48)).toEqual([6, 3]);
+    expect(await same(73)).toEqual([5, 3]);
+    expect(await same(250)).toEqual([3, 0]);
     // The hub closes: every pair of it has ended for good.
     await close("acct_n_a", 700);
-    expect(await same(48)).toEqual([9, 3]);
+    expect(await same(48)).toEqual([10, 4]);
   });
 });

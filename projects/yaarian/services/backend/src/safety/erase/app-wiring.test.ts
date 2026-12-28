@@ -1,11 +1,11 @@
 // T-052 F6b item 3: behavioral test verifying app.ts creates, starts, and awaits closing createEraseLoop.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const created: Array<{ mode: string; start: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }> = [];
+const created: Array<{ mode: string; consentEra: number; start: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }> = [];
 let releaseClose: (() => void) | undefined;
 
 vi.mock("./loop.js", () => ({
-  createEraseLoop: vi.fn((opts: { mode: string }) => {
+  createEraseLoop: vi.fn((opts: { mode: string; consentEra: number }) => {
     const start = vi.fn();
     const close = vi.fn(() => new Promise<void>((resolve) => {
       if (releaseClose) {
@@ -15,7 +15,7 @@ vi.mock("./loop.js", () => ({
         resolve();
       }
     }));
-    created.push({ mode: opts.mode, start, close });
+    created.push({ mode: opts.mode, consentEra: opts.consentEra, start, close });
     return { start, close, tick: vi.fn() };
   }),
 }));
@@ -38,18 +38,19 @@ describe("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
     expect(created).toHaveLength(0);
     await appNoMaint.close();
 
-    // Test both modes with maintenance on.
-    for (const mode of ["off", "chats"] as const) {
+    // Test every mode with maintenance on. `all` cannot be read from a setting yet (the start refuses it).
+    for (const mode of ["off", "chats", "all"] as const) {
       created.length = 0;
       let resolvedClose = false;
       releaseClose = () => { resolvedClose = true; };
       const app = buildApp({
-        config: readConfig({ DEPLOY_ENV: "test", ERASING: mode }),
+        config: { ...readConfig({ DEPLOY_ENV: "test", CONSENT_ERA: "7" }), ERASING: mode },
         maintenance: true,
         media: idleMedia,
       });
       expect(created).toHaveLength(1);
       expect(created[0]!.mode).toBe(mode);
+      expect(created[0]!.consentEra).toBe(7);
       expect(created[0]!.start).not.toHaveBeenCalled();
 
       await app.ready();

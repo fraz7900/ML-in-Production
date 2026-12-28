@@ -394,9 +394,8 @@ export function buildApp(options: Options = {}) {
   let ringTimer: NodeJS.Timeout | undefined;
   let ringSweep: Promise<void> | undefined;
   let smallClean: ReturnType<typeof startSmallClean> | undefined;
-  const eraseLoop = options.maintenance && config.ERASING !== "all"
-    ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING, warn: logging.warnNotice })
-    : undefined;
+  const eraseLoop = options.maintenance ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING,
+    consentEra: config.CONSENT_ERA, warn: logging.warnNotice }) : undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping().catch(() => {

@@ -188,6 +188,7 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
       }],
     ];
     for (const [name, status, ending] of cases) {
+      await lineNow(); // the case before may have left the line ahead, where no request can be accepted (S3)
       const made = await pair();
       await fill(made.id, made.keys);
       await ending(made);
@@ -376,13 +377,14 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     expect(await everything(id)).toEqual(before);
   });
 
-  it("has no caller in src/ yet", async () => {
+  it("has the loop of the mode `all` as its only caller in src/", async () => {
     const root = new URL("../../", import.meta.url);
     const files = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
     const naming = async (pattern: RegExp) => (await Promise.all(files.map(async (file) =>
       pattern.test(await readFile(new URL(file, root), "utf8")) ? [file] : []))).flat();
-    expect(await naming(/\beraseConsentStep\b/)).toEqual(["safety/erase/consent-step.ts"]);
+    expect((await naming(/\beraseConsentStep\b/)).sort())
+      .toEqual(["safety/erase/all-queues.ts", "safety/erase/consent-step.ts"]);
     // T-052 S6a1 asks the step's work inside its own statement, and calls nothing.
-    expect(await naming(/consent-step\.js/)).toEqual(["safety/erase/last-step.ts"]);
+    expect((await naming(/consent-step\.js/)).sort()).toEqual(["safety/erase/all-queues.ts", "safety/erase/last-step.ts"]);
   });
 });
