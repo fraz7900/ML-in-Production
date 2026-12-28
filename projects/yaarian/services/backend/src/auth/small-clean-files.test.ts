@@ -226,9 +226,14 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
   it("after a failed batch takes the 5 files due longest, and still says that it failed", async () => {
     await many(12);
     await failOver(5);
-    const through = tapped();
+    const limits: unknown[] = [];
+    const through = tapped(async (sql, db) => {
+      if (sql.includes("DELETE FROM files")) limits.push((await db.query(
+        "SELECT current_setting('statement_timeout') AS statement, current_setting('lock_timeout') AS lock")).rows[0]);
+    });
     expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 5]);
     expect(await left()).toEqual(["f01", "f02", "f03", "f04", "f05", "f06", "f07"]);
+    expect(limits).toEqual(Array(2).fill({ statement: "1s", lock: "250ms" }));
   });
 
   it("gets 50 slow files smaller step by step", async () => {
@@ -367,6 +372,49 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     await add("ahead-of-line", { removed: "100 hours" });
     expect(await run()).toEqual([]);
     expect(await left()).toEqual(["ahead-of-line"]);
+  });
+
+  // Refuses the batch before it reaches the server, so that the small try runs; `then` sees every later statement.
+  const batchRefused = (then: (sql: string, db: PoolClient) => unknown = () => {}) => {
+    let deletes = 0;
+    return tapped(async (sql, db) => {
+      if (sql.includes("DELETE FROM files") && ++deletes === 1) throw new Error("statement failed");
+      await then(sql, db);
+    });
+  };
+
+  it("says one word when the small try works and the last step then fails", async () => {
+    await add("due", { removed: "49 hours" });
+    const through = batchRefused((sql) => { if (sql.includes("DELETE FROM file_days")) throw new Error("failed"); });
+    expect([await run(through), through.connects, await left()]).toEqual([["file_clean_failed"], 5, []]);
+  });
+
+  it("makes the small try on a new connection when the batch lost its own half way", async () => {
+    await many(12);
+    await pool.query(`CREATE OR REPLACE FUNCTION hang_up() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF (SELECT count(*) FROM gone) > 5 THEN PERFORM pg_terminate_backend(pg_backend_pid()), pg_sleep(5); END IF;
+      RETURN NULL; END $$;
+      CREATE TRIGGER zz_fail AFTER DELETE ON files REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION hang_up()`);
+    const { words, codes } = await codesOf();
+    expect([words, codes[0], (await left()).length]).toEqual([["file_clean_failed"], "57P01", 7]);
+  });
+
+  it("takes in the small try only what is still due then, and passes over a locked file", async () => {
+    await line("60 hours");
+    await add("held", { removed: "71 hours" });
+    await add("go", { removed: "70 hours" });
+    await add("undo", { taken: "90 hours" });
+    await add("fresh", { taken: "90 hours" });
+    await add("ahead-of-line", { removed: "55 hours" });
+    await add("unmarked");
+    await hold("held");
+    // Between the two tries: one takedown is undone, one is made anew.
+    const through = batchRefused(async (sql) => {
+      if (sql.includes("DELETE FROM files")) await pool.query(
+        "UPDATE files SET taken_down_at = CASE id WHEN 'fresh' THEN now() END WHERE id IN ('undo', 'fresh')");
+    });
+    expect(await run(through)).toEqual(["file_clean_failed"]);
+    expect(await left()).toEqual(["ahead-of-line", "fresh", "held", "undo", "unmarked"]);
   });
 
   it("takes counters older than yesterday, at most 500 a pass, and passes over a locked one", async () => {
