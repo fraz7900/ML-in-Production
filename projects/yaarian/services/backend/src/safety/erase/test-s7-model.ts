@@ -151,9 +151,16 @@ export class Model {
         const after = next.get(table)!.get(key);
         if (!after) {
           expect(this.mayGo(table, before, next), `${say()} gone too early or must stay: ${table} ${key}`).toBe(true);
+          // §5.4 and the README, "Used": a request counts for its sender always, and for its recipient only when seen (not
+          // held) and accepted, or declined by an account that is not closed.
           if (table === "friend_requests") {
-            const used = [before.sender, before.recipient].map((x) => next.get("accounts")!.get(x as string)!.used);
-            expect(used, `${say()} a request went and used was not raised`).not.toContain("no");
+            const of = (who: unknown) => next.get("accounts")!.get(who as string)!;
+            const lost = `${say()} a request went and used was not raised`;
+            expect(of(before.sender).used, lost).toBe("reached");
+            if (!before.held && before.status === "accepted") expect(of(before.recipient).used, lost).toBe("reached");
+            if (!before.held && before.status === "declined" && of(before.recipient).status !== "closed") {
+              expect(of(before.recipient).used, lost).not.toBe("no");
+            }
           }
           continue;
         }
