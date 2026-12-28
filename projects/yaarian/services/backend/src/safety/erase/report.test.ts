@@ -117,6 +117,17 @@ describe.skipIf(skipDbTests)("erase check (T-052 S6b2a)", { timeout: 60_000 }, (
     }
   });
 
+  // F-T-052-1820: the room is not what keeps a live call, so no room work excuses it.
+  it.each([["accepted", 1], ["declined", 0]] as const)("counts a %s call that young room work holds in late=%i",
+    async (state, late) => {
+      await pairLeft(state, 100, "call");
+      await sql("UPDATE calls SET state = $1", [state]);
+      await hold(`c_f_acct_${state}_b1`, "5 minutes");
+      const check = await erase("check", { erasing: "all" });
+      expect(check.lines[4]).toContain(`kind=calls due=1 late=${late} waiting_for_room=0 `);
+      expect([check.code, check.lines.at(-1)]).toEqual([late, late ? "result=late" : "result=ok"]);
+    });
+
   it("names the day on which each deleted account is due to be finished, with how many", async () => {
     const noon = new Date().setUTCHours(12, 0, 0, 0);
     const at = (days: number) => new Date(noon - days * 86_400_000);
