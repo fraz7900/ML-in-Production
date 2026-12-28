@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (23 tests | 1 failed) 13536ms
+   ❯ staff are asked when what was there may be erased (23)
+     × tells nothing of a block against the reader (erased: false) 387ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > tells nothing of a block against the reader (erased: false)
+AssertionError: expected 'cannot_tell' to be 'shown' // Object.is equality
+
+Expected: "shown"
+Received: "cannot_tell"
+
+ ❯ src/staff/asked-erased.test.ts:88:63
+     86|     await t.block(p.about, p.me);
+     87|     await t.block(p.by, p.me);
+     88|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(bef…
+       |                                                               ^
+     89|   });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  01:35:38
+   Duration  14.45s (tests 94%, transform 4%, import 2%)
+

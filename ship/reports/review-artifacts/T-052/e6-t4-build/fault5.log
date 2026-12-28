@@ -1,0 +1,90 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (23 tests | 4 failed) 11894ms
+   ❯ staff are asked when what was there may be erased (23)
+     × asks before and after the row goes (friends since 700 hours ago) 414ms
+     × asks before and after the row goes (friends since 48 hours ago) 291ms
+     × keeps the first question for a report by the reader and for a block by the reader 428ms
+     × asks when the row is deleted between the first and the second question 399ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 700 hours ago)
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks before and after the row goes (friends since 48 hours ago)
+AssertionError: expected { answer: 'cannot_tell' } to deeply equal { answer: 'you_know_them' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "you_know_them",
++   "answer": "cannot_tell",
+  }
+
+ ❯ src/staff/asked-erased.test.ts:48:54
+     46|     await t.sql("UPDATE accounts SET created_at = now() - $1 * interva…
+     47|     await erase(p.about);
+     48|     expect(await readReport(t.pool, p.reader, p.id)).toEqual({ answer:…
+       |                                                      ^
+     49|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     50|       .toMatchObject({ youKnowThem: true, friendship: { closed: true }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > keeps the first question for a report by the reader and for a block by the reader
+AssertionError: expected { answer: 'cannot_tell' } to deeply equal { answer: 'you_know_them' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "you_know_them",
++   "answer": "cannot_tell",
+  }
+
+ ❯ src/staff/asked-erased.test.ts:79:54
+     77|     expect(await readReport(t.pool, p.reader, await t.report(p.me, p.a…
+     78|     await t.block(p.me, p.about);
+     79|     expect(await readReport(t.pool, p.reader, p.id)).toEqual({ answer:…
+       |                                                      ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > asks when the row is deleted between the first and the second question
+AssertionError: expected { …(19) } to match object { youKnowThem: true, …(1) }
+(40 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendship": "not_stored",
+-   "youKnowThem": true,
++   "friendship": {
++     "closed": true,
++     "hiddenWhileBarred": false,
++     "since": 2026-12-26T06:36:07.059Z,
++     "until": 2026-11-30T05:36:07.050Z,
++   },
++   "youKnowThem": false,
+  }
+
+ ❯ src/staff/asked-erased.test.ts:112:8
+    110|     } } as unknown as typeof t.pool;
+    111|     expect(await t.shown(readReport(pool, p.reader, p.id, { confirmed:…
+    112|       .toMatchObject({ youKnowThem: true, friendship: "not_stored" });
+       |        ^
+    113|     expect(deleted).toBe(true);
+    114|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+   Start at  01:35:59
+   Duration  13.57s (tests 89%, transform 8%, import 3%)
+

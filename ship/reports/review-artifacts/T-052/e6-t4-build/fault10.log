@@ -1,0 +1,110 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (23 tests | 6 failed) 35796ms
+   ❯ staff are asked when what was there may be erased (23)
+     × erased: the reader's older account 1421ms
+     × erased: the reporter 1008ms
+     × erased: the reported person 1466ms
+     × erased: an older account of the reporter's phone 1316ms
+     × erased: an older account of the reported person's phone 1884ms
+     × says of the reported account's interests what is stored (erased: true) 1998ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account
+AssertionError: expected { …(19) } to match object { Object (youKnowThem, friendship) }
+(39 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "friendship": null,
+-   "youKnowThem": false,
++   "youKnowThem": true,
+  }
+
+ ❯ src/staff/asked-erased.test.ts:69:8
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+       |        ^
+     70|     // Without an own account nothing is asked, as before.
+     71|     expect(await t.shown(readReport(t.pool, { staff: "s1" }, p.id))).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone
+AssertionError: expected { …(19) } to match object { youKnowThem: false, …(1) }
+(39 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "friendship": "not_stored",
+-   "youKnowThem": false,
++   "youKnowThem": true,
+  }
+
+ ❯ src/staff/asked-erased.test.ts:69:8
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+       |        ^
+     70|     // Without an own account nothing is asked, as before.
+     71|     expect(await t.shown(readReport(t.pool, { staff: "s1" }, p.id))).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reported person
+AssertionError: expected { …(19) } to match object { youKnowThem: false, …(1) }
+(40 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "friendship": "not_stored",
+-   "youKnowThem": false,
++   "youKnowThem": true,
+  }
+
+ ❯ src/staff/asked-erased.test.ts:69:8
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+       |        ^
+     70|     // Without an own account nothing is asked, as before.
+     71|     expect(await t.shown(readReport(t.pool, { staff: "s1" }, p.id))).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > says of the reported account's interests what is stored (erased: true)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/staff/asked-erased.test.ts:158:102
+    156|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+    157|     const screen = reportScreen(view, 80);
+    158|     expect(screen.includes("Interests and languages of the reported ac…
+       |                                                                                                      ^
+    159|     expect(screen.some((line) => line.includes("(no text)"))).toBe(!er…
+    160|     expect(view.keptBio).toEqual({ unframed: "Kept words." });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 17 passed (23)
+   Start at  01:37:50
+   Duration  37.16s (tests 97%, transform 2%, import 1%)
+

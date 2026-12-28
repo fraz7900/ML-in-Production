@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (23 tests | 3 failed) 13076ms
+   ❯ staff are asked when what was there may be erased (23)
+     × erased: the reader's older account 450ms
+     × erased: the reporter 420ms
+     × erased: an older account of the reporter's phone 417ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reader's older account
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: the reporter
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+AssertionError: expected 'shown' to be 'cannot_tell' // Object.is equality
+
+Expected: "cannot_tell"
+Received: "shown"
+
+ ❯ src/staff/asked-erased.test.ts:67:63
+     65|     // Where no question is raised, declining writes nothing.
+     66|     else expect([await declineReport(t.pool, p.reader, p.id), await t.…
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+       |                                                               ^
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 20 passed (23)
+   Start at  01:34:07
+   Duration  14.35s (tests 92%, transform 6%, import 3%)
+

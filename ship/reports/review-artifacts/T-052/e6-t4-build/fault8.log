@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/staff/asked-erased.test.ts (23 tests | 2 failed) 16344ms
+   ❯ staff are asked when what was there may be erased (23)
+     × erased: an older account of the reporter's phone 463ms
+     × erased: an older account of the reported person's phone 561ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reporter's phone
+ FAIL  src/staff/asked-erased.test.ts > staff are asked when what was there may be erased > erased: an older account of the reported person's phone
+AssertionError: expected { …(19) } to match object { youKnowThem: false, …(1) }
+(39 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendship": "not_stored",
++   "friendship": null,
+    "youKnowThem": false,
+  }
+
+ ❯ src/staff/asked-erased.test.ts:69:8
+     67|     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(ans…
+     68|     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirme…
+     69|       .toMatchObject({ youKnowThem: false, friendship });
+       |        ^
+     70|     // Without an own account nothing is asked, as before.
+     71|     expect(await t.shown(readReport(t.pool, { staff: "s1" }, p.id))).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Start at  01:36:54
+   Duration  17.80s (tests 92%, transform 5%, import 2%)
+

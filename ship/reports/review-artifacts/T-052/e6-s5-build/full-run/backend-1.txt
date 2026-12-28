@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/projects/paseo-trial-repo/data/orch-f8/fresh-s5/projects/yaarian/services/backend
+
+ ❯ src/build.test.ts (6 tests) 66223ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/build.test.ts > the built server
+HookTimeoutError: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/build.test.ts:70:3
+     68|   }, 120_000);
+     69|
+     70|   afterAll(async () => {
+       |   ^
+     71|     if (child && child.exitCode === null && child.signalCode === null)…
+     72|       const gone = once(child, "exit");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 90 passed | 1 skipped (92)
+      Tests  1333 passed | 7 skipped (1340)
+   Start at  01:32:59
+   Duration  465.04s (tests 97%, import 3%)
+
+exit 1

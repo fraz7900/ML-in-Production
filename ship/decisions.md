@@ -7417,3 +7417,9 @@ Main 9c377f9b52de04990b4159ec1c3ef32d85094b82, parents dcf1dc73 and the reviewed
 
 ### 2026-12-28 01:43 Note (orchestrator): #228 (T-052 S2a) is on main
 Main a297b60d1f10ea5a64ea2756adea9551c6e4c88a, parents 9c377f9b and the reviewed head 650eccd536e7725d7b705b95be324909e65937c2; tree 9dacf182d328a83d6850161a857da2f1167e78b4, as calculated. With merge commits (D-598) the branches of T-056 A2, T-052 S2b, S4, S5, S3 and T4 now all join main without a conflict. #229 (T-056 A2, head 4ff86f332fbcd2b11c7f2619babf85100228d065) was closed and reopened so that its checks start; expected tree c578edf594eb3e1f8e53a7eef6d00fe5175bebb1. #226 on this main: b0f6108e81c065dd6cf3273a12a8afe3d2fc1408.
+
+### 2026-12-28 01:44 Note (orchestrator): S5's whole server suite at its head
+Head 938cfa68522051c42415e83771f3d740f80777a6, clean copy: 3,763 passed, 10 skipped, typecheck and lint pass. One file red only in its clean-up after the tests (build.test.ts, 60 s hook limit on a busy machine, known); alone it is green, 6 of 6.
+
+### 2026-12-28 01:50 Note (orchestrator): T-052 T4 is built and in review
+Head 9378616eb92c4ff133825aa52eef09637aca84f5, base f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f, 250 added lines, built by Sonnet (claude3). Changes to older tests approved by the orchestrator after reading them: type-only casts in k3f-repro, k3g-closings, k3h-missing and truth; read-shape reads with confirmed: true, its expected answers unchanged. Condition for S6: a friendship row may be deleted only after the profile step has committed. Opus review: 2eb9c717-501f-47ab-a04c-a174fb9394b2 (claude3).
