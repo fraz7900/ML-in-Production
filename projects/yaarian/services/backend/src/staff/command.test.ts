@@ -111,17 +111,29 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
     }
   });
 
+  // A decision has 2 s for all its work. On a busy machine they can be over before the COMMIT is sent, and then
+  // `not_stored` is the right answer and not the one under test, so only a try that reached the COMMIT counts.
+  const TRIES = 5;
+
   it("says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed", async () => {
-    const gone = await people.person();
-    await sql(`CREATE FUNCTION k2d_slow() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(5); RETURN NULL; END $$`);
+    // A sequence keeps its step when the transaction is rolled back, so it says whether the COMMIT was reached.
+    await sql("CREATE SEQUENCE k2d_reached");
+    await sql(`CREATE FUNCTION k2d_slow() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM nextval('k2d_reached'); PERFORM pg_sleep(5); RETURN NULL; END $$`);
     // Deferred: it runs at the COMMIT, after all the work.
     await sql(`CREATE CONSTRAINT TRIGGER k2d_slow AFTER INSERT ON staff_log DEFERRABLE INITIALLY DEFERRED
       FOR EACH ROW EXECUTE FUNCTION k2d_slow()`);
+    const reached = async () => (await sql("SELECT is_called FROM k2d_reached"))[0].is_called as boolean;
     try {
-      expect(await ban(services, "s1", gone.accountId, { reason: "rules" })).toEqual({ answer: "unsure" });
+      let answer;
+      for (let tries = 0; tries < TRIES && !(await reached()); tries++) {
+        answer = await ban(services, "s1", (await people.person()).accountId, { reason: "rules" });
+      }
+      expect([await reached(), answer]).toEqual([true, { answer: "unsure" }]);
     } finally {
       await sql("DROP TRIGGER k2d_slow ON staff_log");
       await sql("DROP FUNCTION k2d_slow");
+      await sql("DROP SEQUENCE k2d_reached");
     }
     // Another person: the first ban may be stored all the same, which is why the word is `unsure`.
     const other = await people.person();
@@ -194,36 +206,49 @@ describe.skipIf(skipDbTests)("decisions for the command (requires compose)", { t
 
   // The command's connection goes through a proxy that breaks it at the COMMIT, before or after PostgreSQL has it.
   it.each(["before", "after"])("ends a command of its own with a fixed answer when the connection breaks %s the COMMIT", async (when) => {
-    const gone = await people.person();
     const target = new URL(suite.config.DATABASE_URL);
+    let commits = 0;
+    let finished = Promise.resolve();
     const proxy = createServer((client) => {
       const upstream = connect(Number(target.port || 5432), target.hostname);
       let mute = false;
-      const end = () => { client.destroy(); upstream.destroy(); };
-      client.on("error", end).on("close", end);
-      upstream.on("error", end).on("close", end).on("data", (data) => { if (!mute) client.write(data); });
+      let answered = () => {};
+      const end = () => { client.destroy(); upstream.destroy(); answered(); };
+      // A command that gives up first leaves PostgreSQL to finish the COMMIT that it has.
+      const gone = () => { if (!mute) end(); };
+      client.on("error", gone).on("close", gone);
+      upstream.on("error", end).on("close", end).on("data", (data) => {
+        // PostgreSQL's reply to the COMMIT says that it is done: the command does not hear it.
+        if (mute) end(); else client.write(data);
+      });
       client.on("data", (data) => {
         if (!data.includes("COMMIT")) { upstream.write(data); return; }
+        commits++;
         if (when === "before") { end(); return; }
         mute = true;
+        finished = new Promise((resolve) => { answered = resolve; });
         upstream.write(data);
-        setTimeout(end, 200);
       });
     });
     await new Promise<void>((resolve) => { proxy.listen(0, "127.0.0.1", resolve); });
     const url = new URL(target);
     url.hostname = "127.0.0.1";
     url.port = String((proxy.address() as AddressInfo).port);
+    let accountId = "";
     try {
-      // A crash rejects here: exit 1 and a stack.
-      const { stdout, stderr } = await promisify(execFile)(process.execPath,
-        ["--import", "tsx", "src/staff/test-decide-command.ts", gone.accountId],
-        { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: { ...process.env, DECIDE_DATABASE_URL: url.href } });
-      expect(JSON.parse(stdout)).toMatchObject({ answer: "unsure" });
-      expect(stderr).toBe("");
+      let output;
+      for (let tries = 0; tries < TRIES && commits === 0; tries++) {
+        accountId = (await people.person()).accountId;
+        // A crash rejects here: exit 1 and a stack.
+        output = await promisify(execFile)(process.execPath, ["--import", "tsx", "src/staff/test-decide-command.ts", accountId],
+          { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: { ...process.env, DECIDE_DATABASE_URL: url.href } });
+        expect(output.stderr).toBe("");
+      }
+      expect([commits, JSON.parse(output!.stdout).answer]).toEqual([1, "unsure"]);
+      await finished;
     } finally {
       proxy.close();
     }
-    expect(await status(gone.accountId)).toBe(when === "after" ? "suspended" : "active");
+    expect(await status(accountId)).toBe(when === "after" ? "suspended" : "active");
   });
 });

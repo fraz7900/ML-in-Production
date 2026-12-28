@@ -78,5 +78,6 @@ describe.skipIf(skipDbTests)("consent ordering migration", () => {
       await owner.end();
       await db.close();
     }
-  });
+    // Every migration runs twice over, into two schemas: a few seconds alone, and past the usual 15 s on a busy machine.
+  }, 60_000);
 });
