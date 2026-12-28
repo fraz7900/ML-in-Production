@@ -51,8 +51,9 @@ describe.skipIf(skipDbTests)("report evidence migration", () => {
       await migrate(pool);
       await migrate(pool);
 
-      // Migration 037 adds five columns (T-053 K1), 040 the kept bio (T-055): on a row from before, each is empty.
-      const added = { opened_at: null, closed_at: null, closed_by: null, outcome: null, note: null, bio: null };
+      // 037 adds report results, 040 the kept bio, and 043 call facts. These old chat and profile reports have none.
+      const added = { opened_at: null, closed_at: null, closed_by: null, outcome: null, note: null, bio: null,
+        call_kind: null, call_at: null, call_answered: null, call_caller: null };
       expect(await rows()).toEqual(before.map(({ row }) => ({ row: { ...row, ...added } })));
       const filled = await pool.query(`
         SELECT r.id, r.evidence_text AS text, r.evidence_sent_at = m.sent_at AS same_time, r.evidence_sent_at IS NULL AS no_time

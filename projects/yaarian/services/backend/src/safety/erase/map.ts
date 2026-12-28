@@ -255,6 +255,9 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
     columns: [
       [["id", "reporter", "target", "message_id", "call_id"], "retained", "Opaque report, account, message and call ids.", ["sampled", "opaque-id"]],
       [["closed_by"], "retained", "Short staff code links and counts an operator’s decisions.", ["sampled", "staff-code"]],
+      [["call_kind"], "retained", "Fixed call-kind vocabulary copied into report evidence.", ["sampled", "vocabulary"]],
+      [["call_caller"], "retained", "Opaque account id of the caller, copied into report evidence.", ["sampled", "opaque-id"]],
+      [["call_at", "call_answered"], "retained", "Call time and answer status copied into report evidence."],
       [["context", "category", "outcome"], "retained", "Fixed report and decision vocabulary.", ["sampled", "vocabulary"]],
       [["bio", "text", "evidence_text", "note"], "retained", "Personal text kept as report evidence or notes.", "off"],
       [["created_at", "closed_at", "opened_at", "evidence_sent_at", "retain_until", "preserved_at", "preserved"], "retained", "Report lifecycle and preservation dates."],
