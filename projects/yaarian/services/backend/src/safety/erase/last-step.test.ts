@@ -88,7 +88,7 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a)", { timeou
   const profile = async (who: Person) => expect(await eraseProfileStep(suite.pool, who.accountId)).toBe(true);
   const erased = async (who: Person) => { await remove(who); await profile(who); };
   const STEPS = {
-    chat: (id: string) => eraseChatStep(suite.pool, id),
+    chat: async (id: string) => { while ((await eraseChatStep(suite.pool, id)).status === "deleted_batch"); },
     consent: async (id: string) => {
       const [{ era }] = await sql<{ era: string }>("SELECT era FROM consent_era") as [{ era: string }];
       while ((await eraseConsentStep(suite.pool, id, Number(era))).status === "deleted_batch");
@@ -114,7 +114,7 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a)", { timeou
   const tapped = (around: Around): Pool => Object.create(suite.pool, { connect: { value: (done?: never) =>
     done ? suite.pool.connect(done) : suite.pool.connect().then((db) => Object.create(db, {
       release: { value: (error?: Error) => db.release(error) },
-      query: { value: (...args: [string | { text: string }, unknown[]?]) => around(
+      query: { writable: true, value: (...args: [string | { text: string }, unknown[]?]) => around(
         typeof args[0] === "string" ? args[0] : args[0].text, () => db.query(...args as [string]), db) },
     })) } }) as Pool;
   const justBefore = (statement: RegExp, act: () => Promise<unknown>) => tapped(async (text, run) => {
@@ -223,7 +223,7 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a)", { timeou
       consent_owners: () => sql("INSERT INTO consent_owners (friendship_id, account_id) VALUES ($1, $2)", [xy, d]),
       call_participants: () => sql("INSERT INTO call_participants VALUES ($1, $2, $3)", [callId, d, newOpaqueId("cp")]),
       call_attendance: () => sql(`INSERT INTO call_attendance (call_id, account_id, room_sid, participant_sid, joined_at)
-        VALUES ($1, $2, 'RM_x', $3, now())`, [callId, d, randomUUID()]),
+        VALUES ($1, $2, 'RM_x', 'PA_x', now())`, [callId, d]),
       calls: () => sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
         VALUES ($1, $2, $3, $4, 'declined', now(), now() + interval '1 minute')`, [newOpaqueId("call"), xy, ...pair]),
       talk_requests: () => sql(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status,
@@ -238,8 +238,9 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a)", { timeou
         const id = newOpaqueId("fshp");
         await sql("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1, $2, $3, now())",
           [id, ...[d, other].sort()]);
-        // Its triggers made rows that name D too: without them the friendship row alone names D.
+        // Its triggers made rows too: without them the friendship row alone names D, and its test can take it away.
         await sql("DELETE FROM consent_owners WHERE friendship_id = $1", [id]);
+        await sql("DELETE FROM pair_notice WHERE friendship_id = $1", [id]);
       },
       invitations: async () => {
         await createInvitation(suite.pool, 3600, d);

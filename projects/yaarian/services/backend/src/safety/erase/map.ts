@@ -6,7 +6,8 @@ export type DeleteAction = "no action" | "restrict" | "cascade" | "set null" | "
 
 // Select column groups whose own step, or the table step they inherit, matches the requested step.
 // A group with the table's disposition follows the row; only emptied/reset/barred groups are changed in place.
-// S6 counts "goes" tables and also checks the expired receipt hash and pending call inbox rows.
+// S6a (last-step.ts) counts every "goes" table by its keys to accounts, and the receipt hash. A new "goes" table is
+// reached by a key of its own or hangs on one that is. T-056 B2 must take the account key before a file kind is allowed.
 
 export type EraseTable = {
   disposition: Disposition;
