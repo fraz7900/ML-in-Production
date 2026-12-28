@@ -37,7 +37,7 @@ export async function world(seed: number) {
   const media: Media = { ...stub.media, occupied: async (id) => !silent.has(id),
     close: async (id, ...rest) => { if (stuck.has(id)) throw new Error("stuck"); await stub.media.close(id, ...rest); } };
   // Both switches on, so that friend calls and the v3 consent tables have rows to keep and to erase.
-  const config = { ...suite.config, FRIEND_CALLS_ENABLED: true, CONSENT_V3_ENABLED: true };
+  const config = { ...suite.config, FRIEND_CALLS_ENABLED: true, CONSENT_V3_ENABLED: true, ERASING: "all" as const };
   const app = buildApp({ ...suite, pool: suite.pool, media, config });
   const eyes = new Pool({ connectionString: suite.config.DATABASE_URL, max: 2 });
   const db = await database(eyes);
@@ -77,7 +77,7 @@ export async function world(seed: number) {
   const words: string[] = [];
   const heard = new Set<string>();
   const warn = (word: string) => { words.push(word); heard.add(word); };
-  const freshLoop = () => createEraseLoop({ pool: job, mode: "all", consentEra: config.CONSENT_ERA, warn,
+  const freshLoop = () => createEraseLoop({ pool: job, mode: config.ERASING, consentEra: config.CONSENT_ERA, warn,
     pause: async () => undefined });
   let loop = freshLoop();
   const count = { either: 0, commits: 0, sameLoop: 0 };
