@@ -90,7 +90,7 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       "erasing=chats",
       "kind=requests rows=0",
       "kind=consents pairs=0 rows=0",
-      "kind=calls calls=0 participants=0 waiting_for_room=0",
+      "kind=calls calls=0 participants=0 held=0 waiting_for_room=0",
       "kind=profiles accounts=0",
       "kind=friendships rows=0 after_the_others=0",
       "kind=finished accounts=0 after_the_others=0",
@@ -114,6 +114,19 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     return [...line.matchAll(/(\w+)=(\d+)(?= |$)/g)].map(([, name, value]) =>
       [kind ? `${kind}.${name}` : name!, Number(value)] as const);
   }));
+  /** What `dry-run` said, under the names that `standing` gives to what it counts. */
+  const said = (lines: string[]) => {
+    const n = numbers(lines);
+    return { due_chats: n.due_chats, due_messages: n.due_messages, requests: n["requests.rows"],
+      consentPairs: n["consents.pairs"], consentRows: n["consents.rows"], calls: n["calls.calls"],
+      participants: n["calls.participants"], profiles: n["profiles.accounts"],
+      pairs: n["friendships.rows"]! + n["friendships.after_the_others"]!,
+      finished: n["finished.accounts"]! + n["finished.after_the_others"]! };
+  };
+  const goneSince = async (before: Record<string, number>) => {
+    const after = await standing();
+    return Object.fromEntries(Object.entries(before).map(([kind, n]) => [kind, n - after[kind]!]));
+  };
 
   it("counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing", async () => {
     // Pairs ended long ago, one whose call a room holds, one too young, and requests to match.
@@ -150,21 +163,35 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     }
 
     for (let minutes = 0; minutes < 3; minutes++) await minute();
-    const after = await standing();
-    const gone = Object.fromEntries(Object.entries(before).map(([kind, n]) => [kind, n - after[kind]!]));
-    const said = numbers(dry.lines);
-    expect({
-      due_chats: said.due_chats, due_messages: said.due_messages, requests: said["requests.rows"],
-      consentPairs: said["consents.pairs"], consentRows: said["consents.rows"], calls: said["calls.calls"],
-      participants: said["calls.participants"], profiles: said["profiles.accounts"],
-      pairs: said["friendships.rows"]! + said["friendships.after_the_others"]!,
-      finished: said["finished.accounts"]! + said["finished.after_the_others"]!,
-    }).toEqual(gone);
+    const gone = await goneSince(before);
+    expect(said(dry.lines)).toEqual(gone);
     expect(Object.values(gone).filter((n) => n <= 0), JSON.stringify(gone)).toEqual([]);
-    expect([said["calls.waiting_for_room"], said["friendships.rows"], said["finished.accounts"]]).toEqual([1, 1, 1]);
+    const n = numbers(dry.lines);
+    expect([n["calls.waiting_for_room"], n["friendships.rows"], n["finished.accounts"]]).toEqual([1, 1, 1]);
     // Once all is done, only what a room holds is left.
     expect(numbers((await erase("dry-run")).lines)).toMatchObject({ "calls.calls": 0, "calls.waiting_for_room": 1,
       "requests.rows": 0, "consents.pairs": 0, "profiles.accounts": 0, "friendships.rows": 0, "finished.accounts": 0 });
+  });
+
+  // F-T-052-1922, -1882: a call that the step does not take now is held, however young what holds it, never going.
+  it.each<[string, string, (callId: string) => Promise<unknown>]>([
+    ["cleanup", "a young room cleanup", (id) => hold(id, "1 minute")],
+    ["provision", "a young room provisioning", (id) => sql(`INSERT INTO room_provisioning (call_id, kind, nonce, state)
+      VALUES ($1, 'repair', $1, 'released')`, [id])],
+    ["inbox", "a young pending webhook", (id) => sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name,
+      room_sid, identity, participant_sid) VALUES ($1, 'participant_joined', 0, $1, 'RM_x', 'ident', 'PA_x')`, [id])],
+    ["live", "a call that is still live", (id) => sql("UPDATE calls SET state = 'accepted' WHERE id = $1", [id])],
+  ])("says in dry-run what a turn then erases: %s, %s", async (tag, _what, keep) => {
+    await seed(`${tag}g`, 1, 100);
+    await seed(`${tag}h`, 1, 100);
+    await keep(`c_f_acct_${tag}h_b1`);
+    await sql("INSERT INTO call_participants SELECT id, caller, 'seen_' || id FROM calls");
+    const before = await standing();
+    const dry = await erase("dry-run", { erasing: "all" });
+    await minute();
+    const gone = await goneSince(before);
+    expect(dry.lines[5]).toBe("kind=calls calls=1 participants=1 held=1 waiting_for_room=0");
+    expect(said(dry.lines)).toEqual(gone);
   });
 
   const CHATS = /would_move_hours=\S+ due=\d+ late=(\d+)/;
@@ -201,7 +228,7 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       expect(check.code, age).toBe(0);
       expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 waiting_for_room=${waiting} `);
       expect((await erase("dry-run")).lines[5], age)
-        .toBe(`kind=calls calls=${1 - waiting} participants=0 waiting_for_room=${waiting}`);
+        .toBe(`kind=calls calls=0 participants=0 held=1 waiting_for_room=${waiting}`);
     }
   });
 
