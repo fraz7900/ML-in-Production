@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "92e83c24daa9eec70bae54931f10c44fdf83f014",
+  "base": "a3d7a0135d572a4fcb8d1831d74fc0d62236746d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "60d0e3c2-ceff-46d3-8097-dcb8e51134d1"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-28T23:11:51.589073+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-350",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+      "line": 138,
+      "title": "A lost COMMIT acknowledgement can make one pass delete 55 files",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-351",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 222,
+      "title": "Retry tests do not protect a file whose eligibility changed",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-352",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 315,
+      "title": "Lock error codes alone allow double the configured wait",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-353",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+      "line": 104,
+      "title": "The comment overstates progress for slow files",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-354",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 84,
+      "title": "Step 3 includes two deletes but only the file delete retries",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
