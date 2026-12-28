@@ -7705,3 +7705,7 @@ Note (orchestrator, 2026-12-28, after 18:33):
 - T-056 A4b at c0fa4199f5788d055be71587fb27b71dcc00fdee: my full run is green (3,802 passed, 10 skipped). Round 2: Opus PASS (T-056.20), two MINOR (F-T-056-360, 361) for a later slice; the Astra review goes on.
 - T-052 S6b2a2: its narrow pass (D-604) ended at c81e1dad3c8651953a1650fff163722338a6f5f9; S6b2b: its fix pass 1 ended at fc9b9c7d445d7008181e3271a36ba603330179a2. Guide, tests and two comments; no other product code. Read by me; my full run goes on; a fresh Opus and a fresh Astra read the difference since 18:33.
 - D-603 done: the builder of T-052 S7 ran the saved command once, unchanged; the split has no difference to 385e34525ab178172b965171f5d2721bdf23fbb8. It now joins the new S6b2b head.
+
+Note (orchestrator, 2026-12-28, after 18:55):
+- T-052 S6b2b at fc9b9c7d445d7008181e3271a36ba603330179a2: my full run is green: 4,046 passed, 10 skipped. One test (email-confirmed-at.test.ts) was red there only because my copy still held five old S7 files; repeated alone in a clean folder at that head: 5 passed.
+- T-056 A3: its fix pass 1 is pushed as five heads, all read by me: take 6139bee3f5dab5cbcf1c3336435ef757fd005029, store 9c7ba00813d72ebd22d41e9482434972e36db7af, store tests 061fef4aab3cfea3af5db7883cabd656ce83b3b0, A3b c387982d8a356424dcf9c3202ebdf22c363827bf, A3c 09073471e034783764570f6ee2a3b0465a6642da. Round 2 on the difference: Astra since 18:44, Opus still to start. A3b and A3c get their first full reviews after that. My full run at the last of them goes on since 18:50.
