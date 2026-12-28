@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "3e5c3945fd132d09a01ab0f2a461fa2c3d361107",
+  "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fde68a71-e3a7-4b7e-97bf-c4da15552300"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-28T20:46:15.450076+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-260",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 117,
+      "title": "A fractional file limit below 1 passes validation while off",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/fraction.test.ts (run in cases.ts, project extra, see reproduce.md)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-261",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+      "line": 136,
+      "title": "The idle error test can turn a parallel files-off check red",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/overlap.config.mjs (see reproduce.md)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-262",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 23,
+      "title": "The JPEG loop misses body methods and routes behind another setting",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/faults.config.mjs (options and v3)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-263",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 99,
+      "title": "An object catchall still admits a picture without changing shape keys",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/faults.config.mjs (object)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-264",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+      "line": 132,
+      "title": "The blocking check identifies the holder but accepts any waiter",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/faults.config.mjs (decoy)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-265",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+      "line": 47,
+      "title": "A shutdown test ignores the assigned test database",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "ship/reports/review-artifacts/T-056/a5-astra-3e5c3945/reproduce.md (265, source trace)",
+      "decision": null
+    }
+  ]
+}

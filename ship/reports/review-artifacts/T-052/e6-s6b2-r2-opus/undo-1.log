@@ -1,0 +1,254 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ |u1883b| src/safety/erase/report.test.ts (29 tests | 1 failed) 23917ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 346ms
+ ❯ |u1883a| src/safety/erase/report.test.ts (29 tests | 1 failed) 24450ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 379ms
+ ❯ |u1883c| src/safety/erase/report.test.ts (29 tests | 3 failed) 23034ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 441ms
+     × says in dry-run what a turn then erases: the clock ahead 357ms
+     × counts all of dry-run at one time 4292ms
+ ❯ |u1883d| src/safety/erase/report.test.ts (29 tests | 1 failed) 22463ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 425ms
+ ❯ |u1921| src/safety/erase/report.test.ts (29 tests | 1 failed) 22616ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: the clock behind 138ms
+ ❯ |u1922| src/safety/erase/report.test.ts (29 tests | 5 failed) 22615ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: cleanup, a young room cleanup 431ms
+     × says in dry-run what a turn then erases: provision, a young room provisioning 361ms
+     × says in dry-run what a turn then erases: inbox, a young pending webhook 240ms
+     × says in dry-run what a turn then erases: live, a call that is still live 385ms
+     × counts a call as waiting for a room once a room has held it an hour, and never as late 307ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |u1921| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind
+AssertionError: expected 'status=erase_waits_for_clock reason=c…' to be 'status=erase_waits_for_clock reason=c…' // Object.is equality
+
+Expected: "status=erase_waits_for_clock reason=clock_behind now=nothing"
+Received: "status=erase_waits_for_clock reason=clock_ahead now=nothing"
+
+ ❯ src/safety/erase/report.test.ts:223:28
+    221|       const dry = await erase("dry-run", { erasing: "all" });
+    222|       expect(dry.code).toBe(1);
+    223|       expect(dry.lines[0]).toBe(`status=erase_waits_for_clock reason=c…
+       |                            ^
+    224|       await minute();
+    225|       expect(await standing()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |u1922| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup
+ FAIL  |u1922| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning
+ FAIL  |u1922| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook
+ FAIL  |u1922| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live
+AssertionError: expected 'kind=calls calls=2 participants=1 hel…' to be 'kind=calls calls=1 participants=1 hel…' // Object.is equality
+
+Expected: "kind=calls calls=1 participants=1 held=1 waiting_for_room=0"
+Received: "kind=calls calls=2 participants=1 held=1 waiting_for_room=0"
+
+ ❯ src/safety/erase/report.test.ts:194:26
+    192|     await minute();
+    193|     const gone = await goneSince(before);
+    194|     expect(dry.lines[5]).toBe("kind=calls calls=1 participants=1 held=…
+       |                          ^
+    195|     expect(said(dry.lines)).toEqual(gone);
+    196|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |u1922| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late
+AssertionError: 59 minutes: expected 'kind=calls calls=1 participants=0 hel…' to be 'kind=calls calls=0 participants=0 hel…' // Object.is equality
+
+Expected: "kind=calls calls=0 participants=0 held=1 waiting_for_room=0"
+Received: "kind=calls calls=1 participants=0 held=1 waiting_for_room=0"
+
+ ❯ src/safety/erase/report.test.ts:266:10
+    264|       expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 w…
+    265|       expect((await erase("dry-run")).lines[5], age)
+    266|         .toBe(`kind=calls calls=0 participants=0 held=1 waiting_for_ro…
+       |          ^
+    267|     }
+    268|     // F-T-052-2000: two kinds of room work hold the one call; it is c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |u1883a| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -6,7 +6,7 @@
+    "due_messages": 1,
+    "finished": 1,
+    "pairs": 0,
+    "participants": 0,
+    "profiles": 1,
+-   "requests": 1,
++   "requests": 0,
+  }
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |u1883b| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "calls": 1,
+    "consentPairs": 1,
+-   "consentRows": 5,
++   "consentRows": 4,
+    "due_chats": 1,
+    "due_messages": 1,
+    "finished": 1,
+    "pairs": 0,
+    "participants": 0,
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |u1883c| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "calls": 1,
+-   "consentPairs": 1,
+-   "consentRows": 5,
++   "consentPairs": 0,
++   "consentRows": 0,
+    "due_chats": 1,
+    "due_messages": 1,
+    "finished": 1,
+    "pairs": 0,
+    "participants": 0,
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |u1883c| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "calls": 1,
+-   "consentPairs": 1,
+-   "consentRows": 3,
++   "consentPairs": 0,
++   "consentRows": 0,
+    "due_chats": 1,
+    "due_messages": 1,
+    "finished": 0,
+    "pairs": 0,
+    "participants": 0,
+
+ ❯ src/safety/erase/report.test.ts:229:31
+    227|       await runEraseCommand(world.pool, ["go-on", "--yes"], () => unde…
+    228|       await minute();
+    229|       expect(said(dry.lines)).toEqual(await goneSince(before));
+       |                               ^
+    230|     });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |u1883c| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: expected [ 1, 1, +0, 1 ] to deeply equal [ 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+    1,
+-   1,
++   0,
+    1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:423:44
+    421|     }
+    422|     expect(counts(await running)).toEqual([0, 0, 0, 0]);
+    423|     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // t…
+       |                                            ^
+    424|   });
+    425|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |u1883d| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { due_chats: 1, due_messages: 1, …(8) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+    "calls": 1,
+    "consentPairs": 1,
+    "consentRows": 5,
+    "due_chats": 1,
+    "due_messages": 1,
+-   "finished": 1,
++   "finished": 0,
+    "pairs": 0,
+    "participants": 0,
+-   "profiles": 1,
++   "profiles": 0,
+    "requests": 1,
+  }
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  6 failed | 1 passed (7)
+      Tests  12 failed | 191 passed (203)
+   Start at  15:38:10
+   Duration  98.60s (tests 93%, transform 5%, import 2%)
+

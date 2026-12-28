@@ -1,0 +1,43 @@
+// Faults of this review, none in the builder's list. `from` must stand exactly once in the file.
+const report = "safety/erase/report.ts", loop = "safety/erase/loop.ts", ended = "safety/erase/ended.ts";
+export const FAULTS = {
+  // Part 1
+  p1: { file: report, what: "participants of held calls count as going", from: "participants: numberSql(\"call_participants p\", `p.call_id IN (${going})`)",
+    to: "participants: numberSql(\"call_participants p\", `p.call_id IN (${ofPairs(\"true\")})`)" },
+  p2: { file: report, what: "held= tells only the calls that a room has held for an hour", from: "held: numberSql(\"calls c\", `c.id IN (${ofPairs(`NOT (${callReadySql})`)})`)",
+    to: "held: `(SELECT count(DISTINCT c.id)::int ${waitingCallsSql(COUNTED_TO)})`" },
+  p3: { file: report, what: "clock ahead: the word, but exit 0", from: "code: row.waiting_for_clock ? 1 : 0,", to: "code: 0," },
+  p4: { file: report, what: "waiting_for_room counted to the stored line", from: "waitingCallsSql(COUNTED_TO)", to: "waitingCallsSql()" },
+  p5: { file: report, what: "held= counted to the stored line", from: "held: numberSql(\"calls c\", `c.id IN (${ofPairs(`NOT (${callReadySql})`)})`)",
+    to: "held: numberSql(\"calls c\", `c.id IN (SELECT c.id FROM ${PAIR_CALLS} WHERE ${duePairSql(\"f\", `${friendCallSql} AND NOT (${callReadySql})`)})`)" },
+  p6: { file: report, what: "accounts whose profile goes first are not foretold as finished later", from: "AND NOT ${accountDoneSql(\"a\")}) OR (${profileDue})`", to: "AND NOT ${accountDoneSql(\"a\")})`" },
+  p7: { file: report, what: "friendship rows of accounts whose profile goes first are not foretold", from: "`${erasedProfiles} UNION SELECT a.id FROM accounts a WHERE ${profileDue}`", to: "erasedProfiles" },
+  p8: { file: report, what: "the two statements read two snapshots, and may write", from: "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY", to: "SET TRANSACTION ISOLATION LEVEL READ COMMITTED" },
+  p9: { file: report, what: "messages are counted for the stored line only", from: "numberSql(\"messages m\", `m.friendship_id IN (SELECT f.id FROM friendships f WHERE ${chatPairs})`)",
+    to: "numberSql(\"messages m\", `m.friendship_id IN (SELECT f.id FROM friendships f WHERE f.chat_erased_at IS NULL AND ${dueForChatEraseSql(\"f\")})`)" },
+  // Question 1 of part 1: each repair undone.
+  u1921: { file: report, what: "1921: no word and no stop while the clock is behind", from: "if (row.behind) return { code: 1, lines: [waits(\"clock_behind\")] };", to: "" },
+  u1922: { file: report, what: "1922/1882: calls that are live or freshly held count as going", from: "calls: numberSql(\"calls c\", `c.id IN (${going})`)", to: "calls: numberSql(\"calls c\", `c.id IN (${ofPairs(\"true\")}) AND c.id NOT IN (SELECT c.id ${waitingCallsSql(COUNTED_TO)})`)" },
+  u1923: { file: report, what: "1923: each count is judged at its own moment", from: "const COUNTED_TO = \"(SELECT GREATEST(line, statement_timestamp()", to: "const COUNTED_TO = \"(SELECT GREATEST(line, clock_timestamp()" },
+  u1923b: { file: report, what: "1923 as it was: one statement for each count, each with its own time", from: "const row = await one<T>(db, `SELECT ${list.join(\", \")}`);",
+    to: "let row = {} as T; for (const each of list) row = { ...row, ...(await one<T>(db, `SELECT ${each}`))! };" },
+  u1883a: { file: report, what: "1883: requests counted to the stored line", from: "dueForRequestEraseSql(\"r\", COUNTED_TO)", to: "dueForRequestEraseSql(\"r\")" },
+  u1883b: { file: report, what: "1883: the first consent table is forgotten", from: "consentEraseList.tables.map(", to: "consentEraseList.tables.slice(1).map(" },
+  u1883c: { file: report, what: "1883: consents counted to the stored line", from: "duePairSql(\"f\", consentEraseWorkSql(\"f\"), COUNTED_TO)", to: "duePairSql(\"f\", consentEraseWorkSql(\"f\"))" },
+  u1883d: { file: report, what: "1883: profiles counted to the stored line", from: "dueProfileSql(\"a\", COUNTED_TO)", to: "dueProfileSql(\"a\")" },
+  m1: { file: report, what: "2000: check does not say that a clock that is behind waits", from: "`COALESCE((SELECT ${lineBehindSql(NOW)} OR ${lineAheadSql(NOW)} FROM", to: "`COALESCE((SELECT ${lineAheadSql(NOW)} FROM" },
+  m2: { file: report, what: "2000: would_move_hours is always 0.0", from: "(row.would_move_hours ?? 0).toFixed(1)", to: "(0).toFixed(1)" },
+  m6: { file: report, what: "2000: check counts a call held by two rooms twice", from: "count(DISTINCT c.id)::int ${waitingCallsSql()}", to: "count(c.id)::int ${waitingCallsSql()}" },
+  m9: { file: ended, what: "2000: a hash is old at its end, not an hour after", from: "sign_in_kept_until < statement_timestamp() - interval '1 hour'", to: "sign_in_kept_until < statement_timestamp()" },
+  m14: { file: report, what: "2000: the report's time is the start of the transaction", from: "const NOW = \"statement_timestamp()\";", to: "const NOW = \"now()\";" },
+  m17: { file: report, what: "2000: the days count finished accounts", from: "WHERE ${endableAccountSql(\"a\")} AND a.erased_at IS NULL GROUP BY", to: "WHERE ${endableAccountSql(\"a\")} GROUP BY" },
+  // Part 2
+  s1: { file: loop, what: "a stop is not remembered: the running minute goes on", from: "    async close() {\n      stopped = true;", to: "    async close() {" },
+  s2: { file: "app.ts", what: "chats is run as all", from: "mode: config.ERASING,", to: "mode: config.ERASING === \"chats\" ? \"all\" : config.ERASING," },
+  s3: { file: loop, what: "the mode chats asks and says the words of all", from: "const troubles = options.mode === \"all\" ? allTroubles(ERASE_LATE_HOURS) : [];", to: "const troubles = allTroubles(ERASE_LATE_HOURS);" },
+  s4: { file: loop, what: "while the clock waits nothing is said to be late", from: "        if (options.mode !== \"off\") await lookForTroubles();\n", to: "" },
+  s5: { file: ended, what: "a suspension counts as an end for good (side a)", from: "  (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_a),", to: "  (SELECT LEAST(a.closed_at, a.barred_at) FROM accounts a WHERE a.id = ${friendship}.account_a)," },
+  s6: { file: ended, what: "profiles go a day early", from: "- interval '672 hours'", to: "- interval '648 hours'" },
+  s7: { file: report, what: "check fails for late requests, consents and calls in the mode chats too", from: "erasing === \"all\" ? requests.late", to: "erasing !== \"off\" ? requests.late" },
+  s8: { file: "config.ts", what: "an empty ERASING means all in a deployment", from: "ERASING: z.enum([\"off\", \"chats\", \"all\"]).optional()", to: "ERASING: z.preprocess((v) => v === \"\" ? \"all\" : v, z.enum([\"off\", \"chats\", \"all\"]).optional())" },
+};

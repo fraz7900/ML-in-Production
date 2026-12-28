@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/profile-step.test.ts (23 tests | 4 failed) 2014ms
+   ❯ profile erasure step (23)
+     × waits for the line 32ms
+     × waits for the database clock 16ms
+     × starts at 672 hours by closed_at (-1 minutes off) 11ms
+     × starts at 672 hours by asked_at (-1 minutes off) 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:45:30
+     43|       if (offset === null) await query("DELETE FROM erase_line");
+     44|       else await line(offset);
+     45|       expect(await step(id)).toBe(false);
+       |                              ^
+     46|       expect((await accountRow(id)).bio).toBe("Profile to clear");
+     47|       await query("UPDATE accounts SET closed_at = now() - interval '6…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (-1 minutes off)
+ FAIL  src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (-1 minutes off)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/safety/erase/profile-step.test.ts:64:30
+     62|       const id = await seed(end === "closed_at" ? "closed" : "suspende…
+     63|       if (end === "asked_at") await asked(id, hours);
+     64|       expect(await step(id)).toBe(minutes > 0);
+       |                              ^
+     65|     });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+   Start at  15:33:31
+   Duration  4.87s (tests 43%, transform 31%, import 26%)
+

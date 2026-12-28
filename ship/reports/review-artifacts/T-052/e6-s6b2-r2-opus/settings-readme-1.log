@@ -1,0 +1,241 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s6b2r2-o
+
+stdout | settings.check.ts > readConfig
+{
+ "unsaid": {
+  "development": "off",
+  "test": "off",
+  "staging": "off (missing: refused by index.ts)",
+  "production": "off (missing: refused by index.ts)"
+ },
+ "\"\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\" \"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"off\"": {
+  "development": "off",
+  "test": "off",
+  "staging": "off",
+  "production": "off"
+ },
+ "\"chats\"": {
+  "development": "chats",
+  "test": "chats",
+  "staging": "chats",
+  "production": "chats"
+ },
+ "\"all\"": {
+  "development": "all",
+  "test": "all",
+  "staging": "all",
+  "production": "all"
+ },
+ "\"ALL\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"All\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\" all\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all \"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all\\n\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"\\tall\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"\\\"all\\\"\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"'all'\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"true\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"1\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"on\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"chats,all\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"0\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"false\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"none\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"any\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all #x\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ }
+}
+
+stdout | readme.check.ts > the restore steps
+off [ 'erase_waits_for_clock' ] { pairs: 3, calls: 3, requests: 1, profiles: 0, finished: 0 }
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=off erase check -> 1
+clock=2026-12-28T20:16:05.202Z line=2026-12-25T14:16:04.077Z would_move_hours=30.0 due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=800.0
+erasing=off
+kind=requests due=1 late=1 oldest_hours=100.0
+kind=consents due=1 late=1 oldest_hours=800.0
+kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=800.0
+kind=profiles due=1 oldest_hours=800.0
+kind=friendships due=0
+kind=accounts due=1 late=1 oldest_hours=800.0
+account_day=2026-12-25 accounts=1
+result=late
+
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=off erase go-on -> 0
+status=preview clock=2026-12-28T20:16:05.982Z line=2026-12-25T14:16:04.077Z would_move_hours=30.0 hint=pass --yes to move
+
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=off erase go-on --yes -> 0
+status=ok before=2026-12-25T14:16:04.077Z after=2026-12-26T20:16:06.789Z would_move_hours=30.0
+
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=off erase check -> 1
+clock=2026-12-28T20:16:07.590Z line=2026-12-26T20:16:06.789Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=800.0
+erasing=off
+kind=requests due=1 late=1 oldest_hours=100.0
+kind=consents due=1 late=1 oldest_hours=800.0
+kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=800.0
+kind=profiles due=1 oldest_hours=800.0
+kind=friendships due=0
+kind=accounts due=1 late=1 oldest_hours=800.0
+account_day=2026-12-25 accounts=1
+result=late
+
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=off erase dry-run -> 0
+due_chats=1 due_messages=0
+line=2026-12-26T20:16:06.789Z counted_to=2026-12-26T20:16:08.517Z waiting_for_clock=false
+erasing=off
+kind=requests rows=1
+kind=consents pairs=1 rows=3
+kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=1
+kind=friendships rows=0 after_the_others=1
+kind=finished accounts=0 after_the_others=1
+
+
+stdout | readme.check.ts > the restore steps
+all [ 'erase_late' ] { pairs: 2, calls: 2, requests: 0, profiles: 1, finished: 1 }
+
+stdout | readme.check.ts > the restore steps
+$ ERASING=all erase check -> 0
+clock=2026-12-28T20:16:10.066Z line=2026-12-26T20:16:09.122Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+
+
+stdout | readme.check.ts > an account with a practice request in the mode all
+practice [ 'erase_late' ] { pairs: 0, calls: 0, requests: 0, profiles: 1, finished: 0 }
+
+stdout | readme.check.ts > an account with a practice request in the mode all
+after the hourly clean of requests [ 'erase_late' ] { pairs: 0, calls: 0, requests: 0, profiles: 1, finished: 1 }
+
+stdout | settings.check.ts > the real start and the command
+development undefined: start 1||startup_failed  check 1||erase_failed
+development "": start 1||startup_failed  check 1||settings_invalid
+development "All": start 1||startup_failed  check 1||settings_invalid
+development "all ": start 1||startup_failed  check 1||settings_invalid
+development "off": start 1||startup_failed  check 1||erase_failed
+development "all": start 1||startup_failed  check 1||erase_failed
+production undefined: start 1||erasing_setting_required  check 1||erasing_setting_required
+production "": start 1||startup_failed  check 1||settings_invalid
+production "All": start 1||startup_failed  check 1||settings_invalid
+production "all ": start 1||startup_failed  check 1||settings_invalid
+production "off": start 1||startup_failed  check 1||erase_failed
+production "all": start 1||startup_failed  check 1||erase_failed
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  15:16:01
+   Duration  22.18s (tests 93%, transform 4%, import 2%)
+

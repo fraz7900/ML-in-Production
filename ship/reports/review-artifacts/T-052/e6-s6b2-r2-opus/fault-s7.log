@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/report.test.ts (29 tests | 3 failed) 22829ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 812ms
+     × finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 474ms
+     × finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 477ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+AssertionError: late: expected [ +0, 1, 1 ] to deeply equal [ +0, +0, 1 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+    1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:252:28
+    250|           expect(output.lines.at(-1), side).toBe(output.code ? "result…
+    251|         }
+    252|         expect(seen, side).toEqual(late ? codes : [0, 0, 0]);
+       |                            ^
+    253|         expect(await minute(), side).toEqual(late ? ["erase_late"] : […
+    254|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 37 passed (40)
+   Start at  15:33:37
+   Duration  24.54s (tests 90%, transform 6%, import 4%)
+

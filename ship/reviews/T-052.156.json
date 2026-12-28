@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+  "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "93b7d5ef-921c-439a-a165-6eed463ad485"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts"
+  ],
+  "written_at": "2026-12-28T20:47:31.748411+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2020",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 199,
+      "title": "No test holds that dry-run counts held= and waiting_for_room= to where the next turn puts the line",
+      "evidence": "[ordinary mistake] The code is right (report.ts:189-190). Two planted faults, each loaded, leave all 40 report tests green: p4, waitingCallsSql() without COUNTED_TO, and p5, held= of the pairs before the stored line only. In 60 of my worlds p4 gives 2 wrong answers (said waiting 0, right 2) and p5 gives 8 (said held 0, right 1). The case 'what the line has not passed yet' has no held call, and the held calls of the other cases belong to pairs that the stored line has passed. Effect of such a slip: a call that the next turn leaves would be named nowhere, which is what F-T-052-1922 set out to prevent; nothing would be erased by it. Fix: one call held for over an hour in the case 'what the line has not passed yet', with held=1 waiting_for_room=1 expected.",
+      "test": "fault-p4.log, fault-p5.log (40 passed, fault loaded); proof-p4.log, proof-p5.log (red). faults.mjs p4 p5; FAULT=p4|p5 WORLDS=60 SEED=41 with vitest.config.mjs, frozen.check.ts",
+      "decision": null
+    }
+  ]
+}

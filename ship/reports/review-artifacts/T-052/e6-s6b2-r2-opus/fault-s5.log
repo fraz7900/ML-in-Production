@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/chat-step.test.ts (5 tests | 1 failed) 6592ms
+   ❯ eraseChatStep (T-052 F3) (4)
+     × erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 2535ms
+ ❯ src/safety/erase/ended.test.ts (2 tests | 1 failed) 2425ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 2376ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/chat-step.test.ts:138:63
+    136|       // Barred and not-due pairs are NEVER erased.
+    137|       expect((await eraseChatStep(suite.pool, frSusp)).status).toBe("n…
+    138|       expect((await eraseChatStep(suite.pool, frBan)).status).toBe("no…
+       |                                                               ^
+    139|       expect((await eraseChatStep(suite.pool, frNotDue)).status).toBe(…
+    140|       expect((await eraseChatStep(suite.pool, frOpen)).status).toBe("n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected 2026-12-28T20:33:08.945Z to be null
+
+- Expected:
+null
+
++ Received:
+2026-12-28T20:33:08.945Z
+
+ ❯ src/safety/erase/ended.test.ts:134:28
+    132|       const r1 = await readEnded(suite.pool, l.accountId, dSusp.accoun…
+    133|       expect(r1?.ended).toBeInstanceOf(Date);
+    134|       expect(r1?.for_good).toBeNull();
+       |                            ^
+    135|       // L's own suspension must NOT count for L.
+    136|       const selfView = await readEnded(suite.pool, dSusp.accountId, l.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 49 passed (51)
+   Start at  15:32:57
+   Duration  33.22s (tests 92%, import 4%, transform 4%)
+

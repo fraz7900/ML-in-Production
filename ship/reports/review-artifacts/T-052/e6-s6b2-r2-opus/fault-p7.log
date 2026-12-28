@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/report.test.ts (29 tests | 1 failed) 29063ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 1433ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing
+AssertionError: expected { due_chats: 5, due_messages: 6, …(8) } to deeply equal { due_chats: 5, due_messages: 6, …(8) }
+
+- Expected
++ Received
+
+@@ -3,10 +3,10 @@
+    "consentPairs": 5,
+    "consentRows": 17,
+    "due_chats": 5,
+    "due_messages": 6,
+    "finished": 3,
+-   "pairs": 2,
++   "pairs": 1,
+    "participants": 1,
+    "profiles": 1,
+    "requests": 3,
+  }
+
+ ❯ src/safety/erase/report.test.ts:168:29
+    166|     for (let minutes = 0; minutes < 3; minutes++) await minute();
+    167|     const gone = await goneSince(before);
+    168|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    169|     expect(Object.values(gone).filter((n) => n <= 0), JSON.stringify(g…
+    170|     const n = numbers(dry.lines);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 39 passed (40)
+   Start at  15:29:50
+   Duration  31.81s (tests 89%, import 6%, transform 5%)
+

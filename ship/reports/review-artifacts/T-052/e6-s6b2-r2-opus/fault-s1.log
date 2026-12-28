@@ -1,0 +1,143 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/loop-all.test.ts (44 tests | 6 failed) 33058ms
+   ❯ the erase loop, mode all (T-052 S6b1) (44)
+     × stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 663ms
+     × stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 739ms
+     × stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 439ms
+     × asks no further question after a stop during the reading of the line 149ms
+     × asks no further question after a stop during the chats' question 131ms
+     × asks no further question after a stop during a later question 81ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 4 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   4,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:230:32
+    228|       close = first.close;
+    229|       await first.minute();
+    230|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    231|       const next = await loop("all");
+    232|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 3 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   3,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:230:32
+    228|       close = first.close;
+    229|       await first.minute();
+    230|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    231|       const next = await loop("all");
+    232|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 2 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   2,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:230:32
+    228|       close = first.close;
+    229|       await first.minute();
+    230|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    231|       const next = await loop("all");
+    232|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the reading of the line
+AssertionError: expected 5 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 5
+
+ ❯ src/safety/erase/loop-all.test.ts:354:21
+    352|       await closed;
+    353|       await sql("UPDATE erase_line SET line = clock_timestamp() - inte…
+    354|       expect(asked).toBe(at);
+       |                     ^
+    355|     });
+    356|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the chats' question
+AssertionError: expected 5 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 5
+
+ ❯ src/safety/erase/loop-all.test.ts:354:21
+    352|       await closed;
+    353|       await sql("UPDATE erase_line SET line = clock_timestamp() - inte…
+    354|       expect(asked).toBe(at);
+       |                     ^
+    355|     });
+    356|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during a later question
+AssertionError: expected 5 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 5
+
+ ❯ src/safety/erase/loop-all.test.ts:354:21
+    352|       await closed;
+    353|       await sql("UPDATE erase_line SET line = clock_timestamp() - inte…
+    354|       expect(asked).toBe(at);
+       |                     ^
+    355|     });
+    356|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  6 failed | 50 passed (56)
+   Start at  15:31:13
+   Duration  34.64s (tests 93%, transform 4%, import 3%)
+

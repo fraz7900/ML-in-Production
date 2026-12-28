@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/report.test.ts (29 tests | 2 failed) 24647ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × reads check in one snapshot that can write nothing 198ms
+     × reads dry-run in one snapshot that can write nothing 230ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing
+AssertionError: expected [ …(9) ] to include 'kind=requests due=0 late=0 oldest_hou…'
+ ❯ src/safety/erase/report.test.ts:371:52
+    369|     });
+    370|     const count = command === "check" ? "kind=requests due=0 late=0 ol…
+    371|     expect((await erase(command, {}, pool)).lines).toContain(count);
+       |                                                    ^
+    372|     expect(settings).toEqual([{ only: "on", level: "repeatable read" }…
+    373|     expect((await erase(command)).lines).not.toContain(count);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing
+AssertionError: expected [ 'due_chats=1 due_messages=1', …(8) ] to include 'kind=requests rows=0'
+ ❯ src/safety/erase/report.test.ts:371:52
+    369|     });
+    370|     const count = command === "check" ? "kind=requests due=0 late=0 ol…
+    371|     expect((await erase(command, {}, pool)).lines).toContain(count);
+       |                                                    ^
+    372|     expect(settings).toEqual([{ only: "on", level: "repeatable read" }…
+    373|     expect((await erase(command)).lines).not.toContain(count);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 38 passed (40)
+   Start at  15:30:23
+   Duration  26.64s (tests 90%, transform 6%, import 4%)
+

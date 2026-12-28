@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ |u1923b| src/safety/erase/report.test.ts (29 tests | 2 failed) 15728ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × judges every count of one report at one time 4076ms
+     × counts all of dry-run at one time 4146ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |u1923b| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ '0', '1' ] to deeply equal [ '0', '0' ]
+
+- Expected
++ Received
+
+  [
+    "0",
+-   "0",
++   "1",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:396:41
+    394|       holder.release();
+    395|     }
+    396|     expect(late((await running).lines)).toEqual(["0", "0"]);
+       |                                         ^
+    397|     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); //…
+    398|     // F-T-052-2000: nor now(), which is the start of the transaction …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |u1923b| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: expected [ +0, +0, 1, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+    0,
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:422:35
+    420|       holder.release();
+    421|     }
+    422|     expect(counts(await running)).toEqual([0, 0, 0, 0]);
+       |                                   ^
+    423|     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // t…
+    424|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 27 passed (29)
+   Start at  15:45:56
+   Duration  17.14s (tests 92%, transform 4%, import 3%)
+

@@ -1,0 +1,263 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s6b2r2-o
+
+stdout | server.check.ts > the real server: off, chats, all
+OFF {"code":0,"stopMs":39,"words":["{\"commit\":\"unknown\"}","{\"error\":\"friend_calls_without_webhook\"}"]} 
+account_erasures CHANGED "<askedWhileBarred>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<both1>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<both2>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<codeDeleted>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<deleted10>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<deleted27>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<deleted29>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<goneDay>": sign_in_hash=null sign_in_kept_until=null
+account_erasures CHANGED "<heldDeleted>": sign_in_hash=null sign_in_kept_until=null
+erase_line GONE 1,"2026-12-26T20:16:31.035028+00:00"
+erase_line NEW 1,"2026-12-26T20:17:32.470387+00:00"
+
+stdout | server.check.ts > the real server: off, chats, all
+CHATS {"code":0,"stopMs":28,"words":["{\"commit\":\"unknown\"}","{\"error\":\"friend_calls_without_webhook\"}","{\"error\":\"erase_late\"}"]} 
+erase_line GONE 1,"2026-12-26T20:17:32.470387+00:00"
+erase_line NEW 1,"2026-12-26T20:18:37.227428+00:00"
+friendships CHANGED "<f:again-old>": chat_erased_at=(a time)
+friendships CHANGED "<f:askedWhileBarred+friendOfAsked>": chat_erased_at=(a time)
+friendships CHANGED "<f:blocker+blocked>": chat_erased_at=(a time)
+friendships CHANGED "<f:both1+both2>": chat_erased_at=(a time)
+friendships CHANGED "<f:deleted10+friendOf10>": chat_erased_at=(a time)
+friendships CHANGED "<f:deleted29+friendOfDeleted>": chat_erased_at=(a time)
+friendships CHANGED "<f:heldDeleted+friendOfHeld>": chat_erased_at=(a time)
+friendships CHANGED "<f:replaced+friendOfReplaced>": chat_erased_at=(a time)
+messages GONE "msg_FGMITx0Meh15QQAtpGV58Ewb" words-of-deleted29+friendOfDeleted
+messages GONE "msg_HPJeahZyHqJR7EEfXOOGOjz2" words-of-replaced+friendOfReplaced
+messages GONE "msg_Hqx8ucAGlBHtojCGlHAy-KEZ" words-of-heldDeleted+friendOfHeld
+messages GONE "msg_KovGmkDAcuVZVKNboQjbFaCs" words-of-blocker+blocked
+messages GONE "msg_RTGZIafCfgRnEjwfR-l16sqt" words-of-heldDeleted+friendOfHeld
+messages GONE "msg_ReqCAkBiSFmDLCn_LaNVD8dG" words-of-both1+both2
+messages GONE "msg_RrXc09rwxsZUkX1xOsCPuG0d" words-of-again-old
+messages GONE "msg_S-3eENepF6gBik2gsVsLwb7E" words-of-again-old
+messages GONE "msg_TTJL0Tskm62IR3xI76GL-Kxj" words-of-askedWhileBarred+friendOfAsked
+messages GONE "msg__9A3yGM7RPOildSanpv593Bx" words-of-blocker+blocked
+messages GONE "msg_aASQxXx4YinNV2TXnFGHWMhc" words-of-deleted10+friendOf10
+messages GONE "msg_l6-pj6SSMUicIdrnAjbi8jk4" words-of-deleted10+friendOf10
+messages GONE "msg_lAocJN8CH07fE5BNwVHyl3I0" words-of-both1+both2
+messages GONE "msg_nSpMR-FqHRUoEEcjdc9M5C_l" words-of-replaced+friendOfReplaced
+messages GONE "msg_r_HdqeYw3Bd0-X-tbs3V8HAo" words-of-askedWhileBarred+friendOfAsked
+messages GONE "msg_wlgUtzBy4JmnOgTwEm2A4BWS" words-of-deleted29+friendOfDeleted
+$ ERASING=chats erase check -> 1
+clock=2026-12-28T20:18:41.015Z line=2026-12-26T20:18:37.227Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=9 late=9 oldest_hours=370.0
+kind=consents due=8 late=8 oldest_hours=696.0
+kind=calls due=8 late=7 waiting_for_room=1 oldest_hours=696.0
+kind=profiles due=6 oldest_hours=696.0
+kind=friendships due=0
+kind=accounts due=6 late=6 oldest_hours=696.0
+account_day=2026-12-29 accounts=6
+account_day=2026-12-31 accounts=1
+account_day=2027-01-17 accounts=1
+account_day=2027-01-24 accounts=1
+account_day=2027-01-26 accounts=1
+result=late
+
+$ ERASING=chats erase dry-run -> 0
+due_chats=0 due_messages=0
+line=2026-12-26T20:18:37.227Z counted_to=2026-12-26T20:18:41.791Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=9
+kind=consents pairs=8 rows=38
+kind=calls calls=7 participants=0 held=1 waiting_for_room=1
+kind=profiles accounts=6
+kind=friendships rows=0 after_the_others=5
+kind=finished accounts=0 after_the_others=6
+
+
+stdout | server.check.ts > the real server: off, chats, all
+$ ERASING=all erase check -> 1
+clock=2026-12-28T20:20:48.970Z line=2026-12-26T20:20:43.126Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=1 late=0 waiting_for_room=1 oldest_hours=696.1
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=1 late=1 oldest_hours=696.1
+account_day=2026-12-29 accounts=1
+account_day=2026-12-31 accounts=1
+account_day=2027-01-17 accounts=1
+account_day=2027-01-24 accounts=1
+account_day=2027-01-26 accounts=1
+result=late
+
+$ ERASING=all erase dry-run -> 0
+due_chats=0 due_messages=0
+line=2026-12-26T20:20:43.126Z counted_to=2026-12-26T20:20:49.709Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=1 waiting_for_room=1
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=1
+kind=finished accounts=0 after_the_others=1
+
+
+stdout | server.check.ts > the real server: off, chats, all
+ALL {"code":0,"stopMs":30,"words":["{\"commit\":\"unknown\"}","{\"error\":\"friend_calls_without_webhook\"}","{\"error\":\"erase_late\"}","{\"error\":\"erase_waits_for_room\"}"]} 
+accounts CHANGED "<alive3>": used="reached"
+accounts CHANGED "<alive4>": used="reached"
+accounts CHANGED "<askedWhileBarred>": bio="" used="reached" erased_at=(a time) interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+accounts CHANGED "<both1>": bio="" used="reached" erased_at=(a time) interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+accounts CHANGED "<both2>": used="reached"
+accounts CHANGED "<codeDeleted>": bio="" used="reached" erased_at=(a time) interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+accounts CHANGED "<deleted29>": bio="" used="reached" erased_at=(a time) interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+accounts CHANGED "<friendOfAsked>": used="reached"
+accounts CHANGED "<friendOfDeleted>": used="reached"
+accounts CHANGED "<friendOfHeld>": used="reached"
+accounts CHANGED "<friendOfReplaced>": used="reached"
+accounts CHANGED "<heldDeleted>": bio="" used="reached" interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+accounts CHANGED "<replaced>": bio="" used="reached" erased_at=(a time) interests=[] languages=[] profile_set=false quiet_hours=null receive_calls=false terms_version=null client_version=null declared_adult=false practice_requests=false profile_erased_at=(a time)
+calls GONE "<c:again-old>"
+calls GONE "<c:askedWhileBarred+friendOfAsked>"
+calls GONE "<c:blocker+blocked>"
+calls GONE "<c:both1+both2>"
+calls GONE "<c:deleted10+friendOf10>"
+calls GONE "<c:deleted29+friendOfDeleted>"
+calls GONE "<c:replaced+friendOfReplaced>"
+consent_owners GONE "<f:again-old>","<again1>"
+consent_owners GONE "<f:again-old>","<again2>"
+consent_owners GONE "<f:askedWhileBarred+friendOfAsked>","<askedWhileBarred>"
+consent_owners GONE "<f:askedWhileBarred+friendOfAsked>","<friendOfAsked>"
+consent_owners GONE "<f:blocker+blocked>","<blocked>"
+consent_owners GONE "<f:blocker+blocked>","<blocker>"
+consent_owners GONE "<f:both1+both2>","<both1>"
+consent_owners GONE "<f:both1+both2>","<both2>"
+consent_owners GONE "<f:deleted10+friendOf10>","<deleted10>"
+consent_owners GONE "<f:deleted10+friendOf10>","<friendOf10>"
+consent_owners GONE "<f:deleted29+friendOfDeleted>","<deleted29>"
+consent_owners GONE "<f:deleted29+friendOfDeleted>","<friendOfDeleted>"
+consent_owners GONE "<f:heldDeleted+friendOfHeld>","<friendOfHeld>"
+consent_owners GONE "<f:heldDeleted+friendOfHeld>","<heldDeleted>"
+consent_owners GONE "<f:replaced+friendOfReplaced>","<friendOfReplaced>"
+consent_owners GONE "<f:replaced+friendOfReplaced>","<replaced>"
+consents GONE "<f:again-old>","<again1>"
+consents GONE "<f:again-old>","<again2>"
+consents GONE "<f:askedWhileBarred+friendOfAsked>","<askedWhileBarred>"
+consents GONE "<f:askedWhileBarred+friendOfAsked>","<friendOfAsked>"
+consents GONE "<f:both1+both2>","<both1>"
+consents GONE "<f:both1+both2>","<both2>"
+consents GONE "<f:deleted10+friendOf10>","<deleted10>"
+consents GONE "<f:deleted10+friendOf10>","<friendOf10>"
+consents GONE "<f:deleted29+friendOfDeleted>","<deleted29>"
+consents GONE "<f:deleted29+friendOfDeleted>","<friendOfDeleted>"
+consents GONE "<f:heldDeleted+friendOfHeld>","<friendOfHeld>"
+consents GONE "<f:heldDeleted+friendOfHeld>","<heldDeleted>"
+consents GONE "<f:replaced+friendOfReplaced>","<friendOfReplaced>"
+consents GONE "<f:replaced+friendOfReplaced>","<replaced>"
+erase_line GONE 1,"2026-12-26T20:18:37.227428+00:00"
+erase_line NEW 1,"2026-12-26T20:20:43.126398+00:00"
+friend_requests GONE "fr_accepted_60"
+friend_requests GONE "fr_cancelled_60"
+friend_requests GONE "fr_declined_60"
+friend_requests GONE "fr_expired_60"
+friend_requests GONE "freq_0m9MbSaSFIUXZYS9BFBle431"
+friend_requests GONE "freq_DQie9X9Xci39QbfXwRKVJppK"
+friend_requests GONE "freq_SDF8oM4DNFVqH_syhGYwyCve"
+friend_requests GONE "freq_dGnYVy0cbOOAGGNpJM5szfwi"
+friend_requests GONE "freq_kyHpxUWW4YPZmLZiqngURp_N"
+friendships CHANGED "<f:again-old>": warmed_up_at=null consent_write_stamp_a=0 consent_write_stamp_b=0
+friendships CHANGED "<f:blocker+blocked>": warmed_up_at=null consent_write_stamp_a=0 consent_write_stamp_b=0
+friendships CHANGED "<f:deleted10+friendOf10>": warmed_up_at=null consent_write_stamp_a=0 consent_write_stamp_b=0
+friendships CHANGED "<f:heldDeleted+friendOfHeld>": warmed_up_at=null consent_write_stamp_a=0 consent_write_stamp_b=0
+friendships GONE "<f:askedWhileBarred+friendOfAsked>"
+friendships GONE "<f:both1+both2>"
+friendships GONE "<f:deleted29+friendOfDeleted>"
+friendships GONE "<f:replaced+friendOfReplaced>"
+pair_notice GONE "<f:again-old>"
+pair_notice GONE "<f:askedWhileBarred+friendOfAsked>"
+pair_notice GONE "<f:blocker+blocked>"
+pair_notice GONE "<f:both1+both2>"
+pair_notice GONE "<f:deleted10+friendOf10>"
+pair_notice GONE "<f:deleted29+friendOfDeleted>"
+pair_notice GONE "<f:heldDeleted+friendOfHeld>"
+pair_notice GONE "<f:replaced+friendOfReplaced>"
+LEFT OF deleted29
+  account_erasures {"due_at":"2026-12-29T20:16:28.924949+00:00","asked_at":"2026-11-29T20:16:28.924949+00:00","account_id":"<deleted29>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<deleted29>","bio":"","used":"reached","handle":"end_11","status":"closed","line_id":"f664bcb1-161a-4bac-b4f5-2a19ed4ec82e","lock_seq":126000011,"barred_at":null,"closed_at":"2026-11-29T20:16:28.923601+00:00","erased_at":"2026-12-28T20:19:44.543327+00:00","interests":[],"languages":[],"created_at":"2026-12-28T20:16:26.917499+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":null,"age_assurance":"declared","receive_calls":false,"status_reason":null,"terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.216768+00:00","email_confirmed_at":null,"call_settings_revision":1}
+  blocks {"target":"<alive3>","blocker":"<deleted29>"}
+  reports {"id":"rpt_qhbAF01jFidQRVMI9GeZwazy","bio":"bio-of-deleted29","note":null,"text":null,"target":"<deleted29>","call_at":null,"call_id":null,"context":"profile","outcome":null,"category":"other","reporter":"<friendOfDeleted>","call_kind":null,"closed_at":null,"c
+LEFT OF askedWhileBarred
+  account_erasures {"due_at":"2026-12-29T20:16:29.131641+00:00","asked_at":"2026-11-29T20:16:29.131641+00:00","account_id":"<askedWhileBarred>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<askedWhileBarred>","bio":"","used":"reached","handle":"end_13","status":"suspended","line_id":null,"lock_seq":126000013,"barred_at":"2026-11-25T12:16:29.103482+00:00","closed_at":null,"erased_at":"2026-12-28T20:19:44.608501+00:00","interests":[],"languages":[],"created_at":"2026-12-28T20:16:26.936553+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":"e3d96a38f8df9cb88d17cbd0b59f18c2e0bf3d46549ce8cfb43fd21943c36577","age_assurance":"declared","receive_calls":false,"status_reason":"rules","terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.246377+00:00","email_confirmed_at":null,"call_settings_revision":1}
+LEFT OF replaced
+  accounts {"id":"<replaced>","bio":"","used":"reached","handle":"end_17","status":"closed","line_id":"8553e8c4-2836-4dbb-b4c4-b99116391f01","lock_seq":126000017,"barred_at":null,"closed_at":"2026-11-29T20:16:29.579243+00:00","erased_at":"2026-12-28T20:19:44.636362+00:00","interests":[],"languages":[],"created_at":"2026-12-28T20:16:26.988589+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":null,"age_assurance":"declared","receive_calls":false,"status_reason":null,"terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.271711+00:00","email_confirmed_at":null,"call_settings_revision":1}
+LEFT OF heldDeleted
+  account_erasures {"due_at":"2026-12-29T20:16:30.799655+00:00","asked_at":"2026-11-29T20:16:30.799655+00:00","account_id":"<heldDeleted>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<heldDeleted>","bio":"","used":"reached","handle":"end_23","status":"closed","line_id":"9f8d7d18-4aea-47d2-8393-8c7e2f57bd56","lock_seq":126000023,"barred_at":null,"closed_at":"2026-11-29T20:16:30.798606+00:00","erased_at":null,"interests":[],"languages":[],"created_at":"2026-12-28T20:16:27.120962+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":null,"age_assurance":"declared","receive_calls":false,"status_reason":null,"terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.300239+00:00","email_confirmed_at":null,"call_settings_revision":1}
+  calls {"id":"<c:heldDeleted+friendOfHeld>","kind":"friend","state":"declined","callee":"<friendOfHeld>","caller":"<heldDeleted>","end_kind":null,"ended_at":null,"room_sid":null,"created_at":"2026-12-28T20:16:30.738+00:00","room_nonce":null,"accepted_at":null,"friend
+  friendships {"id":"<f:heldDeleted+friendOfHeld>","since":"2026-12-27T19:16:30.604259+00:00","account_a":"<friendOfHeld>","account_b":"<heldDeleted>","removed_at":null,"warmed_up_at":null,"chat_erased_at":"2026-12-28T20:18:37.663089+00:00","opener_asked_by":null,"opener_in
+LEFT OF codeDeleted
+  account_erasures {"due_at":"2026-12-29T20:16:30.817814+00:00","asked_at":"2026-11-29T20:16:30.817814+00:00","account_id":"<codeDeleted>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<codeDeleted>","bio":"","used":"reached","handle":"end_25","status":"closed","line_id":"12297581-8188-4d58-8783-a87f7409a8d4","lock_seq":126000025,"barred_at":null,"closed_at":"2026-11-29T20:16:30.816776+00:00","erased_at":"2026-12-28T20:19:44.576833+00:00","interests":[],"languages":[],"created_at":"2026-12-28T20:16:27.16447+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":null,"age_assurance":"declared","receive_calls":false,"status_reason":null,"terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.32696+00:00","email_confirmed_at":null,"call_settings_revision":1}
+  invitations {"code_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","created_at":"2026-12-28T20:16:30.81843+00:00","expires_at":"2027-01-02T20:16:30.81843+00:00","after_account_id":"<codeDeleted>"}
+LEFT OF both1
+  account_erasures {"due_at":"2026-12-29T20:16:31.013014+00:00","asked_at":"2026-11-29T20:16:31.013014+00:00","account_id":"<both1>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<both1>","bio":"","used":"reached","handle":"end_27","status":"closed","line_id":"c5f07e2e-3509-40dc-a5fb-38a621956053","lock_seq":126000027,"barred_at":null,"closed_at":"2026-11-29T20:16:31.011595+00:00","erased_at":"2026-12-28T20:19:44.66988+00:00","interests":[],"languages":[],"created_at":"2026-12-28T20:16:27.179053+00:00","install_id":null,"profile_set":false,"quiet_hours":null,"install_hash":null,"age_assurance":"declared","receive_calls":false,"status_reason":null,"terms_version":null,"client_version":null,"declared_adult":false,"suspended_until":null,"practice_requests":false,"profile_erased_at":"2026-12-28T20:19:44.353242+00:00","email_confirmed_at":null,"call_settings_revision":1}
+LEFT OF both2
+  account_erasures {"due_at":"2027-01-24T20:16:31.031532+00:00","asked_at":"2026-12-25T20:16:31.031532+00:00","account_id":"<both2>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<both2>","bio":"bio-of-both2","used":"reached","handle":"end_28","status":"closed","line_id":"c8530064-fcf0-4b6b-b8ca-417d71c398df","lock_seq":126000028,"barred_at":null,"closed_at":"2026-12-25T20:16:31.030678+00:00","erased_at":null,"interests":["music"],"languages":["en","ur"],"created_at":"2026-12-28T20:16:27.19157+00:00","install_id":null,"profile_set":true,"quiet_hours":{"endMinute":120,"startMinute":60},"install_hash":null,"age_assurance":"declared","receive_calls":true,"status_reason":null,"terms_version":"2026-12-16","client_version":"1.0.0","declared_adult":true,"suspended_until":null,"practice_requests":true,"profile_erased_at":null,"email_confirmed_at":null,"call_settings_revision":1}
+LEFT OF deleted10
+  account_erasures {"due_at":"2027-01-17T20:16:29.903744+00:00","asked_at":"2026-12-18T20:16:29.903744+00:00","account_id":"<deleted10>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<deleted10>","bio":"bio-of-deleted10","used":"no","handle":"end_19","status":"closed","line_id":"5d6db6f7-5033-4edc-98d0-35e3db4f552d","lock_seq":126000019,"barred_at":null,"closed_at":"2026-12-18T20:16:29.902565+00:00","erased_at":null,"interests":["music"],"languages":["en","ur"],"created_at":"2026-12-28T20:16:27.076622+00:00","install_id":null,"profile_set":true,"quiet_hours":{"endMinute":120,"startMinute":60},"install_hash":null,"age_assurance":"declared","receive_calls":true,"status_reason":null,"terms_version":"2026-12-16","client_version":"1.0.0","declared_adult":true,"suspended_until":null,"practice_requests":true,"profile_erased_at":null,"email_confirmed_at":null,"call_settings_revision":1}
+  friend_requests {"id":"freq_3Y3VHZyNkCzQb07xHqJiZuKn","held":false,"sender":"<deleted10>","status":"accepted","recipient":"<friendOf10>","created_at":"2026-12-28T20:16:29.605+00:00","expires_at":"2027-01-11T20:16:29.605+00:00","intro_interest":null,"intro_language":null,"intr
+  friendships {"id":"<f:deleted10+friendOf10>","since":"2026-12-27T19:16:29.623619+00:00","account_a":"<friendOf10>","account_b":"<deleted10>","removed_at":null,"warmed_up_at":null,"chat_erased_at":"2026-12-28T20:18:37.766468+00:00","opener_asked_by":null,"opener_interest":
+LEFT OF deleted27
+  account_erasures {"due_at":"2026-12-31T20:16:30.842303+00:00","asked_at":"2026-12-01T20:16:30.842303+00:00","account_id":"<deleted27>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<deleted27>","bio":"bio-of-deleted27","used":"no","handle":"end_26","status":"closed","line_id":"23d2e8b0-e040-470b-86ed-6a7e5086e339","lock_seq":126000026,"barred_at":null,"closed_at":"2026-12-01T20:16:30.841137+00:00","erased_at":null,"interests":["music"],"languages":["en","ur"],"created_at":"2026-12-28T20:16:27.171564+00:00","install_id":null,"profile_set":true,"quiet_hours":{"endMinute":120,"startMinute":60},"install_hash":null,"age_assurance":"declared","receive_calls":true,"status_reason":null,"terms_version":"2026-12-16","client_version":"1.0.0","declared_adult":true,"suspended_until":null,"practice_requests":true,"profile_erased_at":null,"email_confirmed_at":null,"call_settings_revision":1}
+LEFT OF goneDay
+  account_erasures {"due_at":"2027-01-26T20:16:28.085362+00:00","asked_at":"2026-12-27T20:16:28.085362+00:00","account_id":"<goneDay>","sign_in_hash":null,"sign_in_kept_until":null}
+  accounts {"id":"<goneDay>","bio":"bio-of-goneDay","used":"no","handle":"end_7","status":"closed","line_id":"c6a101b6-8ada-4534-8218-fc242cae9792","lock_seq":126000007,"barred_at":null,"closed_at":"2026-12-27T20:16:28.084432+00:00","erased_at":null,"interests":["music"],"languages":["en","ur"],"created_at":"2026-12-28T20:16:26.868811+00:00","install_id":null,"profile_set":true,"quiet_hours":{"endMinute":120,"startMinute":60},"install_hash":null,"age_assurance":"declared","receive_calls":true,"status_reason":null,"terms_version":"2026-12-16","client_version":"1.0.0","declared_adult":true,"suspended_until":null,"practice_requests":true,"profile_erased_at":null,"email_confirmed_at":null,"call_settings_revision":1}
+  calls {"id":"<c:goneDay+goneDayFriend>","kind":"friend","state":"declined","callee":"<goneDayFriend>","caller":"<goneDay>","end_kind":null,"ended_at":null,"room_sid":null,"created_at":"2026-12-28T20:16:28.002+00:00","room_nonce":null,"accepted_at":null,"friendship_i
+  consent_owners {"account_id":"<goneDay>","generation":0,"own_version":0,"write_stamp":1,"reply_seen_a":null,"reply_seen_b":null,"friendship_id":"<f:goneDay+goneDayFriend>","confirmed_value":null,"confirmed_revision":null}
+  consents {"account_id":"<goneDay>","friendship_id":"<f:goneDay+goneDayFriend>"}
+  friend_requests {"id":"freq_rJcxexFY4W0z_oa2gGNhxjUP","held":false,"sender":"<goneDay>","status":"accepted","recipient":"<goneDayFriend>","created_at":"2026-12-28T20:16:27.878+00:00","expires_at":"2027-01-11T20:16:27.878+00:00","intro_interest":null,"intro_language":null,"int
+  friendships {"id":"<f:goneDay+goneDayFriend>","since":"2026-12-27T19:16:27.893492+00:00","account_a":"<goneDay>","account_b":"<goneDayFriend>","removed_at":null,"warmed_up_at":"2026-12-28T20:16:27.921+00:00","chat_erased_at":null,"opener_asked_by":null,"opener_interest":n
+  messages {"id":"msg_wPZomFfA0rkXyC5Qut9PEu-t","text":"words-of-goneDay+goneDayFriend","sender":"<goneDay>","sent_at":"2026-12-28T20:16:27.901+00:00","friendship_id":"<f:goneDay+goneDayFriend>"}
+  messages WORDS {"id":"msg_CbMsJBZk39Ids36_vd4wbfz2","text":"words-of-goneDay+goneDayFriend","sender":"<goneDayFriend>","sent_at":"2026-12-28T20:16:27.921+00:00","friendship_id":"<f:goneDay+goneDayFriend>"}
+HARMED [
+ "accounts CHANGED \"<alive3>\": used=\"reached\"",
+ "accounts CHANGED \"<alive4>\": used=\"reached\""
+]
+LINE of alive accounts ["replaced","both1","codeDeleted","deleted29","askedWhileBarred"]
+
+ ❯ server.check.ts (1 test | 1 failed) 264744ms
+   × the real server: off, chats, all 263268ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server.check.ts > the real server: off, chats, all
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts CHANGED \"<alive3>\": used=\"reached\"",
++   "accounts CHANGED \"<alive4>\": used=\"reached\"",
++ ]
+
+ ❯ server.check.ts:212:18
+    210|   console.log("HARMED", JSON.stringify(harmed, null, 1));
+    211|   console.log("LINE of alive accounts", JSON.stringify(afterAll.accoun…
+    212|   expect(harmed).toEqual([]);
+       |                  ^
+    213|   expect([off.code, chats.code, all.code]).toEqual([0, 0, 0]);
+    214| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:16:24
+   Duration  266.34s (tests 99%)
+

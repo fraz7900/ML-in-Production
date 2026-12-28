@@ -1,0 +1,126 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/report.test.ts (29 tests | 4 failed) 20402ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × says in dry-run what a turn then erases: what the line has not passed yet 250ms
+     × says in dry-run what a turn then erases: the clock ahead 288ms
+     × counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 203ms
+     × counts all of dry-run at one time 4400ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet
+AssertionError: expected { Object (due_chats, due_messages, ...) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  {
+    "calls": 1,
+    "consentPairs": 1,
+    "consentRows": 5,
+    "due_chats": 1,
+-   "due_messages": 1,
++   "due_messages": 0,
+    "finished": 1,
+    "pairs": 0,
+    "participants": 0,
+    "profiles": 1,
+    "requests": 1,
+
+ ❯ src/safety/erase/report.test.ts:211:29
+    209|     await minute();
+    210|     const gone = await goneSince(before);
+    211|     expect(said(dry.lines)).toEqual(gone);
+       |                             ^
+    212|     expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPai…
+    213|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead
+AssertionError: expected { Object (due_chats, due_messages, ...) } to deeply equal { due_chats: 1, due_messages: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  {
+    "calls": 1,
+    "consentPairs": 1,
+    "consentRows": 3,
+    "due_chats": 1,
+-   "due_messages": 1,
++   "due_messages": 0,
+    "finished": 0,
+    "pairs": 0,
+    "participants": 0,
+    "profiles": 0,
+    "requests": 0,
+
+ ❯ src/safety/erase/report.test.ts:229:31
+    227|       await runEraseCommand(world.pool, ["go-on", "--yes"], () => unde…
+    228|       await minute();
+    229|       expect(said(dry.lines)).toEqual(await goneSince(before));
+       |                               ^
+    230|     });
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock
+AssertionError: expected [ 1, …(3) ] to deeply equal [ 1, …(3) ]
+
+- Expected
++ Received
+
+  [
+    1,
+    "status=erase_waits_for_clock reason=clock_ahead now=nothing",
+    "after_go_on:",
+-   "due_chats=1 due_messages=1",
++   "due_chats=1 due_messages=0",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:341:50
+    339|     // F-T-052-1921: while the loop waits, nothing is erased now; the …
+    340|     const dry = await erase("dry-run");
+    341|     expect([dry.code, ...dry.lines.slice(0, 3)]).toEqual([1,
+       |                                                  ^
+    342|       "status=erase_waits_for_clock reason=clock_ahead now=nothing", "…
+    343|     const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: expected [ 1, +0, 1, 1 ] to deeply equal [ 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
++   0,
+    1,
+    1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:423:44
+    421|     }
+    422|     expect(counts(await running)).toEqual([0, 0, 0, 0]);
+    423|     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // t…
+       |                                            ^
+    424|   });
+    425|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 36 passed (40)
+   Start at  15:30:50
+   Duration  22.26s (tests 88%, transform 7%, import 5%)
+

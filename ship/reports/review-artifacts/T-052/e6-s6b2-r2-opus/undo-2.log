@@ -1,0 +1,296 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ❯ |m14| src/safety/erase/report.test.ts (29 tests | 1 failed) 20584ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × judges every count of one report at one time 4252ms
+ ❯ |m1| src/safety/erase/report.test.ts (29 tests | 1 failed) 20670ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 192ms
+ ❯ |m2| src/safety/erase/report.test.ts (29 tests | 1 failed) 22536ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 114ms
+ ❯ |m17| src/safety/erase/report.test.ts (29 tests | 1 failed) 22916ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × names the day on which each deleted account is due to be finished, with how many 112ms
+ ❯ |m9| src/safety/erase/report.test.ts (29 tests | 1 failed) 23507ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × names the day on which each deleted account is due to be finished, with how many 166ms
+ ❯ |m6| src/safety/erase/report.test.ts (29 tests | 1 failed) 23723ms
+   ❯ erase check and dry-run (T-052 S6b2a) (29)
+     × counts a call as waiting for a room once a room has held it an hour, and never as late 399ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |m1| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock
+AssertionError: expected 'clock=2026-12-28T20:40:00.196Z line=2…' to match / waiting_for_clock=true /
+
+- Expected:
+/ waiting_for_clock=true /
+
++ Received:
+"clock=2026-12-28T20:40:00.196Z line=2026-12-28T08:40:00.190Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=100.0"
+
+ ❯ src/safety/erase/report.test.ts:347:45
+    345|
+    346|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+    347|     expect((await erase("check")).lines[0]).toMatch(/ waiting_for_cloc…
+       |                                             ^
+    348|
+    349|     await sql("DELETE FROM erase_line");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |m2| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock
+AssertionError: expected 'clock=2026-12-28T20:40:22.592Z line=2…' to match / would_move_hours=672\.0 due=0 late=1…/
+
+- Expected:
+/ would_move_hours=672\.0 due=0 late=1 old_hashes=0 waiting_for_clock=true /
+
++ Received:
+"clock=2026-12-28T20:40:22.592Z line=2026-11-28T20:40:22.588Z would_move_hours=0.0 due=0 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=100.0"
+
+ ❯ src/safety/erase/report.test.ts:338:45
+    336|     await sql("UPDATE erase_line SET line = clock_timestamp() - interv…
+    337|     // F-T-052-2000: 30 days back, the line would move 720 - 48 hours.
+    338|     expect((await erase("check")).lines[0]).toMatch(/ would_move_hours…
+       |                                             ^
+    339|     // F-T-052-1921: while the loop waits, nothing is erased now; the …
+    340|     const dry = await erase("dry-run");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |m6| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late
+AssertionError: expected 'kind=calls due=1 late=0 waiting_for_r…' to contain ' waiting_for_room=1 '
+
+Expected: " waiting_for_room=1 "
+Received: "kind=calls due=1 late=0 waiting_for_room=2 oldest_hours=100.0"
+
+ ❯ src/safety/erase/report.test.ts:271:45
+    269|     await sql(`INSERT INTO room_provisioning (call_id, kind, nonce, st…
+    270|       VALUES ('c_f_acct_r_b1', 'repair', 'c_f_acct_r_b1', 'released', …
+    271|     expect((await erase("check")).lines[4]).toContain(" waiting_for_ro…
+       |                                             ^
+    272|   });
+    273|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |m9| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many
+AssertionError: 59 minutes: expected 'clock=2026-12-28T20:40:48.155Z line=2…' to contain ' old_hashes=0 '
+
+Expected: " old_hashes=0 "
+Received: "clock=2026-12-28T20:40:48.155Z line=2026-12-26T20:40:48.083Z would_move_hours=0.0 due=0 late=0 old_hashes=1 waiting_for_clock=false oldest_hours=none"
+
+ ❯ src/safety/erase/report.test.ts:300:52
+    298|     for (const [ago, old] of [["59 minutes", 0], ["61 minutes", 1]] as…
+    299|       await sql("UPDATE account_erasures SET sign_in_kept_until = now(…
+    300|       expect((await erase("check")).lines[0], ago).toContain(` old_has…
+       |                                                    ^
+    301|     }
+    302|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |m14| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "SELECT now() AS db_now, (SELECT line FROM erase_line WHERE id = 1) AS line, (SELECT line > (now() - interval '24 hours') FROM erase_line WHERE id = 1) AS behind, COALESCE((SELECT line > (now() - interval '24 hours') OR (now() - interval '48 hours') - line > interval '24 hours' FROM erase_line WHERE id = 1), true) AS waiting_for_clock, (SELECT GREATEST(0, EXTRACT(EPOCH FROM ((statement_timestamp() - interval '48 hours') - line)) / 3600.0)::float
++     FROM erase_line WHERE id = 1) AS would_move_hours, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM friendships f WHERE f.chat_erased_at IS NULL AND (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours')) AS chats_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM friendships f WHERE (f.chat_erased_at IS NULL
++   AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < statement_timestamp() - interval '60 hours')) AS chats_late, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(r.expires_at))) / 3600.0)::float) FROM friend_requests r WHERE (r.expires_at < (SELECT line FROM erase_line WHERE id = 1) AND r.expires_at <= statement_timestamp() - interval '48 hours')) AS requests_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(r.expires_at))) / 3600.0)::float) FROM friend_requests r WHERE r.expires_at <= statement_timestamp() - interval '60 hours') AS requests_late, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM friendships f WHERE f.id = ANY(ARRAY(
++   SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION SELECT id FROM friendships WHERE account_a IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures) UNION SELECT id FROM friendships WHERE account_b IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures))) AND (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours') AND (EXISTS (SELECT 1 FROM consent_ops consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_writers consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_owners consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consents consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM pair_notice consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR f.consent_confirmed_revision_a IS NOT NULL OR f.consent_confirmed_revision_b IS NOT NULL OR f.consent_confirmed_value_a IS NOT NULL OR f.consent_confirmed_value_b IS NOT NULL OR f.warmed_up_at IS NOT NULL OR f.consent_generation_a <> 0 OR f.consent_generation_b <> 0 OR f.consent_write_stamp_a <> 0 OR f.consent_write_stamp_b <> 0)) AS consents_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM friendships f WHERE f.id = ANY(ARRAY(
++   SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION SELECT id FROM friendships WHERE account_a IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures) UNION SELECT id FROM friendships WHERE account_b IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures))) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '60 hours' AND (EXISTS (SELECT 1 FROM consent_ops consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_writers consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_owners consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consents consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM pair_notice consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR f.consent_confirmed_revision_a IS NOT NULL OR f.consent_confirmed_revision_b IS NOT NULL OR f.consent_confirmed_value_a IS NOT NULL OR f.consent_confirmed_value_b IS NOT NULL OR f.warmed_up_at IS NOT NULL OR f.consent_generation_a <> 0 OR f.consent_generation_b <> 0 OR f.consent_write_stamp_a <> 0 OR f.consent_write_stamp_b <> 0)) AS consents_late, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM calls c JOIN friendships f ON f.id = c.friendship_id WHERE f.id = ANY(ARRAY(
++   SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION SELECT id FROM friendships WHERE account_a IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures) UNION SELECT id FROM friendships WHERE account_b IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures))) AND (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours') AND c.kind = 'friend') AS calls_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ )))) / 3600.0)::float) FROM calls c JOIN friendships f ON f.id = c.friendship_id WHERE f.id = ANY(ARRAY(
++   SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION SELECT id FROM friendships WHERE account_a IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures) UNION SELECT id FROM friendships WHERE account_b IN (SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures))) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '60 hours' AND c.kind = 'friend' AND (NOT (c.state IN ('ended', 'expired', 'declined', 'cancelled')) OR NOT (EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) OR EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id) OR EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')))) AS calls_late, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )))) / 3600.0)::float) FROM accounts a WHERE a.id = ANY(ARRAY(SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures)) AND a.profile_erased_at IS NULL AND (LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )
++   <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
++       FROM erase_line WHERE id = 1))) AS profiles_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )))) / 3600.0)::float) FROM accounts a WHERE false) AS profiles_late, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )))) / 3600.0)::float) FROM accounts a WHERE a.id = ANY(ARRAY(SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures)) AND a.erased_at IS NULL AND (LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )
++   <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
++       FROM erase_line WHERE id = 1))) AS accounts_due, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ )))) / 3600.0)::float) FROM accounts a WHERE a.id = ANY(ARRAY(SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures)) AND a.erased_at IS NULL AND LEAST(
++   a.closed_at,
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = a.id)
++ ) <= statement_timestamp() - interval '696 hours') AS accounts_late, (SELECT count(*)::int FROM account_erasures
++   WHERE sign_in_hash IS NOT NULL AND sign_in_kept_until < statement_timestamp() - interval '1 hour') AS old_hashes, (SELECT count(DISTINCT c.id)::int FROM (SELECT call_id AS id FROM room_cleanup WHERE created_at <= statement_timestamp() - interval '1 hour' UNION ALL SELECT call_id AS id FROM room_provisioning WHERE started_at <= statement_timestamp() - interval '1 hour' UNION ALL SELECT room_name AS id FROM livekit_inbox WHERE received_at <= statement_timestamp() - interval '1 hour' AND state = 'pending') w
++   JOIN calls c ON c.id = w.id AND c.kind = 'friend' JOIN friendships f ON f.id = c.friendship_id
++   WHERE (LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
++   f.removed_at,
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
++   (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
++   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
++ ) <= statement_timestamp() - interval '48 hours')) AS waiting_for_room, (SELECT json_build_object('n', count(*),
++   'hours', (EXTRACT(EPOCH FROM (statement_timestamp() - min(NULL::timestamptz))) / 3600.0)::float) FROM friendships f WHERE f.id = ANY(ARRAY(SELECT id FROM friendships WHERE account_a IN (SELECT id FROM accounts WHERE profile_erased_at IS NOT NULL) UNION SELECT id FROM friendships WHERE account_b IN (SELECT id FROM accounts WHERE profile_erased_at IS NOT NULL))) AND (EXISTS (SELECT 1 FROM accounts a
++   WHERE a.id IN (f.account_a, f.account_b) AND a.profile_erased_at IS NOT NULL)
++   AND f.chat_erased_at IS NOT NULL
++   AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
++   AND NOT (EXISTS (SELECT 1 FROM consent_ops consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_writers consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consent_owners consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM consents consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR EXISTS (SELECT 1 FROM pair_notice consent_erase_row WHERE consent_erase_row.friendship_id = f.id) OR f.consent_confirmed_revision_a IS NOT NULL OR f.consent_confirmed_revision_b IS NOT NULL OR f.consent_confirmed_value_a IS NOT NULL OR f.consent_confirmed_value_b IS NOT NULL OR f.warmed_up_at IS NOT NULL OR f.consent_generation_a <> 0 OR f.consent_generation_b <> 0 OR f.consent_write_stamp_a <> 0 OR f.consent_write_stamp_b <> 0) AND NOT EXISTS (SELECT 1 FROM calls c WHERE c.friendship_id = f.id AND c.kind = 'friend'))) AS friendships",
++ ]
+
+ ❯ src/safety/erase/report.test.ts:399:78
+    397|     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); //…
+    398|     // F-T-052-2000: nor now(), which is the start of the transaction …
+    399|     expect(texts.filter((text) => /(clock_timestamp|\bnow)\(\)/.test(t…
+       |                                                                              ^
+    400|     expect(texts.filter((text) => text.includes("statement_timestamp()…
+    401|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |m17| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "account_day=2026-12-18 accounts=1",
++   "account_day=2026-12-18 accounts=2",
+    "account_day=2027-01-17 accounts=2",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:294:8
+    292|     const day = (days: number) => new Date(at(days).getTime() + 720 * …
+    293|     expect((await erase("check")).lines.filter((line) => line.startsWi…
+    294|       .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${da…
+       |        ^
+    295|     // F-T-052-2000: a sign-in hash is old from an hour after its end,…
+    296|     await sql(`INSERT INTO account_erasures (account_id, asked_at, due…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  6 failed | 168 passed (174)
+   Start at  15:39:49
+   Duration  73.01s (tests 92%, transform 5%, import 2%)
+

@@ -1,0 +1,37 @@
+{
+  "reviewer": "Opus",
+  "round": 2,
+  "parts": [
+    {
+      "part": "S6b2a2",
+      "branch": "agent/T-052-s6b2a-tools",
+      "head": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+      "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+      "verdict": "PASS",
+      "summary": "No BLOCKER, no MAJOR, one MINOR (a missing test; the code is right). Tests ran at 6397e1f3c, which contains this head. Dry-run and the loop's turn were compared in 440 random worlds with the database clock held still, ages and lines exactly on each border and one microsecond beside it, with and without live calls: 0 differences, also for a turn that stopped in the middle, a clock behind or ahead, and after a real go-on --yes. Dry-run changed nothing and printed no id in 3510 lines. 20,000 friendships: about 0.5 s with none or a twentieth due, 4.6 to 5.8 s with all due (9.8 s as a process); read locks only. The loop sends the same 1391 statements as at the base, but for one pair of brackets without effect. F-T-052-1921, 1922, 1882, 1923, 1883 and 2000 (six parts) are closed: each repair undone alone turns a test red on its own assertion. 1884 (README) and 2010 (cut test) are closed by reading. f6d 750 still proves the 48-hour guard, by reading."
+    },
+    {
+      "part": "S6b2b",
+      "branch": "agent/T-052-s6b2b-switch",
+      "head": "6397e1f3c43fa8886bd5aeda40cc26613b398029",
+      "base": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+      "verdict": "PASS",
+      "summary": "No finding of its own. The last join is the mechanical merge; the joins resolved by hand lost no test. The real server (src/index.ts) ran on one world of 28 people under off, chats and all: everything due went, except the one call that open room work holds and the account behind it, and the log said so; nothing of living people or of pairs that ended a day ago went (living people only had their `used` mark raised, as designed). What stayed of deleted accounts is what README 485 lists. Only the exact word all switches it on (23 spellings, four environments). The README's restore steps, tried with the real commands, do what it says. F-T-052-1900 to 1903 are closed. All eight planted faults were caught."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-T-052-2020",
+      "part": "S6b2a2",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 199,
+      "title": "No test holds that dry-run counts held= and waiting_for_room= to where the next turn puts the line",
+      "evidence": "[ordinary mistake] The code is right (report.ts:189-190). Two planted faults, each loaded, leave all 40 report tests green: p4, waitingCallsSql() without COUNTED_TO, and p5, held= of the pairs before the stored line only. In 60 of my worlds p4 gives 2 wrong answers (said waiting 0, right 2) and p5 gives 8 (said held 0, right 1). The case 'what the line has not passed yet' has no held call, and the held calls of the other cases belong to pairs that the stored line has passed. Effect of such a slip: a call that the next turn leaves would be named nowhere, which is what F-T-052-1922 set out to prevent; nothing would be erased by it. Fix: one call held for over an hour in the case 'what the line has not passed yet', with held=1 waiting_for_room=1 expected.",
+      "test": "fault-p4.log, fault-p5.log (40 passed, fault loaded); proof-p4.log, proof-p5.log (red). faults.mjs p4 p5; FAULT=p4|p5 WORLDS=60 SEED=41 with vitest.config.mjs, frozen.check.ts",
+      "decision": null
+    }
+  ]
+}

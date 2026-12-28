@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s6b2r2-o
+
+stdout | frozen.check.ts > says what the next turn does, at every border
+{"WORLDS":20,"SEED":41,"tally":{"behind":4,"ahead":4,"ordinary":12,"atBorder24":3,"atBorder72":0},"sum":{"chats":26,"messages":1594,"requests":21,"consentPairs":31,"consentRows":212,"calls":21,"participants":25,"profiles":8,"friendships":10,"finished":4},"wrong":0}
+WRONG {}
+lines printed 156 with an id 0
+
+ ❯ frozen.check.ts (1 test | 1 failed) 7094ms
+   × says what the next turn does, at every border 6509ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frozen.check.ts > says what the next turn does, at every border
+AssertionError: expected 0 to be greater than 0
+ ❯ frozen.check.ts:211:68
+    209|   expect(odd).toEqual([]);
+    210|   expect(wrong.length).toBe(0);
+    211|   expect(Math.min(...Object.values(tally), ...Object.values(sum))).toB…
+       |                                                                    ^
+    212| });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:12:28
+   Duration  9.48s (tests 76%, transform 18%, import 5%)
+

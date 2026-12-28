@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s6b2r2-o
+
+stdout | frozen.check.ts > says what the next turn does, at every border
+{"WORLDS":60,"SEED":41,"tally":{"behind":8,"ahead":16,"ordinary":36,"atBorder24":5,"atBorder72":5},"sum":{"chats":69,"messages":5827,"requests":62,"consentPairs":87,"consentRows":512,"calls":69,"participants":68,"profiles":18,"friendships":27,"finished":12},"wrong":8}
+WRONG {"held:":8}
+{"n":8,"step":"held","said":[0,0],"model":[1,0]}
+{"n":11,"step":"held","said":[0,1],"model":[1,1]}
+{"n":12,"step":"held","said":[0,0],"model":[1,0]}
+{"n":15,"step":"held","said":[0,0],"model":[1,0]}
+{"n":25,"step":"held","said":[1,2],"model":[3,2]}
+lines printed 508 with an id 0
+
+ ❯ frozen.check.ts (1 test | 1 failed) 40670ms
+   × says what the next turn does, at every border 39002ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  frozen.check.ts > says what the next turn does, at every border
+AssertionError: expected 8 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 8
+
+ ❯ frozen.check.ts:210:24
+    208|   console.log("lines printed", printed.length, "with an id", odd.lengt…
+    209|   expect(odd).toEqual([]);
+    210|   expect(wrong.length).toBe(0);
+       |                        ^
+    211|   expect(Math.min(...Object.values(tally), ...Object.values(sum))).toB…
+    212| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:41:04
+   Duration  43.46s (tests 94%, transform 4%, import 2%)
+
