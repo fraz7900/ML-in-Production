@@ -344,6 +344,29 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
   });
 
+  // F-T-052-1923: a pair comes to its 48 hours while the preview waits for a lock.
+  it("counts all of dry-run at one time", async () => {
+    await seed("drift", 1, 1);
+    await sql("UPDATE friendships SET removed_at = now() - interval '48 hours' + interval '2 seconds'");
+    const counts = ({ lines }: { lines: string[] }) => {
+      const n = numbers(lines);
+      return [n.due_chats, n.due_messages, n["consents.pairs"], n["calls.calls"]];
+    };
+    const holder = await world.pool.connect();
+    let running: ReturnType<typeof erase> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
+      running = erase("dry-run");
+      await new Promise((done) => setTimeout(done, 4_000));
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(counts(await running)).toEqual([0, 0, 0, 0]);
+    expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // the hour has passed by now
+  });
+
   // D-400: a statement this large is compiled for longer than it runs. This pool's own connections have JIT on.
   it("reads with JIT off", async () => {
     let jit: unknown;
