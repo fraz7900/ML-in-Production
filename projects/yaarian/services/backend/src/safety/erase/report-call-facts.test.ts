@@ -153,7 +153,7 @@ describe.skipIf(skipDbTests)("report call facts", () => {
   it("lets a call go that a report of other people names, and leaves that report empty", async () => {
     const call = await seedCall(accepted);
     const id = await bareReport(await people.person(), await people.person(), call.id);
-    expect(await removeCall(call.id)).toBe(1);
+    await expect(removeCall(call.id)).resolves.toBe(1);
     expect(await rowFacts(id)).toEqual(EMPTY);
   });
 
