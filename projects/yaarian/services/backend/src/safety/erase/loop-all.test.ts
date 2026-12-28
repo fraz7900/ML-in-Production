@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
-import { eraseConsentStep } from "./consent-step.js";
+import { CONSENT_ERASE_BATCH_SIZE, eraseConsentStep } from "./consent-step.js";
 import { dueForChatEraseSql, dueForProfileEraseSql, endableAccountSql, endableFriendshipSql } from "./ended.js";
 import { createEraseLoop } from "./loop.js";
 import { eraseRequestStep } from "./request-step.js";
@@ -21,14 +21,30 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   afterEach(async () => { await sql("TRUNCATE accounts CASCADE"); });
 
   async function loop(mode: "off" | "chats" | "all",
-    extra: { pool?: Pool; budgetMs?: number; consentEra?: number; candidateLimit?: number } = {}) {
+    extra: { pool?: Pool; budgetMs?: number; consentEra?: number; candidateLimit?: number; now?: () => number } = {}) {
     const [{ era }] = await sql<{ era: string }>("SELECT era FROM consent_era") as [{ era: string }];
     const words: string[] = [], pauses: number[] = [];
     let clock = 0;
     const made = createEraseLoop({ pool: world.pool, mode, consentEra: Number(era), warn: (word) => words.push(word),
       now: () => clock, pause: async (ms) => { pauses.push(ms); clock += ms; }, ...extra });
-    return { words, pauses, minute: async () => { await made.tick(); clock += 60_000; } };
+    return { words, pauses, minute: async () => { await made.tick(); clock += 60_000; }, close: () => made.close() };
   }
+
+  // One deletion, with work of every kind, and what is left of it once all is done.
+  async function story() {
+    const [d, l] = await two();
+    await friends(d, l);
+    await world.people.askFriend(d, await world.people.person());
+    await remove(d);
+    await sql("UPDATE friend_requests SET expires_at = expires_at - interval '700 hours'");
+    await hashesGone();
+    return d;
+  }
+  const end = (d: { accountId: string }) => sql(`SELECT erased_at IS NOT NULL AS done,
+    (SELECT count(*)::int FROM friendships) AS pairs, (SELECT count(*)::int FROM calls) AS calls,
+    (SELECT count(*)::int FROM messages) AS messages, (SELECT count(*)::int FROM friend_requests) AS requests
+    FROM accounts WHERE id = $1`, [d.accountId]);
+  const ENDED = [{ done: true, pairs: 0, calls: 0, messages: 0, requests: 0 }];
 
   // Rows made by SQL, for many pairs at once: each ended `hours` ago, with a message, a warm-up and a declined call.
   const seed = (tag: string, pairs: number, hours: number) => sql(`
@@ -51,12 +67,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   [id, `acct_${tag}_`, hours]);
 
   it("does every kind of work in order, each at least once however late it is; off and chats none of the new", async () => {
-    const [d, l] = await two();
-    await friends(d, l);
-    await world.people.askFriend(d, await world.people.person());
-    await remove(d);
-    await sql("UPDATE friend_requests SET expires_at = expires_at - interval '700 hours'");
-    await hashesGone();
+    const d = await story();
     const seen: string[] = [];
     const pool = tapped((text, run) => {
       const kind = WRITES.find(([, part]) => text.includes(part))?.[0];
@@ -184,6 +195,48 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     await sql("DROP FUNCTION keep_row CASCADE");
     await run.minute();
     expect(await left("d")).toEqual({ chats: 0, consents: 0, calls: 0 });
+  });
+
+  it("takes a pair's further batches of consent in the same minute", async () => {
+    await seed("b", 1, 100);
+    await sql(`WITH w AS (INSERT INTO consent_writers (friendship_id, account_id, writer)
+        VALUES ('f_acct_b_b1', 'acct_b_a', gen_random_uuid()) RETURNING friendship_id, account_id, writer)
+      INSERT INTO consent_ops (friendship_id, account_id, writer, op)
+        SELECT friendship_id, account_id, writer, gen_random_uuid() FROM w, generate_series(1, $1::int)`,
+    [CONSENT_ERASE_BATCH_SIZE + 1]);
+    await (await loop("all")).minute();
+    expect(await left("b")).toEqual({ chats: 0, consents: 0, calls: 0 });
+  });
+
+  it.each(["DELETE FROM consent", "DELETE FROM call_participants", "profile_erased_at = statement_timestamp()"])(
+    "stopped in the middle, at %s, asks no further list; the next loop reaches the end", async (at) => {
+      const d = await story();
+      let stopped = false, asked = 0;
+      let close = async (): Promise<void> => {};
+      const tap = tapped((text, go) => {
+        if (!stopped && text.includes(at)) { stopped = true; void close(); }
+        return go();
+      });
+      const pool = Object.create(tap, { query: { value: (text: string, values?: unknown[]) => {
+        if (stopped) asked++;
+        return world.pool.query(text, values);
+      } } }) as Pool;
+      // A clock that moves at each look: a stop that is not seen then ends with the budget instead of spinning for ever.
+      let time = 0;
+      const first = await loop("all", { pool, now: () => (time += 10) });
+      close = first.close;
+      await first.minute();
+      expect([stopped, asked]).toEqual([true, 0]);
+      const next = await loop("all");
+      for (let minutes = 0; minutes < 3; minutes++) await next.minute();
+      expect(await end(d)).toEqual(ENDED);
+    });
+
+  it("reaches the same end with two loops at once", async () => {
+    const d = await story();
+    const both = [await loop("all"), await loop("all")];
+    for (let minutes = 0; minutes < 3; minutes++) await Promise.all(both.map((one) => one.minute()));
+    expect(await end(d)).toEqual(ENDED);
   });
 
   it("takes exactly the request it is given, and only a due one", async () => {
