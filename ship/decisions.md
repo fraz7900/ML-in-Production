@@ -7700,3 +7700,8 @@ Note (orchestrator, 2026-12-28, after 18:12): dcg code 206111 (rule heredoc.posi
 Note (orchestrator, 2026-12-28, after 18:20):
 - T-056 A4b fix pass 1 ended at c0fa4199f5788d055be71587fb27b71dcc00fdee (all eight findings); read by me. Round 2 on the difference began at 18:18, a fresh Opus and a fresh Astra; my full run goes on.
 - D-603: the operator session said that the user has answered "done" to typing the allowance for 149163 in a terminal. I saw one active entry for exactly the saved command (sha256 begins 104991fc0e3196ca), the branch clean and unmoved at 385e34525ab178172b965171f5d2721bdf23fbb8, and told the builder of T-052 S7 to run it once and unchanged; if it is refused again, the builder stops and nothing is tried another way.
+
+Note (orchestrator, 2026-12-28, after 18:33):
+- T-056 A4b at c0fa4199f5788d055be71587fb27b71dcc00fdee: my full run is green (3,802 passed, 10 skipped). Round 2: Opus PASS (T-056.20), two MINOR (F-T-056-360, 361) for a later slice; the Astra review goes on.
+- T-052 S6b2a2: its narrow pass (D-604) ended at c81e1dad3c8651953a1650fff163722338a6f5f9; S6b2b: its fix pass 1 ended at fc9b9c7d445d7008181e3271a36ba603330179a2. Guide, tests and two comments; no other product code. Read by me; my full run goes on; a fresh Opus and a fresh Astra read the difference since 18:33.
+- D-603 done: the builder of T-052 S7 ran the saved command once, unchanged; the split has no difference to 385e34525ab178172b965171f5d2721bdf23fbb8. It now joins the new S6b2b head.
