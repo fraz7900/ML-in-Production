@@ -9,7 +9,7 @@ import type { PoolClient } from "pg";
 
 import { Admission } from "../admission.js";
 import { DAY_MS } from "../config.js";
-import { dbNow, lockAccountForStatus, one, type AccountKey } from "../db.js";
+import { dbNow, lockAccountForStatus, one, type AccountKey, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
@@ -150,7 +150,7 @@ async function rejoin(db: PoolClient, input: Registration, linkedTo: string): Pr
 async function replaceAccount(tx: Attempt, input: Registration, old: Living, key: AccountKey): Promise<Outcome> {
   const { db, services: { config } } = tx;
   if (old.status !== "active") throw new HttpError(403, "suspended");
-  const { used, recent } = await usage(db, old.id);
+  const { used, recent } = await accountUsage(db, old.id);
   // Before the question, so that nobody is asked to give an account up and then refused.
   if (recent >= USED_ACCOUNTS_LIMIT) throw new HttpError(429, "rate_limited");
   if (used) {
@@ -205,15 +205,19 @@ async function carryOver(db: PoolClient, from: string, to: string): Promise<void
 // declined request does not count: closing declines what it had received, and an account that only declined or blocked
 // reached nobody, which is what the limit is about. A held request never reached its recipient, also when their own
 // block has declined it since. A report counts while it is kept.
-const USED = `(a.profile_set
-  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender = a.id)
-  OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id AND NOT r.held
-    AND (r.status = 'accepted' OR (r.status = 'declined' AND a.status <> 'closed')))
+// Rank the profile and request facts for account alias a. Reports are deliberately absent from this lasting mark.
+export const observedUseRankSql = `CASE
+  WHEN a.profile_set OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender = a.id)
+    OR EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id AND NOT r.held AND r.status = 'accepted') THEN 3
+  WHEN a.status <> 'closed'
+    AND EXISTS (SELECT 1 FROM friend_requests r WHERE r.recipient = a.id AND NOT r.held AND r.status = 'declined') THEN 2
+  ELSE 1 END`;
+const USED = `((${observedUseRankSql}) > 1 OR a.used = 'reached' OR (a.used = 'answered' AND a.status <> 'closed')
   OR EXISTS (SELECT 1 FROM reports p WHERE p.reporter = a.id))`;
 
 // Whether `id` is used, and how many used accounts its line has made within the days of the limit, itself included.
 // Accounts from before created_at existed (023) have none, and do not count.
-async function usage(db: PoolClient, id: string): Promise<{ used: boolean; recent: number }> {
+export async function accountUsage(db: Db, id: string): Promise<{ used: boolean; recent: number }> {
   return (await one<{ used: boolean; recent: number }>(db, `
     SELECT bool_or(a.id = $1 AND ${USED}) AS used,
       (count(*) FILTER (WHERE a.created_at > now() - make_interval(days => $2) AND ${USED}))::int AS recent

@@ -29,7 +29,7 @@ function marker(type: string, n: number): string {
     uuid: `'aaaaaaaa-0000-4000-8000-${String(n).padStart(12, "0")}'`,
     "timestamp with time zone": `${day}::timestamptz`, date: `'${YEAR + (n % 100)}-03-04'::date`,
     integer: `${31000 + n}`, bigint: `${31000 + n}`, smallint: `${31000 + n}`,
-    jsonb: `'{"zzm${n}": ${31000 + n}}'::jsonb`, ARRAY: `ARRAY[${word}]`,
+    jsonb: `'{"zzm${n}": ${31000 + n}}'::jsonb`, ARRAY: `ARRAY[${word}]`, bytea: `convert_to(${word}, 'UTF8')`,
     // Cannot hold a marker: the strict shape is all that guards these.
     boolean: "true",
   };
@@ -75,8 +75,9 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     await sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now())", [reported]);
 
     // Without constraints and triggers every column can take a marker.
+    // A constraint trigger ('t') cannot be dropped this way; it is switched off with the triggers below.
     for (const { table, name } of await sql(`SELECT conrelid::regclass::text AS table, conname AS name FROM pg_constraint
-      WHERE connamespace = current_schema()::regnamespace AND conrelid <> 0 ORDER BY contype = 'f' DESC`)) {
+      WHERE connamespace = current_schema()::regnamespace AND conrelid <> 0 AND contype <> 't' ORDER BY contype = 'f' DESC`)) {
       await sql(`ALTER TABLE ${table} DROP CONSTRAINT IF EXISTS "${name}" CASCADE`);
     }
     for (const { name } of await sql(`SELECT indexrelid::regclass::text AS name FROM pg_index i JOIN pg_class c
@@ -109,11 +110,13 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     // The reading writes its own lines, which need the database's number and time.
     await sql("ALTER TABLE staff_log ENABLE ALWAYS TRIGGER staff_log_stamp");
     const reader = { staff: "s1", account: me! };
-    const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report),
+    const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report, { confirmed: true }),
       await inForce(db.pool, reader), await findByHandle(db.pool, reader, "the_reported")];
     expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown", "shown"]);
     const out = JSON.stringify(answers);
     expect(out.match(MARKER)?.[0]).toBeUndefined();
+    // Stored bytes are in no answer: not as a Buffer, and not as the hex or base64 of a marker.
+    expect(out).not.toMatch(/"type":"Buffer"|7a7a6d|enpt/);
     expect(out).not.toContain("bbbbbbbb-0000");
     expect(out).toContain("the words");
     expect(out).toContain("the message");

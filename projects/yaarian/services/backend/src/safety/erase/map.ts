@@ -1,5 +1,5 @@
 export type Disposition = "goes" | "emptied" | "reset" | "stays" | "barred" | "retained" | "operational";
-export type Step = "chat" | "profile" | "consent" | "calls" | "requests" | "final" | "closing" | "receipts" | "practice" | "bar-lift";
+export type Step = "chat" | "profile" | "consent" | "calls" | "requests" | "final" | "closing" | "receipts" | "practice" | "bar-lift" | "files";
 export type SampleKind = "vocabulary" | "opaque-id" | "staff-code" | "number-time" | "external-id" | "empty";
 export type Statistics = "off" | readonly ["sampled", SampleKind];
 export type DeleteAction = "no action" | "restrict" | "cascade" | "set null" | "set default";
@@ -38,13 +38,15 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
       [["lock_seq", "created_at", "closed_at", "barred_at"], "stays", "Shell ordering, lineage and lifecycle dates."],
       [["line_id"], "stays", "Random UUID links replacement accounts in one lineage.", ["sampled", "opaque-id"]],
       [["status"], "stays", "Fixed account status vocabulary.", ["sampled", "vocabulary"]],
+      [["used"], "stays", "Fixed vocabulary for lasting profile and request usage.", ["sampled", "vocabulary"]],
+      [["profile_erased_at", "erased_at"], "stays", "Profile erasure and full erasure completion times."],
       [["handle"], "stays", "Keep the chosen handle taken.", "off"],
       [["interests", "languages"], "emptied", "Empty arrays of fixed catalog codes.", ["sampled", "vocabulary"]],
       [["bio"], "emptied", "Clear personal prose to the empty string required by NOT NULL.", "off"],
       [["quiet_hours"], "emptied", "Strict object of two UTC minute values; no text or identifiers.", ["sampled", "number-time"]],
       [["client_version"], "emptied", "Validated numeric app version.", ["sampled", "number-time"]],
       [["email_confirmed_at"], "emptied", "Remove the email confirmation time."],
-      [["terms_version"], "emptied", "Remove the terms version date; S2 must address the current NOT NULL constraint."],
+      [["terms_version"], "emptied", "Remove the terms version date when marking the profile erased."],
       [["declared_adult", "receive_calls", "practice_requests", "call_settings_revision", "profile_set"], "reset", "Use fixed values for the erased profile."],
       [["age_assurance"], "reset", "Fixed age-assurance vocabulary.", ["sampled", "vocabulary"]],
       [["suspended_until"], "barred", "Keep the bar's end time until lifted.", undefined, "bar-lift"],
@@ -175,6 +177,34 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
     disposition: "stays", reason: "Shared reporting and erasure cutoff.", emptiedBy: null,
     columns: [[["id", "line"], "stays", "Singleton key and monotonic cutoff time."]],
   },
+  file_bytes: {
+    disposition: "goes", reason: "Stored bytes go with their file row.", emptiedBy: "files",
+    columns: [
+      [["file_id"], "goes", "Opaque file id.", ["sampled", "opaque-id"]],
+      [["bytes"], "goes", "Picture or sound of a person.", "off"],
+    ],
+    foreignKeys: { file_bytes_file_id_fkey: ["file_id → files(id)", "goes", "Bytes never outlive their file.", "cascade"] },
+  },
+  file_days: {
+    disposition: "goes", reason: "Counters of new files for each day.", emptiedBy: "files",
+    columns: [
+      [["owner_id"], "goes", "Opaque account id.", ["sampled", "opaque-id"]],
+      [["kind"], "goes", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["day", "n"], "goes", "UTC day and number of new files."],
+    ],
+    foreignKeys: { file_days_owner_id_fkey: ["owner_id → accounts(id)", "goes", "Counter goes; the account shell stays."] },
+  },
+  files: {
+    disposition: "goes", reason: "Files of a person go with the account.", emptiedBy: "files",
+    columns: [
+      [["id", "owner_id"], "goes", "Opaque file and account ids.", ["sampled", "opaque-id"]],
+      [["kind"], "goes", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["upload_key"], "goes", "Random key made by the phone.", "off"],
+      [["digest"], "goes", "Fingerprint of the uploaded content.", "off"],
+      [["size", "made_at", "removed_at", "replaced_at", "taken_down_at"], "goes", "Size, time and the three marks."],
+    ],
+    foreignKeys: { files_owner_id_fkey: ["owner_id → accounts(id)", "goes", "File goes; the account shell stays."] },
+  },
   friend_requests: {
     disposition: "goes", reason: "Requests of all outcomes expire from storage after 16 days.", emptiedBy: "requests",
     columns: [
@@ -249,6 +279,15 @@ export const eraseMap: Readonly<Record<string, EraseTable>> = {
       [["announced_a", "announced_b"], "goes", "Notice state for each side."],
     ],
     foreignKeys: { pair_notice_friendship_id_fkey: ["friendship_id → friendships(id)", "goes", "Remove notice before the bare friendship."] },
+  },
+  report_copies: {
+    disposition: "retained", reason: "Evidence stays as long as a report that needs it.", emptiedBy: null,
+    columns: [
+      [["file_id"], "retained", "Opaque id of the reported file.", ["sampled", "opaque-id"]],
+      [["kind"], "retained", "Fixed file kind vocabulary.", ["sampled", "vocabulary"]],
+      [["size"], "retained", "Number of bytes."],
+      [["bytes"], "retained", "Copied content kept as report evidence.", "off"],
+    ],
   },
   reports: {
     disposition: "retained", reason: "Independent report retention and evidence preservation.", emptiedBy: null,

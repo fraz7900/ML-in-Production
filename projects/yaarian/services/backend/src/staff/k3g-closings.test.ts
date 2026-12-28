@@ -7,7 +7,7 @@ import { skipDbTests } from "../test-db.js";
 import { ban, lift, suspend, type ExpectedAccount } from "./decide.js";
 import { decisionsOn, PERSON_READS, type Decisions } from "./decisions.js";
 import { runMenu } from "./menu.js";
-import { readAccountConfirm } from "./read.js";
+import { readAccountConfirm, type Friendship } from "./read.js";
 import { readReport, type ReportView } from "./report.js";
 import { inForceScreen, reportScreen } from "./screens.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
@@ -104,8 +104,8 @@ describe.skipIf(skipDbTests)("T-053 K3g: 546, 547, 548, 550, 551", { timeout: 60
     await t.sql("UPDATE accounts SET closed_at = $2 WHERE id = $1", [old2.id, ago(1)]);
     const id = await t.report(a, living);
     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id));
-    expect(view.friendship?.closed).toBe(false);
-    expect(view.friendship?.until).not.toBeNull();
+    expect((view.friendship as Friendship | null)?.closed).toBe(false);
+    expect((view.friendship as Friendship | null)?.until).not.toBeNull();
   });
 
   it("547: confirmation prints handle from pre-confirm re-read, not old report handle", async () => {

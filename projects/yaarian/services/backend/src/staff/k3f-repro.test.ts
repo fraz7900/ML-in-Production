@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { skipDbTests } from "../test-db.js";
 import { decisionsOn } from "./decisions.js";
 import { runMenu } from "./menu.js";
-import { inForce, listReports } from "./read.js";
+import { inForce, listReports, type Friendship } from "./read.js";
 import { readReport } from "./report.js";
 import { inForceScreen, listScreen } from "./screens.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
@@ -140,7 +140,7 @@ describe.skipIf(skipDbTests)("T-053 K3f: red reproductions", { timeout: 60_000 }
       [b.id, recentEnd, a.id]);
     const id = await t.report(a, b);
     const view = await t.shown(readReport(t.pool, staff, id));
-    expect(view.friendship?.closed).toBe(false);
+    expect((view.friendship as Friendship | null)?.closed).toBe(false);
   });
 
   it("547: confirmation uses the handle from the pre-confirm re-read", async () => {
