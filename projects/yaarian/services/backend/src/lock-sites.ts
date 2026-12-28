@@ -770,6 +770,18 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
     }
   }
+  // T-052 S6c (F-T-052-1361): the key of the erasing call step. Only db.ts and that step name it, and it is the pair's key
+  // itself, exclusive and in the one order: shared, or turned round, it would not keep the step and the pair apart.
+  for (const [file, source] of sources) {
+    if (file !== "db.ts" && file !== "safety/erase/call-step.ts" && /\blockErasePair\b/.test(stripComments(source))) {
+      out.push({ rule: "T-052 lockErasePair outside db.ts and the call step", file, line: 0, text: file });
+    }
+  }
+  const eraseKey = helpers.find((segment) => segment.name === "lockErasePair");
+  const orderedKey = "pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))";
+  if (eraseKey && !stripComments(eraseKey.text).includes(orderedKey)) {
+    out.push(violation("T-052 lockErasePair takes something other than the pair's exclusive key", eraseKey, eraseKey.name));
+  }
   // S0-13 (T-041 S6, design section 9): the talk keys. (x, 0) only in lockTalkKeys, exclusive, in ascending lock_seq. Every
   // function that reaches it takes them once, with no row lock or write before them, no key of another kind behind them and
   // never beside the call key; the one that calls it is in talk/, names two different people and has taken the pair keys of
