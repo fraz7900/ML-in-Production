@@ -167,6 +167,20 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a2)", { timeo
     }
   });
 
+  // Read whole on purpose, by name, with why it stays small.
+  const READ_WHOLE = { "invitations.after_account_id": "a code is deleted a day after it ends" };
+
+  it("finds by an index every column the count asks", async () => {
+    // A partial index cannot answer the count, so only a whole one is taken.
+    const rows = await sql<{ name: string }>(`SELECT t.relname || '.' || a.attname AS name FROM pg_index i
+      JOIN pg_class t ON t.oid = i.indrelid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = i.indkey[0]
+      WHERE t.relnamespace = current_schema()::regnamespace AND i.indisvalid AND i.indpred IS NULL`);
+    const led = new Set(rows.map((row) => row.name));
+    const asked = [...COLUMNS.map(([table, column]) => `${table}.${column}`), "account_erasures.account_id"];
+    expect(asked.filter((name) => !led.has(name)), "index it, with this column first, or name it in READ_WHOLE")
+      .toEqual(Object.keys(READ_WHOLE));
+  });
+
   it("finishes only an erased profile, past no writer, and asks inside the statement that stamps", async () => {
     const d = await world.people.person();
     expect(await finish(d)).toBe("not_due");
