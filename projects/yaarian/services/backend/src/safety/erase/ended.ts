@@ -28,6 +28,18 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
 /**
+ * True while a call is still known to the viewer (T-052 T2): not a friend call, or its pair is open for the viewer, or
+ * the pair ended at or after `erase_line`. `call` is a calls table alias; the other person is the party who is not the
+ * viewer. Without a line row, the call of an ended pair is not known, as for reports.
+ */
+export const callKnownSql = (call: string, viewer: string): string => {
+  const other = `CASE WHEN ${call}.caller = ${viewer} THEN ${call}.callee ELSE ${call}.caller END`;
+  return `(${call}.kind <> 'friend' OR EXISTS (SELECT 1 FROM
+    (SELECT ${endedAtSql("f", other)} AS at FROM friendships f WHERE f.id = ${call}.friendship_id) ended
+    WHERE ended.at IS NULL OR ended.at >= ${eraseLineSql}))`;
+};
+
+/**
  * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock
  * at that statement (T-052 F6c, F-T-052-598). Uses `statement_timestamp()` (STABLE). Reports stay `ended < line`.
  */
