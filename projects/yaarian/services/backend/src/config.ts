@@ -100,7 +100,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     // Whether friends can call (T-051 J2a). Off: no new call, no accept, no room, no token, and the loop ends what still
     // runs. Staging and production must say it (see below).
     FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
-    // T-052 F6: whether the erasing loop deletes ended chats. Staging and production must say it; `all` is not built yet.
+    // T-052 F6: what the erasing loop deletes: nothing, ended chats, or all that is due (S6b2). Staging and production must say it.
     ERASING: z.enum(["off", "chats", "all"]).optional(),
     // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
     MIN_CLIENT_VERSION: ClientVersion.optional(),
@@ -141,10 +141,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   const said = values.INVITATION_REQUIRED;
   // Unsaid, friends can call in development and test only.
   const calls = values.FRIEND_CALLS_ENABLED;
-  // Unsaid, erasing stays off; `all` is not built yet and is refused everywhere.
+  // Unsaid, erasing stays off.
   const erasing = values.ERASING;
-  if (erasing === "all") throw Object.assign(new Error("erasing_all_not_built"), { startupCode: "erasing_all_not_built" });
-  return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+  return{ ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
     ERASING: (erasing ?? "off") as "off" | "chats" | "all",
     erasingSettingMissing: erasing === undefined && !allowLocalDev,

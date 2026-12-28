@@ -1,4 +1,7 @@
 // T-052 F6b item 3: behavioral test verifying app.ts creates, starts, and awaits closing createEraseLoop.
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const created: Array<{ mode: string; consentEra: number; start: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }> = [];
@@ -45,13 +48,13 @@ describe.skipIf(skipDbTests)("app.ts wires createEraseLoop (behavioral, 589/606)
     expect(created).toHaveLength(0);
     await appNoMaint.close();
 
-    // Test every mode with maintenance on. `all` cannot be read from a setting yet (the start refuses it).
+    // Test every mode with maintenance on, each read from the setting itself.
     for (const mode of ["off", "chats", "all"] as const) {
       created.length = 0;
       let resolvedClose = false;
       releaseClose = () => { resolvedClose = true; };
       const app = buildApp({
-        config: { ...settings({ CONSENT_ERA: "7" }), ERASING: mode },
+        config: settings({ CONSENT_ERA: "7", ERASING: mode }),
         maintenance: true,
         media: idleMedia,
       });
@@ -76,4 +79,25 @@ describe.skipIf(skipDbTests)("app.ts wires createEraseLoop (behavioral, 589/606)
       expect(closeFinished).toBe(true);
     }
   });
+
+  // The executable itself, in a process of its own (the mock above does not reach it).
+  it("the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)", async () => {
+    const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
+      cwd: fileURLToPath(new URL("../../..", import.meta.url)),
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { PATH: process.env.PATH, DEPLOY_ENV: "development", DATABASE_URL: suite.config.DATABASE_URL,
+        REDIS_URL: suite.config.REDIS_URL, PORT: "0", CONSENT_ERA: "7", ERASING: "all" },
+    });
+    let out = "";
+    child.stdout.on("data", (chunk) => { out += String(chunk); });
+    child.stderr.on("data", (chunk) => { out += String(chunk); });
+    const exited = new Promise<number | null>((resolve) => { child.once("exit", resolve); });
+    try {
+      await vi.waitFor(() => expect(out).toContain('{"commit":'), { timeout: 20_000, interval: 100 });
+      child.kill("SIGTERM");
+      expect(await exited).toBe(0);
+    } finally {
+      child.kill("SIGKILL");
+    }
+  }, 60_000);
 });

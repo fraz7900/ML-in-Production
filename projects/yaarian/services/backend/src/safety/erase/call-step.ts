@@ -1,4 +1,4 @@
-// T-052 S5: called by the erasing loop in the mode `all`, which the start still refuses.
+// T-052 S5: called by the erasing loop in the mode `all`.
 import type { Pool } from "pg";
 
 import { lockErasePair, one, transact } from "../../db.js";

@@ -10,7 +10,7 @@ import { goOnLine } from "./line.js";
 import { eraseReport, type ReportOptions } from "./report.js";
 
 const USAGE = "usage: erase check | dry-run | go-on [--yes]";
-const STARTUP_WORDS = new Set(["erasing_all_not_built", "erasing_setting_required", "deploy_env_required"]);
+const STARTUP_WORDS = new Set(["erasing_setting_required", "deploy_env_required"]);
 
 interface PreviewRow {
   db_now: Date;

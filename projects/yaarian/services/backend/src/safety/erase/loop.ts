@@ -1,5 +1,5 @@
 // T-052 F6: the background loop that advances `erase_line` (in all modes), erases due chats when ERASING=chats, and does
-// every erasing step when ERASING=all (S6b1; the start still refuses `all`).
+// every erasing step when ERASING=all.
 // Emits only fixed words (`erase_failed`, `erase_waits_for_clock`, `erase_late`, `erase_waits_for_room`), each at most
 // once a minute, with no id and no number.
 import type { Pool } from "pg";

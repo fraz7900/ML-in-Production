@@ -23,12 +23,13 @@ async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[])
 }
 
 describe("ERASING config switch (T-052 F6)", () => {
-  it("defaults to off in development and test, requires explicit value in staging/production, refuses all", () => {
+  it("defaults to off in development and test, requires explicit value in staging/production, accepts all", () => {
     expect(readConfig({ DEPLOY_ENV: "development" })).toMatchObject({ ERASING: "off", erasingSettingMissing: false });
     expect(readConfig({ DEPLOY_ENV: "test" })).toMatchObject({ ERASING: "off", erasingSettingMissing: false });
     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "chats" })).toMatchObject({ ERASING: "chats", erasingSettingMissing: false });
-    expect(() => readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).toThrow("erasing_all_not_built");
-    expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toThrow("erasing_all_not_built");
+    expect(readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
+    expect(readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
+    expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "every" })).toThrow();
 
     const baseStaging = {
       DEPLOY_ENV: "staging",
@@ -49,7 +50,7 @@ describe("ERASING config switch (T-052 F6)", () => {
     };
     expect(readConfig(baseStaging)).toMatchObject({ ERASING: "off", erasingSettingMissing: true });
     expect(readConfig({ ...baseStaging, ERASING: "chats" })).toMatchObject({ ERASING: "chats", erasingSettingMissing: false });
-    expect(() => readConfig({ ...baseStaging, ERASING: "all" })).toThrow("erasing_all_not_built");
+    expect(readConfig({ ...baseStaging, ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
   });
 });
 

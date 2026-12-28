@@ -1,4 +1,4 @@
-// T-052 S4: the consent step of erasing an ended pair. Called by the loop in the mode `all`, still refused at the start.
+// T-052 S4: the consent step of erasing an ended pair. Called by the loop in the mode `all`.
 import type { Pool } from "pg";
 
 import { readServingEra } from "../../consent/era.js";

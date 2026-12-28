@@ -1,4 +1,4 @@
-// Called by the erasing loop in the mode `all` (all-queues.ts); ERASING=all stays refused at the start.
+// Called by the erasing loop in the mode `all` (all-queues.ts).
 import type { Pool } from "pg";
 
 import { isQueryExpiry, one, transact } from "../../db.js";

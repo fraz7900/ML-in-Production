@@ -1,5 +1,5 @@
-// T-052 S6a: the last two acts of an account's erasing, called by the loop in the mode `all`, which the start still
-// refuses. Nothing can be undone after them, so each condition stands in the statement that writes.
+// T-052 S6a: the last two acts of an account's erasing, called by the loop in the mode `all`. Nothing can be undone
+// after them, so each condition stands in the statement that writes.
 import type { Pool } from "pg";
 
 import { linkedCodeLeftSql } from "../../auth/invitations.js";
