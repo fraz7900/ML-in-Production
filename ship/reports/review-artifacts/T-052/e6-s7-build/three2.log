@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 56674ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2393ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15; h61.0 a fresh room event for the live call] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Object.round src/safety/erase/test-s7-world.ts:128:86
+    126|         || [...m.deleted].some(([account, at]) => m.v >= at + H.accoun…
+    127|           && asked.get("accounts")!.get(account)!.erased_at === null);
+    128|       expect(words.includes("erase_late"), `${say()} erase_late: said,…
+       |                                                                                      ^
+    129|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    130|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ src/safety/erase/s7-model.test.ts:250:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  14:12:34
+   Duration  149.92s (tests 98%, transform 1%, import 1%)
+

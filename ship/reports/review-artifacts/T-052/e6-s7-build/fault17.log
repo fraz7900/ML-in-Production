@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 40638ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 40636ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: day 1: as many answers: expected 101 to be 95 // Object.is equality
+
+- Expected
++ Received
+
+- 95
++ 101
+
+ ❯ src/safety/erase/s7-worlds.test.ts:197:57
+    195|       for (const day of DAYS) {
+    196|         const [a, b] = await Promise.all([blocks.answers(day), deletes…
+    197|         expect(b.length, `day ${day}: as many answers`).toBe(a.length);
+       |                                                         ^
+    198|         a.forEach((line, i) => { if (line !== b[i]) differ.push(`block…
+    199|         // Not the same because both are empty: what stays is there to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:04:16
+   Duration  42.63s (tests 96%, transform 3%, import 1%)
+
