@@ -304,6 +304,20 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     }
   });
 
+  // A live call cannot be erased when the room work is gone either, so the room is never all that holds it.
+  it.each(Object.entries(ROOM))("keeps erase_late for a call that is still live while %s stands (F-T-052-1820)",
+    async (table, hold) => {
+      await pairLeft(`live_${table}`, 65, "call"); // its own ids: `call_refs` keeps a call's id
+      await sql("UPDATE calls SET state = 'accepted', accepted_at = now() - interval '65 hours'");
+      for (const [moment, held, said] of [["before", null, ["erase_late"]], ["young row", "5 minutes", ["erase_late"]],
+        ["old row", "61 minutes", ["erase_late", "erase_waits_for_room"]], ["row gone", null, ["erase_late"]]] as const) {
+        await sql(`DELETE FROM ${table}`);
+        if (held) await sql(hold, [`c_f_acct_live_${table}_b1`, held]);
+        expect(await words("all"), moment).toEqual(said);
+      }
+      expect(await sql("SELECT state FROM calls")).toEqual([{ state: "accepted" }]);
+    });
+
   it("says erase_late for a pair whose consent step answers not_due every minute", async () => {
     await pairLeft("s", 100, "consent");
     await sql("CREATE FUNCTION keep_row() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END'");
