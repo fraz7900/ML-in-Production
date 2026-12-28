@@ -7,6 +7,15 @@ import { HttpError } from "../http.js";
 import { warmedSql, warmupArgs } from "./warmup.js";
 
 /**
+ * A consent row that the database makes with its friendship. Call this only after the friendship was read as open under the pair
+ * keys (an ended or gone one is a 404 by then), so a missing row is our fault and stays loud (F-T-052-972).
+ */
+export function consentRow<T>(row: T | undefined): T {
+  if (!row) throw new HttpError(500, "internal");
+  return row;
+}
+
+/**
  * Every fact of a legacy consent reply or event, from ONE statement and so one snapshot: the friendship row (with the generation a
  * receipt is sealed on), the warm-up projection and both toggles. No account lock holds these still any more (S5b), so call it under
  * the pair keys and AFTER the last wait of the transaction, never combine it with a row or a toggle read before that wait.

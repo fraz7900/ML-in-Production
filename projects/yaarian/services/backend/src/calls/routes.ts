@@ -525,7 +525,6 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
     // call is still the probed one, in the same state and room generation.
     const target = await snapshot(pool, async (db) => {
-      await checkedFriendship(db, friendshipId, me);
       await decideRing(db, services, friendshipId, me);
       return readProbeTarget(db, friendshipId, me);
     });
@@ -660,7 +659,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       return changed;
     });
     let result = keyed ?? await change(pool, (db) => terminalAction(db, id, me, action));
-    if (!result) throw new HttpError(409, "conflict");
+    // Terminal states never change back, so no row here means the call is gone (F-T-052-1001).
+    if (!result) throw new HttpError(404, "not_found");
     if (action === "accept" && result.state === "accepted" && !result.room_ready_at) {
       result = await prepareRoom(services, id);
       if (result.state === "accepted" && !result.room_ready_at) throw new HttpError(503, "internal");
