@@ -1,0 +1,39 @@
+## columnUnread: exit 1; [fault loaded] auth/replace.ts
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × keeps the registration answer and recent count for profile seen 39ms
+   AssertionError: expected { used: false, recent: +0 } to deeply equal { used: true, recent: 1 }
+## answeredClosed: exit 1; [fault loaded] auth/replace.ts
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × keeps the registration answer and recent count for declined while barred 60ms
+   AssertionError: expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+## heldCounts: exit 1; [fault loaded] auth/replace.ts
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × keeps the registration answer and recent count for held declined while barred 24ms
+   AssertionError: expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+## heldAccepted: exit 0; [fault loaded] auth/replace.ts
+   Tests  18 passed (18) | asserts: 0, other errors: none
+## declinedClosedRank: exit 1; [fault loaded] auth/replace.ts
+   Tests  2 failed | 16 passed (18) | asserts: 2, other errors: none
+   × keeps the registration answer and recent count for declined before closing 17ms
+   × keeps the registration answer and recent count for declined while barred 34ms
+   AssertionError: expected { used: true, recent: 1 } to deeply equal { used: false, recent: +0 }
+## checkNoBio: exit 1; [fault loaded] 044_profile_erasure.sql
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 80ms
+   AssertionError: promise resolved "{ assignment: 'bio = \'text\'', …(1) }" instead of rejecting
+## checkNoQuiet: exit 1; [fault loaded] 044_profile_erasure.sql
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 106ms
+   AssertionError: promise resolved "{ …(2) }" instead of rejecting
+## checkNoInstall: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  18 passed (18) | asserts: 0, other errors: none
+## checkNoErased: exit 1; [fault loaded] 044_profile_erasure.sql
+   Tests  1 failed | 17 passed (18) | asserts: 1, other errors: none
+   × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 12ms
+   AssertionError: promise resolved "{ …(2) }" instead of rejecting
+## noIndex: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  18 passed (18) | asserts: 0, other errors: none
+## newColumnNoWord: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  18 passed (18) | asserts: 0, other errors: none
+## newColumnForgotten: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  18 passed (18) | asserts: 0, other errors: none

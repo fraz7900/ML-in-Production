@@ -1,0 +1,100 @@
+## none: exit 0; NOTHING LOADED
+   Tests  60 passed (60) | asserts: 0, other errors: none
+## noLine: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × waits for the line 69ms
+   AssertionError: expected true to be false // Object.is equality
+## noClock: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × waits for the database clock 21ms
+   AssertionError: expected true to be false // Object.is equality
+## later: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  2 failed | 58 passed (60) | asserts: 1, other errors: none
+   × uses the earlier end (673, 2 hours ago) 24ms
+   × uses the earlier end (2, 673 hours ago) 23ms
+   AssertionError: expected false to be true // Object.is equality
+## onlyClosed: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  5 failed | 55 passed (60) | asserts: 3, other errors: none
+   × uses the earlier end (2, 673 hours ago) 47ms
+   × keeps a barred account's shell and allows staff to lift it into closed 27ms
+   × keeps the registration answer and recent count for declined while barred 30ms
+   × keeps the registration answer and recent count for held declined while barred 24ms
+   × keeps the registration answer and recent count for pending incoming 25ms
+   AssertionError: expected false to be true // Object.is equality
+## early624: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  2 failed | 58 passed (60) | asserts: 1, other errors: none
+   × waits for the line 25ms
+   × waits for the database clock 12ms
+   AssertionError: expected true to be false // Object.is equality
+## late720: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  18 failed | 42 passed (60) | asserts: 7, other errors: none
+   × waits for the line 45ms
+   × waits for the database clock 28ms
+   × waits for a missing line 27ms
+   × uses the earlier end (673, 2 hours ago) 16ms
+   × uses the earlier end (2, 673 hours ago) 18ms
+   × holds the account key before attempting the write 286ms
+   × keeps a barred account's shell and allows staff to lift it into closed 27ms
+   × keeps the registration answer and recent count for untouched 21ms
+   × keeps the registration answer and recent count for profile seen 18ms
+   × keeps the registration answer and recent count for sent held request 20ms
+   × keeps the registration answer and recent count for accepted incoming 21ms
+   × keeps the registration answer and recent count for declined before closing 21ms
+   × keeps the registration answer and recent count for declined while barred 27ms
+   × keeps the registration answer and recent count for held declined while barred 29ms
+   × keeps the registration answer and recent count for pending incoming 25ms
+   × keeps the registration answer and recent count for report only 18ms
+   × keeps an existing usage mark and does nothing on replay 14ms
+   × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 40ms
+   AssertionError: expected false to be true // Object.is equality
+## early671: exit 0; [fault loaded] safety/erase/ended.ts
+   Tests  60 passed (60) | asserts: 0, other errors: none
+## noKey: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × holds the account key before attempting the write 33ms
+   AssertionError: promise resolved "true" instead of rejecting
+## noLockLimit: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × holds the account key before attempting the write 1028ms
+   AssertionError: expected error: canceling statement due to stateme… { …(15) } to match object { code: '55P03' }
+## lowered: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × keeps an existing usage mark and does nothing on replay 20ms
+   AssertionError: expected 'no' to be 'reached' // Object.is equality
+## again: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  2 failed | 58 passed (60) | asserts: 2, other errors: none
+   × keeps a barred account's shell and allows staff to lift it into closed 80ms
+   × keeps an existing usage mark and does nothing on replay 24ms
+   AssertionError: expected true to be false // Object.is equality
+## unusedMark: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  5 failed | 55 passed (60) | asserts: 4, other errors: none
+   × keeps a barred account's shell and allows staff to lift it into closed 25ms
+   × keeps the registration answer and recent count for profile seen 15ms
+   × keeps the registration answer and recent count for sent held request 17ms
+   × keeps the registration answer and recent count for accepted incoming 16ms
+   × keeps the registration answer and recent count for declined while barred 17ms
+   AssertionError: expected { …(28) } to match object { status: 'suspended', …(24) }
+## bioLeft: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  18 failed | 42 passed (60) | asserts: 0, other errors: error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check" / error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+   × waits for the line 37ms
+   × waits for the database clock 22ms
+   × waits for a missing line 20ms
+   × uses the earlier end (673, 2 hours ago) 11ms
+   × uses the earlier end (2, 673 hours ago) 12ms
+   × holds the account key before attempting the write 282ms
+   × keeps a barred account's shell and allows staff to lift it into closed 19ms
+   × keeps the registration answer and recent count for untouched 19ms
+   × keeps the registration answer and recent count for profile seen 16ms
+   × keeps the registration answer and recent count for sent held request 23ms
+   × keeps the registration answer and recent count for accepted incoming 16ms
+   × keeps the registration answer and recent count for declined before closing 17ms
+   × keeps the registration answer and recent count for declined while barred 16ms
+   × keeps the registration answer and recent count for held declined while barred 18ms
+   × keeps the registration answer and recent count for pending incoming 16ms
+   × keeps the registration answer and recent count for report only 15ms
+   × keeps an existing usage mark and does nothing on replay 10ms
+   × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 32ms
+## statusTouched: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  1 failed | 59 passed (60) | asserts: 1, other errors: none
+   × keeps a barred account's shell and allows staff to lift it into closed 34ms
+   AssertionError: expected { …(28) } to match object { status: 'suspended', …(24) }

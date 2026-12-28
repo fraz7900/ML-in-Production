@@ -7387,3 +7387,9 @@ T-056 A2 has both reviews PASS at 4ff86f332fbcd2b11c7f2619babf85100228d065 (T-05
 
 ### 2026-12-28 01:20 Note (orchestrator): #224 merged; #227, #228 and #229 opened; T2 passed
 Pull request #224 (T-052 S1, head 997675bb) was merged by the standing merge rule (D-261) as f1f005c1; main's tree equals the expected one. T-052 T2 has both reviews PASS at 65dbf8e2 (T-052.98 Opus, T-052.104 Astra), evidence `T-052/e6-t2-r1-astra/`; MINOR F-T-052-1300 (one race test can pass without the race) goes with the next change of that test file. Opened at their reviewed heads: #227 (T-052 T2), #228 (T-052 S2a, 4a271561), #229 (T-056 A2, 4ff86f33).
+
+### 2026-12-28 01:22 Note (orchestrator): S2b passed Opus; #228 needed a joined head
+T-052 S2b has its Opus PASS at f8c48e07 (T-052.105), evidence `T-052/e6-s2b-r1-opus/`. F-T-052-1402 goes into T4; 1400 and 1401 (two guard tests) and the notes on `55P03`, `57014` and barred accounts due by `asked_at` go to S6. Astra follows.
+#224 came to main as a squash, so #228 (S2a) and #229 (T-056 A2) conflicted with main in `safety/erase/map.ts`, although their changes do not contradict. #228 now has the joined head 650eccd536e7725d7b705b95be324909e65937c2 (parents 4a271561 and main f1f005c1); its change against main is byte for byte the reviewed one (997675bb to 4a271561). It is a new head and gets two short looks of its own (D-484; brief `T-052/e6-s2a-join-brief.md`, Opus `4c29daa1`, Astra `a6c42a06`). The earlier PASS records stay at 4a271561.
+
+**D-598 (PENDING), question 81, asked by the orchestrator, answered by the operator session under D-593.** How should the merge service merge the rest of this chain (#227, #228, #229 and the later T-052 and T-056 slices)? a) with an ordinary merge commit instead of a squash (recommended: a simulation shows that then only #228 needs a joined head), b) keep squashing, with a join and two looks for nearly each one. Who may merge, reviews, checks and exact heads do not change.

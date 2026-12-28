@@ -1,0 +1,10 @@
+## newColumnNoWord: exit 1; [fault loaded] 044_profile_erasure.sql
+   Tests  1 failed | 41 passed (42) | asserts: 1, other errors: none
+   × names exactly the migrated columns and prevents sensitive text samples 11ms
+   AssertionError: Add the missing columns to safety/erase/map.ts: expected [ 'accounts.nickname' ] to deeply equal []
+## newColumnForgotten: exit 0; [fault loaded] safety/erase/map.ts; [fault loaded] 044_profile_erasure.sql
+   Tests  42 passed (42) | asserts: 0, other errors: none
+## checkNoBio: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  42 passed (42) | asserts: 0, other errors: none
+## noIndex: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  42 passed (42) | asserts: 0, other errors: none

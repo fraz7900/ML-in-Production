@@ -1,0 +1,16 @@
+## early671: exit 1; [fault loaded] safety/erase/ended.ts
+   Tests  1 failed | 16 passed (17) | asserts: 1, other errors: none
+   × 672 hours: a minute before and after, by either end 90ms
+   AssertionError: expected [ -1, true ] to deeply equal [ -1, false ]
+## checkNoInstall: exit 0; [fault loaded] 044_profile_erasure.sql
+   Tests  17 passed (17) | asserts: 0, other errors: none
+## heldAccepted: exit 0; [fault loaded] auth/replace.ts
+   Tests  17 passed (17) | asserts: 0, other errors: none
+## heldAccepted: exit 1; [fault loaded] auth/replace.ts
+   Tests  1 failed (1) | asserts: 1, other errors: none
+   × same answer and number in every state 807ms
+   AssertionError: expected { …(228) } to deeply equal { …(228) }
+## unusedMark: exit 1; [fault loaded] safety/erase/profile-step.ts
+   Tests  1 failed (1) | asserts: 1, other errors: none
+   × same answer and number in every state 1775ms
+   AssertionError: expected { …(228) } to deeply equal { …(228) }

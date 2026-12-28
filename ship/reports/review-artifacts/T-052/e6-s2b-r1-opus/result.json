@@ -1,0 +1,45 @@
+{
+ "head": "f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f",
+ "base": "4a271561ee249080401f25be70235ce1a3e04e5a",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, T-052 S2b (the step that empties an old account's profile), round 1, full. No BLOCKER or MAJOR; three MINOR. Thirteen ways an account is left by routes and staff commands: only those with a close or a deletion request at least 672 h old are erased (one minute either side checked by both ends), every one of those is erased, and the shell columns stay. The old usage rule, written out by hand, gives the same answer and number as the new one for 228 random accounts before the step, after it (134 erased), after lifts and after reports go; after all requests are deleted the erased accounts keep their answer (there only the answer was compared, not the number). Real connections in both orders leave nothing behind. 26 faults of my own, each proven loaded: 21 are red in the slice's own suites (20 by AssertionError, bioLeft because the database's check refuses the step's UPDATE); of the 5 green, one is F-T-052-1400, one F-T-052-1401, and three are harmless today (heldAccepted, checkNoInstall, noIndex).",
+ "previous": {},
+ "findings": [
+  {
+   "id": "F-T-052-1400",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/profile-step.test.ts",
+   "line": 39,
+   "title": "No test holds the 672 hours to the hour: starting one hour early stays green",
+   "evidence": "[ordinary mistake] The nearest ages tested are 670 h and 673 h. With '671 hours' in ended.ts:44 (loaded) all 60 tests of profile-step and map pass; 624 and 720 are red. The code is right: my probe at 672 h minus and plus one minute, by closed_at and by asked_at, is green at the head and red with the fault. One case each side of 672 h would hold it.",
+   "test": "FAULT early671: data/t052-s2b-o/run-faults.mjs (faults-1.log green, faults-3-probes.log red); states.probe.ts '672 hours: a minute before and after, by either end'",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1401",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/safety/erase/map.ts",
+   "line": 47,
+   "title": "Nothing ties the map's words for accounts to the step or to the check",
+   "evidence": "[ordinary mistake] A new column on accounts without a word in the map is red (map.test, 'names exactly the migrated columns'). With the word 'emptied' in the map, but in neither the UPDATE nor accounts_profile_erased_check, map.test (42) and profile-step.test (18) are both green: the map says emptied and the text stays. At this head map, statement and check agree for every column. A test that reads the row after the step and compares it with every accounts column marked emptied or reset would close this.",
+   "test": "FAULT newColumnForgotten and newColumnNoWord: data/t052-s2b-o/run-faults.mjs (faults-2-map.log, faults-2-profile.log)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1402",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+   "line": 102,
+   "title": "A report about an erased account shows '(no text)' for interests and languages, as if the person chose none",
+   "evidence": "[missing context] The staff report reads interests and languages from the living row (staff/report.ts:53). For a merely closed account it shows them; after the step it shows '(no text)', the same as for a person who chose nothing. Nothing fails, and the copied bio and message stay. The step has no caller yet, so staff cannot meet this before S6. Saying 'erased' there when profile_erased_at is set would be enough, in S6 or later.",
+   "test": "data/t052-s2b-o/states.probe.ts 'nobody but staff can see a difference between closed and erased'; output in probe-states.log",
+   "decision": null
+  }
+ ]
+}
