@@ -522,6 +522,8 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
       expect(await runEraseCommand(suite.pool, ["check"], (s) => checkOut.push(s))).toBe(0);
       expect(checkOut.join("\n")).toMatch(/due=0/);
       expect(checkOut.join("\n")).toMatch(/oldest_hours=none/);
+      // F-T-052-2043: other lines say these words too, so the line of the chats is asked itself.
+      expect(checkOut[0]).toMatch(/ due=0 late=0 .* oldest_hours=none$/);
 
       const dryOut: string[] = [];
       expect(await runEraseCommand(suite.pool, ["dry-run"], (s) => dryOut.push(s))).toBe(0);
