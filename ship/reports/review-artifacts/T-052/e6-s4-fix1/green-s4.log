@@ -1,0 +1,156 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+S4 longest step: 42 ms
+ ❯ src/safety/erase/consent-step.test.ts (20 tests | 3 failed) 50774ms
+   ❯ eraseConsentStep (T-052 S4) (20)
+     × goes before or after a second block and a notice job without a deadlock, and nothing comes back 2776ms
+     × erases what a v3 write under way stores, and refuses one that comes later 2645ms
+     × goes before or after a raise of the era, and a raise moves only what is not erased 3254ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+AssertionError: expected 0 to be greater than 0
+ ❯ src/safety/erase/consent-step.test.ts:213:66
+    211|     const one = await session.run(0, () => people.whileHeld((db) => db…
+    212|       two = session.run(2, second);
+    213|       await expect.poll(() => chained(...pids), { interval: 5 }).toBeG…
+       |                                                                  ^
+    214|     })).finally(() => { suite.pool.off("acquire", acquired); });
+    215|     return [one, await two!];
+ ❯ Object.whileHeld src/test-call-ends.ts:96:13
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:231:37
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/consent-step.test.ts:213:7
+ ❯ Object.whileHeld src/test-call-ends.ts:96:7
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:231:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later
+AssertionError: expected 0 to be greater than 0
+ ❯ src/safety/erase/consent-step.test.ts:213:66
+    211|     const one = await session.run(0, () => people.whileHeld((db) => db…
+    212|       two = session.run(2, second);
+    213|       await expect.poll(() => chained(...pids), { interval: 5 }).toBeG…
+       |                                                                  ^
+    214|     })).finally(() => { suite.pool.off("acquire", acquired); });
+    215|     return [one, await two!];
+ ❯ Object.whileHeld src/test-call-ends.ts:96:13
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:251:28
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/consent-step.test.ts:213:7
+ ❯ Object.whileHeld src/test-call-ends.ts:96:7
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:251:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+AssertionError: expected 0 to be greater than 0
+ ❯ src/safety/erase/consent-step.test.ts:213:66
+    211|     const one = await session.run(0, () => people.whileHeld((db) => db…
+    212|       two = session.run(2, second);
+    213|       await expect.poll(() => chained(...pids), { interval: 5 }).toBeG…
+       |                                                                  ^
+    214|     })).finally(() => { suite.pool.off("acquire", acquired); });
+    215|     return [one, await two!];
+ ❯ Object.whileHeld src/test-call-ends.ts:96:13
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:271:22
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/consent-step.test.ts:213:7
+ ❯ Object.whileHeld src/test-call-ends.ts:96:7
+ ❯ inOrder src/safety/erase/consent-step.test.ts:211:17
+ ❯ src/safety/erase/consent-step.test.ts:271:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:79:17
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 158, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'while updating tuple (0,7) in relation "friendships"', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/safety/erase/consent-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "goes before or after a second block and a notice job without a deadlock, and nothing comes back". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ lockPairKeys src/db.ts:277:3
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:60:5
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/safety/erase/consent-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "erases what a v3 write under way stores, and refuses one that comes later". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:75:19
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:50:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 158, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'while deleting tuple (0,9) in relation "pair_notice"', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/safety/erase/consent-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "goes before or after a raise of the era, and a raise moves only what is not erased". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 17 passed (20)
+     Errors  3 errors
+   Start at  06:04:25
+   Duration  52.79s (tests 96%, transform 3%, import 1%)
+

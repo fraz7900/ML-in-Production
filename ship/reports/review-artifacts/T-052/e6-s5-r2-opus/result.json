@@ -1,0 +1,36 @@
+{
+  "task": "T-052",
+  "slice": "E6 part 2, S5",
+  "round": 2,
+  "reviewer": "fresh second Opus (delta)",
+  "head": "aff974315237ff9870a47163804bb6206e9ee1e1",
+  "base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "delta_from": "938cfa68522051c42415e83771f3d740f80777a6",
+  "verdict": "PASS",
+  "summary": "PASS. F-T-052-1380 is fixed: the rule and its test are byte for byte those of S6c and nothing else changed. One new MINOR (1660). The three calls routes and the report route give the same status, body, headers and log line for an old call, an erased call and an id that never was (168 groups of three, none different). All three routes send the same statements in the three cases; on main the token door sent one more for an old call (about 1.2 ms), which this slice removes. The 40 s timing run on the head was too noisy to exclude differences under about 1 ms. No log line of the app names a call, person, handle or sign-in.",
+  "round1": [
+    { "id": "F-T-052-1380", "result": "fixed", "evidence": "Same git blobs as a355809168a9d0f0adf8c6f4154e7d36acfcdecf (424c6be2, 5f2ed378). Own probe ways.txt: import alias, namespace import (also by string), dynamic import, re-export from a third file, passing the function as a value, and every raw exclusive form in a route are refused; the real sources pass." },
+    { "id": "F-T-052-1381", "result": "open", "evidence": "MINOR, left out on purpose (its test is in S6c). call-step.test.ts is unchanged since round 1." },
+    { "id": "F-T-052-1382", "result": "open", "evidence": "MINOR, left out on purpose. call-step.test.ts is unchanged since round 1." }
+  ],
+  "findings": [
+    {
+      "id": "F-T-052-1660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "The two files that may name lockErasePair can hand it on under another name, and the scan stays green",
+      "evidence": "[missing context] The brief ordered the rule word for word, and F-T-052-1604 already names most of this as a known rest. Nothing is said to: a second export name in db.ts; a wrapper in db.ts; 'export { lockErasePair as takePair } from \"../../db.js\"' in call-step.ts; each then used in a user's route. Also nothing to a raw shared pair key in a route, nor to a helper whose two joins are both on account_a; the last is held by call-step.test.ts (my fault sameAccountTwice is red there). Smallest repair, by reading, not run: without comments the name stands exactly once in db.ts and exactly twice in call-step.ts, both here and in S6c. It belongs in S6c or later, so that the two branches keep joining without a conflict.",
+      "test": "From projects/yaarian/services/backend: PROBE=ways ../../node_modules/.bin/vitest run --no-fsModuleCache --config ../../../../data/t052-s5-o2/vitest.config.mjs (ways.probe.test.ts, output ways.txt)",
+      "decision": null
+    }
+  ],
+  "checks": {
+    "src/lock-sites*, src/safety/erase, src/rooms/mint-precheck.test.ts, 2 workers": "40 files, 684 of 685 passed. One timeout at the 15 s test limit in f7-story.test.ts at load about 12; the file alone with a 60 s limit: 18 of 18, that case 5.9 s",
+    "backend typecheck": "exit 0",
+    "backend lint (services/backend/src)": "exit 0",
+    "whole suite": "not run by me"
+  }
+}

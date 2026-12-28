@@ -1,0 +1,11 @@
+FAULT none | 79 turns in 40191 ms | load 13.9 to 12.5 on 16 processors
+door viewer | median ms old erased never1 never2 | median difference inside a turn, first half / second half / share of turns above 0
+read caller | 4.12 4.21 3.81 4.25 | never1-never2 -0.054 / -0.115 / 48 % | erased-never1 -0.129 / 0.324 / 53 % | old-never1 0.325 / 0.054 / 52 % | old-erased 0.122 / -0.203 / 44 %
+read callee | 4.53 4.64 4.19 4.51 | never1-never2 -0.322 / 0.387 / 49 % | erased-never1 0.795 / 0.366 / 59 % | old-never1 0.202 / 0.105 / 53 % | old-erased 0.206 / 0.204 / 54 %
+read stranger | 4.52 4.61 4.23 4.37 | never1-never2 0.264 / -0.267 / 48 % | erased-never1 0.005 / -0.320 / 47 % | old-never1 -0.337 / 0.065 / 46 % | old-erased -0.118 / -0.150 / 44 %
+token caller | 6.15 6.48 5.62 6.14 | never1-never2 -0.051 / -0.139 / 48 % | erased-never1 0.919 / 0.617 / 58 % | old-never1 0.894 / 0.854 / 62 % | old-erased 1.348 / 0.477 / 61 %
+token callee | 5.67 5.47 5.28 5.82 | never1-never2 -1.083 / -0.663 / 42 % | erased-never1 0.063 / -0.087 / 49 % | old-never1 -0.593 / 1.057 / 57 % | old-erased -0.504 / 1.119 / 56 %
+token stranger | 5.41 5.34 6.37 5.21 | never1-never2 -0.171 / 0.351 / 56 % | erased-never1 0.358 / -0.484 / 46 % | old-never1 0.434 / -0.328 / 48 % | old-erased -0.059 / -0.189 / 48 %
+action caller | 3.86 4.50 3.65 3.64 | never1-never2 -0.692 / -0.210 / 42 % | erased-never1 0.562 / 0.251 / 58 % | old-never1 0.017 / 0.259 / 54 % | old-erased -0.978 / -0.336 / 41 %
+action callee | 4.19 4.24 4.17 4.20 | never1-never2 -0.241 / -0.005 / 47 % | erased-never1 -0.266 / 0.210 / 49 % | old-never1 -0.205 / -0.149 / 46 % | old-erased 0.513 / -0.446 / 48 %
+action stranger | 4.09 4.09 3.93 4.31 | never1-never2 0.043 / -0.212 / 48 % | erased-never1 0.642 / 0.009 / 53 % | old-never1 0.202 / 0.194 / 54 % | old-erased -0.351 / 0.349 / 53 %

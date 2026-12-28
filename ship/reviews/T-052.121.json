@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "aff974315237ff9870a47163804bb6206e9ee1e1",
+  "base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "47b0f56f-3ded-4f5e-a722-566ec9ad2212"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.test.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts"
+  ],
+  "written_at": "2026-12-28T11:33:10.540337+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "The two files that may name lockErasePair can hand it on under another name, and the scan stays green",
+      "evidence": "[missing context] The brief ordered the rule word for word, and F-T-052-1604 already names most of this as a known rest. Nothing is said to: a second export name in db.ts; a wrapper in db.ts; 'export { lockErasePair as takePair } from \"../../db.js\"' in call-step.ts; each then used in a user's route. Also nothing to a raw shared pair key in a route, nor to a helper whose two joins are both on account_a; the last is held by call-step.test.ts (my fault sameAccountTwice is red there). Smallest repair, by reading, not run: without comments the name stands exactly once in db.ts and exactly twice in call-step.ts, both here and in S6c. It belongs in S6c or later, so that the two branches keep joining without a conflict.",
+      "test": "From projects/yaarian/services/backend: PROBE=ways ../../node_modules/.bin/vitest run --no-fsModuleCache --config ../../../../data/t052-s5-o2/vitest.config.mjs (ways.probe.test.ts, output ways.txt)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1380",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 776,
+      "title": "S0-9 and S0-11 accept the new exclusive pair helper on call reads and report requests",
+      "evidence": "Same git blobs as a355809168a9d0f0adf8c6f4154e7d36acfcdecf (424c6be2, 5f2ed378). Own probe ways.txt: import alias, namespace import (also by string), dynamic import, re-export from a third file, passing the function as a value, and every raw exclusive form in a route are refused; the real sources pass.",
+      "test": "see e6-s5-r2-opus/report.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1381",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 142,
+      "title": "The room fixture misses work arriving between selection and the last DELETE",
+      "evidence": "MINOR, left out on purpose (its test is in S6c). call-step.test.ts is unchanged since round 1.",
+      "test": "see e6-s5-r2-opus/report.md",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 210,
+      "title": "The synthetic 23503 test does not distinguish unrelated constraints",
+      "evidence": "MINOR, left out on purpose. call-step.test.ts is unchanged since round 1.",
+      "test": "see e6-s5-r2-opus/report.md",
+      "decision": null
+    }
+  ]
+}

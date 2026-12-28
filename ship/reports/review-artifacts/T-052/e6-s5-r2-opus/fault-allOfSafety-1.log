@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+APPLIED allOfSafety
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > passes the real sources 348ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: alone in a route 223ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after a row lock 199ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: after the pair keys 223ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: before the pair keys 171ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it outside the step: under another name 198ms
+ × src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in safety/routes.ts 181ms
+   → expected [] to deeply equal [ 'safety/routes.ts' ]
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in calls/routes.ts 182ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in consent/off.ts 179ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a db.ts in which the helper is not found 188ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes a shared key 159ms
+ ✓ src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses a helper that takes (hi, lo) 179ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.erase-key.test.ts > T-052: the erasing call step's key > refuses it in safety/routes.ts
+AssertionError: expected [] to deeply equal [ 'safety/routes.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "safety/routes.ts",
+- ]
++ []
+
+ ❯ src/lock-sites.erase-key.test.ts:47:82
+     45|     ["consent/off.ts", "await lockPairKeys("],
+     46|   ])("refuses it in %s", (file, at) => {
+     47|     expect(eraseRules(changed(file, at, `await lockErasePair(db, "x");…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  06:26:11
+   Duration  2.70s (tests 94%, transform 5%, import 1%)
+

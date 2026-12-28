@@ -1,0 +1,166 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts
+LOADED S4 commit 8f897ca2e16e783cb6d3bf3f791d3be1d1cf4d68a1d2de6aee006e1520678e49
+
+ ❯ src/safety/erase/consent-step.test.ts (20 tests | 3 failed | 14 skipped) 31515ms
+   ❯ eraseConsentStep (T-052 S4) (20)
+     × rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 3836ms
+     × rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 3061ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 4329ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -5,20 +5,11 @@
+      "status": "not_due",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_2DIQuRXhWwyJ8YdeC4Csr-mb\",\"account_id\":\"acct_gHLtoWjB_6N4ixODCtHejKQm\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16684567",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_2DIQuRXhWwyJ8YdeC4Csr-mb\",\"account_id\":\"acct_kUL1B-iP-ODGmtS8bA9qywOR\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16684574",
+-       },
+-     ],
++     [],
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_2DIQuRXhWwyJ8YdeC4Csr-mb\",\"account_id\":\"acct_gHLtoWjB_6N4ixODCtHejKQm\"}",
+          "xmin": "16684567",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -5,30 +5,12 @@
+      "status": "not_due",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_zevSiB6VeO-0ktMbfJeBesMe\",\"account_id\":\"acct_4upmM8ctJzeqpsqo2nybuxWx\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16684998",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_zevSiB6VeO-0ktMbfJeBesMe\",\"account_id\":\"acct_GzRs3u43N904DguOQ4NSig-d\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16684984",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_zevSiB6VeO-0ktMbfJeBesMe\",\"account_id\":\"acct_4upmM8ctJzeqpsqo2nybuxWx\"}",
+-         "xmin": "16684998",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_zevSiB6VeO-0ktMbfJeBesMe\",\"account_id\":\"acct_GzRs3u43N904DguOQ4NSig-d\"}",
+-         "xmin": "16684984",
+-       },
+-     ],
++     [],
++     [],
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_zevSiB6VeO-0ktMbfJeBesMe\",\"announced_a\":1,\"announced_b\":1}",
+          "xmin": "16684998",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -5,36 +5,13 @@
+      "status": "not_due",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"account_id\":\"acct_0R2pgrsmf9j0ADag10Ysyr3_\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16685560",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"account_id\":\"acct_mXHcYmYzbWIlI0kecVjBkhzi\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16685568",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"account_id\":\"acct_0R2pgrsmf9j0ADag10Ysyr3_\"}",
+-         "xmin": "16685560",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"account_id\":\"acct_mXHcYmYzbWIlI0kecVjBkhzi\"}",
+-         "xmin": "16685568",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"announced_a\":1,\"announced_b\":1}",
+-         "xmin": "16685568",
+-       },
+-     ],
++     [],
++     [],
++     [],
+      [
+        {
+          "row": "{\"id\":\"fshp_A57Gg70NWmbLPIsDZpoqJfuq\",\"account_a\":\"acct_0R2pgrsmf9j0ADag10Ysyr3_\",\"account_b\":\"acct_mXHcYmYzbWIlI0kecVjBkhzi\",\"since\":\"2026-12-27T10:14:55.892955+00:00\",\"warmed_up_at\":\"2026-12-28T11:14:55.986+00:00\",\"removed_at\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":null,\"opener_prompt_id\":null,\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+          "xmin": "16685568",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:400:8
+    398|     const result = await eraseConsentStep(pool, id, await era());
+    399|     expect({ moved, result, rows: await everything(id) })
+    400|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    401|     await gone(id);
+    402|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 14 skipped (20)
+   Start at  06:14:44
+   Duration  32.75s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,5 @@
+FAULT baseDoor | 234 turns in 18096 ms | load 11.9 to 11.3 on 16 processors
+door viewer | median ms old erased never1 never2 | median difference inside a turn, first half / second half / share of turns above 0
+token caller | 4.32 3.11 2.98 3.05 | never1-never2 0.031 / -0.104 / 48 % | erased-never1 0.110 / 0.075 / 54 % | old-never1 1.202 / 1.178 / 83 % | old-erased 0.986 / 1.223 / 79 %
+token callee | 4.42 2.91 2.88 3.12 | never1-never2 -0.179 / -0.021 / 47 % | erased-never1 0.181 / -0.048 / 53 % | old-never1 1.510 / 1.089 / 86 % | old-erased 1.356 / 0.990 / 84 %
+token stranger | 3.13 2.96 3.04 2.78 | never1-never2 0.168 / 0.094 / 53 % | erased-never1 0.134 / 0.076 / 56 % | old-never1 0.118 / 0.143 / 56 % | old-erased 0.118 / 0.122 / 55 %

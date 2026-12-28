@@ -1,0 +1,40 @@
+read caller old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read caller erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read caller never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+  => THE SAME LIST
+read callee old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read callee erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read callee never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+  => THE SAME LIST
+read stranger old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read stranger erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+read stranger never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.*, CASE WHEN c.kind = 'friend' 
+  => THE SAME LIST
+token caller old: 7 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; SELECT c.*, (c.kind <> 'friend' OR EXIST ;; ROLLBACK
+token caller erased: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+token caller never: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+  => NOT THE SAME LIST
+token callee old: 7 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; SELECT c.*, (c.kind <> 'friend' OR EXIST ;; ROLLBACK
+token callee erased: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+token callee never: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+  => NOT THE SAME LIST
+token stranger old: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+token stranger erased: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+token stranger never: 6 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; BEGIN ISOLATION LEVEL REPEATABLE READ RE ;; SELECT c.caller, c.callee, c.state, c.ac ;; ROLLBACK
+  => THE SAME LIST
+end caller old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end caller erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end caller never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+  => THE SAME LIST
+end callee old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end callee erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end callee never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+  => THE SAME LIST
+end stranger old: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end stranger erased: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+end stranger never: 4 statements: BEGIN READ ONLY; SET LOCAL statement_tim ;; SELECT account_id AS "accountId", expire ;; ROLLBACK ;; SELECT c.state, c.caller, c.callee, (c.k
+  => THE SAME LIST
+read caller, PostgreSQL's own ms, median: old 0.771, erased 0.596, never 0.628
+token caller, PostgreSQL's own ms, median: old 0.473, erased no such statement, never no such statement
+end caller, PostgreSQL's own ms, median: old 0.610, erased 0.501, never 0.395
+lists that differ: 2 of 9

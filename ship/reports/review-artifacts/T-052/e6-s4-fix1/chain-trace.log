@@ -1,0 +1,90 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE","pids":[1273650,1273638,0],"waits":[{"pid":1273638,"blockers":[1273650],"query":"UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revis"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE","pids":[1273650,1273638,1273658],"waits":[{"pid":1273638,"blockers":[1273650],"query":"UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revis"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE","pids":[1273650,1273638,1273658],"waits":[{"pid":1273638,"blockers":[1273650],"query":"UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revis"},{"pid":1273658,"blockers":[1273638],"query":"SELECT pg_advisory_xact_lock($1, $2)"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE","pids":[1273656,1273661,1273650],"waits":[{"pid":1273661,"blockers":[1273656],"query":"UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revis"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE","pids":[1273656,1273661,1273650],"waits":[{"pid":1273650,"blockers":[1273661],"query":"SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE"},{"pid":1273661,"blockers":[1273656],"query":"UPDATE friendships f SET consent_confirmed_revision_a = NULL, consent_confirmed_revis"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"LOCK TABLE blocks IN EXCLUSIVE MODE","pids":[1273661,0,1273658],"waits":[{"pid":1273661,"blockers":[1273656],"query":"INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"LOCK TABLE blocks IN EXCLUSIVE MODE","pids":[1273661,0,1273658],"waits":[{"pid":1273658,"blockers":[1273661],"query":"SELECT pg_advisory_xact_lock($1, $2)"},{"pid":1273661,"blockers":[1273656],"query":"INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker"}]}
+
+stdout | src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+{"hold":"LOCK TABLE blocks IN EXCLUSIVE MODE","pids":[1273661,0,1273658],"waits":[{"pid":1273661,"blockers":[1273656],"query":"INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker"}]}
+
+ ❯ src/safety/erase/consent-step.test.ts (20 tests | 1 failed | 19 skipped) 4705ms
+   ❯ eraseConsentStep (T-052 S4) (20)
+     × goes before or after a second block and a notice job without a deadlock, and nothing comes back 4704ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back
+AssertionError: expected 0 to be greater than 0
+ ❯ src/safety/erase/consent-step.test.ts:223:29
+    221|   const gone = async (id: string) => {
+    222|     await drain(id);
+    223|     expect([await counts(id), await work(id)]).toEqual([NONE, false]);
+       |                             ^
+    224|   };
+    225|
+ ❯ Object.whileHeld src/test-call-ends.ts:96:13
+ ❯ inOrder src/safety/erase/consent-step.test.ts:213:17
+ ❯ src/safety/erase/consent-step.test.ts:243:12
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/safety/erase/consent-step.test.ts:217:9
+ ❯ Object.whileHeld src/test-call-ends.ts:96:7
+ ❯ inOrder src/safety/erase/consent-step.test.ts:213:17
+ ❯ src/safety/erase/consent-step.test.ts:243:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ lockPairKeys src/db.ts:277:3
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:60:5
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 104, severity: 'ERROR', code: '55P03', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+This error originated in "src/safety/erase/consent-step.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "goes before or after a second block and a notice job without a deadlock, and nothing comes back". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+     Errors  1 error
+   Start at  06:10:07
+   Duration  6.17s (tests 78%, transform 15%, import 7%)
+

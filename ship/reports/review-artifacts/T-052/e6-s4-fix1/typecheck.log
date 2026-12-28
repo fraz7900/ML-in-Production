@@ -1,0 +1,24 @@
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/safety/erase/consent-step.test.ts(210,30): error TS2345: Argument of type '({ processID }: PoolClient & { processID: number; }) => void' is not assignable to parameter of type '(client: PoolClient) => void'.
+  Types of parameters '__0' and 'client' are incompatible.
+    Type 'PoolClient' is not assignable to type 'PoolClient & { processID: number; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Property 'processID' is missing in type 'PoolClient' but required in type '{ processID: number; }'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

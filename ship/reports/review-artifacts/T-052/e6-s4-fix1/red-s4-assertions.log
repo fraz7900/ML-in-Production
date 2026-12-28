@@ -1,0 +1,332 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/consent-step.test.ts (20 tests | 8 failed | 12 skipped) 15731ms
+   ❯ eraseConsentStep (T-052 S4) (20)
+     × rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 2479ms
+     × rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 1816ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 1297ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 1563ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 2523ms
+     × rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 1434ms
+     × accepts t as the outer friendship alias 1391ms
+     × ignores an unrelated lock chain 3224ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,24 +1,15 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "erased",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_6RRh5F2FlfJkHU8dl1XJSz3f\",\"account_id\":\"acct_HqUI2TBlLljUmVdb12dmY5Nk\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592056",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_6RRh5F2FlfJkHU8dl1XJSz3f\",\"account_id\":\"acct_PGh_dG_-bqVq_gqh6SDAhJQt\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592053",
+-       },
+-     ],
++     [],
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_6RRh5F2FlfJkHU8dl1XJSz3f\",\"account_id\":\"acct_HqUI2TBlLljUmVdb12dmY5Nk\"}",
+          "xmin": "16592056",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,34 +1,16 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "erased",
+    },
+    "rows": [
++     [],
++     [],
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_rGn-YVdmmZHMFCeyVplxLM_e\",\"account_id\":\"acct_mfPh1Urn2fez7pMqMGLZosG0\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592268",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_rGn-YVdmmZHMFCeyVplxLM_e\",\"account_id\":\"acct_s5UsGlPq4G8LSxl1AEouCxjT\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592261",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_rGn-YVdmmZHMFCeyVplxLM_e\",\"account_id\":\"acct_mfPh1Urn2fez7pMqMGLZosG0\"}",
+-         "xmin": "16592268",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_rGn-YVdmmZHMFCeyVplxLM_e\",\"account_id\":\"acct_s5UsGlPq4G8LSxl1AEouCxjT\"}",
+-         "xmin": "16592261",
+-       },
+-     ],
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_rGn-YVdmmZHMFCeyVplxLM_e\",\"announced_a\":1,\"announced_b\":1}",
+          "xmin": "16592268",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,40 +1,17 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "erased",
+    },
+    "rows": [
+      [],
+      [],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"account_id\":\"acct_19TtE73-0z3qN88hUNvqzobL\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592435",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"account_id\":\"acct_4fJkEtweZqid9pCxACwShJ5y\",\"own_version\":0,\"write_stamp\":1,\"confirmed_revision\":null,\"confirmed_value\":null,\"generation\":0,\"reply_seen_a\":null,\"reply_seen_b\":null}",
+-         "xmin": "16592437",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"account_id\":\"acct_19TtE73-0z3qN88hUNvqzobL\"}",
+-         "xmin": "16592435",
+-       },
+-       {
+-         "row": "{\"friendship_id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"account_id\":\"acct_4fJkEtweZqid9pCxACwShJ5y\"}",
+-         "xmin": "16592437",
+-       },
+-     ],
+-     [
+-       {
+-         "row": "{\"friendship_id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"announced_a\":1,\"announced_b\":1}",
+-         "xmin": "16592437",
+-       },
+-     ],
++     [],
++     [],
++     [],
+      [
+        {
+          "row": "{\"id\":\"fshp_q3aLCzD9VPXP262jQgUPztmG\",\"account_a\":\"acct_19TtE73-0z3qN88hUNvqzobL\",\"account_b\":\"acct_4fJkEtweZqid9pCxACwShJ5y\",\"since\":\"2026-12-27T10:00:24.124297+00:00\",\"warmed_up_at\":\"2026-12-28T11:00:24.147+00:00\",\"removed_at\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":null,\"opener_prompt_id\":null,\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+          "xmin": "16592437",
+        },
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [],
+      [],
+      [
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [
+        {
+          "row": "{\"friendship_id\":\"fshp_gxwufKzjQ9FgNeh1L_kITxlj\",\"account_id\":\"acct_1RHAT-DG1c3fi-UizLywHxN6\",\"writer\":\"d2065ce4-8753-6199-5f78-5bd40e02bb35\",\"op\":\"7f9e7ef3-c67f-da5d-9a0a-71ba6e2a8b93\"}",
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0)
+AssertionError: expected { moved: true, result: { …(2) }, …(1) } to deeply equal { moved: true, result: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "moved": true,
+    "result": {
+      "deleted": 0,
+-     "status": "not_due",
++     "status": "nothing_left",
+    },
+    "rows": [
+      [],
+      [
+        {
+
+ ❯ src/safety/erase/consent-step.test.ts:388:8
+    386|     const result = await eraseConsentStep(pool, id, await era());
+    387|     expect({ moved, result, rows: await everything(id) })
+    388|       .toEqual({ moved: true, result: { status: "not_due", deleted: 0 …
+       |        ^
+    389|     await gone(id);
+    390|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+AssertionError: expected error: column t.id does not exist { …(15) } to deeply equal [ { work: true } ]
+
+- Expected:
+[
+  {
+    "work": true,
+  },
+]
+
++ Received:
+error {
+  "message": "column t.id does not exist",
+  "length": 203,
+  "name": "error",
+  "severity": "ERROR",
+  "code": "42703",
+  "detail": "There is a column named \"id\" in table \"t\", but it cannot be referenced from this part of the query.",
+  "hint": undefined,
+  "position": "69",
+  "internalPosition": undefined,
+  "internalQuery": undefined,
+  "where": undefined,
+  "schema": undefined,
+  "table": undefined,
+  "column": undefined,
+  "dataType": undefined,
+  "constraint": undefined,
+  "file": "parse_relation.c",
+  "line": "3704",
+  "routine": "errorMissingColumn",
+}
+
+ ❯ src/safety/erase/consent-step.test.ts:396:20
+    394|     const result = await sql(`SELECT ${consentEraseWorkSql("t")} AS wo…
+    395|       .catch((error: unknown) => error);
+    396|     expect(result).toEqual([{ work: true }]);
+       |                    ^
+    397|   });
+    398|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/consent-step.test.ts:413:38
+    411|       second = two.query(lock);
+    412|       await expect.poll(waiting).toBe(2);
+    413|       expect(await chained(0, 0, 0)).toBe(0);
+       |                                      ^
+    414|     } finally {
+    415|       await holder.query("ROLLBACK"); await first;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 12 skipped (20)
+   Start at  06:00:17
+   Duration  17.41s (tests 91%, transform 6%, import 3%)
+

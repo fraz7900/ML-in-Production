@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/consent-step.test.ts (20 tests | 8 failed | 12 skipped) 40ms
+   ❯ eraseConsentStep (T-052 S4) (20)
+     × rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 17ms
+     × rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 4ms
+     × rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 2ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 3ms
+     × rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 2ms
+     × rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 3ms
+     × accepts t as the outer friendship alias 3ms
+     × ignores an unrelated lock chain 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/safety/erase/consent-step.test.ts:34:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0)
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/safety/erase/consent-step.test.ts:39:54
+     37|   });
+     38|   afterEach(async () => {
+     39|     try { await app.close(); } finally { await suite.close(); }
+       |                                                      ^
+     40|   });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 12 skipped (20)
+   Start at  05:57:54
+   Duration  1.74s (transform 71%, import 26%, tests 3%)
+
