@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1) 337ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (2) 294ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (3) 216ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (4) 229ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (5) 302ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (6) 224ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (7) 220ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (8) 505ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (9) 447ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (10) 301ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (11) 239ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (12) 273ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (13) 225ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (14) 275ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (15) 302ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (16) 302ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (17) 282ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (18) 373ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (19) 297ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (20) 332ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (21) 429ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22) 317ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23) 272ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24) 316ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25) 382ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (26) 301ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (27) 280ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (28) 399ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (29) 285ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (30) 359ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (31) 276ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (32) 393ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (33) 227ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (34) 268ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (35) 311ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (36) 255ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (37) 258ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (38) 265ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (39) 217ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (40) 205ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (41) 214ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (42) 264ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (43) 293ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (44) 228ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (45) 297ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (46) 254ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (47) 262ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (48) 279ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (49) 226ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (50) 255ms
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+
+ Test Files  1 passed (1)
+      Tests  50 passed | 40 skipped (90)
+   Start at  21:06:12
+   Duration  21.02s (tests 89%, transform 7%, import 4%)
+

@@ -1,0 +1,31 @@
+{
+  "head": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "verdict": "PASS",
+  "summary": "PASS. Opus, T-052 T1, round 2, delta 8db07ae8..09bc5e81. 961, 970 (= 1000), 971, 1001, 972 (= 1002), 973 and 974 are fixed. No request form gives a 500 when the pair ends or is erased during a wait: 14 request forms at the pair key in three states of erasing, 14 behind a queued real block, 9 at the era row, and 10 row waits under the key, where the erasing side had to wait for the request. The 404 of the last terminal look appears only when the call row is gone. One MINOR about test coverage.",
+  "previous": {
+    "F-T-052-961": "fixed",
+    "F-T-052-970": "fixed",
+    "F-T-052-1000": "fixed",
+    "F-T-052-971": "fixed",
+    "F-T-052-1001": "fixed",
+    "F-T-052-972": "fixed",
+    "F-T-052-1002": "fixed",
+    "F-T-052-973": "fixed",
+    "F-T-052-974": "fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-052-1090",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/consent/v3.ts",
+      "line": 195,
+      "title": "No test covers the 500 of the v3 confirm, nor that the 500 of the old PUT saves nothing",
+      "evidence": "[missing context] The fix brief asked for one test per route family, and the three tests cover v3 GET, v3 PUT and v1 PUT. With a quiet 404 put back only in confirmOrdered, the consent and v3 confirm cases of the T1 file stay green (fault confirmQuiet, loaded, 6 passed); no other test file deletes an owner or notice row. The v1 PUT case checks the reply, not that the switch and the stamps are unchanged. The code is right in both places: probe P4 gets 500 for v3 confirm on an open pair and 404 on an ended one, and finds consent and stamps unchanged after the 500 of v1 and v2.",
+      "test": "data/t052-t1r2-o: node lanes.mjs faults (f-confirmQuiet.log); node run.mjs pC PROBE=probe.ts -- -t \"P4 \"",
+      "decision": null
+    }
+  ]
+}

@@ -32,3 +32,5 @@ The three original tests failed on missing captured/backfilled values before the
 Initial scoped run: 1,513 tests passed and four older fixtures failed. The approved updates above keep their existing assertions.
 
 The four updated files then passed all 20 tests. Typecheck and lint passed after the fixture updates. The three fault runs and the scoped command are in `data/t052-s2a/`. The full backend suite was left to the orchestrator. The assigned test database was dropped.
+
+Ordinary merge `261365b040b1d190336c1ce281785406534dbad4` brings in the pushed S1 catalog repair `3d222b2a0163f5b3285c9e398f83dc91840ee349`. The merged branch passed all 60 checks in the eight map, route, staff and migration test files listed in `check-merge.sh`. Typecheck and lint passed at the merged head.

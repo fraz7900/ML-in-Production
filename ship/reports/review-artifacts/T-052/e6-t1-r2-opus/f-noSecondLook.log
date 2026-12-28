@@ -1,0 +1,158 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED FAULT noSecondLook in friends.ts
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent 435ms
+   → expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT rechecks under the key and rejects the ended friendship before reading erased consent 313ms
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent 345ms
+   → expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT rechecks under the key and rejects the ended friendship before reading erased consent 411ms
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent 405ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent 2407ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent 2207ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent 2237ms
+   → expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1)
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent
+AssertionError: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   200,
++   "{\"friendshipId\":\"fshp_M9uCibJZifTbiSruAY2xiEGY\",\"mine\":false,\"mutual\":false,\"warmedUp\":false}",
+  ]
+
+ ❯ eraseWhileWaiting src/t1-ended-pair.test.ts:208:25
+    206|       };
+    207|     }, () => ask(route, viewer, id), () => remove());
+    208|     expect(wire(reply)).toEqual(missing);
+       |                         ^
+    209|   };
+    210|   it.each(routes)("%s answers 404 when its friendship vanishes during …
+ ❯ src/t1-ended-pair.test.ts:214:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent
+AssertionError: expected [ 200, …(1) ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   200,
++   "{\"friendshipId\":\"fshp_5a0nuSH2Ya-BbjkGbqxxa0mZ\",\"mine\":false,\"mutual\":false,\"warmedUp\":false,\"receipt\":\"cr1_I3HjZso-TH5iMpUqZm5dE1AKazthaREiy7_yM4aTOi6xpRl0K4cEgRriOIvsJbNGcfLLG0xxcSYQi-tN4AjPImK0JwYa6-CRP96hq_4D3mPKo1wCs6cL6-LlRshgKEbI3WF0eMglXrtLPmK2i_mMutdgT9QHJB2EELhLSExjMK6RlVoXbBY9_pn1N3YA-WP0qY4hCrvVXC0HOyY3d56XZrDhkBZwRn0juu29WRGYzKKq5IQ5N4n-0j__nT7rZNlKMNterbDNpM87l4qVyoGNHbime1sLlFqBu871txaHLMLRsHrMl1UcmpJMaz704ASlQlWHUEtthU_8Erzr2HZPSw\"}",
+  ]
+
+ ❯ eraseWhileWaiting src/t1-ended-pair.test.ts:208:25
+    206|       };
+    207|     }, () => ask(route, viewer, id), () => remove());
+    208|     expect(wire(reply)).toEqual(missing);
+       |                         ^
+    209|   };
+    210|   it.each(routes)("%s answers 404 when its friendship vanishes during …
+ ❯ src/t1-ended-pair.test.ts:214:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   409,
++   "{\"error\":\"conflict\"}",
+  ]
+
+ ❯ eraseWhileWaiting src/t1-ended-pair.test.ts:208:25
+    206|       };
+    207|     }, () => ask(route, viewer, id), () => remove());
+    208|     expect(wire(reply)).toEqual(missing);
+       |                         ^
+    209|   };
+    210|   it.each(routes)("%s answers 404 when its friendship vanishes during …
+ ❯ src/t1-ended-pair.test.ts:214:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   500,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ eraseWhileWaiting src/t1-ended-pair.test.ts:208:25
+    206|       };
+    207|     }, () => ask(route, viewer, id), () => remove());
+    208|     expect(wire(reply)).toEqual(missing);
+       |                         ^
+    209|   };
+    210|   it.each(routes)("%s answers 404 when its friendship vanishes during …
+ ❯ src/t1-ended-pair.test.ts:214:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed | 33 skipped (41)
+   Start at  21:07:26
+   Duration  12.87s (tests 92%, transform 6%, import 2%)
+

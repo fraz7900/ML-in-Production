@@ -1,0 +1,266 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > counts a deadlock made on purpose 1018ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a hang-up: one end, one event for each person, no deadlock 1613ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside an accept: one end, one event for each person, no deadlock 6535ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the ring sweep: one end, one event for each person, no deadlock 7721ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside the clean-up pass: one end, one event for each person, no deadlock 1580ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block beside a third person's call: one end, one event for each person, no deadlock 7855ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a hang-up: one end, one event for each person, no deadlock 1478ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside an accept: one end, one event for each person, no deadlock 5228ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the ring sweep: one end, one event for each person, no deadlock 5996ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the clean-up pass: one end, one event for each person, no deadlock 1839ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a third person's call: one end, one event for each person, no deadlock 8754ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside a block: one end, one event for each person, no deadlock 629ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the loop beside the 30-second loop: one end, one event for each person, no deadlock 816ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a hang-up: one end, one event for each person, no deadlock 1980ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside an accept: one end, one event for each person, no deadlock 6630ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the ring sweep: one end, one event for each person, no deadlock 3539ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the clean-up pass: one end, one event for each person, no deadlock 1989ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a third person's call: one end, one event for each person, no deadlock 8900ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a block: one end, one event for each person, no deadlock 2176ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the 30-second loop: one end, one event for each person, no deadlock 2786ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a second registration of the same phone: one end, one event for each person, no deadlock 2546ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside the must-end loop: one end, one event for each person, no deadlock 2073ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > the closing beside a clean-up that holds the row: it skips the call, and the loop ends it once 94ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a clean-up beside the closing that holds the row: it waits, then closes the room of the ended call 155ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a hang-up that queues before the loop: the call ends as hangup 84ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a hang-up that queues after the loop: the call ends as staff 85ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block that comes before the loop skips the held row and is stored at once; the loop ends the call 75ms
+ ✓ src/calls-end-races.test.ts > T-041 S5 a block and the loop beside the other writers (requires compose) > a block that queues after the loop: the call ends as staff 89ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > refuses a new call with one answer and the same statements for every id, before anything about a pair 1861ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 918ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > gives no token, asks LiveKit nothing for it, and refuses the join 479ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > makes no room for an accepted call whose room is still missing 450ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > opens no room for an accepted practice call while practice is switched off 89ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a ringing call be left by decline 195ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a ringing call be left by cancel 205ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a accepted call be left by end 192ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > lets a ring run out with no missed-call push 250ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > ends friend calls in the loop when they are off, and leaves practice, which is on 329ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > ends practice calls in the loop when practice is off, and leaves friend calls, which are on 179ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > has a script that reaches a room, a token and a ring while calls are on 3336ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > leads from no route to a room, a token or a ring with both kinds off 3699ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > gives a practice call its room, its token and its join while friend calls are off 168ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 2156ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is on when unsaid in development 10ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is on when unsaid in test 8ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is off and marked missing when unsaid in staging 9ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is off and marked missing when unsaid in production 5ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of staging with a fixed code when unsaid 2812ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of production with a fixed code when unsaid 2516ms
+ ✓ src/calls-s3b-1642.test.ts > F-T-029-1642 (requires compose; YAARIAN_DB_TESTS=0 skips) > 1642 a concurrent end that read accepted must not pin P while waiting on committed cleanup 455ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 6649ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall) 2428ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked 2399ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status 2460ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c) 2856ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03 2541ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait 4339ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint 343ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key 244ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it 256ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin 333ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing 326ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it) 291ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint 353ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes 307ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes 317ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes 281ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it 323ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused 2255ms
+ ✓ src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks 259ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a block beside the ring sweep, which has written the row and not committed: one ending 586ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a block beside a hang-up that waits for the held row: the hang-up's ending, one only 463ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a held row: the block is stored and says nothing to the other; then an accepted call reads as a hang-up 796ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a held row: the block is stored and says nothing to the other; then a ring blocked by its caller reads as a cancel 576ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a held row: the block is stored and says nothing to the other; then a ring blocked by its callee reads as a decline 782ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > [needs S5b] after the block the token is refused while the row is held, and so is the accept 792ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > test 9a: a block while a repair holds the row is stored at once, and the loop ends the call afterwards 5177ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > test 9b: a block behind the other's waiting hang-up gets through, as the repair lets go before DeleteRoom 4960ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > asks before every request of a close: with leave for k requests LiveKit gets k 68ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > no time left (a stale room): nothing asked, no attempt, a pause 47ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > no time left (a whole close): nothing asked, no attempt, a pause 37ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > no time left (a create not yet seen): nothing asked, no attempt, a pause 40ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > no time left (a ringing call): nothing asked, no attempt, a pause 287ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > counts the 4 s from the moment the row is taken, not from the wait for it 77ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > does not ask for DeleteRoom when the database's reply is 600 ms late 4277ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > does not ask for DeleteRoom when the signing is 600 ms late 4010ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a stale room: a request signed 3,499 ms after the reply goes out, one signed 3,500 ms after it does not 71ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a whole close: a request signed 3,499 ms after the reply goes out, one signed 3,500 ms after it does not 60ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a create not yet seen: a request signed 3,499 ms after the reply goes out, one signed 3,500 ms after it does not 63ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a stale room: removals out of time pause, also when the next signing fails 49ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a whole close: removals out of time pause, also when the next signing fails 37ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails 60ms
+ ✓ src/calls-held-row.test.ts > T-041 S5c2 a block and a held call row (requires compose) > an ended call's close is not cut off by the time it took 45ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the caller as that person's own act, told to the other person only 1324ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a ringing friend call, by the callee as that person's own act, told to the other person only 969ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the caller as that person's own act, told to the other person only 1034ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends an accepted friend call, by the callee as that person's own act, told to the other person only 1062ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the caller as that person's own act, told to the other person only 767ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > ends a practice call, by the callee as that person's own act, told to the other person only 768ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > expires a ring that ran out, and pushes no missed call to a closed callee 1068ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes one missed call to the callee of a closed caller whose ring ran out 890ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes no missed call to a closed callee when the sweep expires the held row later 940ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes a missed call exactly once when nobody is closed 872ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > still pushes the missed call to a suspended callee 845ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > pushes the missed call while the requests' pool is used up, and none to a closed callee 2283ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > takes the call's row only after the friend requests are ended 1177ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > does not wait for a held call row, and the loop ends that call 1160ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was when the handle of the new account is taken 1372ms
+ ✓ src/calls-closing.test.ts > T-041 S5c3 the closing of an account ends its call (requires compose) > leaves the call as it was, and tells nobody, when the commit fails after the call was ended 1506ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or blocks: the other person gets the same 1114ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or blocks: the other person gets the same 1582ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or blocks: the other person gets the same 1351ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or blocks: the other person gets the same 1174ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or blocks: the other person gets the same 586ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or blocks: the other person gets the same 632ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or closes the account: the other person gets the same 1276ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the callee declines or closes the account: the other person gets the same 1060ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the caller hangs up or closes the account: the other person gets the same 1921ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend call, the callee hangs up or closes the account: the other person gets the same 1749ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the caller hangs up or closes the account: the other person gets the same 1006ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call, the callee hangs up or closes the account: the other person gets the same 978ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the blocker's open friend request: the block also shows it as cancelled 736ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > practice call with the other person's open friend request: the block also shows it as declined 635ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the caller blocks reads like one that runs out by itself 2258ms
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:633001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > a ring that runs out as the callee blocks reads like one that runs out by itself 2284ms
+ ✓ src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > lets a hang-up try an untried room record once, and leaves a failed one to the loop 271ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12256ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > no pass at start; a tick asks, and after a close no tick asks, also while a hanging connection holds the close 128ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > a close of the app waits for the loop's pass that is under way 1095ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > with Redis not answering, a close before the answer leaves the loop unstarted 88ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the callee blocked: declined 217ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the caller blocked: cancelled 151ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when both blocked each other: cancelled 173ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the callee is suspended: declined 156ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the caller is banned: cancelled 186ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the callee is not declared adult: declined 175ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the callee's account is closed: declined 157ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when both are suspended: cancelled 168ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a ring ends when the callee blocked a suspended caller: declined 200ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the callee blocked, as blocked 60ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the caller blocked, as blocked 43ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the caller is suspended, as staff 43ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the callee is banned, as staff 55ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the callee's account is closed, as hangup 140ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the caller is restricted until cleared, as staff 75ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the callee is restricted for a while, as staff 44ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when the kind is switched off, as staff 31ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when a closed account beside a restriction, as hangup 36ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when a restriction while the kind is off, as staff 39ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a practice call ends when a block beside a suspension, as blocked 30ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > calls that may go on stay: no consent, no friendship, a past or other restriction, blocks of other people 388ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > an open call is not ended by the practice rules: it has no deadline and ends as lost, never as staff 30ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a cause that is gone under the locks ends nothing 40ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a cause that changed under the locks counts as it is then 180ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a call that ended after the list is left alone 53ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a cause that is gone under the locks ends nothing, beside a call that must end 78ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a held row is skipped without a failure, the next one ends in the same pass, and the held one comes again 329ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > one call that fails does not stop the next one, and the pass reports it 70ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > one pass ends 51 calls, over three pages, with one connection at a time 1129ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a failing call and a held row are tried once in a pass and keep nobody out 900ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > 25 calls that fail do not keep a 26th out of their pass, and the next pass starts at the beginning 825ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a stop between two pages ends the pass with no further call 586ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a database that is down between two pages ends the pass with no further call 494ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > never two passes at once: a tick during a pass begins none 4ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > with LiveKit silent a pass ends, also for a call whose time is over and a ring that ran out 160ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > after the stop no new call is begun 57ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a pass that hangs is never joined by a second one, and the close waits for it 2ms
+ ✓ src/calls-must-end.test.ts > T-041 S5c1 the loop ends what may not go on (requires compose) > a kind whose switch row is missing counts as off; a friend call does not care 192ms
+ ✓ src/calls-s3a-round1.test.ts > 1641 first mint and create must serialize without deadlock 1683ms
+ ✓ src/calls-s3a-round1.test.ts > 1641 first mint and report must serialize without deadlock 1555ms
+ ✓ src/calls-s3a-round1.test.ts > 1641 first mint and join must serialize without deadlock 2124ms
+ ✓ src/calls-s3a-round1.test.ts > 1641 first mint and end must serialize without deadlock 4209ms
+ ✓ src/calls-s3a-round1.test.ts > 1643 socket ring authorization holds A,A,P before waiting on the recipient session 2137ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a staff cause on a ringing call, concerning callee: declined 533ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a staff cause on a ringing call, concerning caller: cancelled 411ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a staff cause on a ringing call, concerning null: ended 327ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a staff cause on a practice call, concerning callee: ended 47ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a staff cause on a practice call, concerning null: ended 51ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > closeRoom: a ringing call keeps its clean-up record, and only `now` closes behind the commit 389ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > closeRoom: a accepted call keeps its clean-up record, and only `now` closes behind the commit 514ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > closeRoom: a practice call keeps its clean-up record, and only `now` closes behind the commit 83ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > closeRoom: a ring run out call keeps its clean-up record, and only `now` closes behind the commit 616ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > closeRoom: a past its end call keeps its clean-up record, and only `now` closes behind the commit 71ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a ring that runs out between the look and the write is expired, one missed call (now) 240ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a ring that runs out between the look and the write is expired, one missed call (later) 255ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > finishCall without a cause records a practice call as lost 32ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > cancel of a ring that runs out under the request still answers 409 ring_expired 1250ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > decline of a ring that runs out under the request still answers 409 ring_expired 1259ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block on a ringing call records it 226ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block on a accepted call records it 231ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block on a practice call records it 48ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block on a ring run out call records it 183ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block on a past its end call records it 53ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block ends the other's talk request of the pair 49ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block ends an overdue talk request of the pair 39ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block ends the blocker's own talk request of the pair 40ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block ends a future-stamped talk request of the pair 32ms
+ ✓ src/calls-end.test.ts > T-041 S5a one way to end a call (requires compose) > a block leaves the pair's closed talk request and both people's requests with third people as they were 84ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: while the call lives, every cause refuses the token with one and the same reply 1711ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: while it rings, every cause refuses the accept with one and the same reply 1066ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: the callee's own setting stays named at the accept: receiving_off 176ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: the callee's own setting stays named at the accept: quiet_hours 162ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: before the first reading, own suspension reads suspended 186ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: before the first reading, the friend's suspension reads not_accepted 154ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: before the reading under the locks, own suspension reads suspended 153ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 5: before the reading under the locks, the friend's suspension reads not_accepted 165ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 4: after a hang-up the event arrives and the token answers while the clean-up is still held 229ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 4: after a block the event arrives and the token answers while the clean-up is still held 271ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 4: a token asked before a hang-up answers while the clean-up is still held 204ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > 4: a token asked before a block answers while the clean-up is still held 200ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > a ring that ran out reads ring_expired, also with: nothing 209ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > a ring that ran out reads ring_expired, also with: blocked 181ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > a ring that ran out reads ring_expired, also with: suspended 188ms
+ ✓ src/calls-end-neutral.test.ts > T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) > a block within the ring's time reads not_accepted, also when the token is asked after that time 189ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's chat to F completes 488ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's report of F completes 334ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-110: F's POST call with a previous accepted call, parked inside the occupied RPC > V's block of F completes 309ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > recheck under the locks and the POST warm-up edge (D-215 flag) > a previous call that turned accepted after the decision's probe is refused 409 conflict and left untouched 302ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > recheck under the locks and the POST warm-up edge (D-215 flag) > an accept of the pair's ringing call completes while F's POST waits on the warm-up edge write 340ms
+ ✓ src/calls-keyed-create.test.ts > T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102a: creation holds C X and F's OFF is parked behind it > the OFF commits after the call row exists, and the call stays live (an OFF never ends a call) 2196ms
+ ✓ src/calls-kind.test.ts > callDeadline (unit) > computes friend deadline, practice planned end, and 0 for open/unknown/missing time 1ms
+ ✓ src/calls-kind.test.ts > end_kind types (unit) > lets a stored row say legacy, which finishCall does not accept as a cause (F-T-041-645) 1ms
+ ✓ src/calls-kind.test.ts > withMarker (unit) > adds acceptedByThisSession on TalkCallView only when requested and accepted 1ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > answers 404, never 500, for a practice call without a planned end, and a stored end stays (F-T-041-641, 662) 211ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reads an open call and a call without a planned end as ended (F-T-041-642, 663) 53ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663) 2465ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > serves TalkCallView with D-112 marker rules and 404 for strangers 89ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > refuses accept, decline, cancel on practice calls with 409 conflict 116ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > provisions and settles a room for a practice row with valid 027 SID and nonce shapes 60ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > ends practice calls by planned end (time_up) and by block (blocked), freeing both people 593ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > expireCall passes lost for open/unknown/missing time and throws if UPDATE hits no row 17ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL) 228ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > ringing the same friend while a practice call is live leaves the practice call alone 108ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > reconcileAcceptedCalls keeps running later items after an overdue practice call 61ms
+ ✓ src/calls-kind.test.ts > T-041 S3b: practice and friend calls > deliverRing sends no ring event, missed push, or VoIP push for a practice call 20ms
+ ✓ src/calls-warmup-consumer.test.ts > F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) > an age-warm pair whose edge is not persisted rings the callee, accepts and mints like main 551ms
+ ✓ src/calls-warmup-consumer.test.ts > F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) > a cold pair is refused not_warmed_up by POST 188ms
+ ✓ src/calls-warmup-consumer.test.ts > F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) > a cold pair is refused not_warmed_up by accept of a ringing call 226ms
+ ✓ src/calls-warmup-consumer.test.ts > F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) > calls/** has no warmed_up_at read and calls warmUp (the edge writer) only in POST 4ms
+
+ Test Files  15 passed (15)
+      Tests  239 passed (239)
+   Start at  21:12:26
+   Duration  282.47s (tests 98%, import 1%)
+

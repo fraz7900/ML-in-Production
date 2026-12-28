@@ -1,0 +1,233 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED PROBE /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/t1-ended-pair.test.ts
+LOADED REV 27f2f444 calls/routes.ts
+LOADED REV 27f2f444 consent/routes.ts
+LOADED REV 27f2f444 friends.ts
+LOADED REV 27f2f444 consent/confirmation.ts
+LOADED REV 27f2f444 consent/facts.ts
+LOADED REV 27f2f444 consent/off.ts
+LOADED REV 27f2f444 consent/v3.ts
+LOADED REV 27f2f444 consent/ordering.ts
+ ↓ src/calls-off.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships
+ ↓ src/calls-off.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block
+ ↓ src/calls-off.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair
+ ↓ src/calls-off.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe
+ ↓ src/calls-off.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1) 378ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (2) 256ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (3) 222ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (4) 255ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (5) 295ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (6) 218ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (7) 237ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (8) 547ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (9) 407ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (10) 264ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (11) 271ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (12) 264ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (13) 269ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (14) 278ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (15) 297ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (16) 226ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (17) 275ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (18) 375ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (19) 372ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (20) 331ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (21) 427ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22) 307ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23) 294ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24) 397ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25) 381ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (26) 252ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (27) 367ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (28) 309ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (29) 403ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (30) 291ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (31) 399ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (32) 256ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (33) 220ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (34) 330ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (35) 231ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (36) 261ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (37) 278ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (38) 246ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (39) 184ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (40) 204ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (41) 247ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (42) 318ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (43) 225ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (44) 294ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (45) 283ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (46) 242ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (47) 281ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (48) 252ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (49) 246ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (50) 291ms
+   → expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ↓ src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ ↓ src/calls-off.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ ↓ src/calls-off.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ ↓ src/calls-off.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone
+ ↓ src/calls-off.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (2)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (3)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (4)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (5)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (6)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (7)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (8)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (9)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (10)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (11)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (12)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (13)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (14)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (15)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (16)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (17)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (18)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (19)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (20)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (21)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (26)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (27)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (28)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (29)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (30)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (31)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (32)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (33)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (34)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (35)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (36)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (37)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (38)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (39)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (40)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (41)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (42)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (43)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (44)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (45)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (46)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (47)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (48)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (49)
+ FAIL  src/calls-off.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (50)
+AssertionError: expected [ 409, '{"error":"conflict"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   409,
++   "{\"error\":\"conflict\"}",
+  ]
+
+ ❯ src/calls-off.test.ts:224:25
+    222|   });
+    223|
+    224|   it("ends friend calls in the loop when they are off, and leaves prac…
+       |                         ^
+    225|     await practiceSwitch(true);
+    226|     const ringing = await people.friendCall("ringing");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  50 failed | 40 skipped (90)
+   Start at  21:06:12
+   Duration  21.25s (tests 89%, transform 7%, import 4%)
+
