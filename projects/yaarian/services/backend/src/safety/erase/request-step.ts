@@ -8,8 +8,9 @@ import { raisedUseMarkSql, useMarkNeedsRaiseSql } from "./use-mark.js";
 
 const due = dueForRequestEraseSql("r");
 export const requestEraseWorkSql = `EXISTS (SELECT 1 FROM friend_requests r WHERE ${due})`;
-export const requestEraseLateSql = `EXISTS (SELECT 1 FROM friend_requests
-  WHERE expires_at <= statement_timestamp() - interval '60 hours')`;
+export const lateRequestSql = (request: string): string =>
+  `${request}.expires_at <= statement_timestamp() - interval '60 hours'`;
+export const requestEraseLateSql = `EXISTS (SELECT 1 FROM friend_requests r WHERE ${lateRequestSql("r")})`;
 
 const noDeletion = Symbol("request no longer due");
 const retryCodes = new Set(["55P03", "40P01", "57014"]);

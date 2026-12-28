@@ -28,13 +28,18 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
 export const receiptHashLeftSql = (account: string): string =>
   `EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = ${account} AND e.sign_in_hash IS NOT NULL)`;
 
+/** `erase check`: the sign-in hashes that the small clean should have taken an hour ago. */
+export const oldHashCountSql = `(SELECT count(*)::int FROM account_erasures
+  WHERE sign_in_hash IS NOT NULL AND sign_in_kept_until < clock_timestamp() - interval '1 hour')`;
+
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
-const requestUnknownSql = (request: string): string => `${request}.expires_at < ${eraseLineSql}`;
+const requestUnknownSql = (request: string, line = eraseLineSql): string => `${request}.expires_at < ${line}`;
 export const requestKnownSql = (request: string): string => `(${requestUnknownSql(request)}) IS NOT TRUE`;
-export const dueForRequestEraseSql = (request: string): string =>
-  `(${requestUnknownSql(request)} AND ${request}.expires_at <= statement_timestamp() - interval '48 hours')`;
+/** `line`, here and below: only `erase dry-run` gives another one than the stored line. */
+export const dueForRequestEraseSql = (request: string, line = eraseLineSql): string =>
+  `(${requestUnknownSql(request, line)} AND ${request}.expires_at <= statement_timestamp() - interval '48 hours')`;
 
 /**
  * True while a call is still known to the viewer (T-052 T2): not a friend call, or its pair is open for the viewer, or
@@ -52,10 +57,14 @@ export const callKnownSql = (call: string, viewer: string): string => {
  * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock
  * at that statement (T-052 F6c, F-T-052-598). Uses `statement_timestamp()` (STABLE). Reports stay `ended < line`.
  */
-export const dueForChatEraseSql = (friendship: string): string => {
+export const dueForChatEraseSql = (friendship: string, line = eraseLineSql): string => {
   const ended = endedForGoodAtSql(friendship);
-  return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
+  return `(${ended} < ${line} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
 };
+
+/** A chat that is late: the same for the word `erase_late` and for `erase check`. */
+export const lateChatSql = (friendship: string, hours: number): string => `(${friendship}.chat_erased_at IS NULL
+  AND ${endedForGoodAtSql(friendship)} < clock_timestamp() - interval '${hours} hours')`;
 
 /** When an account was deleted: the earlier of asked and closed. NULL means that it was not. */
 export const deletedAtSql = (account: string): string => `LEAST(
@@ -65,8 +74,8 @@ export const deletedAtSql = (account: string): string => `LEAST(
 
 // The deadline is 720 hours after the earlier end. Start 48 hours before it using both clocks.
 // Without the singleton line the scalar subquery is null, and nothing is selected.
-export const dueForProfileEraseSql = (account: string): string => `(${deletedAtSql(account)}
-  <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
+export const dueForProfileEraseSql = (account: string, line = "line"): string => `(${deletedAtSql(account)}
+  <= (SELECT LEAST(${line} + interval '48 hours', statement_timestamp()) - interval '672 hours'
       FROM erase_line WHERE id = 1))`;
 
 // T-052 S6b1: the narrowing asked before `ended`, which takes four look-ups for each row it is asked of. Every source of

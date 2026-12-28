@@ -155,7 +155,7 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
     const run = (args: string | string[], dbUrl = suite.config.DATABASE_URL) => spawnSync(
       process.execPath,
       ["--import", "tsx", CLI_PATH, ...(Array.isArray(args) ? args : [args])],
-      { env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
+      { env: { ...process.env, DEPLOY_ENV: "test", ERASING: "chats", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
     );
     try {
       const l = await people.person();
@@ -170,7 +170,8 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
 
       const dry = run("dry-run");
       expect(dry.status).toBe(0);
-      expect(dry.stdout.trim()).toBe("due_chats=1 due_messages=1");
+      expect(dry.stdout.trim().split("\n")[0]).toBe("due_chats=1 due_messages=1");
+      expect(dry.stdout).toContain("\nerasing=chats\n"); // the command's own setting reaches the report
       expect(dry.stdout).not.toContain("TOP_SECRET_CLI");
       expect(dry.stdout).not.toContain(d.accountId);
       expect(dry.stdout).not.toContain(d.handle);

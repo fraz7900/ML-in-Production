@@ -17,6 +17,12 @@ const SET_LOCK_TIMEOUT = `SET LOCAL lock_timeout = ${CHAT_ERASE_LOCK_TIMEOUT_MS}
 export const bareEraseWorkSql = (friendship: string): string => `EXISTS (SELECT 1 FROM accounts a
   WHERE a.id IN (${friendship}.account_a, ${friendship}.account_b) AND a.profile_erased_at IS NOT NULL)`;
 
+/** The bare row can go now: the condition the step deletes by. */
+export const bareNowSql = (friendship: string): string => `(${bareEraseWorkSql(friendship)}
+  AND ${friendship}.chat_erased_at IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = ${friendship}.id)
+  AND NOT ${consentEraseWorkSql(friendship)} AND NOT ${callEraseWorkSql(friendship)})`;
+
 export type BarePairResult = "deleted" | "nothing_left" | "waits";
 
 /** Deletes the bare row of one friendship when the profile of one of the two is erased and nothing hangs on the row. */
@@ -29,9 +35,7 @@ export async function eraseBarePairStep(pool: Pool, friendshipId: string): Promi
     // No consent era lock: this writes no consent state, and every writer of it holds these keys, so none is in flight.
     await lockPairKeys(db, [pair.account_a, pair.account_b], "exclusive");
     // The work of each step is asked of the rows, not of a step's word (F-T-052-1320). Nothing goes by a cascade.
-    const deleted = await db.query(`DELETE FROM friendships f WHERE f.id = $1 AND ${bareEraseWorkSql("f")}
-      AND f.chat_erased_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
-      AND NOT ${consentEraseWorkSql("f")} AND NOT ${callEraseWorkSql("f")}`, [friendshipId]);
+    const deleted = await db.query(`DELETE FROM friendships f WHERE f.id = $1 AND ${bareNowSql("f")}`, [friendshipId]);
     if (deleted.rowCount) return "deleted";
     return await one(db, "SELECT 1 FROM friendships WHERE id = $1", [friendshipId]) ? "waits" : "nothing_left";
   }, LIMITS);
@@ -56,6 +60,10 @@ const leftSql = (account: string): string => [
 export const accountEraseWorkSql = (account: string): string =>
   `(${account}.profile_erased_at IS NOT NULL AND ${account}.erased_at IS NULL)`;
 
+/** `erased_at` can be stamped now: the condition the step stamps by. */
+export const accountDoneSql = (account: string): string =>
+  `(${accountEraseWorkSql(account)} AND NOT (${leftSql(`${account}.id`)}))`;
+
 export type FinishResult = "erased" | "waits" | "not_due" | "already_done";
 
 /** Stamps `erased_at`, only when a count in the same statement finds nothing left of the account. */
@@ -64,7 +72,7 @@ export async function finishAccountStep(pool: Pool, accountId: string): Promise<
     await db.query(SET_LOCK_TIMEOUT);
     if (!await lockAccountForStatus(db, accountId)) return "not_due";
     const stamped = await db.query(`UPDATE accounts a SET erased_at = statement_timestamp()
-      WHERE a.id = $1 AND ${accountEraseWorkSql("a")} AND NOT (${leftSql("a.id")})`, [accountId]);
+      WHERE a.id = $1 AND ${accountDoneSql("a")}`, [accountId]);
     if (stamped.rowCount) return "erased";
     const account = await one<{ profile: boolean; done: boolean }>(db,
       "SELECT profile_erased_at IS NOT NULL AS profile, erased_at IS NOT NULL AS done FROM accounts WHERE id = $1",

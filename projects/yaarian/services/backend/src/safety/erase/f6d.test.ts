@@ -525,7 +525,8 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
 
       const dryOut: string[] = [];
       expect(await runEraseCommand(suite.pool, ["dry-run"], (s) => dryOut.push(s))).toBe(0);
-      expect(dryOut.join("\n")).toBe("due_chats=0 due_messages=0");
+      expect(dryOut[0]).toBe("due_chats=0 due_messages=0");
+      expect(dryOut.slice(3).join("\n")).not.toMatch(/=[1-9]/);
     } finally {
       await app.close();
       await suite.close();

@@ -136,7 +136,7 @@ describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 
       // CLI dry-run changes nothing and prints no id/name/text.
       const dryLines: string[] = [];
       expect(await runEraseCommand(suite.pool, ["dry-run"], (s) => dryLines.push(s))).toBe(0);
-      expect(dryLines.join("\n")).toBe("due_chats=2 due_messages=2");
+      expect(dryLines[0]).toBe("due_chats=2 due_messages=2");
 
       // CLI check sees 2 due, 1 late (>60h), exits 1, prints no id/name/text.
       const checkLines: string[] = [];
