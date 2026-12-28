@@ -6,6 +6,7 @@ import type { PoolClient } from "pg";
 import { callDeadline, expireCall, lockCall } from "../calls/routes.js";
 import { dbNow, lockPairKeys, one, setStatementTimeout, transact, type Db } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
+import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
 import { openAttendance, RECORD_NEEDS_JOIN_TIME_MS } from "./attendance.js";
 import { joinRefusalReason, roomDecision } from "./eligibility.js";
@@ -50,12 +51,21 @@ export interface InboxRow {
 // means the probe describes an older generation and must be repeated (F-T-019-203).
 interface Generation { nonce: string | null; sid: string | null; provisioning: string | null; cleanup: boolean; state: string }
 
+const GENERATION = `c.room_nonce AS nonce, c.room_sid AS sid, c.state,
+  (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS provisioning,
+  EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleanup`;
+
 function readGeneration(db: Db, callId: string): Promise<Generation | undefined> {
-  return one<Generation>(db, `
-    SELECT c.room_nonce AS nonce, c.room_sid AS sid, c.state,
-      (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS provisioning,
-      EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleanup
-    FROM calls c WHERE c.id = $1`, [callId]);
+  return one<Generation>(db, `SELECT ${GENERATION} FROM calls c WHERE c.id = $1`, [callId]);
+}
+
+// A durable reference proves ownership even after deletion. Observe it and the call in the same statement.
+function readRoomCall(db: Db, name: string) {
+  return one<(Generation | { state: null }) & { known: boolean }>(db, `
+    SELECT ${GENERATION}, r.id IS NOT NULL AS known
+    FROM (VALUES ($1::text)) AS room(id)
+    LEFT JOIN calls c ON c.id = room.id
+    LEFT JOIN call_refs r ON r.id = room.id`, [name]);
 }
 
 const sameGeneration = (a: Generation, b: Generation) =>
@@ -78,6 +88,12 @@ async function otherPendingRemoval(db: Db, eventId: string, roomSid: string | nu
   return Boolean(await one(db, `SELECT 1 FROM livekit_inbox
     WHERE state = 'pending' AND work = 'remove' AND event_id <> $1 AND room_sid = $2 AND participant_sid = $3`,
   [eventId, roomSid, participantSid]));
+}
+
+async function markRemoval(db: Db, row: InboxRow): Promise<void> {
+  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await otherPendingRemoval(db, row.event_id, row.room_sid, row.participant_sid);
+  if (duplicate) await completeRow(db, row.event_id);
+  else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
 }
 
 // A live call whose present room is not its retained generation, with nothing pending, is stale (design 3).
@@ -151,9 +167,7 @@ async function decideUnderLock(db: PoolClient, deliver: Deliver, services: Servi
   // A sweep check for a participant whose removal is already pending adds no second item (F-T-019-7, F-T-019-2022).
   // Every decision commits its denial under this call lock, so the lookup cannot race another denial of the same call.
   // The removal itself is still attempted from the target in memory.
-  const duplicate = row.event_id.startsWith(SWEEP_EVENT_PREFIX) && await otherPendingRemoval(db, row.event_id, row.room_sid, row.participant_sid);
-  if (duplicate) await completeRow(db, row.event_id);
-  else await db.query("UPDATE livekit_inbox SET work = 'remove', retry_at = clock_timestamp() WHERE event_id = $1", [row.event_id]);
+  await markRemoval(db, row);
   return call.kind === "practice" ? { refusal: joinRefusalReason(decision, endedHere) } : "denied";
 }
 
@@ -180,29 +194,52 @@ export function firstRefusal(services: Pick<Services, "delivery">, { roomSid, pa
 // depends on another database read (F-T-019-1208).
 type Step =
   | { outcome: "allowed" | "ignored" | "done" | "pending" | "outdated" }
+  | { outcome: "close_erased"; roomName: string }
   | { outcome: "denied" | "removal"; target: RemovalTarget; refusal?: CallRefusalReason };
 
 const targetOf = (row: InboxRow): RemovalTarget =>
   ({ roomName: row.room_name, roomSid: row.room_sid, identity: row.identity, participantSid: row.participant_sid });
 
+// A join removes only its participant, so it also stores a room_started check that closes the room, one per room SID.
+// A finished one was ended by a probe that found no room of the name, and a room made again has another SID.
+async function queueErasedRoomClose(db: Db, row: InboxRow): Promise<void> {
+  const eventId = `eras_${createHash("sha256").update(row.room_sid).digest("hex")}`;
+  await db.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid)
+    VALUES ($1, 'room_started', floor(extract(epoch FROM clock_timestamp())), $2, $3) ON CONFLICT (event_id) DO NOTHING`,
+  [eventId, row.room_name, row.room_sid]);
+}
+
+async function decideErasedCall(db: Db, row: InboxRow): Promise<Step> {
+  if (row.kind === "room_started") return { outcome: "close_erased", roomName: row.room_name };
+  await queueErasedRoomClose(db, row);
+  await markRemoval(db, row);
+  return { outcome: "denied", target: targetOf(row) };
+}
+
+async function reclassifyMissingCall(db: Db, row: InboxRow): Promise<Step> {
+  const current = await readRoomCall(db, row.room_name);
+  if (!current?.known || current.state !== null) throw new JoinCheckError();
+  return decideErasedCall(db, row);
+}
+
 async function attempt(services: Services, eventId: string, deadline: number, phase: Phase): Promise<Step> {
   const { pool } = services;
   // The first reads are bounded like every later statement (F-T-019-1202).
-  const first = await transact(pool, async (db): Promise<{ step: Step } | { row: InboxRow; snapshot: Generation }> => {
+  const first = await transact(pool, async (db): Promise<{ step: Step } | { row: InboxRow; snapshot: Generation | null }> => {
     await limitWaits(db, deadline);
     const row = await one<InboxRow>(db, `SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid
       FROM livekit_inbox WHERE event_id = $1 AND state = 'pending'`, [eventId]);
     if (!row) return { step: { outcome: "done" } };
     if (row.work === "remove") return { step: { outcome: "removal", target: targetOf(row) } };
-    const snapshot = await readGeneration(db, row.room_name);
-    if (!snapshot) {
-      // A room that is no call in this database is none of our business, in both scopes: for M1 `exclusive` only asserts a
-      // dedicated LiveKit and orphan rooms are not cleaned up (design 4.4 is post-M1, D-188).
+    const found = await readRoomCall(db, row.room_name);
+    if (!found) throw new JoinCheckError();
+    if (found.state === null && !found.known) {
+      // An unknown name is out of scope even on a dedicated LiveKit (D-188).
       await limitWaits(db, deadline);
       await completeRow(db, eventId);
       return { step: { outcome: "ignored" } };
     }
-    return { row, snapshot };
+    return { row, snapshot: found.state === null ? null : found };
   }, {
     statementTimeoutMs: Math.max(0, Math.floor(deadline - joinClock.now())) + STATEMENT_SLACK_MS,
     beforeCommit: (result) => {
@@ -217,7 +254,8 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
   phase.checkDecisionTime();
   const { row, snapshot } = first;
   // A room_started for a call that is not accepted needs no probe: its room must go whatever it is (design 4.3).
-  const room = row.kind === "room_started" && snapshot.state !== "accepted" ? null : await probeRoom(services, row.room_name);
+  const room = !snapshot || (row.kind === "room_started" && snapshot.state !== "accepted")
+    ? null : await probeRoom(services, row.room_name);
   phase.checkDecisionTime();
   return change(pool, async (db, deliver): Promise<Step> => {
     await limitWaits(db, deadline);
@@ -225,18 +263,20 @@ async function attempt(services: Services, eventId: string, deadline: number, ph
       FROM livekit_inbox WHERE event_id = $1 AND state = 'pending' FOR UPDATE`, [eventId]);
     if (!locked) return { outcome: "done" };
     if (locked.work !== "check") return { outcome: "removal", target: targetOf(locked) };
+    if (!snapshot) return decideErasedCall(db, locked);
     // lockCall takes these locks in this order with no budget of its own, and a wait per statement could add up to
     // more than the budget (F-T-019-1201). Take them here, in lockCall's order and modes (A S, P S, then the call row FOR
     // UPDATE; no account row lock of any mode, T-029 S5d-1), each wait limited to what is left; lockCall then finds them
     // already held.
     const parties = await one<{ caller: string; callee: string }>(db, "SELECT caller, callee FROM calls WHERE id = $1", [locked.room_name]);
-    if (!parties) throw new JoinCheckError();
+    if (!parties) return reclassifyMissingCall(db, locked);
     const limit = () => limitWaits(db, deadline);
     await limit();
     await lockPairKeys(db, [parties.caller, parties.callee], "shared", limit);
     await limit();
-    await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
+    const call = await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
     await limit();
+    if (!call.rowCount) return reclassifyMissingCall(db, locked);
     const decide = locked.kind === "room_started" ? decideRoomStarted : decideUnderLock;
     const decided = await decide(db, deliver, services, locked, snapshot, room, deadline);
     if (typeof decided !== "string") return { outcome: "denied", target: targetOf(locked), refusal: decided.refusal };
@@ -276,6 +316,7 @@ export async function processInboxEvent(services: Services, eventId: string, con
     // A probe or database error, or the lock wait ran out (lock_timeout equals the remaining budget): not decided.
   }
   if (step === undefined || step.outcome === "outdated") throw new JoinCheckError();
+  if (step.outcome === "close_erased") return closeErasedRoom(services, eventId, step.roomName);
   if (!("target" in step)) return step.outcome;
   await carryOutRemoval(services, eventId, step.target, controls).catch(() => undefined);
   return "denied";
@@ -384,6 +425,21 @@ function recordWrite(services: Services, run: () => Promise<void>): Promise<void
   return waitForPhase(deadline, () => chain).catch(() => undefined);
 }
 
+// The reference permanently reserves this name. Work after the inbox transaction so retries or another server
+// can observe the same room while a request is in flight. Only a successful probe of absence completes the row.
+async function closeErasedRoom(services: Services, eventId: string, name: string): Promise<JoinOutcome> {
+  const absent = await waitForPhase(joinClock.now() + REMOVAL_PASS_BUDGET_MS, async (phase) => {
+    if (!await probeRoom(services, name)) return true;
+    phase.checkDecisionTime();
+    await services.media.close(name, []).catch(() => undefined);
+    phase.checkDecisionTime();
+    return await probeRoom(services, name) === null;
+  }).catch(() => false);
+  await recordWrite(services, () => recordStep(services, (db) =>
+    absent ? completeRow(db, eventId) : postpone(db, services, eventId)));
+  return absent ? "done" : "pending";
+}
+
 async function finishRemoval(db: Db, services: Services, eventId: string, target: RemovalTarget,
   result: Removal): Promise<void> {
   if (!result.done) return postpone(db, services, eventId);
@@ -408,7 +464,14 @@ async function removalAlreadyPending(db: PoolClient, item: FailClosedItem): Prom
     VALUES ($1, 'participant_joined', floor(extract(epoch FROM clock_timestamp())), 'remove', $2, $3, $4, $5)
     ON CONFLICT (event_id) DO UPDATE SET work = livekit_inbox.work RETURNING event_id`,
   [item.id, item.roomName, item.roomSid, item.identity, item.participantSid]);
-  await lockCall(db, item.roomName);
+  try {
+    await lockCall(db, item.roomName);
+  } catch (error) {
+    // A swept call may have been erased. Without its lock two such removals could each see the other and both end, so
+    // this one is kept: two rows for one participant do no harm, both end when the participant is gone.
+    if (!(error instanceof HttpError && error.status === 404 && error.code === "not_found")) throw error;
+    return false;
+  }
   return otherPendingRemoval(db, item.id, item.roomSid, item.participantSid);
 }
 
@@ -548,9 +611,14 @@ export async function retryInbox(services: Services, controls?: JoinControls,
   await pool.query(`DELETE FROM livekit_inbox WHERE state = 'done' AND completed_at < clock_timestamp() - interval '${COMPLETED_RETENTION}'`);
   // The targets are read once, here, and kept: a check that fails removes from them without another read
   // (F-T-019-1207).
-  const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at
+  // One check, seven removals, two checks, then the rest: a check never waits behind failing removals, and a removal
+  // waits for one check at most. Joins go before room_started, in the check places and in the rest, so an old erased
+  // room never takes the place of a join.
+  const { rows } = await pool.query<InboxRow>(`SELECT event_id, kind, work, room_name, room_sid, identity, participant_sid, received_at FROM (
+    SELECT *, row_number() OVER (PARTITION BY work ORDER BY kind = 'room_started', retry_at) AS place
     FROM livekit_inbox WHERE state = 'pending' AND retry_at <= clock_timestamp()
-    ORDER BY retry_at LIMIT 10`);
+  ) due ORDER BY CASE WHEN work = 'check' AND place = 1 THEN 0 WHEN work = 'remove' AND place <= 7 THEN 1
+    WHEN work = 'check' AND place <= 3 THEN 2 ELSE 3 END, kind = 'room_started', retry_at LIMIT 10`);
   for (const row of rows) await decideOrFailClosed(services, row, controls, retain);
 }
 

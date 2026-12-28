@@ -306,6 +306,8 @@ All LiveKit requests for provisioning and cleanup refuse redirects. Only a faile
 
 There is no other exit and no clock in any transition. `room_cleanup` holds the terminated calls whose room is still to be removed. A cleanup pass probes, deletes a record only on the transitions above, closes the room, and deletes the cleanup row only when the room is confirmed absent in that pass and no provisioning record remains. Every step is idempotent, and a restart simply repeats the pass. A record that stays uncertain backs off (at most 30 seconds between passes) and emits the fixed-code `room_cleanup_stuck` warning once. The same warning is raised once per record for an accepted call whose provisioning record stays uncertain, on the same `ROOM_CLEANUP_ALERT_ATTEMPTS` and `ROOM_CLEANUP_ALERT_AGE_SECONDS` thresholds (passes are counted in `room_provisioning.attempts`, age from `started_at`). While a record is fenced for a call, that call's end answers 503 for the request that queued it, a block answers 204, and a repeated block answers 204 without touching the rows. Only that call stays fenced; the pair can ring again.
 
+A room for an erased call is still owned through its retained `call_refs` ID, so the webhook and the enabled sweep retry closing it through the inbox until a probe confirms it is gone.
+
 ### Operator recovery
 
 When `room_cleanup_stuck` appears, list the stuck records:
@@ -345,6 +347,15 @@ UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id F
 Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+The room of an erased call is not in that view. If it stays, it is here:
+
+```sql
+SELECT room_name AS call_id, kind, work, attempts, received_at FROM livekit_inbox i
+WHERE state = 'pending' AND alerted AND NOT EXISTS (SELECT 1 FROM calls WHERE id = i.room_name) ORDER BY received_at;
+```
+
+Make LiveKit reachable, or delete the room `call_id` on the LiveKit server (that name is never used again); leave the row, which ends by itself at a later try.
 
 ### Practice calls: switching them on and off
 
