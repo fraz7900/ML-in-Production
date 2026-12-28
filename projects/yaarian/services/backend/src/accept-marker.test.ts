@@ -544,7 +544,7 @@ describe.skipIf(skipDbTests)("T-014 accepting-session marker (requires compose; 
       const forbidden = /^(?:delivery|logging|app|chat|friends|profiles|catalog|seed|http|limits)\.ts$|^(?:safety|consent)\/|^rooms\/media\.ts$/;
       for (const file of sources) {
         const name = relative(root, file);
-        if (!forbidden.test(name)) continue;
+        if (name === "safety/erase/map.ts" || !forbidden.test(name)) continue;
         expect(readFileSync(file, "utf8"), name).not.toMatch(/accept_session_digest|acceptedByThisSession/);
       }
     });

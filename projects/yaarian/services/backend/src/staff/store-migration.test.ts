@@ -37,7 +37,8 @@ describe.skipIf(skipDbTests)("report results migration", () => {
 
       await migrate(pool);
 
-      expect(await rows()).toEqual(before);
+      const emptyCallFacts = { call_kind: null, call_at: null, call_answered: null, call_caller: null };
+      expect(await rows()).toEqual(before.map(({ row, filled }) => ({ row: { ...row, ...emptyCallFacts }, filled })));
       await pool.query("INSERT INTO staff_log (staff, action) VALUES ('s1', 'list')");
       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
     } finally {

@@ -14,7 +14,7 @@ const KEPT: Record<string, string> = {
   calls: "id kind caller accepted_at created_at",
   friendships: "account_a account_b since removed_at",
   reports: "id reporter target context category text call_id created_at preserved evidence_text evidence_sent_at opened_at "
-    + "closed_at closed_by outcome note bio",
+    + "closed_at closed_by outcome note bio call_kind call_at call_answered call_caller",
   staff_log: "n at action account_id reason suspended_until",
 };
 
@@ -66,8 +66,9 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
       VALUES ($1, $2, $3, $4, 'ended', now(), now(), now())`, [call, friendship, reported, reporter]);
     await sql(`INSERT INTO reports (id, reporter, target, context, category, text, call_id, message_id, created_at,
-      retain_until, evidence_text, evidence_sent_at)
-      VALUES ($1, $2, $3, 'call', 'other', 'the words', $4, $5, now(), now() + interval '30 days', 'the message', now())`,
+      retain_until, evidence_text, evidence_sent_at, call_kind, call_at, call_answered, call_caller)
+      VALUES ($1, $2, $3, 'call', 'other', 'the words', $4, $5, now(), now() + interval '30 days', 'the message', now(),
+        'friend', now(), true, $3)`,
     [report, reporter, reported, call, message]);
     await sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [reported]);
     await sql("INSERT INTO staff_log (staff, action, account_id, reason) VALUES ('s1', 'suspend', $1, 'rules')", [reported]);
