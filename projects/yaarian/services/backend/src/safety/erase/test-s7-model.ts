@@ -208,12 +208,12 @@ export class Model {
     }
   }
 
-  /** After a round that did not wait: what is past its end must be gone. Returns how many rows are in an "either". */
-  due(snap: Snap, say: () => string): number {
-    let either = 0;
+  /** Returns the rows in an "either". After a round that did not wait (`strict`), nothing may be past its end. */
+  due(snap: Snap, say: () => string, strict = true): string[] {
+    const either: string[] = [];
     const must = (late: boolean, may: boolean, what: string) => {
-      expect(late, `${say()} still there after its end: ${what}`).toBe(false);
-      if (may) either++;
+      if (strict) expect(late, `${say()} still there after its end: ${what}`).toBe(false);
+      if (may) either.push(what);
     };
     const over = (account: unknown) => this.v >= (this.deleted.get(account as string) ?? Infinity) + H.day30;
     for (const [table, rows] of snap) {
@@ -242,7 +242,7 @@ export class Model {
           must(this.v >= asked + H.smallLate, this.v >= asked + H.small, `${what}: the sign-in hash`);
         }
         if (table === "friendships") {
-          if (this.endedFor(key, H.promise)) {
+          if (strict && this.endedFor(key, H.promise)) {
             const kept = [...verdicts.get(table)!.columns].filter(([c, rule]) =>
               (rule === "opener" || rule === "consent") && !empty(row[c])).map(([c]) => c);
             expect(kept, `${say()} not emptied by hour 72: ${what}`).toEqual([]);
@@ -250,15 +250,15 @@ export class Model {
           }
           // §5.5: the bare row may go once a profile is erased, and is due at day 30 unless a call holds it.
           const held = [...this.calls.values()].some((c) => (c.held || c.live) && c.pair === key);
-          must(!held && (over(row.account_a) || over(row.account_b)), this.pairDue(key)
+          must(!held && (over(row.account_a) || over(row.account_b)), !held && this.pairDue(key)
             && [row.account_a, row.account_b].some((x) => snap.get("accounts")!.get(x as string)!.profile_erased_at !== null), what);
         }
         // §5: from 48 h before the day ("measured by the line") to the day itself.
         if (table === "accounts" && this.deleted.has(key)) {
           must(over(key) && row.profile_erased_at === null, this.profileDue(key) && row.profile_erased_at === null, what);
           const code = [...snap.get("invitations")!.values()].some((c) => c.after_account_id === key);
-          must(over(key) && row.erased_at === null && !this.held(key) && !code,
-            row.profile_erased_at !== null && row.erased_at === null, `${what}: erased_at`);
+          const free = row.erased_at === null && !this.held(key) && !code;     // what holds it is not an "either"
+          must(over(key) && free, row.profile_erased_at !== null && free, `${what}: erased_at`);
         }
       }
     }
