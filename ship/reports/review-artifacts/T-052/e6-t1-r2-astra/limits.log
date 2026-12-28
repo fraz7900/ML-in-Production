@@ -1,0 +1,1393 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/t1-ended-pair.test.ts
+LOADED limits limits.ts
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships 9143ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block 1487ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair 234ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair 270ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair 663ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair 610ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair 351ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair 299ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair 276ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair 4262ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair 4715ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair 4311ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair 292ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe 335ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait 459ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait 402ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait 384ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait 411ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait 312ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait 408ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait 315ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait 2288ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait 2204ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait 2119ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait 364ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent 389ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT rechecks under the key and rejects the ended friendship before reading erased consent 229ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent 287ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT rechecks under the key and rejects the ended friendship before reading erased consent 276ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent 224ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent 2231ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent 2163ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent 2155ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1) 455ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (2) 270ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (3) 319ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (4) 325ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (5) 265ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (6) 305ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (7) 411ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (8) 597ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (9) 502ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (10) 316ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (11) 466ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (12) 350ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (13) 232ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (14) 245ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (15) 231ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (16) 353ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (17) 219ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (18) 232ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (19) 260ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (20) 267ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22)
+LIMIT 429 registerGlobal 121
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (21) 284ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23)
+LIMIT 429 registerGlobal 122
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24)
+LIMIT 429 registerGlobal 123
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25)
+LIMIT 429 registerGlobal 124
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+LIMIT 429 registerGlobal 125
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+LIMIT 429 registerGlobal 126
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+LIMIT 429 registerGlobal 127
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+LIMIT 429 registerGlobal 128
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+LIMIT 429 registerGlobal 129
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+LIMIT 429 registerGlobal 130
+
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22) 18ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23) 2ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24) 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25) 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait 1ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone 2ms
+ × src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next 2ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22)
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:44
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:219:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25)
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:219:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:228:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ Object.person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ pair src/t1-ended-pair.test.ts:62:20
+ ❯ src/t1-ended-pair.test.ts:255:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ Object.person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ pair src/t1-ended-pair.test.ts:62:20
+ ❯ src/t1-ended-pair.test.ts:266:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.practiceCall src/test-call-ends.ts:74:30
+ ❯ src/t1-ended-pair.test.ts:284:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 55 passed (65)
+   Start at  21:09:05
+   Duration  55.47s (tests 97%, transform 2%, import 1%)
+

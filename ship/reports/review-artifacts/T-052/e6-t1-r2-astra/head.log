@@ -1,0 +1,447 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/t1-ended-pair.test.ts (70 tests | 15 failed) 51447ms
+   ❯ T1 open friendship routes (70)
+     × accept answers 404 when the call vanishes during the wait (22) 10ms
+     × accept answers 404 when the call vanishes during the wait (23) 2ms
+     × accept answers 404 when the call vanishes during the wait (24) 1ms
+     × accept answers 404 when the call vanishes during the wait (25) 2ms
+     × accept answers 404 when the call vanishes during the wait (26) 1ms
+     × accept answers 404 when the call vanishes during the wait (27) 1ms
+     × accept answers 404 when the call vanishes during the wait (28) 1ms
+     × accept answers 404 when the call vanishes during the wait (29) 1ms
+     × accept answers 404 when the call vanishes during the wait (30) 2ms
+     × accept answers 404 when the final terminal row wait loses the call 2ms
+     × v3 GET flags missing consent on an open friendship 1ms
+     × v3 PUT flags missing consent on an open friendship 1ms
+     × v1 PUT flags missing consent on an open friendship 2ms
+     × rechecks the viewer's suspension after the pair wait 2ms
+     × accepted-call reconciliation skips a vanished first call and handles the next 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (22)
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:44
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:219:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (23)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (24)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (25)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (26)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (27)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (28)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (29)
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (30)
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:219:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.friendCall src/test-call-ends.ts:67:30
+ ❯ ring src/t1-ended-pair.test.ts:70:18
+ ❯ src/t1-ended-pair.test.ts:228:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ Object.person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ pair src/t1-ended-pair.test.ts:62:20
+ ❯ src/t1-ended-pair.test.ts:255:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ Object.person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ pair src/t1-ended-pair.test.ts:62:20
+ ❯ src/t1-ended-pair.test.ts:266:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ two src/test-call-ends.ts:43:28
+ ❯ Object.practiceCall src/test-call-ends.ts:74:30
+ ❯ src/t1-ended-pair.test.ts:284:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  15 failed | 58 passed (73)
+   Start at  21:03:18
+   Duration  54.86s (tests 97%, transform 2%, import 2%)
+

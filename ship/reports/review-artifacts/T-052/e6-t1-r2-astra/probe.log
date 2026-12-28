@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained double
+RETAINED double accepted [ 200, 503 ]
+
+stdout | src/t1-ended-pair.test.ts
+LOADED head t1-ended-pair.test.ts
+
+ ❯ src/t1-ended-pair.test.ts (83 tests | 1 failed | 41 skipped) 31077ms
+   ❯ T1 open friendship routes (83)
+     × review retained double 422ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > review retained double
+AssertionError: expected [ 200, 503 ] to deeply equal [ 200, 200 ]
+
+- Expected
++ Received
+
+  [
+    200,
+-   200,
++   503,
+  ]
+
+ ❯ src/t1-ended-pair.test.ts:374:55
+    296|     await expect(reconcileAcceptedCalls({ ...on, pool: broken })).reje…
+    297|   });
+    298| });
+       |    ^
+    299|
+ ❯ underKey src/t1-ended-pair.test.ts:308:14
+ ❯ src/t1-ended-pair.test.ts:358:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 41 passed | 41 skipped (83)
+   Start at  21:05:11
+   Duration  32.32s (tests 96%, transform 2%, import 1%)
+

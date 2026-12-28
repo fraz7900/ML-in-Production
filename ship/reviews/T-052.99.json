@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fefb928f-2591-416e-9d02-bc9a969453e5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/facts.ts",
+    "projects/yaarian/services/backend/src/consent/off.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-28T05:38:16.431493+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-961",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 528,
+      "title": "The initial call snapshot duplicates the refusal check",
+      "evidence": "[ordinary mistake] The initial decision now belongs to decideRing. Eight refusal cases matched the base and round one. The unchanged suspension suite passed, and checks after the probe and under the keys remain.",
+      "test": "verified-base.log, verified-head.log, scoped.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-970",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 219,
+      "title": "The vanishing-call test could count ring delivery as the accept",
+      "evidence": "[ordinary mistake] The VoIP callback for this call now precedes the hold. The exact accept backend was the sole pair waiter 25/25 times. All 30 base runs got 409 and all 30 head runs got 404.",
+      "test": "base.log, repeat.log, trace.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1000",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 219,
+      "title": "The call could disappear before accept had read it",
+      "evidence": "[ordinary mistake] Same repair as 970. The observed PID in lockCall for the viewer matched the real shared pair waiter in all 25 traces.",
+      "test": "trace.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-971",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 147,
+      "title": "The no-wait check could count another waiter",
+      "evidence": "[ordinary mistake] Delivery is fenced by call ID and the observer filters by suite and advisory lock. All 25 repetitions passed. Taking a pair key on a removed friendship still failed.",
+      "test": "create25.log, slow404.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1001",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+      "line": 663,
+      "title": "The last terminal read returned 409 after deletion",
+      "evidence": "[ordinary mistake] The last read now returns 404 on committed deletion. Rolling back the deletion at the same row wait retained 409. Live and terminal predicates cover every allowed state. No legal return from terminal to live found.",
+      "test": "prior.log, normal.log, terminal.log, probe-final.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-972",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 47,
+      "title": "An open friendship with missing consent data lost its diagnostic",
+      "evidence": "[ordinary mistake] Missing mandatory data on an open pair gives 500. Each of 24 end and erase probes gave 404, with real pair waits. OFF worked without pair_notice and migration 021 covered old and new friendships.",
+      "test": "probe-final.log, quiet.log, normal.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1002",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+      "line": 47,
+      "title": "An absent consent owner on an open pair was silently treated as missing friendship",
+      "evidence": "[ordinary mistake] Same repair as 972. V3 GET and PUT with absent owners returned 500 while open, 404 after removal.",
+      "test": "prior.log, normal.log, quiet.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-973",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 275,
+      "title": "The accepted-call sweep and missing-call exits lacked tests",
+      "evidence": "[ordinary mistake] Tests now cover an absent internal live lookup, a non-live disappearance during reconciliation, handling the next call, and propagation of unrelated failures. Swallowing the unrelated failure broke the rejection assertion.",
+      "test": "normal.log, swallow.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-974",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 213,
+      "title": "The S4 test names overstated which reads were exercised",
+      "evidence": "[ordinary mistake] All eight cases now describe the keyed friendship recheck. Their removal setup and 404 assertions remain intact. Misclassifying an ended v3 confirmation as an invariant failure produced 500 and failed the check.",
+      "test": "normal.log, v3early.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+      "line": 217,
+      "title": "Running the whole T1 file with 25 repeats can exhaust the registration limit",
+      "evidence": "[ordinary mistake] T1_ACCEPT_REPEATS=25 on the entire file reached registerGlobal count 121 on repeat 22 within one minute. Ten tests failed during account setup with 429. The normal 41 and 30 isolated repetitions pass. Document the test filter for stress runs or isolate their registration budget.",
+      "test": "bash data/t052-t1r2-a/checks.sh, limits.log, head.log, normal.log, repeat.log",
+      "decision": null
+    }
+  ]
+}

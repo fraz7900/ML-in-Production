@@ -7353,3 +7353,6 @@ Astra round 1 (`bdc3e495`, codex-personal; paused by the usage limit with its se
 
 ### Log 2026-12-28 00:34 (PR #221 merged by the standing merge rule: T-056 X1)
 The standing merge rule (D-261) merged head `0f32ac3d021b49d272e772fb431dfeca245d2bf5` as `a77d2b51b1ac5de14602397a276cff57e0fc57cd`. The orchestrator compared main's tree with the expected one, `5bfaa6f8d4d74351f2d6c97a133d9241ec2f3899`. A fresh Astra review of T-056 A1 at `b87021e422a2a1777498963d73a2a89fee60dc4e` begins (`b65b9126`, codex-personal).
+
+### Log 2026-12-28 00:38 (T-052 T1: both reviews PASS, PR #222 open)
+Astra round 2 (`fefb928f`, codex-personal; paused by the usage limit with its session intact, then completed) at `09bc5e81b64b9492c1df252bdde52e85fc13d47e`: PASS = T-052.99, evidence `T-052/e6-t1-r2-astra/`. All findings of round 1 are fixed. Two simultaneous accepts answering 200 and 503 while the room is being made are the same on the base: no finding. New MINOR F-T-052-1110 (only when the whole test file runs with 25 repetitions) to the backlog. With Opus PASS (T-052.91) PR #222 is open; it waits for GitHub's checks and then for the standing merge rule. The builder of S2b may add one exact form for `safety/erase/profile-step.ts` to the older scan test `email-confirmed-at.test.ts`: approved by the orchestrator, because the step has to clear that column.

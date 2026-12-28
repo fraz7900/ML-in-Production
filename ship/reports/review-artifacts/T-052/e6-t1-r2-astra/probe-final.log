@@ -1,0 +1,210 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/t1-ended-pair.test.ts
+LOADED head t1-ended-pair.test.ts
+
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > answers with the same status and body for all unavailable friendships
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create waits for an open pair and skips the key for an ended pair
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create skips the key when the pair ends during the media probe
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > chat POST answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > call create answers 404 when its friendship vanishes during the wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v2 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 confirm rechecks under the key and rejects the ended friendship before reading erased consent
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the call vanishes during the wait (1)
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accept answers 404 when the final terminal row wait loses the call
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 GET flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v3 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > v1 PUT flags missing consent on an open friendship
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > rechecks the viewer's suspension after the pair wait
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > an internal live-only lock skips a call already gone
+ ↓ src/t1-ended-pair.test.ts > T1 open friendship routes > accepted-call reconciliation skips a vanished first call and handles the next
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 GET
+PAIR v1 GET true [ 404, '{"error":"not_found"}' ] 135
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 GET 680ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 PUT
+PAIR v1 PUT true [ 404, '{"error":"not_found"}' ] 67
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 PUT 585ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 GET
+PAIR v2 GET true [ 404, '{"error":"not_found"}' ] 74
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 GET 281ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 PUT
+PAIR v2 PUT true [ 404, '{"error":"not_found"}' ] 68
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 PUT 361ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 confirm
+PAIR v2 confirm true [ 404, '{"error":"not_found"}' ] 99
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 confirm 281ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 GET
+PAIR v3 GET true [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 GET 2298ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 PUT
+PAIR v3 PUT true [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 PUT 2482ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 confirm
+PAIR v3 confirm true [ 404, '{"error":"not_found"}' ] 2003
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 confirm 2317ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 OFF
+PAIR v1 OFF true [ 404, '{"error":"not_found"}' ] 125
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v1 OFF 566ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 OFF
+PAIR v2 OFF true [ 404, '{"error":"not_found"}' ] 168
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v2 OFF 542ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 OFF
+PAIR v3 OFF true [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase v3 OFF 2275ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review erase socket
+PAIR socket true [ 404, 'not_found' ] 89
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review erase socket 315ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 GET
+PAIR v1 GET false [ 404, '{"error":"not_found"}' ] 82
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 GET 302ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 PUT
+PAIR v1 PUT false [ 404, '{"error":"not_found"}' ] 76
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 PUT 430ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 GET
+PAIR v2 GET false [ 404, '{"error":"not_found"}' ] 69
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 GET 279ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 PUT
+PAIR v2 PUT false [ 404, '{"error":"not_found"}' ] 94
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 PUT 291ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 confirm
+PAIR v2 confirm false [ 404, '{"error":"not_found"}' ] 110
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 confirm 396ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 GET
+PAIR v3 GET false [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 GET 2300ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 PUT
+PAIR v3 PUT false [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 PUT 2219ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 confirm
+PAIR v3 confirm false [ 404, '{"error":"not_found"}' ] 2001
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 confirm 2281ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 OFF
+PAIR v1 OFF false [ 404, '{"error":"not_found"}' ] 80
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v1 OFF 519ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 OFF
+PAIR v2 OFF false [ 404, '{"error":"not_found"}' ] 108
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v2 OFF 482ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 OFF
+PAIR v3 OFF false [ 404, '{"error":"not_found"}' ] 2002
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end v3 OFF 2218ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review end socket
+PAIR socket false [ 404, 'not_found' ] 100
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review end socket 284ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review OFF absent notice v1 309ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review OFF absent notice v2 211ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review OFF absent notice v3 4170ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained cancelled
+RETAINED cancelled cancelled [ 409 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained cancelled 392ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained ended
+RETAINED ended ended [ 409 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained ended 426ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained expired
+RETAINED expired expired [ 409 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained expired 301ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained declined
+RETAINED declined declined [ 409 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained declined 284ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained ringOut
+RETAINED ringOut expired [ 409 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained ringOut 249ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review retained double
+RETAINED double accepted [ 200, 503 ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review retained double 394ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review terminal wait with deletion rolled back 261ms
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review migration 021 backfill and trigger 885ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create stranger
+CREATE stranger [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create stranger 219ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create unknown
+CREATE unknown [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create unknown 413ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create removed
+CREATE removed [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create removed 197ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create blocked
+CREATE blocked [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create blocked 344ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create closed
+CREATE closed [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create closed 285ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create peerSuspended
+CREATE peerSuspended [ 404, '{"error":"not_found"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create peerSuspended 182ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create suspended
+CREATE suspended [ 403, '{"error":"suspended"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create suspended 128ms
+stdout | src/t1-ended-pair.test.ts > T1 open friendship routes > review create sessionEnded
+CREATE sessionEnded [ 401, '{"error":"unauthorized"}' ]
+
+ ✓ src/t1-ended-pair.test.ts > T1 open friendship routes > review create sessionEnded 185ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed | 41 skipped (84)
+   Start at  21:07:37
+   Duration  38.83s (tests 95%, transform 4%, import 1%)
+
