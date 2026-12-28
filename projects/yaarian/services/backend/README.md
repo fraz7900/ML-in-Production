@@ -314,15 +314,6 @@ When `room_cleanup_stuck` appears, list the stuck records:
 SELECT * FROM room_reconciliation WHERE provisioning_state IN ('sending', 'ambiguous') ORDER BY started_at;
 ```
 
-The room of an erased call is not in that view. If it stays, it is here:
-
-```sql
-SELECT room_name AS call_id, kind, work, attempts, received_at FROM livekit_inbox i
-WHERE state = 'pending' AND alerted AND NOT EXISTS (SELECT 1 FROM calls WHERE id = i.room_name) ORDER BY received_at;
-```
-
-Make LiveKit reachable, or delete the room `call_id` on the LiveKit server (that name is never used again); leave the row, which ends by itself at a later try.
-
 If LiveKit lists a room named `call_id`, do nothing: the next pass sees the nonce and removes it. Otherwise release the record only in this order:
 
 1. List the records (query above) and note the `call_id` and `nonce` to release.
@@ -354,6 +345,15 @@ UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id F
 Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+The room of an erased call is not in that view. If it stays, it is here:
+
+```sql
+SELECT room_name AS call_id, kind, work, attempts, received_at FROM livekit_inbox i
+WHERE state = 'pending' AND alerted AND NOT EXISTS (SELECT 1 FROM calls WHERE id = i.room_name) ORDER BY received_at;
+```
+
+Make LiveKit reachable, or delete the room `call_id` on the LiveKit server (that name is never used again); leave the row, which ends by itself at a later try.
 
 ### Practice calls: switching them on and off
 
