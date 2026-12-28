@@ -7334,3 +7334,9 @@ T2 is built by Sonnet `18587748` (claude5): head `65dbf8e250c9d0dd399e260ff8566c
 
 ### Log 2026-12-27 23:38 (T-052 S4 begins; T2's review has its go)
 S4 (the consent step, without a caller; `ERASING=all` stays refused) goes to a fresh Sonnet on claude5, brief `T-052/e6-s4-brief.md`, branch `agent/T-052-s4-consent-step` from S1's `997675bb9a956f23bce69dc1532e12d3e8bf08cb` joined with T1's `09bc5e81b64b9492c1df252bdde52e85fc13d47e`. Both bases passed Opus, their Astra reviews are outstanding: if one asks for a repair, it is merged into S4 before S4's own review ends. Not Helium or Sol for the same reasons as T2. The Opus review of T2 (`bbfa6add`) has its go at `65dbf8e250c9d0dd399e260ff8566c3259f2557a`. Review ids for S4: Opus F-T-052-1320 to 1339, Astra 1340 to 1359.
+
+### Log 2026-12-27 23:42 (T-052 S4: go, one line in the consent era)
+Builder `0546a453` found that raising `CONSENT_ERA` adds 1 to the generations of every friendship, so the emptied values of an erased pair would come back. Decided by me: the raise touches only friendships that still have their `consent_owners` (migration 018 gives every friendship two of them, so only an erased pair has none). Up to 420 added lines accepted for S4.
+
+### Log 2026-12-27 23:46 (T-052 T2: whole server suite green)
+Orchestrator's own full run at `65dbf8e250c9d0dd399e260ff8566c3259f2557a`: 3,677 passed, 10 skipped, typecheck and lint clean. Its Opus review (`bbfa6add`) is running; the Astra review is outstanding.
