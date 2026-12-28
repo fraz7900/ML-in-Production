@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+ ✓ race.test.ts > open, exact cutoff, missing line, then restored with 1 microsecond clearance 162ms
+ ✓ race.test.ts > valid practice and open rows plus talk requests are unchanged 111ms
+ ✓ race.test.ts > inbox room_started commits while participant delete waits 128ms
+ ✓ race.test.ts > inbox participant_joined commits while participant delete waits 122ms
+stdout | race.test.ts > late room_started after final snapshot while updating a report
+room_started done
+
+ ✓ race.test.ts > late room_started after final snapshot while updating a report 126ms
+stdout | race.test.ts > late participant_joined after final snapshot while updating a report
+participant_joined denied
+
+ ✓ race.test.ts > late participant_joined after final snapshot while updating a report 142ms
+ ✓ race.test.ts > reconcile sending 115ms
+ ✓ race.test.ts > reconcile ambiguous 102ms
+ ✓ race.test.ts > reconcile released 94ms
+ ✓ race.test.ts > inventory sweep starts on either side of deletion, pending first true 129ms
+ ✓ race.test.ts > inventory sweep starts on either side of deletion, pending first false 87ms
+ ✓ race.test.ts > S5 holds pair during block 107ms
+ ✓ race.test.ts > S5 holds pair during report 99ms
+ ✓ race.test.ts > S5 holds pair during delete 90ms
+ ✓ race.test.ts > S5 holds pair during end 81ms
+ ✓ race.test.ts > occupancy rechecks after call ended and was erased 112ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  05:39:43
+   Duration  3.52s (tests 78%, transform 13%, import 9%)
+

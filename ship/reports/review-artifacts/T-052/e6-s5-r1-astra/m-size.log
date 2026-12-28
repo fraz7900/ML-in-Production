@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED size call-step ["BATCH_SIZE = 50","BATCH_SIZE = 51"]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 1364ms
+   × takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 321ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit
+AssertionError: expected { Object (status, deleted) } to deeply equal { Object (status, deleted) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 50,
++   "deleted": 51,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:86:30
+     84|   for (const [deleted, left] of [[50, 70], [50, 20], [20, 0]] as const…
+     85|     expect(await work(p.id)).toBe(true);
+     86|     expect(await step(p.id)).toEqual({ status: "deleted_batch", delete…
+       |                              ^
+     87|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+     88|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  05:55:41
+   Duration  2.24s (tests 63%, transform 24%, import 12%)
+

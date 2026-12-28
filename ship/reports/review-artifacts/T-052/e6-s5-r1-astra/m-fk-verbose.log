@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+LOADED fake23503 at runtime
+stdout | src/safety/erase/call-step.test.ts
+LOADED fake23503 call-step ["(error.constraint === \"room_cleanup_call_id_fkey\" || error.constraint === \"room_provisioning_call_id_fkey\")","true"]
+
+ ✓ src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 466ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset -48) 157ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -48) 141ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset 24) 177ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50) 147ms
+ ✓ src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people 364ms
+ ✓ src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 267ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: true) 172ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: false) 153ms
+ ✓ src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run 818ms
+ ✓ src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically 154ms
+ ✓ src/safety/erase/call-step.test.ts > handles 55P03 after participant deletion atomically 133ms
+ ✓ src/safety/erase/call-step.test.ts > handles 23503 after participant deletion atomically 113ms
+ ✓ src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 197ms
+ ✓ src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait 199ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  05:56:54
+   Duration  6.24s (tests 82%, transform 12%, import 6%)
+

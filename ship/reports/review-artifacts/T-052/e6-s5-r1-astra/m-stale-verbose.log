@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+LOADED staleInbox at runtime
+stdout | src/safety/erase/call-step.test.ts
+LOADED staleInbox call-step ["        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due} AND ${ready}`, values);","        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due}`, values);"]
+
+ ✓ src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 432ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset -48) 124ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -48) 137ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset 24) 162ms
+ ✓ src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50) 127ms
+ ✓ src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people 303ms
+ ✓ src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 229ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: true) 264ms
+ ✓ src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: false) 153ms
+ ✓ src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run 906ms
+ ✓ src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically 161ms
+ ✓ src/safety/erase/call-step.test.ts > handles 55P03 after participant deletion atomically 167ms
+ ✓ src/safety/erase/call-step.test.ts > handles 23503 after participant deletion atomically 162ms
+ ✓ src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 173ms
+ ✓ src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait 160ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  05:56:48
+   Duration  6.41s (tests 83%, transform 11%, import 5%)
+

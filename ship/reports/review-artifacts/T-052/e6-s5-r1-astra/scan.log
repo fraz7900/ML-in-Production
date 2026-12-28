@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+stdout | scan.test.ts > flags report
+report [
+  {
+    file: 'safety/routes.ts',
+    line: 96,
+    kind: 'helper-call',
+    text: 'await lockErasePair(db, body.friendshipId);'
+  }
+] []
+
+stdout | scan.test.ts > flags row first
+row first [
+  {
+    file: 'safety/erase/next.ts',
+    line: 3,
+    kind: 'helper-call',
+    text: 'await lockErasePair(db, friendshipId);'
+  }
+] []
+
+stdout | scan.test.ts > flags other job
+other job [
+  {
+    file: 'safety/erase/next.ts',
+    line: 2,
+    kind: 'helper-call',
+    text: 'await lockErasePair(db, friendshipId);'
+  }
+] []
+
+ ❯ scan.test.ts (4 tests | 3 failed) 1117ms
+   × flags report 302ms
+   × flags row first 292ms
+   × flags other job 295ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scan.test.ts > flags report
+ FAIL  scan.test.ts > flags row first
+ FAIL  scan.test.ts > flags other job
+AssertionError: expected 0 to be greater than 0
+ ❯ scan.test.ts:16:39
+     14|  console.log(kind,found.filter(s=>s.text.includes('lockErasePair')),s0…
+     15|  expect(found.some(s=>s.text.includes('lockErasePair'))).toBe(true)
+     16|  expect(s0Violations(altered).length).toBeGreaterThan(0)
+       |                                       ^
+     17| })
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  05:38:15
+   Duration  1.26s (tests 94%, transform 4%, import 2%)
+

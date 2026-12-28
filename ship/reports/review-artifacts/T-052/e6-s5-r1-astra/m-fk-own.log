@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+stdout | overlap.test.ts
+LOADED fake23503 call-step ["(error.constraint === \"room_cleanup_call_id_fkey\" || error.constraint === \"room_provisioning_call_id_fkey\")","true"]
+
+ ❯ overlap.test.ts (7 tests | 1 failed | 6 skipped) 985ms
+   × unrelated FK errors are not room work 157ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  overlap.test.ts > unrelated FK errors are not room work
+AssertionError: promise resolved "{ status: 'waits_for_room', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "status": "waits_for_room",
+  }
+
+ ❯ overlap.test.ts:80:26
+     78|  await sql('INSERT INTO extra_ref VALUES ($1)',ids)
+     79|  const before=await snapshot(ids)
+     80|  await expect(step(p.id)).rejects.toMatchObject({code:'23503',constrai…
+       |                          ^
+     81|  expect(await snapshot(ids)).toEqual(before)
+     82| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  05:55:02
+   Duration  1.81s (tests 57%, transform 29%, import 14%)
+

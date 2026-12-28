@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED participantDue call-step ["        await db.query(`DELETE FROM ${participants} WHERE call_id = ANY($2) AND ${due}`, values);","        await db.query(`DELETE FROM ${participants} WHERE call_id = ANY($2) AND $1::text IS NOT NULL`, values);"]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 1127ms
+   × rechecks due before deleting any participant when the line changes during a lock wait 198ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait
+error: participant deletion reached
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/call-step.ts:50:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseCallStep src/safety/erase/call-step.ts:35:14
+ ❯ Object.whileHeld src/test-call-ends.ts:98:14
+ ❯ src/safety/erase/call-step.test.ts:237:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  05:55:23
+   Duration  2.10s (tests 56%, transform 30%, import 13%)
+

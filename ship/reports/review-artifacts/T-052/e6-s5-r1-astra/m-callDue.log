@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED callDue call-step ["        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due} AND ${ready}`, values);","        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND $1::text IS NOT NULL AND ${ready}`, values);"]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 1054ms
+   × handles line after participant deletion atomically 182ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > handles line after participant deletion atomically
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/call-step.test.ts:222:39
+    220|   try {
+    221|     const expected = fault === "line" ? "not_due" : fault === "23503" …
+    222|     expect((await step(p.id)).status).toBe(expected);
+       |                                       ^
+    223|     if (expected !== "deleted_batch") expect(await snapshot(ids)).toEq…
+    224|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  05:55:25
+   Duration  1.97s (tests 56%, transform 31%, import 13%)
+

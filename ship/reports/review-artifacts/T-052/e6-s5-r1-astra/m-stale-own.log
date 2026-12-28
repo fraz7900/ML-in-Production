@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+stdout | race.test.ts
+LOADED staleInbox call-step ["        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due} AND ${ready}`, values);","        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due}`, values);"]
+
+ ❯ race.test.ts (16 tests | 2 failed | 14 skipped) 1199ms
+   × inbox room_started commits while participant delete waits 170ms
+   × inbox participant_joined commits while participant delete waits 114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  race.test.ts > inbox room_started commits while participant delete waits
+ FAIL  race.test.ts > inbox participant_joined commits while participant delete waits
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ race.test.ts:46:12
+     44|  const p=await setup(2),before=await snapshot(p.ids)
+     45|  const r=await people.whileHeld(hold(p,'call_participants'),()=>step(p…
+     46|  expect(r).toEqual({status:'waits_for_room',deleted:0})
+       |            ^
+     47|  expect(await snapshot(p.ids)).toEqual(before)
+     48|  await retryInbox(on()); await retryRoomCleanup(on())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 skipped (16)
+   Start at  05:55:49
+   Duration  2.15s (tests 58%, transform 30%, import 12%)
+

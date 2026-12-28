@@ -1,0 +1,566 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 5000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 10000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 15000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 20000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 25000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 30000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 35000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 40000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 45000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 50000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 55000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 60000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 65000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 70000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 75000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 80000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 85000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 90000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 95000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 100000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+inserted 105000
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+before {
+  calls: 105000,
+  participants: 210000,
+  refs: 105000,
+  reports: 5000,
+  copied: 0
+}
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+first transaction { status: 'deleted_batch', deleted: 50 } [
+  [ 'BEGIN', 0.6075280000004568 ],
+  [ 'SET LOCAL statement_timeout = 1000', 0.7387259999995877 ],
+  [ 'SET LOCAL lock_timeout = 250', 0.651585999999952 ],
+  [ 'SET LOCAL statement_timeout = 997', 0.1779160000005504 ],
+  [
+    'SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_s',
+    4.710133999997197
+  ],
+  [ 'SET LOCAL statement_timeout = 992', 0.554415999999037 ],
+  [
+    'SELECT 1 WHERE EXISTS (SELECT 1 FROM friendships f WHER',
+    2.7810840000020107
+  ],
+  [ 'SET LOCAL statement_timeout = 989', 1.165992999998707 ],
+  [ 'SELECT c.id FROM calls c', 13.288488000001962 ],
+  [ 'SET LOCAL statement_timeout = 974', 0.7998149999984889 ],
+  [
+    'DELETE FROM call_participants WHERE call_id = ANY($2) A',
+    3.1639179999983753
+  ],
+  [ 'SET LOCAL statement_timeout = 970', 0.7019860000000335 ],
+  [
+    'DELETE FROM calls c WHERE c.id = ANY($2) AND EXISTS (SE',
+    62.639971999997215
+  ],
+  [ 'SET LOCAL statement_timeout = 906', 0.5810740000015358 ],
+  [ 'SET CONSTRAINTS ALL IMMEDIATE', 0.3788009999989299 ],
+  [ 'COMMIT', 2.124438000002556 ]
+]
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))
+    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1 Hash Join  (cost=6.83..10.42 rows=1 width=4) (actual rows=1 loops=1)
+  Hash Cond: (b.id = f.account_b)
+  Buffers: shared hit=9
+  ->  Seq Scan on accounts b  (cost=0.00..3.42 rows=42 width=34) (actual rows=42 loops=1)
+        Buffers: shared hit=3
+  ->  Hash  (cost=6.82..6.82 rows=1 width=34) (actual rows=1 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        Buffers: shared hit=6
+        ->  Hash Join  (cost=3.28..6.82 rows=1 width=34) (actual rows=1 loops=1)
+              Hash Cond: (a.id = f.account_a)
+              Buffers: shared hit=6
+              ->  Seq Scan on accounts a  (cost=0.00..3.42 rows=42 width=34) (actual rows=42 loops=1)
+                    Buffers: shared hit=3
+              ->  Hash  (cost=3.26..3.26 rows=1 width=60) (actual rows=1 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=3
+                    ->  Seq Scan on friendships f  (cost=0.00..3.26 rows=1 width=60) (actual rows=1 loops=1)
+                          Filter: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+                          Rows Removed by Filter: 20
+                          Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.760 ms
+Execution Time: 0.269 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT 1 WHERE EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) <= statement_timestamp() - interval '48 hours')) Result  (cost=63.11..63.12 rows=1 width=4) (actual rows=1 loops=1)
+  One-Time Filter: $9
+  Buffers: shared hit=24
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=8.31..63.11 rows=1 width=0) (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          Buffers: shared hit=24
+          InitPlan 5 (returns $4)
+            ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual rows=1 loops=1)
+                  Index Cond: (id = 1)
+                  Buffers: shared hit=2
+          SubPlan 1
+            ->  Seq Scan on accounts a  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 3
+            ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 4
+            ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+          SubPlan 6
+            ->  Seq Scan on accounts a_2  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 8
+            ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 9
+            ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.534 ms
+Execution Time: 0.460 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT c.id FROM calls c
+          WHERE c.friendship_id = $1 AND c.kind = 'friend' AND c.state IN ('ended', 'expired', 'declined', 'cancelled')
+  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending') ORDER BY c.id LIMIT $2 FOR UPDATE OF c Limit  (cost=0.42..166.20 rows=50 width=54) (actual rows=50 loops=1)
+  Buffers: shared hit=1622 read=461 dirtied=31 written=182
+  ->  LockRows  (cost=0.42..16688.16 rows=5033 width=54) (actual rows=50 loops=1)
+        Buffers: shared hit=1622 read=461 dirtied=31 written=182
+        ->  Nested Loop Anti Join  (cost=0.42..16637.83 rows=5033 width=54) (actual rows=50 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              Buffers: shared hit=1572 read=461 written=182
+              ->  Nested Loop Anti Join  (cost=0.42..16574.91 rows=5033 width=48) (actual rows=50 loops=1)
+                    Join Filter: (room_provisioning.call_id = c.id)
+                    Buffers: shared hit=1572 read=461 written=182
+                    ->  Nested Loop Anti Join  (cost=0.42..16512.00 rows=5033 width=42) (actual rows=50 loops=1)
+                          Join Filter: (room_cleanup.call_id = c.id)
+                          Buffers: shared hit=1572 read=461 written=182
+                          ->  Index Scan using calls_pkey on calls c  (cost=0.42..16449.09 rows=5033 width=36) (actual rows=50 loops=1)
+                                Filter: ((friendship_id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text) AND (kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                Rows Removed by Filter: 1918
+                                Buffers: shared hit=1572 read=461 written=182
+                          ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+              ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+                    Filter: (state = 'pending'::text)
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.384 ms
+Execution Time: 9.852 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+DELETE FROM call_participants WHERE call_id = ANY($2) AND EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) <= statement_timestamp() - interval '48 hours')) Delete on call_participants  (cost=285.01..633.76 rows=0 width=0) (actual rows=0 loops=1)
+  Buffers: shared hit=310 read=44 dirtied=43
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=8.31..63.11 rows=1 width=0) (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          Buffers: shared hit=24
+          InitPlan 5 (returns $4)
+            ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual rows=1 loops=1)
+                  Index Cond: (id = 1)
+                  Buffers: shared hit=2
+          SubPlan 1
+            ->  Seq Scan on accounts a  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 3
+            ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 4
+            ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+          SubPlan 6
+            ->  Seq Scan on accounts a_2  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 8
+            ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 9
+            ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+  ->  Result  (cost=221.90..570.65 rows=101 width=6) (actual rows=100 loops=1)
+        One-Time Filter: $9
+        Buffers: shared hit=210 read=44
+        ->  Bitmap Heap Scan on call_participants  (cost=221.90..570.65 rows=101 width=6) (actual rows=100 loops=1)
+              Recheck Cond: (call_id = ANY ('{call_-akqNYgskTjhoQDhfS3dZ0mn,call_-as2SKmeISr_vRS0THnQKSom,call_-buIiayRC2Zdk2qZePOLATnu,call_-dCc91Xdrbm0fExqKjALmNgx,call_-dNRx_STGN0qRkgbUcFngQE9,call_-fGHXo_TSoqDh6mVLt9IOSqm,call_-hsiqR93Zv-yRlwMxeW4ilXY,call_-hyn6UxjQgV4Gn3C5G2u6Q3v,call_-jLivmNUo6zvPFy3RGBzl6kz,call_-mRpxpFphhkNBedbaCC6hA86,call_-ndiEFwKiElTlvZn3fqWGv1H,call_-oKO0DV3J5QyuhwPOWpHH-EE,call_-oZexfs7cTNHbIzV3mO_jzPn,call_-oyIgaN6glbuYsn7QL6z3_7Y,call_-rPmqPpTSvp8iARwSP-me8aI,call_-sV3oswdHyH9lMrb6KE1ItXd,call_-thgaiv5lTm6BVYdJxbvMca_,call_-u0N4J2C395yPmhWl7OsXC50,call_-ulK_PbOHkTFInfhlasgEYS8,call_-urpzfr5sQ-sfJNJEG3iPAtq,call_-ver6VP_fLclkI_-5gjQjV32,call_-x89888h--UmN_GkAnhFuCnQ,call_-ytzsJLpfCp5G4L1U97eKW9n,call_-z8jTj_2sTvQ9gUa2qo01Yzk,call_-zaxOWgAhYtVaAUfLykJKF7M,call_-ziq7wt6nY6E-1m-lF8AO2yP,call_0-KnO6k3FIzXRBiS-jQcGA8t,call_0-xHMUV8iORjnSTJgCPM6987,call_005jHB0Gr10_FcrSJ2MSSaOM,call_00maYp2uApu_zMSkU_EkB1ef,call_01kX1XfIofbMW1Q9t28xIa5M,call_02rCzf5DsJ28S0NC_iS9rfTT,call_057JyPXM81k_nyo6N7htquOk,call_05odOiI9dYrnHNkzDyYAETJb,call_06bujrnhKkze-X4ZW9SJfOmM,call_07kyfRQBKu2c9e2KEkmgQXYn,call_08ueCvPArbdY6PQIVBLRDNxX,call_091GR7zIQhPxU1BVXrkaSSHu,call_09F_NA7M7dWUQ3ifXf8lASWe,call_09bA3x2x4SjTV3QbN4CWHYtH,call_09iqgzft9WrUH1w8cJYPeGXv,call_0AmS6wW7wOW4JEI9qJY30Y-M,call_0Bwvt94cAVtPSq0sn3E5Rgyu,call_0CJ7vyCrtFhJ9OHpN54E0VUA,call_0D1ArffeJ3fVeU0isgCIhh5V,call_0D7HZHpRdRVCRvBwwd9Q7Iql,call_0DFCvtFDtPHk5YLWW1ZrQKoT,call_0E44jvAkGALvqom3u2_JiLZ7,call_0EcmjJjC2o-dx2O2-bx0ZITM,call_0Ez-kH4B1shFjHpLu6QOukJS}'::text[]))
+              Heap Blocks: exact=80
+              Buffers: shared hit=186 read=44
+              ->  Bitmap Index Scan on call_participants_pkey  (cost=0.00..221.75 rows=101 width=0) (actual rows=100 loops=1)
+                    Index Cond: (call_id = ANY ('{call_-akqNYgskTjhoQDhfS3dZ0mn,call_-as2SKmeISr_vRS0THnQKSom,call_-buIiayRC2Zdk2qZePOLATnu,call_-dCc91Xdrbm0fExqKjALmNgx,call_-dNRx_STGN0qRkgbUcFngQE9,call_-fGHXo_TSoqDh6mVLt9IOSqm,call_-hsiqR93Zv-yRlwMxeW4ilXY,call_-hyn6UxjQgV4Gn3C5G2u6Q3v,call_-jLivmNUo6zvPFy3RGBzl6kz,call_-mRpxpFphhkNBedbaCC6hA86,call_-ndiEFwKiElTlvZn3fqWGv1H,call_-oKO0DV3J5QyuhwPOWpHH-EE,call_-oZexfs7cTNHbIzV3mO_jzPn,call_-oyIgaN6glbuYsn7QL6z3_7Y,call_-rPmqPpTSvp8iARwSP-me8aI,call_-sV3oswdHyH9lMrb6KE1ItXd,call_-thgaiv5lTm6BVYdJxbvMca_,call_-u0N4J2C395yPmhWl7OsXC50,call_-ulK_PbOHkTFInfhlasgEYS8,call_-urpzfr5sQ-sfJNJEG3iPAtq,call_-ver6VP_fLclkI_-5gjQjV32,call_-x89888h--UmN_GkAnhFuCnQ,call_-ytzsJLpfCp5G4L1U97eKW9n,call_-z8jTj_2sTvQ9gUa2qo01Yzk,call_-zaxOWgAhYtVaAUfLykJKF7M,call_-ziq7wt6nY6E-1m-lF8AO2yP,call_0-KnO6k3FIzXRBiS-jQcGA8t,call_0-xHMUV8iORjnSTJgCPM6987,call_005jHB0Gr10_FcrSJ2MSSaOM,call_00maYp2uApu_zMSkU_EkB1ef,call_01kX1XfIofbMW1Q9t28xIa5M,call_02rCzf5DsJ28S0NC_iS9rfTT,call_057JyPXM81k_nyo6N7htquOk,call_05odOiI9dYrnHNkzDyYAETJb,call_06bujrnhKkze-X4ZW9SJfOmM,call_07kyfRQBKu2c9e2KEkmgQXYn,call_08ueCvPArbdY6PQIVBLRDNxX,call_091GR7zIQhPxU1BVXrkaSSHu,call_09F_NA7M7dWUQ3ifXf8lASWe,call_09bA3x2x4SjTV3QbN4CWHYtH,call_09iqgzft9WrUH1w8cJYPeGXv,call_0AmS6wW7wOW4JEI9qJY30Y-M,call_0Bwvt94cAVtPSq0sn3E5Rgyu,call_0CJ7vyCrtFhJ9OHpN54E0VUA,call_0D1ArffeJ3fVeU0isgCIhh5V,call_0D7HZHpRdRVCRvBwwd9Q7Iql,call_0DFCvtFDtPHk5YLWW1ZrQKoT,call_0E44jvAkGALvqom3u2_JiLZ7,call_0EcmjJjC2o-dx2O2-bx0ZITM,call_0Ez-kH4B1shFjHpLu6QOukJS}'::text[]))
+                    Buffers: shared hit=149 read=1
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.479 ms
+Execution Time: 1.331 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+DELETE FROM calls c WHERE c.id = ANY($2) AND EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) <= statement_timestamp() - interval '48 hours')) AND c.state IN ('ended', 'expired', 'declined', 'cancelled')
+  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending') Delete on calls c  (cost=280.50..462.67 rows=0 width=0) (actual rows=0 loops=1)
+  Buffers: shared hit=1135 dirtied=2 written=2
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=8.31..63.11 rows=1 width=0) (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          Buffers: shared hit=24
+          InitPlan 5 (returns $4)
+            ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual rows=1 loops=1)
+                  Index Cond: (id = 1)
+                  Buffers: shared hit=2
+          SubPlan 1
+            ->  Seq Scan on accounts a  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 3
+            ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 4
+            ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+          SubPlan 6
+            ->  Seq Scan on accounts a_2  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 8
+            ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 9
+            ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+  ->  Result  (cost=217.39..399.56 rows=50 width=24) (actual rows=50 loops=1)
+        One-Time Filter: $9
+        Buffers: shared hit=218
+        ->  Nested Loop Anti Join  (cost=217.39..399.56 rows=50 width=24) (actual rows=50 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              Buffers: shared hit=194
+              ->  Nested Loop Anti Join  (cost=217.39..398.94 rows=50 width=48) (actual rows=50 loops=1)
+                    Join Filter: (room_provisioning.call_id = c.id)
+                    Buffers: shared hit=194
+                    ->  Nested Loop Anti Join  (cost=217.39..398.31 rows=50 width=42) (actual rows=50 loops=1)
+                          Join Filter: (room_cleanup.call_id = c.id)
+                          Buffers: shared hit=194
+                          ->  Bitmap Heap Scan on calls c  (cost=217.39..397.69 rows=50 width=36) (actual rows=50 loops=1)
+                                Recheck Cond: (id = ANY ('{call_-akqNYgskTjhoQDhfS3dZ0mn,call_-as2SKmeISr_vRS0THnQKSom,call_-buIiayRC2Zdk2qZePOLATnu,call_-dCc91Xdrbm0fExqKjALmNgx,call_-dNRx_STGN0qRkgbUcFngQE9,call_-fGHXo_TSoqDh6mVLt9IOSqm,call_-hsiqR93Zv-yRlwMxeW4ilXY,call_-hyn6UxjQgV4Gn3C5G2u6Q3v,call_-jLivmNUo6zvPFy3RGBzl6kz,call_-mRpxpFphhkNBedbaCC6hA86,call_-ndiEFwKiElTlvZn3fqWGv1H,call_-oKO0DV3J5QyuhwPOWpHH-EE,call_-oZexfs7cTNHbIzV3mO_jzPn,call_-oyIgaN6glbuYsn7QL6z3_7Y,call_-rPmqPpTSvp8iARwSP-me8aI,call_-sV3oswdHyH9lMrb6KE1ItXd,call_-thgaiv5lTm6BVYdJxbvMca_,call_-u0N4J2C395yPmhWl7OsXC50,call_-ulK_PbOHkTFInfhlasgEYS8,call_-urpzfr5sQ-sfJNJEG3iPAtq,call_-ver6VP_fLclkI_-5gjQjV32,call_-x89888h--UmN_GkAnhFuCnQ,call_-ytzsJLpfCp5G4L1U97eKW9n,call_-z8jTj_2sTvQ9gUa2qo01Yzk,call_-zaxOWgAhYtVaAUfLykJKF7M,call_-ziq7wt6nY6E-1m-lF8AO2yP,call_0-KnO6k3FIzXRBiS-jQcGA8t,call_0-xHMUV8iORjnSTJgCPM6987,call_005jHB0Gr10_FcrSJ2MSSaOM,call_00maYp2uApu_zMSkU_EkB1ef,call_01kX1XfIofbMW1Q9t28xIa5M,call_02rCzf5DsJ28S0NC_iS9rfTT,call_057JyPXM81k_nyo6N7htquOk,call_05odOiI9dYrnHNkzDyYAETJb,call_06bujrnhKkze-X4ZW9SJfOmM,call_07kyfRQBKu2c9e2KEkmgQXYn,call_08ueCvPArbdY6PQIVBLRDNxX,call_091GR7zIQhPxU1BVXrkaSSHu,call_09F_NA7M7dWUQ3ifXf8lASWe,call_09bA3x2x4SjTV3QbN4CWHYtH,call_09iqgzft9WrUH1w8cJYPeGXv,call_0AmS6wW7wOW4JEI9qJY30Y-M,call_0Bwvt94cAVtPSq0sn3E5Rgyu,call_0CJ7vyCrtFhJ9OHpN54E0VUA,call_0D1ArffeJ3fVeU0isgCIhh5V,call_0D7HZHpRdRVCRvBwwd9Q7Iql,call_0DFCvtFDtPHk5YLWW1ZrQKoT,call_0E44jvAkGALvqom3u2_JiLZ7,call_0EcmjJjC2o-dx2O2-bx0ZITM,call_0Ez-kH4B1shFjHpLu6QOukJS}'::text[]))
+                                Filter: (state = ANY ('{ended,expired,declined,cancelled}'::text[]))
+                                Heap Blocks: exact=44
+                                Buffers: shared hit=194
+                                ->  Bitmap Index Scan on calls_id_kind_key  (cost=0.00..217.25 rows=50 width=0) (actual rows=50 loops=1)
+                                      Index Cond: (id = ANY ('{call_-akqNYgskTjhoQDhfS3dZ0mn,call_-as2SKmeISr_vRS0THnQKSom,call_-buIiayRC2Zdk2qZePOLATnu,call_-dCc91Xdrbm0fExqKjALmNgx,call_-dNRx_STGN0qRkgbUcFngQE9,call_-fGHXo_TSoqDh6mVLt9IOSqm,call_-hsiqR93Zv-yRlwMxeW4ilXY,call_-hyn6UxjQgV4Gn3C5G2u6Q3v,call_-jLivmNUo6zvPFy3RGBzl6kz,call_-mRpxpFphhkNBedbaCC6hA86,call_-ndiEFwKiElTlvZn3fqWGv1H,call_-oKO0DV3J5QyuhwPOWpHH-EE,call_-oZexfs7cTNHbIzV3mO_jzPn,call_-oyIgaN6glbuYsn7QL6z3_7Y,call_-rPmqPpTSvp8iARwSP-me8aI,call_-sV3oswdHyH9lMrb6KE1ItXd,call_-thgaiv5lTm6BVYdJxbvMca_,call_-u0N4J2C395yPmhWl7OsXC50,call_-ulK_PbOHkTFInfhlasgEYS8,call_-urpzfr5sQ-sfJNJEG3iPAtq,call_-ver6VP_fLclkI_-5gjQjV32,call_-x89888h--UmN_GkAnhFuCnQ,call_-ytzsJLpfCp5G4L1U97eKW9n,call_-z8jTj_2sTvQ9gUa2qo01Yzk,call_-zaxOWgAhYtVaAUfLykJKF7M,call_-ziq7wt6nY6E-1m-lF8AO2yP,call_0-KnO6k3FIzXRBiS-jQcGA8t,call_0-xHMUV8iORjnSTJgCPM6987,call_005jHB0Gr10_FcrSJ2MSSaOM,call_00maYp2uApu_zMSkU_EkB1ef,call_01kX1XfIofbMW1Q9t28xIa5M,call_02rCzf5DsJ28S0NC_iS9rfTT,call_057JyPXM81k_nyo6N7htquOk,call_05odOiI9dYrnHNkzDyYAETJb,call_06bujrnhKkze-X4ZW9SJfOmM,call_07kyfRQBKu2c9e2KEkmgQXYn,call_08ueCvPArbdY6PQIVBLRDNxX,call_091GR7zIQhPxU1BVXrkaSSHu,call_09F_NA7M7dWUQ3ifXf8lASWe,call_09bA3x2x4SjTV3QbN4CWHYtH,call_09iqgzft9WrUH1w8cJYPeGXv,call_0AmS6wW7wOW4JEI9qJY30Y-M,call_0Bwvt94cAVtPSq0sn3E5Rgyu,call_0CJ7vyCrtFhJ9OHpN54E0VUA,call_0D1ArffeJ3fVeU0isgCIhh5V,call_0D7HZHpRdRVCRvBwwd9Q7Iql,call_0DFCvtFDtPHk5YLWW1ZrQKoT,call_0E44jvAkGALvqom3u2_JiLZ7,call_0EcmjJjC2o-dx2O2-bx0ZITM,call_0Ez-kH4B1shFjHpLu6QOukJS}'::text[]))
+                                      Buffers: shared hit=150
+                          ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+              ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=38) (actual rows=0 loops=50)
+                    Filter: (state = 'pending'::text)
+Planning:
+  Buffers: shared hit=23
+Planning Time: 0.735 ms
+Trigger for constraint call_participants_call_id_fkey: calls=50
+Trigger for constraint room_cleanup_call_id_fkey: calls=50
+Trigger for constraint room_provisioning_call_id_fkey: calls=50
+Trigger calls_keep_reported_facts: calls=50
+Execution Time: 50.145 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))
+    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1 Hash Join  (cost=6.83..10.42 rows=1 width=4) (actual rows=1 loops=1)
+  Hash Cond: (b.id = f.account_b)
+  Buffers: shared hit=9
+  ->  Seq Scan on accounts b  (cost=0.00..3.42 rows=42 width=34) (actual rows=42 loops=1)
+        Buffers: shared hit=3
+  ->  Hash  (cost=6.82..6.82 rows=1 width=34) (actual rows=1 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        Buffers: shared hit=6
+        ->  Hash Join  (cost=3.28..6.82 rows=1 width=34) (actual rows=1 loops=1)
+              Hash Cond: (a.id = f.account_a)
+              Buffers: shared hit=6
+              ->  Seq Scan on accounts a  (cost=0.00..3.42 rows=42 width=34) (actual rows=42 loops=1)
+                    Buffers: shared hit=3
+              ->  Hash  (cost=3.26..3.26 rows=1 width=60) (actual rows=1 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=3
+                    ->  Seq Scan on friendships f  (cost=0.00..3.26 rows=1 width=60) (actual rows=1 loops=1)
+                          Filter: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+                          Rows Removed by Filter: 20
+                          Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.745 ms
+Execution Time: 0.209 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT 1 WHERE EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) < (SELECT line FROM erase_line WHERE id = 1) AND LEAST(
+  f.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+) <= statement_timestamp() - interval '48 hours')) Result  (cost=63.11..63.12 rows=1 width=4) (actual rows=1 loops=1)
+  One-Time Filter: $9
+  Buffers: shared hit=24
+  InitPlan 10 (returns $9)
+    ->  Index Scan using friendships_pkey on friendships f  (cost=8.31..63.11 rows=1 width=0) (actual rows=1 loops=1)
+          Index Cond: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+          Filter: ((LEAST(removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4)) < $4) AND (LEAST(removed_at, (SubPlan 6), (SubPlan 7), (SubPlan 8), (SubPlan 9)) <= (statement_timestamp() - '48:00:00'::interval)))
+          Buffers: shared hit=24
+          InitPlan 5 (returns $4)
+            ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual rows=1 loops=1)
+                  Index Cond: (id = 1)
+                  Buffers: shared hit=2
+          SubPlan 1
+            ->  Seq Scan on accounts a  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 2
+            ->  Seq Scan on accounts a_1  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 3
+            ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 4
+            ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+          SubPlan 6
+            ->  Seq Scan on accounts a_2  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_a)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 7
+            ->  Seq Scan on accounts a_3  (cost=0.00..3.52 rows=1 width=8) (actual rows=1 loops=1)
+                  Filter: (id = f.account_b)
+                  Rows Removed by Filter: 41
+                  Buffers: shared hit=3
+          SubPlan 8
+            ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_a)
+                  Buffers: shared hit=2
+          SubPlan 9
+            ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual rows=0 loops=1)
+                  Index Cond: (account_id = f.account_b)
+                  Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.399 ms
+Execution Time: 0.157 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT c.id FROM calls c
+          WHERE c.friendship_id = $1 AND c.kind = 'friend' AND c.state IN ('ended', 'expired', 'declined', 'cancelled')
+  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending') ORDER BY c.id LIMIT $2 FOR UPDATE OF c Limit  (cost=0.42..166.20 rows=50 width=54) (actual rows=0 loops=1)
+  Buffers: shared hit=100833
+  ->  LockRows  (cost=0.42..16688.16 rows=5033 width=54) (actual rows=0 loops=1)
+        Buffers: shared hit=100833
+        ->  Nested Loop Anti Join  (cost=0.42..16637.83 rows=5033 width=54) (actual rows=0 loops=1)
+              Join Filter: (livekit_inbox.room_name = c.id)
+              Buffers: shared hit=100833
+              ->  Nested Loop Anti Join  (cost=0.42..16574.91 rows=5033 width=48) (actual rows=0 loops=1)
+                    Join Filter: (room_provisioning.call_id = c.id)
+                    Buffers: shared hit=100833
+                    ->  Nested Loop Anti Join  (cost=0.42..16512.00 rows=5033 width=42) (actual rows=0 loops=1)
+                          Join Filter: (room_cleanup.call_id = c.id)
+                          Buffers: shared hit=100833
+                          ->  Index Scan using calls_pkey on calls c  (cost=0.42..16449.09 rows=5033 width=36) (actual rows=0 loops=1)
+                                Filter: ((friendship_id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text) AND (kind = 'friend'::text) AND (state = ANY ('{ended,expired,declined,cancelled}'::text[])))
+                                Rows Removed by Filter: 100000
+                                Buffers: shared hit=100833
+                          ->  Seq Scan on room_cleanup  (cost=0.00..0.00 rows=1 width=38) (never executed)
+                    ->  Seq Scan on room_provisioning  (cost=0.00..0.00 rows=1 width=38) (never executed)
+              ->  Seq Scan on livekit_inbox  (cost=0.00..0.00 rows=1 width=38) (never executed)
+                    Filter: (state = 'pending'::text)
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.476 ms
+Execution Time: 68.924 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+SELECT 1 FROM friendships f WHERE f.id = $1 AND EXISTS (SELECT 1 FROM calls c WHERE c.friendship_id = f.id AND c.kind = 'friend') Nested Loop Semi Join  (cost=59.30..2789.27 rows=1 width=4) (actual rows=0 loops=1)
+  Buffers: shared hit=133
+  ->  Seq Scan on friendships f  (cost=0.00..3.26 rows=1 width=30) (actual rows=1 loops=1)
+        Filter: (id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+        Rows Removed by Filter: 20
+        Buffers: shared hit=3
+  ->  Bitmap Heap Scan on calls c  (cost=59.30..2785.99 rows=5033 width=30) (actual rows=0 loops=1)
+        Recheck Cond: (friendship_id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+        Filter: (kind = 'friend'::text)
+        Heap Blocks: exact=125
+        Buffers: shared hit=130
+        ->  Bitmap Index Scan on calls_friendship_id  (cost=0.00..58.04 rows=5033 width=0) (actual rows=5000 loops=1)
+              Index Cond: (friendship_id = 'fshp_02Dlhe6n5zqFe1z5d_E5EAb2'::text)
+              Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.224 ms
+Execution Time: 0.567 ms
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+ms tx, pair low/high, earliest report low/high [[95.89250300000276,86.55053899999984,93.3851109999996,1.0591789999998582,65.82358899999963],[30.96252199999799,27.278496999999334,29.485877999999502,0.9974860000002082,21.008646999998746],[29.86867799999891,25.550670000000537,27.905119999999442,1.340583000001061,18.60302800000136],[56.89376699999775,52.16329499999847,55.44146600000022,1.448171000000002,20.135855999997148],[23.713432000000466,18.55815799999982,21.23300400000153,0.8370929999982764,12.144921000002796],[32.80295599999954,28.94194399999833,31.253912000000128,1.1857600000003004,18.063984000000346],[60.869762999998784,56.925568999999086,59.26459700000123,0.9909159999988333,24.393435999998474],[26.006381000002875,22.08806899999763,24.843487000001915,0.6756659999991825,14.932847000000038],[48.671517000002495,43.206969999999274,47.25116600000183,0.8267750000013621,38.40415900000153],[29.936823000000004,25.767955999999685,27.956579999998212,1.1748930000030668,17.196682999998302],[30.79003399999783,26.339756999997917,28.989591999998083,1.1229569999995874,12.6663129999979],[41.795704000000114,35.423170000001846,39.66218799999842,0.9163430000007793,13.692952000001242],[30.548216999999568,25.49678700000004,28.91112499999872,0.8237020000015036,13.905467000000499],[64.49635800000033,57.28015099999902,62.687667999998666,0.631003000002238,41.72073399999863],[32.56939499999862,27.239086999998108,30.973688999998558,0.8535369999990507,16.814833000000363],[57.82858900000065,52.01874699999826,55.96825999999783,19.717375999996875,38.94893500000035],[102.82726600000024,92.92758499999763,99.23598399999901,43.14850399999705,81.40606099999786],[55.114934999997786,43.618085999998584,52.419487999999546,1.9147109999976237,30.510717000001023],[79.13676300000225,73.79397299999982,76.74346700000024,0.9124960000008286,28.814723999999842],[84.64693100000295,78.88317800000004,82.23289100000329,0.8215799999998126,21.678735000001325],[46.04176599999846,31.834014000000025,44.078653000000486,0.769667999997182,26.384620000000723],[65.26299799999833,59.270635000000766,62.817666999999346,1.068876999997883,13.748724000000948],[71.82814099999814,64.11662699999943,69.9044619999986,0.88667500000156,43.54819099999804],[41.01025599999775,36.90153000000282,39.44320399999924,0.6783460000006016,14.370492999998532],[85.59869299999991,81.13495800000237,83.75623300000007,1.6359370000027411,29.781695999998192],[31.61217100000067,25.48893699999826,29.400659999999334,1.1420949999992445,12.406589999998687],[78.72386900000129,73.80216199999995,76.65780799999993,0.9490460000015446,32.95807000000059],[58.76892299999963,54.88710699999865,57.449720999997226,0.7622709999996005,26.991539999999077],[39.652593000002526,34.436217000002216,37.87167600000248,0.9807610000025306,12.02338200000304],[49.37469500000225,43.468400000001566,47.977420999999595,0.8404589999991003,14.545634000001883],[43.79333700000279,36.338096999999834,41.73821600000156,1.178845000002184,16.449468000002526],[54.75926400000026,49.59017799999856,52.210298999998486,0.9103880000002391,15.266475000000355],[48.330988999998226,41.82402799999909,45.52890699999989,1.3734709999989718,17.287115999999514],[42.37796000000162,38.03696800000034,40.77701200000229,1.1137850000013714,19.788078000001406],[45.19322800000009,40.151520999999775,43.111847000000125,1.0090520000012475,15.515723000000435],[62.12760300000082,56.7373660000012,60.25086999999985,1.2003750000003492,36.182998000000225],[51.42396599999847,43.79154000000199,47.348973999996815,1.0868120000013732,19.19341599999825],[50.08252899999934,46.25451999999859,48.758936999998696,1.166717999996763,16.049369000000297],[55.2445000000007,51.373381000001245,53.355759999998554,1.1615740000015649,22.93564300000071],[74.9319710000018,71.05884700000024,73.55409300000247,0.7722749999993539,19.243272000003344],[101.83562499999971,68.82738699999754,99.98590300000069,1.1706469999990077,73.31360499999937],[84.46426799999972,65.12602499999775,82.14829800000007,24.16932000000088,53.4596590000001],[126.3815969999996,115.83569500000158,123.85721700000067,1.1562050000029558,25.71809900000153],[75.18253499999992,70.55008799999996,73.85654699999941,1.8423660000007658,14.731394999998884],[54.37664399999994,50.373434000001,52.880905999998504,0.6325940000024275,18.041042999997444],[76.98878100000002,73.65158700000029,76.10903899999903,0.8142950000001292,14.472234000000753],[62.68892700000288,57.72480400000131,61.760151000002224,0.9946960000015679,15.871895000000222],[66.59340300000258,61.18253299999924,65.27317500000208,1.1490489999996498,14.895224000003509],[100.71516799999881,94.55862200000047,98.8043230000003,1.4819690000003902,32.4169980000006],[84.09723399999712,79.8158399999993,82.5270309999978,1.3937690000020666,34.20093999999881],[66.0578889999997,60.14020100000198,63.78797100000156,0.8759080000018002,14.831742000002123],[97.82019800000126,91.28910200000246,95.03365599999961,1.0993880000023637,22.481277999999293],[76.4127260000023,68.09946000000127,74.75958300000275,34.64175999999861,47.89228000000003],[42.36085800000001,38.364064000001235,41.20251500000086,1.0753609999992477,11.873491000002105],[77.47608399999808,71.67202399999951,75.37580899999739,0.9765049999987241,15.270565999999235],[46.76427100000001,40.69698199999766,44.03473500000109,0.6734079999987443,11.74618300000293],[47.80950099999973,43.13617199999862,46.80096099999719,1.1233959999990475,11.90161900000021],[69.481746999998,65.50462900000275,68.04509999999937,0.6391220000004978,16.002011000000493],[44.19971900000019,39.87320399999953,43.12756700000318,0.8176170000006096,11.814987000001565],[47.42518899999777,42.74818099999902,46.02000000000044,0.8784489999998186,12.319028999998409],[78.82200600000215,67.34426000000167,77.02985700000136,0.8781380000000354,19.350398000002315],[65.25404100000014,59.700661999999284,62.883099999999104,0.8217699999986507,12.271625999997923],[58.73793899999873,54.35666400000264,56.689524000001256,0.7321069999998144,12.108282000001054],[64.81170000000202,60.1887370000004,63.410931000002165,0.8292030000011437,21.134973000000173],[110.95580400000108,102.37553200000184,108.97362599999906,2.1160210000016377,34.16067699999985],[81.91671999999744,77.67983100000129,80.88090000000011,1.3026600000011967,12.776899000000412],[67.93514299999879,61.64441600000282,66.75261599999794,1.115168000000267,30.418594999999186],[56.41466599999694,46.24537100000089,53.86163499999748,0.7206640000003972,17.947336999997788],[103.31430900000123,97.40292299999783,101.13453799999843,1.8629539999965345,32.774075000001176],[135.0990579999998,128.01653000000078,132.63750600000276,1.6840339999980642,63.38829600000099],[62.742372000000614,50.21951799999806,61.447189000002254,1.2062729999997828,21.11196800000107],[142.94511399999828,102.13180899999861,141.29306399999768,0.8765519999979006,67.67787399999725],[111.75101100000029,101.58360600000015,110.52257599999939,0.9655149999998685,64.23090799999773],[80.31416399999944,71.84927600000083,78.71740499999942,23.873233000002074,39.85274700000082],[71.32562600000165,62.905376999999135,69.33545299999969,0.8530580000006012,21.303525999999692],[131.52948000000106,122.43592600000193,128.88143800000034,0.7537620000002789,50.024068999999145],[140.21530300000086,134.2915159999975,138.36282299999948,1.516115999998874,24.74507799999992],[85.18976000000112,80.82869199999914,83.37713799999983,1.440454999999929,24.095869000000675],[104.79538200000025,98.15278899999976,102.31692800000019,0.7788419999997132,14.31157499999972],[140.01658900000257,133.65415199999916,138.82805800000278,0.8271480000003066,28.45808500000203],[86.47589900000094,80.9789810000002,84.2617739999987,1.1274850000008882,22.547649000000092],[66.53739399999904,60.74465799999962,64.56447599999956,0.5281119999999646,11.604146000001492],[57.211623999999574,53.55112999999983,55.90051999999923,0.5713509999986854,14.783525999999256],[104.61227099999815,95.79078799999843,101.58836900000097,0.5778919999975187,25.61200199999803],[89.66684200000236,83.75792400000137,87.22347699999955,0.9890159999995376,20.282374000002164],[91.00851599999805,86.38936200000171,89.66707799999858,1.3413729999992938,18.040202000000136],[76.78691900000194,71.08011400000032,75.41699900000094,1.721202999997331,36.38368300000002],[116.44041699999798,108.23173300000053,114.04636799999935,1.9432689999994182,40.614150999997946],[92.42727800000284,85.03340000000026,89.16788900000029,1.4374530000022787,13.727296000000933],[198.4280519999993,191.30683299999873,195.77460200000132,1.3669339999978547,42.446515999999974],[162.81703199999902,121.61771200000294,160.42255300000033,2.0437720000008994,21.63652699999875],[247.05028899999888,237.50066100000186,244.14076100000239,1.948103999999148,34.03658899999937],[175.77773400000297,170.02586399999927,173.29980200000136,1.0475919999989856,34.35805800000162],[98.4152639999993,92.12637399999949,96.03466900000058,1.0789939999995113,15.971725999999762],[166.44262799999706,156.98022800000035,164.11366199999975,1.761130000002595,50.852498000000196],[102.65594299999793,96.82186100000035,101.54108599999745,1.54862299999877,17.289229999998497],[119.39499199999773,112.48355900000024,116.59058699999878,1.07437199999913,12.023687000000791],[90.30557799999951,83.55784100000164,87.76074599999993,1.3005019999982323,15.000694999998814],[117.84883200000331,111.05925299999944,115.28686800000287,0.6028000000005704,19.302434000001085],[118.0101730000024,112.02467800000159,115.82661200000075,2.0506270000005316,36.77577400000155]]
+stats [{"min":23.713432000000466,"p50":69.481746999998,"p95":142.94511399999828,"max":247.05028899999888,"sum":7833.044214000005},{"min":18.55815799999982,"p50":62.905376999999135,"p95":133.65415199999916,"max":237.50066100000186,"sum":7103.789796000005},{"min":21.23300400000153,"p50":68.04509999999937,"p95":141.29306399999768,"max":244.14076100000239,"sum":7637.192782999999},{"min":0.5281119999999646,"p50":1.07437199999913,"p95":2.1160210000016377,"max":43.14850399999705,"sum":250.90626200000042},{"min":11.604146000001492,"p50":19.788078000001406,"p95":63.38829600000099,"max":81.40606099999786,"sum":2564.223017000011}]
+
+stdout | scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported
+after {
+  calls: 100000,
+  participants: 200000,
+  refs: 105000,
+  reports: 5000,
+  copied: 5000
+}
+
+ ✓ scale.test.ts > one load, 21 pairs, 210000 participant rows, every target call reported 28778ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:41:09
+   Duration  31.14s (tests 97%, transform 2%, import 1%)
+

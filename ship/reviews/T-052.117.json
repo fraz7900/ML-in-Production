@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "938cfa68522051c42415e83771f3d740f80777a6",
+  "base": "cf570e02fc68e355734e899a37ab659db66f7bc6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a63540ba-72a0-48f9-b558-bf40bad2f232"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.test.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-snapshot.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts"
+  ],
+  "written_at": "2026-12-28T10:58:49.968560+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1380",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 503,
+      "title": "S0-9 and S0-11 accept the new exclusive pair helper on call reads and report requests",
+      "evidence": "[ordinary mistake] S5 point 5 requires the scanner to know the new lock. The enforcement rules in lock-sites.ts:548 and :615 and lock-sites.safety-s5a.test.ts:1-3 forbid a key on a call read and an exclusive P on reports. The helper was added to inventory and the db.ts exemption but omitted from keyTakers. In-memory production maps accepted lockErasePair directly and by import alias after the shared report keys (route.log, AssertionError, 2 failed and 2 passed) and on readCall (read.log, AssertionError, 1 failed and 2 passed). Both same-path controls with lockPairKeys were rejected. scan.log also shows no rule against row-first use in another job. The current eraser takes its locks in order. Register the helper in keyTakers and test permitted sites, order and aliases.",
+      "test": "cd projects/yaarian/services/backend && ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../ship/reports/review-artifacts/T-052/e6-s5-r1-astra/probe.config.mts route.test.ts read.test.ts scan.test.ts (individual logs in ship/reports/review-artifacts/T-052/e6-s5-r1-astra/)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1381",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 142,
+      "title": "The room fixture misses work arriving between selection and the last DELETE",
+      "evidence": "[ordinary mistake] The existing fixture has pending work before selection. Removing only the final ready predicate passed 15/15 with the runtime marker in m-stale-verbose.log. With the participant row held, commit a pending room_started or participant_joined on a separate connection and release the row. Head rolled back both calls (race.log). The mutant deleted both (m-stale-own.log, AssertionError, 2 failed of 2 selected). Keep this concurrent case alongside the static fixture.",
+      "test": "bash ship/reports/review-artifacts/T-052/e6-s5-r1-astra/race.sh, bash ship/reports/review-artifacts/T-052/e6-s5-r1-astra/faults.sh and bash ship/reports/review-artifacts/T-052/e6-s5-r1-astra/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+      "line": 210,
+      "title": "The synthetic 23503 test does not distinguish unrelated constraints",
+      "evidence": "[ordinary mistake] The trigger raises the expected room constraint itself. The call row lock excludes a later normal FK insert, and cleanup committed during acquisition was handled by the final snapshot (overlap.log). Returning waits_for_room for every named FK passed 15/15 in m-fk-verbose.log. A real extra child constraint on calls propagated on head and preserved both rows. The mutant swallowed the error (m-fk-own.log, AssertionError, 1 failed of 1 selected). Add a negative control asserting that an unrelated constraint rejects.",
+      "test": "bash ship/reports/review-artifacts/T-052/e6-s5-r1-astra/extra.sh and bash ship/reports/review-artifacts/T-052/e6-s5-r1-astra/marked.sh (from repo root in a fresh scratch copy with unused log names)",
+      "decision": null
+    }
+  ]
+}

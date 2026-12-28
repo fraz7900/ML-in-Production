@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED barred ended ["const ended = endedForGoodAtSql(friendship);","const ended = `LEAST(${endedForGoodAtSql(friendship)}, (SELECT min(barred_at) FROM accounts WHERE id IN (f.account_a,f.account_b)))`;"]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 1013ms
+   × keeps a suspended pair until a deletion and accepts deletion of both people 222ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/call-step.test.ts:120:37
+    118|   });
+    119|   await line(-48);
+    120|   expect((await step(p.id)).status).toBe("not_due");
+       |                                     ^
+    121|   for (const who of [p.caller, both.caller, both.callee]) await remove…
+    122|   await sql("UPDATE accounts SET closed_at = now() - interval '49 hour…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  05:55:09
+   Duration  1.81s (tests 58%, transform 27%, import 14%)
+

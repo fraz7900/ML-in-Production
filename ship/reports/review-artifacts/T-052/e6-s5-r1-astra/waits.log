@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/data/t052-s5-a
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 190.33794500000022
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 365.78214400000024
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 535.1630130000003
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 705.530643
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 877.1133870000003
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+released after 1045.694281
+
+stdout | waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume
+{ code: '57014', msg: 'canceling statement due to statement timeout' }
+
+ ✓ waits.test.ts > seven independent report locks exhaust shared deadline, rollback, resume 1319ms
+ × waits.test.ts > opposite report order, real purge, new transaction succeeds 584ms
+   → expected 9 to be 2 // Object.is equality
+ ✓ waits.test.ts > report is already in progress when S5 starts 561ms
+ ✓ waits.test.ts > block is already in progress when S5 starts 472ms
+ ✓ waits.test.ts > closure is already in progress when S5 starts 188ms
+ ✓ waits.test.ts > accepted finishes under lock then callbacks run after S5 254ms
+ ✓ waits.test.ts > ringing finishes under lock then callbacks run after S5 404ms
+stdout | compare.test.ts > compare head to base on same snapshots
+expired [[403,"ring_expired",true,null],[403,"ring_expired",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+cancelled [[403,"not_accepted",true,null],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+declined [[403,"not_accepted",true,null],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+ended [[403,"not_accepted",true,null],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+ringing [["ok",false],["ok",false],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+overdue ring [["ok",true],["ok",true],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+accepted [["ok",false],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+feature off [[403,"not_accepted",true,"kind_disabled"],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+consent removed [[403,"not_accepted",true,"no_mutual_consent"],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+overdue accepted [["ok",true],["ok",true],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+old [[404,"not_found",false,null],[404,"not_found",false,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+erased [[404,"not_found",false,null],[404,"not_found",false,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+practice [[403,"not_accepted",true,null],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+stdout | compare.test.ts > compare head to base on same snapshots
+open [[403,"not_accepted",true,null],[403,"not_accepted",true,null],[404,"not_found",false,null]]
+
+ ✓ compare.test.ts > compare head to base on same snapshots 754ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  waits.test.ts > opposite report order, real purge, new transaction succeeds
+AssertionError: expected 9 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 9
+
+ ❯ waits.test.ts:57:18
+     55|    const count=await purge;await cleanup.query('COMMIT')
+     56|    expect(await running).toEqual({status:'deleted_batch',deleted:2})
+     57|    expect(count).toBe(2)
+       |                  ^
+     58|    console.log('attempts',visits.length,'between',visits[1]-visits[0])
+     59|    expect(visits.length).toBe(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  05:43:24
+   Duration  9.16s (tests 87%, transform 7%, import 6%)
+

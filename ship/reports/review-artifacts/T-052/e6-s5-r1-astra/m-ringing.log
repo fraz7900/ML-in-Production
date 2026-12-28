@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED ringing call-step ["'declined', 'cancelled'","'declined', 'cancelled', 'ringing'"]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 14 skipped) 1002ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 209ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected 'deleted_batch' to be 'waits_for_room' // Object.is equality
+
+Expected: "waits_for_room"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/call-step.test.ts:146:37
+    144|   expect(await snapshot(ids)).toEqual(before);
+    145|   await sql("UPDATE calls SET state = 'ringing', accepted_at = NULL WH…
+    146|   expect((await step(p.id)).status).toBe("waits_for_room");
+       |                                     ^
+    147|   await sql("UPDATE calls SET state = 'ended' WHERE id = $1", [live]);
+    148|   await sql("DELETE FROM room_cleanup WHERE call_id = $1", [clean]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  05:55:38
+   Duration  2.16s (tests 49%, transform 37%, import 13%)
+

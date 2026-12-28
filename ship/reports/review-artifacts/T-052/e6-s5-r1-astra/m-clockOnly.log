@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED clockOnly ended ["${ended} < ${eraseLineSql} AND ",""]
+
+ ❯ src/safety/erase/call-step.test.ts (15 tests | 1 failed | 11 skipped) 1311ms
+   × uses both the line and DB clock (end 49 hours ago, line offset -50) 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50)
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/call-step.test.ts:103:39
+    101|     await removed(p.id, age);
+    102|     await line(offset);
+    103|     expect((await step(p.id)).status).toBe(due ? "deleted_batch" : "no…
+       |                                       ^
+    104|     expect((await snapshot(ids))[0]).toHaveLength(due ? 0 : 1);
+    105|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 11 skipped (15)
+   Start at  05:55:06
+   Duration  2.19s (tests 62%, transform 26%, import 12%)
+

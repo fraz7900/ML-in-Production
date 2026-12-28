@@ -1,0 +1,21 @@
+set -u
+cd projects/yaarian/services/backend || exit 1
+export YAARIAN_TEST_DATABASE=yaarian_t052s5a_test YAARIAN_DB_TESTS=1
+S5_PLANT=lineOnly ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'uses both' > ../../../../data/t052-s5-a/m-lineOnly.log 2>&1
+S5_PLANT=clockOnly ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'uses both' > ../../../../data/t052-s5-a/m-clockOnly.log 2>&1
+S5_PLANT=barred ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'suspended pair' > ../../../../data/t052-s5-a/m-barred.log 2>&1
+S5_PLANT=kind ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'only this pair' > ../../../../data/t052-s5-a/m-kind.log 2>&1
+S5_PLANT=cleanup ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'outstanding room' > ../../../../data/t052-s5-a/m-cleanup.log 2>&1
+S5_PLANT=provision ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'outstanding room' > ../../../../data/t052-s5-a/m-provision.log 2>&1
+S5_PLANT=inbox ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'outstanding room' > ../../../../data/t052-s5-a/m-inbox.log 2>&1
+S5_PLANT=order ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'takes 50' > ../../../../data/t052-s5-a/m-order.log 2>&1
+S5_PLANT=participantDue ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'before deleting any participant' > ../../../../data/t052-s5-a/m-participantDue.log 2>&1
+S5_PLANT=callDue ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'handles line' > ../../../../data/t052-s5-a/m-callDue.log 2>&1
+S5_PLANT=retry ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'handles 40P01' > ../../../../data/t052-s5-a/m-retry.log 2>&1
+S5_PLANT=pair ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'only this pair' > ../../../../data/t052-s5-a/m-pair.log 2>&1
+S5_PLANT=staleInbox ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts > ../../../../data/t052-s5-a/m-staleInbox.log 2>&1
+S5_PLANT=ringing ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'outstanding room' > ../../../../data/t052-s5-a/m-ringing.log 2>&1
+S5_PLANT=size ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts -t 'takes 50' > ../../../../data/t052-s5-a/m-size.log 2>&1
+S5_PLANT=fake23503 ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/fault.config.mts src/safety/erase/call-step.test.ts > ../../../../data/t052-s5-a/m-fake23503.log 2>&1
+S5_PLANT=staleInbox ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers=1 --config ../../../../data/t052-s5-a/own-fault.config.mts race.test.ts -t 'commits while participant' > ../../../../data/t052-s5-a/m-stale-own.log 2>&1
+grep -EH 'LOADED |AssertionError|Tests  |Error: ' ../../../../data/t052-s5-a/m-*.log
