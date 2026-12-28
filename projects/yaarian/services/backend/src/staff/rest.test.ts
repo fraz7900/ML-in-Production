@@ -109,6 +109,22 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     + (node["Rows Removed by Filter"] ?? 0) + (node["Rows Removed by Index Recheck"] ?? 0)) * node["Actual Loops"])
     + (node.Plans ?? []).reduce((sum, child) => sum + readByPlan(child), 0);
 
+  const MOST_ROWS = 200_000;
+
+  // The counter itself: the reports gathered once and then gone through for each of the 800 are millions of rows.
+  it("counts the rows of a gathered list each time they are gone through", { timeout: 120_000 }, async () => {
+    const loader = new Client({ connectionString: t.url });
+    await loader.connect();
+    try {
+      await loadBarred(loader);
+      const gathered = `WITH targets AS MATERIALIZED (SELECT target FROM reports)
+        SELECT (SELECT count(*) FROM targets WHERE target = a.id) FROM accounts a WHERE a.status = 'banned'`;
+      expect((await rowsRead(loader, () => loader.query(gathered))).rows).toBeGreaterThan(MOST_ROWS);
+    } finally {
+      await loader.end();
+    }
+  });
+
   // What it reads, not how long it takes, says that only the ten shown are counted for: about 85,000 rows, and millions
   // if all 800 were.
   it("answers the last page of 800 barred people, counting for its ten only", { timeout: 120_000 }, async () => {
@@ -122,7 +138,7 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
       const { rows } = await rowsRead(loader, () => t.shown(inForce(t.pool, staff, 79)));
       // More than the reports alone: the looks were found and run.
       expect(rows).toBeGreaterThan(4_000);
-      expect(rows).toBeLessThan(200_000);
+      expect(rows).toBeLessThan(MOST_ROWS);
     } finally {
       await loader.end();
     }
