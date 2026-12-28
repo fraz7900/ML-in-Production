@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+S4 longest step: 91 ms
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed) 62028ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × goes before or after a raise of the era, and a raise moves only what is not erased 2724ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  00:49:05
+   Duration  63.79s (tests 98%, transform 2%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/consent-step.ts:77:17
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ drain src/safety/erase/consent-step.test.ts:48:35
+ ❯ Object.whileHeld src/test-call-ends.ts:98:14
+ ❯ inOrder src/safety/erase/consent-step.test.ts:202:17
+ ❯ src/safety/erase/consent-step.test.ts:262:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

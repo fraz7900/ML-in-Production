@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+S4 longest step: 23 ms
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed) 40897ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 1233ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  00:54:37
+   Duration  41.76s (tests 98%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+AssertionError: expected [ [ 'erased', +0 ] ] to deeply equal [ [ 'nothing_left', +0 ] ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "nothing_left",
++     "erased",
+      0,
+    ],
+  ]
+
+ ❯ src/safety/erase/consent-step.test.ts:122:29
+    120|     expect(await work(id)).toBe(false);
+    121|     const left = await everything(id);
+    122|     expect(await drain(id)).toEqual([["nothing_left", 0]]);
+       |                             ^
+    123|     expect(await everything(id)).toEqual(left);
+    124|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

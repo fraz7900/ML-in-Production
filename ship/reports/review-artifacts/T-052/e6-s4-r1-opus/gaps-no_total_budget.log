@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+GAP1 erased after 2060 ms
+GAP2 advisory locks held while waiting: 0; canceling statement due to lock timeout
+ ❯ ../../../../data/t052-s4-o/gaps.test.ts (2 tests | 1 failed) 6457ms
+   × GAP1 the whole call has one second, not every statement (no_total_budget) 4333ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s4-o/gaps.test.ts > GAP1 the whole call has one second, not every statement (no_total_budget)
+AssertionError: expected [ 'erased', +0 ] to deeply equal [ 'stopped', 2 ]
+
+- Expected
++ Received
+
+  [
+-   "stopped",
+-   2,
++   "erased",
++   0,
+  ]
+
+ ❯ ../../../../data/t052-s4-o/gaps.test.ts:36:36
+     34|   const result = await eraseConsentStep(suite.pool, id, 1).then((r) =>…
+     35|   process.stdout.write(`GAP1 ${result} after ${Math.round(performance.…
+     36|   expect([result, await owners()]).toEqual(["stopped", 2]);
+       |                                    ^
+     37| });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  00:58:52
+   Duration  7.97s (tests 82%, transform 12%, import 5%)
+

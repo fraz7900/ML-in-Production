@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+PROBE P2 ops=true clock back after question 1: {"status":"nothing_left","deleted":0} left=[6,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 2: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 3: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 4: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 5: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 6: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=true clock back after question 7: {"status":"deleted_batch","deleted":6} left=[0,4,2,2,1] work=true
+PROBE P2 ops=false clock back after question 1: {"status":"nothing_left","deleted":0} left=[0,0,2,2,1] work=true
+PROBE P2 ops=false clock back after question 2: {"status":"nothing_left","deleted":0} left=[0,0,2,2,1] work=true
+PROBE P2 ops=false clock back after question 3: {"status":"nothing_left","deleted":0} left=[0,0,2,2,1] work=true
+PROBE P2 ops=false clock back after question 4: {"status":"erased","deleted":0} left=[0,0,0,2,1] work=true
+PROBE P2 ops=false clock back after question 5: {"status":"erased","deleted":0} left=[0,0,0,0,1] work=true
+PROBE P2 ops=false clock back after question 6: {"status":"erased","deleted":0} left=[0,0,0,0,0] work=true
+PROBE P2 ops=false clock back after question 7: {"status":"erased","deleted":0} left=[0,0,0,0,0] work=false
+PROBE P3 found again=true second step=erased work=false
+PROBE P4 156 kills over 3 transactions
+PROBE P5 analyzed=false ms per step: 28,11,15,15,11
+PROBE P5 analyzed=true ms per step: 12,72,44,40,50,95,78,56,42,33
+PROBE P6 raise took 154 ms after 12 steps; longest step 44 ms; streams ended: ["503 internal internal","503 internal internal"]
+PROBE P7 block: erased, messages left 2, routes 404 404 404 404 404 404 404 
+PROBE P7 unfriend: erased, messages left 2, routes 404 404 404 404 404 404 404 
+PROBE P7 deletion: erased, messages left 2, routes 404 404 404 404 404 404 404 
+PROBE P7 staff_close: erased, messages left 2, routes 404 404 404 404 404 404 404 
+PROBE P7 new_account_same_phone: erased, messages left 2, routes 404 404 404 404 404 404 404 
+PROBE P7 deleted_while_suspended: erased, messages left 2, routes 404 404 404 404 404 404 404 {"answer":"done"}
+PROBE P9 {"kind":"v1 on","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v1 off","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v2 on","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v2 off","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v2 confirm","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v3 off","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+PROBE P9 {"kind":"v3 confirm","status":200,"first":"deleted_batch","last":"erased","left":[0,0,0,0,0],"work":false,"later":404}
+ ❯ ../../../../data/t052-s4-o/probe.test.ts (8 tests | 1 failed) 78818ms
+   × P1 an ended friendship and a new living one of the same two people 4166ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s4-o/probe.test.ts > P1 an ended friendship and a new living one of the same two people
+AssertionError: expected 'fshp_9vmlVdRST2EsILDOnnfJO2_W' not to be 'fshp_9vmlVdRST2EsILDOnnfJO2_W' // Object.is equality
+ ❯ ../../../../data/t052-s4-o/probe.test.ts:72:21
+     70|   await end(id);
+     71|   const fresh = await people.enabled(a, b);
+     72|   expect(fresh).not.toBe(id);
+       |                     ^
+     73|   await fill(fresh, keys);
+     74|   const kept = await everything(fresh);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  00:41:09
+   Duration  80.01s (tests 99%, transform 1%)
+

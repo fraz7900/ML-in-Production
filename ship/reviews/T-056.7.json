@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "4ff86f332fbcd2b11c7f2619babf85100228d065",
+  "base": "997675bb9a956f23bce69dc1532e12d3e8bf08cb",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5f8f3259-ea0b-44e9-a253-c177224db578"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/map.ts"
+  ],
+  "written_at": "2026-12-28T06:15:40.226410+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-190",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/read-shape.test.ts",
+      "line": 118,
+      "title": "The staff test accepts private bytes encoded as uppercase hex",
+      "evidence": "[ordinary mistake] Evidence kept locally with the design of T-056.",
+      "test": "node data/t056-a2r1-a/tests.mjs faults (upper.log and hex.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-191",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+      "line": 103,
+      "title": "A failed mutation leaves shared rows that make later cases fail for the wrong reason",
+      "evidence": "[ordinary mistake] Evidence kept locally with the design of T-056.",
+      "test": "node data/t056-a2r1-a/tests.mjs faults (made_at.log, 9 failed and 2 passed)",
+      "decision": null
+    }
+  ]
+}

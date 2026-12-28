@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "fada9b4e725cb9d490c8f169477f31b415619ee1",
+  "base": "e154f96b9ea280a0b72c0dc56bebda8e5815f3e8",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "5e0840f4-fa51-46fe-9358-13c30a57231e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/consent/era.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts"
+  ],
+  "written_at": "2026-12-28T06:15:40.312501+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1320",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 73,
+      "title": "A database clock set back inside a call commits a part of the last group, and the word says erased or nothing_left",
+      "evidence": "[ordinary mistake] Every statement asks 'due' by its own statement_timestamp(). When the clock goes back over the 48 hours after the first question, the later statements find the pair not due and take nothing, and the transaction still commits: owners gone and both consents and the notice row still there with the word 'erased', or nothing taken and the word 'nothing_left'. Real only for a pair within the size of the jump of its 48 hours, and only if the clock is set back during those few milliseconds. Harmless today: the pair ended for good, its routes answer 404, consentEraseWorkSql stays true in every partial case, and the next due call finishes. S6 must therefore take 'done' from consentEraseWorkSql and not from the word, or the last group must roll back when it is no longer due.",
+      "test": "SCRATCH=1, probe.test.ts 'P2' (probes.log, lines 'PROBE P2 ops=false')",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1321",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 80,
+      "title": "No test holds the one second for the whole call",
+      "evidence": "[ordinary mistake] Without transactionTimeoutMs all 12 tests stay green, and a call whose deletes take 0.4 s each runs 2060 ms and commits, holding the pair key and the era row all the while; at the head it stops after 1003 ms. The code is right, only the test is missing. The chat step has such a test (f6d-guards.test.ts:295).",
+      "test": "SCRATCH=1, gaps.test.ts 'GAP1': green at the head, red with FAULT=no_total_budget (gaps-no_total_budget.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1322",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+      "line": 54,
+      "title": "No test and no scan rule holds the order era row, then pair key",
+      "evidence": "[ordinary mistake] With readServingEra moved behind lockPairKeys all 12 tests stay green, and by reading, src/lock-sites.ts has no rule for the era row. The comment at line 52 names the order as what keeps a raise and the step from waiting for each other crosswise. No deadlock was shown with the order turned round; the step then only holds the pair's keys while it waits for the era row. The code is right, only the guard is missing.",
+      "test": "SCRATCH=1, gaps.test.ts 'GAP2': green at the head (0 advisory locks held), red with FAULT=era_after_keys (3 held; gaps-era_after_keys.log)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/consent-step.test.ts (12 tests | 1 failed) 38575ms
+   ❯ eraseConsentStep (T-052 S4) (12)
+     × removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 1567ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  00:52:39
+   Duration  39.73s (tests 97%, transform 2%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice
+AssertionError: expected [ [ 'deleted_batch', 1100 ], …(2) ] to deeply equal [ [ 'deleted_batch', 500 ], …(5) ]
+
+- Expected
++ Received
+
+@@ -1,25 +1,13 @@
+  [
+    [
+      "deleted_batch",
+-     500,
++     1100,
+    ],
+    [
+      "deleted_batch",
+-     500,
+-   ],
+-   [
+-     "deleted_batch",
+-     100,
+-   ],
+-   [
+-     "deleted_batch",
+-     500,
+-   ],
+-   [
+-     "deleted_batch",
+-     100,
++     600,
+    ],
+    [
+      "erased",
+      0,
+    ],
+
+ ❯ src/safety/erase/consent-step.test.ts:111:18
+    109|       after.push(await counts(id));
+    110|     } while (done.at(-1)![0] === "deleted_batch" && done.length < 9);
+    111|     expect(done).toEqual([...[500, 500, 100, 500, 100].map((n) => ["de…
+       |                  ^
+    112|     expect(after).toEqual([[600, 600, 2, 2, 1], [100, 600, 2, 2, 1], […
+    113|       [0, 100, 2, 2, 1], [0, 0, 2, 2, 1], NONE]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
