@@ -153,7 +153,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   it("says erase_failed for a request and for a call that must be tried again, each by itself", async () => {
     for (const [tag, statement] of [["u", "DELETE FROM friend_requests"], ["v", "DELETE FROM call_participants"]] as const) {
       await seed(tag, 1, 50); // not late yet, so there is no other word
-      await request(`busy_${tag}`, tag, 60);
+      await request(`busy_${tag}`, tag, 59);
       const run = await loop("all", { pool: tapped((text, go) => {
         if (text.includes(statement)) throw Object.assign(new Error("x"), { code: "55P03" });
         return go();
@@ -194,6 +194,88 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     expect(await eraseRequestStep(world.pool, "early")).toBe("nothing_due");
     expect(await eraseRequestStep(world.pool, "younger")).toBe("erased");
     expect(await sql("SELECT id FROM friend_requests ORDER BY id")).toEqual([{ id: "early" }, { id: "older" }]);
+  });
+
+  // One pair ended `hours` ago, of which only the named parts are left: the real steps have erased the others.
+  async function pairLeft(tag: string, hours: number, ...left: string[]) {
+    await seed(tag, 1, hours);
+    for (const [name, step] of Object.entries(world.STEPS)) if (!left.includes(name)) await step(`f_acct_${tag}_b1`);
+  }
+  async function account(tag: string, how: "closed" | "asked", hours: number) {
+    await sql("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $1, current_date, true)", [tag]);
+    await sql(how === "closed" ? `UPDATE accounts SET status = 'closed', line_id = gen_random_uuid(),
+      closed_at = now() - make_interval(hours => $2::int) WHERE id = $1`
+      : "UPDATE accounts SET status = 'suspended' WHERE id = $1 AND $2 > 0", [tag, hours]);
+    if (how === "asked") await sql(`INSERT INTO account_erasures (account_id, asked_at, due_at)
+      SELECT $1, now() - make_interval(hours => $2::int), now()`, [tag, hours]);
+  }
+  const words = async (mode: "off" | "chats" | "all", pool?: Pool) => {
+    const run = await loop(mode, pool ? { pool } : {});
+    await run.minute();
+    return run.words;
+  };
+
+  it.each<[string, number, (tag: string, hours: number) => Promise<unknown>]>([
+    ["a consent", 60, (tag, hours) => pairLeft(tag, hours, "consent")],
+    ["a call", 60, (tag, hours) => pairLeft(tag, hours, "call")],
+    ["a friend request", 60, async (tag, hours) => { await pairLeft(tag, 50); await request(tag, tag, hours); }],
+    ["a closed account", 696, (tag, hours) => account(tag, "closed", hours)],
+    ["an account asked to be deleted", 696, (tag, hours) => account(tag, "asked", hours)],
+    // Nothing but the chat's own mark is open, so no other question can say the word.
+    ["a chat", 60, async (tag, hours) => {
+      await pairLeft(tag, hours);
+      await sql("UPDATE friendships SET chat_erased_at = NULL WHERE id = $1", [`f_acct_${tag}_b1`]);
+    }],
+  ])("says erase_late for %s from its time on, and not before", async (kind, hours, make) => {
+    for (const [side, age, said] of [["early", hours - 1, []], ["late", hours + 1, ["erase_late"]]] as const) {
+      await make(`${kind.replaceAll(" ", "")}${side}`, age);
+      expect(await words("all"), side).toEqual(said);
+    }
+  });
+
+  // Each kind of open room work, put on a call: the call's id, and how long ago.
+  const ROOM = {
+    room_cleanup: "INSERT INTO room_cleanup (call_id, created_at) VALUES ($1, now() - $2::interval)",
+    room_provisioning: `INSERT INTO room_provisioning (call_id, kind, nonce, state, started_at)
+      VALUES ($1, 'repair', $1, 'released', now() - $2::interval)`,
+    livekit_inbox: `INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity,
+      participant_sid, received_at) VALUES ($1, 'participant_joined', 0, $1, 'RM_x', 'ident', 'PA_x', now() - $2::interval)`,
+  };
+
+  it.each(Object.entries(ROOM))("says erase_waits_for_room, not erase_late, once %s has held a call an hour", async (table, hold) => {
+    await pairLeft(table, 100, "call");
+    for (const [held, said] of [["59 minutes", []], ["61 minutes", ["erase_waits_for_room"]]] as const) {
+      await sql(`DELETE FROM ${table}`);
+      await sql(hold, [`c_f_acct_${table}_b1`, held]);
+      expect(await words("all"), held).toEqual(said);
+    }
+  });
+
+  it("says erase_late for a pair whose consent step answers not_due every minute", async () => {
+    await pairLeft("s", 100, "consent");
+    await sql("CREATE FUNCTION keep_row() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END'");
+    await sql("CREATE TRIGGER keep_row BEFORE UPDATE OF warmed_up_at ON friendships FOR EACH ROW EXECUTE FUNCTION keep_row()");
+    const run = await loop("all");
+    await run.minute();
+    await run.minute();
+    await sql("DROP FUNCTION keep_row CASCADE");
+    expect(run.words).toEqual(["erase_late", "erase_late"]);
+  });
+
+  it("says them while the clock waits, in the mode all only, and one question that fails hides no other", async () => {
+    await pairLeft("q", 100, "consent");
+    await pairLeft("z", 100, "call");
+    await sql(ROOM.room_cleanup, ["c_f_acct_z_b1", "2 hours"]);
+    await sql("UPDATE erase_line SET line = now()"); // ahead: the clock waits, and no step runs
+    const broken = Object.create(world.pool, { query: { value: async (text: string, values?: unknown[]) => {
+      if (text.includes("FROM friend_requests")) throw new Error("x");
+      return world.pool.query(text, values);
+    } } }) as Pool;
+    expect(await words("all")).toEqual(["erase_waits_for_clock", "erase_late", "erase_waits_for_room"]);
+    expect(await words("all", broken))
+      .toEqual(["erase_waits_for_clock", "erase_failed", "erase_late", "erase_waits_for_room"]);
+    for (const mode of ["off", "chats"] as const) expect(await words(mode), mode).toEqual(["erase_waits_for_clock"]);
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '48 hours'");
   });
 
   it("narrows to candidates without losing a pair or an account, however it ended and wherever the line stands", async () => {

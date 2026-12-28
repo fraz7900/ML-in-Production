@@ -1,12 +1,12 @@
 // T-052 F6: the background loop that advances `erase_line` (in all modes), erases due chats when ERASING=chats, and does
 // every erasing step when ERASING=all (S6b1; the start still refuses `all`).
-// Emits only fixed words (`erase_failed`, `erase_waits_for_clock`, `erase_late`), each at most once a minute,
-// with no id and no number.
+// Emits only fixed words (`erase_failed`, `erase_waits_for_clock`, `erase_late`, `erase_waits_for_room`), each at most
+// once a minute, with no id and no number.
 import type { Pool } from "pg";
 
 import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
-import { allQueues } from "./all-queues.js";
+import { allQueues, allTroubles } from "./all-queues.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
 import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
 import { advanceLine } from "./line.js";
@@ -84,6 +84,15 @@ export function createEraseLoop(options: EraseLoopOptions) {
     return Boolean(row);
   }
 
+  const troubles = options.mode === "all" ? allTroubles(ERASE_LATE_HOURS) : [];
+  // Each question on its own: one that fails does not hide the others.
+  async function lookForTroubles(): Promise<void> {
+    try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
+    for (const [word, sql] of troubles) {
+      try { if (await one(options.pool, `SELECT 1 WHERE ${sql}`)) emit(word); } catch { emit("erase_failed"); }
+    }
+  }
+
   async function dueCandidates(mark: Mark | undefined): Promise<Mark[]> {
     const ended = endedForGoodAtSql("f");
     // Emit UTC ISO-8601 with all six microsecond digits so DateStyle/TimeZone never changes the mark (F-T-052-780).
@@ -117,9 +126,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       const moved = await advanceLine(options.pool);
       if (moved.status === "erase_waits_for_clock") {
         emit("erase_waits_for_clock");
-        if (options.mode !== "off") {
-          try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
-        }
+        if (options.mode !== "off") await lookForTroubles();
         return;
       }
     } catch {
@@ -129,11 +136,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
 
     if (options.mode === "off" || stopped) return;
 
-    try {
-      if (await hasLateChat()) emit("erase_late");
-    } catch {
-      emit("erase_failed");
-    }
+    await lookForTroubles();
 
     await minute(now() + budgetMs);
   }
