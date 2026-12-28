@@ -7665,3 +7665,11 @@ At 16:28:47 the kernel stopped the agent service for lack of memory a second tim
 T-056 A5 at 7cf228585c19bf1a8c6080755f717002936e9867: my full run is green (3,865 passed, 10 skipped, none failed; typecheck and lint clean). Opus round 2: PASS = T-056.14; F-T-056-260, 261, 264 and 242 repaired. One new MINOR, F-T-056-320 (no test holds that a limit with a line break behind it is refused; the code refuses it), goes to a later slice. All its runs had ended before the crash; its reviewer confirmed that no log is cut. The Astra round 2 has begun afresh.
 
 Begun again at 16:35: the Astra review of T-052 S6b2a2 and S6b2b, the Astra round 2 of T-056 A5, my full run of T-052 S7 at 385e34525ab178172b965171f5d2721bdf23fbb8, and the last two runs of T-056 A3b. Waiting for memory: the Astra review of T-056 A3 and the rest of T-056 A4b's faults.
+
+### 2026-12-28 16:50 - my full run of T-052 S7: one red test, an existing guard, and what is done about it
+
+Full run at 385e34525ab178172b965171f5d2721bdf23fbb8: 4,044 passed, 10 skipped, 1 failed; typecheck and lint clean. S7's own tests are green in it. The red one is the older guard `email-confirmed-at.test.ts`, "nothing under src/ names email_confirmed_at": S7's list of what may happen to every column, `safety/erase/s7-verdicts.json`, names that column like all others. The builder had not seen it, because its own runs did not take in the whole suite. Cause: [ordinary mistake]. No reviewer has seen S7 yet, so no round is used.
+
+Decision of the orchestrator: the list joins the guard's existing `MAY_NAME_IT`, next to `safety/erase/map.ts` and for the same reason (an inventory; plain data that can write nothing), as that one file by its full name. The guard's rule, its other files and its planted cases stay as they are. This goes into the first of the S7 slices, the one that brings the list. It is made AFTER the split, because question 84 (D-603) asks the user about one exact command, which takes its files from 385e34525; the branch stays untouched until the answer. Then my full run again, then both reviews.
+
+Begun at 16:49: the Astra review of T-056 A3, third start. Correction: the entry headed 16:36 above was written at 16:35.
