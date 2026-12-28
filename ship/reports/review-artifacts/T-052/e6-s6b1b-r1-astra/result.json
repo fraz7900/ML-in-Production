@@ -1,0 +1,32 @@
+{
+  "head": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+  "base": "cf54e45bb19a4022c61f72b0b3c443285bf66cb0",
+  "verdict": "FAIL",
+  "summary": "FAIL. Astra S6b1b round 1. A pending webhook can silence a late accepted call even though the call cannot be erased after that webhook clears. Closing during the first warning query also waited 60.03 s under table locks. All 823 requested tests, nine independent controls, typecheck and lint passed. Eleven marked faults were caught. The call deletion predicate is unchanged.",
+  "findings": [
+    {
+      "id": "F-T-052-1820",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+      "line": 28,
+      "title": "Fresh room work silences an overdue call that is also still accepted",
+      "evidence": "[ordinary mistake] S6b1 point 5 requires erase_late 60 hours after the pair ended 'unless only a room holds them'. An accepted call independently fails ready at line 18. A real replacement closed the caller while a second connection held the call row. Simulating 65 hours without must-end finishing, I cleared chat and consent and ran fresh loops. The accepted call gave erase_late, then no word with a five-minute pending inbox row, only erase_waits_for_room at 61 minutes, then erase_late again with the inbox row removed. The call remained accepted throughout. The room-only exception should require a terminal state. Keep the hour-based room warning independent. Opus words.check.ts:17 expects only the room word for a live held call, but removing the room hold demonstrably does not make this call erasable.",
+      "test": "data/t052-s6bb-a/live.mjs + live.txt, test 'Astra nonterminal is a second independent hold', live.log. Exact invocation in commands.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1821",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+      "line": 91,
+      "title": "Shutdown can spend the full 60-second grace period querying warnings",
+      "evidence": "[ordinary mistake] Same underlying issue as F-T-052-1800. With a moving or waiting clock, close() during questions 1 through 5 allowed 4, 3, 2, 1, 0 more queries respectively. With real ACCESS EXCLUSIVE locks in the test schema, all five reached PostgreSQL timeout 57014, the last started at 48,023 ms, and close took 60,028 ms. This consumes the README:204 grace period before the rest of app shutdown. No queue work started and no wrong end state was demonstrated. The switch still refuses all. Check stopped before each warning query, including after the clock wait.",
+      "test": "data/t052-s6bb-a/probe.mjs + probe.txt, 'Astra stop at each warning query' and 'Astra close under real table waits', probe.log and probe2.log. Exact invocations in commands.md.",
+      "decision": null
+    }
+  ]
+}

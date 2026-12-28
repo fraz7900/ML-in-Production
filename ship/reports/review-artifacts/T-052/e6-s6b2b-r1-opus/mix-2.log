@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2b-o
+
+stdout | close.check.ts > close() at the start of a wait > a chat step meets a locked row
+CLOSE a chat step meets a locked row: 259 ms; statements after the stop: 13 ["SET LOCAL statement_timeout = 1000","SET LOCAL lock_timeout = 250","SET LOCAL statement_timeout = 998","WITH victim AS ( SELECT m.id FROM messages m JOIN friendship","SET LOCAL statement_timeout = 995","SET CONSTRAINTS ALL IMMEDIATE"]; words erase_late,erase_failed
+
+stdout | close.check.ts > close() at the start of a wait > nothing is locked, a question runs
+CLOSE nothing is locked, a question runs: 1 ms; statements after the stop: 0 []; words erase_late
+
+stdout | close.check.ts > close() at the start of a wait > the real server ends after a stop during a question that waits
+SERVER END: exit 0 after 25 ms; its last words ["{\"commit\":\"unknown\"}","{\"error\":\"friend_calls_without_webhook\"}"]
+
+stdout | close.check.ts > close() at the start of a wait
+CLOSE the line is locked: 12002 ms; statements after the stop: 1 ["ROLLBACK"]; words erase_failed
+
+stdout | close.check.ts > close() at the start of a wait
+CLOSE the chats' question meets a locked table: 12001 ms; statements after the stop: 0 []; words erase_failed
+
+stdout | close.check.ts > close() at the start of a wait
+CLOSE a later question meets a locked table: 12001 ms; statements after the stop: 0 []; words erase_late,erase_failed
+
+stdout | replay-slow.check.ts > worlds 0 to 40 of seed 20261228, slow 1100
+WORLDS 0-40 slow 1100: 40 worlds, 17 with a swallowed error; statement ms: median 0.3, 99% 10.5, max 1107
+{"n":1,"said":["erase_failed","erase_late"],"first":[],"later":[[["erase_late"],[]],[[],[]]]}
+{"n":3,"said":["erase_failed"],"first":[],"later":[[[],[]],[[],[]]]}
+{"n":5,"said":["erase_failed","erase_late","erase_waits_for_room"],"first":[],"later":[[["erase_late","erase_waits_for_room"],[]],[["erase_late","erase_waits_for_room"],[]]]}
+{"n":6,"said":["erase_failed","erase_late","erase_waits_for_room"],"first":[],"later":[[["erase_late","erase_waits_for_room"],[]],[["erase_waits_for_room"],[]]]}
+{"n":9,"said":["erase_failed","erase_late"],"first":[],"later":[[[],[]],[[],[]]]}
+{"n":10,"said":["erase_failed","erase_waits_for_room"],"first":[],"later":[[["erase_waits_for_room"],[]],[["erase_waits_for_room"],[]]]}
+worlds that say erase_failed again in a quiet minute: 0
+
+stdout | close.check.ts > close() at the start of a wait
+CLOSE a list meets a locked table: never asked; statements after the stop: 0 []; words erase_failed
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  11:21:22
+   Duration  33.34s (tests 98%, transform 2%, import 1%)
+

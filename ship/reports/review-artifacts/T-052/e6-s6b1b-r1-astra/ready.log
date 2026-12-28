@@ -1,0 +1,187 @@
+node:internal/child_process:1160
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync git EPERM
+    at Object.spawnSync (node:internal/child_process:1160:20)
+    at spawnSync (node:child_process:928:24)
+    at execFileSync (node:child_process:971:15)
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/[eval1]:1:519
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'spawnSync git',
+  path: 'git',
+  spawnargs: [
+    'show',
+    'cf54e45bb19a4022c61f72b0b3c443285bf66cb0:projects/yaarian/services/backend/src/safety/erase/call-step.ts'
+  ],
+  error: [Circular *1],
+  status: 0,
+  signal: null,
+  output: [
+    null,
+    '// T-052 S5: called by the erasing loop in the mode `all`, which the start still refuses.\n' +
+      'import type { Pool } from "pg";\n' +
+      '\n' +
+      'import { lockErasePair, one, transact } from "../../db.js";\n' +
+      'import { dueForChatEraseSql } from "./ended.js";\n' +
+      '\n' +
+      'export const callEraseTables = ["call_participants", "calls"] as const;\n' +
+      'const [participants, calls] = callEraseTables;\n' +
+      'const BATCH_SIZE = 50;\n' +
+      'const BUDGET_MS = 1_000;\n' +
+      'const LOCK_TIMEOUT_MS = 250;\n' +
+      'const ATTEMPTS = 2;\n' +
+      "const friendCalls = (id: string) => `c.friendship_id = ${id} AND c.kind = 'friend'`;\n" +
+      "const ready = `c.state IN ('ended', 'expired', 'declined', 'cancelled')\n" +
+      '  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)\n' +
+      '  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)\n' +
+      "  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')`;\n" +
+      'const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;\n' +
+      '\n' +
+      '/** Work left for S6, including calls that are still in use. */\n' +
+      'export const callEraseWorkSql = (friendship: string): string =>\n' +
+      '  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)})`;\n' +
+      '\n' +
+      'type Status = "deleted_batch" | "nothing_left" | "not_due" | "waits_for_room" | "retry_later";\n' +
+      'interface CallStepResult { status: Status; deleted: number }\n' +
+      'const result = (status: Status, deleted = 0): CallStepResult => ({ status, deleted });\n' +
+      'class Recheck extends Error {\n' +
+      '  constructor(readonly status: "not_due" | "waits_for_room") { super(status); }\n' +
+      '}\n' +
+      '\n' +
+      '/** Each attempt commits one batch at most. A failed attempt leaves the participants and calls together. */\n' +
+      'export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<CallStepResult> {\n' +
+      '  let batchSize = BATCH_SIZE;\n' +
+      '  let lockFailures = 0;\n' +
+      '  while (lockFailures < ATTEMPTS) {\n' +
+      '    try {\n' +
+      '      return await transact(pool, async (db) => {\n' +
+      '        await db.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);\n' +
+      '        if (!await lockErasePair(db, friendshipId)) return result("nothing_left");\n' +
+      '        const isDue = () => one(db, `SELECT 1 WHERE ${due}`, [friendshipId]);\n' +
+      '        if (!await isDue()) return result("not_due");\n' +
+      '\n' +
+      '        const { rows } = await db.query<{ id: string }>(`SELECT c.id FROM ${calls} c\n' +
+      '          WHERE ${friendCalls("$1")} AND ${ready} ORDER BY c.id LIMIT $2 FOR UPDATE OF c`, [friendshipId, batchSize]);\n' +
+      '        if (!rows.length) {\n' +
+      '          const left = await one(db, `SELECT 1 FROM friendships f WHERE f.id = $1 AND ${callEraseWorkSql("f")}`, [friendshipId]);\n' +
+      '          return result(left ? "waits_for_room" : "nothing_left");\n' +
+      '        }\n' +
+      '\n' +
+      "        // The last DELETE takes a fresh inbox snapshot. A webhook committed later follows T3's erased-room path.\n" +
+      '        const values = [friendshipId, rows.map(({ id }) => id)];\n' +
+      '        await db.query(`DELETE FROM ${participants} WHERE call_id = ANY($2) AND ${due}`, values);\n' +
+      '        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due} AND ${ready}`, values);\n' +
+      '        if (deleted.rowCount !== rows.length) throw new Recheck(await isDue() ? "waits_for_room" : "not_due");\n' +
+      '        return result("deleted_batch", rows.length);\n' +
+      '      }, { statementTimeoutMs: BUDGET_MS, transactionTimeoutMs: BUDGET_MS });\n' +
+      '    } catch (error) {\n' +
+      '      if (error instanceof Recheck) return result(error.status);\n' +
+      '      if (typeof error !== "object" || !error || !("code" in error)) throw error;\n' +
+      '      if (error.code === "23503" && "constraint" in error &&\n' +
+      '        (error.constraint === "room_cleanup_call_id_fkey" || error.constraint === "room_provisioning_call_id_fkey")) {\n' +
+      '        return result("waits_for_room");\n' +
+      '      }\n' +
+      '      // 57014: the batch did not fit in its time (every report of a deleted call is written inside it). One more try, of\n' +
+      '      // one call; a second 57014 is thrown. So one call of this function makes at most three attempts (one time-out and up\n' +
+      '      // to two lock failures, or two time-outs and one lock failure): about three times BUDGET_MS (measured 2.9 s), waits\n' +
+      '      // for a connection not counted.\n' +
+      '      if (error.code === "57014" && batchSize > 1) {\n' +
+      '        batchSize = 1;\n' +
+      '        continue;\n' +
+      '      }\n' +
+      '      if (error.code !== "55P03" && error.code !== "40P01") throw error;\n' +
+      '      lockFailures++;\n' +
+      '    }\n' +
+      '  }\n' +
+      '  return result("retry_later");\n' +
+      '}\n',
+    ''
+  ],
+  pid: 10,
+  stdout: '// T-052 S5: called by the erasing loop in the mode `all`, which the start still refuses.\n' +
+    'import type { Pool } from "pg";\n' +
+    '\n' +
+    'import { lockErasePair, one, transact } from "../../db.js";\n' +
+    'import { dueForChatEraseSql } from "./ended.js";\n' +
+    '\n' +
+    'export const callEraseTables = ["call_participants", "calls"] as const;\n' +
+    'const [participants, calls] = callEraseTables;\n' +
+    'const BATCH_SIZE = 50;\n' +
+    'const BUDGET_MS = 1_000;\n' +
+    'const LOCK_TIMEOUT_MS = 250;\n' +
+    'const ATTEMPTS = 2;\n' +
+    "const friendCalls = (id: string) => `c.friendship_id = ${id} AND c.kind = 'friend'`;\n" +
+    "const ready = `c.state IN ('ended', 'expired', 'declined', 'cancelled')\n" +
+    '  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)\n' +
+    '  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)\n' +
+    "  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')`;\n" +
+    'const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;\n' +
+    '\n' +
+    '/** Work left for S6, including calls that are still in use. */\n' +
+    'export const callEraseWorkSql = (friendship: string): string =>\n' +
+    '  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)})`;\n' +
+    '\n' +
+    'type Status = "deleted_batch" | "nothing_left" | "not_due" | "waits_for_room" | "retry_later";\n' +
+    'interface CallStepResult { status: Status; deleted: number }\n' +
+    'const result = (status: Status, deleted = 0): CallStepResult => ({ status, deleted });\n' +
+    'class Recheck extends Error {\n' +
+    '  constructor(readonly status: "not_due" | "waits_for_room") { super(status); }\n' +
+    '}\n' +
+    '\n' +
+    '/** Each attempt commits one batch at most. A failed attempt leaves the participants and calls together. */\n' +
+    'export async function eraseCallStep(pool: Pool, friendshipId: string): Promise<CallStepResult> {\n' +
+    '  let batchSize = BATCH_SIZE;\n' +
+    '  let lockFailures = 0;\n' +
+    '  while (lockFailures < ATTEMPTS) {\n' +
+    '    try {\n' +
+    '      return await transact(pool, async (db) => {\n' +
+    '        await db.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);\n' +
+    '        if (!await lockErasePair(db, friendshipId)) return result("nothing_left");\n' +
+    '        const isDue = () => one(db, `SELECT 1 WHERE ${due}`, [friendshipId]);\n' +
+    '        if (!await isDue()) return result("not_due");\n' +
+    '\n' +
+    '        const { rows } = await db.query<{ id: string }>(`SELECT c.id FROM ${calls} c\n' +
+    '          WHERE ${friendCalls("$1")} AND ${ready} ORDER BY c.id LIMIT $2 FOR UPDATE OF c`, [friendshipId, batchSize]);\n' +
+    '        if (!rows.length) {\n' +
+    '          const left = await one(db, `SELECT 1 FROM friendships f WHERE f.id = $1 AND ${callEraseWorkSql("f")}`, [friendshipId]);\n' +
+    '          return result(left ? "waits_for_room" : "nothing_left");\n' +
+    '        }\n' +
+    '\n' +
+    "        // The last DELETE takes a fresh inbox snapshot. A webhook committed later follows T3's erased-room path.\n" +
+    '        const values = [friendshipId, rows.map(({ id }) => id)];\n' +
+    '        await db.query(`DELETE FROM ${participants} WHERE call_id = ANY($2) AND ${due}`, values);\n' +
+    '        const deleted = await db.query(`DELETE FROM ${calls} c WHERE c.id = ANY($2) AND ${due} AND ${ready}`, values);\n' +
+    '        if (deleted.rowCount !== rows.length) throw new Recheck(await isDue() ? "waits_for_room" : "not_due");\n' +
+    '        return result("deleted_batch", rows.length);\n' +
+    '      }, { statementTimeoutMs: BUDGET_MS, transactionTimeoutMs: BUDGET_MS });\n' +
+    '    } catch (error) {\n' +
+    '      if (error instanceof Recheck) return result(error.status);\n' +
+    '      if (typeof error !== "object" || !error || !("code" in error)) throw error;\n' +
+    '      if (error.code === "23503" && "constraint" in error &&\n' +
+    '        (error.constraint === "room_cleanup_call_id_fkey" || error.constraint === "room_provisioning_call_id_fkey")) {\n' +
+    '        return result("waits_for_room");\n' +
+    '      }\n' +
+    '      // 57014: the batch did not fit in its time (every report of a deleted call is written inside it). One more try, of\n' +
+    '      // one call; a second 57014 is thrown. So one call of this function makes at most three attempts (one time-out and up\n' +
+    '      // to two lock failures, or two time-outs and one lock failure): about three times BUDGET_MS (measured 2.9 s), waits\n' +
+    '      // for a connection not counted.\n' +
+    '      if (error.code === "57014" && batchSize > 1) {\n' +
+    '        batchSize = 1;\n' +
+    '        continue;\n' +
+    '      }\n' +
+    '      if (error.code !== "55P03" && error.code !== "40P01") throw error;\n' +
+    '      lockFailures++;\n' +
+    '    }\n' +
+    '  }\n' +
+    '  return result("retry_later");\n' +
+    '}\n',
+  stderr: ''
+}
+
+Node.js v24.21.0

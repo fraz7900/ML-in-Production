@@ -1,0 +1,49 @@
+RED   a src/safety/erase/all-queues.ts: a pair is late only when its friendship was removed, not when an account was deleted
+   × says erase_late for a pair ended by a deletion from its time on, and not before 134ms
+   Tests  1 failed | 38 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair ended by a deletion from its time on, and not before
+   AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+RED   b src/safety/erase/all-queues.ts: an account whose profile is erased gets 48 hours more before it is late
+   × says erase_late for an account whose profile is erased from its time on, and not before 180ms
+   Tests  1 failed | 38 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account whose profile is erased from its time on, and not before
+   AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+RED   c src/safety/erase/call-step.ts: the room word for any removed pair, due or not
+   × says no room word for a pair that is not due 71ms
+   Tests  1 failed | 38 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no room word for a pair that is not due
+   AssertionError: expected [ 'erase_waits_for_room' ] to deeply equal []
+RED   d src/safety/erase/loop.ts: after a stop the questions with the word erase_late still go on
+   × asks no further question after a stop during the chats' question 55ms
+   × asks no further question after a stop during a later question 47ms
+   Tests  2 failed | 37 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the chats' question
+   AssertionError: expected 4 to be 1 // Object.is equality
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during a later question
+   AssertionError: expected 4 to be 2 // Object.is equality
+GREEN e src/config.ts: ERASING is trimmed and put in small letters: ' ALL ' switches everything on
+   Tests  133 passed (133)
+RED   f src/index.ts: the real server starts without its maintenance: it never erases anything
+   × refuses to start staging without ERASING, and takes off and all (588) 21041ms
+   × refuses to start production without ERASING, and takes off and all (588) 20606ms
+   Tests  2 failed | 131 passed (133)
+   FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588)
+   FAIL  src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588)
+   AssertionError: expected '' to be 'startup_failed\n' // Object.is equality
+RED   g src/safety/erase/loop.ts: no look at the stop before the first question
+   × asks no further question after a stop during the reading of the line 81ms
+   Tests  1 failed | 38 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the reading of the line
+   AssertionError: expected 1 to be +0 // Object.is equality
+GREEN h src/safety/erase/call-step.ts: the room word is silent for a call that rings
+   Tests  39 passed (39)
+RED   i src/safety/erase/call-step.ts: one held call makes all calls of its pair held
+   × says erase_late for a pair's free call although a room holds another of its calls 177ms
+   Tests  1 failed | 38 passed (39)
+   FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair's free call although a room holds another of its calls
+   AssertionError: expected [ 'erase_waits_for_room' ] to deeply equal [ Array(2) ]
+RED   j src/app.ts: the server's end does not wait for the erasing loop
+   × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 211ms
+   Tests  1 failed | 15 passed (16)
+   FAIL  src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and sk
+   AssertionError: expected true to be false // Object.is equality

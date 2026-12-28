@@ -1,0 +1,6 @@
+identical c.state IN ('ended', 'expired', 'declined', 'cancelled')
+  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')
+(node:3628907) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

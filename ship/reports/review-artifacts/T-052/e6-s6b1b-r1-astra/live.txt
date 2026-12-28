@@ -1,0 +1,30 @@
+  // Real accepted call left in place by the replacement route. Simulate elapsed time
+  // without running must-end (e.g. downtime or repeated row contention).
+  it("Astra nonterminal is a second independent hold",async()=>{
+    const {id,caller,friendshipId}=await world.people.friendCall("accepted")
+    const closeAccount=await world.people.closing(caller)
+    const holder=await world.pool.connect()
+    try{
+      await holder.query("BEGIN")
+      await holder.query("SELECT 1 FROM calls WHERE id=$1 FOR UPDATE",[id])
+      expect((await closeAccount()).statusCode).toBe(201)
+    }finally{await holder.query("ROLLBACK");holder.release()}
+    expect(await sql("SELECT state FROM calls WHERE id=$1",[id])).toEqual([{state:"accepted"}])
+    await sql("UPDATE accounts SET closed_at=closed_at-interval '65 hours' WHERE id=$1 AND status='closed'",[caller.accountId])
+    await sql("UPDATE calls SET created_at=created_at-interval '65 hours',ring_expires_at=ring_expires_at-interval '65 hours',accepted_at=accepted_at-interval '65 hours' WHERE id=$1",[id])
+    await world.STEPS.chat(friendshipId)
+    await world.STEPS.consent(friendshipId)
+    const before=await words("all")
+    await sql(ROOM.livekit_inbox,[id,"5 minutes"])
+    const young=await words("all")
+    await sql("UPDATE livekit_inbox SET received_at=now()-interval '61 minutes' WHERE room_name=$1",[id])
+    const old=await words("all")
+    await sql("DELETE FROM livekit_inbox WHERE room_name=$1",[id])
+    const after=await words("all")
+    expect(await sql("SELECT state FROM calls WHERE id=$1",[id])).toEqual([{state:"accepted"}])
+    console.log("CALL KEPT THROUGHOUT",JSON.stringify({before,young,old,after}))
+    expect(before).toEqual(["erase_late"])
+    expect(after).toEqual(["erase_late"])
+    expect(young).toContain("erase_late")
+    expect(old).toContain("erase_late")
+  })

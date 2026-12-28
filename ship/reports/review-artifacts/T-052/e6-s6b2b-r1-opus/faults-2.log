@@ -1,0 +1,10 @@
+RED   e src/config.ts: ERASING is trimmed and put in small letters: ' ALL ' switches everything on
+   × readConfig 183ms
+   Tests  1 failed | 1 passed (2)
+   FAIL  settings.check.ts > readConfig
+   AssertionError: expected [ '"all"', '"ALL"', '"All"', …(4) ] to deeply equal [ '"all"' ]
+RED   h src/safety/erase/call-step.ts: the room word is silent for a call that rings
+   × says erase_waits_for_room for a call that rings 106ms
+   Tests  1 failed (1)
+   FAIL  rings.check.ts > says erase_waits_for_room for a call that rings
+   AssertionError: expected [] to include 'erase_waits_for_room'

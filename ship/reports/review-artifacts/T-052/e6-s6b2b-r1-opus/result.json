@@ -1,0 +1,56 @@
+{
+  "head": "fffd8936ccfd2e6a25210a22e40f954fec0e00cf",
+  "base": "af0d20de982cf93dc2b99a358b2e6407258f94c0",
+  "verdict": "PASS",
+  "summary": "No BLOCKER, no MAJOR, four MINOR (three about README sentences, one about a missing test). The real server (src/index.ts) ran on one world of 28 people under off, then chats, then all: everything due went, nothing of living people or of pairs that ended a day ago went (living people only had their `used` mark raised, as designed, when their old friend requests were erased). Only the exact word `all` switches it on. A stop now waits for one question or list: 12.0 s measured behind a lock, 14.4 s with no free connection first; the server's end took 12.0 s. The erase_failed of the S6b1b review did not come back in the same 300 worlds; a statement held for 1.1 s produces it, and the next quiet minute is clean every time.",
+  "findings": [
+    {
+      "id": "F-T-052-1900",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 64,
+      "title": "README still says that the stored row of a friend request is not deleted yet",
+      "evidence": "[ordinary mistake] Line 64: \"Its stored row is not deleted yet.\" With ERASING=all the row goes 48 hours after its expiry, as line 485 says. In my real-server run (server-2.log, part ALL) the rows of all four outcomes that ran out 60 hours ago were gone, those at 47 hours stayed. A reader of the friend request part gets the wrong answer.",
+      "test": "data/t052-s6b2b-o/server.check.ts, log server-2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1901",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 487,
+      "title": "README says nothing erases practice requests, but line 510 says the maintenance pass deletes them",
+      "evidence": "[ordinary mistake] Line 487: \"Nothing erases practice requests, practice calls or their attendance yet ... an account that has any is never finished and is late.\" Line 510 and src/talk/retention.ts: a request that led to no call is deleted 24 hours after it ended, in every mode. Only accepted requests with their call stay. In my check an account with one expired practice request was not finished; with the row gone (deleted by hand, standing in for the maintenance pass) it was finished in the next minutes. The advice to keep practice off is right and errs to the safe side; the reason given is too wide.",
+      "test": "data/t052-s6b2b-o/readme.check.ts, log mix-1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1902",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 104,
+      "title": "No test holds that only the exact word all switches erasing on",
+      "evidence": "[ordinary mistake] The code is right: 23 spellings in four environments, only `all` itself gives all (settings-1.log). But the only wrong value in a test is `every`. With the setting trimmed and put in small letters, so that ` ALL ` erases for good, all 172 tests of config, loop, loop-all, app-wiring and f6b stay green (faults-3.log); my own check goes red (faults-2.log). Before this slice such a slip could at most start `chats`. A few wrong spellings beside `every` in loop.test.ts would hold it.",
+      "test": "data/t052-s6b2b-o/faults.mjs e; data/t052-s6b2b-o/settings.check.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1903",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 487,
+      "title": "Three small gaps for a newcomer before and after `all`",
+      "evidence": "[ordinary mistake] (1) \"Setting `chats` or `off` again erases nothing more\": `chats` still erases ended chats (server-2.log, part CHATS); meant is nothing more of the rest. (2) A person must read `erase dry-run` first, but the command is given only as `node dist/...` from a checkout; the container form is given for the staff command only (line 463). (3) The list of what stays (line 485) leaves out the `account_erasures` row, and the device hash of a suspended person who deleted; both were there after the run (server-2.log, LEFT OF askedWhileBarred). Both are meant to stay.",
+      "test": "data/t052-s6b2b-o/server.check.ts, log server-2.log",
+      "decision": null
+    }
+  ]
+}

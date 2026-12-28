@@ -1,0 +1,364 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute
+HIT batch
+
+stdout | src/safety/erase/call-step.test.ts > holds the pair's key in the second try too
+HIT 1680
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED 1680
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED 1560,1580,1581
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED account,request,room
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED mark,stop,batch
+
+stdout | src/safety/erase/call-step.test.ts
+LOADED overlap
+
+ ❯ src/safety/erase/call-step.test.ts (22 tests | 1 failed | 21 skipped) 1108ms
+   × holds the pair's key in the second try too 218ms
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end
+HIT stop
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once
+HIT overlap
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once
+HIT overlap
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once
+HIT overlap
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before
+HIT request
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before
+HIT request
+
+stdout | src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another of the same person is ready too
+HIT 1560
+
+stdout | src/safety/erase/last-step.test.ts
+LOADED 1680
+
+stdout | src/safety/erase/last-step.test.ts
+LOADED 1560,1580,1581
+
+stdout | src/safety/erase/last-step.test.ts
+LOADED account,request,room
+
+stdout | src/safety/erase/last-step.test.ts
+LOADED mark,stop,batch
+
+stdout | src/safety/erase/last-step.test.ts
+LOADED overlap
+
+ ❯ src/safety/erase/last-step.test.ts (17 tests | 1 failed | 16 skipped) 1197ms
+   ❯ the bare friendship row (T-052 S6a1) (17)
+     × takes only the row it is asked for, when another of the same person is ready too 515ms
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before
+HIT account
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before
+HIT account
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+HIT room
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+HIT room
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED 1680
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED 1560,1580,1581
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED account,request,room
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED mark,stop,batch
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED overlap
+
+ ❯ src/safety/erase/loop-all.test.ts (27 tests | 6 failed | 19 skipped) 2913ms
+   ❯ the erase loop, mode all (T-052 S6b1) (27)
+     × takes a pair's further batches of consent in the same minute 159ms
+     × stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 456ms
+     × reaches the same end with two loops at once 251ms
+     × says erase_late for a friend request from its time on, and not before 192ms
+     × says erase_late for a closed account from its time on, and not before 67ms
+     × says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 108ms
+stdout | src/safety/erase/queue.test.ts > one minute of the erasing loop (T-052 S6b1) > moves the mark by the first visit of an item only, not by its further batches
+HIT mark
+
+stdout | src/safety/erase/queue.test.ts > one minute of the erasing loop (T-052 S6b1) > moves the mark by the first visit of an item only, not by its further batches
+HIT mark
+
+stdout | src/safety/erase/queue.test.ts
+LOADED mark,stop,batch
+
+ ❯ src/safety/erase/queue.test.ts (1 test | 1 failed) 8ms
+   ❯ one minute of the erasing loop (T-052 S6b1) (1)
+     × moves the mark by the first visit of an item only, not by its further batches 6ms
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_b names the account
+HIT 1581
+
+stdout | src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finishes an account while a code of another account is overdue
+HIT 1580
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED 1680
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED 1560,1580,1581
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED account,request,room
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED mark,stop,batch
+
+stdout | src/safety/erase/last-step-finish.test.ts
+LOADED overlap
+
+ ❯ src/safety/erase/last-step-finish.test.ts (31 tests | 2 failed | 29 skipped) 976ms
+   ❯ the last step of an erasing (T-052 S6a2) (31)
+     × does not finish while friendships.account_b names the account 256ms
+     × finishes an account while a code of another account is overdue 65ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > holds the pair's key in the second try too
+AssertionError: promise rejected "error: 22012 { length: 112, …(14) }" instead of resolving
+ ❯ src/safety/erase/call-step.test.ts:288:55
+    286|       AND (l.classid::int, l.objid::int) = (LEAST(a.lock_seq, b.lock_s…
+    287|     THEN RAISE SQLSTATE '22012'; END IF;`;
+    288|   expect(await attempts(body, () => expect(step(p.id)).resolves.toEqua…
+       |                                                       ^
+    289| });
+    290|
+ ❯ attempts src/safety/erase/call-step.test.ts:236:11
+ ❯ src/safety/erase/call-step.test.ts:288:10
+
+Caused by: error: 22012
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+ ❯ statementTimeoutMs src/safety/erase/call-step.ts:76:9
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ eraseCallStep src/safety/erase/call-step.ts:61:14
+ ❯ attempts src/safety/erase/call-step.test.ts:236:5
+ ❯ src/safety/erase/call-step.test.ts:288:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 112, severity: 'ERROR', code: '22012', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'PL/pgSQL function s6c_try() line 6 at RAISE', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'pl_exec.c', routine: 'exec_stmt_raise' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_b names the account
+AssertionError: expected 'erased' to be 'waits' // Object.is equality
+
+Expected: "waits"
+Received: "erased"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:154:29
+    152|     await hashesGone();
+    153|     await write(table, column, d.accountId, other.accountId);
+    154|     expect(await finish(d)).toBe("waits");
+       |                             ^
+    155|     await sql(`DELETE FROM ${table} WHERE ${column} = $1`, [d.accountI…
+    156|     expect(await finish(d)).toBe("erased");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finishes an account while a code of another account is overdue
+AssertionError: expected 'waits' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "waits"
+
+ ❯ src/safety/erase/last-step-finish.test.ts:219:32
+    217|     await createInvitation(world.pool, 3600, held.accountId);
+    218|     await sql("UPDATE invitations SET expires_at = now() - interval '2…
+    219|     expect(await finish(free)).toBe("erased");
+       |                                ^
+    220|     expect(await finish(held)).toBe("waits");
+    221|     await sql("DELETE FROM invitations WHERE after_account_id = $1", […
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another of the same person is ready too
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/last-step.test.ts:48:34
+     46|     for (const id of [asked, next]) await pairSteps(id);
+     47|     expect(await bare(asked)).toBe("deleted");
+     48|     expect(await rowThere(next)).toBe(true);
+       |                                  ^
+     49|     expect(await bare(next)).toBe("deleted");
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute
+AssertionError: expected { chats: +0, consents: 1, calls: +0 } to deeply equal { chats: +0, consents: +0, calls: +0 }
+
+- Expected
++ Received
+
+  {
+    "calls": 0,
+    "chats": 0,
+-   "consents": 0,
++   "consents": 1,
+  }
+
+ ❯ src/safety/erase/loop-all.test.ts:208:29
+    206|     [CONSENT_ERASE_BATCH_SIZE + 1]);
+    207|     await (await loop("all")).minute();
+    208|     expect(await left("b")).toEqual({ chats: 0, consents: 0, calls: 0 …
+       |                             ^
+    209|   });
+    210|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end
+AssertionError: expected [ true, 1 ] to deeply equal [ true, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
++   1,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:229:32
+    227|       close = first.close;
+    228|       await first.minute();
+    229|       expect([stopped, asked]).toEqual([true, 0]);
+       |                                ^
+    230|       const next = await loop("all");
+    231|       for (let minutes = 0; minutes < 3; minutes++) await next.minute(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once
+AssertionError: expected [ { done: false, pairs: 1, …(3) } ] to deeply equal [ { done: true, pairs: +0, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "calls": 0,
+-     "done": true,
+-     "messages": 0,
+-     "pairs": 0,
+-     "requests": 0,
++     "calls": 1,
++     "done": false,
++     "messages": 2,
++     "pairs": 1,
++     "requests": 2,
+    },
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:239:26
+    237|     const both = [await loop("all"), await loop("all")];
+    238|     for (let minutes = 0; minutes < 3; minutes++) await Promise.all(bo…
+    239|     expect(await end(d)).toEqual(ENDED);
+       |                          ^
+    240|   });
+    241|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before
+AssertionError: late: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:285:40
+    283|     for (const [side, age, said] of [["early", hours - 1, []], ["late"…
+    284|       await make(`${kind.replaceAll(" ", "")}${side}`, age);
+    285|       expect(await words("all"), side).toEqual(said);
+       |                                        ^
+    286|     }
+    287|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour
+AssertionError: 61 minutes: expected [] to deeply equal [ 'erase_waits_for_room' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_waits_for_room",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:303:40
+    301|       await sql(`DELETE FROM ${table}`);
+    302|       await sql(hold, [`c_f_acct_${table}_b1`, held]);
+    303|       expect(await words("all"), held).toEqual(said);
+       |                                        ^
+    304|     }
+    305|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/safety/erase/queue.test.ts > one minute of the erasing loop (T-052 S6b1) > moves the mark by the first visit of an item only, not by its further batches
+AssertionError: expected [ undefined, 'b' ] to deeply equal [ undefined, 'c' ]
+
+- Expected
++ Received
+
+  [
+    undefined,
+-   "c",
++   "b",
+  ]
+
+ ❯ src/safety/erase/queue.test.ts:15:19
+     13|     await minute(1);
+     14|     await minute(1);
+     15|     expect(after).toEqual([undefined, "c"]);
+       |                   ^
+     16|   });
+     17| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  11 failed | 2 passed | 85 skipped (98)
+   Start at  11:24:49
+   Duration  5.30s (tests 69%, transform 17%, import 14%)
+

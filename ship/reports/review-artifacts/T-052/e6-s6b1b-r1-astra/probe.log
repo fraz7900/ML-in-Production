@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra stop at each warning query
+NEW QUERIES AFTER CLOSE [
+  4, 3, 2, 1, 0,
+  4, 3, 2, 1, 0
+]
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra close under real table waits
+MS AT DISPATCH [ 0, 12002, 24011, 36018, 48023 ] CODES [ '57014', '57014', '57014', '57014', '57014' ] MS UNTIL CLOSED 60027.94546
+
+ ❯ src/safety/erase/loop-all.test.ts (38 tests | 5 failed | 27 skipped) 61840ms
+   ❯ the erase loop, mode all (T-052 S6b1) (38)
+     × Astra living pair, suspended, practice, open, young request and day 28 67ms
+     × Astra live friend call holds itself 52ms
+     × Astra each question fails independently, fixed log words and clock 56ms
+     × Astra stop at each warning query 123ms
+     × Astra close under real table waits 60082ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra living pair, suspended, practice, open, young request and day 28
+error: new row for relation "talk_requests" violates check constraint "talk_requests_recipient_shape"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ seedPracticeCall src/test-practice-call.ts:50:3
+     48|   const callId = newOpaqueId("call");
+     49|
+     50|   await pool.query(
+       |   ^
+     51|     `INSERT INTO talk_requests (
+     52|        id, kind, requester, recipient, language, prompt_id, status, id…
+ ❯ src/safety/erase/loop-all.test.ts:397:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra live friend call holds itself
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pairLeft src/safety/erase/loop-all.test.ts:254:5
+ ❯ src/safety/erase/loop-all.test.ts:439:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra each question fails independently, fixed log words and clock
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ src/safety/erase/loop-all.test.ts:450:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra stop at each warning query
+AssertionError: expected [ 4, 3, 2, 1, +0, 4, 3, 2, 1, +0 ] to deeply equal [ Array(10) ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
+-   0,
+-   0,
+-   0,
+-   0,
+-   0,
+-   0,
++   4,
++   3,
++   2,
++   1,
+    0,
++   4,
++   3,
++   2,
++   1,
+    0,
+  ]
+
+ ❯ src/safety/erase/loop-all.test.ts:491:20
+    372|     expect(await same(48)).toEqual([10, 4]);
+    373|   });
+    374| });
+       |    ^
+    375|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra close under real table waits
+AssertionError: expected [ +0, 12002, 24011, 36018, 48023 ] to have a length of 1 but got 5
+
+- Expected
++ Received
+
+- 1
++ 5
+
+ ❯ src/safety/erase/loop-all.test.ts:510:21
+    372|     expect(await same(48)).toEqual([10, 4]);
+    373|   });
+    374| });
+       |    ^
+    375|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 6 passed | 27 skipped (38)
+   Start at  11:24:59
+   Duration  62.82s (tests 99%, transform 1%)
+

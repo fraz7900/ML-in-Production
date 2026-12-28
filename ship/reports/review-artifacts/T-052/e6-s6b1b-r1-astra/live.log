@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra nonterminal is a second independent hold
+CALL KEPT THROUGHOUT {"before":["erase_late"],"young":[],"old":["erase_waits_for_room"],"after":["erase_late"]}
+
+ ❯ src/safety/erase/loop-all.test.ts (28 tests | 1 failed | 27 skipped) 856ms
+   ❯ the erase loop, mode all (T-052 S6b1) (28)
+     × Astra nonterminal is a second independent hold 330ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > Astra nonterminal is a second independent hold
+AssertionError: expected [] to include 'erase_late'
+ ❯ src/safety/erase/loop-all.test.ts:401:19
+    372|     expect(await same(48)).toEqual([10, 4]);
+    373|   });
+    374| });
+       |    ^
+    375|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 skipped (28)
+   Start at  11:26:07
+   Duration  1.81s (tests 50%, transform 35%, import 15%)
+

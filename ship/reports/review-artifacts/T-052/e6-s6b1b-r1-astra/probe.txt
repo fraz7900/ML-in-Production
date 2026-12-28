@@ -1,0 +1,145 @@
+  const restore = () => sql("UPDATE erase_line SET line=now()-interval '48 hours'");
+  const add = (id,state="ended") => sql(`INSERT INTO calls(id, friendship_id, caller, callee, state, created_at, ring_expires_at, accepted_at)
+    SELECT $1,id,account_a,account_b,$2,now(),now(),now() FROM friendships`,[id,state]);
+  it("Astra mixed calls and real logger", async()=>{
+    const {createLogging}=await import("../../logging.js")
+    await pairLeft("x",100,"call")
+    await sql(ROOM.room_cleanup,["c_f_acct_x_b1","2 hours"])
+    await add("free")
+    const lines=[], log=createLogging(l=>lines.push(l))
+    const r=createEraseLoop({mode:"all",pool:world.pool,warn:log.warnNotice,pause:async()=>{}})
+    await r.tick()
+    expect(await sql("SELECT id FROM calls")).toEqual([{id:"c_f_acct_x_b1"}])
+    await r.tick()
+    expect(lines).toEqual(['{"error":"erase_late"}\n','{"error":"erase_waits_for_room"}\n'])
+    await r.close()
+    expect(await words("all")).toEqual(["erase_waits_for_room"])
+  })
+  it("Astra living pair, suspended, practice, open, young request and day 28",async()=>{
+    const {seedPracticeCall}=await import("../../test-practice-call.js")
+    await seed("l",1,100)
+    await sql("UPDATE friendships SET removed_at=NULL")
+    await sql(ROOM.room_cleanup,["c_f_acct_l_b1","3 hours"])
+    const [p1,p2]=await two()
+    for(const kind of ["practice","open"]){
+      const {callId}=await seedPracticeCall(world.pool,p1.accountId,p2.accountId,{kind,state:"ended",endedAt:new Date(),endKind:"hangup"})
+      await sql(ROOM.room_cleanup,[callId,"3 hours"])
+    }
+    await sql("UPDATE accounts SET status='suspended' WHERE id='acct_l_a'")
+    await request("young","l",-1)
+    await account("day28","closed",673)
+    expect(await words("all")).toEqual([])
+    await sql("UPDATE friendships SET removed_at=now()-interval '47 hours'")
+    expect(await words("all")).toEqual([])
+    await sql("UPDATE friendships SET removed_at=now()-interval '49 hours'")
+    expect(await words("all")).toEqual(["erase_waits_for_room"])
+    await sql("DELETE FROM room_cleanup WHERE call_id='c_f_acct_l_b1'")
+    expect(await words("all")).toEqual([])
+  })
+  it.each(["code","session","bare","stamp"])("Astra only %s left",async(kind)=>{
+    const d=await world.people.person()
+    if(kind==="bare"){
+      const id=await friends(d,await world.people.person())
+      await world.erased(d)
+      await world.requestsGone(d)
+      await world.pairSteps(id)
+    } else await world.erased(d)
+    await hashesGone()
+    if(kind==="code"){
+      const {createInvitation}=await import("../../auth/invitations.js")
+      await createInvitation(world.pool,3600,d.accountId)
+      await sql("UPDATE invitations SET expires_at=now()-interval '26 hours'")
+    }
+    if(kind==="session")await sql("INSERT INTO sessions VALUES ('session', $1, now())",[d.accountId])
+    expect(await words("all")).toEqual(["erase_late"])
+    expect((await end(d))[0].done).toBe(["bare","stamp"].includes(kind))
+    expect(await words("all")).toEqual(["bare","stamp"].includes(kind)?[]:["erase_late"])
+  })
+  it("Astra asked before closed and reverse",async()=>{
+    for(const [asked,closed] of [[697,100],[100,697],[695,100]]){
+      const id="both"+asked
+      await account(id,"asked",asked)
+      await sql("UPDATE accounts SET status='closed',line_id=gen_random_uuid(), closed_at=now()-make_interval(hours=>$2) WHERE id=$1",[id,closed])
+      expect(await words("all")).toEqual(Math.max(asked,closed)>=696?["erase_late"]:[])
+    }
+  })
+  it("Astra live friend call holds itself",async()=>{
+    await pairLeft("live",90)
+    await add("running","accepted")
+    expect(await words("all")).toEqual(["erase_late"])
+    expect(await sql("SELECT id FROM calls")).toEqual([{id:"running"}])
+    await sql(ROOM.room_cleanup,["running","15 minutes"])
+    console.log("NONTERMINAL YOUNG HOLD",await words("all"))
+    await sql("UPDATE room_cleanup SET created_at=now()-interval '2 hours'")
+    console.log("NONTERMINAL OLD HOLD",await words("all"))
+  })
+  it("Astra each question fails independently, fixed log words and clock",async()=>{
+    const {createLogging}=await import("../../logging.js")
+    await seed("clock",1,100)
+    await sql(ROOM.room_cleanup,["c_f_acct_clock_b1","2 hours"])
+    await request("rq","clock",61)
+    await account("late","asked",699)
+    await sql("UPDATE erase_line SET line=now()-interval '90 hours'")
+    try{
+      for(let fail=1;fail<=5;fail++){
+        let n=0
+        const pool=Object.create(world.pool,{query:{value:async(...args)=>{
+          if(++n===fail) throw Error("private-detail-180")
+          return world.pool.query(...args)
+        }}})
+        const lines=[], log=createLogging(l=>lines.push(l))
+        const r=createEraseLoop({mode:"all",pool,warn:log.warnNotice})
+        await r.tick()
+        expect(n).toBe(5)
+        const expected=["erase_late","erase_waits_for_clock","erase_failed"]
+        if(fail!==5)expected.push("erase_waits_for_room")
+        expect([...lines].sort()).toEqual(expected.map(error=>JSON.stringify({error})+"\n").sort())
+        await r.tick(); await r.close()
+        expect(n).toBe(10)
+        if(fail===5)expected.push("erase_waits_for_room")
+        expect(lines.sort()).toEqual(expected.map(error=>JSON.stringify({error})+"\n").sort())
+      }
+    }finally{await restore()}
+  })
+  it("Astra stop at each warning query",async()=>{
+    const counts=[]
+    for(const wait of [false,true]){
+      if(wait)await sql("UPDATE erase_line SET line=now()")
+      try {
+        for(let at=1;at<=5;at++){
+          let n=0, closing
+          const pool=Object.create(world.pool,{query:{value:async(...args)=>{
+            const res=world.pool.query(...args)
+            if(++n===at)closing=r.close()
+            return res
+          }}})
+          const r=await loop("all",{pool})
+          await r.minute();expect(closing).toBeDefined();await closing
+          counts.push(n-at)
+        }
+      } finally{await restore()}
+    }
+    console.log("NEW QUERIES AFTER CLOSE",counts)
+    expect(counts).toEqual(Array(10).fill(0))
+  })
+  it("Astra close under real table waits",async()=>{
+    const holder=await world.pool.connect()
+    const times=[], codes=[]
+    let start, closing
+    try{
+      await holder.query("BEGIN")
+      await holder.query("SET LOCAL idle_in_transaction_session_timeout='95s'")
+      await holder.query("LOCK TABLE friendships,friend_requests,accounts IN ACCESS EXCLUSIVE MODE")
+      const pool=Object.create(world.pool,{query:{value:async(...args)=>{
+        const res=world.pool.query(...args)
+        if(!closing){start=performance.now(); closing=r.close()}
+        times.push(Math.round(performance.now()-start))
+        try{return await res}catch(e){codes.push(e.code);throw e}
+      }}})
+      const r=await loop("all",{pool})
+      await r.minute();await closing
+      console.log("MS AT DISPATCH",times,"CODES",codes,"MS UNTIL CLOSED",performance.now()-start)
+      expect(times).toHaveLength(1)
+    } finally{await holder.query("ROLLBACK");holder.release()}
+  },90000)
+

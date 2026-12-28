@@ -1,0 +1,165 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/t052-s6b2b-o
+
+stdout | settings.check.ts > readConfig
+{
+ "unsaid": {
+  "development": "off",
+  "test": "off",
+  "staging": "off (missing: refused by index.ts)",
+  "production": "off (missing: refused by index.ts)"
+ },
+ "\"\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\" \"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"off\"": {
+  "development": "off",
+  "test": "off",
+  "staging": "off",
+  "production": "off"
+ },
+ "\"chats\"": {
+  "development": "chats",
+  "test": "chats",
+  "staging": "chats",
+  "production": "chats"
+ },
+ "\"all\"": {
+  "development": "all",
+  "test": "all",
+  "staging": "all",
+  "production": "all"
+ },
+ "\"ALL\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"All\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\" all\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all \"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all\\n\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"\\tall\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"\\\"all\\\"\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"'all'\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"true\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"1\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"on\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"chats,all\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"0\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"false\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"none\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"any\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ },
+ "\"all #x\"": {
+  "development": "refused",
+  "test": "refused",
+  "staging": "refused",
+  "production": "refused"
+ }
+}
+
+stdout | settings.check.ts > the real start and the command
+development undefined: start 1||startup_failed  check 1||erase_failed
+development "": start 1||startup_failed  check 1||settings_invalid
+development "All": start 1||startup_failed  check 1||settings_invalid
+development "all ": start 1||startup_failed  check 1||settings_invalid
+development "off": start 1||startup_failed  check 1||erase_failed
+development "all": start 1||startup_failed  check 1||erase_failed
+production undefined: start 1||erasing_setting_required  check 1||erasing_setting_required
+production "": start 1||startup_failed  check 1||settings_invalid
+production "All": start 1||startup_failed  check 1||settings_invalid
+production "all ": start 1||startup_failed  check 1||settings_invalid
+production "off": start 1||startup_failed  check 1||erase_failed
+production "all": start 1||startup_failed  check 1||erase_failed
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  11:05:22
+   Duration  10.73s (tests 96%, transform 3%, import 1%)
+
