@@ -5,6 +5,7 @@ import { callDeadline, type CallRow } from "../calls/routes.js";
 import { dbNow, one, readAccounts } from "../db.js";
 import type { FriendRow } from "../friends.js";
 import { HttpError } from "../http.js";
+import { callKnownSql } from "../safety/erase/ended.js";
 import type { Services } from "../services.js";
 import { refuseEndedCall, roomDecision, roomRefusal } from "./eligibility.js";
 import { readMintSnapshot, type MintSnapshot } from "./mint-snapshot.js";
@@ -24,7 +25,9 @@ export interface MintPrecheck { snapshot: MintSnapshot; due: boolean }
 export async function mintPrecheck(db: PoolClient, services: Services, callId: string, me: string, tokenHash: string): Promise<MintPrecheck> {
   const snapshot = await readMintSnapshot(db, callId);
   if (!snapshot || (me !== snapshot.caller && me !== snapshot.callee)) throw new HttpError(404, "not_found");
-  const call = (await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [callId]))!;
+  const call = (await one<CallRow & { known: boolean }>(db,
+    `SELECT c.*, ${callKnownSql("c", "$2")} AS known FROM calls c WHERE c.id = $1`, [callId, me]))!;
+  if (!call.known) throw new HttpError(404, "not_found");
   const now = await dbNow(db);
   const due = call.state === "ringing" ? now.getTime() >= call.ring_expires_at.getTime()
     : call.state === "accepted" && now.getTime() >= callDeadline(call, services.config);

@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { Pool, PoolClient } from "pg";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { expireRingingCalls } from "./calls/routes.js";
@@ -14,6 +14,7 @@ import { HttpError } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
 import type { Media } from "./rooms/media.js";
+import { callKnownSql } from "./safety/erase/ended.js";
 import type { Services } from "./services.js";
 import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -52,6 +53,8 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
   afterAll(async () => {
     try { await app?.close(); } finally { await suite?.close(); }
   });
+  // Each test starts with the line where the job keeps it, not where the last test left it.
+  beforeEach(async () => { await line("clock_timestamp() - interval '48 hours'"); });
 
   const knock = (door: Door, by: Person, id: string) => door === "read" ? people.send("GET", `/v1/calls/${id}`, by)
     : door === "action" ? people.action(by, id, "end") : people.send("POST", `/v1/calls/${id}/token`, by);
@@ -122,7 +125,6 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
     const expectBoth = async (expected: number[], step: string) => {
       for (const side of both) expect(await statuses(call[side], call.id), `${step}, ${side}`).toEqual(expected);
     };
-    await line("clock_timestamp() - interval '48 hours'");
     await remove(call.friendshipId, "47 hours");
     await expectBoth(known, "47 hours");
     await remove(call.friendshipId, "49 hours");
@@ -177,6 +179,16 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
     }
   });
 
+  // The session gate hides the viewer's own suspension from the doors, so the rule itself is asked.
+  it("does not count the viewer's own suspension", async () => {
+    const call = await hungUp();
+    await suspend(call.caller);
+    await at49();
+    const knownTo = async (viewer: Person) => (await suite.pool.query<{ known: boolean }>(
+      `SELECT ${callKnownSql("c", "$2")} AS known FROM calls c WHERE c.id = $1`, [call.id, viewer.accountId])).rows[0]!.known;
+    expect([await knownTo(call.caller), await knownTo(call.callee)]).toEqual([true, false]);
+  });
+
   it("keeps the calls of an earlier friendship unknown after a new one, whose calls are known", async () => {
     const old = await hungUp();
     await remove(old.friendshipId, "49 hours");
@@ -188,7 +200,7 @@ describe.skipIf(skipDbTests)("T2 old friend calls", () => {
       orderedPair(old.caller.accountId, old.callee.accountId))).rows[0]!.id;
     const id = newOpaqueId("call");
     await suite.pool.query(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
-      VALUES ($1,$2,$3,$4,'ended', now() - interval '2 hours', now() - interval '1 hour')`,
+      VALUES ($1,$2,$3,$4,'ended', now() - interval '2 hours', now() - interval '119 minutes')`,
     [id, next, old.caller.accountId, old.callee.accountId]);
     for (const step of ["the new pair is open", "the new pair has just ended"]) {
       for (const side of both) {

@@ -8,14 +8,16 @@ import type { PoolClient } from "pg";
 import { one, readAccounts, type Db } from "../db.js";
 import { HttpError } from "../http.js";
 import { pendingProvisioning } from "../rooms/media.js";
+import { callKnownSql } from "../safety/erase/ended.js";
 import type { CallRow } from "./routes.js";
 
 const TERMINAL = new Set(["ended", "expired", "declined", "cancelled"]);
 
 // A plain read, no lock. A call that does not exist, or that the requester is not a party to, is a 404 as on the keyed path.
 export async function isTerminalCall(db: Db, id: string, requester: string): Promise<boolean> {
-  const call = await one<Pick<CallRow, "state" | "caller" | "callee">>(db, "SELECT state, caller, callee FROM calls WHERE id = $1", [id]);
-  if (!call || (requester !== call.caller && requester !== call.callee)) throw new HttpError(404, "not_found");
+  const call = await one<Pick<CallRow, "state" | "caller" | "callee"> & { known: boolean }>(db,
+    `SELECT c.state, c.caller, c.callee, ${callKnownSql("c", "$2")} AS known FROM calls c WHERE c.id = $1`, [id, requester]);
+  if (!call || !call.known || (requester !== call.caller && requester !== call.callee)) throw new HttpError(404, "not_found");
   return TERMINAL.has(call.state);
 }
 
