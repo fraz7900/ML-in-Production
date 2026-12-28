@@ -5,7 +5,7 @@ import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { migrationFiles } from "../../db.js";
-import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "../../test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseName, testDatabaseUrl } from "../../test-db.js";
 import { eraseMap, type SampleKind, type Statistics, type Step } from "./map.js";
 
 const mapPath = "safety/erase/map.ts";
@@ -96,7 +96,32 @@ it("rejects a column marked stays in a disappearing table", () => {
   expect(() => checkSteps(map)).toThrow(/messages\.text.*goes/);
 });
 
-async function checkMigrationScope(pool: Pool, texts: readonly string[]) {
+type Migration = readonly [file: string, sql: string];
+
+async function outsideObjects(db: Queryable, own: string) {
+  const { rows } = await db.query<{ name: string }>(`
+    SELECT nspname AS name FROM pg_namespace
+      WHERE nspname NOT IN ($1, 'public', 'information_schema') AND nspname !~ '^pg_'
+    UNION ALL
+    SELECT n.nspname || '.' || c.relname FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname NOT IN ($1, 'pg_catalog', 'information_schema') AND n.nspname !~ '^pg_toast'
+        AND c.relkind IN ('r','p','m','f','v','S','i','I')
+    ORDER BY name
+  `, [own]);
+  return rows.map(({ name }) => name);
+}
+
+// One guard at a time in a database: what a migration commits can be seen until it is dropped again.
+async function alone<T>(pool: Pool, run: (db: PoolClient) => Promise<T>) {
+  const db = await pool.connect();
+  try {
+    await db.query("SELECT pg_advisory_lock(786195052)");
+    return await run(db);
+  } finally { db.release(true); }
+}
+
+async function checkMigrationScope(pool: Pool, migrations: readonly Migration[]) {
   const schema = `guard_${randomUUID().replaceAll("-", "")}`;
   const catalog = async (db: Queryable) => new Map((await db.query<{ key: string; name: string }>(`
     SELECT 'schema:' || oid AS key, nspname AS name FROM pg_namespace WHERE nspname <> $1
@@ -110,7 +135,7 @@ async function checkMigrationScope(pool: Pool, texts: readonly string[]) {
     await db.query("BEGIN");
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query("SELECT set_config('search_path', $1, true)", [schema]);
-    for (const sql of texts) await db.query(sql);
+    for (const [, sql] of migrations) await db.query(sql);
     // Only this transaction sees its new objects. Bracket the observer read to ignore concurrent suite churn.
     const first = await catalog(db);
     const observed = await catalog(pool);
@@ -126,15 +151,41 @@ async function checkMigrationScope(pool: Pool, texts: readonly string[]) {
 
 describe.skipIf(skipDbTests)("migration schema isolation", () => {
   let pool: Pool;
-  let migrations: string[];
+  let shared: Pool; // the ordinary test database, where other suites commit
+  let migrations: Migration[];
   const outside = `guard_fault_${randomUUID().replaceAll("-", "")}`;
+  const after = (sql: string) => [...migrations, ["900_fault.sql", sql] as const];
   beforeAll(async () => {
     pool = new Pool({ connectionString: (await testDatabaseUrl()).href, max: 2 });
+    shared = new Pool({ connectionString: (await testDatabaseUrl()).href, max: 2 });
     const directory = new URL("../../../migrations/", import.meta.url);
-    migrations = await Promise.all((await migrationFiles(directory)).map((file) => readFile(new URL(file, directory), "utf8")));
+    migrations = await Promise.all((await migrationFiles(directory))
+      .map(async (file) => [file, await readFile(new URL(file, directory), "utf8")] as const));
   });
-  afterAll(async () => { await pool?.end(); });
+  afterAll(async () => { await pool?.end(); await shared?.end(); });
   it("keeps migrations inside the active schema", () => checkMigrationScope(pool, migrations));
+  it.each([
+    ["CREATE TABLE IF NOT EXISTS", "CREATE TABLE IF NOT EXISTS public.guard_fault (id int)", "TABLE public.guard_fault"],
+    ["CREATE SCHEMA IF NOT EXISTS", "CREATE SCHEMA IF NOT EXISTS guard_fault", "SCHEMA guard_fault"],
+    ["CREATE OR REPLACE VIEW", "CREATE OR REPLACE VIEW public.guard_fault AS SELECT 1 AS id", "VIEW public.guard_fault"],
+  ])("rejects %s although another suite has saved the object", async (_label, text, object) => {
+    const sql = text.replaceAll("guard_fault", outside);
+    await shared.query(sql);
+    try {
+      await expect(checkMigrationScope(pool, after(sql))).rejects.toThrow(new RegExp(`Extend the map.*${outside}`));
+    } finally {
+      await shared.query(`DROP ${object.replaceAll("guard_fault", outside)}`);
+    }
+  });
+  it("refuses a database that is not empty, naming five objects", async () => {
+    await shared.query([`CREATE SCHEMA ${outside}`, ...[1, 2, 3, 4, 5, 6].map((i) => `CREATE TABLE ${outside}.t${i} ()`)].join("; "));
+    try {
+      await expect(checkMigrationScope(shared, migrations)).rejects.toThrow(new RegExp(
+        `^Database ${testDatabaseName()} is not empty: it holds ([^ ]+, ){4}[^ ]+ and \\d+ more\\. It belongs to the guard alone`));
+    } finally { await shared.query(`DROP SCHEMA ${outside} CASCADE`); }
+  });
+  it("names the file of a migration that fails", () => expect(checkMigrationScope(pool, after("SELECT 1/0")))
+    .rejects.toThrow(/^900_fault\.sql \(the guard runs all migrations in one transaction\): division by zero/));
   it.each([
     ["SELECT INTO", "SELECT 1 AS id INTO public.guard_fault"],
     ["nested comment", "/* outer /* inner */ not a string ' */ SELECT 1 AS id INTO public.guard_fault"],
@@ -143,16 +194,35 @@ describe.skipIf(skipDbTests)("migration schema isolation", () => {
     ["extra schema", "CREATE SCHEMA guard_fault"],
     ["search path", "SET search_path TO public; CREATE TABLE guard_fault (id int)"],
     ["only search path", "SET search_path TO public"],
+    ["a view", "CREATE VIEW public.guard_fault AS SELECT 1 AS id"],
+    ["a partitioned table", "CREATE TABLE public.guard_fault (id int) PARTITION BY RANGE (id)"],
+    ["a temporary table that stays", "CREATE TEMP TABLE guard_fault (id int)"],
+    ["a temporary table dropped on commit", "CREATE TEMP TABLE guard_fault (id int) ON COMMIT DROP"],
   ])("rejects %s and leaves no object behind", async (_label, sql) => {
     const diagnostic = sql.includes("guard_fault") ? outside : "search_path";
-    await expect(checkMigrationScope(pool, [...migrations, sql.replaceAll("guard_fault", outside)])).rejects.toThrow(diagnostic);
+    await expect(checkMigrationScope(pool, after(sql.replaceAll("guard_fault", outside)))).rejects.toThrow(diagnostic);
     expect((await pool.query("SELECT to_regnamespace($1) AS schema, to_regclass('public.' || $1) AS relation", [outside])).rows)
       .toEqual([{ schema: null, relation: null }]);
   });
   it.each([
     "COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless'",
     "CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$",
-  ])("allows harmless migration text: %s", (sql) => checkMigrationScope(pool, [...migrations, sql]));
+    "CREATE TEMP TABLE todo (id int); DROP TABLE todo",
+  ])("allows harmless migration text: %s", (sql) => checkMigrationScope(pool, after(sql)));
+  it("stops at a migration that commits, and drops its own schema", async () => {
+    await expect(checkMigrationScope(pool, [...migrations,
+      ["900_commit.sql", "BEGIN; CREATE TABLE IF NOT EXISTS t052_commit (id int); COMMIT;"],
+      ["901_next.sql", `CREATE TABLE ${outside}_next (id int)`]])).rejects.toThrow(/^900_commit\.sql: a migration must not commit/);
+    expect(await alone(pool, (db) => outsideObjects(db, ""))).toEqual([]);
+  });
+});
+
+it.each([
+  ["table", { reason: " " }, "Give table messages a reason"],
+  ["foreign key", { foreignKeys: { messages_sender_fkey: ["sender → accounts(id)", "goes", " "] as const } },
+    "Give foreign key messages.messages_sender_fkey a reason"],
+])("rejects a blank %s reason", (_label, entry, diagnostic) => {
+  expect(() => checkSteps({ ...eraseMap, messages: { ...eraseMap.messages!, ...entry } })).toThrow(diagnostic);
 });
 
 it.each([
