@@ -3,8 +3,10 @@
 You are a fresh reviewer; you did not write this. CRITICAL slice (`packages/shared/**`), written by the orchestrator, so read it as you would
 read anybody's: one Opus and one Astra at the same head.
 
-- **Head** `cda2c02115d9050ca69e2967e2373357bd0992cf`, branch `agent/T-056-a1-file-contract`; **base** `27f2f4440073a7f1bb05e019b8bc930d3cbaa705`
-  (main). `git diff <base> <head>`: 4 files, 78 lines added, 5 taken out.
+- **Head** `b87021e422a2a1777498963d73a2a89fee60dc4e`, branch `agent/T-056-a1-file-contract`; **base** `27f2f4440073a7f1bb05e019b8bc930d3cbaa705`
+  (main). `git diff <base> <head>`: 4 files, 88 lines added, 6 taken out.
+  Round 1 (Opus, PASS) was at `cda2c02115d9050ca69e2967e2373357bd0992cf`; the commit after it repairs its five MINOR (F-T-056-130 to 134,
+  `a1-r1-opus/result.json` beside this file).
 
 **Read** (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only): `PROJECT.md`, `docs/project-map.md`, `docs/lessons.md` Part D,
 `docs/review-protocol.md`; `packages/shared/src/common.ts`; for the comment in `deletion.ts`: `ship/reports/review-artifacts/T-052/e6-design.md`
@@ -24,7 +26,7 @@ kinds; no field in any payload yet. Do not reopen them unless something breaks.
 3. Does an app that is installed today, or the server of today, change in any way? Look at what `index.ts` exports and who lists exports.
 4. The comment on `eraseBy` in `deletion.ts`: is every sentence true to the design of the erasing (`T-052`), including what is not built
    yet? Is something that stays left out?
-5. Do the tests hold every rule? At least three planted faults of your own, not these nine: start, end, longer, shorter, plain base64, line
+5. Do the tests hold every rule? At least three planted faults of your own, not these: start, end, longer, shorter, plain base64, line
    mode, other prefix, capitals in the header, size.
 
 **Checks:** the whole `packages/shared` suite, typecheck, lint; `grep` for other users. No database, no full server suite.

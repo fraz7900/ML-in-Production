@@ -1,0 +1,11 @@
+{
+  "extends": "../../projects/yaarian/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "base/projects/yaarian/packages/shared/src",
+    "outDir": "build-base",
+    "types": ["node"],
+    "typeRoots": ["../../projects/yaarian/node_modules/@types"]
+  },
+  "include": ["base/projects/yaarian/packages/shared/src/**/*.ts"],
+  "exclude": ["base/**/*.test.ts"]
+}

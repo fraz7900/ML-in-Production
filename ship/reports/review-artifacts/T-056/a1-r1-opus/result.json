@@ -1,0 +1,69 @@
+{
+ "head": "cda2c02115d9050ca69e2967e2373357bd0992cf",
+ "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+ "verdict": "PASS",
+ "summary": "PASS. Opus O, T-056 A1, round 1, full review. No BLOCKER, no MAJOR, five MINOR. The shapes hold: no contract id passes as a key and no key as an id, 2000 keys made as the comment says are all taken, 200 of 200 came through a real HTTP header unchanged, and a header sent twice is refused. Built from base and head, the package differs only in the new files.js, one export line and the comment in deletion. 13 own faults planted in scratch copies: 10 red, 3 green, all three in FileId (130). The comment on eraseBy leaves out the copy of a bio, blocks and dates (131), says the app shows no number of its own although it says 3 and 30 days (132), and does not say that most of the erasing is not built (133). Shared suite 685 of 685, shared typecheck and lint clean. No database and no full server or app suite.",
+ "previous": {},
+ "findings": [
+  {
+   "id": "F-T-056-130",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/packages/shared/src/files.test.ts",
+   "line": 15,
+   "title": "No test holds the length, the letters or the end of a file id",
+   "evidence": "[ordinary mistake] FileId loosened to /^fil_/, to /^fil_[A-Za-z0-9_-]+$/ or to a form without its end leaves all 11 test files green. FileId itself is right today, because it uses opaqueId. The end of opaqueId is held by no test of the package either (fault 14 in common.ts, also green; that part is older than this change). Suggestion: FileId refuses 'fil_' with 21 and with 65 characters, with a line break or '/x' after a good id, and 'Fil_'. All are refused today, and each of the four faults takes at least two of them.",
+   "test": "node data/t056-a1r1-o/faults.mjs (10, 11, 12, 14); node data/t056-a1r1-o/id-inputs.mjs",
+   "decision": null
+  },
+  {
+   "id": "F-T-056-131",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/packages/shared/src/deletion.ts",
+   "line": 30,
+   "title": "The list of what stays leaves out the copy of a bio, who blocked whom, and the account's dates",
+   "evidence": "[ordinary mistake] A report from a profile keeps the bio of that moment (migration 040, safety/routes.ts:118-120), which is the person's own words; the comment names only a message or a call. Blocks and the account's dates stay too (T-052 e6-design section 6) and the app tells the person so (deletionTexts.ts, DELETE_SENTENCES). The base comment left out the same three, but this change rewrites the list. A limit on kinds of calls set by staff also stays and is not in their log. call_refs need not be named: it is a bare number with no person.",
+   "test": null,
+   "decision": null
+  },
+  {
+   "id": "F-T-056-132",
+   "severity": "MINOR",
+   "class": "pre-existing",
+   "status": "open",
+   "file": "projects/yaarian/packages/shared/src/deletion.ts",
+   "line": 30,
+   "title": "'An app shows this time and no number of its own' is not true of our app",
+   "evidence": "[ordinary mistake] The app says 'within 3 days' for chats before and after the deletion, and 'Within 30 days' before it (deletionTexts.ts, DELETE_SENTENCES and deletedText), as T-052 e6-design section 7 orders. The sentence is unchanged from the base. A server that chose another time than 30 days would make the app's words wrong, and the comment tells its reader that this cannot happen.",
+   "test": null,
+   "decision": null
+  },
+  {
+   "id": "F-T-056-133",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/packages/shared/src/deletion.ts",
+   "line": 29,
+   "title": "The comment does not say which part of the erasing exists",
+   "evidence": "[ordinary mistake] It reads as a description of today. At this head ERASING=all is refused, chats go only with ERASING=chats, and profile, consents, calls and requests are erased by hand (backend README, 'What is erased and what is not'). The four facts of a reported call, new in this text, have no column in reports yet (migrations up to 042). The goal in present tense is older; the four facts are new.",
+   "test": null,
+   "decision": null
+  },
+  {
+   "id": "F-T-056-134",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/packages/shared/src/files.ts",
+   "line": 4,
+   "title": "The description of an upload leaves out the content type",
+   "evidence": "[ordinary mistake] The comment gives what goes along with a file: the plain body, its length, the key. The store's design (section 3) also needs the exact type and refuses a request without it. The app's builder reads this comment first. Suggestion: 'with its type, its length and an upload key in headers'.",
+   "test": null,
+   "decision": null
+  }
+ ]
+}
