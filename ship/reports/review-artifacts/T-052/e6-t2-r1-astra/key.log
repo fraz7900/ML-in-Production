@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 2 failed | 20 skipped) 3286ms
+   ❯ T2 old friend calls (22)
+     × answers 404 at once for an old accepted call whose pair key and row are held 528ms
+     × answers 404 at once for an old ended call whose pair key and row are held 528ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 skipped (22)
+   Start at  01:10:57
+   Duration  4.95s (tests 68%, transform 22%, import 10%)
+
+stderr | src/t2-old-calls.test.ts
+LOADED-key
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old accepted call whose pair key and row are held
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers 404 at once for an old ended call whose pair key and row are held
+AssertionError: token, caller: expected 'waited' to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected:
+[
+  404,
+  "{\"error\":\"not_found\"}",
+]
+
++ Received:
+"waited"
+
+ ❯ src/t2-old-calls.test.ts:249:115
+    247|       const { pid } = (await holder.query<{ pid: number }>("SELECT pg_…
+    248|       for (const side of both) {
+    249|         for (const door of doors) expect(await atOnce(pid, knock(door,…
+       |                                                                                                                   ^
+    250|       }
+    251|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

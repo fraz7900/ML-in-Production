@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed | 21 skipped) 2163ms
+   ❯ T2 old friend calls (22)
+     × keeps the calls of an earlier friendship unknown after a new one, whose calls are known 546ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:11:29
+   Duration  3.74s (tests 60%, transform 27%, import 13%)
+
+stderr | src/t2-old-calls.test.ts
+LOADED-reopen
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > keeps the calls of an earlier friendship unknown after a new one, whose calls are known
+AssertionError: the new pair is open, caller: expected [ 200, 200, 403 ] to deeply equal [ 404, 404, 404 ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   404,
+-   404,
++   200,
++   200,
++   403,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:207:71
+    205|     for (const step of ["the new pair is open", "the new pair has just…
+    206|       for (const side of both) {
+    207|         expect(await statuses(old[side], old.id), `${step}, ${side}`).…
+       |                                                                       ^
+    208|         expect(await statuses(old[side], id), `${step}, ${side}`).toEq…
+    209|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

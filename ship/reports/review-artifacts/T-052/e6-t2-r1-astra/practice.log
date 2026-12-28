@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed) 8295ms
+   ❯ T2 old friend calls (22)
+     × answers a practice call of the same two people as before, 49 hours after a block 348ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  01:10:38
+   Duration  9.42s (tests 89%, transform 8%, import 3%)
+
+stderr | src/t2-old-calls.test.ts
+LOADED-practice
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > answers a practice call of the same two people as before, 49 hours after a block
+AssertionError: caller: expected [ 404, 404, 404 ] to deeply equal [ 200, 200, 403 ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   200,
+-   403,
++   404,
++   404,
++   404,
+  ]
+
+ ❯ src/t2-old-calls.test.ts:222:54
+    220|       await at47();
+    221|       const before = (await answers(friend[side], callId)).map(wire);
+    222|       expect(before.map(([status]) => status), side).toEqual(known);
+       |                                                      ^
+    223|       await at49();
+    224|       expect((await answers(friend[side], callId)).map(wire), side).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

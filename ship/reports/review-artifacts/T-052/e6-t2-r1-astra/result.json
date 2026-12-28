@@ -1,0 +1,20 @@
+{
+  "head": "65dbf8e250c9d0dd399e260ff8566c3259f2557a",
+  "base": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+  "verdict": "PASS",
+  "summary": "PASS. Astra T-052 T2 round 1. One new MINOR test gap. 668 checks passed in 37 files, typecheck and lint clean. 270 old-call replies matched missing IDs including headers except Date, 468 open or recent replies matched T1 (successful token bodies normalized). No old-call media work or observed writes. All 16,384 SQL cases matched report eligibility and an independent model. No call due for erasure remained known to a signable viewer. Across 66 races, all 44 deletions gave 404. In-flight work can use the earlier visibility decision when only the line moves, with no token grant and a 404 on the next read. Both revisions can emit late expiry and missed-call hints for a stranded ring as anticipated by S5. The full backend suite is with the orchestrator.",
+  "findings": [
+    {
+      "id": "F-T-052-1300",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/t2-old-calls.test.ts",
+      "line": 276,
+      "title": "Background ring delivery can release the deletion test before the action reads the call",
+      "evidence": "[ordinary mistake] The ringing case starts whileHeld immediately after friendCall. test-call-ends.ts:91 accepts any waiter on the holder. In waiter-natural.log the only waiter was deliverRing PID 1173965. Deletion committed before isTerminalCall saw a row, so the test passed with a loaded fault returning 503 on loss after the read. A 150 ms delay reproduced this. With the same delay and T1's wait for call.ringing first, the action read the row, its PID 1173999 waited, and the same fault failed 503 vs 404 (waiter-delivered.log). Use the ringDelivered pattern in t1-ended-pair.test.ts:68-73 or verify the action's own waiter. T1 already covers losing a ring on accept, and independent forced races at this head returned 404. No production defect reproduced.",
+      "test": "node data/t052-t2-a/waiter.mjs (scratch copy, yaarian_t052t2a_test). See waiter-natural.log, waiter-slow.log and waiter-delivered.log.",
+      "decision": null
+    }
+  ]
+}

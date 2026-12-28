@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed | 21 skipped) 2062ms
+   ❯ T2 old friend calls (22)
+     × asks LiveKit nothing and stores no participant for an old call at the token door 421ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:11:02
+   Duration  3.55s (tests 60%, transform 27%, import 13%)
+
+stderr | src/t2-old-calls.test.ts
+LOADED-probe
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > asks LiveKit nothing and stores no participant for an old call at the token door
+AssertionError: expected [ 'probe', 'probe' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "probe",
++   "probe",
++ ]
+
+ ❯ src/t2-old-calls.test.ts:268:19
+    266|     asked = [];
+    267|     for (const side of both) expect(wire(await knock("token", call[sid…
+    268|     expect(asked).toEqual([]);
+       |                   ^
+    269|     expect(await participants()).toEqual([{ account_id: call.caller.ac…
+    270|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

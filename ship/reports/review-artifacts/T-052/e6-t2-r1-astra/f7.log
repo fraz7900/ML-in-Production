@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 1 failed | 16 skipped) 15146ms
+   × F7 case 8: blocking stops tokens for a previously accepted call 2316ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 16 skipped (18)
+   Start at  01:11:33
+   Duration  16.81s (tests 91%, transform 6%, import 2%)
+
+stderr | src/safety/erase/f7-story.test.ts
+LOADED-f7
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+AssertionError: expected [ 403, '{"error":"not_accepted"}' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   403,
++   "{\"error\":\"not_accepted\"}",
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:415:53
+    413|     await round();
+    414|     // T-052 T2: past the line the server no longer knows this call, s…
+    415|     expect(wire(await send("POST", token, chat.l))).toEqual(missing);
+       |                                                     ^
+    416|   });
+    417| });
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:404:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

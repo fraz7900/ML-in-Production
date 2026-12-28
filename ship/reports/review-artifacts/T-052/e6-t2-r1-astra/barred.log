@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+ ❯ src/t2-old-calls.test.ts (22 tests | 1 failed | 21 skipped) 2243ms
+   ❯ T2 old friend calls (22)
+     × changes nothing for a suspended viewer: the gate at the session answers first 668ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:11:10
+   Duration  4.02s (tests 58%, transform 29%, import 13%)
+
+stderr | src/t2-old-calls.test.ts
+LOADED-barred
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t2-old-calls.test.ts > T2 old friend calls > changes nothing for a suspended viewer: the gate at the session answers first
+AssertionError: read: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 403, '{"error":"suspended"}' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "{\"error\":\"suspended\"}",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/t2-old-calls.test.ts:176:27
+    174|     for (const door of doors) {
+    175|       const never = wire(await knock(door, old.caller, newOpaqueId("ca…
+    176|       expect(never, door).toEqual([403, '{"error":"suspended"}']);
+       |                           ^
+    177|       expect(wire(await knock(door, old.caller, old.id)), door).toEqua…
+    178|       expect(wire(await knock(door, open.caller, open.id)), door).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

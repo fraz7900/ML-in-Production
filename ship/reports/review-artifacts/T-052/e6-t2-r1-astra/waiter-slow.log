@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/t052-t2-a
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  01:15:53
+   Duration  2.67s (tests 61%, transform 28%, import 11%)
+
+LOADED-missing503
+TRACE lock action 1173995
+TRACE lock delivery 1173982
+TRACE waiter [{"pid":1173982,"query":"SELECT pg_advisory_xact_lock_shared($1, $2)"}]
+TRACE deletion committed
+TRACE action plain read false

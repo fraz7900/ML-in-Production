@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "65dbf8e250c9d0dd399e260ff8566c3259f2557a",
+  "base": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f2c2c001-78dc-4806-8113-b1cc597e62a9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/calls/terminal.ts",
+    "projects/yaarian/services/backend/src/rooms/mint-precheck.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts"
+  ],
+  "written_at": "2026-12-28T06:16:49.798765+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1300",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/t2-old-calls.test.ts",
+      "line": 276,
+      "title": "Background ring delivery can release the deletion test before the action reads the call",
+      "evidence": "[ordinary mistake] The ringing case starts whileHeld immediately after friendCall. test-call-ends.ts:91 accepts any waiter on the holder. In waiter-natural.log the only waiter was deliverRing PID 1173965. Deletion committed before isTerminalCall saw a row, so the test passed with a loaded fault returning 503 on loss after the read. A 150 ms delay reproduced this. With the same delay and T1's wait for call.ringing first, the action read the row, its PID 1173999 waited, and the same fault failed 503 vs 404 (waiter-delivered.log). Use the ringDelivered pattern in t1-ended-pair.test.ts:68-73 or verify the action's own waiter. T1 already covers losing a ring on accept, and independent forced races at this head returned 404. No production defect reproduced.",
+      "test": "node data/t052-t2-a/waiter.mjs (scratch copy, yaarian_t052t2a_test). See waiter-natural.log, waiter-slow.log and waiter-delivered.log.",
+      "decision": null
+    }
+  ]
+}
