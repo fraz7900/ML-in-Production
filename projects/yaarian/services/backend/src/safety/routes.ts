@@ -107,19 +107,22 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
       `, [body.messageId, target, ...orderedPair(me, target)]) : undefined;
       if (body.messageId && !evidence) throw new HttpError(404, "not_found");
       const callEnded = endedAtSql("f", "$3");
-      if (body.callId && !await one(db, `
-        SELECT 1 FROM calls c LEFT JOIN friendships f ON f.id = c.friendship_id
+      const call = body.callId ? await one<{ kind: string; at: string; answered: boolean; caller: string }>(db, `
+        SELECT c.kind, COALESCE(c.accepted_at, c.created_at)::text AS at, c.accepted_at IS NOT NULL AS answered, c.caller
+        FROM calls c LEFT JOIN friendships f ON f.id = c.friendship_id
         WHERE c.id = $1 AND ((c.caller = $2 AND c.callee = $3) OR (c.caller = $3 AND c.callee = $2))
           AND (f.id IS NULL OR ${callEnded} IS NULL OR ${callEnded} >= ${eraseLineSql})
-      `, [body.callId, me, target])) throw new HttpError(404, "not_found");
+      `, [body.callId, me, target]) : undefined;
+      if (body.callId && !call) throw new HttpError(404, "not_found");
       const now = await dbNow(db);
       await db.query(`
         INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until,
-          evidence_text, evidence_sent_at, bio)
+          evidence_text, evidence_sent_at, bio, call_kind, call_at, call_answered, call_caller)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
-          (SELECT NULLIF(bio, '') FROM accounts WHERE id = $3 AND $4::text = 'profile'))
+          (SELECT NULLIF(bio, '') FROM accounts WHERE id = $3 AND $4::text = 'profile'),$13,$14,$15,$16)
       `, [newOpaqueId("rpt"), me, target, body.context, body.category, body.text, body.messageId, body.callId,
-        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at]);
+        now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at,
+        call?.kind, call?.at, call?.answered, call?.caller]);
     });
     return reply.code(204).send();
   });

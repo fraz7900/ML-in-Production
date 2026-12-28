@@ -39,13 +39,11 @@ interface Found {
   id: string; reporter: string; target: string; category: string; context: string; at: Date; preserved: boolean;
   words: string | null; evidence: string | null; sentAt: Date | null; callId: string | null; outcome: string | null;
   closedBy: string; closedAt: Date; note: string | null; keptBio: string | null;
+  callKind: string | null; callAt: Date | null; callAnswered: boolean | null; callCaller: string | null;
 }
 
 async function viewOf(db: PoolClient, found: Found, mine: string[]) {
   const [by, about] = [await lineOf(db, found.reporter), await lineOf(db, found.target)];
-  const call = found.callId === null ? null : await one<{ kind: string; at: Date; answered: boolean; caller: string }>(db,
-    `SELECT kind, COALESCE(accepted_at, created_at) AS at, accepted_at IS NOT NULL AS answered, caller
-     FROM calls WHERE id = $1`, [found.callId]);
   // The status is that of the living account of the phone, which a decision would meet.
   const [sender, person] = [await standing(db, found.reporter), await standing(db, found.target)];
   // The one with the living accounts first, then the one that is not over (read.ts friendshipOf).
@@ -59,8 +57,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
   return {
     words: wrap(found.words),
     message: found.evidence === null ? null : { text: wrap(found.evidence), sentAt: found.sentAt },
-    call: found.callId === null ? null : call === undefined ? "not_stored" : { kind: call!.kind, at: call!.at,
-      answered: call!.answered, by: by.includes(call!.caller) ? "reporter" : "reported" },
+    call: found.callId === null ? null : found.callCaller === null ? "not_stored" : { kind: found.callKind!, at: found.callAt!,
+      answered: found.callAnswered!, by: by.includes(found.callCaller) ? "reporter" : "reported" },
     friendship: friendship ?? null,
     reporterBlocked: Boolean(blocked),
     keptBio: wrap(found.keptBio),
@@ -113,7 +111,8 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
     const mine = await ownIds(db, reader);
     const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
       context, created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
-      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore", bio AS "keptBio"
+      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore",
+      bio AS "keptBio", call_kind AS "callKind", call_at AS "callAt", call_answered AS "callAnswered", call_caller AS "callCaller"
       FROM reports WHERE id = $1`, [id]);
     const seen = await select();
     if (!seen) return { answer: "not_found" };

@@ -1,7 +1,7 @@
 import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { buildApp } from "../../app.js";
+import { buildApp, createAppPool } from "../../app.js";
 import { migrate } from "../../db.js";
 import { orderedPair } from "../../friends.js";
 import { RateLimiter } from "../../limits.js";
@@ -17,13 +17,19 @@ const copy = "to_jsonb(r) AS facts, (to_jsonb(r)->>'call_at')::timestamptz";
 describe.skipIf(skipDbTests)("report call facts", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let reportPool: ReturnType<typeof createAppPool>;
   beforeAll(async () => {
     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
     suite = await isolatedDatabase();
-    app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
+    const url = new URL(suite.config.DATABASE_URL);
+    url.searchParams.set("options", `${url.searchParams.get("options")} -c TimeZone=Asia/Kathmandu`);
+    reportPool = createAppPool(url.href);
+    expect((await reportPool.query("SHOW TimeZone")).rows).toEqual([{ TimeZone: "Asia/Kathmandu" }]);
+    app = buildApp({ config: suite.config, pool: reportPool, redisPrefix: suite.redisPrefix, media: idleMedia });
   });
   afterAll(async () => {
     await app?.close();
+    await reportPool?.end();
     await suite?.close();
     vi.restoreAllMocks();
   });
@@ -82,5 +88,9 @@ describe.skipIf(skipDbTests)("report call facts", () => {
         call_kind: null, call_at: null, call_answered: null, call_caller: null,
       }) }),
     ]));
+    for (const set of ["call_answered = NULL", "call_id = NULL", "call_caller = 'nonparticipant'"]) {
+      await expect(suite.pool.query(`UPDATE reports SET ${set} WHERE call_id = $1`, [id]))
+        .rejects.toMatchObject({ code: "23514", constraint: "reports_call_facts_check" });
+    }
   });
 });
