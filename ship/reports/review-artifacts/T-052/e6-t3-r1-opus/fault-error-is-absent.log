@@ -1,0 +1,41 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2145[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(12)[22m
+[31m     [31m×[31m retries after a restart when LiveKit unreachable[39m[32m 45[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 22:17:01
+[2m   Duration [22m 2.96s[2m (tests 74%, transform 18%, import 8%)[22m
+
+
+LOADED error-is-absent: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mretries after a restart when LiveKit unreachable
+[31m[1mAssertionError[22m: expected { state: 'done', work: 'check', …(1) } to match object { state: 'pending', attempts: 1 }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "attempts": 1,[39m
+[32m-   "state": "pending",[39m
+[31m+   "attempts": 0,[39m
+[31m+   "state": "done",[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m131:35[22m[39m
+    [90m129|[39m     [35mconst[39m web [33m=[39m [35mawait[39m [34mlistener[39m([34mservices[39m(fake))[33m;[39m
+    [90m130|[39m     try { expect((await web.send(event)).status).toBe(204); } finally …
+    [90m131|[39m     expect(await state(event.id)).toMatchObject({ state: "pending", at…
+    [90m   |[39m                                   [31m^[39m
+    [90m132|[39m     [34mexpect[39m(rooms[33m.[39m[34mmap[39m((room) [33m=>[39m room[33m.[39mname))[33m.[39m[34mtoEqual[39m([w[33m.[39mid])[33m;[39m
+    [90m133|[39m     await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_tim…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

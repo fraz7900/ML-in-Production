@@ -1,0 +1,165 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED screen_call_only: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/staff/report.ts
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 6 failed) 3322ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 469ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee) 110ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller) 100ms
+     × copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller) 104ms
+     × keeps what a report copied when the call is deleted while the report is under way 106ms
+     × shows a report without a copy from the call, and gives it the copy when the call goes 285ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-28T03:17:36.534Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:112:31
+    110|     expect(await removeCall(call.id)).toBe(1);
+    111|     for (const [id, view, before] of cases) {
+    112|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    113|       expect(await rowFacts(id)).toEqual(facts);
+    114|       // Nothing else in the row changed.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee)
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:129:31
+    127|       expect(await shown(id)).toEqual(view);
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    130|     });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller)
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": false,
+  "at": 2026-12-24T10:20:00.000Z,
+  "by": "reporter",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:129:31
+    127|       expect(await shown(id)).toEqual(view);
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    130|     });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller)
+AssertionError: expected 'not_stored' to deeply equal { kind: 'practice', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-28T03:17:06.917Z,
+  "by": "reporter",
+  "kind": "practice",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:129:31
+    127|       expect(await shown(id)).toEqual(view);
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    130|     });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > keeps what a report copied when the call is deleted while the report is under way
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:146:39
+    144|       expect(await removeCall(call.id)).toBe(1);
+    145|       await holder.query("COMMIT");
+    146|       expect(await shown(await sent)).toEqual(view);
+       |                                       ^
+    147|     } finally {
+    148|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:183:31
+    181|     expect(await removeCall(call.id)).toBe(1);
+    182|     for (const [id, view] of cases) {
+    183|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    184|       expect(await rowFacts(id)).toEqual(facts);
+    185|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  6 failed | 20 passed (26)
+   Start at  22:17:33
+   Duration  13.88s (tests 91%, import 5%, transform 4%)
+

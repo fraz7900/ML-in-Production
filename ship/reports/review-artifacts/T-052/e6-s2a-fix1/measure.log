@@ -1,0 +1,8 @@
+before [{"table":"calls","file":60577203,"scans":0,"rows_read":0,"locks":null},{"table":"reports","file":60576482,"scans":0,"rows_read":0,"locks":null}]
+ALTER TABLE ms 34 [{"table":"calls","file":60577203,"scans":0,"rows_read":0,"locks":null},{"table":"reports","file":60576482,"scans":1,"rows_read":200000,"locks":"AccessExclusiveLock"}]
+CREATE INDEX ms 234 [{"table":"calls","file":60577203,"scans":0,"rows_read":0,"locks":null},{"table":"reports","file":60576482,"scans":2,"rows_read":355560,"locks":"AccessExclusiveLock,ShareLock"}]
+CREATE FUNCTION ms 1 [{"table":"calls","file":60577203,"scans":0,"rows_read":0,"locks":null},{"table":"reports","file":60576482,"scans":2,"rows_read":355560,"locks":"AccessExclusiveLock,ShareLock"}]
+CREATE TRIGGER ms 2 [{"table":"calls","file":60577203,"scans":0,"rows_read":0,"locks":"ShareRowExclusiveLock"},{"table":"reports","file":60576482,"scans":2,"rows_read":355560,"locks":"AccessExclusiveLock,ShareLock"}]
+migrate() with only 043 left, ms 481
+migrate() with only 043 left, ms 496
+migrate() with only 043 left, ms 312

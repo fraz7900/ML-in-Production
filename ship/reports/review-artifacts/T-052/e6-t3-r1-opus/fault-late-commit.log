@@ -1,0 +1,28 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/pr105-astra-schedules.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 15197[2mms[22m[39m
+[31m   [31m×[31m 1305 COMMIT reply observed past Dc before timer delivery is late[39m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 22:22:20
+[2m   Duration [22m 16.33s[2m (tests 94%, transform 5%, import 2%)[22m
+
+
+LOADED late-commit: /rooms/join-phases.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/pr105-astra-schedules.test.ts[2m > [22m1305 COMMIT reply observed past Dc before timer delivery is late
+[31m[1mAssertionError[22m: expected 'ignored' to be an instance of JoinCheckError[39m
+[36m [2m❯[22m src/pr105-astra-schedules.test.ts:[2m75:20[22m[39m
+    [90m 73|[39m       [33m.[39m[35mcatch[39m((error[33m:[39m unknown) [33m=>[39m error)[33m;[39m
+    [90m 74|[39m     [34mexpect[39m(committed)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 75|[39m     [34mexpect[39m(result)[33m.[39m[34mtoBeInstanceOf[39m([33mJoinCheckError[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 76|[39m   } [35mfinally[39m { clock[33m.[39m[34mmockRestore[39m()[33m;[39m }
+    [90m 77|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

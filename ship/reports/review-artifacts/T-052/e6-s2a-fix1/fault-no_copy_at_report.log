@@ -1,0 +1,124 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED no_copy_at_report: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/safety/routes.ts
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 4 failed) 2675ms
+   ❯ report call facts (7)
+     × copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee) 30ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller) 25ms
+     × copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller) 26ms
+     × keeps what a report copied when the call is deleted while the report is under way 76ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee)
+AssertionError: expected [ null, null, null, null ] to deeply equal [ 'friend', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "friend",
+-   "2026-12-24T10:21:22.123456+00:00",
+-   true,
+-   "acct_CUejchczGMNI26bVKOZrAHyj",
++   null,
++   null,
++   null,
++   null,
+  ]
+
+ ❯ src/safety/erase/report-call-facts.test.ts:125:34
+    123|       const [by, about] = who === "caller" ? [call.caller, call.callee…
+    124|       const id = await report(by, about, call.id);
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+       |                                  ^
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller)
+AssertionError: expected [ null, null, null, null ] to deeply equal [ 'friend', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "friend",
+-   "2026-12-24T10:20:00+00:00",
+-   false,
+-   "acct_Jetura7eb2nXlSgWXnRUfejd",
++   null,
++   null,
++   null,
++   null,
+  ]
+
+ ❯ src/safety/erase/report-call-facts.test.ts:125:34
+    123|       const [by, about] = who === "caller" ? [call.caller, call.callee…
+    124|       const id = await report(by, about, call.id);
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+       |                                  ^
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller)
+AssertionError: expected [ null, null, null, null ] to deeply equal [ 'practice', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "practice",
+-   "2026-12-28T03:19:06.761+00:00",
+-   true,
+-   "acct_VPpS8RruMRf3dw-nLbKrJC3g",
++   null,
++   null,
++   null,
++   null,
+  ]
+
+ ❯ src/safety/erase/report-call-facts.test.ts:125:34
+    123|       const [by, about] = who === "caller" ? [call.caller, call.callee…
+    124|       const id = await report(by, about, call.id);
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+       |                                  ^
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > keeps what a report copied when the call is deleted while the report is under way
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-24T10:21:22.123Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ src/safety/erase/report-call-facts.test.ts:146:39
+    144|       expect(await removeCall(call.id)).toBe(1);
+    145|       await holder.query("COMMIT");
+    146|       expect(await shown(await sent)).toEqual(view);
+       |                                       ^
+    147|     } finally {
+    148|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  4 failed | 22 passed (26)
+   Start at  22:19:33
+   Duration  10.48s (tests 91%, transform 5%, import 4%)
+

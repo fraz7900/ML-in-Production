@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED guard_gone: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/db.ts
+APPLIED guard_gone
+APPLIED guard_gone
+APPLIED guard_gone
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 1 failed) 2547ms
+   ❯ report call facts (7)
+     × lets a call go that a report of other people names, and leaves that report empty 30ms
+APPLIED guard_gone
+APPLIED guard_gone
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > lets a call go that a report of other people names, and leaves that report empty
+AssertionError: promise rejected "error: new row for relation "reports" vio… { …(15) }" instead of resolving
+ ❯ src/safety/erase/report-call-facts.test.ts:156:38
+    154|     const call = await seedCall(accepted);
+    155|     const id = await bareReport(await people.person(), await people.pe…
+    156|     await expect(removeCall(call.id)).resolves.toBe(1);
+       |                                      ^
+    157|     expect(await rowFacts(id)).toEqual(EMPTY);
+    158|   });
+
+Caused by: error: new row for relation "reports" violates check constraint "reports_call_facts_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ removeCall src/safety/erase/report-call-facts.test.ts:89:13
+ ❯ src/safety/erase/report-call-facts.test.ts:156:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 856, severity: 'ERROR', code: '23514', detail: 'Failing row contains (rpt_J2jEaI9lBmV80ojCyVQ-jHgW, acct_sqXVaQ4lyZxWCZgXUMA8DYs6, acct_7KBRzr3kQFo6qIYiY67H_U_3, call, other, null, null, call_P0GLBT52PFOp8wjL2L2734Ae, 2026-12-28 03:20:17.431901+00, f, null, 2026-12-29 03:20:17.431901+00, null, null, null, null, null, null, null, null, friend, 2026-12-24 10:21:22.123456+00, t, acct_TAlZVagY446QL-oFpcktdyk_).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'SQL statement "UPDATE reports SET call_kind = OLD.kind, call_at = COALESCE(OLD.accepted_at, OLD.created_at),
+    call_answered = OLD.accepted_at IS NOT NULL, call_caller = OLD.caller
+  WHERE call_id = OLD.id"
+PL/pgSQL function keep_reported_call_facts() line 4 at SQL statement', schema: 'suite_lsf9as_m4gqkk37fnfl5uvq5', table: 'reports', dataType: undefined, constraint: 'reports_call_facts_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 25 passed (26)
+   Start at  22:20:14
+   Duration  9.71s (tests 87%, transform 7%, import 5%)
+

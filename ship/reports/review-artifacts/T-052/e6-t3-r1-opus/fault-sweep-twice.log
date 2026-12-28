@@ -1,0 +1,40 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3514[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(12)[22m
+[31m     [31m×[31m in own_calls, ignores unknown names and budgets erased rooms in the sweep[39m[32m 81[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 22:18:59
+[2m   Duration [22m 4.33s[2m (tests 83%, transform 11%, import 6%)[22m
+
+
+LOADED sweep-twice: /rooms/sweep.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22min own_calls, ignores unknown names and budgets erased rooms in the sweep
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "name": "call_ZY1A-OZ03ioyUlHJ_NV3Ud8c",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m187:20[22m[39m
+    [90m185|[39m     [35mconst[39m names [33m=[39m [a[33m.[39mid[33m,[39m b[33m.[39mid][33m.[39m[34msort[39m()[33m;[39m
+    [90m186|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m187|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m([{ name[33m:[39m names[[34m0[39m] }])[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m188|[39m     [35mawait[39m [34mpass[39m()[33m;[39m
+    [90m189|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoEqual[39m(names[33m.[39m[34mmap[39m((name) [33m=>[39m ({ name })))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

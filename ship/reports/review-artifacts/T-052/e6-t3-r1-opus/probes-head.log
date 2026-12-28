@@ -1,0 +1,44 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m ../../../../data/t052-t3r1-o/erased.probe.ts [2m([22m[2m15 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 89876[2mms[22m[39m
+   [31m❯[39m own probes: rooms of erased calls [2m(15)[22m
+[31m     [31m×[31m P2 room_started: the call is deleted while the decision waits for its row[39m[32m 93[2mms[22m[39m
+[31m     [31m×[31m P2 participant_joined: the call is deleted while the decision waits for its row[39m[32m 85[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 22:13:38
+[2m   Duration [22m 91.50s[2m (tests 98%, transform 1%)[22m
+
+
+P7 rows of room_reconciliation for the alert: 0
+P8 {"ended":{"roomLeft":0,"stillInside":0,"pending":0},"erased":{"roomLeft":1,"stillInside":1,"pending":0}}
+P9 pending removals left: {"ended":1,"erased":0}
+P10 order= first join decided after 1081 ms, all 20 after 20 passes, 21683 ms
+P11 order= join decided in pass 6
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m ../../../../data/t052-t3r1-o/erased.probe.ts[2m > [22mown probes: rooms of erased calls[2m > [22mP2 room_started: the call is deleted while the decision waits for its row
+[41m[1m FAIL [22m[49m ../../../../data/t052-t3r1-o/erased.probe.ts[2m > [22mown probes: rooms of erased calls[2m > [22mP2 participant_joined: the call is deleted while the decision waits for its row
+[31m[1mAssertionError[22m: expected [ 'rooms:1' ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "rooms:1",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m ../../../../data/t052-t3r1-o/erased.probe.ts:[2m128:29[22m[39m
+    [90m126|[39m       [35mif[39m (kind [33m===[39m [32m"room_started"[39m) [34mexpect[39m(rooms)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m127|[39m       [35melse[39m [34mexpect[39m(present)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m128|[39m       [34mexpect[39m(heldDuringRpc)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m129|[39m     } [35mfinally[39m { holder[33m.[39m[34mrelease[39m()[33m;[39m [35mawait[39m web[33m.[39mapp[33m.[39m[34mclose[39m()[33m;[39m }
+    [90m130|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

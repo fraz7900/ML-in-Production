@@ -1,0 +1,78 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/join-schedule.test.ts [2m([22m[2m133 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 1160[2mms[22m[39m
+   [31m❯[39m A0 intake [2m(7)[22m
+[31m     [31m×[31m ok [ 'ADV(D)', 'I' ][39m[32m 15[2mms[22m[39m
+   [31m❯[39m A decision and detached cleanup [2m(61)[22m
+[31m     [31m×[31m allowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ][39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m allowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ][39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m allowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ][39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m denied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ][39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m denied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ][39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m denied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ][39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m ignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ][39m[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m125 passed[39m[22m[90m (133)[39m
+[2m   Start at [22m 22:27:39
+[2m   Duration [22m 2.31s[2m (tests 52%, transform 33%, import 15%)[22m
+
+
+LOADED late-commit: /rooms/join-phases.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA0 intake[2m > [22mok [ 'ADV(D)', 'I' ]
+[31m[1mAssertionError[22m: expected [ 5000 ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   5000,[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/join-schedule.test.ts:[2m386:27[22m[39m
+    [90m384|[39m         const accepted = reply === "ok" && precedes(history, "I", "ADV…
+    [90m385|[39m         const answered = history.includes("I") || history.includes("FI…
+    [90m386|[39m         [34mexpect[39m(decisions)[33m.[39m[34mtoEqual[39m(accepted [33m?[39m [[33mD[39m] [33m:[39m [])[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m387|[39m         [34mexpect[39m(removals)[33m.[39m[34mtoEqual[39m(answered [33m&&[39m [33m![39maccepted [33m?[39m [[33mID[39m] [33m:[39m [])[33m;[39m
+    [90m388|[39m         [34mexpect[39m([34msettled[39m())[33m.[39m[34mtoEqual[39m(answered [33m?[39m {
+[90m [2m❯[22m replay src/join-schedule.test.ts:[2m96:5[22m[39m
+[90m [2m❯[22m src/join-schedule.test.ts:[2m376:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mallowed ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mallowed ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mallowed ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mdenied ok ok [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mdenied ok fail [ 'G', 'ADV(D)', 'ADV(Dc)', 'C', 'X' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mdenied ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+[41m[1m FAIL [22m[49m src/join-schedule.test.ts[2m > [22mA decision and detached cleanup[2m > [22mignored ok silent [ 'G', 'ADV(D)', 'ADV(Dc)', 'C' ]
+[31m[1mAssertionError[22m: expected { at: 6000, value: 204 } to deeply equal { at: 6000, value: 503 }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "at": 6000,[22m
+[32m-   "value": 503,[39m
+[31m+   "value": 204,[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/join-schedule.test.ts:[2m520:27[22m[39m
+    [90m518|[39m         [35mconst[39m cleaned [33m=[39m history[33m.[39m[34mincludes[39m([32m"X"[39m) [33m&&[39m cleanup [33m===[39m [32m"ok"[39m[33m;[39m
+    [90m519|[39m         [34mexpect[39m(db[33m.[39munexpected)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m520|[39m         expect(settled()).toEqual(answered ? { at, value: successful ?…
+    [90m   |[39m                           [31m^[39m
+    [90m521|[39m         [34mexpect[39m(failClosed)[33m.[39m[34mtoHaveBeenCalledTimes[39m(failedClosed [33m?[39m [34m1[39m [33m:[39m [34m0[39m)[33m;[39m
+    [90m522|[39m         if (failedClosed) expect(failClosed).toHaveBeenCalledWith(expe…
+[90m [2m❯[22m replay src/join-schedule.test.ts:[2m96:5[22m[39m
+[90m [2m❯[22m src/join-schedule.test.ts:[2m495:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

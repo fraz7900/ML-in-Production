@@ -1,0 +1,61 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 2404[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(12)[22m
+[31m     [31m×[31m reclassifies a call erased after the first read of participant_joined[39m[32m 185[2mms[22m[39m
+[31m     [31m×[31m removes a signed join to an already erased call[39m[32m 40[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 22:17:07
+[2m   Duration [22m 3.30s[2m (tests 74%, transform 16%, import 9%)[22m
+
+
+LOADED join-ignored: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mreclassifies a call erased after the first read of participant_joined
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m100:58[22m[39m
+    [90m 98|[39m       [34mexpect[39m(erased)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 99|[39m       [34mexpect[39m([35mawait[39m [34mstate[39m(event[33m.[39mid))[33m.[39m[34mtoMatchObject[39m({ state[33m:[39m [32m"done"[39m })[33m;[39m
+    [90m100|[39m       [35mif[39m (kind [33m===[39m [32m"participant_joined"[39m) [34mexpect[39m(present)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                                          [31m^[39m
+    [90m101|[39m       [35melse[39m [34mexpect[39m(rooms)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m102|[39m     } [35mfinally[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mremoves a signed join to an already erased call
+[31m[1mAssertionError[22m: expected [ { …(2) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "identity": "cp_yY3tfiEThV1bTVZ2r21b6mtV",[39m
+[31m+     "sid": "PA_d965a7f2-f692-4660-85bf-3b17c3bad7e3",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m118:23[22m[39m
+    [90m116|[39m     [35mtry[39m {
+    [90m117|[39m       [34mexpect[39m(([35mawait[39m web[33m.[39m[34msend[39m(event))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m118|[39m       [34mexpect[39m(present)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m119|[39m       [34mexpect[39m([35mawait[39m [34mstate[39m(event[33m.[39mid))[33m.[39m[34mtoMatchObject[39m({ state[33m:[39m [32m"done"[39m })[33m;[39m
+    [90m120|[39m     } [35mfinally[39m { [35mawait[39m web[33m.[39mapp[33m.[39m[34mclose[39m()[33m;[39m }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

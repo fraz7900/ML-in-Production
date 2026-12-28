@@ -1,0 +1,36 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m src/rooms/erased-call.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2890[2mms[22m[39m
+   [31m❯[39m rooms whose calls were erased [2m(12)[22m
+[31m     [31m×[31m reclassifies a call erased after the first read of participant_joined[39m[32m 186[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 22:16:37
+[2m   Duration [22m 4.53s[2m (tests 66%, transform 25%, import 9%)[22m
+
+
+LOADED parties-miss: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/rooms/erased-call.test.ts[2m > [22mrooms whose calls were erased[2m > [22mreclassifies a call erased after the first read of participant_joined
+[31m[1mAssertionError[22m: expected 503 to be 204 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 204[39m
+[31m+ 503[39m
+
+[36m [2m❯[22m src/rooms/erased-call.test.ts:[2m97:46[22m[39m
+    [90m 95|[39m     [35mconst[39m web [33m=[39m [35mawait[39m [34mlistener[39m([34mservices[39m(fake))[33m;[39m
+    [90m 96|[39m     [35mtry[39m {
+    [90m 97|[39m       [34mexpect[39m(([35mawait[39m web[33m.[39m[34msend[39m(event))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 98|[39m       [34mexpect[39m(erased)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 99|[39m       [34mexpect[39m([35mawait[39m [34mstate[39m(event[33m.[39mid))[33m.[39m[34mtoMatchObject[39m({ state[33m:[39m [32m"done"[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

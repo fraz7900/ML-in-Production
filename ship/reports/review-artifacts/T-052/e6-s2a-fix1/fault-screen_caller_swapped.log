@@ -1,0 +1,229 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+LOADED screen_caller_swapped: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/src/staff/report.ts
+ ❯ src/safety/erase/report-call-facts.test.ts (7 tests | 6 failed) 2544ms
+   ❯ report call facts (7)
+     × shows a call reported while it rang as accepted, while the call is there and after it is gone 290ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee) 60ms
+     × copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller) 37ms
+     × copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller) 46ms
+     × keeps what a report copied when the call is deleted while the report is under way 96ms
+     × shows a report without a copy from the call, and gives it the copy when the call goes 124ms
+ ❯ src/staff/rest.test.ts (9 tests | 1 failed) 8679ms
+   ❯ the rest of what a reader is told (9)
+     × tells of one report over every account of the phones, with what was decided and found 730ms
+ ❯ src/staff/report.test.ts (9 tests | 1 failed) 8186ms
+   ❯ one report, as staff see it (9)
+     × shows what a fair decision needs, over all accounts of a phone 508ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone
+AssertionError: expected { …(19) } to match object { …(16) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "call": {
+      "answered": true,
+-     "by": "reported",
++     "by": "reporter",
+      "kind": "friend",
+    },
+    "category": "harassment",
+    "context": "call",
+    "decisions": [
+
+ ❯ src/staff/report.test.ts:34:18
+     32|
+     33|     const view = await t.shown(readReport(t.pool, staff, id));
+     34|     expect(view).toMatchObject({
+       |                  ^
+     35|       reportId: id, category: "harassment", context: "call", words: { …
+     36|       openedBefore: false, result: null, youKnowThem: false, reporterB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+AssertionError: expected { …(19) } to match object { preserved: true, …(7) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "call": {
+      "answered": false,
+-     "by": "reporter",
++     "by": "reported",
+    },
+    "decisions": [
+      {
+        "action": "suspend",
+        "until": 2030-01-01T00:00:00.000Z,
+
+ ❯ src/staff/rest.test.ts:113:80
+    111|     expect(await readReport(t.pool, reader, id)).toEqual({ answer: "yo…
+    112|     expect(await declineReport(t.pool, reader, id)).toEqual({ answer: …
+    113|     expect(await t.shown(readReport(t.pool, reader, id, { confirmed: t…
+       |                                                                                ^
+    114|       preserved: true, reporterBlocked: false, call: { answered: false…
+    115|       result: { outcome: "passed_on", by: "s2", note: { unframed: "see…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-28T03:18:44.493Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:109:61
+    107|     const cases = [[kept, await screen(call.id, call.callee), await ro…
+    108|       [closed, await screen(call.id, call.caller), await row(closed)]]…
+    109|     for (const [id, view] of cases) expect(await shown(id)).toEqual(vi…
+       |                                                             ^
+    110|     expect(await removeCall(call.id)).toBe(1);
+    111|     for (const [id, view, before] of cases) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-24T10:21:22.123Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:127:31
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": false,
+    "at": 2026-12-24T10:20:00.000Z,
+-   "by": "reporter",
++   "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:127:31
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller)
+AssertionError: expected { kind: 'practice', …(3) } to deeply equal { kind: 'practice', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-28T03:18:14.668Z,
+-   "by": "reporter",
++   "by": "reported",
+    "kind": "practice",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:127:31
+    125|       expect(await rowFacts(id)).toEqual(await callFacts(call.id));
+    126|       const view = await screen(call.id, by);
+    127|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    128|       expect(await removeCall(call.id)).toBe(1);
+    129|       expect(await shown(id)).toEqual(view);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > keeps what a report copied when the call is deleted while the report is under way
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-24T10:21:22.123Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:146:39
+    144|       expect(await removeCall(call.id)).toBe(1);
+    145|       await holder.query("COMMIT");
+    146|       expect(await shown(await sent)).toEqual(view);
+       |                                       ^
+    147|     } finally {
+    148|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-24T10:21:22.123Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:177:31
+    175|     for (const [id, view] of cases) {
+    176|       expect(await rowFacts(id)).toEqual(EMPTY);
+    177|       expect(await shown(id)).toEqual(view);
+       |                               ^
+    178|     }
+    179|     // A call that no report names goes as before.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  8 failed | 18 passed (26)
+   Start at  22:18:41
+   Duration  12.37s (tests 89%, transform 7%, import 4%)
+

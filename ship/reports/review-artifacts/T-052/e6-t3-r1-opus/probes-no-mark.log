@@ -1,0 +1,41 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend[39m
+
+ [31m❯[39m ../../../../data/t052-t3r1-o/erased.probe.ts [2m([22m[2m15 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m13 skipped[39m[2m)[22m[33m 1396[2mms[22m[39m
+   [31m❯[39m own probes: rooms of erased calls [2m(15)[22m
+[31m     [31m×[31m P3 LiveKit refuses the removal of an erased call's participant: stored, taken up after a restart[39m[32m 182[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m13 skipped[39m[90m (15)[39m
+[2m   Start at [22m 22:21:47
+[2m   Duration [22m 2.63s[2m (tests 55%, transform 33%, import 12%)[22m
+
+
+LOADED no-mark: /rooms/join-check.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m ../../../../data/t052-t3r1-o/erased.probe.ts[2m > [22mown probes: rooms of erased calls[2m > [22mP3 LiveKit refuses the removal of an erased call's participant: stored, taken up after a restart
+[31m[1mAssertionError[22m: expected { state: 'pending', …(3) } to match object { state: 'pending', …(2) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "attempts": 1,[22m
+[2m    "state": "pending",[22m
+[32m-   "work": "remove",[39m
+[31m+   "work": "check",[39m
+[2m  }[22m
+
+[36m [2m❯[22m ../../../../data/t052-t3r1-o/erased.probe.ts:[2m161:32[22m[39m
+    [90m159|[39m     const web = await listener(services(media({ participants: async ()…
+    [90m160|[39m     try { expect((await web.send(join)).status).toBe(204); } finally {…
+    [90m161|[39m     expect(await row(join.id)).toMatchObject({ state: "pending", work:…
+    [90m   |[39m                                [31m^[39m
+    [90m162|[39m     await db.pool.query("UPDATE livekit_inbox SET retry_at = clock_tim…
+    [90m163|[39m     await retryInbox(services(media({ participants: async () => presen…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

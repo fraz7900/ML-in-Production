@@ -1,0 +1,68 @@
+{
+ "head": "9cfd47da6d2f7d2a0bad24d2fef1f6889c165b66",
+ "base": "09bc5e81b64b9492c1df252bdde52e85fc13d47e",
+ "verdict": "PASS",
+ "summary": "PASS. Opus, T-052 E6 slice T3, round 1. No order was found in which a live call loses its room: 80 calls that commit or roll back while two listeners and the sweep work on the same name closed nothing. A call deleted while the decision waits for its row is classified again and its room closed or its participant removed; a rolled-back deletion leaves the live call alone. Nothing is asked of LiveKit while an inbox row, pair key or call row is held. The row ends only after a successful probe of absence, also after a restart, a late or refusing LiveKit, a locked inbox row, and two servers on the real LiveKit. Five MINOR findings: the new queue order lets one check through per pass while nine or more removals are due (1130), a join alone does not close an erased call's room (1131), two swept removals of an erased call can end each other (1132), the operator text and design do not cover the new case (1133), and test gaps (1134).",
+ "findings": [
+  {
+   "id": "F-T-052-1130",
+   "severity": "MINOR",
+   "class": "regression",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+   "line": 605,
+   "title": "With nine or more due removals only one check gets through per pass, last in it, and an older erased room takes that place before a join",
+   "evidence": "[ordinary mistake] Measured with 12 removals that LiveKit refuses and that are due again in each pass, and 20 older due joins of a live call: head, first join after 1081 ms and all after 20 passes; with the base's ORDER BY retry_at, first join after 75 ms and all after 2 passes. The reserved place goes to the oldest check of either kind: with five older room_started rows of erased rooms the join is decided in pass 6, on the base's order in pass 2. Budget ahead of the oldest due check: 0 s on the base, up to 112.5 s at the defaults on the head. It needs a LiveKit that keeps refusing removals and stored checks, so it is rare; no written rule is broken. Repair: run the reserved check first, let participant_joined go before room_started in it, and reserve more than one place for checks.",
+   "test": "node data/t052-t3r1-o/run.mjs x none erased.probe -t \"P1[01] \" ; the same with base-order and check-first in place of none",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1131",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+   "line": 203,
+   "title": "A join to an erased call's room removes that one participant but leaves the room open, with nothing pending",
+   "evidence": "[missing context] For an ended call the refused join also queues the closing of the room (decideUnderLock); for an erased one it does not. Probe with two people inside and one join event: ended leaves no room; erased leaves the room, the other person inside it, and no pending row. The brief asks for exactly this in rule 2, but rule 1, design section 5 and the new README sentence say that the room must go. It matters only when room_started was lost, and the sweep that would find the room is off outside development and test (D-188). Repair: store a room_started check, or close by name, after the removal.",
+   "test": "node data/t052-t3r1-o/run.mjs x none erased.probe -t P8",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1132",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/rooms/join-check.ts",
+   "line": 457,
+   "title": "Two swept removals of one participant of an erased call can each take the other for the pending one, and both end",
+   "evidence": "[ordinary mistake] removalAlreadyPending looks for another removal under the call lock so that it cannot race. The new catch goes on without any lock when the call is gone. With two pending swp_ removals of one participant that fail closed at the same moment, held at the look by the probe: 1 pending row left for an ended call, 0 for an erased one, although LiveKit refused the removal. Needs the sweep, two overlapping workers, two such rows and a failed decision; the next sweep pass finds the participant again. Repair: take an advisory transaction lock on the room name when the call is gone, or skip the duplicate look there.",
+   "test": "node data/t052-t3r1-o/run.mjs x none erased.probe -t P9",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1133",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/README.md",
+   "line": 307,
+   "title": "The operator text does not find an erased room that stays, and join-check.md still says that only rows of calls are in scope",
+   "evidence": "[missing context] An erased room that LiveKit keeps raises room_cleanup_stuck once. The README then tells the operator to read room_reconciliation, which joins calls and is empty for it (probe P7: 0 rows); design section 5 names that recovery as the way out. The view misses pending inbox removals on the base too; this slice adds the first room closing that lives only in the inbox. docs/join-check.md lines 71, 182 and 218 describe the scope as call ids in the database, without call_refs. Repair: one query on pending livekit_inbox rows in the README and one D-note in join-check.md.",
+   "test": "node data/t052-t3r1-o/run.mjs x none erased.probe -t P7",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1134",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/rooms/erased-call.test.ts",
+   "line": 108,
+   "title": "Two changed paths have no test, and the doubled name is caught only for some random names",
+   "evidence": "[ordinary mistake] Green with the new catch in removalAlreadyPending taken out, and green when a refused join of an erased call is not stored as a removal: no test lets LiveKit refuse the removal of an erased call's participant. Both faults are red against my probes P3b and P3. With the check for a doubled name removed from the sweep, the own_calls case is red and the exclusive case green in the same run: the names are random and the two passes of one room each do not reach a doubled name that sorts last. Repair: take P3 and P3b over, and give the doubled name the lowest place.",
+   "test": "node data/t052-t3r1-o/faults.mjs swept-404 no-mark sweep-twice; node data/t052-t3r1-o/run.mjs x swept-404 erased.probe -t P3",
+   "decision": null
+  }
+ ]
+}
