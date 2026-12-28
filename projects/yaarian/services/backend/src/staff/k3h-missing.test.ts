@@ -12,7 +12,7 @@ import { closeForPerson, makeInvitation } from "./codes.js";
 import { ban, lift, suspend, type ExpectedAccount } from "./decide.js";
 import { decisionsOn, PERSON_READS } from "./decisions.js";
 import { runMenu } from "./menu.js";
-import { readAccountConfirm } from "./read.js";
+import { readAccountConfirm, type Friendship } from "./read.js";
 import { readReport, type ReportView } from "./report.js";
 import { inForceScreen, reportScreen } from "./screens.js";
 import { ENDED_CHANNEL } from "./tell.js";
@@ -171,7 +171,7 @@ describe.skipIf(skipDbTests)("T-053 K3h: missing fault coverage (551, 479, 491, 
     const id = await t.report(a, b);
     const view = await readReport(t.pool, staff, id, { confirmed: true });
     if (view.answer !== "shown") throw new Error("expected shown");
-    expect(view.view.friendship?.until?.getTime()).toBeCloseTo(later.getTime(), -3);
+    expect((view.view.friendship as Friendship | null)?.until?.getTime()).toBeCloseTo(later.getTime(), -3);
   });
 
   it("479: confirmation screen prints the exact person-reads line for suspend and ban", async () => {

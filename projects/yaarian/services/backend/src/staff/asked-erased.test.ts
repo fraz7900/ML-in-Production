@@ -61,6 +61,8 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
   ] as const)("erased: %s", async (_who, key, answer, friendship) => {
     const p = await people();
     if (key) await erase(p[key]);
+    // Where no question is raised, declining writes nothing.
+    else expect([await declineReport(t.pool, p.reader, p.id), await t.lines()]).toEqual([{ answer: "not_asked" }, []]);
     expect((await readReport(t.pool, p.reader, p.id)).answer).toBe(answer);
     expect(await t.shown(readReport(t.pool, p.reader, p.id, { confirmed: true })))
       .toMatchObject({ youKnowThem: false, friendship });
@@ -123,23 +125,13 @@ describe.skipIf(skipDbTests)("staff are asked when what was there may be erased"
           clear: () => {},
           print: (lines: string[]) => screen.push(...lines),
           // An unexpected prompt ends the test: an empty answer would read the report again for ever.
-          ask: async (prompt: string) => {
-            screen.push(prompt);
-            if (!inputs.length) throw new Error(`unexpected prompt: ${prompt}`);
-            return inputs.shift()!;
-          },
+          ask: async (prompt: string) => { screen.push(prompt); return inputs.shift() ?? Promise.reject(new Error(prompt)); },
         },
       } as unknown as Parameters<typeof runMenu>[0]);
       expect(screen).toContain(`${QUESTION} `);
       expect(screen.includes(NOT_STORED)).toBe(typed === "yes");
       expect((await t.lines()).filter((line) => line.action !== "list")).toEqual([{ action, report_id: p.id }]);
     });
-
-  it("writes nothing for declining a question that is not raised", async () => {
-    const p = await people();
-    expect(await declineReport(t.pool, p.reader, p.id)).toEqual({ answer: "not_asked" });
-    expect(await t.lines()).toEqual([]);
-  });
 
   it.each([
     ["friends", /^The two are friends since /],

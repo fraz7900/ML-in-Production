@@ -353,11 +353,18 @@ async function reports(state: MenuState): Promise<DecisionOutcome> {
   }
 }
 
+// What is asked before a report is shown, by the answer of `readReport` that asks for it.
+const QUESTIONS = {
+  you_know_them: "You know one of these two people. Read it anyway? Type yes: ",
+  cannot_tell: "What was between you and these people may be erased, so we can't tell whether you knew them. "
+    + "Do you want to open it? Type yes: ",
+};
+
 async function openWithQuestion(session: Session, id: string) {
   const { terminal, pool, reader } = session;
   const first = await readReport(pool, reader, id);
-  if (first.answer !== "you_know_them") return { answer: first };
-  if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ", true) !== "yes") {
+  if (first.answer !== "you_know_them" && first.answer !== "cannot_tell") return { answer: first };
+  if (await terminal.ask(QUESTIONS[first.answer], true) !== "yes") {
     const declined = await declineReport(pool, reader, id);
     return { declined: declined.answer === "noted" ? "Not read." : WORDS[declined.answer] };
   }
@@ -397,7 +404,8 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       if (decisionOnThisReport) {
         return happenedOnly("Only the report could not be shown.");
       }
-      const wordPart = wordOutcome(answer.answer === "you_know_them" ? "not_shown" : answer.answer);
+      const wordPart = wordOutcome(answer.answer === "you_know_them" || answer.answer === "cannot_tell"
+        ? "not_shown" : answer.answer);
       const kept = keptNow(state, notice);
       return { shown: [...new Set([...kept, ...wordPart.shown])], kept: [...new Set([...kept, ...wordPart.kept])] };
     }
