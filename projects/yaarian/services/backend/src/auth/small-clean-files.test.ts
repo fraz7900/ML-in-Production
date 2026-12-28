@@ -280,15 +280,19 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
   });
 
   // A pass that also keeps the code of each statement that failed; `zone` sets the time zone inside each transaction.
-  const codesOf = async (zone?: string) => {
+  const codesOf = async (zone?: string, zones: string[] = []) => {
     const codes: string[] = [];
     const through = { connect: async () => {
       const client = await pool.connect();
       const db = Object.create(client) as PoolClient;
-      db.query = (async (...args: [string, unknown[]?]) => {
+      db.query = (async (...args: [string | { text: string }, unknown[]?]) => {
         try {
-          const result = await client.query(...args);
-          if (zone && String(args[0]).startsWith("SET LOCAL")) await client.query(`SET LOCAL TIME ZONE '${zone}'`);
+          const result = await client.query(...(args as [string, unknown[]?]));
+          const sql = typeof args[0] === "string" ? args[0] : args[0].text;
+          if (zone && sql.startsWith("SET LOCAL")) {
+            await client.query(`SET LOCAL TIME ZONE '${zone}'`);
+            zones.push((await client.query<{ TimeZone: string }>("SHOW TimeZone")).rows[0]!.TimeZone);
+          }
           return result;
         } catch (error) {
           codes.push((error as { code: string }).code);
@@ -317,7 +321,9 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
   // At every hour the day of one of the two zones is not the UTC day.
   it.each(["Pacific/Kiritimati", "Etc/GMT+12"])("counts the day of a counter in UTC, also in a session of %s", async (zone) => {
     await counters(0, 3);
-    expect(await codesOf(zone)).toEqual({ words: [], codes: [] });
+    const zones: string[] = [];
+    expect(await codesOf(zone, zones)).toEqual({ words: [], codes: [] });
+    expect(zones).toContain(zone);
     expect(await backs()).toEqual([0, 1]);
   });
 
