@@ -1,5 +1,5 @@
 // T-052 F6b item 3: behavioral test verifying app.ts creates, starts, and awaits closing createEraseLoop.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const created: Array<{ mode: string; consentEra: number; start: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }> = [];
 let releaseClose: (() => void) | undefined;
@@ -23,8 +23,15 @@ vi.mock("./loop.js", () => ({
 import { buildApp } from "../../app.js";
 import { readConfig } from "../../config.js";
 import { idleMedia } from "../../pair-lock-harness.js";
+import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 
-describe("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
+describe.skipIf(skipDbTests)("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
+  // Its own schema: an app with maintenance on raises the stored consent era, for good, in the database it is given.
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  const settings = (more: Record<string, string>) =>
+    readConfig({ DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, ...more });
+  beforeAll(async () => { suite = await isolatedDatabase(); });
+  afterAll(async () => { await suite?.close(); });
   afterEach(() => {
     created.length = 0;
     releaseClose = undefined;
@@ -33,7 +40,7 @@ describe("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
 
   it("creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off", async () => {
     // maintenance off -> not created.
-    const appNoMaint = buildApp({ config: readConfig({ DEPLOY_ENV: "test", ERASING: "chats" }), maintenance: false, media: idleMedia });
+    const appNoMaint = buildApp({ config: settings({ ERASING: "chats" }), maintenance: false, media: idleMedia });
     await appNoMaint.ready();
     expect(created).toHaveLength(0);
     await appNoMaint.close();
@@ -44,7 +51,7 @@ describe("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
       let resolvedClose = false;
       releaseClose = () => { resolvedClose = true; };
       const app = buildApp({
-        config: { ...readConfig({ DEPLOY_ENV: "test", CONSENT_ERA: "7" }), ERASING: mode },
+        config: { ...settings({ CONSENT_ERA: "7" }), ERASING: mode },
         maintenance: true,
         media: idleMedia,
       });
@@ -55,6 +62,7 @@ describe("app.ts wires createEraseLoop (behavioral, 589/606)", () => {
 
       await app.ready();
       expect(created[0]!.start).toHaveBeenCalledTimes(1);
+      expect((await suite.pool.query("SELECT era::int AS era FROM consent_era")).rows).toEqual([{ era: 7 }]);
 
       let closeFinished = false;
       const closing = app.close().then(() => { closeFinished = true; });
