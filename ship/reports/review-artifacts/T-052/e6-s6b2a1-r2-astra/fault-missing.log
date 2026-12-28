@@ -1,0 +1,40 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED missing
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1728ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × says if the loop waits for the clock, and fails for a missing line 449ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > says if the loop waits for the clock, and fails for a missing line
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/report.test.ts:181:24
+    179|     await sql("TRUNCATE accounts CASCADE"); // nothing is late: the mi…
+    180|     const check = await erase("check");
+    181|     expect(check.code).toBe(1);
+       |                        ^
+    182|     expect(check.lines[0]).toBe("status=erase_waits_for_clock reason=m…
+    183|     expect(check.lines.at(-1)).toBe("result=late");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:05:09
+   Duration  3.44s (tests 53%, transform 33%, import 14%)
+

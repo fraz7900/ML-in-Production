@@ -1,0 +1,44 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED mode
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1501ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 413ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all)
+AssertionError: late: expected [ +0, 1, 1 ] to deeply equal [ +0, +0, 1 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+    1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:107:28
+    105|           expect(output.lines.at(-1), side).toBe(output.code ? "result…
+    106|         }
+    107|         expect(seen, side).toEqual(late ? codes : [0, 0, 0]);
+       |                            ^
+    108|         expect(await minute(), side).toEqual(late ? ["erase_late"] : […
+    109|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:04:57
+   Duration  3.32s (tests 47%, transform 34%, import 19%)
+

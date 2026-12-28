@@ -1,0 +1,40 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED youngest
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1653ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × counts each kind from its own rows, and says how old the oldest of each is 333ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is
+AssertionError: expected 'clock=2026-12-28T19:04:56.458Z line=2…' to match / due=2 late=2 old_hashes=0 waiting_fo…/
+
+- Expected:
+/ due=2 late=2 old_hashes=0 waiting_for_clock=false oldest_hours=710\.0$/
+
++ Received:
+"clock=2026-12-28T19:04:56.458Z line=2026-12-26T19:04:56.277Z would_move_hours=0.0 due=2 late=2 old_hashes=0 waiting_for_clock=false oldest_hours=100.0"
+
+ ❯ src/safety/erase/report.test.ts:162:22
+    160|     for (const id of ["f_q1", "f_q2", "f_q3"]) await world.STEPS.conse…
+    161|     const lines = (await erase("check")).lines;
+    162|     expect(lines[0]).toMatch(/ due=2 late=2 old_hashes=0 waiting_for_c…
+       |                      ^
+    163|     expect(lines.filter((line) => line.startsWith("kind="))).toEqual([
+    164|       "kind=requests due=2 late=1 oldest_hours=90.0",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:04:52
+   Duration  4.56s (tests 39%, transform 39%, import 23%)
+

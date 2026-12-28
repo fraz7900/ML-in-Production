@@ -1,0 +1,42 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED sibling
+
+ ❯ src/safety/erase/loop-all.test.ts (36 tests | 1 failed | 35 skipped) 1408ms
+   ❯ the erase loop, mode all (T-052 S6b1) (36)
+     × says erase_late for a pair whose finished held call stands beside a live held one 204ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose finished held call stands beside a live held one
+AssertionError: expected [] to deeply equal [ 'erase_late' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_late",
+- ]
++ []
+
+ ❯ src/safety/erase/loop-all.test.ts:343:32
+    341|       SELECT 'c_live_both', friendship_id, caller, callee, 'accepted',…
+    342|     for (const id of ["c_f_acct_both_b1", "c_live_both"]) await sql(RO…
+    343|     expect(await words("all")).toEqual(["erase_late"]);
+       |                                ^
+    344|   });
+    345|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  14:04:48
+   Duration  3.36s (tests 43%, transform 41%, import 16%)
+

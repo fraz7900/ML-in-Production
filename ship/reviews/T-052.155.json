@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+  "base": "9269e00e131e6ed92ce21462e99d5577200d266e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9be8ed13-77bf-484b-bcdc-603b808b9e41"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-28T19:07:37.068524+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1820",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 123,
+      "title": "Fresh room work silences an overdue call that is also still accepted",
+      "evidence": "[ordinary mistake] Removing the live-call condition hides the accepted call under a five-minute hold. The declined control stays quiet. The shared rule agrees with the loop in 150 worlds.",
+      "test": "fault-held.log, fault-decline.log, worlds2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1960",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+      "line": 330,
+      "title": "No test of the late question has a second call, so lost brackets around the new OR stay green",
+      "evidence": "[ordinary mistake] Losing the OR grouping yields a false late word from another pair. Excusing a live sibling yields silence. Both new tests catch the respective error.",
+      "test": "fault-brackets.log, fault-sibling.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1880",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 144,
+      "title": "No test expects check's due= above zero for requests, consents, profiles, friendships or accounts, nor any oldest_hours",
+      "evidence": "[ordinary mistake] The fixture includes rows on each side of the cutoff and an erased profile. All five historical mutants now fail the exact lines.",
+      "test": "fault-a2.log, fault-a3.log, fault-a4.log, fault-a5.log, fault-a7.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1881",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+      "line": 130,
+      "title": "A database connection cut while check or dry-run reads ends in a Node stack trace, no longer in erase_failed",
+      "evidence": "[ordinary mistake] The client listener handles emitted errors while the rejected operation still reaches the CLI catch. Both cut tests pass. Removing the client listener restores the Node trace and fails the exact stderr assertion.",
+      "test": "suite.log, fault-listener.log, listener.mjs",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1920",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 144,
+      "title": "Positive due counts and oldest ages are unprotected",
+      "evidence": "[ordinary mistake] Nonzero due counts and oldest_hours are asserted per kind. Zero profiles and always-none ages each fail.",
+      "test": "fault-zero.log, fault-none.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1924",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.ts",
+      "line": 117,
+      "title": "Check samples different times for related late counts",
+      "evidence": "[ordinary mistake] Only the date grouping precedes the timed SELECT and that grouping is independent of now. Switching the chat threshold to clock_timestamp() makes the locked case return [1,0] instead of [0,0].",
+      "test": "fault-time.log, report.test.ts:205",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2010",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+      "line": 276,
+      "title": "Connection-cut test can select another suite’s blocked client",
+      "evidence": "[ordinary mistake] Lines 263 and 276–277 use a fixed report_cut_<command> and Lock across pg_stat_activity. Two concurrent copies can match both clients and terminate both before asserting length. The shared local lock limits exposure. Include the unique suite name in application_name and filter by current_database().",
+      "test": "isolation.check.ts (read-only selector over two own blocked clients)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/loop-all.test.ts
+LOADED brackets
+
+ ❯ src/safety/erase/loop-all.test.ts (36 tests | 1 failed | 35 skipped) 1372ms
+   ❯ the erase loop, mode all (T-052 S6b1) (36)
+     × says no erase_late for a late pair whose only call is over and held, beside a free call not yet late 264ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no erase_late for a late pair whose only call is over and held, beside a free call not yet late
+AssertionError: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:335:32
+    333|     await seed("fresh", 1, 10);
+    334|     await sql(ROOM.room_cleanup, ["c_f_acct_onlyheld_b1", "5 minutes"]…
+    335|     expect(await words("all")).toEqual([]);
+       |                                ^
+    336|   });
+    337|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  14:04:44
+   Duration  3.41s (tests 43%, transform 41%, import 16%)
+

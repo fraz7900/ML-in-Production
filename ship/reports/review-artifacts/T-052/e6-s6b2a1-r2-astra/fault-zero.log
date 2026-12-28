@@ -1,0 +1,47 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED zero
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1317ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × counts each kind from its own rows, and says how old the oldest of each is 247ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+
+- Expected
++ Received
+
+  [
+    "kind=requests due=2 late=1 oldest_hours=90.0",
+    "kind=consents due=1 late=1 oldest_hours=100.0",
+    "kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=100.0",
+-   "kind=profiles due=2 oldest_hours=700.0",
++   "kind=profiles due=0 oldest_hours=none",
+    "kind=friendships due=2",
+    "kind=accounts due=3 late=2 oldest_hours=710.0",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:163:62
+    161|     const lines = (await erase("check")).lines;
+    162|     expect(lines[0]).toMatch(/ due=2 late=2 old_hashes=0 waiting_for_c…
+    163|     expect(lines.filter((line) => line.startsWith("kind="))).toEqual([
+       |                                                              ^
+    164|       "kind=requests due=2 late=1 oldest_hours=90.0",
+    165|       "kind=consents due=1 late=1 oldest_hours=100.0",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:04:26
+   Duration  2.87s (tests 48%, transform 36%, import 16%)
+

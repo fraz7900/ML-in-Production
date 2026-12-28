@@ -1,0 +1,65 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED listener
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1897ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × ends check in erase_failed alone when its connection is cut as it reads 855ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads
+AssertionError: expected [ 1, '', …(1) ] to deeply equal [ 1, '', 'erase_failed\n' ]
+
+- Expected
++ Received
+
+  [
+    1,
+    "",
+-   "erase_failed
++   "node:events:505
++     throw er; // Unhandled 'error' event
++     ^
++
++ Error: Connection terminated unexpectedly
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/node_modules/pg/lib/client.js:204:73)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++ Emitted 'error' event on Client instance at:
++     at Client._handleErrorEvent (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/node_modules/pg/lib/client.js:422:10)
++     at Connection.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/node_modules/pg/lib/client.js:222:16)
++     at Connection.wrapper (node:events:639:12)
++     at Connection.emit (node:events:514:28)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/node_modules/pg/lib/connection.js:64:12)
++     at Socket.emit (node:events:514:28)
++     at TCP.<anonymous> (node:net:362:12)
++
++ Node.js v24.21.0
+  ",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:279:39
+    279|     } finally {
+    280|       child?.kill();
+    281|       await holder.query("ROLLBACK");
+       |  ^
+    282|       holder.release();
+    283|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:05:16
+   Duration  3.85s (tests 51%, transform 36%, import 12%)
+

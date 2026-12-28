@@ -1,0 +1,31 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/vitest.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s6b2a1r2-a
+
+ ❯ check-worlds.check.ts (2 tests | 2 skipped) 15ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  check-worlds.check.ts [ check-worlds.check.ts ]
+Error: connect EPERM 127.0.0.1:5433 - Local (undefined:undefined)
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl ../../projects/yaarian/services/backend/src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase ../../projects/yaarian/services/backend/src/test-db.ts:50:15
+ ❯ ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:32:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 skipped (2)
+   Start at  13:53:39
+   Duration  1.64s (transform 49%, import 49%, tests 1%, worker 1%)
+

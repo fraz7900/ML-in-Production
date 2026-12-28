@@ -1,0 +1,86 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/vitest.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/t052-s6b2a1r2-a
+
+stdout | isolation.check.ts > counts matches without terminating any session
+Matched both session ids [ { pid: 148348 }, { pid: 148347 } ]
+
+stdout | cost.check.ts > check at share 0
+0 {
+  code: 0,
+  out: 'clock=2026-12-28T19:06:20.488Z line=2026-12-26T19:06:05.553Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none\n' +
+    'erasing=chats\n' +
+    'kind=requests due=6350 late=5800 oldest_hours=175.0\n' +
+    'kind=consents due=0 late=0 oldest_hours=none\n' +
+    'kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none\n' +
+    'kind=profiles due=0 oldest_hours=none\n' +
+    'kind=friendships due=0\n' +
+    'kind=accounts due=0 late=0 oldest_hours=none\n' +
+    'result=ok\n',
+  err: '',
+  ms: 1022
+}
+
+stdout | cost.check.ts > check at share 0
+{
+  before: { pid: 148359, jit: 'on' },
+  after: { pid: 148359, jit: 'on' },
+  ms: 215.60028799999782
+}
+
+stdout | cost.check.ts > check at share 0.05
+0.05 {
+  code: 1,
+  out: 'clock=2026-12-28T19:06:39.514Z line=2026-12-26T19:06:21.028Z would_move_hours=0.0 due=1509 late=1509 old_hashes=0 waiting_for_clock=false oldest_hours=710.0\n' +
+    'erasing=chats\n' +
+    'kind=requests due=6350 late=5800 oldest_hours=175.0\n' +
+    'kind=consents due=1509 late=1509 oldest_hours=710.0\n' +
+    'kind=calls due=1509 late=1509 waiting_for_room=0 oldest_hours=710.0\n' +
+    'kind=profiles due=500 oldest_hours=710.0\n' +
+    'kind=friendships due=0\n' +
+    'kind=accounts due=500 late=500 oldest_hours=710.0\n' +
+    'account_day=2026-12-29 accounts=500\n' +
+    'result=late\n',
+  err: '',
+  ms: 1475
+}
+
+stdout | cost.check.ts > check at share 0.05
+{
+  before: { pid: 148384, jit: 'on' },
+  after: { pid: 148384, jit: 'on' },
+  ms: 501.49673299999995
+}
+
+stdout | cost.check.ts > check at share 1
+1 {
+  code: 1,
+  out: 'clock=2026-12-28T19:06:51.353Z line=2026-12-26T19:06:40.780Z would_move_hours=0.0 due=20000 late=20000 old_hashes=0 waiting_for_clock=false oldest_hours=710.0\n' +
+    'erasing=chats\n' +
+    'kind=requests due=6350 late=5800 oldest_hours=175.0\n' +
+    'kind=consents due=20000 late=20000 oldest_hours=710.0\n' +
+    'kind=calls due=20000 late=20000 waiting_for_room=0 oldest_hours=710.0\n' +
+    'kind=profiles due=10000 oldest_hours=710.0\n' +
+    'kind=friendships due=0\n' +
+    'kind=accounts due=10000 late=10000 oldest_hours=710.0\n' +
+    'account_day=2026-12-29 accounts=10000\n' +
+    'result=late\n',
+  err: '',
+  ms: 4152
+}
+
+stdout | cost.check.ts > check at share 1
+{
+  before: { pid: 148433, jit: 'on' },
+  after: { pid: 148433, jit: 'on' },
+  ms: 2171.621514999999
+}
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  14:06:01
+   Duration  55.14s (tests 93%, transform 5%, import 2%)
+

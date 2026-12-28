@@ -1,0 +1,44 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b2a1r2-a/fault.config.ts:84:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED jit
+
+ ❯ src/safety/erase/report.test.ts (18 tests | 1 failed | 17 skipped) 1071ms
+   ❯ erase check (T-052 S6b2a) (18)
+     × reads with JIT off 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report.test.ts > erase check (T-052 S6b2a) > reads with JIT off
+AssertionError: expected [ { jit: 'on' } ] to deeply equal [ { jit: 'off' } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "jit": "off",
++     "jit": "on",
+    },
+  ]
+
+ ❯ src/safety/erase/report.test.ts:237:17
+    235|       return run();
+    236|     }));
+    237|     expect(jit).toEqual([{ jit: "off" }]);
+       |                 ^
+    238|   });
+    239|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  14:05:13
+   Duration  2.76s (tests 41%, transform 40%, import 19%)
+
