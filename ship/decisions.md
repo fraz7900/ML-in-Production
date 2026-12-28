@@ -7423,3 +7423,9 @@ Head 938cfa68522051c42415e83771f3d740f80777a6, clean copy: 3,763 passed, 10 skip
 
 ### 2026-12-28 01:50 Note (orchestrator): T-052 T4 is built and in review
 Head 9378616eb92c4ff133825aa52eef09637aca84f5, base f8c48e076e29b77b95af4f5c5c03cff5cc1b4a2f, 250 added lines, built by Sonnet (claude3). Changes to older tests approved by the orchestrator after reading them: type-only casts in k3f-repro, k3g-closings, k3h-missing and truth; read-shape reads with confirmed: true, its expected answers unchanged. Condition for S6: a friendship row may be deleted only after the profile step has committed. Opus review: 2eb9c717-501f-47ab-a04c-a174fb9394b2 (claude3).
+
+### 2026-12-28 01:58 Note (orchestrator): a dcg block in the S5 review
+dcg 542383 (core.filesystem:redirect-truncate-dynamic-path): the reviewer 1ae49695 ran its planted faults in a loop that wrote each log to a computed file name in its own scratch. Nothing ran. It asked; the orchestrator allowed the plain form, one test run at a time with the fault's name written out and no redirect. An earlier block on an inline edit of its own scratch test was handled under D-583 (Edit tool); its code follows with the report.
+
+### 2026-12-28 01:59 Note (orchestrator): T4's whole server suite is green; #229's checks are green
+T4 at 9378616eb92c4ff133825aa52eef09637aca84f5: 3,704 passed, 10 skipped, typecheck and lint pass (clean copy). #229 (T-056 A2, 4ff86f332fbcd2b11c7f2619babf85100228d065): checks green, Opus T-056.6 and Astra T-056.7 PASS at that head; the standing merge rule may merge it as a merge commit.
