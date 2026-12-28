@@ -7,7 +7,7 @@ import type { Pool, PoolClient } from "pg";
 import { isBarred } from "../auth/barred.js";
 import { lookupSession, type Session } from "../auth/session-lookup.js";
 import { lockPairKeys, one, transact } from "../db.js";
-import { HttpError } from "../http.js";
+import { HttpError, noConnectionWord } from "../http.js";
 import { KINDS, type Kind } from "./kinds.js";
 
 const TOTAL_MS = 5_000; // counted from before the connection is asked
@@ -239,7 +239,7 @@ export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
         return await Promise.race([saved, ended]);
       } catch (error) {
         // Nothing of the database's error goes out: it can show a row, with the key, the digest or content.
-        throw error instanceof HttpError ? error : late();
+        throw error instanceof HttpError ? error : new HttpError(503, "internal", false, noConnectionWord(error));
       } finally {
         clearTimeout(timer);
       }

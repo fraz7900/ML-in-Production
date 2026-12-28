@@ -24,7 +24,7 @@ import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
 import { expireRequests, registerFriends } from "./friends.js";
-import { HttpError } from "./http.js";
+import { HttpError, noConnectionWord } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
@@ -75,21 +75,6 @@ const WEBHOOK_HOST = "127.0.0.1";
 // go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
-
-// What pg and pg-pool say when no connection was to be had in time, with the word the log gets for each (F-T-051-348).
-// Nothing has begun then, so the client is told 503: the pool was full, or the database did not complete a connection.
-const NO_CONNECTION = new Map([
-  ["timeout exceeded when trying to connect", "database_pool_full"],
-  ["Connection terminated due to connection timeout", "database_no_answer"],
-]);
-
-function noConnectionWord(error: unknown): string | undefined {
-  try {
-    return error instanceof Error ? NO_CONNECTION.get(error.message) : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function safeStatusCode(error: unknown): number {
   try {

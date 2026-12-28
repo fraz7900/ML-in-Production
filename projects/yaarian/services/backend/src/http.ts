@@ -13,11 +13,27 @@ export function listResponse<S extends z.ZodType>(item: S, items: unknown) {
   return z.strictObject({ items: z.array(item).max(LIST_LIMIT) }).parse({ items });
 }
 
+// What pg and pg-pool say when no connection was to be had in time, with the word the log gets for each (F-T-051-348).
+// Nothing has begun then, so the client is told 503: the pool was full, or the database did not complete a connection.
+type NoConnectionWord = "database_pool_full" | "database_no_answer";
+const NO_CONNECTION = new Map<string, NoConnectionWord>([
+  ["timeout exceeded when trying to connect", "database_pool_full"],
+  ["Connection terminated due to connection timeout", "database_no_answer"],
+]);
+
+export function noConnectionWord(error: unknown): NoConnectionWord | undefined {
+  try {
+    return error instanceof Error ? NO_CONNECTION.get(error.message) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export class HttpError extends Error {
   constructor(readonly status: number, readonly code: (typeof ERROR_CODES)[number] | CallIneligibleReason | TalkRefusalCode,
     readonly commit = false,
     /** A fixed code for the log, where the reply must not say why. `talk_insert_met_row`: a fault of a talk create. */
-    readonly logCode?: CallRefusalReason | "talk_insert_met_row") {
+    readonly logCode?: CallRefusalReason | "talk_insert_met_row" | NoConnectionWord) {
     super(code);
   }
 }
