@@ -38,16 +38,24 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
     expect(await bare(id)).toBe("deleted");
   });
 
-  // F-T-052-1560: the step takes the one row it is asked for, however many are ready.
-  it("takes only the row it is asked for, when another of the same person is ready too", async () => {
-    const [d, l] = await two(), m = await world.people.person();
-    const asked = await friends(d, l), next = await friends(d, m);
-    await erased(d);
-    for (const id of [asked, next]) await pairSteps(id);
-    expect(await bare(asked)).toBe("deleted");
-    expect(await rowThere(next)).toBe(true);
-    expect(await bare(next)).toBe("deleted");
-  });
+  // F-T-052-1560, 1802: the step takes the one row it is asked for, however many are ready. The ids are fixed, so that
+  // the person of both rows stands on a known side of them.
+  it.each([["first", "side_a", "side_b", "side_c"], ["second", "side_z", "side_x", "side_y"]])(
+    "takes only the row it is asked for, when another is ready too with the same %s person", async (_side, d, l, m) => {
+      await sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult)
+        SELECT id, id, current_date, true FROM unnest($1::text[]) id`, [[d, l, m]]);
+      const [asked, next] = [`${d}_${l}`, `${d}_${m}`];
+      for (const [id, other] of [[asked, l], [next, m]]) await sql(`INSERT INTO friendships
+        (id, account_a, account_b, since, removed_at) VALUES ($1, LEAST($2::text, $3::text), GREATEST($2::text, $3::text),
+        now() - interval '400 hours', now() - interval '100 hours')`, [id, d, other]);
+      await sql(`UPDATE accounts SET status = 'closed', line_id = gen_random_uuid(),
+        closed_at = now() - interval '700 hours' WHERE id = $1`, [d]);
+      await profile({ accountId: d } as Person);
+      for (const id of [asked, next]) await pairSteps(id);
+      expect(await bare(asked)).toBe("deleted");
+      expect(await rowThere(next)).toBe(true);
+      expect(await bare(next)).toBe("deleted");
+    });
 
   it.each([["chat", false], ["consent", true], ["call", true]] as const)(
     "waits while the %s step is not done", async (skipped, talked) => {

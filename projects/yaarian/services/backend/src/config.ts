@@ -143,7 +143,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   const calls = values.FRIEND_CALLS_ENABLED;
   // Unsaid, erasing stays off.
   const erasing = values.ERASING;
-  return{ ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+  return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
     ERASING: (erasing ?? "off") as "off" | "chats" | "all",
     erasingSettingMissing: erasing === undefined && !allowLocalDev,

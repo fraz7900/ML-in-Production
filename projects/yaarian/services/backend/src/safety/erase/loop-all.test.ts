@@ -7,6 +7,7 @@ import { eraseChatStep } from "./chat-step.js";
 import { CONSENT_ERASE_BATCH_SIZE, eraseConsentStep } from "./consent-step.js";
 import { dueForChatEraseSql, dueForProfileEraseSql, endableAccountSql, endableFriendshipSql } from "./ended.js";
 import { createEraseLoop } from "./loop.js";
+import { eraseProfileStep } from "./profile-step.js";
 import { eraseRequestStep } from "./request-step.js";
 import { lastStepWorld } from "./test-last-step.js";
 
@@ -279,6 +280,18 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
       await pairLeft(tag, hours);
       await sql("UPDATE friendships SET chat_erased_at = NULL WHERE id = $1", [`f_acct_${tag}_b1`]);
     }],
+    // F-T-052-1801: an erased profile does not end the wait, and a pair ends by a deletion too.
+    ["an account whose profile is erased", 696, async (tag, hours) => {
+      await account(tag, "closed", hours);
+      expect(await eraseProfileStep(world.pool, tag)).toBe(true);
+    }],
+    ["a pair ended by a deletion", 60, async (tag, hours) => {
+      await seed(tag, 1, 0);
+      await sql("UPDATE friendships SET removed_at = NULL WHERE id = $1", [`f_acct_${tag}_b1`]);
+      await sql(`UPDATE accounts SET status = 'closed', line_id = gen_random_uuid(),
+        closed_at = now() - make_interval(hours => $2::int) WHERE id = $1`, [`acct_${tag}_b1`, hours]);
+      for (const step of [world.STEPS.chat, world.STEPS.call]) await step(`f_acct_${tag}_b1`); // the consent is left
+    }],
   ])("says erase_late for %s from its time on, and not before", async (kind, hours, make) => {
     for (const [side, age, said] of [["early", hours - 1, []], ["late", hours + 1, ["erase_late"]]] as const) {
       await make(`${kind.replaceAll(" ", "")}${side}`, age);
@@ -303,6 +316,43 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
       expect(await words("all"), held).toEqual(said);
     }
   });
+
+  it.each<[string, number, string, string[]]>([
+    ["no room word for a pair that is not due", 10, "declined", []],
+    ["the room word for a call that is still live", 100, "accepted", ["erase_waits_for_room"]],
+  ])("says %s", async (_what, hours, state, said) => {
+    await pairLeft(state, hours, "call");
+    await sql("UPDATE calls SET state = $2 WHERE id = $1", [`c_f_acct_${state}_b1`, state]);
+    await sql(ROOM.room_cleanup, [`c_f_acct_${state}_b1`, "61 minutes"]);
+    expect(await words("all")).toEqual(said);
+  });
+
+  it("says erase_late for a pair's free call although a room holds another of its calls", async () => {
+    await pairLeft("two", 100, "call");
+    await sql(`INSERT INTO calls (id, friendship_id, caller, callee, state, created_at, ring_expires_at)
+      SELECT 'c_free', friendship_id, caller, callee, state, created_at, ring_expires_at FROM calls WHERE id = $1`,
+    ["c_f_acct_two_b1"]);
+    await sql(ROOM.room_cleanup, ["c_f_acct_two_b1", "61 minutes"]);
+    expect(await words("all")).toEqual(["erase_late", "erase_waits_for_room"]);
+  });
+
+  // F-T-052-1800: close() waits for what is running, never for the questions behind it.
+  it.each([["the reading of the line", 0], ["the chats' question", 1], ["a later question", 2]])(
+    "asks no further question after a stop during %s", async (_during, at) => {
+      let asked = 0, closed: Promise<void> | undefined;
+      const pool = Object.create(world.pool, { query: { value: (text: string, values?: unknown[]) => {
+        if (/^SELECT 1 (FROM friendships f )?WHERE/.test(text) && ++asked === at) closed = run.close();
+        return world.pool.query(text, values);
+      } } }) as Pool;
+      if (!at) await sql("UPDATE erase_line SET line = now()"); // the clock waits: the questions come without a turn
+      const run = await loop("all", { pool });
+      const running = run.minute();
+      if (!at) closed = run.close();
+      await running;
+      await closed;
+      await sql("UPDATE erase_line SET line = clock_timestamp() - interval '48 hours'");
+      expect(asked).toBe(at);
+    });
 
   it("says erase_late for a pair whose consent step answers not_due every minute", async () => {
     await pairLeft("s", 100, "consent");

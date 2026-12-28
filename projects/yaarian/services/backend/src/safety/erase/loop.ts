@@ -80,8 +80,10 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const troubles = options.mode === "all" ? allTroubles(ERASE_LATE_HOURS) : [];
   // Each question on its own: one that fails does not hide the others.
   async function lookForTroubles(): Promise<void> {
+    if (stopped) return; // before each question, so that a stop waits for one of them at most (F-T-052-1800)
     try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
     for (const [word, sql] of troubles) {
+      if (stopped) return;
       try { if (await one(options.pool, `SELECT 1 WHERE ${sql}`)) emit(word); } catch { emit("erase_failed"); }
     }
   }
