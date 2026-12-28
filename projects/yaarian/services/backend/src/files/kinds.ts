@@ -10,7 +10,8 @@ export interface Kind {
   readonly perDay: number;
   /** Whether this kind may use the last 10 % of the store. No limit is checked yet. */
   readonly lastTenth: boolean;
-  /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. */
+  /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. It refuses
+   * nothing: with no such target it names nobody, and `rule` refuses, after the sign-in. */
   parties(db: PoolClient, owner: string, target: string): Promise<readonly string[]>;
   /** Whether the owner may save for this target now, read anew under the keys. It refuses with an HttpError. */
   rule(db: PoolClient, owner: string, target: string): Promise<void>;

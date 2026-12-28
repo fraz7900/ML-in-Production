@@ -23,8 +23,7 @@ const trial: Kind = {
   async parties(db, owner, target) {
     const row = await one<{ account_a: string; account_b: string }>(db,
       "SELECT account_a, account_b FROM friendships WHERE id = $1 AND $2 IN (account_a, account_b)", [target, owner]);
-    if (!row) throw new HttpError(404, "not_found");
-    return [row.account_a, row.account_b];
+    return row ? [row.account_a, row.account_b] : [];
   },
   async rule(db, owner, target) { await checkedFriendship(db, target, owner); },
   async use(db, _owner, _target, fileId) { await db.query("INSERT INTO uses VALUES ($1)", [fileId]); },
@@ -83,13 +82,15 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     return { connect: async () => {
       const client = await suite.pool.connect();
       const real = client.query.bind(client) as (query: unknown, values?: unknown) => Promise<unknown>;
-      return Object.create(client, { query: { value: (query: string | { text: string }, values?: unknown) => {
+      const hooked = (query: string | { text: string }, values?: unknown) => {
         const run = () => real(query, values);
         const rule = [...left].find(([match]) => match.test(typeof query === "string" ? query : query.text));
         if (!rule) return run();
         left.delete(rule);
         return rule[1](run, client);
-      } } }) as PoolClient;
+      };
+      // Writable, because `transact` lays its own `query` over this one.
+      return Object.create(client, { query: { value: hooked, writable: true } }) as PoolClient;
     } } as unknown as Pool;
   }
   const after = (effect: () => Promise<unknown>): Action => async (run) => {
@@ -138,6 +139,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await asks()).toEqual(["403 suspended", "403 suspended"]);
     await signOut(p);
     expect(await asks()).toEqual(["401 unauthorized", "401 unauthorized"]);
+    // A target nobody has: the sign-in is still read first.
+    expect(await outcome(() => save(p, storeOn(), { target: "fshp_none" }))).toBe("401 unauthorized");
     expect(await stored()).toEqual(ONE);
   });
 
@@ -275,7 +278,10 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
 
   it("ends after 5 s in all", async () => {
     const p = await people();
-    const slow: Kind = { ...trial, use: async (db) => { await db.query("SELECT pg_sleep(8)"); } };
+    // Four short statements: each is within its own cap, and together they are longer than the whole save may take.
+    const slow: Kind = { ...trial, use: async (db) => {
+      for (let i = 0; i < 4; i++) await db.query("SELECT pg_sleep(1.8)");
+    } };
     const began = performance.now();
     expect(await outcome(() => save(p, storeOn(suite.pool, slow)))).toBe("503 internal");
     expect(performance.now() - began).toBeLessThan(6_500);
