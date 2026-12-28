@@ -38,6 +38,7 @@ The real webhook tests cover denial after erasure, loss of the call between the 
 - The broad run passed 81 files before it was stopped at the old deterministic join fixture. The corrected fixture passed all 133 scheduler cases, and the final targeted rerun passed 26 files and 829 tests. Across these runs, 1,474 tests passed in 82 unique files. The optional dedicated webhook-stack harness skipped its seven tests. The separate real LiveKit regression ran and passed against the local container.
 - The lock scans reported 72 sites and zero violations. Yaarian workspace typecheck, lint and `git diff --check` passed. The full backend suite, full M1 run, and repo-wide check were outside this run.
 - The branch is pushed. The dedicated `yaarian_t052t3_test` database drop was left running through its PostgreSQL checkpoint. Scratch logs are retained for review.
+- After the T1 merge, the orchestrator's full server run found test 1305 in `pr105-astra-schedules.test.ts` red: its fake pool answered the combined read with no row, so the check threw before COMMIT. The fake now answers `{ state: null, known: false }` as the database does (change of an older test approved by the orchestrator; no assertion changed). With the check of the deadline after COMMIT removed in memory it is red again (`expected 'ignored' to be an instance of JoinCheckError`). At `9cfd47da`: `pr105-*`, `join-*`, `rooms/**` and `lock-sites*` gave 25 files, 748 passed; typecheck and lint pass. No other older fake pool reaches the new reads.
 
 ## Faults
 
