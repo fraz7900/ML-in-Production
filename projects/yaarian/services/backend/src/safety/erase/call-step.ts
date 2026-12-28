@@ -27,7 +27,11 @@ export const callEraseWorkSql = (friendship: string): string =>
 export const callNotHeldSql = (friendship: string): string =>
   `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)} AND NOT (${roomWork.join(" OR ")}))`;
 
-/** A call of a due pair that open room work has held for an hour. Asked from the room work, of which there is little. */
+/**
+ * A call of a due pair that is held by room work made or received an hour ago or more: the hour counts from then, not
+ * from when the pair became due, since room work open that long is something to look at. Asked from the room work, of
+ * which there is little.
+ */
 export const callWaitsForRoomSql = `EXISTS (SELECT 1 FROM (${ROOM_WORK.map(([table, key, since, only]) =>
   `SELECT ${key} AS id FROM ${table} WHERE ${since} <= statement_timestamp() - interval '1 hour'${only}`).join(" UNION ALL ")}) w
   JOIN ${calls} c ON c.id = w.id AND c.kind = 'friend' JOIN friendships f ON f.id = c.friendship_id

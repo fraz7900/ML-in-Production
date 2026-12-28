@@ -71,9 +71,14 @@ export const dueForProfileEraseSql = (account: string): string => `(${deletedAtS
 
 // T-052 S6b1: the narrowing asked before `ended`, which takes four look-ups for each row it is asked of. Every source of
 // `endedForGoodAtSql` and of `deletedAtSql` stands here: a new source there needs its line here (loop-all.test.ts).
-export const friendshipsOfSql = (accounts: string): string =>
-  `SELECT id FROM friendships WHERE account_a IN (${accounts}) UNION SELECT id FROM friendships WHERE account_b IN (${accounts})`;
+// ARRAY, not IN: the accounts' pairs are then found by index, where IN read every friendship twice (measured).
+export const friendshipsOfSql = (accounts: string): string => `SELECT id FROM friendships WHERE account_a = ANY(ARRAY(${accounts}))
+  UNION SELECT id FROM friendships WHERE account_b = ANY(ARRAY(${accounts}))`;
 const deletedAccountsSql = "SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures";
 export const endableFriendshipSql = (friendship: string): string => `${friendship}.id = ANY(ARRAY(
   SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION ${friendshipsOfSql(deletedAccountsSql)}))`;
-export const endableAccountSql = (account: string): string => `${account}.id = ANY(ARRAY(${deletedAccountsSql}))`;
+/** The same for chats that are left: a removed pair whose chat is erased stays out (friendships_pending_chat_erase). */
+export const endableChatSql = (friendship: string): string => `${friendship}.id = ANY(ARRAY(
+  SELECT id FROM friendships WHERE removed_at IS NOT NULL AND chat_erased_at IS NULL
+  UNION ${friendshipsOfSql(deletedAccountsSql)}))`;
+export const endableAccountSql =(account: string): string => `${account}.id = ANY(ARRAY(${deletedAccountsSql}))`;

@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
 import { eraseConsentStep } from "./consent-step.js";
-import { dueForChatEraseSql, dueForProfileEraseSql, endableAccountSql, endableFriendshipSql } from "./ended.js";
+import {
+  dueForChatEraseSql, dueForProfileEraseSql, endableAccountSql, endableChatSql, endableFriendshipSql,
+} from "./ended.js";
 import { createEraseLoop } from "./loop.js";
 import { eraseRequestStep } from "./request-step.js";
 import { lastStepWorld } from "./test-last-step.js";
@@ -233,6 +235,17 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     }
   });
 
+  it("asks for chats by the narrowed rows in the mode all, and as before in the mode chats", async () => {
+    for (const [mode, narrowed] of [["chats", false], ["all", true]] as const) {
+      const chats: boolean[] = [];
+      await words(mode, Object.create(world.pool, { query: { value: (text: string, values?: unknown[]) => {
+        if (text.includes("chat_erased_at IS NULL")) chats.push(text.includes("chat_erased_at IS NULL AND f.id = ANY"));
+        return world.pool.query(text, values);
+      } } }) as Pool);
+      expect(chats, mode).toEqual([narrowed, narrowed]); // the late question, then the list
+    }
+  });
+
   // Each kind of open room work, put on a call: the call's id, and how long ago.
   const ROOM = {
     room_cleanup: "INSERT INTO room_cleanup (call_id, created_at) VALUES ($1, now() - $2::interval)",
@@ -307,6 +320,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
       await sql("UPDATE erase_line SET line = now() - make_interval(hours => $1::int)", [hours]);
       const pairs = await ids("friendships", dueForChatEraseSql("t"));
       expect(await ids("friendships", `${endableFriendshipSql("t")} AND ${dueForChatEraseSql("t")}`)).toEqual(pairs);
+      expect(await ids("friendships", `${endableChatSql("t")} AND ${dueForChatEraseSql("t")}`), "chats").toEqual(pairs);
       const accounts = await ids("accounts", dueForProfileEraseSql("t"));
       expect(await ids("accounts", `${endableAccountSql("t")} AND ${dueForProfileEraseSql("t")}`)).toEqual(accounts);
       return [pairs.length, accounts.length];

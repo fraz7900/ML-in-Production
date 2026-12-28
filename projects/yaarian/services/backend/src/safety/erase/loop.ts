@@ -8,7 +8,7 @@ import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
 import { allQueues, allTroubles } from "./all-queues.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
-import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
+import { dueForChatEraseSql, endableChatSql, endedForGoodAtSql } from "./ended.js";
 import { advanceLine } from "./line.js";
 import { createMinute, type EraseQueue, type Mark } from "./queue.js";
 
@@ -72,12 +72,14 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const minute = createMinute(queues, { now, pause: () => pause(CHAT_ERASE_PAUSE_MS), stopped: () => stopped, failed,
     turnMs: budgetMs / queues.length, everyKind: options.mode === "all" });
 
+  // In the mode `all` the pairs are narrowed first: the same answer, without four look-ups for every pair there is.
+  const narrow = options.mode === "all" ? ` AND ${endableChatSql("f")}` : "";
   async function hasLateChat(): Promise<boolean> {
     const ended = endedForGoodAtSql("f");
     const row = await one(
       options.pool,
       `SELECT 1 FROM friendships f
-       WHERE f.chat_erased_at IS NULL
+       WHERE f.chat_erased_at IS NULL${narrow}
          AND ${ended} < clock_timestamp() - interval '${ERASE_LATE_HOURS} hours'
        LIMIT 1`,
     );
@@ -102,7 +104,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       return (await options.pool.query<{ id: string; ended: string }>(
         `SELECT f.id, ${endedText} AS ended
          FROM friendships f
-         WHERE f.chat_erased_at IS NULL
+         WHERE f.chat_erased_at IS NULL${narrow}
            AND ${dueForChatEraseSql("f")}
          ORDER BY CASE WHEN (${ended}, f.id) > ($1::timestamptz, $2::text) THEN 0 ELSE 1 END ASC, ${ended} ASC, f.id ASC
          LIMIT $3`,
@@ -112,7 +114,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
     return (await options.pool.query<{ id: string; ended: string }>(
       `SELECT f.id, ${endedText} AS ended
        FROM friendships f
-       WHERE f.chat_erased_at IS NULL
+       WHERE f.chat_erased_at IS NULL${narrow}
          AND ${dueForChatEraseSql("f")}
        ORDER BY ${ended} ASC, f.id ASC
        LIMIT $1`,
