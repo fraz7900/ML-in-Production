@@ -1,0 +1,16 @@
+GREEN a call-step.ts: the room word also for a pair that is not due (a living friendship)
+   Tests  32 passed (32)
+GREEN b call-step.ts: one held call hides the pair's free calls from erase_late
+   Tests  32 passed (32)
+GREEN c all-queues.ts: an account whose profile is erased is not late any more
+   Tests  32 passed (32)
+GREEN d all-queues.ts: a pair is late by its own end only, not by a deletion
+   Tests  32 passed (32)
+RED   e loop.ts: a failed question ends the round of questions
+   × says them while the clock waits, in the mode all only, and one question that fails hides no other 102ms
+   Tests  1 failed | 31 passed (32)
+   AssertionError: expected [ 'erase_waits_for_clock', …(1) ] to deeply equal [ 'erase_waits_for_clock', …(3) ]
+GREEN f call-step.ts: the room word only for a call that is over: a live one that a room holds is silent
+   Tests  32 passed (32)
+GREEN g call-step.ts: every inbox row holds a call, also a finished one (no filter)
+   Tests  54 passed (54)

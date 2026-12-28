@@ -1,0 +1,131 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/admission.test.ts > P1 a friend with both slots occupied cannot consume the viewer's capacity
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit 10887ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/admission.test.ts > P4 (F-T-030-902) a slot is released after an admitted handler throws 503
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/admission.test.ts > P1 a friend with both slots occupied cannot consume the viewer's capacity
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 12021ms
+   → canceling statement due to statement timeout
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit 11403ms
+   → expected 503 to be 200 // Object.is equality
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/admission.test.ts > P4 (F-T-030-902) a slot is released after an admitted handler throws 503
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 30092ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts:38:3
+     36|   });
+     37|
+     38|   afterAll(() => suite.close());
+       |   ^
+     39|
+     40|   afterEach(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/codes.test.ts:39:3
+     37|   });
+     38|
+     39|   afterAll(() => suite.close());
+       |   ^
+     40|
+     41|   // On a busy machine the clearing can pass the pool's 12 s for one s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/admission.test.ts:125:34
+    123|     for (let i = 0; i < 60; ++i) {
+    124|       const success = await f.consent(viewer, pair);
+    125|       expect(success.statusCode).toBe(200);
+       |                                  ^
+    126|       const invalid = await f.send(viewer, "PUT", path, { friendshipId…
+    127|       expect(invalid.statusCode).toBe(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit
+AssertionError: expected 503 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 503
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/admission.test.ts:125:34
+    123|     for (let i = 0; i < 60; ++i) {
+    124|       const success = await f.consent(viewer, pair);
+    125|       expect(success.statusCode).toBe(200);
+       |                                  ^
+    126|       const invalid = await f.send(viewer, "PUT", path, { friendshipId…
+    127|       expect(invalid.statusCode).toBe(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/codes.test.ts:41:5
+     39|
+     40|   afterEach(async () => {
+     41|     await suite.pool.query(
+       |     ^
+     42|       "TRUNCATE invitations, account_erasures, blocks, call_kind_restr…
+     43|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 109, severity: 'ERROR', code: '57014', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  3 failed | 1 passed | 30 skipped (34)
+   Start at  09:09:25
+   Duration  70.76s (tests 97%, transform 2%, import 1%)
+

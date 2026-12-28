@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > holds no test, test helper or seed file
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > holds no test, test helper or seed file
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > still answers a request that is open at the SIGTERM
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > ends soon on SIGTERM while it starts
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > still answers a request that is open at the SIGTERM
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > ends soon on SIGTERM while it starts
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server
+Error: Command failed: npm run build:server
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts:64:5
+     62|     await mkdir(join(backend, "dist"), { recursive: true });
+     63|     await writeFile(join(backend, "dist/left-over.js"), "// of an earl…
+     64|     execFileSync("npm", ["run", "build:server"], { cwd: backend, stdio…
+       |     ^
+     65|     empty = await mkdtemp(join(tmpdir(), "yaarian-built-"));
+     66|     await admin.connect();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 2, signal: null, output: [ null, '<Buffer(212) ...>', '<Buffer(0) ...>' ], pid: 3236020, stdout: '<Buffer(212) ...>', stderr: '<Buffer(0) ...>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts > the built server
+HookTimeoutError: Hook timed out in 75000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/build.test.ts:70:3
+     68|   }, 120_000);
+     69|
+     70|   afterAll(async () => {
+       |   ^
+     71|     if (child && child.exitCode === null && child.signalCode === null)…
+     72|       const gone = once(child, "exit");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server
+Error: Command failed: npm run build:server
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts:64:5
+     62|     await mkdir(join(backend, "dist"), { recursive: true });
+     63|     await writeFile(join(backend, "dist/left-over.js"), "// of an earl…
+     64|     execFileSync("npm", ["run", "build:server"], { cwd: backend, stdio…
+       |     ^
+     65|     empty = await mkdtemp(join(tmpdir(), "yaarian-built-"));
+     66|     await admin.connect();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 2, signal: null, output: [ null, '<Buffer(212) ...>', '<Buffer(0) ...>' ], pid: 3236007, stdout: '<Buffer(212) ...>', stderr: '<Buffer(0) ...>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts > the built server
+HookTimeoutError: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/build.test.ts:70:3
+     68|   }, 120_000);
+     69|
+     70|   afterAll(async () => {
+       |   ^
+     71|     if (child && child.exitCode === null && child.signalCode === null)…
+     72|       const gone = once(child, "exit");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  12 skipped (12)
+   Start at  09:10:58
+   Duration  79.86s (tests 99%, transform 1%)
+

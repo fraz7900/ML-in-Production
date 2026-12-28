@@ -1,0 +1,178 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1b-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1b-o
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+invitations needs code_hash,expires_at
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+i_a [["erase_late"],[],[]] [{"done":true}]
+
+stdout | words.check.ts > 6: a stop while the questions are asked: how many more are asked, and how long close() waits
+stop {"chats, line at 48 h":{"askedAfterTheStop":0,"closeWaitedMs":404},"all, line at 48 h":{"askedAfterTheStop":4,"closeWaitedMs":2028},"all, line at 100 h":{"askedAfterTheStop":4,"closeWaitedMs":2021}}
+
+ ❯ words.check.ts (40 tests | 31 failed) 7419ms
+   × words: one call held 10 min by room_cleanup, one free 57ms
+   × words: held 10 min by room_cleanup only 53ms
+   × words: a LIVING pair, call held 2 h by room_cleanup 47ms
+   × words: a pair ended 47 h ago, call held 2 h by room_cleanup 54ms
+   × words: a pair with one side barred for good, held by room_cleanup 55ms
+   × words: a live call of an ended pair, held 2 h by room_cleanup 54ms
+   × words: held 2 h by room_cleanup, and consent left 58ms
+   × words: one call held 2 h by room_provisioning, one free 68ms
+   × words: one call held 10 min by room_provisioning, one free 65ms
+   × words: held 10 min by room_provisioning only 48ms
+   × words: a LIVING pair, call held 2 h by room_provisioning 54ms
+   × words: a pair ended 47 h ago, call held 2 h by room_provisioning 51ms
+   × words: a pair with one side barred for good, held by room_provisioning 48ms
+   × words: a live call of an ended pair, held 2 h by room_provisioning 52ms
+   × words: held 2 h by room_provisioning, and consent left 49ms
+   × words: one call held 2 h by livekit_inbox, one free 49ms
+   × words: one call held 10 min by livekit_inbox, one free 60ms
+   × words: held 10 min by livekit_inbox only 46ms
+   × words: a LIVING pair, call held 2 h by livekit_inbox 60ms
+   × words: a pair ended 47 h ago, call held 2 h by livekit_inbox 78ms
+   × words: a pair with one side barred for good, held by livekit_inbox 49ms
+   × words: a live call of an ended pair, held 2 h by livekit_inbox 50ms
+   × words: held 2 h by livekit_inbox, and consent left 47ms
+   × words: young cleanup and old provisioning on one call 48ms
+   × words: a live call that no room holds 51ms
+   × words: a finished inbox row does not hold 47ms
+   × words: a living pair with everything 51ms
+   × words: an account held by room work alone 52ms
+   × an account held only by a code, and one held only by a session, say late minute after minute 95ms
+   × 1, 2, 3: random worlds against a model of the brief 142ms
+   × 4: every statement of the call step is the same text as before 50ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  words.check.ts > words: one call held 10 min by room_cleanup, one free
+ FAIL  words.check.ts > words: held 10 min by room_cleanup only
+ FAIL  words.check.ts > words: a LIVING pair, call held 2 h by room_cleanup
+ FAIL  words.check.ts > words: a pair ended 47 h ago, call held 2 h by room_cleanup
+ FAIL  words.check.ts > words: a pair with one side barred for good, held by room_cleanup
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by room_cleanup
+ FAIL  words.check.ts > words: held 2 h by room_cleanup, and consent left
+ FAIL  words.check.ts > words: one call held 2 h by room_provisioning, one free
+ FAIL  words.check.ts > words: one call held 10 min by room_provisioning, one free
+ FAIL  words.check.ts > words: held 10 min by room_provisioning only
+ FAIL  words.check.ts > words: a LIVING pair, call held 2 h by room_provisioning
+ FAIL  words.check.ts > words: a pair ended 47 h ago, call held 2 h by room_provisioning
+ FAIL  words.check.ts > words: a pair with one side barred for good, held by room_provisioning
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by room_provisioning
+ FAIL  words.check.ts > words: held 2 h by room_provisioning, and consent left
+ FAIL  words.check.ts > words: one call held 2 h by livekit_inbox, one free
+ FAIL  words.check.ts > words: one call held 10 min by livekit_inbox, one free
+ FAIL  words.check.ts > words: held 10 min by livekit_inbox only
+ FAIL  words.check.ts > words: a LIVING pair, call held 2 h by livekit_inbox
+ FAIL  words.check.ts > words: a pair ended 47 h ago, call held 2 h by livekit_inbox
+ FAIL  words.check.ts > words: a pair with one side barred for good, held by livekit_inbox
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by livekit_inbox
+ FAIL  words.check.ts > words: held 2 h by livekit_inbox, and consent left
+ FAIL  words.check.ts > words: young cleanup and old provisioning on one call
+ FAIL  words.check.ts > words: a live call that no room holds
+ FAIL  words.check.ts > words: an account held by room work alone
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pair words.check.ts:52:5
+ ❯ words.check.ts:91:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  words.check.ts > words: a finished inbox row does not hold
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pair words.check.ts:52:5
+ ❯ pair.tag words.check.ts:75:5
+ ❯ words.check.ts:91:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  words.check.ts > words: a living pair with everything
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pair words.check.ts:52:5
+ ❯ pair.tag words.check.ts:78:55
+ ❯ words.check.ts:91:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ words.check.ts:111:49
+    109|     for (let i = 0; i < 3; i++) said.push(await run.minute());
+    110|     console.log(id, JSON.stringify(said), JSON.stringify(await sql("SE…
+    111|     expect(said.every((w) => w.includes(LATE))).toBe(true);
+       |                                                 ^
+    112|     await sql("TRUNCATE accounts CASCADE");
+    113|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  words.check.ts > 1, 2, 3: random worlds against a model of the brief
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pair words.check.ts:52:5
+ ❯ words.check.ts:143:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  words.check.ts > 4: every statement of the call step is the same text as before
+error: duplicate key value violates unique constraint "call_refs_pkey"
+ ❯ ../../projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ sql ../../projects/yaarian/services/backend/src/safety/erase/test-last-step.ts:29:6
+     27|     config: { ...suite.config, FRIEND_CALLS_ENABLED: true } });
+     28|   const sql = async <T = Record<string, unknown>>(text: string, values…
+     29|     (await suite.pool.query(text, values)).rows as T[];
+       |      ^
+     30|   beforeAll(async () => {
+     31|     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+ ❯ pair words.check.ts:52:5
+ ❯ texts words.check.ts:176:5
+ ❯ words.check.ts:184:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  31 failed | 9 passed (40)
+   Start at  09:25:17
+   Duration  8.30s (tests 90%, transform 7%, import 3%)
+

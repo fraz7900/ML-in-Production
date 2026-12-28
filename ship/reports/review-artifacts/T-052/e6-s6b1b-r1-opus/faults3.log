@@ -1,0 +1,45 @@
+GREEN p1560 last-step.ts: the bare step deletes every ready row of the pair's first person
+   Tests  48 passed (48)
+RED   q1560 last-step.ts: the bare step deletes every ready row of either person
+   × takes only the row it is asked for, when another of the same person is ready too 259ms
+   Tests  1 failed | 47 passed (48)
+   AssertionError: expected false to be true // Object.is equality
+RED   p1580 ../../auth/invitations.ts: a linked code of anybody that ran out holds up every account
+   × finishes an account while a code of another account is overdue 33ms
+   × names an account as work from the erased profile until it is stamped 23ms
+   × ends an account that was closed 165ms
+   × ends an account that was deleted while suspended 128ms
+   × ends both of a pair, in either order and at once 138ms
+   × twice at once: one stamps, the other finds it done 23ms
+   × ends right after a stop behind every statement 41ms
+   Tests  7 failed | 24 passed (31)
+   AssertionError: expected 'waits' to be 'erased' // Object.is equality
+   AssertionError: expected 1 to be +0 // Object.is equality
+   AssertionError: expected [ 'waits', 'waits' ] to deeply equal [ 'already_done', 'erased' ]
+   AssertionError: expected 'waits' to be 'already_done' // Object.is equality
+RED   p1581 last-step.ts: a friendship counts by its first person only
+   × does not finish while friendships.account_b names the account 47ms
+   × ends both of a pair, in either order and at once 204ms
+   Tests  2 failed | 29 passed (31)
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+RED   q1581 last-step.ts: a friendship counts by its second person only
+   × does not finish while friendships.account_a names the account 39ms
+   × ends both of a pair, in either order and at once 145ms
+   Tests  2 failed | 29 passed (31)
+   AssertionError: expected 'erased' to be 'waits' // Object.is equality
+RED   p1680 call-step.ts: the second try takes the key and gives it back too early: only the first try locks
+   × holds the pair's key in the second try too 111ms
+   Tests  1 failed | 21 passed (22)
+   AssertionError: promise rejected "error: 22012 { length: 112, …(14) }" instead of resolving
+RED   p1721 queue.ts: a stop is seen only before the first kind
+   × stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 178ms
+   × stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 162ms
+   × stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 182ms
+   Tests  3 failed | 29 passed (32)
+   AssertionError: expected [ true, 4 ] to deeply equal [ true, +0 ]
+   AssertionError: expected [ true, 3 ] to deeply equal [ true, +0 ]
+   AssertionError: expected [ true, 2 ] to deeply equal [ true, +0 ]
+RED   q1721 queue.ts: the mark moves by the last visit
+   × moves the mark by the first visit of an item only, not by its further batches 5ms
+   Tests  1 failed | 31 passed (32)
+   AssertionError: expected [ undefined, 'a' ] to deeply equal [ undefined, 'c' ]

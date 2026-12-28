@@ -1,0 +1,36 @@
+RED   a call-step.ts: the room word also for a pair that is not due (a living friendship)
+   × words: a LIVING pair, call held 2 h by room_cleanup 74ms
+   × words: a pair ended 47 h ago, call held 2 h by room_cleanup 59ms
+   × words: a pair with one side barred, held by room_cleanup 55ms
+   × words: a LIVING pair, call held 2 h by room_provisioning 49ms
+   × words: a pair ended 47 h ago, call held 2 h by room_provisioning 53ms
+   × words: a pair with one side barred, held by room_provisioning 53ms
+   × words: a LIVING pair, call held 2 h by livekit_inbox 57ms
+   × words: a pair ended 47 h ago, call held 2 h by livekit_inbox 60ms
+   × words: a pair with one side barred, held by livekit_inbox 63ms
+   Tests  9 failed | 32 passed (41)
+   AssertionError: expected [ 'erase_waits_for_room' ] to deeply equal []
+RED   b call-step.ts: one held call hides the pair's free calls from erase_late
+   × words: one call held 2 h by room_cleanup, one free 75ms
+   × words: one call held 10 min by room_cleanup, one free 64ms
+   × words: one call held 2 h by room_provisioning, one free 59ms
+   × words: one call held 10 min by room_provisioning, one free 77ms
+   × words: one call held 2 h by livekit_inbox, one free 60ms
+   × words: one call held 10 min by livekit_inbox, one free 65ms
+   Tests  6 failed | 35 passed (41)
+   AssertionError: expected [ 'erase_waits_for_room' ] to deeply equal [ Array(2) ]
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+RED   c all-queues.ts: an account whose profile is erased is not late any more
+   × an account held only by a code, a session or the receipt's hash says late minute after minute 79ms
+   Tests  1 failed | 40 passed (41)
+   AssertionError: code: expected [] to deeply equal [ 'erase_late' ]
+RED   d all-queues.ts: a pair is late by its own end only, not by a deletion
+   × words: a pair ended by the deletion of one side, consent left 57ms
+   Tests  1 failed | 40 passed (41)
+   AssertionError: expected [] to deeply equal [ 'erase_late' ]
+RED   f call-step.ts: the room word only for a call that is over: a live one that a room holds is silent
+   × words: a live call of an ended pair, held 2 h by room_cleanup 62ms
+   × words: a live call of an ended pair, held 2 h by room_provisioning 53ms
+   × words: a live call of an ended pair, held 2 h by livekit_inbox 50ms
+   Tests  3 failed | 38 passed (41)
+   AssertionError: expected [] to deeply equal [ 'erase_waits_for_room' ]

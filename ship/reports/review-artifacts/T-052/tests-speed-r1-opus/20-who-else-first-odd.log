@@ -1,0 +1,520 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 198ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 126ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 134ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 168ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 467ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 620ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 655ms
+stdout | data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 21, 7 ]
+
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 1061ms
+stdout | data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 18, 7 ]
+
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 1079ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 135ms
+   → expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 111ms
+   → expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 8ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 52ms
+   → expected { status: 'active', …(2) } to deeply equal { status: 'suspended', …(2) }
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 11ms
+   → expected { answer: 'done' } to deeply equal { answer: 'bad_end' }
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 46ms
+   → expected { answer: 'done' } to deeply equal { answer: 'busy' }
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 1097ms
+   → expected +0 to be 1 // Object.is equality
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 1140ms
+   → expected 1 to be 2 // Object.is equality
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 1018ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 8421ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 1011ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall) 2419ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked 2389ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 5178ms
+   → expected +0 to be 1008 // Object.is equality
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 17ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status 2314ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1241 W5 holds malformed JSON errors to release 2046ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c) 2356ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03 2392ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1242 W5 bounds confirm rate check after slow body 4020ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1201 GET stays coherent when a concurrent ON crosses warm-up 2015ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait 4287ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint 297ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key 231ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it 276ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin 248ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1202 refuses a PUT parked past the two-second ingress budget without committing it 2514ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing 165ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it) 203ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint 316ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes 209ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes 250ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes 261ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it 259ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused 2226ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-1203 releases GET at the W5 deadline and checks confirm against scheduled release 4015ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks 301ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2455ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081a: V's chat while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 213ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > computes warm-up from a snapshot and never persists warmed_up_at from a v3 route 4051ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 2295ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081b: V's settings while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 172ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences an ON behind another writer's OFF the installation has not seen (concurrent OFF beats ON, 1981) 8053ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin 4305ms
+   → expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > GET answers a strict reply with era, ownVersion and a high scoped to the writer; the header is required 12037ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses with a strict 409 for each reason, and only unseen and warmup commit the writer's high and op 12078ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > never shows the friend's toggle: counters and offers move only with the viewer's own writes (privacy) 14054ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > negative control: a GET blocked on a third connection differs from its idle twin 4336ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > positive control: a conflicting lock held by F's side makes V wait 2092ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > settings: a friend's key share on V's account row does not delay V's call-settings PUT 290ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > V's call-settings PUT completes while F's legacy OFF waits at the live call behind a grant 226ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > legacy: a redundant OFF takes nothing at C; a real OFF waits for the call key 220ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 2102ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > answers 404 for strangers and removed friendships, 400 for a path/body mismatch, and keeps the writer and op out of replies and logs 16035ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > confirms a v3 offer against the owner row, per era and per protocol, once 12052ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 2247ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X) 2162ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's v3 OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 2260ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > makes an exclusive taker of C wait, and the taker then sees the OFF 226ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a FOR UPDATE holder of the live call (a grant), commits after it, and a mint then is refused 723ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > lets another taker of C shared through while F's OFF is parked (C S, not C X)
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102b: F's legacy OFF holds the call key C > waits for a holder of the live call's row, then commits, and the call stays accepted (D-147) 209ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates yaarian.v3 by subprotocol only when the switch is on; v1 and v2 stay, and two protocols are refused 87ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > fences the era over HTTP: a stale process serves nothing, and a restore resets, refuses old-era writes and receipts (2043) 14059ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > is not mounted when the switch is off: 404 for the v3 routes, the v2 route unchanged 66ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > echoes a v3 write once to the writer's v3 sockets with the offer the PUT sealed, and to no v2 socket or friend 6139ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > mints an ordered offer for a legacy producer's consent.updated on a v3 socket, and a v2 offer on a v2 socket 84ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1323 never shows the friend's toggle on a v3 socket: recipient off and friend on mints mutual false 109ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > mirrors non-consent events with v: 3 and gives every socket only frames of its own protocol 42ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > seals the offer expiry at t+60 s from ingress however long the lock wait (W5, F-T-030-1202) 2053ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1301 never mints mutual when A switches off before B switches on 2107ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1302 drops a queued legacy mutual rise after revoke on both protocols 151ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > 1303 holds the writer echo until release and expires its receipt from ingress 2045ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-delivery.test.ts > T-030 slice 6b v3 socket protocol (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a v3 socket instead of sending an unminted consent event when the era fence refuses the mint 34ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > OFF takes the call key shared and the live calls FOR SHARE; ON takes neither, and OFF never ends a call 10075ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > A: a mint whose toggles are old never seals them under a newer generation (the stale offer confirms 409, not 200) 8067ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-routes.test.ts > T-030 slice 6a v3 consent routes (requires compose; YAARIAN_DB_TESTS=0 skips) > 1262 the cumulative 2 s budget ends a PUT whose chained waits are each under the 1 s cap, and it rolls back 4731ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > A control: the same pause with nothing changed in between gives an offer that confirms 200 2036ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > B: a viewer write that commits after the mint's own_version read never goes out with the old ownVersion 2042ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > B control: a mint that starts after the viewer's write reads the new toggle and the new ownVersion 2038ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > warm-up and receipt TTL follow the mint snapshot 28ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-030-2022: a warm-up read before the toggles never goes out with newer toggles 20ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF before facts -> dropped 6098ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-mint-facts.test.ts > F-T-030-1901 v3 mint facts come from one snapshot (requires compose; YAARIAN_DB_TESTS=0 skips) > the viewer's offer and waiting do not depend on the friend's toggle while the viewer is OFF 4045ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 29ms
+   → expected [ { answer: 'done' }, …(1) ] to deeply equal [ { answer: 'done' }, …(1) ]
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 20ms
+   → db.query is not a function
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 6ms
+   → expected { answer: 'done' } to deeply equal { answer: 'already' }
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 58ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF between facts and verdict -> dropped 6070ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5041ms
+   → expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2014ms
+   → invalid byte sequence for encoding "UTF8": 0x00
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 16ms
+   → expected { answer: 'done' } to deeply equal { answer: 'bad_end' }
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 57ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 423ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 778ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF after verdict -> sent mutual=true (same as main) 6049ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v1 after pairFacts verdict: friend v3 OFF sends mutual=true (post-verdict, no mutual=false) 4085ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF before facts -> dropped 6040ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v2 after pairFacts verdict: friend v3 OFF sends mutual=true (post-verdict, no mutual=false) 4067ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF between facts and verdict -> dropped 6073ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v3 after pairFacts verdict: friend v3 OFF never sends mutual=false 4067ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-legacy-rise-probe.test.ts > legacy rise path (consent/routes.ts:205) vs friend v3 OFF > v3 between mintFacts and pairFacts verdict: friend v3 OFF drops the rise 4069ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: viewer's own v3 OFF after verdict -> sent mutual=true (same as main) 6054ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > control: an unrevoked rise arrives once with mutual=true 4132ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm before facts -> sent generation=1 8054ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > a friend's OFF between the verdict and the facts never sends a mutual=false frame 6060ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-revoked-rise.test.ts > F-T-030-1921 a revoked rise never reaches a v3 socket > the viewer's own OFF in that gap never leaves an unsolicited frame that exists only because the friend is ON 6062ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm between facts and verdict -> sent generation=0 8048ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v3 legacy echo reflects an own OFF committed during session wait 2260ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v3 legacy echo control: with no write during session wait, keeps mine true and ownVersion 0 249ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-session-wait.test.ts > F-T-029-2461 v3 session wait (requires compose; YAARIAN_DB_TESTS=0 skips) > v1 and v2 socket delivery is unchanged for a legacy consent echo 199ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: confirm after verdict -> sent generation=0 8056ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON before facts -> dropped (stamp mismatch) 6053ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON between facts and verdict -> dropped (stamp mismatch) 6104ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > notice rise: friend's v3 OFF then ON after verdict -> sent mutual=true (same as main) 6079ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON before facts -> sent mutual=true 4060ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON between facts and verdict -> sent mutual=false 4044ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-v3-dispatch-schedules.test.ts > F-T-030-1921 v3 dispatch schedule matrix > legacy echo (non-rise): friend's v3 ON after verdict -> sent mutual=false 4080ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts > T-029 S2a consent locks (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2081c: V's v3Get while F's v3 revoke is parked > completes at its own commit, equal to its idle twin
+AssertionError: expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendBlocked": 1,
++   "friendBlocked": 0,
+    "kind": "completed",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/consent-s2a-locks.test.ts:97:23
+     95|       // F's request is still blocked when V's transaction is complete…
+     96|       // holds to t+2 s), for all three kinds (F-T-029-1003, design se…
+     97|       expect(verdict).toMatchObject({ kind: "completed", friendBlocked…
+       |                       ^
+     98|       expect(await s.blockedBackends(viewer)).toEqual([]);
+     99|       if (verdict.kind === "completed") expect(shape(await verdict.res…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+AssertionError: expected [ { answer: 'done' }, …(1) ] to deeply equal [ { answer: 'done' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "answer": "done",
+    },
+    {
+-     "answer": "already",
++     "answer": "done",
+    },
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:52:68
+     50|     const give = (reason: "spam" | "rules", end: Date | "until_lifted"…
+     51|       suspend(services, "s1", gone.accountId, { reason, until: end });
+     52|     expect([await give("spam", until), await give("spam", until)]).toE…
+       |                                                                    ^
+     53|     expect(await lines(gone.accountId)).toEqual([{ action: "suspend", …
+     54|     // Another reason or another end is another suspension.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+TypeError: db.query is not a function
+ ❯ one data/t052-sp-o/head/projects/yaarian/services/backend/src/db.ts:33:20
+     31|
+     32| export async function one<T extends QueryResultRow>(db: Db, sql: strin…
+     33|   return (await db.query<T>(sql, args)).rows[0];
+       |                    ^
+     34| }
+     35|
+ ❯ onAccount data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.ts:118:30
+ ❯ ban data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.ts:181:10
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:79:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'already' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "already",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:93:87
+     91|     await sql("UPDATE accounts SET status = 'suspended', suspended_unt…
+     92|       [gone.accountId, until]);
+     93|     expect(await suspend(services, "s1", gone.accountId, { reason: "ru…
+       |                                                                                       ^
+     94|   });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "not_stored",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:140:81
+    138|     // Another person: the first ban may be stored all the same, which…
+    139|     const other = await people.person();
+    140|     expect(await ban(services, "SECRET", other.accountId, { reason: "r…
+       |                                                                                 ^
+    141|     expect(await status(other.accountId)).toBe("active");
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+error: invalid byte sequence for encoding "UTF8": 0x00
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ one data/t052-sp-o/head/projects/yaarian/services/backend/src/db.ts:33:11
+     31|
+     32| export async function one<T extends QueryResultRow>(db: Db, sql: strin…
+     33|   return (await db.query<T>(sql, args)).rows[0];
+       |           ^
+     34| }
+     35|
+ ❯ onAccount data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.ts:118:24
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:157:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 150, severity: 'ERROR', code: '22021', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'unnamed portal parameter $1', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'mbutils.c', routine: 'report_invalid_encoding_int' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'bad_end' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "bad_end",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:167:89
+    165|     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() - 86_400_000 …
+    166|     try {
+    167|       expect(await suspend(services, "s1", gone.accountId, { reason: "…
+       |                                                                                         ^
+    168|     } finally {
+    169|       vi.useRealTimers();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "not_stored",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:184:78
+    182|     const inside = { pool: suite.pool, delivery: new Delivery(undefine…
+    183|     // Its line fails after the ends were said: all of it is rolled ba…
+    184|     expect(await ban(inside, "SECRET", gone.accountId, { reason: "rule…
+       |                                                                              ^
+    185|     await ban(inside, "s1", gone.accountId, { reason: "rules" });
+    186|     await expect.poll(ends).toEqual(once);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back
+AssertionError: expected { status: 'active', …(2) } to deeply equal { status: 'suspended', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "status": "suspended",
+-   "status_reason": "spam",
+-   "suspended_until": 2030-01-01T00:00:00.000Z,
++   "status": "active",
++   "status_reason": null,
++   "suspended_until": null,
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:231:42
+    229|     const until = new Date("2030-01-01T00:00:00Z");
+    230|     expect(await suspend(services, "s1", gone.accountId, { reason: "sp…
+    231|     expect(await stored(gone.accountId)).toEqual({ status: "suspended"…
+       |                                          ^
+    232|     expect(await suspend(services, "s2", gone.accountId, RULES)).toEqu…
+    233|     expect(await stored(gone.accountId)).toEqual({ status: "suspended"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'bad_end' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "bad_end",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:249:89
+    247|     const [gone] = await two();
+    248|     for (const until of [new Date(Date.now() - 1_000), new Date("2019-…
+    249|       expect(await suspend(services, "s1", gone.accountId, { reason: "…
+       |                                                                                         ^
+    250|     }
+    251|     expect(await ban(services, "s1", newOpaqueId("acct"), { reason: "r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'busy' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "busy",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:272:78
+    270|       await holder.query("SELECT pg_advisory_xact_lock_shared(0, lock_…
+    271|       const began = Date.now();
+    272|       expect(await ban(services, "s1", gone.accountId, { reason: "rule…
+       |                                                                              ^
+    273|       expect(Date.now() - began).toBeLessThan(3_500);
+    274|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:52
+    289|       await holder.query("SELECT pg_advisory_xact_lock(0, lock_seq) FR…
+    290|       const one = Promise.resolve(first());
+    291|       await expect.poll(waiting, { interval: 10 }).toBe(1);
+       |                                                    ^
+    292|       const other = Promise.resolve(second());
+    293|       await expect.poll(waiting, { interval: 10 }).toBe(2);
+ ❯ race data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:308:47
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:311:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:7
+ ❯ race data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:308:47
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:293:52
+    291|       await expect.poll(waiting, { interval: 10 }).toBe(1);
+    292|       const other = Promise.resolve(second());
+    293|       await expect.poll(waiting, { interval: 10 }).toBe(2);
+       |                                                    ^
+    294|       await holder.query("ROLLBACK");
+    295|       return await Promise.all([one, other]);
+ ❯ race data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:309:15
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:311:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:293:7
+ ❯ race data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:309:15
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:52
+    289|       await holder.query("SELECT pg_advisory_xact_lock(0, lock_seq) FR…
+    290|       const one = Promise.resolve(first());
+    291|       await expect.poll(waiting, { interval: 10 }).toBe(1);
+       |                                                    ^
+    292|       const other = Promise.resolve(second());
+    293|       await expect.poll(waiting, { interval: 10 }).toBe(2);
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:330:12
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:7
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:330:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:52
+    289|       await holder.query("SELECT pg_advisory_xact_lock(0, lock_seq) FR…
+    290|       const one = Promise.resolve(first());
+    291|       await expect.poll(waiting, { interval: 10 }).toBe(1);
+       |                                                    ^
+    292|       const other = Promise.resolve(second());
+    293|       await expect.poll(waiting, { interval: 10 }).toBe(2);
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:338:25
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ inOrder data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:291:7
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:338:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds
+AssertionError: expected +0 to be 1008 // Object.is equality
+
+- Expected
++ Received
+
+- 1008
++ 0
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:360:57
+    358|     socket.on("close", (code: number) => { closed = code; });
+    359|     expect(await suspend(services, "s1", gone.accountId, RULES)).toEqu…
+    360|     await expect.poll(() => closed, { timeout: 5_000 }).toBe(1008);
+       |                                                         ^
+    361|     await expect.poll(async () => (await sql("SELECT state FROM calls …
+    362|       .toBe("ended");
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:360:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  3 failed | 8 passed (11)
+      Tests  17 failed | 109 passed | 3 skipped (129)
+   Start at  09:26:13
+   Duration  172.29s (tests 99%, import 1%)
+

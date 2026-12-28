@@ -1,0 +1,31 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1b-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1b-o
+
+stdout | side.check.ts > says for each side whether the other row is still there
+sides
+first/first:deleted:there
+second/first:deleted:there
+first/second:deleted:there
+second/second:deleted:there
+second/second:deleted:there
+second/second:deleted:there
+first/first:deleted:there
+second/second:deleted:there
+second/second:deleted:there
+first/second:deleted:there
+second/first:deleted:there
+second/second:deleted:there
+second/second:deleted:there
+first/first:deleted:there
+second/first:deleted:there
+first/second:deleted:there
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:43:50
+   Duration  7.11s (tests 91%, transform 6%, import 3%)
+

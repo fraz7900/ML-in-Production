@@ -1,0 +1,374 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b)
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 3809ms
+   → expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533)
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 3941ms
+   → expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533)
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 3703ms
+   → expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533)
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 3887ms
+   → expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533)
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3745ms
+   → expected [ 'call.cancelled', 'call.ringing' ] to deeply equal [ 'call.cancelled' ]
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533)
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3838ms
+   → expected [ 'call.cancelled', 'call.ringing' ] to deeply equal [ 'call.cancelled' ]
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533)
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 2617ms
+   → expected [ 'call.ended' ] to deeply equal [ 'call.declined' ]
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533)
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 2796ms
+   → expected [ 'call.ended' ] to deeply equal [ 'call.declined' ]
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533)
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 6424ms
+   → expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it)
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin 8390ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (ii) F's own call-settings PUT completes while F's mint is parked
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > (iii) V's chat to F completes while F's mint is parked, with its idle twin's status
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > positive control: a conflicting lock held by F's side makes V wait
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a membership holder (P exclusive) that then locks the call row does not deadlock with a mint
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects expired for a stale ringing row and writes nothing
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > projects ended for an accepted call past its deadline and writes nothing (the sweep persists it)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-150: GET call is a projection > positive control: a mutation of the same call (V's hang-up) waits for F's mint
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > F's GET call completes
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > V's chat completes
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a V-F block completes
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-111: cleanRoom is parked at close > a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 37ms
+   → expected { answer: 'done' } to deeply equal { answer: 'unsure' }
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ ✓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 402ms
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 432ms
+   → expected { answer: 'done', at: 1798466769887 } to match object { answer: 'unsure' }
+(1 matching property omitted from actual)
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5082ms
+   → expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 582ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 759ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people, counting for its ten only 3731ms
+ ↓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block
+ × data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second 2897ms
+   → expected 1020 to be less than 500
+ ↓ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts > T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) > H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked > V's v3 GET completes at its own commit, equal to its idle twin
+AssertionError: expected { kind: 'completed', …(2) } to match object { kind: 'completed', friendBlocked: 1 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "friendBlocked": 1,
++   "friendBlocked": 0,
+    "kind": "completed",
+  }
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts:154:23
+    152|       const request = v3Get(vf, v, viewer, twinRequest.released());
+    153|       const verdict = await s.observe(viewer, friend, request.send, re…
+    154|       expect(verdict).toMatchObject({ kind: "completed", friendBlocked…
+       |                       ^
+    155|       if (verdict.kind === "completed") expect(shape(await verdict.res…
+    156|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'unsure' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "unsure",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts:121:78
+    119|       FOR EACH ROW EXECUTE FUNCTION k2d_slow()`);
+    120|     try {
+    121|       expect(await ban(services, "s1", gone.accountId, { reason: "rule…
+       |                                                                              ^
+    122|     } finally {
+    123|       await sql("DROP TRIGGER k2d_slow ON staff_log");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+AssertionError: expected { answer: 'done', at: 1798466769887 } to match object { answer: 'unsure' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "answer": "unsure",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/command.test.ts:222:34
+    220|         ["--import", "tsx", "src/staff/test-decide-command.ts", gone.a…
+    221|         { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: …
+    222|       expect(JSON.parse(stdout)).toMatchObject({ answer: "unsure" });
+       |                                  ^
+    223|       expect(stderr).toBe("");
+    224|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533)
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533)
+AssertionError: expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+
+- Expected
++ Received
+
+  [
+    "call.ended",
++   "call.ended",
+  ]
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:253:29
+    251|         // One more turn of the loop that ends calls: nothing is said …
+    252|         await delay(MUST_END_INTERVAL_MS + 500);
+    253|         expect(ear.calls()).toEqual([event]);
+       |                             ^
+    254|       } finally {
+    255|         ear.stop();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533)
+AssertionError: expected [ 'call.cancelled', 'call.ringing' ] to deeply equal [ 'call.cancelled' ]
+
+- Expected
++ Received
+
+  [
+    "call.cancelled",
++   "call.ringing",
+  ]
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:253:29
+    251|         // One more turn of the loop that ends calls: nothing is said …
+    252|         await delay(MUST_END_INTERVAL_MS + 500);
+    253|         expect(ear.calls()).toEqual([event]);
+       |                             ^
+    254|       } finally {
+    255|         ear.stop();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533)
+AssertionError: expected [ 'call.ended' ] to deeply equal [ 'call.declined' ]
+
+- Expected
++ Received
+
+  [
+-   "call.declined",
++   "call.ended",
+  ]
+
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:249:79
+    247|         const [event, stored] = EXPECTED[state][leaves];
+    248|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    249|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    250|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    251|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:249:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second
+AssertionError: expected 1020 to be less than 500
+ ❯ data/t052-sp-o/base/projects/yaarian/services/backend/src/staff/rest.test.ts:78:34
+     76|     const started = Date.now();
+     77|     const last = await t.shown(inForce(t.pool, staff, 79));
+     78|     expect(Date.now() - started).toBeLessThan(500);
+       |                                  ^
+     79|     expect([last.total, last.list.length, last.list[0]!.handle]).toEqu…
+     80|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'not_stored' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "not_stored",
++   "answer": "done",
+  }
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:140:81
+    138|     // Another person: the first ban may be stored all the same, which…
+    139|     const other = await people.person();
+    140|     expect(await ban(services, "SECRET", other.accountId, { reason: "r…
+       |                                                                                 ^
+    141|     expect(await status(other.accountId)).toBe("active");
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533)
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533)
+AssertionError: expected [ 'call.ended', 'call.ended' ] to deeply equal [ 'call.ended' ]
+
+- Expected
++ Received
+
+  [
+    "call.ended",
++   "call.ended",
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:259:29
+    257|         // One more turn of the loop that ends calls: nothing is said …
+    258|         await delay(MUST_END_INTERVAL_MS + 500);
+    259|         expect(ear.calls()).toEqual([event]);
+       |                             ^
+    260|       } finally {
+    261|         ear.stop();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533)
+AssertionError: expected [ 'call.cancelled', 'call.ringing' ] to deeply equal [ 'call.cancelled' ]
+
+- Expected
++ Received
+
+  [
+    "call.cancelled",
++   "call.ringing",
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:259:29
+    257|         // One more turn of the loop that ends calls: nothing is said …
+    258|         await delay(MUST_END_INTERVAL_MS + 500);
+    259|         expect(ear.calls()).toEqual([event]);
+       |                             ^
+    260|       } finally {
+    261|         ear.stop();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533)
+AssertionError: expected [ 'call.ended' ] to deeply equal [ 'call.declined' ]
+
+- Expected
++ Received
+
+  [
+-   "call.declined",
++   "call.ended",
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:255:79
+    253|         const [event, stored] = EXPECTED[state][leaves];
+    254|         // Must wake the loop promptly, before a 3 s periodic pass (F-…
+    255|         await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS -…
+       |                                                                               ^
+    256|         expect(await sql("SELECT state FROM calls WHERE id = $1", [cal…
+    257|         // One more turn of the loop that ends calls: nothing is said …
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/k3c1b.test.ts:255:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  6 failed | 2 passed (8)
+      Tests  13 failed | 5 passed | 96 skipped (114)
+   Start at  09:05:43
+   Duration  33.86s (tests 96%, import 3%, transform 2%)
+

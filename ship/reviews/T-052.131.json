@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d86c7b89e8165ce04684ef58d571b1c5d5140e6b",
+  "base": "cf54e45bb19a4022c61f72b0b3c443285bf66cb0",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "db0dbbdb-2235-4d18-869b-da45bee20421"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step-finish.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/queue.ts"
+  ],
+  "written_at": "2026-12-28T14:47:13.104434+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1800",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+      "line": 91,
+      "title": "A stop is not seen while the loop asks its questions, so close() waits for up to four more of them",
+      "evidence": "[ordinary mistake] lookForTroubles() goes through the questions without looking at `stopped`. With a pool that takes 400 ms longer for each question and close() called during the first one, the mode chats asks 0 more and waits about 404 ms; the mode all asks 4 more and waits about 2,018 ms. No data is harmed, and each question has the pool's own time limit. Repair: look at `stopped` before each question, as advance() does since F-T-052-1721.",
+      "test": "data/t052-s6b1b-o/words.check.ts, the checks that begin with 6: (run3.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+      "line": 271,
+      "title": "Five rules of the words are held by no test of the slice",
+      "evidence": "[ordinary mistake] The code is right today, but each of these faults leaves loop-all, loop and queue green: (a) the room word also for a pair that is not due; (b) one held call hides the pair's free calls from erase_late; (c) an account whose profile is erased is never late; (d) a pair counts as late only by its own end, not by a deletion; (f) a live call that a room holds is silent. My own checks turn red for all five, so the faults were loaded. Repair: one case for each in loop-all.test.ts.",
+      "test": "data/t052-s6b1b-o/faults1.log (slice's tests: green), faults2.log (my checks: red)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1802",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+      "line": 42,
+      "title": "The test of F-T-052-1560 catches a one-sided fault only by the luck of the random ids",
+      "evidence": "[ordinary mistake] Fault: the bare step deletes every ready row with the same first person as the row asked for. The test stayed green in 9 of 9 runs. The same test body, run 16 times with the side printed, loses the other row only when the deleted person stands first in both pairs, about one run in three. A fault for either person is always caught. Repair: fixed ids, or ask in a loop until the person has stood first and second in both pairs.",
+      "test": "data/t052-s6b1b-o/side.check.ts and bare.check.ts (faults3.log, faults4.log, faults5.log, faults6.log)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1b-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1b-o
+
+stdout | replay-a.check.ts > 150 random worlds from seed 20261228
+said {"-":27,"erase_late":51,"erase_waits_for_room":6,"erase_late+erase_waits_for_room":21,"erase_late+erase_waits_for_clock":26,"erase_waits_for_clock":9,"erase_late+erase_waits_for_clock+erase_waits_for_room":10} wrong 0 stuck 1
+{"n":38,"last":["erase_late"],"errors":[],"pairs":[{"tag":"p0","a":["asked",695],"b":["asked",697],"removed":61,"consent":true,"calls":[],"ended":697,"due":true,"chatErased":true}],"requests":[10]}
+
+ ❯ replay-a.check.ts (1 test | 1 failed) 84571ms
+   × 150 random worlds from seed 20261228 82082ms
+stdout | replay-b.check.ts > 300 random worlds from seed 20261228
+said {"-":29,"erase_late":45,"erase_waits_for_clock":7,"erase_late+erase_waits_for_room":35,"erase_late+erase_waits_for_clock":16,"erase_late+erase_waits_for_clock+erase_waits_for_room":6,"erase_waits_for_room":10,"erase_waits_for_clock+erase_waits_for_room":2} wrong 0 stuck 0
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  replay-a.check.ts > 150 random worlds from seed 20261228
+AssertionError: expected [ +0, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+  ]
+
+ ❯ worlds.ts:61:42
+     59|     console.log("said", JSON.stringify(seen), "wrong", wrong.length, "…
+     60|     for (const w of [...wrong.slice(0, 4), ...stuck.slice(0, 4)]) cons…
+     61|     expect([wrong.length, stuck.length]).toEqual([0, 0]);
+       |                                          ^
+     62|   });
+     63| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  09:31:35
+   Duration  86.26s (tests 99%, transform 1%)
+

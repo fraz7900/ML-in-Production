@@ -1,0 +1,196 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t052-s6b1b-o/vitest.config.ts:6:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t052-s6b1b-o
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+invitations needs code_hash,expires_at
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+i_a [["erase_late"],["erase_late"],["erase_late"]] [{"done":false}]
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+s_a [["erase_late"],["erase_late"],["erase_late"]] [{"done":false}]
+
+stdout | words.check.ts > an account held only by a code, and one held only by a session, say late minute after minute
+h_a [["erase_late"],["erase_late"],["erase_late"]] [{"done":false}]
+
+stdout | words.check.ts > 1, 2, 3: random worlds against a model of the brief
+said {"-":38,"erase_late":113,"erase_late+erase_waits_for_room":69,"erase_waits_for_room":3,"erase_late+erase_waits_for_clock":46,"erase_waits_for_clock":12,"erase_late+erase_waits_for_clock+erase_waits_for_room":18,"erase_failed+erase_late":1} wrong 38 stuck 1
+{"n":2,"said":["erase_late","erase_waits_for_room"],"model":["erase_waits_for_room"],"pairs":[{"tag":"p0","a":["open",800],"b":["open",670],"removed":695,"consent":false,"calls":[{"state":"accepted","held":{"room_cleanup":5,"livekit_inbox":70}},{"state":"expired","held":{"livekit_inbox":5}}],"ended":695,"due":true,"chatErased":true},{"tag":"p1","a":["open",61],"b":["asked",10],"removed":10,"consent":false,"calls":[{"state":"expired","held":{"room_cleanup":5}}],"ended":10,"due":false,"chatErased":false}],"requests":[]}
+{"n":21,"said":["erase_late"],"model":[],"pairs":[{"tag":"p0","a":["open",100],"b":["open",47],"removed":300,"consent":false,"calls":[],"ended":300,"due":true,"chatErased":true}],"requests":[]}
+{"n":30,"said":["erase_late"],"model":[],"pairs":[{"tag":"p0","a":["asked",59],"b":["closed",10],"removed":600,"consent":false,"calls":[],"ended":600,"due":true,"chatErased":true},{"tag":"p1","a":["open",49],"b":["open",674],"removed":null,"consent":true,"calls":[{"state":"ended","held":{}}],"ended":null,"due":false,"chatErased":false}],"requests":[]}
+{"n":37,"said":["erase_late"],"model":[],"pairs":[{"tag":"p0","a":["barred",61],"b":["closed",695],"removed":674,"consent":false,"calls":[],"ended":695,"due":true,"chatErased":true}],"requests":[]}
+
+stdout | words.check.ts > 6: a stop while the questions are asked: how many more are asked, and how long close() waits
+stop {"chats, line at 48 h":{"askedAfterTheStop":0,"closeWaitedMs":405},"all, line at 48 h":{"askedAfterTheStop":4,"closeWaitedMs":2019},"all, line at 100 h":{"askedAfterTheStop":4,"closeWaitedMs":2018}}
+
+ ❯ words.check.ts (40 tests | 9 failed) 171442ms
+   × words: held 10 min by room_cleanup only 357ms
+   × words: a live call of an ended pair, held 2 h by room_cleanup 370ms
+   × words: held 10 min by room_provisioning only 367ms
+   × words: a live call of an ended pair, held 2 h by room_provisioning 298ms
+   × words: held 10 min by livekit_inbox only 313ms
+   × words: a live call of an ended pair, held 2 h by livekit_inbox 433ms
+   × words: young cleanup and old provisioning on one call 334ms
+   × 1, 2, 3: random worlds against a model of the brief 149147ms
+   × 4: every statement of the call step is the same text as before 1037ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  words.check.ts > words: held 10 min by room_cleanup only
+ FAIL  words.check.ts > words: held 10 min by room_provisioning only
+ FAIL  words.check.ts > words: held 10 min by livekit_inbox only
+AssertionError: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ words.check.ts:94:30
+     92|   await make();
+     93|   const run = await loopOn(world.pool);
+     94|   expect(await run.minute()).toEqual([...said].sort());
+       |                              ^
+     95| });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by room_cleanup
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by room_provisioning
+ FAIL  words.check.ts > words: a live call of an ended pair, held 2 h by livekit_inbox
+ FAIL  words.check.ts > words: young cleanup and old provisioning on one call
+AssertionError: expected [ Array(2) ] to deeply equal [ 'erase_waits_for_room' ]
+
+- Expected
++ Received
+
+  [
++   "erase_late",
+    "erase_waits_for_room",
+  ]
+
+ ❯ words.check.ts:94:30
+     92|   await make();
+     93|   const run = await loopOn(world.pool);
+     94|   expect(await run.minute()).toEqual([...said].sort());
+       |                              ^
+     95| });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  words.check.ts > 1, 2, 3: random worlds against a model of the brief
+AssertionError: expected [ 38, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   38,
++   1,
+  ]
+
+ ❯ words.check.ts:172:40
+    170|   console.log("said", JSON.stringify(seen), "wrong", wrong.length, "st…
+    171|   for (const w of [...wrong, ...stuck].slice(0, 4)) console.log(JSON.s…
+    172|   expect([wrong.length, stuck.length]).toEqual([0, 0]);
+       |                                        ^
+    173| });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  words.check.ts > 4: every statement of the call step is the same text as before
+AssertionError: expected { seen: [ 'BEGIN', …(15) ], …(1) } to deeply equal { seen: [ 'BEGIN', …(15) ], …(1) }
+
+- Expected
++ Received
+
+@@ -5,14 +5,14 @@
+    },
+    "seen": [
+      "BEGIN",
+      "SET LOCAL statement_timeout = 1000",
+      "SET LOCAL lock_timeout = 250",
+-     "SET LOCAL statement_timeout = 998",
++     "SET LOCAL statement_timeout = 999",
+      "SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))
+      FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1",
+-     "SET LOCAL statement_timeout = 997",
++     "SET LOCAL statement_timeout = 998",
+      "SELECT 1 WHERE EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+    f.removed_at,
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+@@ -22,17 +22,17 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours'))",
+-     "SET LOCAL statement_timeout = 995",
++     "SET LOCAL statement_timeout = 997",
+      "SELECT c.id FROM calls c
+            WHERE c.friendship_id = $1 AND c.kind = 'friend' AND c.state IN ('ended', 'expired', 'declined', 'cancelled')
+    AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+    AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+    AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending') ORDER BY c.id LIMIT $2 FOR UPDATE OF c",
+-     "SET LOCAL statement_timeout = 993",
++     "SET LOCAL statement_timeout = 995",
+      "DELETE FROM call_participants WHERE call_id = ANY($2) AND EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+    f.removed_at,
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+@@ -42,11 +42,11 @@
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours'))",
+-     "SET LOCAL statement_timeout = 991",
++     "SET LOCAL statement_timeout = 993",
+      "DELETE FROM calls c WHERE c.id = ANY($2) AND EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND (LEAST(
+    f.removed_at,
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_a),
+    (SELECT a.closed_at FROM accounts a WHERE a.id = f.account_b),
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_a),
+@@ -59,10 +59,10 @@
+    (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = f.account_b)
+  ) <= statement_timestamp() - interval '48 hours')) AND c.state IN ('ended', 'expired', 'declined', 'cancelled')
+    AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
+    AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
+    AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')",
+-     "SET LOCAL statement_timeout = 988",
++     "SET LOCAL statement_timeout = 991",
+      "SET CONSTRAINTS ALL IMMEDIATE",
+      "COMMIT",
+    ],
+  }
+
+ ❯ words.check.ts:186:19
+    184|     const act = () => pair({ tag: "p", removed: 100, calls });
+    185|     const before = await texts(oldCallStep, act), after = await texts(…
+    186|     expect(after).toEqual(before);
+       |                   ^
+    187|     expect(after.seen.length).toBeGreaterThan(3);
+    188|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 31 passed (40)
+   Start at  09:25:44
+   Duration  172.26s (tests 100%)
+

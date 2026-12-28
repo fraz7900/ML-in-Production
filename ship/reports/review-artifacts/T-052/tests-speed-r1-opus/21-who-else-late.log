@@ -1,0 +1,191 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 2265ms
+   → expected [ { answer: 'done' }, …(1) ] to deeply equal [ { answer: 'done' }, …(1) ]
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 19ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 8ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 56ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 2403ms
+   → expected [ 'pending', [ 200, …(1) ], …(8) ] to deeply equal [ 'declined', [ 200, …(1) ], …(8) ]
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 129ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 132ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 137ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 401ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 605ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 648ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5059ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2035ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 14ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 71ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 7936ms
+   → expected +0 to be 2 // Object.is equality
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 7783ms
+   → expected +0 to be 2 // Object.is equality
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 178ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 201ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 7ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 99ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 25ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 2042ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 341ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 13580ms
+   → expected [ +0, 'done' ] to deeply equal [ 1, 'unsure' ]
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 266ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 43ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 89ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 159ms
+ ✓ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 18ms
+ × data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 13754ms
+   → expected [ +0, 'done' ] to deeply equal [ 1, 'unsure' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line
+AssertionError: expected [ { answer: 'done' }, …(1) ] to deeply equal [ { answer: 'done' }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "answer": "done",
+    },
+    {
+-     "answer": "already",
++     "answer": "done",
+    },
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:52:68
+     50|     const give = (reason: "spam" | "rules", end: Date | "until_lifted"…
+     51|       suspend(services, "s1", gone.accountId, { reason, until: end });
+     52|     expect([await give("spam", until), await give("spam", until)]).toE…
+       |                                                                    ^
+     53|     expect(await lines(gone.accountId)).toEqual([{ action: "suspend", …
+     54|     // Another reason or another end is another suspension.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT
+AssertionError: expected [ +0, 'done' ] to deeply equal [ 1, 'unsure' ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   "unsure",
++   0,
++   "done",
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/command.test.ts:247:60
+    245|         expect(output.stderr).toBe("");
+    246|       }
+    247|       expect([commits, JSON.parse(output!.stdout).answer]).toEqual([1,…
+       |                                                            ^
+    248|       await finished;
+    249|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended
+AssertionError: expected [ 'pending', [ 200, …(1) ], …(8) ] to deeply equal [ 'declined', [ 200, …(1) ], …(8) ]
+
+- Expected
++ Received
+
+  [
+-   "declined",
++   "pending",
+    [
+      200,
+-     "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"closed\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
++     "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    ],
+    [
+-     409,
+-     "[[],\"{\\\"error\\\":\\\"conflict\\\"}\"]",
++     200,
++     "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"cancelled\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    ],
+    [
+-     409,
+-     "[[],\"{\\\"error\\\":\\\"conflict\\\"}\"]",
++     200,
++     "[[1209600000],\"{\\\"id\\\":\\\"freq\\\",\\\"from\\\":\\\"acct\\\",\\\"to\\\":\\\"acct\\\",\\\"introPromptId\\\":\\\"new_here\\\",\\\"status\\\":\\\"cancelled\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    ],
+    [
+      200,
+-     "[[1209600000],\"{\\\"items\\\":[{\\\"id\\\":\\\"freq\\\",\\\"from\\\":\\\"acct\\\",\\\"to\\\":\\\"acct\\\",\\\"introPromptId\\\":\\\"new_here\\\",\\\"status\\\":\\\"declined\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}]}\"]",
++     "[[1209600000],\"{\\\"items\\\":[{\\\"id\\\":\\\"freq\\\",\\\"from\\\":\\\"acct\\\",\\\"to\\\":\\\"acct\\\",\\\"introPromptId\\\":\\\"new_here\\\",\\\"status\\\":\\\"cancelled\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}]}\"]",
+    ],
+    [
+      200,
+      "[[],\"{\\\"items\\\":[]}\"]",
+    ],
+    [
+      200,
+      "[[],\"{\\\"items\\\":[]}\"]",
+    ],
+    [
+-     404,
+-     "[[],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
++     200,
++     "[[],\"{\\\"accountId\\\":\\\"acct\\\",\\\"handle\\\":\\\"end_4\\\",\\\"interests\\\":[],\\\"languages\\\":[\\\"en\\\"]}\"]",
+    ],
+    [
+-     409,
+-     "[[],\"{\\\"error\\\":\\\"not_available\\\"}\"]",
++     201,
++     "[[60000],\"{\\\"kind\\\":\\\"practice\\\",\\\"language\\\":\\\"en\\\",\\\"promptId\\\":\\\"practice_short\\\",\\\"id\\\":\\\"treq\\\",\\\"requester\\\":\\\"acct\\\",\\\"recipient\\\":\\\"acct\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    ],
+    [
+-     404,
+-     "[[],\"{\\\"error\\\":\\\"not_found\\\"}\"]",
++     201,
++     "[[1209600000],\"{\\\"id\\\":\\\"freq\\\",\\\"from\\\":\\\"acct\\\",\\\"to\\\":\\\"acct\\\",\\\"introPromptId\\\":\\\"new_here\\\",\\\"status\\\":\\\"pending\\\",\\\"createdAt\\\":\\\"time\\\",\\\"expiresAt\\\":\\\"time\\\"}\"]",
+    ],
+  ]
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:99:38
+     97|       expect((await people.block(blocker, blockedView)).statusCode).to…
+     98|       await leaves[how](gone);
+     99|       expect(await seen(view, gone)).toEqual(await seen(blockedView, b…
+       |                                      ^
+    100|     });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+ FAIL  data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:158:74
+    156|     const { answer, at } = await byCommand(gone.accountId);
+    157|     expect(answer).toBe("done");
+    158|     await expect.poll(() => suspended.frames.length, { timeout: 5_000 …
+       |                                                                          ^
+    159|     await new Promise((resolve) => setTimeout(resolve, 300)); // nothi…
+    160|     expect(suspended.frames.map((one) => one.frame)).toEqual(blocked.f…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ data/t052-sp-o/head/projects/yaarian/services/backend/src/staff/decide.test.ts:158:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 25 passed (31)
+   Start at  09:29:06
+   Duration  38.83s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,92 @@
+{
+ "head": "6526c6aa72fd03f8497a26fc556c8168f584a650",
+ "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+ "verdict": "FAIL",
+ "summary": "FAIL. Opus, round 1, T-052 tests-speed. The longer limits, the row count and the changed helper are sound in the main. The two tests that try again are not: each throws away a try without looking at what it says, so a fault that the old test showed can pass (1760, 1761, both reproduced: old test red, new test green). Both repairs are a few lines in the test. Five minor findings. Clean runs: 81 of 81 tests in the eight changed files, and the 51 other files that use the helper; backend typecheck and lint of the changed files exit 0. The whole suite and GitHub were not run.",
+ "findings": [
+  {
+   "id": "F-T-052-1760",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/command.test.ts",
+   "line": 129,
+   "title": "The answer of a thrown-away try is never looked at, so a ban that says done and stored nothing passes",
+   "evidence": "[ordinary mistake] Breaks 'No assertion is dropped or made weaker' (build brief, How 3). The loops at lines 129 and 240 go again whenever the COMMIT was not reached; the answer of that try is dropped (the proxy loop checks only stderr). Fault oddDone (every second account gets done and nothing is stored), proxy test 'after': old red, new green. In 'says unsure' the first wrong done is also thrown away; that test is red only later, at the other person. Fault lateDone with a slow first decision, 'says unsure': old red, new green. The comment at line 114 names the wrong answer: a try whose time ran out answers busy or unsure (measured in runs 13 and 14), not not_stored. Limits of this proof: on a fast machine without a planted fault no try is thrown away; oddDone as planted is also red in other tests of command and decide (run 20). For lateDone the other reds of run 21 do not count as proof, since a slow first decision alone may cause them. Repair: in each thrown-away try expect busy or unsure, and correct the comment.",
+   "test": "plant.mjs + faults.sh, logs 11, 12, 13, 14, 20, 21 (PLANT=oddDone; PLANT=slowEnd,lateDone)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1761",
+   "severity": "MAJOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/calls-keyed-lockcall.test.ts",
+   "line": 158,
+   "title": "A try in which V's look waited for F is thrown away as saying nothing",
+   "evidence": "[ordinary mistake] Breaks 'still catches the fault it was written for' and 'No assertion is dropped or made weaker' (build brief). A try is dropped when V completed and F's revoke had already ended with 503. That is also exactly what is seen when V waits for F without a lock, so the comment 'Such a try says nothing' does not hold; up to four such tries pass. V's reply in a dropped try is not compared with the twin either. Fault waitFirst (V's first look waits, without a lock, until F's request is done): old red (friendBlocked 0), new green after 8.4 s. The same wait in every try, a lock on F's row and a lock on the parked mint's call are red in both. waitFirst is red in consent-s2a-locks H-2081c (run 20), so the whole suite still catches this one form, in a situation without a parked mint. Repair: drop a try only if an idle twin measured in the same try was slow as well, and compare V's reply with the twin before dropping it.",
+   "test": "plant.mjs + faults.sh, logs 11, 12, 13, 14, 20 (PLANT=waitFirst; waitAlways; lockMint; lockRow)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1762",
+   "severity": "MINOR",
+   "class": "regression",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/build.test.ts",
+   "line": 76,
+   "title": "After a failed build the clean-up hangs 15 minutes instead of 1",
+   "evidence": "[ordinary mistake] When build:server fails in beforeAll, admin was never connected. A query on a pg Client that was never connected waits for ever (never-connected.mjs: still waiting after 10 s), and SET statement_timeout cannot help since it never reaches the server. Log 18: old hook ended at its 60 s; the new hook, with its limit shortened to 75 s in my copy, hung to that limit. In the repository that is 15 minutes, half of the 30 minutes of the CI job. Still red, only late. Repair: ask admin only if it was connected.",
+   "test": "node plant.mjs broken-build, log 18; never-connected.mjs",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1763",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+   "line": 86,
+   "title": "Slow looks that read few table rows pass up to 2 s, and some looks are not counted",
+   "evidence": "[ordinary mistake] Old red, new green: one second of sleep in the read (1020 ms before), and a self-join over 3,000 rows taken once (639 ms before). A heavy look that begins with a comment is not counted: 5.9 million rows went unseen (green in the old test as well, just under 500 ms). The same holds by reading for a look that does not begin with SELECT or WITH, or names none of accounts, reports, blocks. The brief asks for rows instead of the clock, so the change itself is right; the 2 s limit of the program is in force (sleep of 3 s: busy, red). Repair: count every statement that is not BEGIN, COMMIT, ROLLBACK or SET, and count join rows too.",
+   "test": "plant.mjs + faults.sh, logs 11 to 15 (PLANT=sleep1; quadratic; sleep3; heavySeen; heavyComment)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1764",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/admission.test.ts",
+   "line": 135,
+   "title": "A slot given back 200 ms late now passes",
+   "evidence": "[ordinary mistake] Fault lateSlot: old red by its 15 s limit, new green after 29.7 s. A slot never given back is red (503) in both. The longer limit is what the brief allows; only the late return has no check of its own any more.",
+   "test": "plant.mjs + faults.sh, logs 16 and 17 (PLANT=lateSlot; noSlot)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1765",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+   "line": 41,
+   "title": "The comment promises that a lock never let go is a failure at 45 s, but the server ends it at 30 s and the test is green",
+   "evidence": "[ordinary mistake] Fault leak (a transaction of the app pool never ended): old red with 57014 at 12 s; in the new file the test itself is green after 30.1 s, because the server ends an idle transaction of the app pool at 30 s, and the file is red only by its afterAll limit of 15 s (which names no lock). A lock held 20 s is green (old: 57014). Repair: a limit under 30 s, for example 25 s, and a comment that says so.",
+   "test": "plant.mjs + faults.sh, logs 16 and 17 (PLANT=hold20; leak)",
+   "decision": null
+  },
+  {
+   "id": "F-T-052-1766",
+   "severity": "MINOR",
+   "class": "new",
+   "status": "open",
+   "file": "projects/yaarian/services/backend/src/build.test.ts",
+   "line": 82,
+   "title": "A clean-up that hangs 14 minutes can run into the 30 minutes of the CI job, which then names no reason",
+   "evidence": "[missing context] By reading only, not run: .github/workflows/yaarian.yml has timeout-minutes 30 for the whole job. If install, typecheck, lint and the other tests have used more than about 15 minutes, GitHub cancels the job before the hook or the server reports, so the log shows a cancelled job and not the DROP DATABASE; the end to end step does not run either. Otherwise the run is red with the right message.",
+   "test": "none (reading of the workflow file)",
+   "decision": null
+  }
+ ]
+}
