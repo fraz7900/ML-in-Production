@@ -109,27 +109,27 @@ export function otherFriend(friendship: FriendRow, id: string): string {
   return friendship.account_a === id ? friendship.account_b : friendship.account_a;
 }
 
-// The keyed pair request of design section 3: A shared and P shared (taken again, at once, if the caller already holds
-// them), then ONE plain statement for the friendship, both account statuses and the block. No account or friendship row
-// lock, so a friend's concurrent write to either never delays it. The membership key excludes block, unfriend, request
-// create and respond for the pair; the account status is read unlocked (a suspension slice takes A exclusive, OQ-6).
+// The keyed pair request of design section 3: check the friendship, take A shared and P shared, then repeat the
+// same plain check. No account or friendship row lock. The pair key excludes membership changes, and account
+// status changes take A exclusive.
 export async function keyedActiveFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
-  const initial = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [id]);
-  if (!initial || (initial.account_a !== me && initial.account_b !== me)) throw new HttpError(404, "not_found");
+  const initial = await checkedFriendship(db, id, me);
   await lockPairKeys(db, [initial.account_a, initial.account_b], "shared");
   return checkedFriendship(db, id, me);
 }
 
-// The one plain read and the checks of `keyedActiveFriendship`, for a caller that already holds the pair keys in the mode it needs
-// (a legacy consent OFF holds P exclusive and must not add a second, shared entry for the same key).
-export async function checkedFriendship(db: PoolClient, id: string, me: string): Promise<FriendRow> {
+// One unlocked check before the pair keys and a fresh check after them. The first refuses erased or ended pairs
+// before they can wait for erasure. Only the fresh check can authorize work under the keys.
+export async function checkedFriendship(db: Db, id: string, me: string): Promise<FriendRow> {
   const row = await one<FriendRow & { status_a: Account["status"]; status_b: Account["status"]; is_blocked: boolean }>(db, `
     SELECT f.*, a.status AS status_a, b.status AS status_b,
       EXISTS (SELECT 1 FROM blocks WHERE (blocker = f.account_a AND target = f.account_b)
         OR (blocker = f.account_b AND target = f.account_a)) AS is_blocked
-    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1
-  `, [id]);
-  const { status_a: statusA, status_b: statusB, is_blocked: isBlocked, ...friendship } = row!;
+    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b
+    WHERE f.id = $1 AND $2 IN (f.account_a, f.account_b)
+  `, [id, me]);
+  if (!row) throw new HttpError(404, "not_found");
+  const { status_a: statusA, status_b: statusB, is_blocked: isBlocked, ...friendship } = row;
   const [mine, theirs] = friendship.account_a === me ? [statusA, statusB] : [statusB, statusA];
   if (mine !== "active") throw new HttpError(401, "unauthorized");
   if (friendship.removed_at || isBlocked || theirs !== "active") throw new HttpError(404, "not_found");
