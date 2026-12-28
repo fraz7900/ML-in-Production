@@ -227,6 +227,42 @@ it.skipIf(skipDbTests).each(["40P01", "55P03", "23503", "line"])("handles %s aft
   expect((await step(p.id)).status).toBe(fault === "40P01" || fault === "55P03" ? "nothing_left" : "deleted_batch");
 });
 
+// Runs `act` with `body` at the start of every attempt's first DELETE; says how many attempts reached it.
+async function attempts(body: string, act: () => Promise<unknown>) {
+  await sql(`CREATE SEQUENCE s6c_tries; CREATE FUNCTION s6c_try() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN PERFORM nextval('s6c_tries'); ${body} RETURN NULL; END $$;
+    CREATE TRIGGER s6c_try BEFORE DELETE ON call_participants FOR EACH STATEMENT EXECUTE FUNCTION s6c_try()`);
+  try {
+    await act();
+    return Number((await sql("SELECT last_value FROM s6c_tries")).rows[0].last_value);
+  } finally {
+    await sql("DROP TRIGGER s6c_try ON call_participants; DROP FUNCTION s6c_try(); DROP SEQUENCE s6c_tries");
+  }
+}
+
+// F-T-052-1360: each report of a deleted call is written inside the step's one second. The sleep stands for many reports.
+it.skipIf(skipDbTests)("takes one call when a batch of 50 does not fit in its time", async () => {
+  const p = await pair(), ids = await seed(p, "ended", 50);
+  await removed(p.id, 49);
+  await line(-48);
+  await sql(`CREATE FUNCTION s6c_slow() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.03); RETURN NULL; END $$;
+    CREATE TRIGGER s6c_slow AFTER DELETE ON calls FOR EACH ROW EXECUTE FUNCTION s6c_slow()`);
+  try {
+    expect(await attempts("", () => expect(step(p.id)).resolves.toEqual({ status: "deleted_batch", deleted: 1 }))).toBe(2);
+    expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([49, 98, 50]);
+  } finally {
+    await sql("DROP TRIGGER s6c_slow ON calls; DROP FUNCTION s6c_slow()");
+  }
+});
+
+it.skipIf(skipDbTests)("does not try a smaller batch after another error", async () => {
+  const p = await pair(), ids = await seed(p, "ended", 2);
+  await removed(p.id, 49);
+  await line(-48);
+  expect(await attempts("RAISE SQLSTATE '22012';", () => expect(step(p.id)).rejects.toMatchObject({ code: "22012" }))).toBe(1);
+  expect((await snapshot(ids))[0]).toHaveLength(2);
+});
+
 it.skipIf(skipDbTests)("rechecks due before deleting any participant when the line changes during a lock wait", async () => {
   const p = await pair(), ids = await seed(p, "ended");
   await removed(p.id, 49);
