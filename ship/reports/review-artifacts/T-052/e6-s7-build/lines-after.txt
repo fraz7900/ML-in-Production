@@ -1,0 +1,1269 @@
+day 1: 95 95 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 1 rings 0
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h24"}]}
+day 1 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"}]}
+day 1 GET /v1/talk-requests -> 200 {"items":[]}
+day 1 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 1 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 1 GET /v1/account/status -> 200 {"status":"active"}
+day 1 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 1 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 1 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"}]}
+day 1 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 1 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 1 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 1 GET /v1/calls/call1 -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/call2 -> 200 {"id":"call2","friendshipId":"f(L,D)","caller":"L","callee":"D","state":"expired","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 204 
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 204 
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 1 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 1 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 1 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 1 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 1 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 1 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 1 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 1 POST /v1/calls/call1/token -> 403 {"error":"not_accepted"}
+day 1 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 409 {"error":"conflict"}
+day 1 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 POST /v1/calls/call2/token -> 403 {"error":"ring_expired"}
+day 1 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 409 {"error":"ring_expired"}
+day 1 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 409 {"error":"ring_expired"}
+day 1 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 1 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 1 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 1 POST /v1/blocks {"accountId":"G"} -> 204 
+day 1 rings 0
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"G"}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"G"}
+day 1 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h24"}]}
+day 1 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"}]}
+day 1 GET /v1/talk-requests -> 200 {"items":[]}
+day 1 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 1 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 1 GET /v1/account/status -> 200 {"status":"active"}
+day 1 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 1 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 1 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"}]}
+day 1 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 1 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 1 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 1 GET /v1/calls/call1 -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/call2 -> 200 {"id":"call2","friendshipId":"f(L,D)","caller":"L","callee":"D","state":"expired","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 rings 0
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"friend.request.updated","request":{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h0","expiresAt":"h-336"}}
+day 1 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h24"}]}
+day 1 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"}]}
+day 1 GET /v1/talk-requests -> 200 {"items":[]}
+day 1 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 1 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 1 GET /v1/account/status -> 200 {"status":"active"}
+day 1 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 1 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 1 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"}]}
+day 1 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 1 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 1 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 1 GET /v1/calls/call1 -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/call2 -> 200 {"id":"call2","friendshipId":"f(L,D)","caller":"L","callee":"D","state":"expired","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 204 
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 204 
+day 1 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 1 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 1 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 1 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 1 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 1 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 1 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 1 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 1 POST /v1/calls/call1/token -> 403 {"error":"not_accepted"}
+day 1 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 409 {"error":"conflict"}
+day 1 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 POST /v1/calls/call2/token -> 403 {"error":"ring_expired"}
+day 1 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 409 {"error":"ring_expired"}
+day 1 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 409 {"error":"ring_expired"}
+day 1 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 1 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 1 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 1 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 1 POST /v1/blocks {"accountId":"G"} -> 204 
+day 1 rings 0
+day 1 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"G"}
+day 1 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"G"}
+day 1 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h24"}]}
+day 1 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h24","expiresAt":"h-312"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h24","expiresAt":"h-312"}]}
+day 1 GET /v1/talk-requests -> 200 {"items":[]}
+day 1 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 1 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 1 GET /v1/account/status -> 200 {"status":"active"}
+day 1 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 1 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 1 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 1 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 1 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 1 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h24"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h24"}]}
+day 1 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 1 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 1 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 1 GET /v1/calls/call1 -> 200 {"id":"call1","friendshipId":"f(L,D)","caller":"D","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/call2 -> 200 {"id":"call2","friendshipId":"f(L,D)","caller":"L","callee":"D","state":"expired","createdAt":"h24","ringExpiresAt":"h24"}
+day 1 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h24","ringExpiresAt":"h24"}
+day 3: 89 89 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 3 rings 0
+day 3 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h72"}]}
+day 3 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"}]}
+day 3 GET /v1/talk-requests -> 200 {"items":[]}
+day 3 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 3 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 3 GET /v1/account/status -> 200 {"status":"active"}
+day 3 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 3 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 3 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"}]}
+day 3 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 3 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 3 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 3 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h72","ringExpiresAt":"h72"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 3 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 3 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 3 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 3 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 3 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 3 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 3 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"decline"} -> 409 {"error":"conflict"}
+day 3 POST /v1/friend-requests/r(L>F)/actions {"requestId":"r(L>F)","action":"cancel"} -> 409 {"error":"conflict"}
+day 3 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 3 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 3 POST /v1/blocks {"accountId":"G"} -> 204 
+day 3 rings 0
+day 3 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h72"}]}
+day 3 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"}]}
+day 3 GET /v1/talk-requests -> 200 {"items":[]}
+day 3 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 3 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 3 GET /v1/account/status -> 200 {"status":"active"}
+day 3 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 3 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 3 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"}]}
+day 3 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 3 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 3 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 3 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h72","ringExpiresAt":"h72"}
+day 3 rings 0
+day 3 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h72"}]}
+day 3 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"}]}
+day 3 GET /v1/talk-requests -> 200 {"items":[]}
+day 3 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 3 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 3 GET /v1/account/status -> 200 {"status":"active"}
+day 3 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 3 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 3 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"}]}
+day 3 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 3 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 3 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 3 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h72","ringExpiresAt":"h72"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 3 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 3 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 3 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 3 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 3 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 3 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 3 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 3 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 3 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 3 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"decline"} -> 409 {"error":"conflict"}
+day 3 POST /v1/friend-requests/r(L>F)/actions {"requestId":"r(L>F)","action":"cancel"} -> 409 {"error":"conflict"}
+day 3 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 3 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 3 POST /v1/blocks {"accountId":"G"} -> 204 
+day 3 rings 0
+day 3 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h72"}]}
+day 3 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h72","expiresAt":"h-264"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h72","expiresAt":"h-264"}]}
+day 3 GET /v1/talk-requests -> 200 {"items":[]}
+day 3 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 3 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 3 GET /v1/account/status -> 200 {"status":"active"}
+day 3 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 3 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 3 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 3 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 3 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 3 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h72"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h72"}]}
+day 3 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 3 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 3 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 3 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 3 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h72","ringExpiresAt":"h72"}
+day 15: 87 87 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 15 rings 0
+day 15 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h360"}]}
+day 15 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"}]}
+day 15 GET /v1/talk-requests -> 200 {"items":[]}
+day 15 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 15 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 15 GET /v1/account/status -> 200 {"status":"active"}
+day 15 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 15 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 15 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"}]}
+day 15 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 15 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 15 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 15 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h360","ringExpiresAt":"h360"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 15 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 15 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 15 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 15 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 15 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 15 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 15 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 15 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 15 POST /v1/blocks {"accountId":"G"} -> 204 
+day 15 rings 0
+day 15 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h360"}]}
+day 15 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"}]}
+day 15 GET /v1/talk-requests -> 200 {"items":[]}
+day 15 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 15 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 15 GET /v1/account/status -> 200 {"status":"active"}
+day 15 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 15 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 15 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"}]}
+day 15 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 15 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 15 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 15 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h360","ringExpiresAt":"h360"}
+day 15 rings 0
+day 15 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h360"}]}
+day 15 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"}]}
+day 15 GET /v1/talk-requests -> 200 {"items":[]}
+day 15 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 15 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 15 GET /v1/account/status -> 200 {"status":"active"}
+day 15 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 15 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 15 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"}]}
+day 15 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 15 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 15 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 15 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h360","ringExpiresAt":"h360"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 15 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 15 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 15 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 15 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 15 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 15 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 15 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 15 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 15 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 409 {"error":"conflict"}
+day 15 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 15 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 15 POST /v1/blocks {"accountId":"G"} -> 204 
+day 15 rings 0
+day 15 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h360"}]}
+day 15 GET /v1/friend-requests -> 200 {"items":[{"id":"r(L>H)","from":"L","to":"H","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(L>F)","from":"L","to":"F","introPromptId":"new_here","status":"declined","createdAt":"h360","expiresAt":"h24"},{"id":"r(E>L)","from":"E","to":"L","introPromptId":"new_here","status":"cancelled","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"C","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"G","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"},{"id":"<new id>","from":"L","to":"D","introPromptId":"new_here","status":"accepted","createdAt":"h360","expiresAt":"h24"}]}
+day 15 GET /v1/talk-requests -> 200 {"items":[]}
+day 15 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 15 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 15 GET /v1/account/status -> 200 {"status":"active"}
+day 15 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 15 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 15 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 15 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 15 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 15 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h360"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h360"}]}
+day 15 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 15 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 15 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 15 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 15 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h360","ringExpiresAt":"h360"}
+day 17: 87 87 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 17 rings 0
+day 17 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h408"}]}
+day 17 GET /v1/friend-requests -> 200 {"items":[]}
+day 17 GET /v1/talk-requests -> 200 {"items":[]}
+day 17 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 17 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 17 GET /v1/account/status -> 200 {"status":"active"}
+day 17 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 17 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 17 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"}]}
+day 17 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 17 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 17 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 17 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h408","ringExpiresAt":"h408"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 17 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 17 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 17 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 17 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 17 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 17 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 17 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 17 POST /v1/blocks {"accountId":"G"} -> 204 
+day 17 rings 0
+day 17 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h408"}]}
+day 17 GET /v1/friend-requests -> 200 {"items":[]}
+day 17 GET /v1/talk-requests -> 200 {"items":[]}
+day 17 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 17 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 17 GET /v1/account/status -> 200 {"status":"active"}
+day 17 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 17 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 17 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"}]}
+day 17 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 17 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 17 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 17 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h408","ringExpiresAt":"h408"}
+day 17 rings 0
+day 17 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h408"}]}
+day 17 GET /v1/friend-requests -> 200 {"items":[]}
+day 17 GET /v1/talk-requests -> 200 {"items":[]}
+day 17 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 17 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 17 GET /v1/account/status -> 200 {"status":"active"}
+day 17 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 17 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 17 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"}]}
+day 17 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 17 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 17 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 17 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h408","ringExpiresAt":"h408"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 17 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 17 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 17 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 17 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 17 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 17 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 17 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 17 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 17 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 17 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 17 POST /v1/blocks {"accountId":"G"} -> 204 
+day 17 rings 0
+day 17 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h408"}]}
+day 17 GET /v1/friend-requests -> 200 {"items":[]}
+day 17 GET /v1/talk-requests -> 200 {"items":[]}
+day 17 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 17 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 17 GET /v1/account/status -> 200 {"status":"active"}
+day 17 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 17 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 17 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 17 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 17 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 17 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h408"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h408"}]}
+day 17 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 17 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 17 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 17 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 17 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h408","ringExpiresAt":"h408"}
+day 27: 87 87 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 27 rings 0
+day 27 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h648"}]}
+day 27 GET /v1/friend-requests -> 200 {"items":[]}
+day 27 GET /v1/talk-requests -> 200 {"items":[]}
+day 27 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 27 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 27 GET /v1/account/status -> 200 {"status":"active"}
+day 27 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 27 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 27 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"}]}
+day 27 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 27 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 27 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 27 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h648","ringExpiresAt":"h648"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 27 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 27 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 27 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 27 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 27 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 27 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 27 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 27 POST /v1/blocks {"accountId":"G"} -> 204 
+day 27 rings 0
+day 27 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h648"}]}
+day 27 GET /v1/friend-requests -> 200 {"items":[]}
+day 27 GET /v1/talk-requests -> 200 {"items":[]}
+day 27 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 27 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 27 GET /v1/account/status -> 200 {"status":"active"}
+day 27 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 27 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 27 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"}]}
+day 27 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 27 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 27 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 27 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h648","ringExpiresAt":"h648"}
+day 27 rings 0
+day 27 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h648"}]}
+day 27 GET /v1/friend-requests -> 200 {"items":[]}
+day 27 GET /v1/talk-requests -> 200 {"items":[]}
+day 27 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 27 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 27 GET /v1/account/status -> 200 {"status":"active"}
+day 27 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 27 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 27 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"}]}
+day 27 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 27 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 27 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 27 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h648","ringExpiresAt":"h648"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 27 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 27 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 27 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 27 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 27 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 27 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 27 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 27 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 27 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 27 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 27 POST /v1/blocks {"accountId":"G"} -> 204 
+day 27 rings 0
+day 27 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h648"}]}
+day 27 GET /v1/friend-requests -> 200 {"items":[]}
+day 27 GET /v1/talk-requests -> 200 {"items":[]}
+day 27 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 27 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 27 GET /v1/account/status -> 200 {"status":"active"}
+day 27 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 27 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 27 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 27 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 27 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 27 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h648"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h648"}]}
+day 27 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 27 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 27 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 27 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 27 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h648","ringExpiresAt":"h648"}
+day 28: 87 87 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 28 rings 0
+day 28 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h672"}]}
+day 28 GET /v1/friend-requests -> 200 {"items":[]}
+day 28 GET /v1/talk-requests -> 200 {"items":[]}
+day 28 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 28 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 28 GET /v1/account/status -> 200 {"status":"active"}
+day 28 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 28 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 28 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"}]}
+day 28 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 28 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 28 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 28 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h672","ringExpiresAt":"h672"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 28 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 28 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 28 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 28 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 28 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 28 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 28 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 28 POST /v1/blocks {"accountId":"G"} -> 204 
+day 28 rings 0
+day 28 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h672"}]}
+day 28 GET /v1/friend-requests -> 200 {"items":[]}
+day 28 GET /v1/talk-requests -> 200 {"items":[]}
+day 28 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 28 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 28 GET /v1/account/status -> 200 {"status":"active"}
+day 28 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 28 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 28 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"}]}
+day 28 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 28 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 28 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 28 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h672","ringExpiresAt":"h672"}
+day 28 rings 0
+day 28 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h672"}]}
+day 28 GET /v1/friend-requests -> 200 {"items":[]}
+day 28 GET /v1/talk-requests -> 200 {"items":[]}
+day 28 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 28 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 28 GET /v1/account/status -> 200 {"status":"active"}
+day 28 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 28 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 28 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"}]}
+day 28 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 28 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 28 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 28 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h672","ringExpiresAt":"h672"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 28 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 28 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 28 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 28 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 28 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 28 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 28 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 28 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 28 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 28 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 28 POST /v1/blocks {"accountId":"G"} -> 204 
+day 28 rings 0
+day 28 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h672"}]}
+day 28 GET /v1/friend-requests -> 200 {"items":[]}
+day 28 GET /v1/talk-requests -> 200 {"items":[]}
+day 28 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 28 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 28 GET /v1/account/status -> 200 {"status":"active"}
+day 28 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 28 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 28 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 28 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 28 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 28 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h672"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h672"}]}
+day 28 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 28 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 28 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 28 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 28 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h672","ringExpiresAt":"h672"}
+day 30: 99 99 lines; 32 32 routes: GET /v1/account/status,GET /v1/calls/:callId,GET /v1/catalog,GET /v1/discovery,GET /v1/events,GET /v1/friend-requests,GET /v1/friendships,GET /v1/friendships/:id/call-consent,GET /v1/friendships/:id/messages,GET /v1/me/call-settings,GET /v1/me/practice,GET /v1/me/profile,GET /v1/profiles/:accountId,GET /v1/talk-requests,GET /v1/talk-requests/:id,GET /v2/friendships/:id/call-consent,GET /v3/friendships/:id/call-consent,POST /v1/blocks,POST /v1/calls,POST /v1/calls/:callId/actions,POST /v1/calls/:callId/token,POST /v1/friend-requests,POST /v1/friend-requests/:id/actions,POST /v1/friendships/:id/messages,POST /v1/reports,POST /v1/talk-requests,POST /v1/talk-requests/:id/actions,POST /v2/friendships/:id/call-consent/confirm,POST /v3/friendships/:id/call-consent/confirm,PUT /v1/friendships/:id/call-consent,PUT /v2/friendships/:id/call-consent,PUT /v3/friendships/:id/call-consent
+day 30 rings 0
+day 30 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h720"}]}
+day 30 GET /v1/friend-requests -> 200 {"items":[]}
+day 30 GET /v1/talk-requests -> 200 {"items":[]}
+day 30 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 30 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 30 GET /v1/account/status -> 200 {"status":"active"}
+day 30 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 30 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 30 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"}]}
+day 30 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 30 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 30 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 30 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h720","ringExpiresAt":"h720"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 30 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 30 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 30 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 30 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 30 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 30 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 30 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 30 POST /v1/blocks {"accountId":"D"} -> 204 
+day 30 POST /v1/blocks {"accountId":"E"} -> 204 
+day 30 POST /v1/blocks {"accountId":"F"} -> 204 
+day 30 POST /v1/blocks {"accountId":"G"} -> 204 
+day 30 POST /v1/blocks {"accountId":"H"} -> 204 
+day 30 rings 0
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"D"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"E"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"F"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"H"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"D"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"E"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"F"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"H"}
+day 30 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h720"}]}
+day 30 GET /v1/friend-requests -> 200 {"items":[]}
+day 30 GET /v1/talk-requests -> 200 {"items":[]}
+day 30 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 30 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 30 GET /v1/account/status -> 200 {"status":"active"}
+day 30 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 30 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 30 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"}]}
+day 30 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 30 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 30 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 30 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h720","ringExpiresAt":"h720"}
+day 30 rings 0
+day 30 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h720"}]}
+day 30 GET /v1/friend-requests -> 200 {"items":[]}
+day 30 GET /v1/talk-requests -> 200 {"items":[]}
+day 30 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 30 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 30 GET /v1/account/status -> 200 {"status":"active"}
+day 30 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 30 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 30 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"}]}
+day 30 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 30 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 30 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 30 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h720","ringExpiresAt":"h720"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"chat","messageId":"msg1"} -> 404 {"error":"not_found"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"call","callId":"call1"} -> 404 {"error":"not_found"}
+day 30 POST /v1/reports {"targetAccountId":"D","category":"harassment","context":"profile"} -> 204 
+day 30 POST /v1/friendships/f(L,D)/messages {"friendshipId":"f(L,D)","text":"late"} -> 404 {"error":"not_found"}
+day 30 PUT /v1/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 30 PUT /v2/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":false} -> 404 {"error":"not_found"}
+day 30 PUT /v3/friendships/f(L,D)/call-consent {"friendshipId":"f(L,D)","enabled":true,"writer":"<uuid>","writeSeq":1,"base":0,"era":1} -> 404 {"error":"not_found"}
+day 30 POST /v2/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 30 POST /v3/friendships/f(L,D)/call-consent/confirm {"receipt":"<receipt>"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls {"friendshipId":"f(L,D)"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/token -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/actions {"callId":"call1","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call1/actions {"callId":"call1","action":"end"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/token -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/actions {"callId":"call2","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/calls/call2/actions {"callId":"call2","action":"end"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"D","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"E","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests {"to":"F","introPromptId":"new_here"} -> 404 {"error":"not_found"}
+day 30 POST /v1/friend-requests/r(E>L)/actions {"requestId":"r(E>L)","action":"accept"} -> 404 {"error":"not_found"}
+day 30 POST /v1/talk-requests {"to":"D","language":"en","promptId":"new_here","idempotencyKey":"<uuid>"} -> 400 {"error":"invalid_request"}
+day 30 POST /v1/talk-requests/<new id>/actions {"requestId":"<new id>","action":"cancel"} -> 404 {"error":"not_found"}
+day 30 POST /v1/blocks {"accountId":"D"} -> 204 
+day 30 POST /v1/blocks {"accountId":"E"} -> 204 
+day 30 POST /v1/blocks {"accountId":"F"} -> 204 
+day 30 POST /v1/blocks {"accountId":"G"} -> 204 
+day 30 POST /v1/blocks {"accountId":"H"} -> 204 
+day 30 rings 0
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"D"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"E"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"F"}
+day 30 yaarian.v1 event {"v":1,"eventId":"<new id>","type":"block.applied","accountId":"H"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"D"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"E"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"F"}
+day 30 yaarian.v3 event {"v":3,"eventId":"<new id>","type":"block.applied","accountId":"H"}
+day 30 GET /v1/friendships -> 200 {"items":[{"id":"f(L,C)","friend":"C","friendHandle":"@C","since":"h720"}]}
+day 30 GET /v1/friend-requests -> 200 {"items":[]}
+day 30 GET /v1/talk-requests -> 200 {"items":[]}
+day 30 GET /v1/me/practice -> 200 {"state":"practice_off","requestsOn":true}
+day 30 GET /v1/me/profile -> 200 {"accountId":"L","handle":"@L","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/me/call-settings -> 200 {"receiveCalls":true,"quietHours":null,"revision":1}
+day 30 GET /v1/account/status -> 200 {"status":"active"}
+day 30 GET /v1/catalog -> 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]}
+day 30 GET /v1/discovery?languages=en&interests=chess -> 200 {"items":["{\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"]}"],"nextCursor":null}
+day 30 GET /v1/talk-requests/<new id> -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/D -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/E -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/F -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/G -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/H -> 404 {"error":"not_found"}
+day 30 GET /v1/profiles/C -> 200 {"accountId":"C","handle":"@C","interests":["chess"],"languages":["en"]}
+day 30 GET /v1/friendships/f(L,D)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,D)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/messages -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v2/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v3/friendships/f(L,G)/call-consent -> 404 {"error":"not_found"}
+day 30 GET /v1/friendships/f(L,C)/messages -> 200 {"items":[{"id":"other-msg10","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg11","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg12","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg13","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg14","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg15","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg16","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg17","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"},{"id":"other-msg18","friendshipId":"f(L,C)","from":"L","text":"hello","sentAt":"h720"},{"id":"other-msg19","friendshipId":"f(L,C)","from":"C","text":"hello","sentAt":"h720"}]}
+day 30 GET /v1/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true}
+day 30 GET /v2/friendships/f(L,C)/call-consent -> 200 {"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>"}
+day 30 GET /v3/friendships/f(L,C)/call-consent -> 200 {"offer":{"friendshipId":"f(L,C)","mine":true,"mutual":true,"warmedUp":true,"receipt":"<receipt>","era":1,"ownVersion":0},"high":0}
+day 30 GET /v1/calls/call1 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/call2 -> 404 {"error":"not_found"}
+day 30 GET /v1/calls/callC -> 200 {"id":"callC","friendshipId":"f(L,C)","caller":"C","callee":"L","state":"ended","createdAt":"h720","ringExpiresAt":"h720"}
