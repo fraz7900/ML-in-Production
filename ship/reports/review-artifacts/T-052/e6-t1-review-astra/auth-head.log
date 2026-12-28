@@ -1,0 +1,189 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/auth/suspended.test.ts (122 tests | 5 failed | 117 skipped) 1880ms
+   ↓ finds the 401 in reply.header("link", "https://example.org").code(401);
+   ↓ finds the 401 in if (error.status !== 401) return reply.code(401).send(body);
+   ↓ finds the 401 in throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized");
+   ↓ finds the 401 in return send("//x", 401); // why
+   ↓ has a case for every place that can answer 401
+   ❯ T-053 S1a a suspended person keeps the sign-in (requires compose) (117)
+     ↓ friends.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ friends.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ friends.ts#3 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ friends.ts#4 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ safety/routes.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ safety/routes.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ profiles.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ profiles.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ consent/routes.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ consent/routes.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ calls/routes.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ❯ calls/routes.ts#2 (5)
+       × answers for an account that is suspended at the second look 30ms
+       × answers for an account that is active again at the second look 17ms
+       × answers for an account that is not to be read at the second look 13ms
+       × answers for an account that is closed at the second look 15ms
+       × answers for an account that is signed out at the second look 19ms
+     ↓ calls/routes.ts#3 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ calls/terminal.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ rooms/routes.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/reads.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/routes.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/routes.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/accept.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/end.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ talk/accept.ts#2 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ calls/practice-start.ts#1 (5)
+       ↓ answers for an account that is suspended at the second look
+       ↓ answers for an account that is active again at the second look
+       ↓ answers for an account that is not to be read at the second look
+       ↓ answers for an account that is closed at the second look
+       ↓ answers for an account that is signed out at the second look
+     ↓ a suspended person (1)
+       ↓ may renew and sign out, and is told nothing else than that
+     ↓ a banned person (1)
+       ↓ may renew and sign out, and is told nothing else than that
+     ↓ answers 401 to a closed account, on renewal and sign-out too
+     ↓ answers 401 to a renewal of a suspended person when the session ends under it
+     ↓ answers 401 to a renewal of a suspended person when the session runs out under it
+     ↓ never takes the second look for a request that did not sign in
+     ↓ refuses a new socket with 403 and closes an open one, without ending the sign-in
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look
+ FAIL  src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look
+AssertionError: expected 'Error: unauthorized\n    at checkedFr…' to contain 'calls/routes.ts:498'
+
+- Expected
++ Received
+
+- calls/routes.ts:498
++ Error: unauthorized
++     at checkedFriendship (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/friends.ts:134:32)
++     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
++     at async /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/calls/routes.ts:528:7
++     at async snapshot (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/db.ts:359:12)
++     at async Object.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/calls/routes.ts:527:20)
++     at async around (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend/src/admission.ts:88:14)
+
+ ❯ src/auth/suspended.test.ts:233:35
+    231|         expect(hooks.happened()).toBe(true);
+    232|         // The reply came from this place: its line is in the stack of…
+    233|         expect(stacks.join("\n")).toContain(thrownBy ?? sites.get(site…
+       |                                   ^
+    234|       } finally {
+    235|         vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 117 skipped (122)
+   Start at  19:42:38
+   Duration  2.75s (tests 71%, transform 19%, import 10%)
+

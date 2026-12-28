@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/t1-ended-pair.test.ts (34 tests | 1 failed | 33 skipped) 1292ms
+   ❯ T1 open friendship routes (34)
+     ↓ answers with the same status and body for all unavailable friendships
+     × preserves accept replies after cancel, a live ring on a removed friendship, and block 445ms
+     ↓ chat GET waits for an open pair and skips the key for an ended pair
+     ↓ chat POST waits for an open pair and skips the key for an ended pair
+     ↓ v1 GET waits for an open pair and skips the key for an ended pair
+     ↓ v1 PUT waits for an open pair and skips the key for an ended pair
+     ↓ v2 GET waits for an open pair and skips the key for an ended pair
+     ↓ v2 PUT waits for an open pair and skips the key for an ended pair
+     ↓ v2 confirm waits for an open pair and skips the key for an ended pair
+     ↓ v3 GET waits for an open pair and skips the key for an ended pair
+     ↓ v3 PUT waits for an open pair and skips the key for an ended pair
+     ↓ v3 confirm waits for an open pair and skips the key for an ended pair
+     ↓ call create waits for an open pair and skips the key for an ended pair
+     ↓ call create skips the key when the pair ends during the media probe
+     ↓ chat GET answers 404 when its friendship vanishes during the wait
+     ↓ chat POST answers 404 when its friendship vanishes during the wait
+     ↓ v1 GET answers 404 when its friendship vanishes during the wait
+     ↓ v1 PUT answers 404 when its friendship vanishes during the wait
+     ↓ v2 GET answers 404 when its friendship vanishes during the wait
+     ↓ v2 PUT answers 404 when its friendship vanishes during the wait
+     ↓ v2 confirm answers 404 when its friendship vanishes during the wait
+     ↓ v3 GET answers 404 when its friendship vanishes during the wait
+     ↓ v3 PUT answers 404 when its friendship vanishes during the wait
+     ↓ v3 confirm answers 404 when its friendship vanishes during the wait
+     ↓ call create answers 404 when its friendship vanishes during the wait
+     ↓ v1 GET answers 404 when S4 clears consent during the wait
+     ↓ v1 PUT answers 404 when S4 clears consent during the wait
+     ↓ v2 GET answers 404 when S4 clears consent during the wait
+     ↓ v2 PUT answers 404 when S4 clears consent during the wait
+     ↓ v2 confirm answers 404 when S4 clears consent during the wait
+     ↓ v3 GET answers 404 when S4 clears consent during the wait
+     ↓ v3 PUT answers 404 when S4 clears consent during the wait
+     ↓ v3 confirm answers 404 when S4 clears consent during the wait
+     ↓ accept answers 404 when the call vanishes during the wait
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 skipped (34)
+   Start at  19:39:14
+   Duration  2.13s (tests 63%, transform 24%, import 12%)
+
+
+stderr | src/t1-ended-pair.test.ts
+LOADED action calls/routes.ts
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/t1-ended-pair.test.ts > T1 open friendship routes > preserves accept replies after cancel, a live ring on a removed friendship, and block
+AssertionError: expected [ { end: 'cancel', …(1) }, …(2) ] to match object [ { end: 'cancel', …(1) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -7,12 +7,12 @@
+      ],
+    },
+    {
+      "end": "live call, closed pair",
+      "reply": [
+-       409,
+-       "{\"error\":\"not_accepted\"}",
++       404,
++       "{\"error\":\"not_found\"}",
+      ],
+    },
+    {
+      "end": "block",
+      "reply": [
+
+ ❯ src/t1-ended-pair.test.ts:111:21
+    109|     }
+    110|     await save("accept-replies", replies);
+    111|     expect(replies).toMatchObject([
+       |                     ^
+    112|       { end: "cancel", reply: [409, '{"error":"conflict"}'] },
+    113|       { end: "live call, closed pair", reply: [409, '{"error":"not_acc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

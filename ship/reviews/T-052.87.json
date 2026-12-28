@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "8db07ae89f347a52a39a858c05a3db571eba9e9b",
+  "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ac69598e-a3a4-47bd-b0be-0477207d2a6e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/consent/confirmation.ts",
+    "projects/yaarian/services/backend/src/consent/facts.ts",
+    "projects/yaarian/services/backend/src/consent/off.ts",
+    "projects/yaarian/services/backend/src/consent/ordering.ts",
+    "projects/yaarian/services/backend/src/consent/routes.ts",
+    "projects/yaarian/services/backend/src/consent/v3.ts"
+  ],
+  "written_at": "2026-12-28T00:45:39.155349+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "8db07ae89f347a52a39a858c05a3db571eba9e9b",
+    "base": "27f2f4440073a7f1bb05e019b8bc930d3cbaa705",
+    "verdict": "FAIL",
+    "summary": "FAIL. T-052 E6 T1, round 1 full, review-astra-codex-personal. New MAJOR 1000 lets the vanishing-call test pass on a ring delivery wait even when the missing-row guard is removed. Pre-existing MAJOR 1001 returns 409 during a second wait after a live call becomes terminal and is deleted. MINOR 1002 loses the missing-owner diagnostic. F-T-052-961 reproduced separately, already recorded by the orchestrator. Removing the duplicate snapshot check passed its five cases and four T1 checks in memory. The 83 scoped files had 1,255 tests pass and three skip. Typecheck, lint and lock scans passed. All 88 response comparisons matched base, with no new timing signal observed. See review.md and logs in data/t052-t1-a.",
+    "findings": [
+      {
+        "id": "F-T-052-1000",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/t1-ended-pair.test.ts",
+        "line": 197,
+        "title": "The vanishing-call test can pass before accept even reads the call",
+        "evidence": "[ordinary mistake] T1 point 5 requires the request to wait on the real lock. friendCall queues deliverRing and whileHeld accepts any waiter on the holder PID. schedule.log shows the job waits and the holder commits before the action reads. Removing the live viewer missing-row branch passed the unchanged test (gone.log). Letting the ring delivery finish first made that fault fail with 409 instead of 404 (drained.log). Fence delivery or observe the action connection itself. In verify.mjs a signal from Delivery.voip for that callee replaces the delay. This passes on the head and fails with the fault (held.log, held-bad.log).",
+        "test": "From projects/yaarian/services/backend run node ../../../../data/t052-t1-a/run.mjs gone schedule drained and bash ../../../../data/t052-t1-a/verify.sh",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1001",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 663,
+        "title": "The final terminal read returns 409 when the call vanishes during its row wait",
+        "evidence": "[ordinary mistake] T1 point 2 and the 18:24 decision require 404 if the row goes away after a wait. An accept sees a ring, waits on the pair key, then sees a cancelled call. After the keyed transaction releases the pair, deletion under the exclusive key holds the row while terminalAction waits FOR UPDATE. Once deletion commits, terminalAction returns undefined and line 663 sends 409 conflict. terminal.log and terminalBase.log show both waits and the same failure. This simulates deletion with SQL. A retained cancelled call must keep 409. Changing only the empty final result to 404 in that fallback alongside the snapshot proposal passed all six targeted cases (candidate.log).",
+        "test": "From projects/yaarian/services/backend run node ../../../../data/t052-t1-a/run.mjs terminal terminalBase",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-1002",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/consent/ordering.ts",
+        "line": 50,
+        "title": "Missing consent owner on an open friendship loses its diagnostic",
+        "evidence": "[ordinary mistake] Migration 018 seeds both owners, and legitimate pair erasure cannot remove one under the shared pair key on an open friendship. With one owner deliberately removed in SQL, chat still returns 200. The v3 GET and PUT change from 500 to ordinary 404 with no distinct operator code. The 404 agrees with T1 point 2. Consider retaining an internal diagnostic for this broken invariant. No normal writer causing it found.",
+        "test": "From projects/yaarian/services/backend run node ../../../../data/t052-t1-a/run.mjs prior extra and compare OWNER lines in prior.log and extra.log",
+        "decision": null
+      }
+    ]
+  }
+}

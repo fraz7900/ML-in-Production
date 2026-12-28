@@ -1,0 +1,118 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed | 15 skipped) 38ms
+   × keeps migrations inside the active schema 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps migrations inside the active schema
+AssertionError: 042_erase_ground.sql: extend the map before using another schema: expected ' \n \n\n \n \nALTER TABLE accounts AD…' not to match /\b(?:create|alter)\s+(?:(?:global|lo…/i
+
+- Expected:
+/\b(?:create|alter)\s+(?:(?:global|local|temp|temporary|unlogged|foreign|unique)\s+)*(?:table|materialized\s+view|view|sequence|statistics|index)\s+(?:(?:if\s+(?:not\s+)?exists|only|concurrently)\s+)*(?:"(?:[^"]|"")*"|[\w$]+)\s*\.\s*(?:"(?:[^"]|"")*"|[\w$]+)/i
+
++ Received:
+" 
+ 
+
+ 
+ 
+ALTER TABLE accounts ADD COLUMN barred_at timestamptz;
+UPDATE accounts SET barred_at = clock_timestamp() WHERE status IN ('suspended', 'banned') AND barred_at IS NULL;
+
+ 
+ 
+ 
+CREATE FUNCTION set_account_barred_at() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status IN ('suspended', 'banned') THEN
+      NEW.barred_at := COALESCE(NEW.barred_at, clock_timestamp());
+    ELSE
+      NEW.barred_at := NULL;
+    END IF;
+  ELSIF OLD.status = 'active' AND NEW.status IN ('suspended', 'banned') THEN
+    NEW.barred_at := clock_timestamp();
+  ELSIF NEW.status = 'active' THEN
+    NEW.barred_at := NULL;
+  ELSE
+    NEW.barred_at := OLD.barred_at;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER accounts_set_barred_at
+  BEFORE INSERT OR UPDATE OF status, barred_at ON accounts
+  FOR EACH ROW EXECUTE FUNCTION set_account_barred_at();
+
+ 
+CREATE TABLE erase_line (
+  id int PRIMARY KEY CHECK (id = 1),
+  line timestamptz NOT NULL
+);
+INSERT INTO erase_line (id, line) VALUES (1, statement_timestamp() - interval '48 hours');
+
+ 
+ALTER TABLE friendships ADD COLUMN chat_erased_at timestamptz;
+
+ 
+UPDATE reports SET evidence_text = messages.text, evidence_sent_at = messages.sent_at
+  FROM messages
+  WHERE messages.id = reports.message_id
+    AND (reports.evidence_text IS NULL OR reports.evidence_sent_at IS NULL);
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM reports
+    WHERE message_id IS NOT NULL AND (evidence_text IS NULL OR evidence_sent_at IS NULL)
+  ) THEN
+    RAISE EXCEPTION 'reports exist with message_id and no evidence copy';
+  END IF;
+END $$;
+
+ALTER TABLE reports DROP CONSTRAINT reports_message_id_fkey;
+
+ 
+CREATE INDEX calls_friendship_id ON calls (friendship_id) WHERE friendship_id IS NOT NULL;
+CREATE INDEX friendships_account_a ON friendships (account_a);
+CREATE INDEX friendships_account_b ON friendships (account_b);
+CREATE INDEX friendships_pending_chat_erase ON friendships (removed_at)
+  WHERE removed_at IS NOT NULL AND chat_erased_at IS NULL;
+
+ 
+ALTER TABLE messages ALTER COLUMN text SET STATISTICS 0;
+ALTER TABLE accounts ALTER COLUMN handle SET STATISTICS 0;
+ALTER TABLE accounts ALTER COLUMN bio SET STATISTICS 0;
+ALTER TABLE accounts ALTER COLUMN install_hash SET STATISTICS 0;
+ALTER TABLE reports ALTER COLUMN text SET STATISTICS 0;
+ALTER TABLE reports ALTER COLUMN evidence_text SET STATISTICS 0;
+ALTER TABLE reports ALTER COLUMN note SET STATISTICS 0;
+ALTER TABLE reports ALTER COLUMN bio SET STATISTICS 0;
+ALTER TABLE sessions ALTER COLUMN token_hash SET STATISTICS 0;
+ALTER TABLE invitations ALTER COLUMN code_hash SET STATISTICS 0;
+ALTER TABLE account_erasures ALTER COLUMN sign_in_hash SET STATISTICS 0;
+ALTER TABLE calls ALTER COLUMN accept_session_digest SET STATISTICS 0;
+ALTER INDEX accounts_handle ALTER COLUMN 1 SET STATISTICS 0;
+
+ALTER TABLE ONLY \"public\".\"accounts\" ADD COLUMN fault text;
+"
+
+ ❯ src/safety/erase/map.test.ts:97:76
+     95|   for (const file of await migrationFiles(migrations)) {
+     96|     const sql = (await readFile(new URL(file, migrations), "utf8")).re…
+     97|     expect(sql, `${file}: extend the map before using another schema`)…
+       |                                                                            ^
+     98|     expect(sql, `${file}: extend the map before using another schema`)…
+     99|       /\bcreate\s+schema\b|\bset\s+(?:(?:local|session)\s+)?(?:"?searc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  19:37:32
+   Duration  1.80s (transform 56%, import 41%, tests 2%, worker 1%)
+

@@ -1,0 +1,263 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/calls-end-races.test.ts (28 tests) 54527ms
+   ✓ T-041 S5 a block and the loop beside the other writers (requires compose) (28)
+     ✓ counts a deadlock made on purpose 1024ms
+     ✓ a block beside a hang-up: one end, one event for each person, no deadlock 957ms
+     ✓ a block beside an accept: one end, one event for each person, no deadlock 2931ms
+     ✓ a block beside the ring sweep: one end, one event for each person, no deadlock 2592ms
+     ✓ a block beside the clean-up pass: one end, one event for each person, no deadlock 1160ms
+     ✓ a block beside a third person's call: one end, one event for each person, no deadlock 6559ms
+     ✓ the loop beside a hang-up: one end, one event for each person, no deadlock 767ms
+     ✓ the loop beside an accept: one end, one event for each person, no deadlock 2537ms
+     ✓ the loop beside the ring sweep: one end, one event for each person, no deadlock 2388ms
+     ✓ the loop beside the clean-up pass: one end, one event for each person, no deadlock 1126ms
+     ✓ the loop beside a third person's call: one end, one event for each person, no deadlock 3897ms
+     ✓ the loop beside a block: one end, one event for each person, no deadlock 569ms
+     ✓ the loop beside the 30-second loop: one end, one event for each person, no deadlock 603ms
+     ✓ the closing beside a hang-up: one end, one event for each person, no deadlock 1601ms
+     ✓ the closing beside an accept: one end, one event for each person, no deadlock 4549ms
+     ✓ the closing beside the ring sweep: one end, one event for each person, no deadlock 3722ms
+     ✓ the closing beside the clean-up pass: one end, one event for each person, no deadlock 1879ms
+     ✓ the closing beside a third person's call: one end, one event for each person, no deadlock 6494ms
+     ✓ the closing beside a block: one end, one event for each person, no deadlock 1590ms
+     ✓ the closing beside the 30-second loop: one end, one event for each person, no deadlock 1673ms
+     ✓ the closing beside a second registration of the same phone: one end, one event for each person, no deadlock 1697ms
+     ✓ the closing beside the must-end loop: one end, one event for each person, no deadlock 1803ms
+ ✓ src/calls-keyed-lockcall.test.ts (20 tests) 38978ms
+   ✓ T-029 S3a keyed lockCall (requires compose; YAARIAN_DB_TESTS=0 skips) (20)
+     ✓ H-2044 (v3): V is OFF toward F, F's revoke and F's G-F mint are parked (7)
+       ✓ V's v3 GET completes at its own commit, equal to its idle twin 7137ms
+       ✓ V's block of F completes while F's G-F mint is parked under lockCall (no account FOR UPDATE; red with main's lockCall) 2596ms
+       ✓ (ii) F's own call-settings PUT completes while F's mint is parked 2768ms
+       ✓ (iii) V's chat to F completes while F's mint is parked, with its idle twin's status 3002ms
+       ✓ a FOR UPDATE probe on F's and G's account rows is granted while F's mint is parked (no account row lock, S5c) 2639ms
+       ✓ positive control: F's parked mint holds its call row, so the same probe on the call row fails with 55P03 2506ms
+       ✓ positive control: a conflicting lock held by F's side makes V wait 4522ms
+     ✓ a membership holder (P exclusive) that then locks the call row does not deadlock with a mint 1036ms
+     ✓ a POST parked at its calls INSERT leaves both account rows free and holds the pair's call key 717ms
+     ✓ join-check re-entry: lockCall under the pair keys and call FU prelock is granted while a mint is queued behind it 871ms
+     ✓ H-150: GET call is a projection (4)
+       ✓ completes while F's live-call mutation (a mint inside its RPC) holds the call, equal to its idle twin 1629ms
+       ✓ projects expired for a stale ringing row and writes nothing 1302ms
+       ✓ projects ended for an accepted call past its deadline and writes nothing (the sweep persists it) 452ms
+       ✓ positive control: a mutation of the same call (V's hang-up) waits for F's mint 678ms
+     ✓ H-111: cleanRoom is parked at close (4)
+       ✓ F's GET call completes 411ms
+       ✓ V's chat completes 450ms
+       ✓ a V-F block completes 564ms
+       ✓ a repeated end waiting for cleanRoom holds no key: a V-F block completes behind it 680ms
+     ✓ H-102c: V's mint holds the call and F's OFF waits; the call stays accepted and a later mint is refused 2588ms
+     ✓ P-deadlock (D-215): F's replacing POST queues behind V's parked mint of the pair's accepted call, and neither deadlocks 554ms
+ ✓ src/calls-held-row.test.ts (23 tests) 25044ms
+   ✓ T-041 S5c2 a block and a held call row (requires compose) (23)
+     ✓ a block beside the ring sweep, which has written the row and not committed: one ending 693ms
+     ✓ a block beside a hang-up that waits for the held row: the hang-up's ending, one only 465ms
+     ✓ a held row: the block is stored and says nothing to the other; then an accepted call reads as a hang-up 657ms
+     ✓ a held row: the block is stored and says nothing to the other; then a ring blocked by its caller reads as a cancel 544ms
+     ✓ a held row: the block is stored and says nothing to the other; then a ring blocked by its callee reads as a decline 525ms
+     ✓ [needs S5b] after the block the token is refused while the row is held, and so is the accept 560ms
+     ✓ test 9a: a block while a repair holds the row is stored at once, and the loop ends the call afterwards 5110ms
+     ✓ test 9b: a block behind the other's waiting hang-up gets through, as the repair lets go before DeleteRoom 5082ms
+     ✓ no time left (a ringing call): nothing asked, no attempt, a pause 373ms
+     ✓ does not ask for DeleteRoom when the database's reply is 600 ms late 4273ms
+     ✓ does not ask for DeleteRoom when the signing is 600 ms late 3999ms
+ ✓ src/calls-closing.test.ts (16 tests) 17222ms
+   ✓ T-041 S5c3 the closing of an account ends its call (requires compose) (16)
+     ✓ ends a ringing friend call, by the caller as that person's own act, told to the other person only 1162ms
+     ✓ ends a ringing friend call, by the callee as that person's own act, told to the other person only 974ms
+     ✓ ends an accepted friend call, by the caller as that person's own act, told to the other person only 1010ms
+     ✓ ends an accepted friend call, by the callee as that person's own act, told to the other person only 1038ms
+     ✓ ends a practice call, by the caller as that person's own act, told to the other person only 804ms
+     ✓ ends a practice call, by the callee as that person's own act, told to the other person only 766ms
+     ✓ expires a ring that ran out, and pushes no missed call to a closed callee 936ms
+     ✓ pushes one missed call to the callee of a closed caller whose ring ran out 929ms
+     ✓ pushes no missed call to a closed callee when the sweep expires the held row later 838ms
+     ✓ still pushes a missed call exactly once when nobody is closed 789ms
+     ✓ still pushes the missed call to a suspended callee 786ms
+     ✓ pushes the missed call while the requests' pool is used up, and none to a closed callee 2203ms
+     ✓ takes the call's row only after the friend requests are ended 562ms
+     ✓ does not wait for a held call row, and the loop ends that call 835ms
+     ✓ leaves the call as it was when the handle of the new account is taken 847ms
+     ✓ leaves the call as it was, and tells nobody, when the commit fails after the call was ended 1161ms
+ ✓ src/calls-off.test.ts (21 tests) 25070ms
+   ✓ T-051 J2a friend calls switched off (requires compose) (15)
+     ✓ refuses a new call with one answer and the same statements for every id, before anything about a pair 1450ms
+     ✓ refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 498ms
+     ✓ makes no room for an accepted call whose room is still missing 316ms
+     ✓ ends friend calls in the loop when they are off, and leaves practice, which is on 441ms
+     ✓ ends practice calls in the loop when practice is off, and leaves friend calls, which are on 301ms
+     ✓ has a script that reaches a room, a token and a ring while calls are on 5056ms
+     ✓ leads from no route to a room, a token or a ring with both kinds off 4143ms
+     ✓ gives a practice call its room, its token and its join while friend calls are off 303ms
+     ✓ accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 2055ms
+   ✓ T-051 J2a: the friend-calls setting (6)
+     ✓ stops the start of staging with a fixed code when unsaid 3151ms
+     ✓ stops the start of production with a fixed code when unsaid 3339ms
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:219011) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/calls-end-twin.test.ts (17 tests) 20665ms
+   ✓ T-041 S5a twin: a block reads like an ordinary end (requires compose) (17)
+     ✓ friend ringing, the caller cancels or blocks: the other person gets the same 1140ms
+     ✓ friend ringing, the callee declines or blocks: the other person gets the same 1313ms
+     ✓ friend call, the caller hangs up or blocks: the other person gets the same 1084ms
+     ✓ friend call, the callee hangs up or blocks: the other person gets the same 1122ms
+     ✓ practice call, the caller hangs up or blocks: the other person gets the same 753ms
+     ✓ practice call, the callee hangs up or blocks: the other person gets the same 564ms
+     ✓ friend ringing, the caller cancels or closes the account: the other person gets the same 1477ms
+     ✓ friend ringing, the callee declines or closes the account: the other person gets the same 1443ms
+     ✓ friend call, the caller hangs up or closes the account: the other person gets the same 1217ms
+     ✓ friend call, the callee hangs up or closes the account: the other person gets the same 1320ms
+     ✓ practice call, the caller hangs up or closes the account: the other person gets the same 836ms
+     ✓ practice call, the callee hangs up or closes the account: the other person gets the same 976ms
+     ✓ practice call with the blocker's open friend request: the block also shows it as cancelled 731ms
+     ✓ practice call with the other person's open friend request: the block also shows it as declined 761ms
+     ✓ a ring that runs out as the caller blocks reads like one that runs out by itself 2302ms
+     ✓ a ring that runs out as the callee blocks reads like one that runs out by itself 2264ms
+ ✓ src/calls-must-end-app.test.ts (4 tests) 14868ms
+   ✓ T-041 S5c1 the loop in the app (requires compose) (4)
+     ✓ the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12261ms
+     ✓ a close of the app waits for the loop's pass that is under way 1146ms
+ ✓ src/calls-must-end.test.ts (38 tests) 12288ms
+   ✓ T-041 S5c1 the loop ends what may not go on (requires compose) (38)
+     ✓ a ring ends when the callee blocked: declined 390ms
+     ✓ calls that may go on stay: no consent, no friendship, a past or other restriction, blocks of other people 409ms
+     ✓ a held row is skipped without a failure, the next one ends in the same pass, and the held one comes again 354ms
+     ✓ one pass ends 51 calls, over three pages, with one connection at a time 1650ms
+     ✓ a failing call and a held row are tried once in a pass and keep nobody out 1213ms
+     ✓ 25 calls that fail do not keep a 26th out of their pass, and the next pass starts at the beginning 1214ms
+     ✓ a stop between two pages ends the pass with no further call 936ms
+     ✓ a database that is down between two pages ends the pass with no further call 995ms
+     ✓ with LiveKit silent a pass ends, also for a call whose time is over and a ring that ran out 309ms
+ ✓ src/rooms-s4.test.ts (13 tests) 8622ms
+   ✓ T-029 S4 rooms (requires compose; YAARIAN_DB_TESTS=0 skips) (13)
+     ✓ mint: the probe RPC runs before the locks (parked probe holds nothing) (4)
+       ✓ V's chat to F completes while F's mint is parked in its probe 737ms
+       ✓ V's report of F completes while F's mint is parked in its probe 491ms
+       ✓ V's block of F completes while F's mint is parked in its probe 399ms
+       ✓ F's own call-settings PUT completes while F's mint is parked in its probe 417ms
+     ✓ mint: one-step decision with a recheck of the snapshot the probe was taken against (3)
+       ✓ a generation rotated while the probe is parked is rechecked: one retry from the probe, then a token for the new room 464ms
+       ✓ a generation that moves again on the retry is refused with 503 internal and no token 344ms
+       ✓ a call ended while the probe is parked is refused (403) without a second probe 386ms
+     ✓ join check: the prelock is A S, P S, the call FOR UPDATE (no account row lock) (4)
+       ✓ F's own call-settings PUT completes while the join check is parked after its prelock 385ms
+       ✓ a FOR UPDATE probe on both account rows is granted while the join check is parked, and fails on the call row 449ms
+       ✓ H-102d: the join allow holds the call, F's OFF waits; the call stays accepted and no join is allowed after the OFF commits 2400ms
+ ✓ src/calls-end.test.ts (25 tests) 6474ms
+   ✓ T-041 S5a one way to end a call (requires compose) (25)
+     ✓ closeRoom: a accepted call keeps its clean-up record, and only `now` closes behind the commit 316ms
+     ✓ cancel of a ring that runs out under the request still answers 409 ring_expired 1216ms
+     ✓ decline of a ring that runs out under the request still answers 409 ring_expired 1219ms
+ ✓ src/rooms-s4-refusal.test.ts (3 tests) 7541ms
+   ✓ T-029 S4 mint refusal before the probe and the locks (3)
+     ✓ 1821/1843: an already-OFF requester gets the idle 403 with no probe even if the generation rotates 1648ms
+     ✓ 1822: an already-OFF requester does not wait on the friend's parked v3 revoke 4093ms
+     ✓ 1843: a mint refused because the pair is blocked makes no probe call 1798ms
+ ✓ src/calls-s3a-round1.test.ts (5 tests) 7004ms
+   ✓ 1641 first mint and create must serialize without deadlock 1497ms
+   ✓ 1641 first mint and report must serialize without deadlock 1665ms
+   ✓ 1641 first mint and join must serialize without deadlock 1297ms
+   ✓ 1641 first mint and end must serialize without deadlock 1180ms
+   ✓ 1643 socket ring authorization holds A,A,P before waiting on the recipient session 1363ms
+ ✓ src/calls-keyed-create.test.ts (6 tests) 4969ms
+   ✓ T-029 S3b keyed call creation (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     ✓ H-110: F's POST call with a previous accepted call, parked inside the occupied RPC (3)
+       ✓ V's chat to F completes 456ms
+       ✓ V's report of F completes 371ms
+       ✓ V's block of F completes 400ms
+     ✓ H-102a: creation holds C X and F's OFF is parked behind it (1)
+       ✓ the OFF commits after the call row exists, and the call stays live (an OFF never ends a call) 2218ms
+ ✓ src/calls-end-neutral.test.ts (16 tests) 8180ms
+   ✓ T-041 S5b: a token and an accept say no more than an ordinary end (requires compose) (16)
+     ✓ 5: while the call lives, every cause refuses the token with one and the same reply 1314ms
+     ✓ 5: while it rings, every cause refuses the accept with one and the same reply 1383ms
+     ✓ 5: the callee's own setting stays named at the accept: receiving_off 400ms
+     ✓ 5: before the first reading, the friend's suspension reads not_accepted 336ms
+     ✓ 5: before the reading under the locks, own suspension reads suspended 381ms
+     ✓ 5: before the reading under the locks, the friend's suspension reads not_accepted 308ms
+     ✓ 4: after a hang-up the event arrives and the token answers while the clean-up is still held 469ms
+     ✓ 4: after a block the event arrives and the token answers while the clean-up is still held 424ms
+ ✓ src/rooms-kind.test.ts (50 tests) 6313ms
+   ✓ T-041 S4b: token and join check by the kind of the call (50)
+     ✓ S4b-1: the caller and the accepting session get a token, and both joins stay 321ms
+     ✓ S4b-6: every refusal of an ended call runs the same statements and waits for nothing, whoever asks 1095ms
+     ✓ S4b-6: a running call refuses for the other person's state along one path, without a wait 419ms
+ ✓ src/call-refs-reports.test.ts (11 tests) 5181ms
+   ✓ T-029 S5a report path and call_refs (requires compose; YAARIAN_DB_TESTS=0 skips) (11)
+     ✓ H-104: F's call report is parked after its INSERT (its foreign keys are held) (1)
+       ✓ V's GET call and V's token both complete, and equal their idle twins 669ms
+     ✓ report FK (2)
+       ✓ does not wait on the call row's FOR UPDATE: the report of a call held by a mint, action or cleanup completes 323ms
+     ✓ party check (preserved) (4)
+       ✓ accepts a call of the pair from either party, and stores the report against it 320ms
+       ✓ refuses 404 a call of another pair, and an unknown call id, and stores nothing 345ms
+       ✓ refuses a third account's report of a pair's call even when it is a friend of both 330ms
+     ✓ no account row lock (4)
+       ✓ a report parked before its INSERT leaves both account rows free for FOR UPDATE NOWAIT 331ms
+       ✓ an ascending A(x) exclusive holder that goes on to the higher account key does not deadlock with a report by the higher account 392ms
+ ✓ src/calls-kind.test.ts (15 tests) 4994ms
+   ✓ T-041 S3b: practice and friend calls (12)
+     ✓ one maintenance pass ends an open call, one without a planned end and a later due call, then goes on (F-T-041-642, 663) 1364ms
+     ✓ ends practice calls by planned end (time_up) and by block (blocked), freeing both people 621ms
+     ✓ keeps friend call replies and DB rows unchanged (ended_at/end_kind NULL) 364ms
+ ✓ src/call-refs-migration.test.ts (2 tests) 4989ms
+   ✓ call_refs migration (2)
+     ✓ backfills one row per existing call, writes one per later call, and re-points reports.call_id 3374ms
+     ✓ is a plain table of ids with no other column (nothing to update, so nothing to lock) 1612ms
+ ✓ src/erase-migration.test.ts (2 tests) 3602ms
+   ✓ migration 042 erase ground (2)
+     ✓ sets barred_at on existing barred rows, creates singleton line, drops FK after backfill, adds indexes and disables statistics 2001ms
+     ✓ refuses to drop reports_message_id_fkey when a report has message_id with no copy 1597ms
+ ✓ src/rooms-token-signin.test.ts (7 tests) 3678ms
+   ✓ T-041 S5c3 a token needs a sign-in that still holds (requires compose) (7)
+     ✓ gives a token to a sign-in that holds 408ms
+     ✓ gives no token when the sign-in runs out while the room is looked up 437ms
+ ✓ src/room-generation.test.ts (6 tests) 2072ms
+   ✓ F-T-019-452 migration 010 on a database that already has calls and cleanup rows (1)
+     ✓ keeps existing calls, cleanup rows and ambiguous attempts, adds only null generation columns, and a second migrate() is a no-op 778ms
+ ✓ src/rooms-arrivals.test.ts (10 tests) 3058ms
+   ✓ T-041 S5c3 who has arrived in a call (8)
+     ✓ ends 2,000 seeded schedules with a late or replaced room 30 s after the last new arrival or room, not later 349ms
+   ✓ T-041 S5c3 the loop's memory needs the loop (requires compose) (2)
+     ✓ with maintenance false it is made 0 times (1321) 1312ms
+     ✓ with maintenance true it is made 1 times (1321) 1390ms
+ ✓ src/rooms-s4-recheck.test.ts (15 tests) 8075ms
+   ✓ F-T-029-1841: the mint repeats its probe when one recheck field moves while the probe is parked (5)
+     ✓ provisioning alone (the pending attempt is replaced; nonce and SID are NULL) 1590ms
+     ✓ a pending attempt that appears with the retained nonce and SID unchanged 556ms
+     ✓ the nonce alone 451ms
+     ✓ the SID alone 849ms
+     ✓ a room_cleanup row that appears is refused with 503 internal and no token 844ms
+ ✓ src/rooms-s4-deadline.test.ts (2 tests) 4593ms
+   ✓ expires an overdue call without probing for an unknown accepting session, rotate=false 2476ms
+   ✓ expires an overdue call without probing for an unknown accepting session, rotate=true 2115ms
+ ✓ src/calls-warmup-consumer.test.ts (4 tests) 2478ms
+   ✓ F-T-029-1423 single warm-up consumer (requires compose; YAARIAN_DB_TESTS=0 skips) (4)
+     ✓ an age-warm pair whose edge is not persisted rings the callee, accepts and mints like main 647ms
+ ✓ src/calls-s3b-1642.test.ts (1 test) 2058ms
+   ✓ F-T-029-1642 (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     ✓ 1642 a concurrent end that read accepted must not pin P while waiting on committed cleanup 777ms
+
+ Test Files  26 passed (26)
+      Tests  360 passed (360)
+   Start at  19:38:49
+   Duration  317.05s (tests 96%, import 3%)
+

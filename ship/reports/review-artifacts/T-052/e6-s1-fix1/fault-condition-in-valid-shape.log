@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/map.test.ts (16 tests | 1 failed | 15 skipped) 29ms
+   × keeps the erasure map as plain data 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/map.test.ts > keeps the erasure map as plain data
+Error: Keep the end condition out of the erasure map
+ ❯ check src/safety/erase/map.test.ts:30:13
+     28|   function check(node: ts.Node): void {
+     29|     if (ts.isStringLiteral(node) && new Set(node.text.toLowerCase().ma…
+     30|       throw new Error("Keep the end condition out of the erasure map");
+       |             ^
+     31|     }
+     32|     if (ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(n…
+ ❯ visitNode2 ../../node_modules/typescript/lib/typescript.js:32551:18
+ ❯ forEachChildInPropertyAssignment ../../node_modules/typescript/lib/typescript.js:32610:179
+ ❯ Object.forEachChild ../../node_modules/typescript/lib/typescript.js:33072:35
+ ❯ check src/safety/erase/map.test.ts:37:8
+ ❯ visitNodes ../../node_modules/typescript/lib/typescript.js:32559:22
+ ❯ forEachChildInObjectLiteralExpression ../../node_modules/typescript/lib/typescript.js:32708:12
+ ❯ Object.forEachChild ../../node_modules/typescript/lib/typescript.js:33072:35
+ ❯ check src/safety/erase/map.test.ts:37:8
+ ❯ visitNode2 ../../node_modules/typescript/lib/typescript.js:32551:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  19:37:36
+   Duration  1.73s (transform 56%, import 42%, tests 2%)
+

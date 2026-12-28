@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/t1-ended-pair.test.ts (39 tests | 37 skipped) 38726ms
+   ✓ T1 open friendship routes (39)
+     ✓ review replies 28039ms
+     ✓ review missing owner 8214ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 37 skipped (39)
+   Start at  19:40:34
+   Duration  40.99s (tests 95%, transform 4%, import 1%)
+
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior friends.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/confirmation.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/facts.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/off.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/routes.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior calls/routes.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/ordering.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior consent/v3.ts
+
+stderr | src/t1-ended-pair.test.ts
+LOADED prior t1-ended-pair.test.ts
+
+stderr | src/t1-ended-pair.test.ts > T1 open friendship routes > review missing owner
+OWNER WAIT [ 500, '{"error":"internal"}' ]
+
+stderr | src/t1-ended-pair.test.ts > T1 open friendship routes > review missing owner
+OWNER v3 GET [ 500, '{"error":"internal"}' ]
+
+stderr | src/t1-ended-pair.test.ts > T1 open friendship routes > review missing owner
+OWNER v3 PUT [ 500, '{"error":"internal"}' ]
+
+stderr | src/t1-ended-pair.test.ts > T1 open friendship routes > review missing owner
+OWNER v3 confirm [ 409, '{"error":"conflict"}' ]
+
