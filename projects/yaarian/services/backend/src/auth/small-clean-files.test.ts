@@ -1,0 +1,238 @@
+// T-056 A4: the third step of the small clean, which takes due files. Only these tests open a kind, in their own schema.
+import type { Pool, PoolClient } from "pg";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import type { NoticeCode } from "../logging.js";
+import { isolatedDatabase, skipDbTests } from "../test-db.js";
+import { fileDueSql, runSmallCleanOnce } from "./small-clean.js";
+
+type Ages = { removed?: string; replaced?: string; taken?: string };
+const TODAY = "(statement_timestamp() AT TIME ZONE 'UTC')::date";
+const pid = (db: PoolClient) => (db as unknown as { processID: number }).processID;
+
+describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { timeout: 60_000 }, () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let pool: Pool;
+  const open: PoolClient[] = [];
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    pool = suite.pool;
+    await pool.query("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ('a', 'a', '2026-12-16', true)");
+    for (const table of ["files", "file_days"]) {
+      await pool.query(`ALTER TABLE ${table} DROP CONSTRAINT ${table}_kind;
+        ALTER TABLE ${table} ADD CONSTRAINT ${table}_kind CHECK (kind = 'trial')`);
+    }
+  }, 40_000);
+  afterAll(async () => { await suite?.close(); });
+  // The healthy line stands 48 hours back; a negative age puts it ahead of the clock.
+  const line = (age: string) => pool.query(`INSERT INTO erase_line VALUES (1, now() - $1::interval)
+    ON CONFLICT (id) DO UPDATE SET line = EXCLUDED.line`, [age]);
+  beforeEach(async () => {
+    await pool.query("DELETE FROM files");
+    await pool.query("DELETE FROM file_days");
+    await line("48 hours");
+  });
+  afterEach(async () => {
+    for (const db of open.splice(0)) { await db.query("ROLLBACK"); db.release(); }
+  });
+
+  // A file and its bytes; each mark is given as how long ago it was set.
+  const add = (id: string, { removed, replaced, taken }: Ages = {}) => pool.query(
+    `WITH b AS (INSERT INTO file_bytes VALUES ($1, '\\x61'))
+     INSERT INTO files (id, owner_id, kind, upload_key, digest, size, removed_at, replaced_at, taken_down_at)
+     VALUES ($1, 'a', 'trial', $1, 'd', 1, now() - $2::interval, now() - $3::interval, now() - $4::interval)`,
+    [id, removed ?? null, replaced ?? null, taken ?? null]);
+  const ids = async (sql: string) => (await pool.query<{ id: string }>(sql)).rows.map((row) => row.id).sort();
+  const left = async () => {
+    const files = await ids("SELECT id FROM files");
+    expect(await ids("SELECT file_id AS id FROM file_bytes")).toEqual(files);
+    return files;
+  };
+  // Day counters from `from` to `to` days back.
+  const counters = (from: number, to: number) => pool.query(
+    `INSERT INTO file_days SELECT 'a', 'trial', ${TODAY} - i, 1 FROM generate_series($1::int, $2::int) i`, [from, to]);
+  const backs = async () => (await pool.query<{ back: number }>(
+    `SELECT ${TODAY} - day AS back FROM file_days ORDER BY 1`)).rows.map((row) => row.back);
+  const run = async (through: Pool = pool) => {
+    const words: NoticeCode[] = [];
+    await runSmallCleanOnce(through, (word) => words.push(word));
+    return words;
+  };
+  // A second connection, inside a transaction of its own that has run `sql`.
+  const second = async (sql: string) => {
+    const db = await pool.connect();
+    open.push(db);
+    await db.query("BEGIN");
+    await db.query(sql);
+    return db;
+  };
+  const hold = (id: string) => second(`SELECT 1 FROM files WHERE id = '${id}' FOR UPDATE`);
+  // A pool that shows each statement to `seen` first, which may hold or refuse it; from connect `full` on there is none.
+  const tapped = (seen: (sql: string, db: PoolClient) => unknown = () => {}, full = Infinity) => {
+    const tap = { connects: 0, connect: async () => {
+      if (++tap.connects >= full) throw new Error("no connection");
+      const client = await pool.connect();
+      const db = Object.create(client) as PoolClient;
+      db.query = (async (...args: [string | { text: string }, unknown[]?]) => {
+        await seen(typeof args[0] === "string" ? args[0] : args[0].text, client);
+        return client.query(...(args as [string, unknown[]?]));
+      }) as unknown as PoolClient["query"];
+      db.release = (error) => client.release(error);
+      return db;
+    } };
+    return tap as unknown as Pool & { connects: number };
+  };
+
+  it("takes each mark just after its time and not before, the earlier of two, and never an unmarked file", async () => {
+    for (const mark of ["removed", "replaced"] as const) {
+      await add(`${mark}-before`, { [mark]: "47 hours 59 minutes" });
+      await add(`${mark}-after`, { [mark]: "48 hours 1 minute" });
+    }
+    await add("taken-before", { taken: "71 hours 59 minutes" });
+    await add("taken-after", { taken: "72 hours 1 minute" });
+    await add("two-removed", { removed: "49 hours", taken: "1 hour" });
+    await add("two-taken", { removed: "1 hour", taken: "73 hours" });
+    await add("unmarked");
+    expect(await run()).toEqual([]);
+    expect(await left()).toEqual(["removed-before", "replaced-before", "taken-before", "unmarked"]);
+  });
+
+  it("counts the exact hour by the clock alone, and not yet a mark that stands on the line", async () => {
+    expect(fileDueSql).toBeTypeOf("function");
+    const due = async (marked: string, at: string) => {
+      const columns = ["removed_at", "replaced_at", "taken_down_at"]
+        .map((column) => `${column === marked ? at : "NULL::timestamptz"} AS ${column}`);
+      return (await pool.query<{ due: boolean }>(`SELECT ${fileDueSql("f")} IS TRUE AS due FROM (SELECT ${columns}) f`))
+        .rows[0]!.due;
+    };
+    for (const [mark, hours] of [["removed_at", 48], ["replaced_at", 48], ["taken_down_at", 72]] as const) {
+      const byClock = `statement_timestamp() - interval '${hours} hours'`;
+      const onLine = `(SELECT line FROM erase_line) - interval '${hours - 48} hours'`;
+      await line("-1 day");
+      expect([await due(mark, byClock), await due(mark, `${byClock} + interval '1 microsecond'`)]).toEqual([true, false]);
+      await line("96 hours");
+      expect([await due(mark, onLine), await due(mark, `${onLine} - interval '1 microsecond'`)]).toEqual([false, true]);
+    }
+  });
+
+  it("takes nothing while the line stands still or is missing, and nothing too young when it is ahead", async () => {
+    await add("removed", { removed: "49 hours" });
+    await add("replaced", { replaced: "49 hours" });
+    await add("taken", { taken: "73 hours" });
+    await line("100 hours");
+    await run();
+    await pool.query("DELETE FROM erase_line");
+    await run();
+    expect(await left()).toEqual(["removed", "replaced", "taken"]);
+    await pool.query("DELETE FROM files");
+    await add("removed", { removed: "47 hours" });
+    await add("replaced", { replaced: "47 hours" });
+    await add("taken", { taken: "71 hours" });
+    await line("-1 day");
+    await run();
+    expect(await left()).toEqual(["removed", "replaced", "taken"]);
+  });
+
+  it("takes at most 50 in a pass, those due longest first", async () => {
+    await pool.query(`WITH f AS (INSERT INTO files (id, owner_id, kind, upload_key, digest, size, removed_at)
+      SELECT 'f' || i, 'a', 'trial', 'k' || i, 'd', 1, now() - interval '49 hours' - i * interval '1 minute'
+      FROM generate_series(1, 50) i RETURNING id) INSERT INTO file_bytes SELECT id, '\\x61' FROM f`);
+    // The oldest mark of all and the latest to be due, since a takedown waits 24 hours longer.
+    await add("newest", { taken: "72 hours 30 minutes" });
+    await run();
+    expect(await left()).toEqual(["newest"]);
+    await run();
+    expect(await left()).toEqual([]);
+  });
+
+  it("passes over a locked file without waiting, the oldest included", async () => {
+    await add("oldest", { removed: "60 hours" });
+    await add("next", { removed: "50 hours" });
+    await hold("oldest");
+    expect(await run()).toEqual([]);
+    expect(await left()).toEqual(["oldest"]);
+  });
+
+  it("never deletes a file whose takedown an undo emptied, when the undo came first", async () => {
+    await add("undone", { taken: "73 hours" });
+    const undo = await second("UPDATE files SET taken_down_at = NULL WHERE id = 'undone'");
+    expect(await run()).toEqual([]);
+    await undo.query("COMMIT");
+    await run();
+    expect(await left()).toEqual(["undone"]);
+  });
+
+  it("makes an undo wait for a delete under way, and it then finds no file", async () => {
+    await add("going", { taken: "73 hours" });
+    let release!: () => void, cleaner: number | undefined, deleting = false;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    const pass = run(tapped(async (sql, db) => {
+      if (sql.includes("DELETE FROM files")) deleting = true;
+      else if (deleting && sql === "COMMIT" && !cleaner) { cleaner = pid(db); await held; }
+    }));
+    try {
+      await expect.poll(() => cleaner).toBeDefined();
+      const undo = await second("SELECT 1");
+      const undone = undo.query("UPDATE files SET taken_down_at = NULL WHERE id = 'going'");
+      await expect.poll(async () => (await pool.query("SELECT pg_blocking_pids($1) AS by", [pid(undo)])).rows[0].by)
+        .toEqual([cleaner]);
+      release();
+      expect([(await undone).rowCount, await pass, await left()]).toEqual([0, [], []]);
+    } finally {
+      release();
+      await pass;
+    }
+  });
+
+  it.each([[2, "small_clean_failed"], [3, "file_clean_failed"], [4, "file_clean_failed"]] as const)(
+    "leaves out the rest when connect %i gets no connection", async (full, word) => {
+      await add("late", { removed: "100 hours" });
+      const through = tapped(undefined, full);
+      expect([await run(through), through.connects]).toEqual([[word], full]);
+      expect(await left()).toEqual(full === 4 ? [] : ["late"]);
+    });
+
+  it.each([
+    ["account_erasures", ["small_clean_failed"], []],
+    ["FROM invitations", ["small_clean_failed"], []],
+    ["DELETE FROM files", ["file_clean_failed", "files_clean_late"], ["due"]],
+    // The delete and the late check both fail: still one word.
+    ["FROM files", ["file_clean_failed"], ["due"]],
+  ] as const)("goes on after a failed statement on %s, and says it once", async (text, words, stays) => {
+    await add("due", { removed: "100 hours" });
+    const through = tapped((sql) => { if (sql.includes(text)) throw new Error("statement failed"); });
+    expect([await run(through), through.connects]).toEqual([words, 4]);
+    expect(await left()).toEqual(stays);
+  });
+
+  it.each([["removed", "71 hours", "73 hours"], ["replaced", "71 hours", "73 hours"], ["taken", "95 hours", "97 hours"]])(
+    "says a %s file is late only when it has been due for more than a day", async (mark, within, beyond) => {
+      await add("within", { [mark]: within });
+      await hold("within");
+      expect(await run()).toEqual([]);
+      await add("beyond", { [mark]: beyond });
+      await hold("beyond");
+      expect(await run()).toEqual(["files_clean_late"]);
+    });
+
+  it("takes counters older than yesterday, at most 500 a pass, and passes over a locked one", async () => {
+    await counters(0, 503);
+    const db = await second(`SELECT 1 FROM file_days WHERE day = ${TODAY} - 2 FOR UPDATE`);
+    expect(await run()).toEqual([]);
+    // Today, yesterday, the locked one and one over the 500.
+    expect(await backs()).toHaveLength(4);
+    await db.query("COMMIT");
+    await run();
+    expect(await backs()).toEqual([0, 1]);
+  });
+
+  it("keeps the files gone and still says late when the counters fail", async () => {
+    await add("due", { removed: "49 hours" });
+    await add("late", { removed: "100 hours" });
+    await hold("late");
+    await counters(2, 2);
+    const through = tapped((sql) => { if (sql.includes("DELETE FROM file_days")) throw new Error("statement failed"); });
+    expect((await run(through)).sort()).toEqual(["file_clean_failed", "files_clean_late"]);
+    expect([await left(), await backs()]).toEqual([["late"], [2]]);
+  });
+});
