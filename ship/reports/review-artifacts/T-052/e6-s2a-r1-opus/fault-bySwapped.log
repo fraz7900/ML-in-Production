@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED  bySwapped staff/report.ts
+ ❯ src/safety/erase/report-call-facts.test.ts (3 tests | 2 failed) 5372ms
+   ❯ report call facts (3)
+     × stores all four facts and shows them after call removal (2026-12-24T10:21:22.123456Z) 224ms
+     × stores all four facts and shows them after call removal (null) 126ms
+ ❯ src/staff/rest.test.ts (9 tests | 1 failed) 13943ms
+   ❯ the rest of what a reader is told (9)
+     × tells of one report over every account of the phones, with what was decided and found 707ms
+ ❯ src/staff/report.test.ts (9 tests | 1 failed) 9835ms
+   ❯ one report, as staff see it (9)
+     × shows what a fair decision needs, over all accounts of a phone 475ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone
+AssertionError: expected { …(19) } to match object { …(16) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "call": {
+      "answered": true,
+-     "by": "reported",
++     "by": "reporter",
+      "kind": "friend",
+    },
+    "category": "harassment",
+    "context": "call",
+    "decisions": [
+
+ ❯ src/staff/report.test.ts:34:18
+     32|
+     33|     const view = await t.shown(readReport(t.pool, staff, id));
+     34|     expect(view).toMatchObject({
+       |                  ^
+     35|       reportId: id, category: "harassment", context: "call", words: { …
+     36|       openedBefore: false, result: null, youKnowThem: false, reporterB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found
+AssertionError: expected { …(19) } to match object { preserved: true, …(7) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "call": {
+      "answered": false,
+-     "by": "reporter",
++     "by": "reported",
+    },
+    "decisions": [
+      {
+        "action": "suspend",
+        "until": 2030-01-01T00:00:00.000Z,
+
+ ❯ src/staff/rest.test.ts:113:80
+    111|     expect(await readReport(t.pool, reader, id)).toEqual({ answer: "yo…
+    112|     expect(await declineReport(t.pool, reader, id)).toEqual({ answer: …
+    113|     expect(await t.shown(readReport(t.pool, reader, id, { confirmed: t…
+       |                                                                                ^
+    114|       preserved: true, reporterBlocked: false, call: { answered: false…
+    115|       result: { outcome: "passed_on", by: "s2", note: { unframed: "see…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > stores all four facts and shows them after call removal (2026-12-24T10:21:22.123456Z)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": true,
+    "at": 2026-12-24T10:21:22.123Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:63:26
+     61|     };
+     62|     const facts = { kind: "friend", at: new Date(when ?? created), ans…
+     63|     expect(await read()).toEqual(facts);
+       |                          ^
+     64|     await suite.pool.query("DELETE FROM calls WHERE id = $1", [id]);
+     65|     expect(await read()).toEqual(facts);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > stores all four facts and shows them after call removal (null)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+    "answered": false,
+    "at": 2026-12-24T10:20:00.000Z,
+-   "by": "reported",
++   "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ src/safety/erase/report-call-facts.test.ts:63:26
+     61|     };
+     62|     const facts = { kind: "friend", at: new Date(when ?? created), ans…
+     63|     expect(await read()).toEqual(facts);
+       |                          ^
+     64|     await suite.pool.query("DELETE FROM calls WHERE id = $1", [id]);
+     65|     expect(await read()).toEqual(facts);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 7 passed (10)
+      Tests  4 failed | 57 passed (61)
+   Start at  21:55:06
+   Duration  50.42s (tests 94%, import 4%, transform 2%)
+

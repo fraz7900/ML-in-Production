@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED  fillCreated db.ts
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+APPLIED SQL
+ ❯ src/safety/erase/report-call-facts.test.ts (3 tests | 1 failed) 2031ms
+   ❯ report call facts (3)
+     × backfills legacy calls and leaves reports with only a call reference intact 108ms
+APPLIED SQL
+APPLIED SQL
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > backfills legacy calls and leaves reports with only a call reference intact
+AssertionError: expected [ { …(3) }, { …(3) } ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+@@ -29,11 +29,11 @@
+        "text": null,
+      },
+    },
+    {
+      "call_id": "call_Sh_YDYw5FLZYVqR3ovIrDFTh",
+-     "exact": true,
++     "exact": false,
+      "facts": {
+        "bio": null,
+        "call_answered": true,
+        "call_at": "2026-12-24T10:20:00+00:00",
+        "call_caller": "acct_0Rs0Z6BO6_LGz7CRnCr23VVC",
+
+ ❯ src/safety/erase/report-call-facts.test.ts:83:18
+     81|     const { rows } = await suite.pool.query(`SELECT call_id, ${copy} =…
+     82|       FROM reports r WHERE call_id IN ($1,$2)`, [id, missing, accepted…
+     83|     expect(rows).toEqual(expect.arrayContaining([
+       |                  ^
+     84|       expect.objectContaining({ call_id: id, exact: true, facts: expec…
+     85|         call_kind: "friend", call_answered: true, call_caller: target.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 60 passed (61)
+   Start at  21:58:04
+   Duration  30.45s (tests 93%, import 5%, transform 2%)
+

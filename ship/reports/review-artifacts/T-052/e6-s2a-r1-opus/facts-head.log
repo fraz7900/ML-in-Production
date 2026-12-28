@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+STYLE ISO: exact
+STYLE SQL, DMY: Asia/Kolkata 24/12/2026 15:51:22.123456 IST false | Asia/Kolkata 04/04/2026 20:15:00.000001 IST false
+STYLE SQL, MDY: Asia/Kolkata 12/24/2026 15:51:22.123456 IST false | Asia/Kolkata 04/04/2026 20:15:00.000001 IST false
+STYLE Postgres: Asia/Kolkata Thu Dec 24 15:51:22.123456 2026 IST false | Asia/Kolkata Sat Apr 04 20:15:00.000001 2026 IST false
+STYLE German: Asia/Kolkata 24.12.2026 15:51:22.123456 IST false | Asia/Kolkata 04.04.2026 20:15:00.000001 IST false
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts (17 tests | 2 failed) 3262ms
+   ❯ R1: a friend call reported while it rings (2)
+     × staff see the accepted call as before the slice (the callee reports) 295ms
+     × staff see the accepted call as before the slice (the caller reports) 238ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/facts.probe.test.ts > R1: a friend call reported while it rings > staff see the accepted call as before the slice (the callee reports)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
+-   "at": 2026-12-28T02:46:41.595Z,
++   "answered": false,
++   "at": 2026-12-28T02:46:41.540Z,
+    "by": "reported",
+    "kind": "friend",
+  }
+
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts:56:28
+     54|     expect(now.answered).toBe(true);
+     55|     // Acceptance point S2a.3: "What it shows does not change while th…
+     56|     expect(await seen(id)).toEqual(now);
+       |                            ^
+     57|     // ... "and it is the same when the call row is gone".
+     58|     await suite.pool.query("DELETE FROM call_participants WHERE call_i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/facts.probe.test.ts > R1: a friend call reported while it rings > staff see the accepted call as before the slice (the caller reports)
+AssertionError: expected { kind: 'friend', …(3) } to deeply equal { kind: 'friend', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "answered": true,
+-   "at": 2026-12-28T02:46:41.818Z,
++   "answered": false,
++   "at": 2026-12-28T02:46:41.743Z,
+    "by": "reporter",
+    "kind": "friend",
+  }
+
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts:56:28
+     54|     expect(now.answered).toBe(true);
+     55|     // Acceptance point S2a.3: "What it shows does not change while th…
+     56|     expect(await seen(id)).toEqual(now);
+       |                            ^
+     57|     // ... "and it is the same when the call row is gone".
+     58|     await suite.pool.query("DELETE FROM call_participants WHERE call_i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 15 passed (17)
+   Start at  21:46:38
+   Duration  5.08s (tests 65%, transform 21%, import 13%)
+

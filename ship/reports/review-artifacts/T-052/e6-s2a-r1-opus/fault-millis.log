@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED  millis safety/routes.ts
+ ❯ src/safety/erase/report-call-facts.test.ts (3 tests | 1 failed) 5745ms
+   ❯ report call facts (3)
+     × stores all four facts and shows them after call removal (2026-12-24T10:21:22.123456Z) 108ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/report-call-facts.test.ts > report call facts > stores all four facts and shows them after call removal (2026-12-24T10:21:22.123456Z)
+AssertionError: expected { …(3) } to match object { exact: true, facts: { …(3) } }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "exact": true,
++   "exact": false,
+    "facts": {
+      "call_answered": true,
+      "call_caller": "acct_0NiXtz6r52oRVlEdFfVFBXqx",
+      "call_kind": "friend",
+    },
+
+ ❯ src/safety/erase/report-call-facts.test.ts:57:20
+     55|     const { rows: [report] } = await suite.pool.query(`SELECT id, ${co…
+     56|       FROM reports r WHERE call_id = $1`, [id, when ?? created]);
+     57|     expect(report).toMatchObject({ exact: true, facts: { call_kind: "f…
+       |                    ^
+     58|     const read = async () => {
+     59|       const result = await readReport(suite.pool, { staff: "s1" }, rep…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 60 passed (61)
+   Start at  21:52:11
+   Duration  60.50s (tests 95%, import 3%, transform 2%)
+

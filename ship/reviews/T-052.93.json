@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "261365b040b1d190336c1ce281785406534dbad4",
+  "base": "3d222b2a0163f5b3285c9e398f83dc91840ee349",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "ab464d9c-0064-4978-b0fe-179a1310ba35"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/map.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-28T03:08:00.193065+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1170",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/report.ts",
+      "line": 60,
+      "title": "A friend call reported while it rings and then accepted stays 'not answered' for staff",
+      "evidence": "[missing context] The copy is taken once, at the report, and the screen no longer looks at the call. Only one fact can change later: accepted_at of a ringing friend call (calls/routes.ts:638). Real routes: ring, POST /v1/reports 204, accept 200, end 200. Staff see answered false and the time of the ring; the call row says answered true and the time of the accept. Same for a report by the caller and by the callee. With routes.ts and report.ts of the base the same step is right while the call is there. It breaks e6-s2-brief.md S2a point 3 ('What it shows does not change while the call is there'). The app offers Report on the call screen while it rings (callUi.ts:115, CallLayer.tsx:80 to 85). Practice calls are inserted as accepted (calls/practice-start.ts), so they cannot change; an open call can only be seeded today. The brief itself asked for a copy at the report and did not name this case.",
+      "test": "data/t052-s2ar1-o/facts.probe.test.ts, group R1: from services/backend, YAARIAN_TEST_DATABASE=<own>_test PROBE=facts npm exec --offline -- vitest run --config ../../../../data/t052-s2ar1-o/vitest.config.mjs --no-fsModuleCache -t R1 (2 failed at the head; 2 passed with FAULT=repair)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1171",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/migrations/043_report_call_facts.sql",
+      "line": 16,
+      "title": "A report written by an older server after the migration never gets its copy and reads 'not stored' although the call is there",
+      "evidence": "[missing context] The fill runs once. An INSERT of the old server that waits behind the migration, or comes after it or after a rollback, succeeds with four empty columns. Staff then read 'Call: nothing about the call is stored any more.', which is not true, and when calls are erased the facts are lost for good. MINOR: one instance is the rule (PROJECT.md, delivery model) and the overlap or rollback is not the normal way. But nothing written asks to stop the old server for 043: README line 25 asks it only for databases below 022, line 35 calls it good practice for 029; 042 says it in its own header, 043 does not. The repair of 1170 closes this too.",
+      "test": "data/t052-s2ar1-o/migration.probe.test.ts, groups M1 and M2 (PROBE=migration): M1 red at the head, M2 prints 'queued behind: null'",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1172",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/report-call-facts.test.ts",
+      "line": 37,
+      "title": "The new tests use only friend calls made by the reported person, and only an answered call for the fill",
+      "evidence": "[ordinary mistake] Planted one at a time, each loaded, 61 of 61 tests in ten files stay green: kind always 'friend' in the route; caller always the reported person in the route (staff would then read that the wrong person called); the check allows only 'friend', so that every report of a practice call would answer 500; the fill writes answered = true for every call; also green: the final VALIDATE left out. The code at the head is right in all of these (own probes R2 and M2). Smallest repair: one practice call and one call made by the reporter in the route test, one unanswered call in the fill test, and one look at convalidated.",
+      "test": "data/t052-s2ar1-o/run-faults.sh kindFixed callerIsTarget checkNoPractice fillAnsweredTrue notValidated; logs fault-<name>.log",
+      "decision": null
+    }
+  ]
+}

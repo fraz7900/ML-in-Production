@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ALTER TABLE reports   ADD COLUMN call_ki... 47 ms, rows null, rewritten false, locks reports:AccessExclusiveLock
+UPDATE reports r SET call_kind = c.kind,... 2782 ms, rows 200000, rewritten false, locks calls:AccessShareLock reports:AccessExclusiveLock reports:RowExclusiveLock
+ALTER TABLE reports VALIDATE CONSTRAINT ... 87 ms, rows null, rewritten false, locks calls:AccessShareLock reports:AccessExclusiveLock reports:RowExclusiveLock reports:ShareUpdateExclusiveLock
+migrate() 3329 ms
+in flight before: friend, queued behind: null
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+   Start at  21:48:31
+   Duration  60.52s (tests 98%, transform 2%, import 1%)
+

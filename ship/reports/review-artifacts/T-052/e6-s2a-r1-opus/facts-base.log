@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+APPLIED 3d222b2a0163f5b3285c9e398f83dc91840ee349 none safety/routes.ts
+APPLIED 3d222b2a0163f5b3285c9e398f83dc91840ee349 none staff/report.ts
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts (17 tests | 2 failed | 15 skipped) 3302ms
+   ❯ R1: a friend call reported while it rings (2)
+     × staff see the accepted call as before the slice (the callee reports) 607ms
+     × staff see the accepted call as before the slice (the caller reports) 383ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/facts.probe.test.ts > R1: a friend call reported while it rings > staff see the accepted call as before the slice (the callee reports)
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-28T02:47:25.203Z,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts:60:28
+     58|     await suite.pool.query("DELETE FROM call_participants WHERE call_i…
+     59|     await suite.pool.query("DELETE FROM calls WHERE id = $1", [call.id…
+     60|     expect(await seen(id)).toEqual(now);
+       |                            ^
+     61|   });
+     62| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/facts.probe.test.ts > R1: a friend call reported while it rings > staff see the accepted call as before the slice (the caller reports)
+AssertionError: expected 'not_stored' to deeply equal { kind: 'friend', …(3) }
+
+- Expected:
+{
+  "answered": true,
+  "at": 2026-12-28T02:47:25.627Z,
+  "by": "reporter",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ ../../../../data/t052-s2ar1-o/facts.probe.test.ts:60:28
+     58|     await suite.pool.query("DELETE FROM call_participants WHERE call_i…
+     59|     await suite.pool.query("DELETE FROM calls WHERE id = $1", [call.id…
+     60|     expect(await seen(id)).toEqual(now);
+       |                            ^
+     61|   });
+     62| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 15 skipped (17)
+   Start at  21:47:21
+   Duration  4.58s (tests 74%, transform 19%, import 7%)
+

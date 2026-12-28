@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+in flight before: friend, queued behind: null
+DateStyle SQL: register 500, now() reads as null
+ ❯ ../../../../data/t052-s2ar1-o/migration.probe.test.ts (4 tests | 2 failed) 15014ms
+   ❯ M1: a report of the old server after the migration (1)
+     × staff see the call that is there 333ms
+   ❯ M2: the migration with rows and with traffic (2)
+     × fills 200,000 reports about 200,000 calls, preserved and closed ones too 12138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/migration.probe.test.ts > M1: a report of the old server after the migration > staff see the call that is there
+AssertionError: expected 'not_stored' to match object { Object (kind, answered, ...) }
+
+- Expected:
+{
+  "answered": true,
+  "by": "reported",
+  "kind": "friend",
+}
+
++ Received:
+"not_stored"
+
+ ❯ ../../../../data/t052-s2ar1-o/migration.probe.test.ts:44:28
+     42|     const id = newOpaqueId("rpt");
+     43|     await suite.pool.query(OLD_INSERT, [id, call.callee.accountId, cal…
+     44|     expect(await seen(id)).toMatchObject({ kind: "friend", answered: t…
+       |                            ^
+     45|   });
+     46| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/t052-s2ar1-o/migration.probe.test.ts > M2: the migration with rows and with traffic > fills 200,000 reports about 200,000 calls, preserved and closed ones too
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ ../../../../data/t052-s2ar1-o/migration.probe.test.ts:57:5
+     55|       SELECT 'fshp_fill' || i, least('acct_fill' || i, 'acct_fill' || …
+     56|         CASE WHEN i % 3 = 0 THEN now() END FROM generate_series(1, 200…
+     57|     await suite.pool.query(`INSERT INTO calls (id, friendship_id, call…
+       |     ^
+     58|       SELECT 'call_fill' || i, 'fshp_fill' || (i % 200 + 1),
+     59|         'acct_fill' || CASE WHEN i % 2 = 0 THEN i % 200 + 1 ELSE i % 2…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  21:47:58
+   Duration  16.25s (tests 93%, transform 5%, import 2%)
+
