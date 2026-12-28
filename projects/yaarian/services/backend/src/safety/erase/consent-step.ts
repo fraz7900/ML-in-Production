@@ -56,6 +56,9 @@ export function eraseConsentStep(pool: Pool, friendshipId: string, processEra: n
       "SELECT account_a, account_b FROM friendships WHERE id = $1", [friendshipId]);
     if (!pair) return { status: "nothing_left", deleted: 0 };
     await lockPairKeys(db, [pair.account_a, pair.account_b], "exclusive");
+    // Asked before anything goes, so the line cannot pass the pair between two statements below. Each still asks again.
+    const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;
+    if (!await one(db, `SELECT 1 WHERE ${due}`, [friendshipId])) return { status: "not_due", deleted: 0 };
 
     for (const { table, key, only } of BATCHES) {
       const { rowCount } = await db.query(`WITH victim AS MATERIALIZED (
@@ -65,7 +68,6 @@ export function eraseConsentStep(pool: Pool, friendshipId: string, processEra: n
       if (rowCount) return { status: "deleted_batch", deleted: rowCount };
     }
 
-    const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;
     let changed = 0;
     for (const table of consentEraseList.tables.slice(BATCHES.length)) {
       changed += (await db.query(`DELETE FROM ${table} WHERE friendship_id = $1 AND ${due}`, [friendshipId])).rowCount ?? 0;
@@ -74,7 +76,6 @@ export function eraseConsentStep(pool: Pool, friendshipId: string, processEra: n
       ...consentEraseList.zeroed.map((column) => `${column} = 0`)].join(", ");
     changed += (await db.query(`UPDATE friendships f SET ${empty}
       WHERE f.id = $1 AND ${dueForChatEraseSql("f")} AND (${columnsLeftSql("f")})`, [friendshipId])).rowCount ?? 0;
-    if (changed) return { status: "erased", deleted: 0 };
-    return { status: await one(db, `SELECT 1 WHERE ${due}`, [friendshipId]) ? "nothing_left" : "not_due", deleted: 0 };
+    return { status: changed ? "erased" : "nothing_left", deleted: 0 };
   }, { statementTimeoutMs: CONSENT_ERASE_BUDGET_MS, transactionTimeoutMs: CONSENT_ERASE_BUDGET_MS });
 }
