@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "52e3ef6bd987294936ff94c85b63018de0376341",
+  "base": "92439e08e825c68b55fb8ca9a276933ed88931bf",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "09099e3d-d423-4a04-8fc6-b827db3ba95a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-28T17:54:12.485211+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-1780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+      "line": 109,
+      "title": "Counting reports for all 800 people before paging passes the ten-person guard",
+      "evidence": "[ordinary mistake] The same fault is now red: 'expected 3266831 to be less than 200000' (r03). With the old counter put back it is counted as 54,120 and that test is green (r12). Six other faults are red too (r04 to r09).",
+      "test": "data/t052-sq-o/faults.mjs and run1.sh, modes astra, astra+old, plain, filter, slice, each, group, blocked",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1781",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+      "line": 140,
+      "title": "The separate TRUNCATE waits ten seconds for the failed-COMMIT mock's connection",
+      "evidence": "[ordinary mistake] Clean-up 69 ms at the head (c1), 10,067 ms with the argument dropped again (c2). The program passes its Error to release in both.",
+      "test": "data/t052-sq-o/faults.mjs and run1.sh, modes clean, clean+old, tellsCode, saysBusy on codes.test.ts",
+      "decision": null
+    }
+  ]
+}

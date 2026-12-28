@@ -1,0 +1,32 @@
+{
+  "head": "52e3ef6bd987294936ff94c85b63018de0376341",
+  "base": "88f53c446efbec83abc02a35daa4e1631e38379e",
+  "verdict": "PASS",
+  "summary": "Opus delta review of the last narrow pass of T-052 slow tests (D-601). F-T-052-1780 and F-T-052-1781 are fixed. The last review's fault and six of my own that do the work for all 800 are red on the row assertion (3.2 to 6.5 million rows against a limit of 200,000); the unchanged query counts 88,121. The new small case is red with the old counter. The clean-up of the failed-COMMIT test went from 10,067 to 69 ms, and that test is still red for a told code and for a wrong answer. No new findings. Both files, src/staff (552 tests), typecheck and lint pass.",
+  "findings": [
+    {
+      "id": "F-T-052-1780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+      "line": 109,
+      "title": "Counting reports for all 800 people before paging passes the ten-person guard",
+      "evidence": "[ordinary mistake] The same fault is now red: 'expected 3266831 to be less than 200000' (r03). With the old counter put back it is counted as 54,120 and that test is green (r12). Six other faults are red too (r04 to r09).",
+      "test": "data/t052-sq-o/faults.mjs and run1.sh, modes astra, astra+old, plain, filter, slice, each, group, blocked",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1781",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+      "line": 140,
+      "title": "The separate TRUNCATE waits ten seconds for the failed-COMMIT mock's connection",
+      "evidence": "[ordinary mistake] Clean-up 69 ms at the head (c1), 10,067 ms with the argument dropped again (c2). The program passes its Error to release in both.",
+      "test": "data/t052-sq-o/faults.mjs and run1.sh, modes clean, clean+old, tellsCode, saysBusy on codes.test.ts",
+      "decision": null
+    }
+  ]
+}

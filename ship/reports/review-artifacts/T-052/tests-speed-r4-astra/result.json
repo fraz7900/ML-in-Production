@@ -1,0 +1,44 @@
+{
+  "head": "52e3ef6bd987294936ff94c85b63018de0376341",
+  "base": "88f53c446efbec83abc02a35daa4e1631e38379e",
+  "verdict": "PASS",
+  "summary": "Astra delta review. F-T-052-1780 and 1781 fixed. All three paging faults, the old counter and both wrong invitation responses failed by assertion. Cleanup fell from 10,082 to 78 ms. One new MINOR type mismatch. Both files, all 552 staff tests, typecheck and lint passed.",
+  "findings": [
+    {
+      "id": "F-T-052-1780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+      "line": 108,
+      "title": "Counting reports for all 800 people before paging passes the ten-person guard",
+      "evidence": "[ordinary mistake] The unchanged query counted 88,121. The original CTE, early correlated count and grouped join failed the 200,000 upper bound at 3,266,821, 3,256,021 and 6,466,821. The gathered list counted 3,209,800 and failed with the previous counter at 9,000.",
+      "test": "faults.sh and probes.mjs, clean.log, cte.log, early.log, join.log, oldcounter.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1781",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+      "line": 140,
+      "title": "The separate TRUNCATE waits ten seconds for the failed-COMMIT mock's connection",
+      "evidence": "[ordinary mistake] Forwarding the error cut cleanup from 10,082 ms to 78 ms. Both writes completed before COMMIT rejection. The response was unsure without a code. Returning busy or including a code failed by assertion.",
+      "test": "faults.sh and probes.mjs, oldrelease.log, clean.log, busy.log, leak.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-1990",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+      "line": 140,
+      "title": "The release mock declares only a boolean but receives an Error",
+      "evidence": "[ordinary mistake] budget.ts lines 92–93 and 133 pass the COMMIT Error to release. The pool cast hides the narrower signature. The value reaches pg unchanged today. Use discard?: Error | boolean to match pg.",
+      "test": "faults.sh and probes.mjs, clean.log shows ASTRA discard Error: connection lost at commit",
+      "decision": null
+    }
+  ]
+}
