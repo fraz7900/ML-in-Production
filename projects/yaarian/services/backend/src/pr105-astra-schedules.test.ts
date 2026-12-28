@@ -61,6 +61,8 @@ it.skipIf(skipDbTests)("1305 COMMIT reply observed past Dc before timer delivery
       if (sql.includes("FROM livekit_inbox")) return { rows: [
         { event_id: "EV_clock", kind: "participant_joined", work: "check", room_name: "no_call" },
       ] };
+      // The combined read of call and reference always returns one row; this name is not ours.
+      if (sql.trim().startsWith("SELECT c.room_nonce")) return { rows: [{ state: null, known: false }] };
       // Simulate a poll callback delayed beyond the absolute deadline. No timer callback yet.
       if (sql === "COMMIT") { now += 2001; committed = true; }
       return { rows: [] };
