@@ -1,12 +1,16 @@
 // T-052 S6b2a: `erase check` and `erase dry-run`: what they count, when check fails, and that they only read.
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import type { Pool } from "pg";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
 import { consentEraseList, consentEraseWorkSql, eraseConsentStep } from "./consent-step.js";
 import { createEraseLoop } from "./loop.js";
 import { runEraseCommand } from "./main.js";
+import { eraseProfileStep } from "./profile-step.js";
 import type { ReportOptions } from "./report.js";
 import { lastStepWorld } from "./test-last-step.js";
 
@@ -87,7 +91,7 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       "erasing=chats",
       "kind=requests rows=0",
       "kind=consents pairs=0 rows=0",
-      "kind=calls calls=0 participants=0 waiting_for_room=0",
+      "kind=calls calls=0 participants=0 held=0 waiting_for_room=0",
       "kind=profiles accounts=0",
       "kind=friendships rows=0 after_the_others=0",
       "kind=finished accounts=0 after_the_others=0",
@@ -111,6 +115,19 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     return [...line.matchAll(/(\w+)=(\d+)(?= |$)/g)].map(([, name, value]) =>
       [kind ? `${kind}.${name}` : name!, Number(value)] as const);
   }));
+  /** What `dry-run` said, under the names that `standing` gives to what it counts. */
+  const said = (lines: string[]) => {
+    const n = numbers(lines);
+    return { due_chats: n.due_chats, due_messages: n.due_messages, requests: n["requests.rows"],
+      consentPairs: n["consents.pairs"], consentRows: n["consents.rows"], calls: n["calls.calls"],
+      participants: n["calls.participants"], profiles: n["profiles.accounts"],
+      pairs: n["friendships.rows"]! + n["friendships.after_the_others"]!,
+      finished: n["finished.accounts"]! + n["finished.after_the_others"]! };
+  };
+  const goneSince = async (before: Record<string, number>) => {
+    const after = await standing();
+    return Object.fromEntries(Object.entries(before).map(([kind, n]) => [kind, n - after[kind]!]));
+  };
 
   it("counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing", async () => {
     // Pairs ended long ago, one whose call a room holds, one too young, and requests to match.
@@ -147,22 +164,70 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     }
 
     for (let minutes = 0; minutes < 3; minutes++) await minute();
-    const after = await standing();
-    const gone = Object.fromEntries(Object.entries(before).map(([kind, n]) => [kind, n - after[kind]!]));
-    const said = numbers(dry.lines);
-    expect({
-      due_chats: said.due_chats, due_messages: said.due_messages, requests: said["requests.rows"],
-      consentPairs: said["consents.pairs"], consentRows: said["consents.rows"], calls: said["calls.calls"],
-      participants: said["calls.participants"], profiles: said["profiles.accounts"],
-      pairs: said["friendships.rows"]! + said["friendships.after_the_others"]!,
-      finished: said["finished.accounts"]! + said["finished.after_the_others"]!,
-    }).toEqual(gone);
+    const gone = await goneSince(before);
+    expect(said(dry.lines)).toEqual(gone);
     expect(Object.values(gone).filter((n) => n <= 0), JSON.stringify(gone)).toEqual([]);
-    expect([said["calls.waiting_for_room"], said["friendships.rows"], said["finished.accounts"]]).toEqual([1, 1, 1]);
+    const n = numbers(dry.lines);
+    expect([n["calls.waiting_for_room"], n["friendships.rows"], n["finished.accounts"]]).toEqual([1, 1, 1]);
     // Once all is done, only what a room holds is left.
     expect(numbers((await erase("dry-run")).lines)).toMatchObject({ "calls.calls": 0, "calls.waiting_for_room": 1,
       "requests.rows": 0, "consents.pairs": 0, "profiles.accounts": 0, "friendships.rows": 0, "finished.accounts": 0 });
   });
+
+  // F-T-052-1922, -1882: a call that the step does not take now is held, however young what holds it, never going.
+  it.each<[string, string, (callId: string) => Promise<unknown>]>([
+    ["cleanup", "a young room cleanup", (id) => hold(id, "1 minute")],
+    ["provision", "a young room provisioning", (id) => sql(`INSERT INTO room_provisioning (call_id, kind, nonce, state)
+      VALUES ($1, 'repair', $1, 'released')`, [id])],
+    ["inbox", "a young pending webhook", (id) => sql(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name,
+      room_sid, identity, participant_sid) VALUES ($1, 'participant_joined', 0, $1, 'RM_x', 'ident', 'PA_x')`, [id])],
+    ["live", "a call that is still live", (id) => sql("UPDATE calls SET state = 'accepted' WHERE id = $1", [id])],
+  ])("says in dry-run what a turn then erases: %s, %s", async (tag, _what, keep) => {
+    await seed(`${tag}g`, 1, 100);
+    await seed(`${tag}h`, 1, 100);
+    await keep(`c_f_acct_${tag}h_b1`);
+    await sql("INSERT INTO call_participants SELECT id, caller, 'seen_' || id FROM calls");
+    const before = await standing();
+    const dry = await erase("dry-run", { erasing: "all" });
+    await minute();
+    const gone = await goneSince(before);
+    expect(dry.lines[5]).toBe("kind=calls calls=1 participants=1 held=1 waiting_for_room=0");
+    expect(said(dry.lines)).toEqual(gone);
+  });
+
+  // F-T-052-1883: a line that the next turn still moves, and work of each kind that ended between it and where it goes.
+  it("says in dry-run what a turn then erases: what the line has not passed yet", async () => {
+    await seed("moved", 1, 60);
+    await request("moved", "moved", 60);
+    await closed("movedgone", hoursAgo(680));
+    await sql(`WITH w AS (INSERT INTO consent_writers (friendship_id, account_id, writer)
+        VALUES ('f_acct_moved_b1', 'acct_moved_a', gen_random_uuid()) RETURNING friendship_id, account_id, writer)
+      INSERT INTO consent_ops SELECT friendship_id, account_id, writer, gen_random_uuid() FROM w`);
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '70 hours'");
+    const before = await standing();
+    const dry = await erase("dry-run", { erasing: "all" });
+    await minute();
+    const gone = await goneSince(before);
+    expect(said(dry.lines)).toEqual(gone);
+    expect(gone).toMatchObject({ due_chats: 1, requests: 1, consentPairs: 1, consentRows: 5, calls: 1, profiles: 1 });
+  });
+
+  // F-T-052-1921: while the loop waits for the clock a turn erases nothing. `go-on` helps when the clock is ahead only.
+  it.each([["ahead", "30 days"], ["behind", "12 hours"]] as const)("says in dry-run what a turn then erases: the clock %s",
+    async (clock, back) => {
+      await seed(`clock${clock}`, 1, 100);
+      await sql("UPDATE erase_line SET line = clock_timestamp() - $1::interval", [back]);
+      const before = await standing();
+      const dry = await erase("dry-run", { erasing: "all" });
+      expect(dry.code).toBe(1);
+      expect(dry.lines[0]).toBe(`status=erase_waits_for_clock reason=clock_${clock} now=nothing`);
+      await minute();
+      expect(await standing()).toEqual(before);
+      if (clock === "behind") return expect(dry.lines).toHaveLength(1);
+      await runEraseCommand(world.pool, ["go-on", "--yes"], () => undefined);
+      await minute();
+      expect(said(dry.lines)).toEqual(await goneSince(before));
+    });
 
   const CHATS = /would_move_hours=\S+ due=\d+ late=(\d+)/;
   const ofKind = (kind: string) => new RegExp(`^kind=${kind} due=\\d+ late=(\\d+)`, "m");
@@ -198,27 +263,88 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       expect(check.code, age).toBe(0);
       expect(check.lines[4], age).toContain(`kind=calls due=1 late=0 waiting_for_room=${waiting} `);
       expect((await erase("dry-run")).lines[5], age)
-        .toBe(`kind=calls calls=${1 - waiting} participants=0 waiting_for_room=${waiting}`);
+        .toBe(`kind=calls calls=0 participants=0 held=1 waiting_for_room=${waiting}`);
     }
+    // F-T-052-2000: two kinds of room work hold the one call; it is counted once.
+    await sql(`INSERT INTO room_provisioning (call_id, kind, nonce, state, started_at)
+      VALUES ('c_f_acct_r_b1', 'repair', 'c_f_acct_r_b1', 'released', now() - interval '61 minutes')`);
+    expect((await erase("check")).lines[4]).toContain(" waiting_for_room=1 ");
   });
+
+  // F-T-052-1820: the room is not what keeps a live call, so no room work excuses it.
+  it.each([["accepted", 1], ["declined", 0]] as const)("counts a %s call that young room work holds in late=%i",
+    async (state, late) => {
+      await pairLeft(state, 100, "call");
+      await sql("UPDATE calls SET state = $1", [state]);
+      await hold(`c_f_acct_${state}_b1`, "5 minutes");
+      const check = await erase("check", { erasing: "all" });
+      expect(check.lines[4]).toContain(`kind=calls due=1 late=${late} waiting_for_room=0 `);
+      expect([check.code, check.lines.at(-1)]).toEqual([late, late ? "result=late" : "result=ok"]);
+    });
 
   it("names the day on which each deleted account is due to be finished, with how many", async () => {
     const noon = new Date().setUTCHours(12, 0, 0, 0);
     const at = (days: number) => new Date(noon - days * 86_400_000);
-    for (const [id, days] of [["one", 10], ["two", 10], ["over", 40]] as const) await closed(id, at(days));
+    for (const [id, days] of [["one", 10], ["two", 10], ["over", 40], ["finished", 40]] as const) await closed(id, at(days));
+    // F-T-052-2000: a finished account does not count in its day.
+    expect(await eraseProfileStep(world.pool, "finished")).toBe(true);
+    await sql("UPDATE accounts SET erased_at = now() WHERE id = 'finished'");
     const day = (days: number) => new Date(at(days).getTime() + 720 * 3_600_000).toISOString().slice(0, 10);
     expect((await erase("check")).lines.filter((line) => line.startsWith("account_day=")))
       .toEqual([`account_day=${day(40)} accounts=1`, `account_day=${day(10)} accounts=2`]);
+    // F-T-052-2000: a sign-in hash is old from an hour after its end, not from its end.
+    await sql(`INSERT INTO account_erasures (account_id, asked_at, due_at, sign_in_hash, sign_in_kept_until)
+      SELECT id, closed_at, closed_at, id, now() FROM accounts WHERE id = 'one'`);
+    for (const [ago, old] of [["59 minutes", 0], ["61 minutes", 1]] as const) {
+      await sql("UPDATE account_erasures SET sign_in_kept_until = now() - $1::interval", [ago]);
+      expect((await erase("check")).lines[0], ago).toContain(` old_hashes=${old} `);
+    }
+  });
+
+  // F-T-052-1880, -1920: each kind has rows that count and rows that do not, and its own age of the oldest.
+  it("counts each kind from its own rows, and says how old the oldest of each is", async () => {
+    await seed("every", 1, 100); // a chat, a consent and a call that are due and late
+    await seed("recent", 1, 10); // the same three, of a pair that is not due
+    for (const [id, tag, hours] of [["old", "every", 90], ["mid", "every", 50], ["young", "recent", 10]] as const) {
+      await request(id, tag, hours);
+    }
+    for (const [id, hours] of [["due", 700], ["done", 710], ["soon", 680], ["young", 100]] as const) {
+      await closed(id, hoursAgo(hours));
+    }
+    expect(await eraseProfileStep(world.pool, "done")).toBe(true);
+    // Three pairs of the erased profile: two rows that can go now, and one that still waits for its chat.
+    await sql(`WITH people AS (INSERT INTO accounts (id, handle, terms_version, declared_adult)
+        SELECT 'q' || g, 'q' || g, current_date, true FROM generate_series(1, 3) g)
+      INSERT INTO friendships (id, account_a, account_b, since, chat_erased_at)
+        SELECT 'f_q' || g, 'done', 'q' || g, now() - interval '900 hours', CASE WHEN g < 3 THEN now() END
+        FROM generate_series(1, 3) g`);
+    for (const id of ["f_q1", "f_q2", "f_q3"]) await world.STEPS.consent(id); // a new row has consent columns to empty
+    const lines = (await erase("check")).lines;
+    expect(lines[0]).toMatch(/ due=2 late=2 old_hashes=0 waiting_for_clock=false oldest_hours=710\.0$/);
+    expect(lines.filter((line) => line.startsWith("kind="))).toEqual([
+      "kind=requests due=2 late=1 oldest_hours=90.0",
+      "kind=consents due=1 late=1 oldest_hours=100.0",
+      "kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=100.0",
+      "kind=profiles due=2 oldest_hours=700.0",
+      "kind=friendships due=2",
+      "kind=accounts due=3 late=2 oldest_hours=710.0",
+    ]);
   });
 
   it("counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock", async () => {
     await seed("o", 1, 100);
     await sql("UPDATE erase_line SET line = clock_timestamp() - interval '30 days'");
-    expect((await erase("check")).lines[0]).toMatch(/due=0 late=1 old_hashes=0 waiting_for_clock=true /);
+    // F-T-052-2000: 30 days back, the line would move 720 - 48 hours.
+    expect((await erase("check")).lines[0]).toMatch(/ would_move_hours=672\.0 due=0 late=1 old_hashes=0 waiting_for_clock=true /);
+    // F-T-052-1921: while the loop waits, nothing is erased now; the counts are those of the turn after `go-on`.
     const dry = await erase("dry-run");
-    expect(dry.lines[0]).toBe("due_chats=1 due_messages=1");
-    const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_for_clock=true$/.exec(dry.lines[1]!)!;
+    expect([dry.code, ...dry.lines.slice(0, 3)]).toEqual([1,
+      "status=erase_waits_for_clock reason=clock_ahead now=nothing", "after_go_on:", "due_chats=1 due_messages=1"]);
+    const [, line, countedTo] = /^line=(\S+) counted_to=(\S+) waiting_for_clock=true$/.exec(dry.lines[3]!)!;
     expect(Date.parse(countedTo!) - Date.parse(line!)).toBeGreaterThan(27 * 86_400_000);
+
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '12 hours'"); // F-T-052-2000: behind
+    expect((await erase("check")).lines[0]).toMatch(/ waiting_for_clock=true /);
 
     await sql("DELETE FROM erase_line");
     expect(await erase("dry-run")).toEqual({ code: 1, lines: ["status=erase_waits_for_clock reason=missing_line"] });
@@ -247,6 +373,66 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
     expect((await erase(command)).lines).not.toContain(count);
   });
 
+  // F-T-052-1924: a chat and a request come to their late hour while the report waits for a lock.
+  it("judges every count of one report at one time", async () => {
+    await seed("edge", 1, 1);
+    await request("edge", "edge", 1);
+    await sql("UPDATE friendships SET removed_at = now() - interval '60 hours' + interval '2 seconds'");
+    await sql("UPDATE friend_requests SET expires_at = now() - interval '60 hours' + interval '3 seconds'");
+    const late = (lines: string[]) => [lines[0], lines[2]].map((line) => / late=(\d+)/.exec(line!)?.[1]);
+    const texts: string[] = [];
+    const pool = tapped((text, run) => { texts.push(text); return run(); });
+    const holder = await world.pool.connect();
+    let running: ReturnType<typeof erase> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
+      running = erase("check", {}, pool);
+      await new Promise((done) => setTimeout(done, 4_000));
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(late((await running).lines)).toEqual(["0", "0"]);
+    expect(late((await erase("check")).lines)).toEqual(["1", "1"]); // both hours have passed by now
+    // F-T-052-2000: nor now(), which is the start of the transaction and not of the statement.
+    expect(texts.filter((text) => /(clock_timestamp|\bnow)\(\)/.test(text))).toEqual([]);
+    expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
+  });
+
+  // F-T-052-1923: a pair comes to its 48 hours while the preview waits for a lock.
+  it("counts all of dry-run at one time", async () => {
+    await seed("drift", 1, 1);
+    await sql("UPDATE friendships SET removed_at = now() - interval '48 hours' + interval '2 seconds'");
+    const counts = ({ lines }: { lines: string[] }) => {
+      const n = numbers(lines);
+      return [n.due_chats, n.due_messages, n["consents.pairs"], n["calls.calls"]];
+    };
+    const holder = await world.pool.connect();
+    let running: ReturnType<typeof erase> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
+      running = erase("dry-run");
+      await new Promise((done) => setTimeout(done, 4_000));
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(counts(await running)).toEqual([0, 0, 0, 0]);
+    expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // the hour has passed by now
+  });
+
+  // D-400: a statement this large is compiled for longer than it runs. This pool's own connections have JIT on.
+  it("reads with JIT off", async () => {
+    let jit: unknown;
+    await erase("check", {}, tapped(async (text, run, db) => {
+      if (text.includes("FROM friend_requests r")) jit = (await db.query("SHOW jit")).rows;
+      return run();
+    }));
+    expect(jit).toEqual([{ jit: "off" }]);
+  });
+
   it.each(["check", "dry-run"] as const)("ends %s in a fixed word when it cannot be read in its time", async (command) => {
     const holder = await world.pool.connect();
     try {
@@ -265,5 +451,33 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       return run();
     });
     await expect(erase(command, {}, broken)).rejects.toThrow("x");
+  });
+
+  // F-T-052-1881: a cut connection emits on its client; without a listener the process ends in a raw error.
+  it.each(["check", "dry-run"] as const)("ends %s in erase_failed alone when its connection is cut as it reads", async (command) => {
+    const url = new URL(world.pool.options.connectionString!);
+    // F-T-052-2010: pg_stat_activity is of the whole server, where another copy of this suite may run.
+    const name = `report_cut_${command}_${randomUUID().slice(0, 8)}`;
+    url.searchParams.set("application_name", name);
+    const holder = await world.pool.connect();
+    let child: ReturnType<typeof spawn> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE friendships IN ACCESS EXCLUSIVE MODE");
+      child = spawn(process.execPath, ["--import", "tsx", fileURLToPath(new URL("./main.ts", import.meta.url)), command],
+        { env: { ...process.env, DEPLOY_ENV: "test", ERASING: "chats", DATABASE_URL: url.href } });
+      let out = "", err = "";
+      child.stdout!.on("data", (data) => { out += data; });
+      child.stderr!.on("data", (data) => { err += data; });
+      const ended = new Promise((done) => child!.on("close", done));
+      await vi.waitFor(async () => expect(await sql(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+        WHERE application_name = $1 AND datname = current_database() AND wait_event_type = 'Lock'`, [name]))
+        .toHaveLength(1), { timeout: 10_000 });
+      expect([await ended, out, err]).toEqual([1, "", "erase_failed\n"]);
+    } finally {
+      child?.kill();
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
   });
 });
