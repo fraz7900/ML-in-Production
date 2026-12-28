@@ -127,11 +127,11 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     };
   }
 
-  // An idle request like V's: the time from its send to its commit.
+  // An idle request like V's: the time from its send to its commit. A refused one says nothing about the machine.
   async function idleTime(id: string, user: User, role: Role, releases: number) {
     const request = v3Get(id, user, role, releases);
     const sent = performance.now();
-    await request.send();
+    expect((await request.send()).statusCode).toBe(200);
     return request.committedAt() - sent;
   }
 
@@ -157,6 +157,9 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
     it("V's v3 GET completes at its own commit, equal to its idle twin", async () => {
       const { f, v, vf, callId } = await scenario();
       const [holder, friend, viewer, idleViewer] = [s.role("holder"), s.role("friend"), s.role("viewer"), s.role("idle")];
+      // Two others, with whom F has nothing to do: the idle request of a try asks for their pair.
+      const [other, idler] = await s.users(2);
+      const away = await s.callEnabled(other!, idler!);
       const twinRequest = v3Get(vf, v, idleViewer);
       const twin = shape(await twinRequest.send());
       // Counted now: the idle role asks again below, and `twinRequest` would count those releases as well.
@@ -170,14 +173,16 @@ describe.skipIf(skipDbTests)("T-029 S3a keyed lockCall (requires compose; YAARIA
         const parkedAt = performance.now();
         const request = v3Get(vf, v, viewer, releases);
         const verdict = await s.observe(viewer, friend, request.send, request.committed);
-        // On a busy machine F's second can run out before V commits. But a V that waits for F without a lock looks the
-        // same, so a try is thrown away only when an idle request, sent at once in the same try, was slow as well. V's
-        // reply has to be the twin's in that try too.
+        // On a busy machine F's second can run out before the test sees F still waiting. A try is made again only when
+        // F's revoke ended with 503 and either V was quick (it waited for nobody, so the test's look at F came late) or
+        // V and an idle request, sent at once in the same try, were both slow. A V that waits for F is not quick, and the
+        // idle request asks for a pair that nothing held on F's side can slow. V's reply has to be the twin's in that try.
         if (tries < TRIES && verdict.kind === "completed" && !verdict.friendBlocked) {
-          const idling = idleTime(vf, v, idleViewer, releases);
+          const idling = idleTime(away, idler!, idleViewer, releases);
           expect(shape(await verdict.response)).toEqual(twin);
-          const slow = request.committedAt() - parkedAt >= SLOW_MS && await idling >= SLOW_MS;
-          if (slow && (await revoking.promise).statusCode === 503) continue;
+          const idleSlow = await idling >= SLOW_MS;
+          const quick = request.committedAt() - parkedAt < SLOW_MS;
+          if ((quick || idleSlow) && (await revoking.promise).statusCode === 503) continue;
         }
         expect(verdict).toMatchObject({ kind: "completed", friendBlocked: 1 });
         if (verdict.kind === "completed") expect(shape(await verdict.response)).toEqual(twin);
