@@ -107,9 +107,9 @@ function safeStatusCode(error: unknown): number {
 // retries), while a stop still finishes within the 60 s that the README names (F-T-051-311, 414, 461). A socket that is
 // open has no such limit, however silent.
 export const UPGRADE_LIMIT_MS = 30_000;
-// For a request to arrive whole, headers and body. Fastify sets none, so a stranger could hold a connection for good. Our
-// bodies are a few kB; the 1 MiB that is accepted at most needs 35 kB/s within this time.
+// Time for the whole request, including headers and the body capped at PUBLIC_BODY_LIMIT_BYTES.
 export const REQUEST_TIMEOUT_MS = 30_000;
+const PUBLIC_BODY_LIMIT_BYTES = 16 * 1024;
 // How often Node looks for a request over its time; its own 30 s would double the limit.
 const TIMEOUT_CHECK_MS = 1_000;
 
@@ -210,6 +210,7 @@ export function buildApp(options: Options = {}) {
     loggerInstance: logging.logger,
     logController: new LogController({ disableRequestLogging: true }),
     exposeHeadRoutes: false,
+    bodyLimit: PUBLIC_BODY_LIMIT_BYTES,
     requestTimeout: REQUEST_TIMEOUT_MS,
     // Node swaps the two limits if the one for headers (60 s by itself) is the longer, so it is set to the same.
     http: { headersTimeout: REQUEST_TIMEOUT_MS, connectionsCheckingInterval: TIMEOUT_CHECK_MS },
