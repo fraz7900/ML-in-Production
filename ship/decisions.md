@@ -7271,3 +7271,6 @@ S1's last narrow repair (D-594) is with a fresh Sonnet `8e8676c4` on claude3 (re
 
 ### Log 2026-12-27 21:57 (T-052 T3: whole server suite green)
 Orchestrator's own full run at `9cfd47da6d2f7d2a0bad24d2fef1f6889c165b66`, clean copy: 3,667 passed, 10 skipped, typecheck and lint clean; `pr105-astra-schedules.test.ts` and `build.test.ts` green. Its Opus review starts when the S2a review on claude5 is through (the machine is at its load limit with three agents testing); its Astra review after T1's.
+
+### Log 2026-12-27 22:04 (T-056 A2 built, A1 written)
+A2 (tables of the file store, no kind allowed) built and proven by Sonnet `89adf4e8` (claude3), head `e7783ddbc1a3f36cb3fd5314133aea13704075fa` on S1's `3d222b2a`; I read the whole diff; my full run has begun. Its reviews start after S1's last repair is merged into it. A1 (contract: `FileId`, `UploadKey`, header, largest size; and the comment on what stays after a deletion) written by the orchestrator, head `cda2c02115d9050ca69e2967e2373357bd0992cf` on main: 685 tests of the contract, types and lint clean, nine planted faults red. Opus review started on claude3 (brief `T-056/a1-review-brief.md`), Astra after Dec 28 00:28. Backlog, MINOR, test only, pre-existing: `staff/command.test.ts` "breaks after the COMMIT" reads the status at once after the cut and can be too early on a slow disk (seen once).
