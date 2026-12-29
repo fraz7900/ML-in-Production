@@ -7911,3 +7911,8 @@ Note (2026-12-29, 01:21 EST, orchestrator): T-056 A6 round 2, Opus: PASS for A6p
 - D-610 asked, before `FILES=on`, for a measurement or a repair. The measurement (`T-056/signin-measure/report.md`, head 5a202b08) shows harm at 3,000 phones a second that connect and leave: 11 of 49 ordinary requests refused; none up to 1,500 a second. With the connection given back before `BEGIN` when the phone has left: 0 of 49. So the repair is built, as its own slice alone on `main` for all signed-in routes: branch `agent/T-056-signin-gone`, Sonnet 5.6 medium, critical path, both reviews and a full run.
 - Limits of the measurement: one computer, no proxy or TLS; a real server may reach the point earlier.
 - Phones that connect and stay do the same harm (21 of 49 at 3,000 a second), with files off too. That needs a limit on waiting sign-ins and is question 88, not part of this slice.
+
+## D-613 (2026-12-29): question 88 = a: a limit on waiting sign-ins, before the outside test opens
+- Question 88, asked by the orchestrator: when do we build a limit on how many sign-ins may wait at once? Options: a) its own small part, two reviews, before the February outside test opens, after the parts waiting now (recommended); b) right after the running repair; c) after the outside test.
+- Answered by the operator session under the human's standing instruction of 2026-12-27 (D-593), not a new word of the human: "Question 88 = a: build the limit as its own small part with two reviews, after the parts waiting now, and before the February outside test opens."
+- Changes: the limit is a CONDITION for opening the outside test, not only backlog. The measurement of D-612 is repeated on the real server once hosting exists, because it was taken on one computer.
