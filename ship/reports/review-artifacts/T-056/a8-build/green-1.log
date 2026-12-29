@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files-off.test.ts (8 tests | 1 failed) 16604ms
+   ❯ T-056: the file store is off (requires compose) (8)
+     × has no route for a file and takes no picture 15008ms
+ ❯ src/auth/small-clean-files.test.ts (38 tests | 1 failed) 11432ms
+   ❯ T-056 A4: the small clean takes due files (38)
+     × makes no small try when the COMMIT fails before it is sent, without a code; the next pass takes the files 5034ms
+ ❯ src/files/store.test.ts (43 tests | 2 failed) 36723ms
+   ❯ T-056 A3: the file store (43)
+     × judges the connection with 499 ms left 13ms
+     × judges the connection with 480 ms left 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files-off.test.ts:59:3
+     57|   afterAll(async () => { await app?.close(); await suite?.close(); }, …
+     58|
+     59|   it("has no route for a file and takes no picture", async () => {
+       |   ^
+     60|     expect(routes).toContain("/v1/profiles/:accountId");
+     61|     // "profiles" holds the letters of "files", so whole parts of the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > makes no small try when the COMMIT fails before it is sent, without a code; the next pass takes the files
+AssertionError: expected +0 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 0
+
+ ❯ src/auth/small-clean-files.test.ts:312:27
+    310|     // The server lets the locks go once it sees the connection gone.
+    311|     await expect.poll(async () => (await pool.query("SELECT 1 FROM fil…
+    312|       { timeout: 5_000 }).toBe(8);
+       |                           ^
+    313|     expect(await run()).toEqual([]);
+    314|     expect(await left()).toEqual([]);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/auth/small-clean-files.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > judges the connection with 499 ms left
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > judges the connection with 480 ms left
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/files/store.test.ts:114:56
+    112|     expect([asked, await stored(), suite.pool.idleCount]).toEqual([ask…
+    113|     // A connection that is refused goes back with no statement run on…
+    114|     if (what === "connection") expect(sent.length > 0).toBe(kept === O…
+       |                                                        ^
+    115|   });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  4 failed | 148 passed (152)
+   Start at  22:38:32
+   Duration  38.36s (tests 94%, import 3%, transform 3%)
+

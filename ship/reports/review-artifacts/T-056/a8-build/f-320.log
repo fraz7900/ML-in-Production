@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED lines_apart config.ts
+ ❯ src/files-switch.test.ts (39 tests | 1 failed | 25 skipped) 131ms
+   ❯ T-056 A5: the settings for files (26)
+     × refuses a limit of "5\n", also while off 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "5\n", also while off
+AssertionError: FILES_MAX_TOTAL_MB: expected 'starts' to be 'startup_failed' // Object.is equality
+
+Expected: "startup_failed"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:65:98
+     63|     "9007199254740993"])("refuses a limit of %j, also while off", (val…
+     64|     for (const name of LIMIT_NAMES) {
+     65|       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMIT…
+       |                                                                                                  ^
+     66|     }
+     67|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed | 25 skipped (39)
+   Start at  22:41:29
+   Duration  1.42s (transform 64%, import 25%, tests 10%)
+

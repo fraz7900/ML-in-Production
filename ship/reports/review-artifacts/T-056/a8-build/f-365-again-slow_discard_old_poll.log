@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED slow_discard_old_poll small-clean-files.test.ts
+ ❯ src/auth/small-clean-files.test.ts (37 tests | 1 failed | 36 skipped) 2748ms
+   ❯ T-056 A4: the small clean takes due files (37)
+     × makes no small try when the COMMIT fails before it is sent; the next pass takes the files 1043ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > makes no small try when the COMMIT fails before it is sent; the next pass takes the files
+AssertionError: expected +0 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 0
+
+ ❯ src/auth/small-clean-files.test.ts:311:110
+    310|     // The server lets the locks go once it sees the connection gone.
+    311|     await expect.poll(async () => (await pool.query("SELECT 1 FROM fil…
+    312|       { timeout: 5_000 }).toBe(8);
+       | ^
+    313|     expect(await run()).toEqual([]);
+    314|     expect(await left()).toEqual([]);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/auth/small-clean-files.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 skipped (37)
+   Start at  22:45:57
+   Duration  3.78s (tests 74%, transform 14%, import 12%)
+

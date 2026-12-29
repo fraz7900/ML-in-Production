@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED second_use_1650 store.ts
+ ❯ src/files/store.test.ts (43 tests | 1 failed | 32 skipped) 4810ms
+   ❯ T-056 A3: the file store (43)
+     × judges the second connection that comes with 500 ms left by the same limit 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 500 ms left by the same limit
+AssertionError: expected '503 internal' to be '409 conflict' // Object.is equality
+
+Expected: "409 conflict"
+Received: "503 internal"
+
+ ❯ src/files/store.test.ts:131:85
+    129|       let asked = 0;
+    130|       const connect = () => asked++ ? (clock.mockReturnValue(5_000 - l…
+    131|       expect(await outcome(() => save(p, storeOn({ connect } as unknow…
+       |                                                                                     ^
+    132|       expect([asked, suite.pool.idleCount]).toEqual([2, suite.pool.tot…
+    133|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed | 32 skipped (43)
+   Start at  22:43:51
+   Duration  6.00s (tests 81%, transform 12%, import 6%)
+

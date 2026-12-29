@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED no_guard store.ts
+ ❯ src/files/store.test.ts (43 tests | 1 failed | 41 skipped) 12078ms
+   ❯ T-056 A3: the file store (43)
+     × holds the 5 s over both attempts: the first takes 4.55 s 5038ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 4.55 s
+AssertionError: expected [ true, 2 ] to deeply equal [ true, 1 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   1,
++   2,
+  ]
+
+ ❯ src/files/store.test.ts:172:29
+    170|       // Judged when the lost attempt is rolled back and, a turn later…
+    171|       await over.opened.then(() => delay(0));
+    172|       expect([lost, asked]).toEqual([true, asks]);
+       |                             ^
+    173|       expect(answer).toBe("503 internal");
+    174|       expect(ms).toBeLessThan(5_600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 41 skipped (43)
+   Start at  22:44:05
+   Duration  13.02s (tests 93%, transform 4%, import 2%)
+

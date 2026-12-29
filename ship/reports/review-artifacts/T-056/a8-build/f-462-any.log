@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED any_string take.test.ts
+ ❯ src/files/take.test.ts (12 tests | 1 failed | 11 skipped) 17ms
+   ❯ T-056 A3: take (12)
+     × has no import whose name is not written out, anywhere in the server 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/take.test.ts > T-056 A3: take > has no import whose name is not written out, anywhere in the server
+AssertionError: expected [ false, false, true ] to deeply equal [ false, false, false ]
+
+- Expected
++ Received
+
+  [
+    false,
+    false,
+-   false,
++   true,
+  ]
+
+ ❯ src/files/take.test.ts:145:8
+    143|       'const { ["createRequire"]: load } = nodeModule;'].map(computed)…
+    144|     expect(['void import("./a.js")', "type A = import('./a.js').B", 'e…
+    145|       .toEqual([false, false, false]);
+       |        ^
+    146|     expect(sources).toContain("app.ts");
+    147|     expect(sources.filter((file) => computed(readFileSync(join(src, fi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  22:44:40
+   Duration  617ms (import 49%, transform 47%, tests 3%, worker 1%)
+

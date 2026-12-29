@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED pools_said_first app.ts
+ ❯ src/files-switch.test.ts (39 tests | 1 failed | 38 skipped) 923ms
+   ❯ T-056 A5: the files pool (requires compose) (8)
+     × says the failed background job first when a pool fails to close too 205ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+AssertionError: expected 'yaarian_foreground did not close' to be 'the job failed' // Object.is equality
+
+Expected: "the job failed"
+Received: "yaarian_foreground did not close"
+
+ ❯ src/files-switch.test.ts:216:70
+    214|       .mockReturnValue({ close: () => Promise.reject(new Error("the jo…
+    215|     try {
+    216|       expect((await stop("on", "yaarian_foreground", true)).failure).t…
+       |                                                                      ^
+    217|       expect(job).toHaveBeenCalledTimes(1);
+    218|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  22:41:34
+   Duration  2.71s (transform 46%, tests 36%, import 18%)
+
