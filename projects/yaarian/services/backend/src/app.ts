@@ -24,6 +24,9 @@ import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
 import { expireRequests, registerFriends } from "./friends.js";
+import { KINDS, type Kind } from "./files/kinds.js";
+import { createReceiver, type Receiver } from "./files/receive.js";
+import type { UploadTimes } from "./files/receive-parts.js";
 import { HttpError, noConnectionWord } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
@@ -63,6 +66,10 @@ interface Options {
   maintenance?: boolean;
   /** Test-only override for UPGRADE_LIMIT_MS (F-T-051-452). Production uses UPGRADE_LIMIT_MS (30_000). */
   upgradeLimitMs?: number;
+  /** The kinds of file, and for tests the routes that take them in and shortened times (T-056). */
+  fileKinds?: readonly Kind[];
+  fileRoutes?: (receive: Receiver) => void;
+  fileTimes?: Partial<UploadTimes>;
 }
 
 const WEBHOOK_HOST = "127.0.0.1";
@@ -327,6 +334,13 @@ export function buildApp(options: Options = {}) {
   registerSafety(app, services);
   registerTalk(app, services);
   registerTalkReads(app, services);
+  // Taking files in (T-056): only with the pool for files and a kind. The server's own list of kinds is empty.
+  const fileKinds = options.fileKinds ?? KINDS;
+  if (pools.files && fileKinds.length > 0) {
+    options.fileRoutes?.(createReceiver(app, { kinds: fileKinds, pool: pools.files, preAuth: pools.preAuth,
+      rate: services.rate, admit, maxTotalMb: config.FILES_MAX_TOTAL_MB, warn: logging.warnNotice,
+      times: options.fileTimes }));
+  }
 
   const maintenanceServices = { ...services, pool: maintenancePool };
   let webhook: FastifyInstance | undefined;
