@@ -35,8 +35,9 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   const logs: string[] = [];
   const db = (sql: string, values: unknown[] = []) => suite.pool.query(sql, values);
 
-  const build = (fileKinds: ServedKind[]) => buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, fileKinds,
-    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files },
+  const build = (fileKinds: ServedKind[], own: { foreground?: Pool; preAuth?: Pool } = {}) => buildApp({
+    config: suite.config, redisPrefix: suite.redisPrefix, fileKinds,
+    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files, ...own },
     log: (line) => logs.push(line) });
 
   beforeAll(async () => {
@@ -138,6 +139,15 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   }
   // The server's end of the next connection.
   const nextConnection = async () => (await once(app.server, "connection"))[0] as Socket;
+  // Eight people hold two places each, so the server's 16 are taken and their statements held. A ninth has a file.
+  async function fullServer() {
+    const people = await Promise.all(Array.from({ length: 9 }, () => person()));
+    const ids = await Promise.all(people.map((who) => file(who)));
+    const held = hold();
+    const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, ids[i]!), ask(who, ids[i]!)]);
+    await expect.poll(() => held.asked, { timeout: 5_000 }).toBe(16);
+    return { held, sixteen, ninth: people[8]!, id: ids[8]! };
+  }
   // Both of a person's places are free: two new questions reach the database together.
   async function bothPlacesFree(who: Person, id: string) {
     const held = hold(), two = [ask(who, id), ask(who, id)];
@@ -159,6 +169,10 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
         "x-content-type-options": "nosniff", "cache-control": "private, no-store",
         "content-security-policy": "sandbox; default-src 'none'", "cross-origin-resource-policy": "same-origin",
         "content-disposition": "attachment" });
+      // Nothing else goes with a file.
+      expect(shown({ status, headers, body }).headers.map(([name]) => name).sort()).toEqual(["cache-control",
+        "content-disposition", "content-length", "content-security-policy", "content-type",
+        "cross-origin-resource-policy", "vary", "x-content-type-options"]);
     }
     // Refused by the rule, also as the owner and as a friend.
     const theirs = await file(me, []);
@@ -275,12 +289,28 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     await bothPlacesFree(me, id);
   });
 
-  it("gives the connection of the database back before the bytes go out", async () => {
-    const me = await person(), id = await file(me, [me], randomBytes(LARGEST));
-    const socket = deaf(...Array<[Person, string]>(12).fill([me, `files/${id}`]));
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-    expect([files.totalCount > 0, files.totalCount - files.idleCount, files.waitingCount]).toEqual([true, 0, 0]);
-    socket.destroy();
+  it("gives the connection of the database back before the first byte goes out", async () => {
+    const [me, other] = [await person(), await person()], id = await file(me, [me], randomBytes(LARGEST));
+    const busy: number[] = [];
+    app.server.once("request", (_request, response) => {
+      const head = response.writeHead.bind(response) as (...args: unknown[]) => typeof response;
+      response.writeHead = ((...args: unknown[]) => {
+        busy.push(files.totalCount - files.idleCount);
+        return head(...args);
+      }) as never;
+    });
+    expect(await status(me, id)).toBe(200);
+    expect(busy).toEqual([0]);
+    // Several on one connection, none able to go out: both are answered, and no connection is taken.
+    const stuck = stuckDiscovery(), timers = vi.spyOn(globalThis, "setTimeout");
+    const socket = deaf([other, "discovery"], [me, `files/${id}`], [me, `files/${id}`]);
+    try {
+      await expect.poll(() => timers.mock.calls.filter((call) => call[1] === 3_000 + LARGEST / 20).length).toBe(2);
+      expect([files.totalCount > 0, files.totalCount - files.idleCount, files.waitingCount]).toEqual([true, 0, 0]);
+    } finally {
+      socket.destroy();
+      stuck.open();
+    }
     await bothPlacesFree(me, id);
   });
 
@@ -336,7 +366,7 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     vi.spyOn(files, "query").mockRejectedValue(new Error(`PRIVATE ${id} ${me.id}`) as never);
     logs.length = 0;
     expect(shown(await ask(me, id))).toMatchObject({ status: 503, body: '{"error":"internal"}' });
-    await expect.poll(() => logs.join("")).toContain("/v1/files/:fileId");
+    await expect.poll(() => logs.join("")).toContain("/v1/files/*");
     expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.id}`));
   });
 
@@ -381,18 +411,107 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   });
 
   it("has 16 places on the server: the 17th waits, and none is left taken", async () => {
-    const people = await Promise.all(Array.from({ length: 9 }, () => person()));
-    const ids = await Promise.all(people.map((who) => file(who)));
     for (const round of [1, 2]) {
-      const held = hold();
-      const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, ids[i]!), ask(who, ids[i]!)]);
-      await expect.poll(() => held.asked, { timeout: 5_000, message: `round ${round}` }).toBe(16);
-      const next = ask(people[8]!, ids[8]!);
+      const { held, sixteen, ninth, id } = await fullServer();
+      const next = ask(ninth, id);
       await pause();
-      expect(held.asked).toBe(16);
+      expect(held.asked, `round ${round}`).toBe(16);
       held.go();
       expect([...await Promise.all(sixteen), await next].map((answer) => answer.status)).toEqual(Array(17).fill(200));
       vi.mocked(files.query).mockRestore();
+    }
+  });
+
+  it("gives a person's own place back at once when, the server being full, their wait ends or they leave", async () => {
+    const { held, sixteen, ninth, id } = await fullServer();
+    expect(await status(ninth, id)).toBe(503);
+    const leaver = open(ninth, id);
+    await pause();
+    leaver.sent.destroy();
+    await pause();
+    held.go();
+    await Promise.all(sixteen);
+    await pause();
+    expect(held.asked).toBe(16); // neither of the two reached the database
+    vi.mocked(files.query).mockRestore();
+    await bothPlacesFree(ninth, id);
+  });
+
+  it("signs a person in on none of chat's connections", async () => {
+    const [foreground, preAuth] = [1, 2].map(() => createAppPool(suite.config.DATABASE_URL, 2)) as [Pool, Pool];
+    const own = build([trial], { foreground, preAuth }), shared = port, used = vi.fn();
+    try {
+      await own.listen({ host: "127.0.0.1", port: 0 });
+      port = (own.server.address() as AddressInfo).port;
+      const me = await person(), id = await file(me);
+      foreground.on("acquire", used);
+      expect(await status(me, id)).toBe(200);
+      expect(used).not.toHaveBeenCalled();
+    } finally {
+      port = shared;
+      own.server.closeAllConnections();
+      await own.close();
+      await Promise.all([foreground.end(), preAuth.end()]);
+    }
+  });
+
+  it("gives no file and keeps no place when Redis is away at either limit", async () => {
+    const me = await person(), id = await file(me);
+    const real = Redis.prototype.eval as (...args: unknown[]) => Promise<unknown>;
+    for (const limit of ["fileQuestions", "filesFriend"]) {
+      const away = vi.spyOn(Redis.prototype, "eval").mockImplementation((function (this: Redis, ...args: unknown[]) {
+        return String(args[2]).includes(`:${limit}:`) ? Promise.reject(new Error("away")) : real.apply(this, args);
+      }) as never);
+      expect(shown(await ask(me, id)), limit).toMatchObject({ status: 503, body: '{"error":"internal"}' });
+      away.mockRestore();
+      await bothPlacesFree(me, id);
+    }
+  });
+
+  it("counts a friend's file from either side of the pair, and not once the friendship has ended", async () => {
+    const [a, b] = [await person(), await person()].sort((x, y) => (x.id < y.id ? -1 : 1)) as [Person, Person];
+    await befriend(a, b);
+    const counts = (who: Person) => Promise.all(["filesFriend", "filesStranger"].map((name) =>
+      redis.get(`${suite.redisPrefix}:limit:${name}:${createHash("sha256").update(who.id).digest("hex")}`)));
+    for (const [owner, viewer] of [[a, b], [b, a]] as const) {
+      expect(await status(viewer, await file(owner, [viewer]))).toBe(200);
+      expect(await counts(viewer)).toEqual(["1", null]);
+    }
+    await db("UPDATE friendships SET removed_at = now() WHERE account_a = $1", [a.id]);
+    expect(await status(a, await file(b, [a]))).toBe(200);
+    expect(await counts(a)).toEqual(["1", "1"]);
+  });
+
+  it("keeps nothing of the answers that went out on a connection, and cuts none of them late", async () => {
+    const me = await person(), id = await file(me), connected = nextConnection();
+    const socket = connect(port, "127.0.0.1").on("error", () => {});
+    let text = "";
+    socket.on("data", (chunk) => { text += chunk; });
+    const answers = () => text.split("PRIVATE-BYTES").length - 1, question = questions([[me, `files/${id}`]]);
+    try {
+      const server = await connected;
+      socket.write(question);
+      await expect.poll(answers).toBe(1);
+      const listeners = server.listenerCount("close"), held = hold();
+      socket.write(question);
+      await expect.poll(() => held.asked).toBe(1);
+      await new Promise((resolve) => setTimeout(resolve, 3_300)); // past the time of the first answer
+      expect(server.destroyed).toBe(false);
+      held.go();
+      await expect.poll(answers).toBe(2);
+      vi.mocked(files.query).mockRestore();
+      for (let n = 3; n <= 12; n++) {
+        socket.write(question);
+        await expect.poll(answers).toBe(n);
+      }
+      expect(server.listenerCount("close")).toBe(listeners);
+      // The one listener ends whatever still waits, by aborting it: after these answers nothing does.
+      const ended = vi.spyOn(AbortController.prototype, "abort");
+      server.destroy();
+      await once(server, "close");
+      expect(ended).not.toHaveBeenCalled();
+    } finally {
+      socket.destroy();
     }
   });
 
@@ -419,14 +538,22 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     }
   });
 
-  it("gives an answer 3 s and the time of its size at 20 kB/s", async () => {
-    const [me, other] = [await person(), await person()], id = await file(me, [me], randomBytes(40_000)); // 5 s in all
-    const stuck = stuckDiscovery(), connected = nextConnection(), began = Date.now();
+  it("gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled", async () => {
+    const [me, other] = [await person(), await person()], id = await file(me, [me], randomBytes(41_000)); // 5.05 s
+    const stuck = stuckDiscovery(), connected = nextConnection(), held = hold();
+    const timers = vi.spyOn(globalThis, "setTimeout");
     const socket = deaf([other, "discovery"], [me, `files/${id}`]);
     try {
       const server = await connected;
+      await expect.poll(() => held.asked).toBe(1);
+      await pause(); // the statement's time is not taken from the answer's
+      const began = Date.now();
+      held.go();
       await expect.poll(() => server.destroyed, { timeout: 9_000 }).toBe(true);
-      expect(Date.now() - began).toBeGreaterThan(4_500);
+      const took = Date.now() - began;
+      expect(timers.mock.calls.map((call) => call[1])).toContain(5_050);
+      expect(took).toBeGreaterThan(4_500);
+      expect(took).toBeLessThan(6_500);
     } finally {
       socket.destroy();
       stuck.open();
