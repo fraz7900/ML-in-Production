@@ -1,6 +1,7 @@
 // T-052 S7: twelve people, fixed cases and a seeded random run, over the real routes and the server's own erasing loop
 // with ERASING=all. The model, the clock and the commit watcher are in test-s7-model.ts (its header says how time moves);
-// the running app and the acts are in test-s7-world.ts. It runs seed 1. By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
+// the running app and the acts are in test-s7-world.ts, the journal of writes in test-s7-journal.ts. It runs seed 1.
+// By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
 // Seed 18004 once lost both people of the clock case to the random deletions; C and F are now kept for it (F-T-052-2100).
 import { describe, expect, it } from "vitest";
 
@@ -42,6 +43,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
     const [A, B, C, D, E, F, G, HH, I, J, K, L] = everyone as [Person, Person, Person, Person, Person, Person, Person,
       Person, Person, Person, Person, Person];
     const rows = async (query: string, values: unknown[] = []) => (await eyes.query(query, values)).rows;
+    let first: unknown;
     try {
       // ---- the fixed cases. Everybody saves a profile and one chat opens with a question: there is something to empty.
       for (const who of everyone) await w.profile(who);
@@ -202,7 +204,12 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       expect([end.get("calls")!.get(heldCall)?.state, end.get("friendships")!.has(ef),
         [...end.get("call_participants")!.values()].some((r) => r.call_id === heldCall)], `${say()} held`)
         .toEqual(["ended", true, true]);
-      expect((await evidence()).filter((r) => copied.some((c) => c.id === r.id)), `${say()} the copy changed`).toEqual(copied);
+      // Every copy of the run, those of the probes too, is at the end what it was when its report was made.
+      const made = (await w.writes.since(0)).filter((r) => r.t === "reports" && r.op === "INSERT")
+        .map((r) => ({ id: r.became.id, evidence_text: r.became.evidence_text }));
+      expect(made.length, `${say()} no report of a probe`).toBeGreaterThan(copied.length);
+      const now = await evidence();
+      expect(made.map((c) => now.find((r) => r.id === c.id)), `${say()} a copy changed`).toEqual(made);
       expect([...w.heard], say()).toContain("erase_waits_for_room");
       expect(end.get("calls")!.has(reportedCall), say()).toBe(false);
       const [facts] = await rows("SELECT call_kind, call_answered, call_caller, call_at, preserved FROM reports WHERE id = $1",
@@ -224,9 +231,10 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
     } catch (error) {
       if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;
+      first = error;
       throw error;
     } finally {
-      await w.close();
+      await w.close(first);
     }
   }, 600_000);
 
@@ -234,6 +242,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
   // the erasing; one whose end is more than 25 hours ago does. A code itself goes a day after its end, never before (§6).
   it("finishes an account beside a code in its time, and not beside one that ended over 25 hours ago", async () => {
     const w = await world(0);
+    let first: unknown;
     try {
       const [A, B] = w.everyone as [Person, Person];
       const stored = async (who: Person) => (await w.eyes.query(`SELECT a.erased_at IS NOT NULL AS done,
@@ -252,13 +261,17 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       expect([await stored(A), await stored(B)], w.say()).toEqual([{ done: true, codes: 1 }, { done: true, codes: 0 }]);
       await w.runOut();
       expect(await stored(A), w.say()).toEqual({ done: true, codes: 0 });
+    } catch (error) {
+      first = error;
+      throw error;
     } finally {
-      await w.close();
+      await w.close(first);
     }
   }, 60_000);
 
   it("says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables", async () => {
     const w = await world(0);
+    let first: unknown;
     try {
       const [A, B] = w.everyone as [Person, Person];
       const ab = await w.friends(A, B);
@@ -273,8 +286,11 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
         VALUES ('s7-fresh', 'room_started', extract(epoch FROM now())::bigint, $1, 'RM_s7')`, [id]);
       w.note("a fresh room event for the live call");
       await w.round();
+    } catch (error) {
+      first = error;
+      throw error;
     } finally {
-      await w.close();
+      await w.close(first);
     }
   }, 60_000);
 });

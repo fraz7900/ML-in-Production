@@ -7,9 +7,11 @@
 // Times that are no stored timestamp do not move either: `livekit_inbox.event_created_at` (a number), `file_days.day` (a
 // date) and the `Date.now` in the consent receipts. No erasing rule that is asked here reads them.
 // NOT COVERED: practice calls, which stay switched off (no practice row is made, and any that appeared would be red).
-// Held by older tests only: a waiting webhook (call-step), a held request (loop-all), closed unasked (ended), line (line).
+// Held by older tests only: a waiting webhook (call-step), a held request (friend-request-end), an account closed with no
+// deletion asked (profile-step), its chats (ended), the clock instead of the line (f7-clock, call-, consent-, chat-step).
+import type { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
-import type { Pool, PoolClient } from "pg";
+import { DatabaseError, type Pool, type PoolClient } from "pg";
 import { expect } from "vitest";
 
 // Hours, each a number of the design.
@@ -262,7 +264,7 @@ export async function database(pool: Pool) {
   const columns = (await pool.query<{ t: string; c: string; time: boolean }>(`SELECT c.table_name AS t, c.column_name AS c,
     c.data_type LIKE 'timestamp%' AS time FROM information_schema.columns c JOIN information_schema.tables b
     ON b.table_schema = c.table_schema AND b.table_name = c.table_name AND b.table_type = 'BASE TABLE'
-    WHERE c.table_schema = current_schema()`)).rows;
+    WHERE c.table_schema = current_schema() AND c.table_name <> 's7_journal'`)).rows;
   const listed = [...verdicts].flatMap(([t, v]) => [...v.columns.keys()].map((c) => `${t}.${c}`)).sort();
   expect(columns.map(({ t, c }) => `${t}.${c}`).sort(), "a table or column without a verdict (or a verdict without one)")
     .toEqual(listed);
@@ -306,41 +308,58 @@ export async function database(pool: Pool) {
     }
   }
 
-  /** `seen` is awaited after every COMMIT and every statement outside a transaction, a SELECT too: a function it calls
-   *  can write. With a word it says that something went by that cannot be followed, and the test has to stop. */
+  /** `seen` is awaited after every statement that leaves its connection idle, as the server says, and after a commit
+   *  inside a chain; a function a SELECT calls can write too. With a word it says that something went by that cannot be
+   *  followed, and the test has to stop. Nothing is read from the text of the SQL. */
   function watched(of: Pool, seen: (blind?: string) => Promise<void>): Pool {
-    const textOf = (q: unknown) => typeof q === "string" ? q : (q as { text: string }).text;
-    async function run<T>(text: string, query: () => Promise<T>, commits: boolean): Promise<T> {
-      const bare = text.replace(/'[^']*'|\$\$[\s\S]*?\$\$|--[^\n]*|\/\*[\s\S]*?\*\//g, "");
-      if (/;\s*\S/.test(bare)) await seen("the watcher cannot follow: several statements in one query");
-      try { return await query(); } catch (error) {
-        // An answer of the database has a code and means nothing was stored; a lost connection says nothing.
-        const code = (error as { code?: string }).code;
-        if (commits && (!code || code.startsWith("08"))) await seen("the watcher cannot follow: a commit's answer is lost");
-        throw error;
+    const blind = (what: string) => () => seen(`the watcher cannot follow: ${what}`);
+    const quiet = async () => {};
+    /** One query of a client: its answer or its error, and the look that is then owed. */
+    async function ask(db: PoolClient, args: [string, unknown[]?]) {
+      const wire = (db as unknown as { connection: EventEmitter }).connection;
+      const status = () => (db as unknown as { getTransactionStatus(): string }).getTransactionStatus();
+      const tags: string[] = [];
+      const tag = (done: { text: string }) => void tags.push(done.text.split(" ")[0]!);
+      wire.on("commandComplete", tag);
+      // Listened for before the query: the server's "ready" can arrive in the same packet as its error.
+      let ready: (alive: boolean) => void = () => {};
+      const settled = new Promise<boolean>((resolve) => { ready = resolve; });
+      const yes = () => ready(true), no = () => ready(false);
+      wire.once("readyForQuery", yes).once("end", no).once("error", no);
+      try {
+        const result = await db.query(...args);
+        const owed = tags.length > 1 ? blind("several statements in one query")
+          : tags[0] === "DO" || tags[0] === "CALL" ? blind("a DO or CALL, which can commit inside")
+          : status() === "I" || tags[0] === "COMMIT" ? () => seen() : quiet;
+        return { result, owed, failed: false as const };
+      } catch (error) {
+        let lost: string | undefined;
+        if (!(error instanceof DatabaseError) || error.severity === "FATAL" || error.severity === "PANIC") {
+          lost = "a query's answer is lost";
+        } else if (tags.length > 0) lost = "an error after a statement of the same query";
+        else if (!await settled) lost = "the connection ended after an error";
+        const owed = lost ? blind(lost) : status() === "I" ? () => seen() : quiet;
+        return { error: error as Error, owed, failed: true as const };
+      } finally {
+        wire.off("commandComplete", tag).off("readyForQuery", yes).off("end", no).off("error", no);
       }
     }
-    const wrap = (db: PoolClient): PoolClient => {
-      let open = false;
-      return Object.create(db, {
-        release: { value: (error?: Error) => db.release(error) },
-        query: { writable: true, value: async (...args: [unknown, unknown[]?]) => {
-          const text = textOf(args[0]);
-          const ends = /^\s*(COMMIT|ROLLBACK)\b/i.test(text);
-          const result = await run(text, () => db.query(...args as [string]), ends ? /^\s*COMMIT/i.test(text) : !open);
-          if (/^\s*BEGIN\b/i.test(text)) open = true;
-          else if (ends) open = false;
-          if (!open) await seen();
-          return result;
-        } },
-      });
+    const answer = async (asked: Awaited<ReturnType<typeof ask>>) => {
+      await asked.owed();
+      if (asked.failed) throw asked.error;
+      return asked.result;
     };
+    const wrap = (db: PoolClient): PoolClient => Object.create(db, {
+      release: { value: (error?: Error) => db.release(error) },
+      query: { writable: true, value: async (...args: [string, unknown[]?]) => answer(await ask(db, args)) },
+    });
     return Object.create(of, {
       connect: { value: async () => wrap(await of.connect()) },
-      query: { value: async (...args: [unknown, unknown[]?]) => {
-        const result = await run(textOf(args[0]), () => of.query(...args as [string]), true);
-        await seen();
-        return result;
+      query: { value: async (...args: [string, unknown[]?]) => {
+        const db = await of.connect();
+        const asked = await ask(db, args);
+        db.release(asked.failed ? asked.error : undefined);
+        return answer(asked);
       } },
     }) as Pool;
   }
