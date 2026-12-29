@@ -5,7 +5,7 @@ import { newOpaqueId } from "@yaarian/shared";
 import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
-import { lockMembership, transact } from "../db.js";
+import { lockAccountForStatus, lockMembership, transact } from "../db.js";
 import { HttpError } from "../http.js";
 import { skipDbTests } from "../test-db.js";
 import type { Kind } from "./kinds.js";
@@ -50,12 +50,12 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await stored()).toEqual(NOTHING);
   });
 
-  it("gives back unused a connection that came after 4.8 s, and uses one that came after 4 s", async () => {
+  it("gives back unused a connection that came after 4.8 s, and uses one that came after 3 s", async () => {
     const p = await people();
     const late = (ms: number) => storeOn({ connect: () => delay(ms).then(() => suite.pool.connect()) } as unknown as Pool);
     expect(await outcome(() => save(p, late(4_800)))).toBe("503 internal");
     expect([await stored(), suite.pool.idleCount]).toEqual([NOTHING, suite.pool.totalCount]);
-    expect(await save(p, late(4_000))).toMatch(/^fil_/);
+    expect(await save(p, late(3_000))).toMatch(/^fil_/);
   }, 20_000);
 
   it("ends after 5 s in all", async () => {
@@ -68,28 +68,35 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await stored()).toEqual(NOTHING);
   }, 20_000);
 
-  it.each([["3.5 s", 3_500, 2], ["4.7 s", 4_700, 1]] as const)(
+  it.each([["2.5 s", 2_500, 2], ["4.7 s", 4_700, 1]] as const)(
     "holds the 5 s over both attempts: the first takes %s", async (_, first, asks) => {
       const p = await people();
       await save(p);
       const { rows: [row] } = await suite.pool.query("SELECT digest FROM files");
       await suite.pool.query(CLEAR);
-      // The first attempt loses at the unique key; the second waits 3 s for its connection.
+      // The first attempt loses at the unique key, `first` ms after the save began, however long its connection took.
+      // The second waits 4 s for its connection.
+      let began = 0, lost = false;
       const losing = at([/INSERT INTO files/, async (run) => {
         await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
           INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, $5, $6)`,
         [newOpaqueId("fil"), CONTENT, p.me, KEY, row.digest, CONTENT.length]);
-        await delay(first);
-        return run();
+        await delay(first - (performance.now() - began));
+        const result = await run() as { rowCount: number };
+        lost = result.rowCount === 0;
+        return result;
       }]);
       let asked = 0, used = 0;
       const back = gate();
       const unused = { query: async () => { used++; throw new Error("used"); }, release: back.open };
-      const pool = { connect: async () => asked++ ? delay(3_000, unused) : losing.connect() } as unknown as Pool;
-      const began = performance.now();
-      expect(await outcome(() => save(p, storeOn(pool)))).toBe("503 internal");
-      expect(performance.now() - began).toBeLessThan(5_600);
-      expect(asked).toBe(asks);
+      const pool = { connect: async () => asked++ ? delay(4_000, unused) : losing.connect() } as unknown as Pool;
+      began = performance.now();
+      const answer = await outcome(() => save(p, storeOn(pool)));
+      const ms = performance.now() - began;
+      // First that the case was reached, then what came of it.
+      expect([lost, asked]).toEqual([true, asks]);
+      expect(answer).toBe("503 internal");
+      expect(ms).toBeLessThan(5_600);
       // A connection that comes after the end goes back, and nothing was run on it.
       if (asks === 2) await back.opened;
       expect(used).toBe(0);
@@ -123,7 +130,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await outcome(() => save(p, storeOn(suite.pool, three)))).toBe("503 internal");
     expect(await stored()).toEqual(NOTHING);
     let block = "not tried";
-    const twice: Kind = { ...trial, parties: async () => [p.me, p.friend, p.me], use: async (...args) => {
+    const twice: Kind = { ...trial, parties: async () => [p.me, p.friend, p.me, p.friend], use: async (...args) => {
       await trial.use(...args);
       block = await transact(suite.pool, async (db) => {
         await db.query("SET LOCAL lock_timeout = 200");
@@ -133,6 +140,20 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     } };
     expect(await outcome(() => save(p, storeOn(suite.pool, twice)))).toMatch(/^fil_/);
     expect(block).toBe("55P03");
+  });
+
+  it("takes no key of the others when a kind names two of them", async () => {
+    const p = await people(), q = await people(), held = gate(), go = gate();
+    const holding = transact(suite.pool, async (db) => {
+      await lockAccountForStatus(db, q.me);
+      held.open();
+      await go.opened;
+    });
+    await held.opened;
+    await signOut(p);
+    const three: Kind = { ...trial, parties: async () => [p.me, p.friend, q.me] };
+    expect(await outcome(() => save(p, storeOn(suite.pool, three))).finally(go.open)).toBe("401 unauthorized");
+    await holding;
   });
 
   it("sees the people change also when a kind hands out one array that it changes", async () => {
