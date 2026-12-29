@@ -8054,3 +8054,5 @@ Note (2026-12-29, orchestrator): T-052 S7 after the repair of D-627 (S7a e437526
 Note (2026-12-29, orchestrator): T-052 S7 at the same five heads: Opus PASS for all five, T-052.213 to T-052.217. Its one new MINOR F-T-052-2220 is the same point as 2225. With that both newest reviews of S7 are PASS; the orchestrator's full run is still under way.
 
 Note (2026-12-29, orchestrator): T-052 S7 is finished at S7e 5d2ed5dfabcf5c0085f847fd5925c36cef05d502 and the four heads below it: both newest reviews PASS and the orchestrator's full run green (4,057 passed, 10 skipped, typecheck and lint clean). It goes in last, after the join of S6b2b, and waits for GitHub's checks like the other finished parts. ERASING stays off until S6b2b and S7 are merged.
+
+Note (2026-12-29, orchestrator): all finished parts together with T-052 S7 in the merge order (local commit 165e23dff0dd53d0682387245ae7fc020ad50880, the expected end state of main): 4,379 passed, 10 skipped, typecheck and lint clean.
