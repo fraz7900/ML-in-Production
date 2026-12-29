@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "906bc1cb137cbbb35e22d1471233aa5eec509189",
+  "base": "669d9028b001cd74e4160dcbeafe01b1a8146cf4",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "74ae1aa7-57b3-4f7a-b85a-0e2a2ee1047e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-29T05:05:03.343035+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-590",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 96,
+      "title": "A V3 close error makes the usual app fail its pool test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Restore opened.length in an outer finally covering construction, readiness, checks and close. Preserve the first error when both operations fail."
+    },
+    {
+      "id": "F-T-056-591",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 408,
+      "title": "The warning test lost its file ID format assertion",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the owner-row comparison for 552 and also assert expect(id).toMatch(/^fil_/)."
+    },
+    {
+      "id": "F-T-056-592",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 76,
+      "title": "A failed status assertion can leave a sibling injection running past teardown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Wait for all six outcomes before asserting statuses. Use allSettled and propagate injection errors after draining the batch."
+    },
+    {
+      "id": "F-T-056-593",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 59,
+      "title": "The usual app inherits a local V3 override",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Set CONSENT_V3_ENABLED to false explicitly in the first app's config, mirroring true in the second."
+    }
+  ]
+}
