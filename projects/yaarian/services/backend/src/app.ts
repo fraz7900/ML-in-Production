@@ -260,7 +260,8 @@ export function buildApp(options: Options = {}) {
     const error = await secondLook(pool, request, thrown);
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
-    errorCodes.set(request, (error instanceof HttpError ? error.logCode : noConnectionWord(error)) ?? code);
+    // `files_full` stands in the log once a minute, by its notice (T-056): the request's line does not say it again.
+    if (code !== "files_full") errorCodes.set(request, (error instanceof HttpError ? error.logCode : noConnectionWord(error)) ?? code);
     return reply.code(statusCode).send({ error: code });
   });
 

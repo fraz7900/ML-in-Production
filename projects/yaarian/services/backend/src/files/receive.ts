@@ -79,7 +79,8 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
   const places = createPlaces();
   const uploads = new WeakMap<FastifyRequest, Taken>();
 
-  // A hint for the stage; the store counts exactly. Asked once for all who wait, and kept a short while.
+  // A hint for the stage; the store counts exactly. Asked once for all who wait, and kept a short while. One that hangs
+  // is joined until it is old: a second beside it would take one of the three connections for files.
   let sum: { at: number; value: Promise<number> } | undefined;
   const stored = () => {
     if (!sum || performance.now() - sum.at >= times.sumMs) {
@@ -90,20 +91,34 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
         if (sum?.value === value) sum = undefined;
       });
     }
-    return sum.value;
+    return sum;
   };
 
   // The rest of the stage, in this order. The sign-in here is not the decision: the store reads everything anew.
   async function ask(request: FastifyRequest, reply: FastifyReply, kind: Kind, { size, key }: { size: number; key: string }) {
-    const session = await admit(reply, () => requestSession(preAuth, request));
+    // After every wait the stage goes on only while its time lasts and the phone is there. What runs may still settle.
+    const until = performance.now() + times.stageMs;
+    const still = async <T>(work: Promise<T>): Promise<T> => {
+      const result = await work;
+      if (performance.now() >= until || request.raw.socket.destroyed) throw new HttpError(503, "internal");
+      return result;
+    };
+    const session = await still(admit(reply, () => requestSession(preAuth, request)));
     const owner = session.accountId;
-    const account = await one<{ profile_set: boolean }>(pool, "SELECT profile_set FROM accounts WHERE id = $1", [owner]);
+    const account = await still(
+      one<{ profile_set: boolean }>(pool, "SELECT profile_set FROM accounts WHERE id = $1", [owner]));
     if (!account?.profile_set) throw new HttpError(409, "conflict");
-    await rate.check("uploads", owner);
-    const known = await one(pool, "SELECT 1 FROM files WHERE owner_id = $1 AND kind = $2 AND upload_key = $3",
-      [owner, kind.name, key]);
-    const end = maxTotalMb * MB * (kind.lastTenth ? 100 : OTHERS_END_PERCENT);
-    if (!known && (await stored() + size) * 100 > end) {
+    await still(rate.check("uploads", owner));
+    const known = await still(one(pool, "SELECT 1 FROM files WHERE owner_id = $1 AND kind = $2 AND upload_key = $3",
+      [owner, kind.name, key]));
+    if (known) return session;
+    // The age is judged when the sum is used: one that grew old while it was waited for is asked anew.
+    let hint, total;
+    do {
+      hint = stored();
+      total = await still(hint.value);
+    } while (performance.now() - hint.at >= times.sumMs);
+    if ((total + size) * 100 > maxTotalMb * MB * (kind.lastTenth ? 100 : OTHERS_END_PERCENT)) {
       warn("files_full");
       throw new HttpError(503, "files_full");
     }
@@ -120,6 +135,8 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
     const taken: Taken = { lease, session, working: false };
     uploads.set(request, taken);
     // Until the work begins, the place lasts as long as the connection. From then on only the end of the work frees it.
+    // These listeners, and the look at `held` below, are a second guard: a failed read of the body frees the place
+    // first. A place that is never given back is one of four, for good.
     const gone = () => {
       socket.off("close", gone);
       if (!taken.working) lease.release();
@@ -137,8 +154,12 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
     void app.register(async (scope) => {
       // This scope reads the kind's types and no other; the rest of the app does not read them.
       scope.removeAllContentTypeParsers();
+      // A body that cannot be read ends the work, and so frees the place: the answer may never finish.
       for (const type of types) scope.addContentTypeParser(type,
-        (_request: FastifyRequest, payload: IncomingMessage) => readBody(payload, times));
+        (request: FastifyRequest, payload: IncomingMessage) => readBody(payload, times).catch((error: unknown) => {
+          uploads.get(request)?.lease.release();
+          throw error;
+        }));
       scope.route({
         method: upload.method,
         url: upload.url,
