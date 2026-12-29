@@ -23,10 +23,10 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   useStoreSuite();
 
   // A store with a total of so many bytes, and the lines it writes to the log, as the server writes them.
-  function sized(total: number, kind: Kind = trial) {
+  function sized(total: number, kind: Kind = trial, pool: Pool = suite.pool) {
     const lines: string[] = [];
     const warn = createLogging((line) => lines.push(line)).warnNotice;
-    return { lines, store: createFileStore({ pool: suite.pool, kinds: [kind], maxTotalMb: total / 2 ** 20, warn }) };
+    return { lines, store: createFileStore({ pool, kinds: [kind], maxTotalMb: total / 2 ** 20, warn }) };
   }
   // A file of so many bytes that is already there, without a count.
   async function filled(owner: string, size: number) {
@@ -389,6 +389,59 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       await suite.pool.query(`UPDATE files SET ${column} = now() - $2::interval WHERE id = $1`, [id, age]);
       expect(await marked(id, { change: "restore" })).toBe(expected);
       expect((await row(id)).taken_down_at === null).toBe(expected === "set");
+    });
+
+  it("judges the 72 hours when it has the row, not before it waited for it", async () => {
+    const id = await filled((await people()).me, 5), held = gate(), go = gate();
+    await suite.pool.query("UPDATE files SET taken_down_at = clock_timestamp() - interval '71 hours 59 minutes 58 seconds'");
+    const ask = async (sql: string) => (await suite.pool.query<{ yes: boolean }>(sql)).rows[0]!.yes;
+    const holding = transact(suite.pool, async (db) => {
+      await db.query("SELECT 1 FROM files FOR UPDATE");
+      held.open();
+      await go.opened;
+    });
+    await held.opened;
+    const restored = marked(id, { change: "restore" });
+    try {
+      await expect.poll(() => ask("SELECT count(*) > 0 AS yes FROM pg_stat_activity WHERE pg_blocking_pids(pid) <> '{}'"))
+        .toBe(true);
+      const due = "SELECT taken_down_at <= clock_timestamp() - interval '72 hours' AS yes FROM files";
+      expect(await ask(due)).toBe(false); // it waits while its time is not over
+      await expect.poll(() => ask(due), { timeout: 4_000 }).toBe(true);
+    } finally {
+      go.open();
+      await holding;
+    }
+    expect(await restored).toBe("gone");
+  });
+
+  it("gives a save whose key is there when the sums are made that file's id, at any limit", async () => {
+    const p = await people(), id = await save(p);
+    const { rows: [first] } = await suite.pool.query("SELECT digest FROM files");
+    await suite.pool.query(CLEAR);
+    // As across midnight UTC, where no day counter holds the loser back: the sums have the winner's file in them.
+    const pool = at([/WITH members AS/, async (run) => {
+      await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
+        INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, $5, $6)`,
+      [id, CONTENT, p.me, KEY, first.digest, CONTENT.length]);
+      return run();
+    }]);
+    const { lines, store } = sized(CONTENT.length * 50, trial, pool); // the share is one such file
+    expect(await outcome(() => save(p, store))).toBe(id);
+    expect(lines).toEqual([]);
+  });
+
+  it("says that the store is nearly full only for a save that is committed", async () => {
+    const p = await people();
+    await filled(p.friend, 8_000);
+    const lost = sized(10_000, trial, at([/^COMMIT/, async () => { throw new Error("lost"); }]));
+    expect(await outcome(() => save(p, lost.store))).toBe("503 internal");
+    expect(lost.lines).toEqual([]);
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, 0, -1, undefined as unknown as number])(
+    "makes no store with a total of %s", (maxTotalMb) => {
+      expect(() => createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb, warn: () => {} })).toThrow();
     });
 
   it("marks with the database's clock", async () => {
