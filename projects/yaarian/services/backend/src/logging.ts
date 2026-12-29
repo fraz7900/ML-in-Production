@@ -21,6 +21,8 @@ export const NOTICE_CODES = [
   "friend_event_failed",
   // Small cleaning of expired erasure hashes and invitation codes (T-052 F4).
   "small_clean_failed",
+  // Its file step (T-056 A4): it failed, or a file has been due for more than a day.
+  "file_clean_failed", "files_clean_late",
   // Erasing loop fixed words (T-052 F6/F6b).
   ...ERASE_LOG_WORDS,
   // The file store's total limit is reached, or nearly (T-056). The store says them; nothing uses the store yet.
