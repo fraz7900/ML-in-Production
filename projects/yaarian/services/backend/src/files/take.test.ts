@@ -133,7 +133,8 @@ describe("T-056 A3: take", () => {
     // The controls: what is refused, what is allowed, and that the list holds the server's sources.
     expect(['void import(name)', 'void import("./a/" + "b.js")', 'void import(`./${a}.js`)'].map(computed))
       .toEqual([true, true, true]);
-    expect(computed('import { createRequire } from "node:module";')).toBe(true);
+    expect(['import { createRequire } from "node:module";', 'nodeModule["createRequire"](import.meta.url)',
+      'import { "createRequire" as load } from "node:module";'].map(computed)).toEqual([true, true, true]);
     expect(['void import("./a.js")', "type A = import('./a.js').B"].map(computed)).toEqual([false, false]);
     expect(sources).toContain("app.ts");
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
