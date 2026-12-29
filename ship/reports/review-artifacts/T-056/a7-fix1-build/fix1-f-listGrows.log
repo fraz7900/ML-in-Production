@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED listGrows
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 23007ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × keeps nothing of the answers that went out on a connection, and cuts none of them late 3973ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > keeps nothing of the answers that went out on a connection, and cuts none of them late
+AssertionError: expected "abort" to not be called at all, but actually been called 12 times
+
+Received:
+
+  1st abort call:
+
+    Array []
+
+  2nd abort call:
+
+    Array []
+
+  3rd abort call:
+
+    Array []
+
+  4th abort call:
+
+    Array []
+
+  5th abort call:
+
+    Array []
+
+  6th abort call:
+
+    Array []
+
+  7th abort call:
+
+    Array []
+
+  8th abort call:
+
+    Array []
+
+  9th abort call:
+
+    Array []
+
+  10th abort call:
+
+    Array []
+
+  11th abort call:
+
+    Array []
+
+  12th abort call:
+
+    Array []
+
+
+Number of calls: 12
+
+ ❯ src/files/give.test.ts:511:25
+    509|       server.destroy();
+    510|       await once(server, "close");
+    511|       expect(ended).not.toHaveBeenCalled();
+       |                         ^
+    512|     } finally {
+    513|       socket.destroy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:07:49
+   Duration  24.53s (tests 94%, transform 4%, import 2%)
+

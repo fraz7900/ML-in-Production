@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED noFileTime
+ ❯ src/files/give.test.ts (16 tests | 1 failed) 20050ms
+   ❯ T-056 A7: giving a file out (requires compose) (16)
+     × gives an answer 3 s and the time of its size at 20 kB/s 9011ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/give.test.ts:407:69
+    405|     try {
+    406|       const server = await connected;
+    407|       await expect.poll(() => server.destroyed, { timeout: 9_000 }).to…
+       |                                                                     ^
+    408|       expect(Date.now() - began).toBeGreaterThan(4_500);
+    409|     } finally {
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:407:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  22:05:08
+   Duration  21.02s (tests 96%, transform 3%, import 1%)
+

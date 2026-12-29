@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED astra_failed_start_unrepaired files-switch.test.ts
+LOADED astra_failed_start_unrepaired app.ts
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+SESSIONS 1 spy restored true
+
+ ❯ src/files-switch.test.ts (39 tests | 1 failed | 38 skipped) 970ms
+   ❯ T-056 A5: the files pool (requires compose) (8)
+     × says the failed background job first when a pool fails to close too 213ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "application_name": "yaarian_maintenance",
++   },
++ ]
+
+ ❯ src/files-switch.test.ts:223:20
+    221|       expect(job).toHaveBeenCalledTimes(1);
+    222|     } finally {
+    223|       job.mockRestore();
+       |                    ^
+    224|     }
+    225|   }, 40_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  23:23:11
+   Duration  2.37s (tests 43%, transform 41%, import 15%)
+

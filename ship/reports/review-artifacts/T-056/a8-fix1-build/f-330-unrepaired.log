@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED waiter_fails_unrepaired files-ground.test.ts
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+CHECKED OUT 1
+
+ ❯ src/safety/erase/files-ground.test.ts (12 tests | 1 failed | 11 skipped) 40775ms
+   ❯ T-056 A2: the ground of the file store (12)
+     ❯ with a kind opened in this schema (11)
+       × leaves no half file when new bytes meet a deletion that ends in ROLLBACK 24ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store
+HookTimeoutError: Hook timed out in 40000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/safety/erase/files-ground.test.ts:46:3
+     44|       VALUES ('a', 'a', '2026-12-16', true), ('b', 'b', '2026-12-16', …
+     45|   }, 40_000);
+     46|   afterAll(async () => { await suite?.close(); });
+       |   ^
+     47|   // Each case starts with no rows, also after one that failed half wa…
+     48|   afterEach(async () => { await suite.pool.query("DELETE FROM files; D…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+error: division by zero
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/files-ground.test.ts:135:36
+    133|         const other = await suite.pool.connect();
+    134|         // Until `attemptOn` has it, a failure here has to let it go (…
+    135|         const { rows: [waiter] } = await other.query<{ pid: number }>(…
+       |                                    ^
+    136|           .catch((error: unknown) => { other.release(); throw error; }…
+    137|         const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  22:42:54
+   Duration  41.82s (tests 98%, transform 2%, import 1%)
+

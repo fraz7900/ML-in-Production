@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED namedPart
+ ❯ src/files/give.test.ts (22 tests | 2 failed) 23890ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × answers an id of any length or form as a missing file, and counts it 22ms
+     × says nothing of the database's error 1009ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > answers an id of any length or form as a missing file, and counts it
+AssertionError: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: expected { status: 400, …(2) } to deeply equal { status: 404, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"not_found\"}",
++   "body": "{\"error\":\"bad_request\"}",
+    "headers": [
+      [
+        "content-type",
+        "application/json; charset=utf-8",
+-     ],
+-     [
+-       "vary",
+-       "Client-Version",
+-     ],
+-     [
+-       "cache-control",
+-       "no-store",
+      ],
+      [
+        "content-length",
+-       "21",
++       "23",
+      ],
+    ],
+-   "status": 404,
++   "status": 400,
+  }
+
+ ❯ src/files/give.test.ts:205:44
+    203|     const wrong = ["x".repeat(100), "x".repeat(101), "x".repeat(300), …
+    204|     for (const [i, id] of wrong.entries()) {
+    205|       expect(shown(await ask(me, id)), id).toEqual(missing);
+       |                                            ^
+    206|       expect(await redis.get(key), id).toBe(String(i + 2));
+    207|       expect((await ask(undefined, id)).status, id).toBe(401);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > says nothing of the database's error
+AssertionError: expected '{"method":"GET","route":"/v1/files/:f…' to contain '/v1/files/*'
+
+- Expected
++ Received
+
+- /v1/files/*
++ {"method":"GET","route":"/v1/files/:fileId","status":503,"duration":2.34,"error":"internal"}
++
+
+ ❯ src/files/give.test.ts:369:44
+    367|     logs.length = 0;
+    368|     expect(shown(await ask(me, id))).toMatchObject({ status: 503, body…
+    369|     await expect.poll(() => logs.join("")).toContain("/v1/files/*");
+       |                                            ^
+    370|     expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.i…
+    371|   });
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:369:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+   Start at  22:50:01
+   Duration  25.05s (tests 96%, transform 3%, import 1%)
+

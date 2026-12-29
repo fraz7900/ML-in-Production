@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED shortWindow
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 22759ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × counts every question first, then by who asks, and a refused one only in the first count 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > counts every question first, then by who asks, and a refused one only in the first count
+AssertionError: filesStranger: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/give.test.ts:246:49
+    244|       expect(await status(who, seen)).toBe(200);
+    245|       const ttl = await redis.ttl(key(name, who));
+    246|       expect(ttl > 3_500 && ttl <= 3_600, name).toBe(true);
+       |                                                 ^
+    247|     }
+    248|     expect(await status(stranger, newOpaqueId("fil"))).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  22:50:26
+   Duration  24.15s (tests 95%, transform 4%, import 2%)
+

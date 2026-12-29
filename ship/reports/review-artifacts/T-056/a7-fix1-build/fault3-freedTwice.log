@@ -1,0 +1,104 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED freedTwice
+ ❯ src/files/give.test.ts (16 tests | 4 failed) 25426ms
+   ❯ T-056 A7: giving a file out (requires compose) (16)
+     × lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing 1021ms
+     × has 16 places on the server: the 17th waits, and none is left taken 5046ms
+     × frees the places of answers queued on a connection that goes, with one listener on it 1313ms
+     × gives an answer 3 s and the time of its size at 20 kB/s 9010ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ src/files/give.test.ts:344:24
+    342|     const fourth = ask(me, id);
+    343|     await pause();
+    344|     expect(held.asked).toBe(3);
+       |                        ^
+    345|     held.go();
+    346|     expect((await Promise.all([...two, third, fourth])).map((answer) =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > has 16 places on the server: the 17th waits, and none is left taken
+AssertionError: round 1: expected 13 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 13
+
+ ❯ src/files/give.test.ts:368:90
+    366|       const held = hold();
+    367|       const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who,…
+    368|       await expect.poll(() => held.asked, { timeout: 5_000, message: `…
+       |                                                                                          ^
+    369|       const next = ask(people[8]!, ids[8]!);
+    370|       await pause();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:368:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > frees the places of answers queued on a connection that goes, with one listener on it
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:388:61
+    386|       const statements = vi.spyOn(files, "query");
+    387|       socket.write(questions(Array<[Person, string]>(6).fill([me, `fil…
+    388|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+       |                                                             ^
+    389|       await pause();
+    390|       expect(server.listenerCount("close")).toBe(before + 1);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:388:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/give.test.ts:407:69
+    405|     try {
+    406|       const server = await connected;
+    407|       await expect.poll(() => server.destroyed, { timeout: 9_000 }).to…
+       |                                                                     ^
+    408|       expect(Date.now() - began).toBeGreaterThan(4_500);
+    409|     } finally {
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:407:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 12 passed (16)
+   Start at  22:04:34
+   Duration  26.81s (tests 95%, transform 3%, import 2%)
+

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 22794ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers 78ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers
+AssertionError: expected [ 'cache-control', …(7) ] to deeply equal [ 'cache-control', …(6) ]
+
+- Expected
++ Received
+
+@@ -3,7 +3,8 @@
+    "content-disposition",
+    "content-length",
+    "content-security-policy",
+    "content-type",
+    "cross-origin-resource-policy",
++   "vary",
+    "x-content-type-options",
+  ]
+
+ ❯ src/files/give.test.ts:173:85
+    171|         "content-disposition": "attachment" });
+    172|       // Nothing else goes with a file.
+    173|       expect(shown({ status, headers, body }).headers.map(([name]) => …
+       |                                                                                     ^
+    174|         "content-disposition", "content-length", "content-security-pol…
+    175|         "cross-origin-resource-policy", "x-content-type-options"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  22:48:54
+   Duration  24.19s (tests 95%, transform 4%, import 2%)
+

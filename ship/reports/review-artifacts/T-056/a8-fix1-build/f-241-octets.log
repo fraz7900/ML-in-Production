@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED route_octets app.ts
+ ❯ src/files-off.test.ts (8 tests | 1 failed | 7 skipped) 16670ms
+   ❯ T-056: the file store is off (requires compose) (8)
+     × has no route for a file and takes no picture 16042ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+AssertionError: PUT /v1/me/avatar application/octet-stream: expected 200 to be 415 // Object.is equality
+
+- Expected
++ Received
+
+- 415
++ 200
+
+ ❯ src/files-off.test.ts:73:63
+     71|         const answer = await app.inject({ method: method as "POST", ur…
+     72|           headers: { "content-type": type }, payload: Buffer.from([0xf…
+     73|         expect(answer.statusCode, `${method} ${url} ${type}`).toBe(415…
+       |                                                               ^
+     74|       }
+     75|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  22:41:55
+   Duration  17.98s (tests 93%, transform 5%, import 2%)
+

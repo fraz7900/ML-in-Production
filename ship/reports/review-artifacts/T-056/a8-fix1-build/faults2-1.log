@@ -1,0 +1,65 @@
+typecheck exit 0
+lint exit 0
+== astra_guard exit 0
+      1       Tests  1 passed | 11 skipped (12)
+      1 LOADED astra_guard take.test.ts
+== astra_guard_narrowed exit 1
+      1       Tests  1 failed | 11 skipped (12)
+      1      × has no import whose name is not written out, anywhere in the server 17ms
+      1 AssertionError: expected [ true, false, false, false, …(2) ] to deeply equal [ true, true, true, true, true, true ]
+      1 GUARD [["m[\"createRequire\"]",true],["m[(\"createRequire\")]",false],["m[\"createRequire\" as const]",false],["Reflect.get(m, \"createRequire\")",false],["let make; ({\"createRequire\":make}=m);",false],["const key = \"createRequire\"; m[key]",false],["export const label = \"createRequire\"",false]]
+      1 LOADED astra_guard_narrowed take.test.ts
+== controls_narrowed exit 1
+      1       Tests  1 failed | 11 skipped (12)
+      1      × has no import whose name is not written out, anywhere in the server 30ms
+      1 AssertionError: expected [ false, false, false, false, false ] to deeply equal [ true, true, true, true, true ]
+      1 LOADED controls_narrowed take.test.ts
+== astra_route_v3_off exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1      × has no route for a file and takes no picture 57ms
+      1 AssertionError: PUT /v1/me/avatar image/jpeg: expected 200 to be 415 // Object.is equality
+      1 LOADED astra_route_v3_off app.ts
+== route_v3_on exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1      × has no route for a file and takes no picture 4101ms
+      1 AssertionError: PUT /v1/me/avatar image/jpeg: expected 200 to be 415 // Object.is equality
+      1 LOADED route_v3_on app.ts
+== route_heic exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1      × has no route for a file and takes no picture 35ms
+      1 AssertionError: PUT /v1/me/avatar image/heic: expected 200 to be 415 // Object.is equality
+      1 LOADED route_heic app.ts
+== route_multipart exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1      × has no route for a file and takes no picture 26ms
+      1 AssertionError: POST /v1/me/avatar multipart/form-data: expected 200 to be 415 // Object.is equality
+      1 LOADED route_multipart app.ts
+== full_not_caught exit 1
+      1       Tests  1 failed | 1 passed | 42 skipped (44)
+      1      × refuses with files_full also when the word about it cannot be said 33ms
+      1 AssertionError: expected '503 internal' to be '503 files_full' // Object.is equality
+      1 LOADED full_not_caught store.ts
+== other_id exit 1
+      1       Tests  1 failed | 1 passed | 42 skipped (44)
+      1      × answers a saved file with its id also when the word about it cannot be said 48ms
+      1 AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+      1 LOADED other_id store.ts
+== second_is_queried exit 1
+      1       Tests  1 failed | 1 passed | 42 skipped (44)
+      1      × judges the second connection that comes with 499 ms left by the same limit 26ms
+      1 AssertionError: expected true to be false // Object.is equality
+      1 LOADED second_is_queried store.ts
+== astra_failed_start exit 1
+      1       Tests  1 failed | 38 skipped (39)
+      1      × says the failed background job first when a pool fails to close too 226ms
+      1 AssertionError: expected "startSmallClean" to be called 1 times, but got 0 times
+      1 LOADED astra_failed_start app.ts
+      1 LOADED astra_failed_start files-switch.test.ts
+      1 SESSIONS 0 spy restored true
+== astra_failed_start_unrepaired exit 1
+      1       Tests  1 failed | 38 skipped (39)
+      1      × says the failed background job first when a pool fails to close too 213ms
+      1 AssertionError: expected [ Array(1) ] to deeply equal []
+      1 LOADED astra_failed_start_unrepaired app.ts
+      1 LOADED astra_failed_start_unrepaired files-switch.test.ts
+      1 SESSIONS 1 spy restored true

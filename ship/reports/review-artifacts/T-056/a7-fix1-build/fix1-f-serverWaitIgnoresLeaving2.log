@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED serverWaitIgnoresLeaving
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 24217ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives a person's own place back at once when, the server being full, their wait ends or they leave 2982ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives a person's own place back at once when, the server being full, their wait ends or they leave
+AssertionError: expected 17 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 17
+
+ ❯ src/files/give.test.ts:435:24
+    433|     await Promise.all(sixteen);
+    434|     await pause();
+    435|     expect(held.asked).toBe(16); // neither of the two reached the dat…
+       |                        ^
+    436|     vi.mocked(files.query).mockRestore();
+    437|     await bothPlacesFree(ninth, id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:16:50
+   Duration  26.85s (tests 91%, transform 5%, import 4%)
+

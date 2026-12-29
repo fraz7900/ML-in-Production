@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/store.test.ts (37 tests | 1 failed | 36 skipped) 834ms
+   ❯ T-056 A3: the file store (37)
+     × answers a saved file with its id also when the word about it cannot be said 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said
+AssertionError: expected '503 internal' to match /^fil_/
+
+- Expected:
+/^fil_/
+
++ Received:
+"503 internal"
+
+ ❯ src/files/store.test.ts:373:49
+    371|     const warn = (code: string) => { said.push(code); throw new Error(…
+    372|     const store = createFileStore({ pool: suite.pool, kinds: [trial], …
+    373|     expect(await outcome(() => save(p, store))).toMatch(/^fil_/);
+       |                                                 ^
+    374|     expect([said, await stored()]).toMatchObject([["files_nearly_full"…
+    375|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 skipped (37)
+   Start at  22:36:57
+   Duration  2.36s (tests 37%, transform 34%, import 29%)
+

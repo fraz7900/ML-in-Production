@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED astra_failed_start files-switch.test.ts
+LOADED astra_failed_start app.ts
+stdout | src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+SESSIONS 0 spy restored true
+
+ ❯ src/files-switch.test.ts (39 tests | 1 failed | 38 skipped) 1122ms
+   ❯ T-056 A5: the files pool (requires compose) (8)
+     × says the failed background job first when a pool fails to close too 226ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+AssertionError: expected "startSmallClean" to be called 1 times, but got 0 times
+ ❯ src/files-switch.test.ts:225:19
+    225|   }, 40_000);
+    226|
+    227|   it.each(["yaarian_ready", "yaarian_foreground", "yaarian_files"])(
+       |    ^
+    228|     "closes every other pool when %s fails to close, and the stop fail…
+    229|       const { ended, failure } = await stop("on", fail);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  23:23:08
+   Duration  2.45s (tests 48%, transform 37%, import 14%)
+

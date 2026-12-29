@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED timeFromQuestion
+(node:2952254) TimeoutNegativeWarning: -348.3499999999999 is a negative number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/files/give.test.ts (22 tests | 3 failed) 23765ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives the connection of the database back before the first byte goes out 1035ms
+     × keeps nothing of the answers that went out on a connection, and cuts none of them late 4409ms
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 5071ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the connection of the database back before the first byte goes out
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:308:108
+    306|     const socket = deaf([other, "discovery"], [me, `files/${id}`], [me…
+    307|     try {
+    308|       await expect.poll(() => timers.mock.calls.filter((call) => call[…
+       |                                                                                                            ^
+    309|       expect([files.totalCount > 0, files.totalCount - files.idleCount…
+    310|     } finally {
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:308:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > keeps nothing of the answers that went out on a connection, and cuts none of them late
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/files/give.test.ts:500:34
+    498|       expect(server.destroyed).toBe(false);
+    499|       held.go();
+    500|       await expect.poll(answers).toBe(2);
+       |                                  ^
+    501|       vi.mocked(files.query).mockRestore();
+    502|       for (let n = 3; n <= 12; n++) {
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:500:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected [ 2500, 2500, 12500, 1750, …(19) ] to include 5050
+ ❯ src/files/give.test.ts:553:56
+    551|       await expect.poll(() => server.destroyed, { timeout: 9_000 }).to…
+    552|       const took = Date.now() - began;
+    553|       expect(timers.mock.calls.map((call) => call[1])).toContain(5_050…
+       |                                                        ^
+    554|       expect(took).toBeGreaterThan(4_500);
+    555|       expect(took).toBeLessThan(6_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)
+   Start at  23:04:02
+   Duration  25.49s (tests 94%, transform 4%, import 3%)
+

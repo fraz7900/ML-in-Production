@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED freedAtStatementEnd
+ ❯ src/files/give.test.ts (8 tests | 1 failed) 3138ms
+   ❯ T-056 A7: giving a file out (requires compose) (8)
+     × ends an answer without a file too, also one that waits behind another route's 71ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > ends an answer without a file too, also one that waits behind another route's
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ src/files/give.test.ts:259:36
+    257|     try {
+    258|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+    259|       expect(await status(me, id)).toBe(503); // the two 404s hold bot…
+       |                                    ^
+    260|       socket.resume();
+    261|       await expect.poll(() => socket.destroyed, { timeout: 3_000 }).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:45:43
+   Duration  4.10s (tests 79%, transform 14%, import 7%)
+

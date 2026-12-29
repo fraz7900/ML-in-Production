@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED second_is_queried store.ts
+ ❯ src/files/store.test.ts (44 tests | 1 failed | 42 skipped) 860ms
+   ❯ T-056 A3: the file store (44)
+     × judges the second connection that comes with 499 ms left by the same limit 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 499 ms left by the same limit
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/files/store.test.ts:139:31
+    137|       expect(await outcome(() => save(p, storeOn({ connect } as unknow…
+    138|       // A refused connection goes back with no statement run on it (F…
+    139|       expect(sent.length > 0).toBe(left === 500);
+       |                               ^
+    140|       expect([asked, suite.pool.idleCount]).toEqual([2, suite.pool.tot…
+    141|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 42 skipped (44)
+   Start at  23:23:05
+   Duration  2.37s (transform 43%, tests 38%, import 18%)
+

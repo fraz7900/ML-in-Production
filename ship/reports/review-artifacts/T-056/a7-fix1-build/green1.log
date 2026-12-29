@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/give.test.ts (14 tests | 2 failed) 6952ms
+   ❯ T-056 A7: giving a file out (requires compose) (14)
+     × refuses a sign-in as every route does 22ms
+     × reads no byte of a refused file 74ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > refuses a sign-in as every route does
+error: column "line_id" is of type uuid but expression is of type text
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ person src/files/give.test.ts:65:7
+     63|       [createHash("sha256").update(token).digest("hex"), id]);
+     64|     if (status === "closed") {
+     65|       await db("UPDATE accounts SET status = 'closed', closed_at = now…
+       |       ^
+     66|     } else await db("UPDATE accounts SET status = $2 WHERE id = $1", […
+     67|     return { id, token };
+ ❯ src/files/give.test.ts:177:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > reads no byte of a refused file
+AssertionError: expected [ 976, 976 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   976,
++   976,
+  ]
+
+ ❯ src/files/give.test.ts:217:62
+    215|     };
+    216|     expect(await touched(allowed)).toBeGreaterThan(10);
+    217|     expect([await touched(refused), await touched(unknown)]).toEqual([…
+       |                                                              ^
+    218|   });
+    219|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 24 passed (26)
+   Start at  21:28:49
+   Duration  7.90s (tests 84%, transform 9%, import 6%)
+

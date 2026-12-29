@@ -1,0 +1,145 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/files/store.test.ts > T-056 A3: the file store > makes one file, one use and one count of one key sent eight times at once
+ ↓ src/files/store.test.ts > T-056 A3: the file store > answers a repeat and other content only after the sign-in and the rule
+ ↓ src/files/store.test.ts > T-056 A3: the file store > leaves nothing when the sign-out comes before the decision
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives back unused a connection that came after 4.8 s, and uses one that came after 3 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 1000 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 499 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 480 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 1500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 499 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 480 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 500 ms left by the same limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 499 ms left by the same limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > ends after 5 s in all
+ ↓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 2.5 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 4.55 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > is over at 5 s when a kind waits without a statement: the keys are free and nothing comes later
+ ↓ src/files/store.test.ts > T-056 A3: the file store > refuses a kind that names two others, and keeps the pair key when the owner is named too
+ ↓ src/files/store.test.ts > T-056 A3: the file store > takes no key of the others when a kind names two of them
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sees the people change also when a kind hands out one array that it changes
+ ↓ src/files/store.test.ts > T-056 A3: the file store > commits nothing for a refusal that asks for it
+ ↓ src/files/store.test.ts > T-056 A3: the file store > does not let a refusal of `parties` answer ahead of the sign-in
+ ↓ src/files/store.test.ts > T-056 A3: the file store > does not let too many people answer ahead of the sign-in
+ ↓ src/files/store.test.ts > T-056 A3: the file store > keeps the log's word for a full and for a silent pool of files
+ ↓ src/files/store.test.ts > T-056 A3: the file store > answers for the sign-in and the ban when a block already refuses `parties`
+ ↓ src/files/store.test.ts > T-056 A3: the file store > takes the kind's new files of a day, counted for the line with its closed accounts
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives a line 2 % of the total, closed accounts counted, another line not
+ ↓ src/files/store.test.ts > T-056 A3: the file store > fills the store for a kind of the last tenth to its limit and not one byte more
+ ↓ src/files/store.test.ts > T-056 A3: the file store > fills the store for any other kind to its limit and not one byte more
+ ↓ src/files/store.test.ts > T-056 A3: the file store > says nearly full from 80 % on, and not below
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 63ms
+ × src/files/store.test.ts > T-056 A3: the file store > refuses with files_full also when the word about it cannot be said 36ms
+   → expected '503 internal' to be '503 files_full' // Object.is equality
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sums with the day that the counter gave, not with the clock's
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sets a mark once, the person's only for the owner, and empties only the takedown
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 47 hours 59 minutes is set
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 71 hours 59 minutes is set
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 72 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at = now(), removed_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the 72 hours when it has the row, not before it waited for it
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives a save whose key is there when the sums are made that file's id, at any limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > marks with the database's clock
+ × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 167ms
+   → PUT /v1/me/avatar image/jpeg: expected 200 to be 415 // Object.is equality
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > does not start with files on
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in files
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in file_days
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in report_copies
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the staff command of this build start on this database
+ ↓ src/files/take.test.ts > T-056 A3: take > takes from one byte to the kind's largest, and never above the largest of any file
+ ↓ src/files/take.test.ts > T-056 A3: take > refuses an unknown kind and a key of the wrong form
+ ↓ src/files/take.test.ts > T-056 A3: take > is not made with a kind that is wrong, so nothing starts with one
+ ↓ src/files/take.test.ts > T-056 A3: take > holds the limit it checked, also when the kind's own value changes to no number
+ ↓ src/files/take.test.ts > T-056 A3: take > knows no kind that the caller adds to the list afterwards
+ ↓ src/files/take.test.ts > T-056 A3: take > holds the names it checked, also when a kind's own name changes
+ ↓ src/files/take.test.ts > T-056 A3: take > knows no kind of its own
+ ↓ src/files/take.test.ts > T-056 A3: take > gives back nothing that shows what it took
+ ↓ src/files/take.test.ts > T-056 A3: take > lets no content or key out of a refusal
+ ↓ src/files/take.test.ts > T-056 A3: take > reads every kind of TypeScript source, and no test
+ × src/files/take.test.ts > T-056 A3: take > has no import whose name is not written out, anywhere in the server 33ms
+   → expected [ false, false, false, false, false ] to deeply equal [ true, true, true, true, true ]
+ ↓ src/files/take.test.ts > T-056 A3: take > is imported by nothing but tests until A6
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+AssertionError: PUT /v1/me/avatar image/jpeg: expected 200 to be 415 // Object.is equality
+
+- Expected
++ Received
+
+- 415
++ 200
+
+ ❯ src/files-off.test.ts:79:63
+     77|         const answer = await judged.inject({ method: method as "POST",…
+     78|           headers: { "content-type": type }, payload: Buffer.from([0xf…
+     79|         expect(answer.statusCode, `${method} ${url} ${type}`).toBe(415…
+       |                                                               ^
+     80|       }));
+     81|     }
+ ❯ takesNoPicture src/files-off.test.ts:76:7
+ ❯ src/files-off.test.ts:87:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > refuses with files_full also when the word about it cannot be said
+AssertionError: expected '503 internal' to be '503 files_full' // Object.is equality
+
+Expected: "503 files_full"
+Received: "503 internal"
+
+ ❯ src/files/store.test.ts:409:49
+    407|     const warn = (code: string) => { said.push(code); throw new Error(…
+    408|     const store = createFileStore({ pool: suite.pool, kinds: [trial], …
+    409|     expect(await outcome(() => save(p, store))).toBe("503 files_full");
+       |                                                 ^
+    410|     expect([said, await stored()]).toMatchObject([["files_full"], { fi…
+    411|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/files/take.test.ts > T-056 A3: take > has no import whose name is not written out, anywhere in the server
+AssertionError: expected [ false, false, false, false, false ] to deeply equal [ true, true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+-   true,
+-   true,
+-   true,
+-   true,
+-   true,
++   false,
++   false,
++   false,
++   false,
++   false,
+  ]
+
+ ❯ src/files/take.test.ts:146:71
+    144|     expect(['nodeModule[("createRequire")]', 'nodeModule["createRequir…
+    145|       'Reflect.get(nodeModule, "createRequire")', '({ "createRequire":…
+    146|       'const key = "createRequire"; nodeModule[key];'].map(computed)).…
+       |                                                                       ^
+    147|     // On purpose: nothing needs the name as a plain string either, an…
+    148|     expect(computed('export const label = "createRequire";')).toBe(tru…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 1 passed | 60 skipped (64)
+   Start at  23:20:20
+   Duration  5.49s (tests 46%, transform 28%, import 26%)
+

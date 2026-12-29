@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED tenKilobytes
+ ❯ src/files/give.test.ts (22 tests | 2 failed) 26097ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives the connection of the database back before the first byte goes out 1038ms
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 7507ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the connection of the database back before the first byte goes out
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:308:108
+    306|     const socket = deaf([other, "discovery"], [me, `files/${id}`], [me…
+    307|     try {
+    308|       await expect.poll(() => timers.mock.calls.filter((call) => call[…
+       |                                                                                                            ^
+    309|       expect([files.totalCount > 0, files.totalCount - files.idleCount…
+    310|     } finally {
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:308:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected [ 2500, 2500, 12500, 1750, …(19) ] to include 5050
+ ❯ src/files/give.test.ts:553:56
+    551|       await expect.poll(() => server.destroyed, { timeout: 9_000 }).to…
+    552|       const took = Date.now() - began;
+    553|       expect(timers.mock.calls.map((call) => call[1])).toContain(5_050…
+       |                                                        ^
+    554|       expect(took).toBeGreaterThan(4_500);
+    555|       expect(took).toBeLessThan(6_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+   Start at  22:56:27
+   Duration  27.63s (tests 95%, transform 4%, import 1%)
+

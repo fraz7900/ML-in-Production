@@ -1,0 +1,334 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED connectionHeldWhileSending
+ ❯ src/files/give.test.ts (22 tests | 14 failed) 21644ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × lets nothing through that a mark or the rule refuses between the question and the statement 1017ms
+     × holds a place while the statement runs, also when the phone has gone, and frees only its own 1007ms
+     × gives the connection of the database back before the first byte goes out 48ms
+     × ends an answer without a file too, also one that waits behind another route's 1012ms
+     × reads no byte of a refused file 77ms
+     × says nothing of the database's error 17ms
+     × lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing 1010ms
+     × tells a person's third question 503 after 2 s 1013ms
+     × has 16 places on the server: the 17th waits, and none is left taken 5037ms
+     × gives a person's own place back at once when, the server being full, their wait ends or they leave 5020ms
+     × gives no file and keeps no place when Redis is away at either limit 1513ms
+     × keeps nothing of the answers that went out on a connection, and cuts none of them late 1058ms
+     × frees the places of answers queued on a connection that goes, with one listener on it 1319ms
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 1022ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets nothing through that a mark or the rule refuses between the question and the statement
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/give.test.ts:225:43
+    223|       "UPDATE accounts SET status = 'suspended' WHERE id = (SELECT vie…
+    224|       const id = await file(me, [viewer]), held = hold("before"), answ…
+    225|       await expect.poll(() => held.asked).toBe(1);
+       |                                           ^
+    226|       await db(change, [id]);
+    227|       held.go();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:225:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > holds a place while the statement runs, also when the phone has gone, and frees only its own
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:275:41
+    273|     const held = hold();
+    274|     const first = open(me, id), second = open(me, id);
+    275|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    276|     // One that leaves while it waits frees nothing.
+    277|     const waiting = open(me, id);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:275:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the connection of the database back before the first byte goes out
+AssertionError: expected [ 1 ] to deeply equal [ +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
++   1,
+  ]
+
+ ❯ src/files/give.test.ts:303:18
+    301|     });
+    302|     expect(await status(me, id)).toBe(200);
+    303|     expect(busy).toEqual([0]);
+       |                  ^
+    304|     // Several on one connection, none able to go out: both are answer…
+    305|     const stuck = stuckDiscovery(), timers = vi.spyOn(globalThis, "set…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > ends an answer without a file too, also one that waits behind another route's
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:323:61
+    321|     const socket = deaf([other, "discovery"], [me, missing], [me, miss…
+    322|     try {
+    323|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+       |                                                             ^
+    324|       expect(await status(me, id)).toBe(503); // the two 404s hold bot…
+    325|       socket.resume();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:323:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > reads no byte of a refused file
+AssertionError: expected "query" to be called 1 times, but got 0 times
+ ❯ src/files/give.test.ts:342:18
+    340|     const sent = vi.spyOn(files, "query");
+    341|     expect(await status(viewer, allowed)).toBe(200);
+    342|     expect(sent).toHaveBeenCalledTimes(1); // one statement decides an…
+       |                  ^
+    343|     const statement = (sent.mock.calls[0] as unknown[])[0] as string;
+    344|     expect(statement).toContain("ELSE false");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > says nothing of the database's error
+AssertionError: expected { status: 200, …(2) } to match object { status: 503, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"internal\"}",
+-   "status": 503,
++   "body": "PRIVATE-BYTES",
++   "status": 200,
+  }
+
+ ❯ src/files/give.test.ts:368:38
+    366|     vi.spyOn(files, "query").mockRejectedValue(new Error(`PRIVATE ${id…
+    367|     logs.length = 0;
+    368|     expect(shown(await ask(me, id))).toMatchObject({ status: 503, body…
+       |                                      ^
+    369|     await expect.poll(() => logs.join("")).toContain("/v1/files/*");
+    370|     expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:384:41
+    382|     const me = await person(), id = await file(me);
+    383|     const held = hold(), two = [ask(me, id), ask(me, id)];
+    384|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    385|     const third = ask(me, id), leaver = open(me, id);
+    386|     await pause();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:384:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > tells a person's third question 503 after 2 s
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:404:41
+    402|     const me = await person(), id = await file(me);
+    403|     const held = hold(), two = [ask(me, id), ask(me, id)];
+    404|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    405|     const began = Date.now();
+    406|     expect(await status(me, id)).toBe(503);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:404:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > has 16 places on the server: the 17th waits, and none is left taken
+AssertionError: expected +0 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 0
+
+ ❯ fullServer src/files/give.test.ts:148:61
+    146|     const held = hold();
+    147|     const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, i…
+    148|     await expect.poll(() => held.asked, { timeout: 5_000 }).toBe(16);
+       |                                                             ^
+    149|     return { held, sixteen, ninth: people[8]!, id: ids[8]! };
+    150|   }
+ ❯ src/files/give.test.ts:415:44
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ fullServer src/files/give.test.ts:148:5
+ ❯ src/files/give.test.ts:415:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives a person's own place back at once when, the server being full, their wait ends or they leave
+AssertionError: expected +0 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 0
+
+ ❯ fullServer src/files/give.test.ts:148:61
+    146|     const held = hold();
+    147|     const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, i…
+    148|     await expect.poll(() => held.asked, { timeout: 5_000 }).toBe(16);
+       |                                                             ^
+    149|     return { held, sixteen, ninth: people[8]!, id: ids[8]! };
+    150|   }
+ ❯ src/files/give.test.ts:426:42
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ fullServer src/files/give.test.ts:148:5
+ ❯ src/files/give.test.ts:426:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives no file and keeps no place when Redis is away at either limit
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ bothPlacesFree src/files/give.test.ts:154:61
+    152|   async function bothPlacesFree(who: Person, id: string) {
+    153|     const held = hold(), two = [ask(who, id), ask(who, id)];
+    154|     await expect.poll(() => held.asked, { timeout: 1_500 }).toBe(2);
+       |                                                             ^
+    155|     held.go();
+    156|     expect((await Promise.all(two)).map((answer) => answer.status)).to…
+ ❯ src/files/give.test.ts:466:13
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ bothPlacesFree src/files/give.test.ts:154:5
+ ❯ src/files/give.test.ts:466:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > keeps nothing of the answers that went out on a connection, and cuts none of them late
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/give.test.ts:496:43
+    494|       const listeners = server.listenerCount("close"), held = hold();
+    495|       socket.write(question);
+    496|       await expect.poll(() => held.asked).toBe(1);
+       |                                           ^
+    497|       await new Promise((resolve) => setTimeout(resolve, 3_300)); // p…
+    498|       expect(server.destroyed).toBe(false);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:496:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > frees the places of answers queued on a connection that goes, with one listener on it
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:527:61
+    525|       const statements = vi.spyOn(files, "query");
+    526|       socket.write(questions(Array<[Person, string]>(6).fill([me, `fil…
+    527|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+       |                                                             ^
+    528|       await pause();
+    529|       expect(server.listenerCount("close")).toBe(before + 1);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:527:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/give.test.ts:547:43
+    545|     try {
+    546|       const server = await connected;
+    547|       await expect.poll(() => held.asked).toBe(1);
+       |                                           ^
+    548|       await pause(); // the statement's time is not taken from the ans…
+    549|       const began = Date.now();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:547:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 8 passed (22)
+   Start at  22:51:33
+   Duration  23.05s (tests 94%, transform 4%, import 2%)
+

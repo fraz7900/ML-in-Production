@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED waiter_fails files-ground.test.ts
+stdout | src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+CHECKED OUT 0
+
+ ❯ src/safety/erase/files-ground.test.ts (12 tests | 1 failed | 11 skipped) 522ms
+   ❯ T-056 A2: the ground of the file store (12)
+     ❯ with a kind opened in this schema (11)
+       × leaves no half file when new bytes meet a deletion that ends in ROLLBACK 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK
+error: division by zero
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ src/safety/erase/files-ground.test.ts:135:36
+    133|         const other = await suite.pool.connect();
+    134|         // Until `attemptOn` has it, a failure here has to let it go (…
+    135|         const { rows: [waiter] } = await other.query<{ pid: number }>(…
+       |                                    ^
+    136|           .catch((error: unknown) => { other.release(); throw error; }…
+    137|         const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  22:42:52
+   Duration  1.57s (transform 44%, tests 36%, import 20%)
+

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED noSize
+ ❯ src/files/give.test.ts (16 tests | 1 failed) 14573ms
+   ❯ T-056 A7: giving a file out (requires compose) (16)
+     × gives an answer 3 s and the time of its size at 20 kB/s 3048ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s
+AssertionError: expected 3030 to be greater than 4500
+ ❯ src/files/give.test.ts:408:34
+    406|       const server = await connected;
+    407|       await expect.poll(() => server.destroyed, { timeout: 9_000 }).to…
+    408|       expect(Date.now() - began).toBeGreaterThan(4_500);
+       |                                  ^
+    409|     } finally {
+    410|       socket.destroy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  22:05:42
+   Duration  15.53s (tests 94%, transform 4%, import 2%)
+

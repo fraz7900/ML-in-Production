@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED endedFriendship
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 23142ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × counts a friend's file from either side of the pair, and not once the friendship has ended 53ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > counts a friend's file from either side of the pair, and not once the friendship has ended
+AssertionError: expected [ '2', null ] to deeply equal [ '1', '1' ]
+
+- Expected
++ Received
+
+  [
+-   "1",
+-   "1",
++   "2",
++   null,
+  ]
+
+ ❯ src/files/give.test.ts:481:29
+    479|     await db("UPDATE friendships SET removed_at = now() WHERE account_…
+    480|     expect(await status(a, await file(b, [a]))).toBe(200);
+    481|     expect(await counts(a)).toEqual(["1", "1"]);
+       |                             ^
+    482|   });
+    483|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:13:04
+   Duration  24.73s (tests 94%, transform 4%, import 2%)
+

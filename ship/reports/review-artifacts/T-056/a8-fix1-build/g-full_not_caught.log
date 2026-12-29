@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED full_not_caught store.ts
+ ❯ src/files/store.test.ts (44 tests | 1 failed | 42 skipped) 704ms
+   ❯ T-056 A3: the file store (44)
+     × refuses with files_full also when the word about it cannot be said 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/store.test.ts > T-056 A3: the file store > refuses with files_full also when the word about it cannot be said
+AssertionError: expected '503 internal' to be '503 files_full' // Object.is equality
+
+Expected: "503 files_full"
+Received: "503 internal"
+
+ ❯ src/files/store.test.ts:419:49
+    417|     const warn = (code: string) => { said.push(code); throw new Error(…
+    418|     const store = createFileStore({ pool: suite.pool, kinds: [trial], …
+    419|     expect(await outcome(() => save(p, store))).toBe("503 files_full");
+       |                                                 ^
+    420|     expect([said, await stored()]).toMatchObject([["files_full"], { fi…
+    421|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 42 skipped (44)
+   Start at  23:23:01
+   Duration  1.88s (transform 41%, tests 40%, import 19%)
+

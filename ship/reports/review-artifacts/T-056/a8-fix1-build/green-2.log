@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/files/store.test.ts > T-056 A3: the file store > makes one file, one use and one count of one key sent eight times at once 135ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a repeat and other content only after the sign-in and the rule 106ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > leaves nothing when the sign-out comes before the decision 22ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives back unused a connection that came after 4.8 s, and uses one that came after 3 s 7828ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 1000 ms left 24ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 500 ms left 20ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 499 ms left 4ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 480 ms left 4ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 1500 ms left 25ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 500 ms left 22ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 499 ms left 16ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 480 ms left 15ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 500 ms left by the same limit 23ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 499 ms left by the same limit 13ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > ends after 5 s in all 5009ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 16049ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > does not start with files on 6ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 68ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts 2ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in files 45ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in file_days 53ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in report_copies 54ms
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the staff command of this build start on this database 1072ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes each mark just after its time and not before, the earlier of two, and never an unmarked file 48ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > counts the exact hour by the clock alone, and not yet a mark that stands on the line 25ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes nothing while the line stands still or is missing, and nothing too young when it is ahead 60ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes at most 50 in a pass, those due longest first 48ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > passes over a locked file without waiting, the oldest included 60ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > never deletes a file whose takedown an undo emptied, when the undo came first 38ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > makes an undo wait for a delete under way, and it then finds no file 77ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > leaves out the rest when connect 2 gets no connection 14ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > leaves out the rest when connect 3 gets no connection 11ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > leaves out the rest when connect 4 gets no connection 15ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > goes on after a failed statement on account_erasures, and says it once 18ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > goes on after a failed statement on FROM invitations, and says it once 17ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > goes on after a failed statement on DELETE FROM files, and says it once 19ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > goes on after a failed statement on FROM files, and says it once 18ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > after a failed batch takes the 5 files due longest, and still says that it failed 34ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 2.5 s 6551ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > gets 50 slow files smaller step by step 2660ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says one word and keeps every file when the small try fails too 36ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > ends the pass when the small try gets no connection 26ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > deletes once when the batch succeeds 32ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says a removed file is late only when it has been due for more than a day 50ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says a replaced file is late only when it has been due for more than a day 63ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says a taken file is late only when it has been due for more than a day 29ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > moves only the clock back for the late word, and not the line 20ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes no second batch when the answer to the COMMIT of the first is lost, with an SQLSTATE (F-T-056-350) 53ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes no second batch when the answer to the COMMIT of the first is lost, without a code (F-T-056-350) 88ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > makes no small try when the COMMIT fails before it is sent; the next pass takes the files 56ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 4.55 s 4601ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > gives up each try after one second 2035ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > waits in each try at most the lock limit for bytes that somebody holds 561ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > counts the day of a counter in UTC, also in a session of Pacific/Kiritimati 36ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > counts the day of a counter in UTC, also in a session of Etc/GMT+12 31ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes at most 500 counters also when each has an owner of its own 53ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says nothing about an old mark that the erase line has not passed yet, and keeps the file 24ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > says one word when the small try works and the last step then fails 23ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > makes the small try on a new connection when the batch lost its own half way 42ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes in the small try only what is still due then, and passes over a locked file 91ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > takes counters older than yesterday, at most 500 a pass, and passes over a locked one 64ms
+ ✓ src/auth/small-clean-files.test.ts > T-056 A4: the small clean takes due files > keeps the files gone and still says late when the counters fail 24ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > is over at 5 s when a kind waits without a statement: the keys are free and nothing comes later 5044ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > refuses a kind that names two others, and keeps the pair key when the owner is named too 277ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > takes no key of the others when a kind names two of them 29ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sees the people change also when a kind hands out one array that it changes 24ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > commits nothing for a refusal that asks for it 19ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > does not let a refusal of `parties` answer ahead of the sign-in 43ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > does not let too many people answer ahead of the sign-in 20ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > keeps the log's word for a full and for a silent pool of files 1301ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers for the sign-in and the ban when a block already refuses `parties` 37ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > takes the kind's new files of a day, counted for the line with its closed accounts 118ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives a line 2 % of the total, closed accounts counted, another line not 81ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > fills the store for a kind of the last tenth to its limit and not one byte more 103ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > fills the store for any other kind to its limit and not one byte more 60ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > says nearly full from 80 % on, and not below 50ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 32ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sums with the day that the counter gave, not with the clock's 56ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sets a mark once, the person's only for the owner, and empties only the takedown 121ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 47 hours 59 minutes is set 21ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 48 hours 1 minute is gone 16ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at for 48 hours 1 minute is gone 12ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 71 hours 59 minutes is set 9ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 72 hours 1 minute is gone 11ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at = now(), removed_at for 48 hours 1 minute is gone 11ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the 72 hours when it has the row, not before it waited for it 4032ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives a save whose key is there when the sums are made that file's id, at any limit 41ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > marks with the database's clock 6ms
+
+ Test Files  3 passed (3)
+      Tests  88 passed (88)
+   Start at  22:39:44
+   Duration  38.22s (tests 96%, import 2%, transform 2%)
+

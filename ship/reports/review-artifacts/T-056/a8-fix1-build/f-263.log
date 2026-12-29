@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED object_catchall chat.js
+ ❯ src/files-off.test.ts (8 tests | 1 failed | 7 skipped) 578ms
+   ❯ T-056: the file store is off (requires compose) (8)
+     × has no field for a photo or a picture in the contracts 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/files-off.test.ts:109:79
+    107|       for (const value of ["x", { id: "x" }]) {
+    108|         expect(ProfileCard.safeParse({ ...card, [field]: value }).succ…
+    109|         expect(ChatMessage.safeParse({ ...message, [field]: value }).s…
+       |                                                                               ^
+    110|       }
+    111|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  22:42:50
+   Duration  1.70s (transform 44%, tests 36%, import 19%)
+

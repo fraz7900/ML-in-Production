@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED cutNotTakenBack
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 23343ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × keeps nothing of the answers that went out on a connection, and cuts none of them late 3410ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > keeps nothing of the answers that went out on a connection, and cuts none of them late
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/files/give.test.ts:498:32
+    496|       await expect.poll(() => held.asked).toBe(1);
+    497|       await new Promise((resolve) => setTimeout(resolve, 3_300)); // p…
+    498|       expect(server.destroyed).toBe(false);
+       |                                ^
+    499|       held.go();
+    500|       await expect.poll(answers).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  23:05:19
+   Duration  25.74s (tests 91%, transform 5%, import 3%)
+
