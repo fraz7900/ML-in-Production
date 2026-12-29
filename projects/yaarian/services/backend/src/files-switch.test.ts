@@ -172,6 +172,21 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
     }
   }, 40_000);
 
+  it("makes no receiver without a kind, though the pool for files is there", async () => {
+    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_test_handed_in");
+    const fileRoutes = vi.fn();
+    const shared = suite.pool;
+    const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 100 }, redisPrefix: suite.redisPrefix,
+      pools: { foreground: shared, maintenance: shared, delivery: shared, preAuth: shared, files }, fileRoutes });
+    try {
+      await app.ready();
+      expect(fileRoutes).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+      await files.end();
+    }
+  }, 40_000);
+
   // The pools that an app made itself and ended at its stop, by name. `fail` names one whose close fails.
   async function stop(FILES: "off" | "on", fail?: string, maintenance = false) {
     const ended: string[] = [];

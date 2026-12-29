@@ -35,17 +35,19 @@ export async function person({ profile = true, status = "active" } = {}) {
 export type Person = Awaited<ReturnType<typeof person>>;
 
 // The files pool, watched: each question is counted, and one that matches `hold` is answered only after `open`.
+// `answered` are those whose answer has come from the database.
 function watched(real: Pool) {
-  const asked: string[] = [], reached = gate(), go = gate();
+  const asked: string[] = [], answered: string[] = [], reached = gate(), go = gate();
   const state = { hold: undefined as RegExp | undefined };
   const query = async (text: string, values?: unknown[]) => {
     asked.push(text);
     const result = await real.query(text, values);
+    answered.push(text);
     if (state.hold?.test(text)) { reached.open(); await go.opened; }
     return result;
   };
   const pool = { query, connect: () => real.connect(), on: real.on.bind(real) } as unknown as Pool;
-  return { pool, asked, state, reached: reached.opened, open: go.open };
+  return { pool, asked, answered, state, reached: reached.opened, open: go.open };
 }
 
 export async function server({ kind = picture, times = {} as Partial<UploadTimes>, config = {} as Partial<Config>,
@@ -54,7 +56,8 @@ export async function server({ kind = picture, times = {} as Partial<UploadTimes
   const [foreground, preAuth, files] = [createAppPool(url, 2), createAppPool(url, 2), createAppPool(url, filesMax)];
   const held = watched(files), lines: string[] = [];
   let receive!: Receiver;
-  const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 100, ...config }, redisPrefix: newOpaqueId("suite"),
+  const redisPrefix = newOpaqueId("suite");
+  const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 100, ...config }, redisPrefix,
     pools: { foreground, maintenance: foreground, delivery: foreground, preAuth, files: held.pool },
     log: (line) => lines.push(line), fileKinds: [kind], fileTimes: times,
     fileRoutes: (made) => {
@@ -64,15 +67,37 @@ export async function server({ kind = picture, times = {} as Partial<UploadTimes
     } });
   // An answer of another route that is larger than what a connection holds unread.
   app.get("/test/big", async () => "x".repeat(32_000_000));
+  const refused = gate(), cut = gate();
+  app.addHook("onSend", async (_request, reply, payload) => {
+    if (reply.statusCode >= 400) refused.open();
+    return payload;
+  });
+  app.server.on("connection", (socket) => socket.once("close", cut.open));
   await app.listen({ host: "127.0.0.1", port: 0 });
   const { port } = app.server.address() as { port: number };
+  // A hold that is not reached is said at once, not at the test's time limit.
+  const reach = (hold: PromiseLike<unknown> = held.reached) => Promise.race([hold,
+    Promise.race([refused.opened, cut.opened]).then(() => { throw new Error("refused or closed before the hold"); })]);
+  // What a test holds is given back before the server stops, also when the test has failed.
+  const back: (() => void)[] = [];
+  const gated = () => { const made = gate(); back.push(made.open); return made; };
+  const occupy = async (pool: Pool, count: number) => {
+    const releases = (await Promise.all(Array.from({ length: count }, () => pool.connect()))).map((client) => {
+      let mine = true;
+      return () => { if (mine) client.release(); mine = false; };
+    });
+    back.push(...releases);
+    return releases;
+  };
   running.push(async () => {
     held.open();
+    back.forEach((give) => give());
     app.server.closeAllConnections();
     await app.close();
     await Promise.all([foreground.end(), preAuth.end(), files.end()]);
   });
-  return { app, port, places: receive.places, lines, held, foreground, preAuth, files };
+  return { app, port, places: receive.places, lines, held, foreground, preAuth, files, redisPrefix, reach,
+    refused: refused.opened, gated, occupy };
 }
 
 export function phone(port: number) {

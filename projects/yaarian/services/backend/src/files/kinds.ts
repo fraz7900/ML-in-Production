@@ -28,7 +28,8 @@ export interface ServedKind extends Kind {
   /** The type a file of this kind is given out as. */
   readonly type: string;
   /** Who may read a file, as SQL that is given the names of its viewer and of its row in `files`. It is asked in the
-   * statement that reads, and holds nothing a person sent. */
+   * statement that reads, and holds nothing a person sent. It must itself refuse a file whose owner is suspended or
+   * closed: that statement looks at the viewer alone. */
   read(viewer: string, file: string): string;
 }
 

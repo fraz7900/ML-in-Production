@@ -1,13 +1,16 @@
 // T-056 A6: taking a file in. No route of the server uses the receiver yet: these tests bring their own.
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 
 import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
+import { Redis } from "ioredis";
+import type { PoolClient } from "pg";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Phone,
   type Sent } from "./test-receive.js";
 import { gate, loose, stored, suite } from "./test-store.js";
+import { Admission } from "../admission.js";
 import { RateLimiter } from "../limits.js";
 import { skipDbTests } from "../test-db.js";
 
@@ -43,6 +46,8 @@ async function fill(bytes: number) {
 const FULL_AT = 943_718; // 90 % of 1 MB, rounded down
 // A store of 1 MB. One line's share of it is small, so only the cases about a full store use it.
 const SMALL = { FILES_MAX_TOTAL_MB: 1 };
+// For a wait that spans a sign-in, which may be slow on a busy computer.
+const SIGNED = { timeout: 5_000 };
 
 describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires compose)", () => {
   useReceiveSuite();
@@ -91,7 +96,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     expect(await answerOf(upload(port, me))).toBe("429 rate_limited");
     for (const who of ["a", "b", "c", "d"]) places.take(who);
     expect(await answerOf(upload(port, await person()))).toBe("503 files_full");
-  });
+  }, 60_000); // two dozen sign-ins, one after another
 
   it("answers 503 when the tries cannot be counted", async () => {
     const { port } = await server({ config: { REDIS_URL: "redis://127.0.0.1:1" } });
@@ -126,13 +131,13 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     const sums = () => held.asked.filter((text) => text.includes("sum(size)")).length;
     held.state.hold = /sum\(size\)/;
     const phones = [upload(port, await person()), upload(port, await person()), upload(port, await person())];
-    await expect.poll(() => held.asked.filter((text) => text.includes("upload_key")).length).toBe(3);
+    await expect.poll(() => held.asked.filter((text) => text.includes("upload_key")).length, SIGNED).toBe(3);
     held.open();
     await expect.poll(sums).toBe(1);
     phones.forEach((to) => to.leave());
     await new Promise((resolve) => setTimeout(resolve, 600));
     upload(port, await person());
-    await expect.poll(sums).toBe(2);
+    await expect.poll(sums, SIGNED).toBe(2);
   });
 
   it("ends the stage with 503 when no connection for files is free in its time", async () => {
@@ -182,32 +187,51 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
   // Behind an answer that is not read the connection stays after the 503: here only the stage's time can stop it.
   it.each(["sign-in", "profile_set", "tries", "upload_key", "sum\\(size\\)"])(
     "goes no further when its time is over after %s", async (wait) => {
-      const { app, port, held, preAuth, lines } = await server({ times: { stageMs: 1_000 }, config: SMALL });
+      // A late cut: between the refusal and the cut there is time to look.
+      const { app, port, held, preAuth, lines, reach, refused, gated } = await server({
+        times: { stageMs: 4_000, cutMs: 3_000 }, config: SMALL });
       await fill(1_000_000);
-      const who = await person(), go = gate(), reached = gate(), to = phone(port);
+      const who = await person(), go = gated(), reached = gate(), signedIn = gate();
+      // The server's socket, watched from before the phone connects.
+      let there = true, line: Socket | undefined;
+      app.server.on("connection", (socket) => { line = socket; socket.once("close", () => { there = false; }); });
+      const to = phone(port);
+      // The admitted sign-in gives its turn back once it has gone on to its end.
+      const acquire = Admission.prototype.acquire;
+      vi.spyOn(Admission.prototype, "acquire").mockImplementation(async function (this: Admission, ...args) {
+        const release = await acquire.apply(this, args);
+        return () => { release(); signedIn.open(); };
+      });
       const real = RateLimiter.prototype.check;
       const tries = vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, ...args) {
         await real.apply(this, args);
         if (wait === "tries") { reached.open(); await go.opened; }
       });
       const done = () => [held.asked.length, tries.mock.calls.filter(([, subject]) => subject === who.id).length];
-      const busy = wait === "sign-in" ? [await preAuth.connect(), await preAuth.connect()] : [];
+      // The sign-in is held once it has its connection. A wait for one would end by itself after 2.5 s.
+      if (wait === "sign-in") {
+        const connect = preAuth.connect.bind(preAuth) as () => Promise<PoolClient>;
+        vi.spyOn(preAuth, "connect").mockImplementation((async () => {
+          const client = await connect();
+          reached.open();
+          await go.opened;
+          return client;
+        }) as never);
+      }
       if (wait !== "sign-in" && wait !== "tries") held.state.hold = new RegExp(wait);
-      let there = true;
-      app.server.on("connection", (socket) => socket.once("close", () => { there = false; }));
       to.socket.pause();
       to.socket.cork();
       to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
       upload(port, who, { on: to });
       to.socket.uncork();
-      if (wait === "sign-in") await expect.poll(() => preAuth.waitingCount).toBe(1);
-      else await (wait === "tries" ? reached.opened : held.reached);
+      await reach(wait === "sign-in" || wait === "tries" ? reached.opened : held.reached);
       const before = done();
-      await pause(1_150);
-      expect(there).toBe(true);
+      await refused; // the time of the stage is over
+      await pause(150);
+      expect([there, line?.destroyed]).toEqual([true, false]);
       go.open();
       held.open();
-      busy.forEach((client) => client.release());
+      if (wait === "sign-in") await signedIn.opened;
       await pause(300);
       expect(done()).toEqual(before);
       expect(lines.filter((line) => line.includes("files_full"))).toEqual([]);
@@ -215,32 +239,35 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     });
 
   it("asks nothing further for a phone that left while the sign-in waited for a connection", async () => {
-    const { app, port, places, held, preAuth } = await server();
+    const { app, port, places, held, preAuth, occupy } = await server();
     const gone = gate(), me = await person(), tries = vi.spyOn(RateLimiter.prototype, "check");
     app.server.on("connection", (socket) => socket.once("close", gone.open));
-    const [first, second] = [await preAuth.connect(), await preAuth.connect()];
+    const [first, second] = await occupy(preAuth, 2);
     const to = upload(port, me);
-    await expect.poll(() => preAuth.waitingCount).toBe(1);
+    await expect.poll(() => preAuth.waitingCount, SIGNED).toBe(1);
     to.leave();
     await gone.opened;
-    first.release();
+    first!();
     // The sign-in has begun: it runs to its end and gives the connection back.
     await expect.poll(() => [preAuth.waitingCount, preAuth.idleCount]).toEqual([0, 1]);
     await pause(200);
-    second.release();
+    second!();
     expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id), places.taken,
       preAuth.totalCount - preAuth.idleCount]).toEqual([0, [], 0, 0]);
   });
 
   it("asks an old sum anew once for all who wait", async () => {
-    const { port, held } = await server({ times: { sumMs: 1_000 }, config: SMALL });
-    const count = (part: string) => held.asked.filter((text) => text.includes(part)).length;
+    const { port, held, reach } = await server({ times: { sumMs: 2_000, stageMs: 10_000 }, config: SMALL });
+    const count = (part: string, of = held.asked) => of.filter((text) => text.includes(part)).length;
     held.state.hold = /sum\(size\)/;
     const phones = [upload(port, await person()), upload(port, await person())];
-    await held.reached;
-    await expect.poll(() => count("upload_key")).toBe(2);
+    await reach();
+    // Both have their key's answer and have gone on: they wait for the one sum, which is not old yet.
+    await expect.poll(() => count("upload_key", held.answered), SIGNED).toBe(2);
+    await new Promise(setImmediate);
+    expect(count("sum(size)")).toBe(1);
     await fill(1_000_000);
-    await pause(1_100);
+    await pause(2_100);
     held.open();
     for (const to of phones) expect(await answerOf(to)).toBe("503 files_full");
     expect(count("sum(size)")).toBe(2);
@@ -268,6 +295,8 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
     "judges a body %s", async (_name, perSecond, expected) => {
       const { port, places } = await server({ times: FAST });
       const to = upload(port, await person(), { length: 30_000 });
+      // The body begins when the stage is over, so that nothing of it has piled up before.
+      await expect.poll(() => places.taken, { ...SIGNED, interval: 5 }).toBe(1);
       void trickle(to, 30_000, perSecond);
       expect(await answerOf(to)).toBe(expected);
       await expect.poll(() => places.taken).toBe(0);
@@ -285,8 +314,9 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
     const { port, places } = await server({ times: FAST });
     const to = upload(port, await person(), { body: Buffer.alloc(40_000, 1) });
     expect(await answerOf(to)).toBe("200");
-    const started = performance.now();
     upload(port, await person(), { length: 30_000, on: to });
+    await expect.poll(() => places.taken, { ...SIGNED, interval: 5 }).toBe(1);
+    const started = performance.now(); // the body is awaited from here on
     const reply = await to.answer();
     expect([reply.status, reply.head.includes("connection: close")]).toEqual([408, true]);
     expect(reply.at - started).toBeGreaterThan(300);
@@ -308,7 +338,7 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
     to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
     upload(port, who, { length: 30_000, on: to });
     to.socket.uncork();
-    await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    await expect.poll(() => places.taken, { ...SIGNED, interval: 10 }).toBe(1);
     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
     await expect.poll(() => line!.destroyed, { timeout: 4_000 }).toBe(true);
     to.leave();
@@ -319,13 +349,14 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
   useReceiveSuite();
 
   it("holds one for a person and four for all, from the head until the work has ended", async () => {
-    const { port, places } = await server();
+    // No body comes here: a late cut for its speed, so that the places stay while the others sign in.
+    const { port, places } = await server({ times: { graceMs: 30_000 } });
     const me = await person();
     const first = upload(port, me);
-    await expect.poll(() => places.taken).toBe(1);
+    await expect.poll(() => places.taken, SIGNED).toBe(1);
     expect(await answerOf(upload(port, me))).toBe("503 internal");
     const others = [upload(port, await person()), upload(port, await person())];
-    await expect.poll(() => places.taken).toBe(3);
+    await expect.poll(() => places.taken, SIGNED).toBe(3);
     // Two at once for the last one.
     const two = [upload(port, await person()), upload(port, await person())];
     expect(await Promise.race(two.map(answerOf))).toBe("503 internal");
@@ -337,12 +368,12 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
   });
 
   it("takes none for a phone that left while the stage still asked", async () => {
-    const { app, port, places, held } = await server();
+    const { app, port, places, held, reach } = await server();
     const gone = gate(), take = vi.spyOn(places, "take");
     app.server.on("connection", (socket) => socket.once("close", gone.open));
     held.state.hold = /sum\(size\)/;
     const to = upload(port, await person());
-    await held.reached;
+    await reach();
     to.leave();
     await gone.opened;
     held.open();
@@ -351,10 +382,10 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
   });
 
   it("frees none for a phone that left just after the last question", async () => {
-    const { port, places, held } = await server();
+    const { port, places, held, reach } = await server();
     held.state.hold = /sum\(size\)/;
     const to = upload(port, await person());
-    await held.reached;
+    await reach();
     held.open();
     await new Promise((resolve) => setTimeout(resolve, 50));
     to.leave();
@@ -365,11 +396,12 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
 
   it("keeps the place of a phone that left during the save, until the save has settled", async () => {
     const reached = gate(), go = gate();
-    const { port, places } = await server({ kind: { ...picture,
+    const { port, places, reach } = await server({ kind: { ...picture,
       use: async () => { reached.open(); await go.opened; } } });
+    onTestFinished(go.open);
     const me = await person();
     const to = upload(port, me, { body: BODY });
-    await reached.opened;
+    await reach(reached.opened);
     to.leave();
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect([places.taken, await answerOf(upload(port, me))]).toEqual([1, "503 internal"]);
@@ -389,11 +421,11 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
   });
 
   it("judges the age of the sum when it is used: one grown old while waited for is asked anew", async () => {
-    const { port, held } = await server({ times: { sumMs: 300 }, config: SMALL });
+    const { port, held, reach } = await server({ times: { sumMs: 300 }, config: SMALL });
     held.state.hold = /sum\(size\)/;
     // No body: only the stage can give this refusal, not the store's exact count.
     const to = upload(port, await person());
-    await held.reached; // the sum of the empty store is taken, and not yet given
+    await reach(); // the sum of the empty store is taken, and not yet given
     await fill(1_000_000);
     await pause(400);
     held.open();
@@ -402,13 +434,13 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
 
   it.each(["its time is over", "the phone has left"])("asks nothing further once %s, and counts no try", async (why) => {
     const late = why === "its time is over";
-    const { app, port, held } = await server({ times: late ? { stageMs: 1_000 } : {} });
+    const { app, port, held, reach } = await server({ times: late ? { stageMs: 4_000 } : {} });
     const gone = gate();
     app.server.on("connection", (socket) => socket.once("close", gone.open));
     const tries = vi.spyOn(RateLimiter.prototype, "check");
     held.state.hold = /profile_set/;
     const me = await person(), to = upload(port, me);
-    await held.reached;
+    await reach();
     if (late) {
       expect(await answerOf(to)).toBe("503 internal");
     } else {
@@ -447,9 +479,10 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
       { headers: { authorization: `Bearer ${who.token}` } });
     const mine = await get(me);
     expect([mine.status, mine.headers.get("content-type")]).toEqual([200, "image/jpeg"]);
-    expect(Buffer.from(await mine.arrayBuffer())).toEqual(body);
+    expect(Buffer.from(await mine.arrayBuffer()).equals(body)).toBe(true);
     const theirs = await get(other);
-    expect([theirs.status, await theirs.json()]).toEqual([404, { error: "not_found" }]);
+    expect(theirs.status).toBe(404);
+    expect(await theirs.json()).toEqual({ error: "not_found" });
   });
 
   it("frees the place once the body cannot be read, also when the answer cannot leave", async () => {
@@ -462,7 +495,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
     upload(port, who, { length: 30_000, on: to });
     to.socket.uncork();
-    await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    await expect.poll(() => places.taken, { ...SIGNED, interval: 10 }).toBe(1);
     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
     to.leave();
   });
@@ -496,6 +529,18 @@ describe.skipIf(skipDbTests)("T-056 A6: smaller gaps (requires compose)", () => 
     const me = await person();
     for (let n = 0; n < 2; n++) expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
     expect(tries.mock.calls.filter(([rule]) => rule === "uploads")).toHaveLength(2);
+  });
+
+  it("counts an upload in the minute, and as no question and no download", async () => {
+    const { port, redisPrefix } = await server();
+    const me = await person();
+    expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
+    const redis = new Redis(suite.config.REDIS_URL);
+    onTestFinished(() => redis.disconnect());
+    const key = (name: string) => `${redisPrefix}:limit:${name}:${createHash("sha256").update(me.id).digest("hex")}`;
+    const ttl = await redis.ttl(key("uploads"));
+    expect(ttl > 0 && ttl <= 60).toBe(true);
+    expect(await redis.exists(key("fileQuestions"), key("filesStranger"), key("filesFriend"))).toBe(0);
   });
 
   it("closes a request refused by the stage also when its whole body has come", async () => {
@@ -544,12 +589,13 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
 
   it("cuts a request whose work does not end in time, and keeps its place until the work has ended", async () => {
     const reached = gate(), go = gate();
-    const { port, places } = await server({ times: { totalMs: 500 }, kind: { ...picture,
+    const { port, places, reach } = await server({ times: { totalMs: 4_000 }, kind: { ...picture,
       use: async () => { reached.open(); await go.opened; } } });
+    onTestFinished(go.open);
     const started = performance.now();
     const to = upload(port, await person(), { body: BODY });
-    await reached.opened;
-    expect(await to.closed - started).toBeLessThan(1_500);
+    await reach(reached.opened);
+    expect(await to.closed - started).toBeLessThan(5_000);
     await pause(100);
     expect(places.taken).toBe(1);
     go.open();
@@ -558,20 +604,20 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
   });
 
   it("counts its time from the stage, not from the body", async () => {
-    const { app, port, held } = await server({ times: { totalMs: 1_000, stageMs: 3_000 } });
+    const { app, port, held, reach } = await server({ times: { totalMs: 4_000, stageMs: 8_000 } });
     held.state.hold = /profile_set/;
     // The clock starts when the server has the request.
     let started = 0;
     app.server.prependOnceListener("request", () => { started = performance.now(); });
     const who = await person();
     const to = upload(port, who);
-    await held.reached;
-    expect(await to.closed - started).toBeLessThan(2_000);
+    await reach();
+    expect(await to.closed - started).toBeLessThan(5_000);
     held.open();
   });
 
   it("cuts a request whose answer waits behind an answer that is not read", async () => {
-    const { app, port, places } = await server({ times: { totalMs: 700 } });
+    const { app, port, places } = await server({ times: { totalMs: 4_000 } });
     const line = lineOf(app);
     const to = phone(port);
     to.socket.pause();
@@ -580,17 +626,17 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
     to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
     upload(port, who, { body: BODY, on: to });
     to.socket.uncork();
-    await expect.poll(async () => (await stored()).files).toBe(1);
-    await expect.poll(() => line.socket!.destroyed, { timeout: 1_500 }).toBe(true);
+    await expect.poll(async () => (await stored()).files, SIGNED).toBe(1);
+    await expect.poll(() => line.socket!.destroyed, SIGNED).toBe(true);
     expect(places.taken).toBe(0);
     to.leave();
   });
 
   it("leaves a connection alone once its request is answered", async () => {
-    const { port } = await server({ times: { totalMs: 300 } });
+    const { port } = await server({ times: { totalMs: 4_000 } });
     const to = upload(port, await person(), { body: BODY });
     expect(await answerOf(to)).toBe("200");
-    await pause(600);
+    await pause(4_300);
     expect(to.socket.closed).toBe(false);
   });
 
@@ -607,15 +653,14 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
 
   it.each(["before the sign-in", "while the stage waits for a connection"])(
     "takes no place for a phone that left %s", async (when) => {
-      const { port, places, preAuth, files } = await server({ filesMax: 1 });
+      const { port, places, preAuth, files, occupy } = await server({ filesMax: 1 });
       const pool = when === "before the sign-in" ? preAuth : files;
-      const busy = [await pool.connect()];
-      if (pool === preAuth) busy.push(await pool.connect());
+      const busy = await occupy(pool, pool === preAuth ? 2 : 1);
       const to = upload(port, await person(), { body: BODY });
-      await expect.poll(() => pool.waitingCount).toBe(1);
+      await expect.poll(() => pool.waitingCount, SIGNED).toBe(1);
       to.leave();
       await pause(100);
-      busy.forEach((client) => client.release());
+      busy.forEach((release) => release());
       await pause(400);
       expect([places.taken, (await stored()).files]).toEqual([0, 0]);
     });
