@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "9c7ba00813d72ebd22d41e9482434972e36db7af",
+  "base": "6139bee3f5dab5cbcf1c3336435ef757fd005029",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0f05c04c-26af-4866-b6b5-367138646391"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T00:28:21.930332+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 82,
+      "title": "Fixed waits can hide a missing retry guard or reject a correct one",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
