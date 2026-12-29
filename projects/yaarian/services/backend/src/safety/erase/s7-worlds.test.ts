@@ -77,7 +77,7 @@ async function story(how: "blocks" | "deletes") {
   const withC = (await w.call(c, C, L, "hangup"))!;
   const fromE = (await w.request(E, L))!.id;
   const toF = (await w.request(L, F))!.id;
-  const toH = (await w.request(L, H))!.id;
+  await w.request(L, H);
   const messages = (await w.eyes.query("SELECT id, sender FROM messages WHERE friendship_id = $1 ORDER BY sent_at, id", [d]))
     .rows as { id: string; sender: string }[];
   messages.forEach(({ id }, i) => names.set(id, `msg${i}`));
