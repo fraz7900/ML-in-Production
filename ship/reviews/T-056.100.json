@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "2ad50d7c60a9393b996846f380210ff126c4e945",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2ced4548-7c39-4f2a-8022-da762f2d76a2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T11:51:56.288789+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-775",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 129,
+      "title": "Expired reads reclaim places after a temporary forward clock jump",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-760",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 129,
+      "title": "A small backward clock correction releases all four places early",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-750",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 145,
+      "title": "A requested re-read is dropped on a passing failure",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-751",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 532,
+      "title": "Missing tests for rollback and subsequent release of four reads",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-752",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 29,
+      "title": "Class comment omits queued retry behavior and exceeds width",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-761",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 224,
+      "title": "Identical handles conceal names assigned to the wrong rows",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
