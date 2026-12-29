@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+  "base": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e1a277da-8eda-4d2c-9601-df050440c5d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T05:32:17.449489+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2105",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 336,
+      "title": "A second route can undo a forbidden write before it is checked",
+      "evidence": "[ordinary mistake] a-temporary red, naming the route (PUT v1 call-consent).",
+      "test": "m2.log a-temporary@model",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2106",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 257,
+      "title": "The stuck call has no participant mappings to protect",
+      "evidence": "[ordinary mistake] a-room red ('gone too early or must stay: call_participants').",
+      "test": "m3.log a-room@model",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2107",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 267,
+      "title": "The cancellation case can disappear while all call checks pass",
+      "evidence": "[ordinary mistake] a-endings red ('the call did not end as meant: cancel').",
+      "test": "m3.log a-endings@model",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2146",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 320,
+      "title": "The v3 confirm route never gets a real receipt after the end",
+      "evidence": "[ordinary mistake] with the pair check taken out of v3 confirm the probe sees nothing written with its made-up receipt; the model file is red only because that fault answers 500 once the chat is gone. With a fresh real receipt (my case R3) the write is seen. Held elsewhere: f7-story case 8 and consent-step ('changed pair data'). Proposal: hand probe a v3 receipt too.",
+      "test": "data/t052-s7r2-o/gaps.test.ts R3, m1.log and con1.log v3confirm",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2147",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 381,
+      "title": "A failing clean-up hides the error that stopped the run",
+      "evidence": "[ordinary mistake] on an overloaded machine seed 777 ended with 'Connection terminated due to connection timeout' from DROP SCHEMA in close(); the first error was replaced by it and two v3 requests of the probe were reported as unhandled 503. The run was red, never falsely green. Proposal: keep the first error and throw it, and settle the started v3 requests before leaving probe.",
+      "test": "data/t052-s7r2-o/s1.log",
+      "decision": null
+    }
+  ]
+}

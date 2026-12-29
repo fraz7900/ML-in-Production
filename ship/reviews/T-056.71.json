@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "d5417412f0d64d26a5655512ea078cb5a12ac601",
+  "base": "669d9028b001cd74e4160dcbeafe01b1a8146cf4",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8bba7e32-e967-4f36-8425-308e14d22ede"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-29T05:42:41.026391+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-590",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 95,
+      "title": "V3 failure isolation and first error",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed, including duplicate 580."
+    },
+    {
+      "id": "F-T-056-591",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 411,
+      "title": "Prefix and owner-row equality",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-592",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 77,
+      "title": "Wait for all six injections before judging",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-593",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 60,
+      "title": "Usual app stays on consent V3 off",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    }
+  ]
+}

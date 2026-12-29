@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ × |o14@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 119795ms
+   → 1 answers differ between the worlds: expected [ Array(1) ] to deeply equal []
+ × |a-ids@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 119832ms
+   → 6 answers differ between the worlds: expected [ …(6) ] to deeply equal []
+ × |o15@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 119960ms
+   → 70 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |a-ids@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 6 answers differ between the worlds: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:251:89
+    249|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    250|       }
+    251|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    252|
+    253|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |o14@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 1 answers differ between the worlds: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1.9583333333333333 POST /v1/reports {\"targetAccountId\":\"D\",\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg1\"} -> 204  [[\"connection\",\"keep-alive\"]]
++ deletes: day 1.9583333333333333 POST /v1/reports {\"targetAccountId\":\"D\",\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg1\"} -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:251:89
+    249|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    250|       }
+    251|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    252|
+    253|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |o15@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 70 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 3 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 3 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:251:89
+    249|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    250|       }
+    251|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    252|
+    253|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed (3)
+   Start at  23:12:18
+   Duration  244.26s (tests 99%, transform 1%, import 1%)
+

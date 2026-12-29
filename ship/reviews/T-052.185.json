@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d9279da8fa50a9095dad4c6a2c1f0435376695c2",
+  "base": "511b043060264f9963b88902b8fa76ecfbfa825c",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e1a277da-8eda-4d2c-9601-df050440c5d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts"
+  ],
+  "written_at": "2026-12-29T05:32:17.690836+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2140",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 36,
+      "title": "Nobody deletes while suspended and is lifted days later",
+      "evidence": "[ordinary mistake] design 5 counts from the earlier of asked_at and closed_at. Fault laterClosed (closed_at alone) stays green in all three S7 files; such an account would be finished days after day 30. Held elsewhere by one test: profile-step.test.ts 'uses the earlier end (2, 673 hours ago)'. My case R1 is red with it ('erase_late') and green on the correct job. Proposal: take R1 over.",
+      "test": "data/t052-s7r2-o/gaps.test.ts R1; c1, m1, w3, old1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2141",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 60,
+      "title": "No chat ends twice at different hours",
+      "evidence": "[ordinary mistake] design 2 takes the earliest end. Fault latestEnd (GREATEST for LEAST) stays green in all three S7 files; a deletion after a block would keep the chat longer. Held elsewhere: ended, chat-step and f7-clock tests. My case R2 is red with it ('not emptied by hour 72') and green on the correct job. Proposal: take R2 over.",
+      "test": "data/t052-s7r2-o/gaps.test.ts R2; c1, m1, w3, old1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2142",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 36,
+      "title": "No closed account without a profile that only declined",
+      "evidence": "[ordinary mistake] fault usedClosedDeclined stays green in the stories and the model file; my case R4 is red with it. By reading, no behaviour changes, because the mark 'answered' of a closed account is not used. Not checked against older tests.",
+      "test": "data/t052-s7r2-o/gaps.test.ts R4; c1.log, m1.log",
+      "decision": null
+    }
+  ]
+}

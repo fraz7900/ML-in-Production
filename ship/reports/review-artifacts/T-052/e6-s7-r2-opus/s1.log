@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 18004 keeps what must stay and erases what is due, and no earlier 66497ms
+ ✓ |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 4242 keeps what must stay and erases what is due, and no earlier 55073ms
+ × |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 777 keeps what must stay and erases what is due, and no earlier 27469ms
+   → Connection terminated due to connection timeout
+ ✓ |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 31337 keeps what must stay and erases what is due, and no earlier 118038ms
+ ✓ |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 5679ms
+ ✓ |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1514ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |none@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 777 keeps what must stay and erases what is due, and no earlier
+Error: Connection terminated due to connection timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.close src/test-db.ts:65:7
+     63|     await pool.end();
+     64|     try {
+     65|       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+       |       ^
+     66|       if (leasedBlock !== undefined) {
+     67|         await owner.query("DELETE FROM public.suite_lock_block WHERE b…
+ ❯ Object.close src/safety/erase/test-s7-world.ts:382:60
+ ❯ src/safety/erase/s7-model.test.ts:229:7
+
+Caused by: Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: seed=777 step=35 last=[h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A; h4.1 E deletes; h4.1 F tries everything towards E; h4.1 staff suspend H; h4.1 H deletes; h4.1 staff lift H; h4.1 G tries everything towards H] PUT /v3/friendships/fshp_z5691AXPXPBT6LhM1ZFs2p4_/call-consent {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/test-s7-world.ts:60:74
+ ❯ processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ runNextTicks node:internal/process/task_queues:69:3
+ ❯ process.processTimers node:internal/timers:615:9
+
+This error originated in "src/safety/erase/s7-model.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "seed 777 keeps what must stay and erases what is due, and no earlier". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: seed=777 step=35 last=[h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A; h4.1 E deletes; h4.1 F tries everything towards E; h4.1 staff suspend H; h4.1 H deletes; h4.1 staff lift H; h4.1 G tries everything towards H] POST /v3/friendships/fshp_z5691AXPXPBT6LhM1ZFs2p4_/call-consent/confirm {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/test-s7-world.ts:60:74
+ ❯ processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ runNextTicks node:internal/process/task_queues:69:3
+ ❯ process.processTimers node:internal/timers:615:9
+
+This error originated in "src/safety/erase/s7-model.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "seed 777 keeps what must stay and erases what is due, and no earlier". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+     Errors  2 errors
+   Start at  23:23:52
+   Duration  275.90s (tests 99%)
+

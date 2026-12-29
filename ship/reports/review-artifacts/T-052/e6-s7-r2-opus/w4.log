@@ -1,0 +1,844 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 122ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says for a server with nothing to do exactly these lines 126ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 104ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 130ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 187ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 63ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 35ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 53ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 210ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 1236ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 581ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 192ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup 268ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 109ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning 323ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 376ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 119ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook 301ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 379ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live 268ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet 297ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 195ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 97ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead 225ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 211ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 111ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind 135ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 97ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 133ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 151ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a chat late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 405ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 167ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 227ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 191ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 372ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 188ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 382ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 372ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 343ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 462ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late 222ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a accepted call that young room work holds in late=1 143ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a declined call that young room work holds in late=0 122ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many 118ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is 185ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 784ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 228ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 204ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing 115ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing 136ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 448ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 80ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 337ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 650ms
+ ✓ |callExpired@old| src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1015ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > keeps the mark of a running transaction to db.ts and budget.ts 12ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > finds no such cast in any source or test 124ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > names each file that has one, but for db.ts 3ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > registration that replaces: one act, the account and everything open ends 373ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > recovery by email: one act, the account and everything open ends 233ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > staff command: one act, the account and everything open ends 216ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > end of a suspension: one act, the account and everything open ends 202ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a suspended account with an end and a reason, and only once, also for two at the same time 41ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > runs `between` with the row closed and nothing ended, and its error goes up and undoes all 211ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > commits nothing when `between` marks its error to commit, however it fails, in either closing 213ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes up no more than 500 requests 5637ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not revive a key when the client of an ended transaction is marked as running again 13ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves the old account as it was, and sends nothing, when a replacement meets a taken handle 233ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > skips a call whose row is held, and ends the rest 266ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits for a held call, ends it, and puts the limits back as they were 277ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3136ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s of a longer limit, then answers 503 with nothing stored 5336ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3174ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads with JIT off 97ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter lock_timeout, then answers 503 with nothing stored 649ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time 608ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter statement_timeout, then answers 503 with nothing stored 910ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time 581ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads 733ms
+ ✓ |callExpired@old| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in erase_failed alone when its connection is cut as it reads 572ms
+S4 longest step: 40 ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > removes everything in bounded batches, survives a kill after or inside each, and does nothing twice 1654ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s where no limit is set, then answers 503 with nothing stored 5370ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at pair_notice 1499ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 20000 ms 29ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 5400 ms 24ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 4000 ms 16ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 600 ms 17ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to close within a budget that is not there 16ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end passed 46ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end to come 20ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended with no end 17ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account banned 17ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account lifted 16ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges the end of a suspension by the clock in the closing statement 544ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is banned while the closing waits for its row 41ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is prolonged while the closing waits for its row 30ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is closed while the closing waits for its row 29ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of undefined 42ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of null 40ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes nothing of the last group when it is stopped at friendships 1455ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges a call by the time after its row is held: its planned end ran out, so this is no hang-up 1049ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > ends no request or call when no row matches 435ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a banned account where any that is not closed is wanted 40ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > passes on unchanged an error of the wait that is no timeout 17ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key that another transaction took, before anything is done 21ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by commit, also in a new transaction 17ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by error, also in a new transaction 15ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by commit, also in a new transaction 18ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by error, also in a new transaction 14ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not hold a key on a copy of the client's properties 9ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key of a client that no transaction of the server runs on 9ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses an object made by hand 11ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses to wait on a wrapper round a budgeted client 10ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes the account of the key and no other 28ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > gives no key for an account that is not there 2ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > asks the compiler for a key: an id is none 0ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a friend request waits and finds it closed 91ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a block waits and finds it closed 114ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a ring waits and finds it closed 213ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a friend request first: the closing waits and ends what it made 80ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a block first: the closing waits and ends what it made 126ms
+ ✓ |callExpired@old| src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a ring first: the closing waits and ends what it made 252ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > gives the whole call one second, not every statement 2230ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > holds no pair key while it waits for the era row 1000ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new 738ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > is due only when the pair ended for good, by the line and by the database's clock 2865ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > keeps another pair of the same person to the byte, and needs the pair key and the served era 1770ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a second block and a notice job without a deadlock, and nothing comes back 2277ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > erases what a v3 write under way stores, and refuses one that comes later 5161ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > goes before or after a raise of the era, and a raise moves only what is not erased 1759ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > lists what the map gives to it, and sees each leftover as work 1731ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room 16052ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question 352ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 248ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds 264ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read 282ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself 323ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so 137ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished 241ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute 229ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 552ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 603ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 662ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once 625ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes exactly the request it is given, and only a due one 95ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before 344ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before 266ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before 241ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before 124ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account asked to be deleted from its time on, and not before 167ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a chat from its time on, and not before 305ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account whose profile is erased from its time on, and not before 191ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair ended by a deletion from its time on, and not before 274ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 181ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 228ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 174ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no room word for a pair that is not due 110ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says the room word for a call that is still live 152ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair's free call although a room holds another of its calls 171ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the reading of the line 72ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the chats' question 84ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during a later question 67ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 258ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 346ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 328ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ended says [] 191ms
+ × |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: expired says [] 221ms
+   → expected [ 'erase_late' ] to deeply equal []
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: cancelled says [] 171ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"] 142ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no erase_late for a late pair whose only call is over and held, beside a free call not yet late 163ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose finished held call stands beside a live held one 142ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute 213ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says them while the clock waits, in the mode all only, and one question that fails hides no other 181ms
+ ✓ |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 157ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 2960ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1078ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > changes no answer to the other person, and none to staff 18072ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1900ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > leaves no part of the last group behind when the line passes the pair in the middle of a call 1188ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 1340ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_owners (operations per side: undefined) 1580ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 1196ms
+ ✓ |callExpired@old| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 525ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consents (operations per side: undefined) 1271ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > keeps the erasure map as plain data 30ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > gives disappearing rows and separately cleared columns a step 2ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects the end condition disguised as a string 1ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects a column marked stays in a disappearing table 2ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > keeps migrations inside the active schema 622ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM pair_notice (operations per side: undefined) 1246ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE TABLE IF NOT EXISTS although another suite has saved the object 538ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE SCHEMA IF NOT EXISTS although another suite has saved the object 462ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: undefined) 1142ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects CREATE OR REPLACE VIEW although another suite has saved the object 441ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > refuses a database that is not empty, naming five objects 46ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > names the file of a migration that fails 459ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects SELECT INTO and leaves no object behind 419ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after SELECT 1 WHERE EXISTS (operations per side: 1) 1343ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects nested comment and leaves no object behind 395ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects dynamic name and leaves no object behind 515ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects subtransaction and leaves no object behind 345ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > rolls back when the clock retreats after DELETE FROM consent_ops (operations per side: 0) 1170ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects extra schema and leaves no object behind 464ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects search path and leaves no object behind 368ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects only search path and leaves no object behind 421ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > accepts t as the outer friendship alias 976ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects a view and leaves no object behind 472ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects a partitioned table and leaves no object behind 418ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table that stays and leaves no object behind 506ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > rejects a temporary table dropped on commit and leaves no object behind 406ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > ignores an unrelated lock chain 1864ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: COMMENT ON TABLE accounts IS 'CREATE SCHEMA harmless' 433ms
+ ✓ |callExpired@old| src/safety/erase/consent-step.test.ts > eraseConsentStep (T-052 S4) > has the loop of the mode `all` as its only caller in src/ 834ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE FUNCTION guard_helper() RETURNS int LANGUAGE SQL SET search_path TO pg_catalog AS $$ SELECT 1 $$ 487ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > allows harmless migration text: CREATE TEMP TABLE todo (id int); DROP TABLE todo 450ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > migration schema isolation > stops at a migration that commits, and drops its own schema 46ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > names the guard's database, and refuses a name that PostgreSQL would cut 1ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects a blank table reason 4ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects a blank foreign key reason 3ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects a blank reason on a disappearing table's column 4ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > rejects a later clearing step on a disappearing table's column 4ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated tables 19ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated columns and prevents sensitive text samples 7ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated foreign keys and their ordered links 14ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > names exactly the migrated index expressions and checks their statistics 9ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > checks the friend request erasure index across all statuses 9ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects materialized view 8ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects extended statistics 6ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects inet 4ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects domain over jsonb 8ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects bio sampled 5ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed expression 9ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects changed delete action 19ms
+ ✓ |callExpired@old| src/safety/erase/map.test.ts > erase map against fresh migrations > rejects renamed protected column 6ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 2585ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in development 16ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in test 11ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in staging 12ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in production 4ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid 1414ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1536ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid 1213ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: the invitation setting > keeps the table to its own file and takes a code before the account's insert 13ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1078ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > makes a code of the contract's form and keeps only its hash, good for the time it was given 95ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets one phone in with a code, and no second one with the same code 50ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > gives every bad code the same reply, before anything about the handle 98ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up a code when the handle is taken 42ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks no code of a phone with a living account, and leaves a code it sends unused 186ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a suspended phone without looking at its good code 53ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a banned phone without looking at its good code 49ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1509ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1128ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > refuses a code that runs out while its row is waited for 2023ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1165ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 511ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks a code of a phone whose accounts are all closed 32ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > looks at no code where the server asks for none 30ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > checks form, name and rate limits before the code, as before 41ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > logs a fixed code only, and sends neither code nor anything but its hash to the database 26ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets the same registration, sent twice at once, go the way of a phone with an account 170ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets exactly one of two phones in with one code 114ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up its code when the phone gets an account meanwhile 171ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > never commits the removal of a code it refused, also when the phone has an account by then 152ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1215ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts a new code's time from the moment it is made, inside a long transaction too 1216ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_pool_full 276ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1237ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_no_answer 235ms
+ ✓ |callExpired@old| src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts the wait for a code's row in the time of the registration 342ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1400ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1. renews a session close to expiry to 365 days from database now and keeps the same token usable 68ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1494ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1b. keeps the renewed session usable over REST after its original expiry has passed 1051ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 2. signs out only the current session and leaves a second session of the same account usable 62ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 3. rejects renewal of an expired session and leaves the row unchanged, including expiry between check and UPDATE 71ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 4. never leaves a usable session when renewal races with sign-out in either order 81ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 5. keeps an open socket alive and receiving events on renewal, and closes only the signed-out session's socket 225ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 6. limits renewal to 10 per minute per account, leaves sign-out unlimited, and renews for suspended/banned accounts 121ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 7. never writes a session token or its hash to any log line or non-registration reply 138ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1292ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 8. keeps room-token minting working for the accepting session after renewal, and refuses it after sign-out 456ms
+ ✓ |callExpired@old| src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 9. leaves other sessions of the same account unchanged, shares the limit per account, and refuses 429 before updating 78ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1156ms
+ × |callExpired@old| src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 433ms
+   → expected { Object (status, deleted) } to deeply equal { Object (status, deleted) }
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset -48) 117ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -48) 134ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset 24) 139ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50) 134ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1721ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people 389ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 215ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: true) 204ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: false) 150ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 1117ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run 794ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically 174ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > handles 55P03 after participant deletion atomically 182ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > handles 23503 after participant deletion atomically 176ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 173ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time 1166ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > does not try a smaller batch after another error 144ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 157ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > holds the pair's key in the second try too 160ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice 146ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 136ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 2110ms
+ ✓ |callExpired@old| src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait 157ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row 977ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply 955ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row 950ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run 874ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 813ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after 833ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11735ms
+ ✓ |callExpired@old| src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass 1946ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1749ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > finds the 401 in reply.header("link", "https://example.org").code(401); 1ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > finds the 401 in if (error.status !== 401) return reply.code(401).send(body); 0ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > finds the 401 in throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized"); 0ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > finds the 401 in return send("//x", 401); // why 0ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > has a case for every place that can answer 401 1ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1694ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is suspended at the second look 36ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is active again at the second look 9ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is not to be read at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is signed out at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is suspended at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is active again at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is not to be read at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is closed at the second look 6ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is signed out at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is suspended at the second look 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is active again at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is not to be read at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is closed at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is signed out at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is suspended at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is active again at the second look 17ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is not to be read at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is closed at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is signed out at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is suspended at the second look 9ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is active again at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is not to be read at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is closed at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is signed out at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is suspended at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is active again at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is not to be read at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is closed at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is signed out at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is suspended at the second look 6ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is active again at the second look 5ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is not to be read at the second look 3ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is closed at the second look 4ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is signed out at the second look 5ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is suspended at the second look 5ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is active again at the second look 5ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is not to be read at the second look 6ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is closed at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is signed out at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is suspended at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is active again at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is not to be read at the second look 3ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is signed out at the second look 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is suspended at the second look 20ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is active again at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is not to be read at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is closed at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is signed out at the second look 13ms
+ ✓ |callExpired@old| src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 1254ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is suspended at the second look 36ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is active again at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is not to be read at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is closed at the second look 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is signed out at the second look 18ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look 67ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look 23ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look 17ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look 22ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is suspended at the second look 17ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is active again at the second look 23ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is not to be read at the second look 18ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look 19ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look 17ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is suspended at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is active again at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is not to be read at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is closed at the second look 18ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is signed out at the second look 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is suspended at the second look 51ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is active again at the second look 36ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is not to be read at the second look 34ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is closed at the second look 38ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is signed out at the second look 36ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is suspended at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is active again at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is not to be read at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is signed out at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is suspended at the second look 15ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is active again at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is not to be read at the second look 21ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is closed at the second look 22ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is signed out at the second look 39ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is suspended at the second look 15ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is active again at the second look 8ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is not to be read at the second look 7ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is closed at the second look 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is signed out at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is suspended at the second look 30ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is active again at the second look 23ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is not to be read at the second look 15ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is closed at the second look 32ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is signed out at the second look 17ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is suspended at the second look 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is active again at the second look 21ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is not to be read at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is closed at the second look 11ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is signed out at the second look 10ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is suspended at the second look 29ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is active again at the second look 20ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is not to be read at the second look 16ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is closed at the second look 21ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is signed out at the second look 16ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is suspended at the second look 26ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is active again at the second look 22ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is not to be read at the second look 22ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is closed at the second look 24ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is signed out at the second look 22ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a suspended person > may renew and sign out, and is told nothing else than that 44ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a banned person > may renew and sign out, and is told nothing else than that 21ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a closed account, on renewal and sign-out too 20ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session ends under it 13ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session runs out under it 26ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > never takes the second look for a request that did not sign in 14ms
+ ✓ |callExpired@old| src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > refuses a new socket with 403 and closes an open one, without ending the sign-in 83ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > backfills the hash of the lower-case id and leaves no plain id 4ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > leaves no old id in the table's rows or in its planner statistics 15ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > lets an old server refuse a known and a banned phone, and store a new one only as a hash 8ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > finds every phone already there in either letter case: 409 if its account was used (S3a asks), 403 if banned 123ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > gives 365 days at registration and renewal, and 401 to a sign-in that ran out 35ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > keeps the id out of columns, logs, replies, errors and limiter keys, and its hash out of the first three 169ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > refuses a closed account that keeps a hash, and two living accounts in one line 70ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > refuses a plain id by UPDATE and by an insert without triggers, but not the old server's insert 26ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > keeps the hash index partial and has both line indexes and the one on a sign-in's account 6ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 955ms
+ ✓ |callExpired@old| src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 1280ms
+ ✓ |callExpired@old| src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > locks accounts first and then sessions, and no other table 543ms
+ ✓ |callExpired@old| src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1139ms
+ ✓ |callExpired@old| src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 1206ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > leaves of a deleted account the shell, the receipt, blocks and reports, and of the others all 830ms
+ ✓ |callExpired@old| src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 883ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while call_attendance.account_id names the account 317ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while call_participants.account_id names the account 73ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while calls.callee names the account 61ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while calls.caller names the account 56ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while consent_owners.account_id names the account 59ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while consents.account_id names the account 37ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while file_days.owner_id names the account 55ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while files.owner_id names the account 71ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friend_requests.recipient names the account 59ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friend_requests.sender names the account 58ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_a names the account 50ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while friendships.account_b names the account 65ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while invitations.after_account_id names the account 52ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while messages.sender names the account 58ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while sessions.account_id names the account 62ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while talk_requests.recipient names the account 62ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > does not finish while talk_requests.requester names the account 68ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > reaches every table that goes, by a key of its own or through one it cannot outlive 31ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finds by an index every column the count asks 7ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finishes only an erased profile, past no writer, and asks inside the statement that stamps 328ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > a returning person's code still in its time: 1 day 47ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > a returning person's code just ended: -1 second 38ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > a returning person's code ended 26 hours ago: -26 hours 40ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > finishes an account while a code of another account is overdue 75ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > names an account as work from the erased profile until it is stamped 51ms
+ ✓ |callExpired@old| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1417ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was closed 494ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends an account that was deleted while suspended 361ms
+ ✓ |callExpired@old| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing 1112ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends both of a pair, in either order and at once 1152ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > twice at once: one stamps, the other finds it done 54ms
+ ✓ |callExpired@old| src/safety/erase/last-step-finish.test.ts > the last step of an erasing (T-052 S6a2) > ends right after a stop behind every statement 87ms
+ ✓ |callExpired@old| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly 1030ms
+ ✓ |callExpired@old| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 1362ms
+ ✓ |callExpired@old| src/safety/erase/chat-step.test.ts > caller guard for eraseChatStep > only safety/erase/loop.ts imports or calls eraseChatStep 103ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 1539ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 1075ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588) 2136ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 1124ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 955ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588) 1917ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 6ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 1231ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1043ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 910ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 1814ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 1167ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 835ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 885ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 1240ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 596ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 879ms
+ ✓ |callExpired@old| src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 871ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > allows ten tries an hour, counted for one account 5ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 780ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > closes the account, says until when it is erased, and says it again to the same sign-in only 82ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 1000ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > keeps a suspended account and its phone refused, ends what is open, and a lift closes it for good 313ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > lets the phone register as for the first time, with the old handle still taken, and keeps reports 47ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > never answers a deletion that happened with the rate limit 22ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > looks an unknown key up beside the foreground pool, which it cannot fill 22ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > gives two at the same moment one act and the same answer, also when the second is over the limit 119ms
+ ✓ |callExpired@old| src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 717ms
+ ✓ |callExpired@old| src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 34ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: deletion first 1008ms
+ ✓ |callExpired@old| src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563) 975ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: other first 1116ms
+ ✓ |callExpired@old| src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 756ms
+ ✓ |callExpired@old| src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 782ms
+ ✓ |callExpired@old| src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 903ms
+ ✓ |callExpired@old| src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 1631ms
+ ✓ |callExpired@old| src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses ended chat reports when erase_line row is missing (unknown is not allowed) 712ms
+ ✓ |callExpired@old| src/auth/delete-account.test.ts > deleting one's own account (requires compose) > waits for a held call row, and with nothing done when the time is over 5281ms
+ ✓ |callExpired@old| src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 907ms
+ ✓ |callExpired@old| src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 1384ms
+ ✓ |callExpired@old| src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 2246ms
+ ✓ |callExpired@old| src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 546: preserves exact microseconds across two consecutive 24-hour advances 899ms
+ ✓ |callExpired@old| src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 926ms
+ ✓ |callExpired@old| src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 5422ms
+ ✓ |callExpired@old| src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 637ms
+ ✓ |callExpired@old| src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all 716ms
+ ✓ |callExpired@old| src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 656ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line 186ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line 125ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line 93ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line 93ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line 138ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line 128ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line 119ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line 105ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line 109ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line 106ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false 54ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true 47ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows 27ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing 71ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing 56ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing 61ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing 66ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing 44ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing 63ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing 73ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing 66ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing 46ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing 56ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 47 with line age 46 23ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50 21ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48 17ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 61 with line age 62 12ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure 78ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false 39ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true 20ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step 33ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account 54ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility 19ms
+ ✓ |callExpired@old| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request 121ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > A. a renewal that waits on delivery.ts's FOR SHARE row lock does not revive a session that expired during the wait 770ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > B. a socket outlives its old expiry after the time moved, and closes at the new one 5488ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > D. observes a suspension that commits between the session check and the UPDATE
+D 200 {"expiresAt":"2027-12-29T05:12:23.632Z"} next request 403
+
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > C. a socket that is being opened while its session signs out is closed 75ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > D. observes a suspension that commits between the session check and the UPDATE 25ms
+ ✓ |callExpired@old| src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 17912ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all 42ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "ALL": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "All": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for " all": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "all ": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "all,chats": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "": only the exact word switches erasing on (F-T-052-1902) 3ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 1143ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 1056ms
+ ✓ |callExpired@old| src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 805ms
+ ✓ |callExpired@old| src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1571ms
+ ✓ |callExpired@old| src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 767ms
+ ✓ |callExpired@old| src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 3246ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 40ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 17ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 20ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 13ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 8ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (-1 minutes off) 9ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 8ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (-1 minutes off) 10ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 9ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 16ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 270ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 32ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 16ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 11ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 19ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 17ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 15ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 31ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 15ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 9ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 12ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 17ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > E. observes both routes while the row lock is held past the statement timeout
+E [
+  { status: 500, body: '{"error":"internal"}', ms: 12011 },
+  { status: 500, body: '{"error":"internal"}', ms: 12017 }
+] [
+  '{"method":"POST","route":"/v1/session/renew","status":500,"duration":12010.91,"error":"internal"}\n',
+  '{"method":"DELETE","route":"/v1/session","status":500,"duration":12017.16,"error":"internal"}\n'
+]
+
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > E. observes both routes while the row lock is held past the statement timeout 12057ms
+ ✓ |callExpired@old| src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 189ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > F. a failing query puts neither token nor hash into the reply or a log line 24ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > G. observes ringing and accepted calls across sign-out
+G {
+  callerSignOut: 204,
+  ringAfterCallerSignOut: 'ringing',
+  accept: 200,
+  callerOtherSessionToken: 200,
+  calleeSignOut: 204,
+  callAfterCalleeSignOut: 'accepted',
+  calleeOtherSessionToken: 403,
+  calleeOtherSessionEnd: 200,
+  final: 'ended'
+}
+
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > G. observes ringing and accepted calls across sign-out 339ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > H. renewal leaves the other sessions of the account unchanged 13ms
+ ✓ |callExpired@old| src/auth/pr185-opus.test.ts > PR #185 Opus probes > I. two sessions of one account share the renewal limit, and a refused renewal does not move the expiry 62ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > shows a call reported while it rang as accepted, while the call is there and after it is gone 420ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, 2026-12-24T10:21:22.123456Z, by the callee) 60ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the callee) 40ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (friend, null, by the caller) 84ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > copies the four facts at the report and shows the same after the call is gone (practice, null, by the caller) 89ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > keeps what a report copied when the call is deleted while the report is under way 69ms
+ ✓ |callExpired@old| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 1249ms
+ ✓ |callExpired@old| src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 56ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > lets a call go that a report of other people names, and leaves that report empty 67ms
+ ✓ |callExpired@old| src/safety/erase/report-call-facts.test.ts > report call facts > shows a report without a copy from the call, and gives it the copy when the call goes 366ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > never takes the row of two people whose profiles are both there 338ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same first person 90ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > takes only the row it is asked for, when another is ready too with the same second person 80ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A1 refuses auth with 503 internal when the budget is already spent, before taking a connection 2ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the chat step is not done 89ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the consent step is not done 161ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A2 bounds the pool wait by the budget and releases a pool grant that arrives late 358ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits while the call step is not done 185ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A3 caps the statement at min(1.5 s, remaining budget) and the lock wait at 1 s 2ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a message that arrives just before the row would go 176ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > waits for a warm-up time that arrives just before the row would go 191ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > answers the staff question of another report as before, until the row is gone 242ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > names the pair as work from the erased profile on, also while earlier steps are still to do 136ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A4 ends a lookup blocked on a table lock at the lock cap with 503 internal 1011ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the action holding first 228ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a block of the other person and the step, the step holding first 233ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A5 expires a hung auth statement client-side and discards the connection 306ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > maps a server statement timeout to 503 without an ingress budget 1ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the action holding first 244ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a report of the other person and the step, the step holding first 201ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a unfriending of the other person and the step, the action holding first 206ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > a unfriending of the other person and the step, the step holding first 202ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > twice at once: once deleted, once nothing there 191ms
+ ✓ |callExpired@old| src/safety/erase/last-step.test.ts > the bare friendship row (T-052 S6a1) > ends right after a stop behind every statement 242ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A6 answers 503 internal on the wire when the 2 s ingress budget runs out waiting for a connection 2032ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > allows no kind as migrated 10ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > writes a file whole or not at all 27ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with no mark, and takes the bytes along when it goes 51ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with removed, and takes the bytes along when it goes 45ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with replaced, and takes the bytes along when it goes 37ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with taken down, and takes the bytes along when it goes 42ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > refuses every change of a file with all three marks, and takes the bytes along when it goes 37ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in COMMIT 309ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > leaves no half file when new bytes meet a deletion that ends in ROLLBACK 307ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > lets staff empty their mark, and nobody a mark of the person 12ms
+ ✓ |callExpired@old| src/safety/erase/files-ground.test.ts > T-056 A2: the ground of the file store > with a kind opened in this schema > keeps the report's copy unchanged when its file goes 7ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A7 counts time spent before auth (body, earlier hooks) against the same budget 2110ms
+ ✓ |callExpired@old| src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A8 keeps validation outcomes: 401 for malformed and expired, 403 for suspended; a PoolClient is reused 25ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 202ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 163ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > with 201 older friendships, the capped list omits the new one while accept still returns it 687ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > decline and cancel carry no friendship key at all 177ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accepting twice stays 409 conflict with no friendship 116ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > a rolled-back accept answers with no friendship and persists nothing 138ms
+ ✓ |callExpired@old| src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > 280/290: accept answer since equals the friendships.since column stored in the database 119ms
+ ✓ |callExpired@old| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 764ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing 749ms
+ ✓ |callExpired@old| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 1278ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h 839ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it 740ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 634ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits 759ms
+ ✓ |callExpired@old| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat 2818ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard 1026ms
+ ✓ |callExpired@old| src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward 1078ms
+ ✓ |callExpired@old| src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-121a a stalled BEGIN on the auth connection ends at the 2 s budget with 503 internal 1764ms
+ ✓ |callExpired@old| src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-121b a hung ROLLBACK after the lookup still ends at the budget with 503 internal 509ms
+ ✓ |callExpired@old| src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-122 a late but clean auth returns its connection to the pool instead of destroying it 11ms
+ ✓ |callExpired@old| src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-123 a block whose body arrives slowly is still applied (no consent-path budget on safety routes) 2145ms
+ ✓ |callExpired@old| src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > lets a suspended person into renewal, sign-out and the own status, and nowhere else 4083ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a active person, until null, why null 71ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until 2027-01-02T03:04:05.000Z, why review 9ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why adults_only 9ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why harassment 10ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why null 7ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why null 9ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > answers 401 without a sign-in and to a closed account, also one closed while it was asking 25ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > limits how often it is asked, each account for itself 157ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 2020-01-01T00:00:00.000Z, the edge of what is stored 10ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 9999-12-31T23:59:59.999Z, the edge of what is stored 11ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241) 7ms
+ ✓ |callExpired@old| src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status 117ms
+ ✓ |callExpired@old| src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > lets a banned person into renewal, sign-out and the own status, and nowhere else 4081ms
+ ✓ |callExpired@old| src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > gives the second look one second and no more (F-T-053-125) 34ms
+ ✓ |callExpired@old| src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > gives a v3 route the word too, though its time is spent when the second look comes 2152ms
+ ✓ |callExpired@old| src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 5547ms
+ ✓ |callExpired@old| src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > A: releases client exactly once with the expiry error when an answer arrives after the deadline 1027ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > astra body-POST 66ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > astra body-DELETE 13ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an object with a key and leaves the session row unchanged and usable 45ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses JSON null and leaves the session row unchanged and usable 22ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an empty object and leaves the session row unchanged and usable 32ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an empty array and leaves the session row unchanged and usable 27ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses a text body and leaves the session row unchanged and usable 28ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses no body with a JSON content type and leaves the session row unchanged and usable 31ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses a body before looking up the session 1ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an object with a key and leaves the session row unchanged and usable 18ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses JSON null and leaves the session row unchanged and usable 25ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an empty object and leaves the session row unchanged and usable 26ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an empty array and leaves the session row unchanged and usable 16ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses a text body and leaves the session row unchanged and usable 26ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses no body with a JSON content type and leaves the session row unchanged and usable 23ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses a body before looking up the session 0ms
+ ✓ |callExpired@old| src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > does not spend the renewal budget on refused renewals 70ms
+ ✓ |callExpired@old| src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 1870ms
+ ✓ |callExpired@old| src/friend-request-expiry.test.ts > T-029 S1 expiry projection (requires compose; YAARIAN_DB_TESTS=0 skips) > [H-148] a held stale pending row does not delay the list, which shows it as expired and writes nothing 265ms
+ ✓ |callExpired@old| src/friend-request-expiry.test.ts > T-029 S1 expiry projection (requires compose; YAARIAN_DB_TESTS=0 skips) > [H-148] the maintenance sweep skips a held row, and expires it once the row is free 93ms
+ ✓ |callExpired@old| src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 1030ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-101 discards a client stuck in BEGIN 4ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-101 discards a client stuck in ROLLBACK 1ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-102 never starts SELECT after setup spent the remaining budget 6ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-102 bounds a stalled SELECT by the time left after setup 2ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-102 never adds the client margin to the remaining request time 2ms
+ ✓ |callExpired@old| src/auth/pr116-astra.test.ts > F-T-030-103 a caller-owned lookup crossing its deadline reports expiry before interpreting a missing row 2ms
+ ✓ |callExpired@old| src/friend-request-snapshot.test.ts > create precheck never combines a stale profile with a new friendship into 409 1509ms
+ ✓ |callExpired@old| src/friend-request-precheck.test.ts > create cannot return conflict from two incompatible snapshots 1428ms
+ ✓ |callExpired@old| src/safety/erase/queue.test.ts > one minute of the erasing loop (T-052 S6b1) > moves the mark by the first visit of an item only, not by its further batches 2ms
+ ✓ |callExpired@old| src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 860ms
+ × |callExpired@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 26351ms
+   → seed=1 step=19 last=[h0.0 A asks F ; h0.0 B blocks A; h0.0 C blocks A; h0.0 D blocks A; h0.0 E blocks A; h0.0 F blocks A; h23.0 clock 23; h24.0 clock 1; h47.0 clock 23; h70.0 clock 23] erase_late: said, or not said: expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |callExpired@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: seed=1 step=19 last=[h0.0 A asks F ; h0.0 B blocks A; h0.0 C blocks A; h0.0 D blocks A; h0.0 E blocks A; h0.0 F blocks A; h23.0 clock 23; h24.0 clock 1; h47.0 clock 23; h70.0 clock 23] erase_late: said, or not said: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ round src/safety/erase/test-s7-world.ts:129:86
+    127|         || [...m.deleted].some(([account, at]) => m.v >= at + H.accoun…
+    128|           && asked.get("accounts")!.get(account)!.erased_at === null);
+    129|       expect(words.includes("erase_late"), `${say()} erase_late: said,…
+       |                                                                                      ^
+    130|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    131|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ Object.answers src/safety/erase/s7-worlds.test.ts:212:5
+ ❯ src/safety/erase/s7-worlds.test.ts:240:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |callExpired@old| src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit
+AssertionError: expected { Object (status, deleted) } to deeply equal { Object (status, deleted) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 50,
++   "deleted": 40,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:86:30
+     84|   for (const [deleted, left] of [[50, 70], [50, 20], [20, 0]] as const…
+     85|     expect(await work(p.id)).toBe(true);
+     86|     expect(await step(p.id)).toEqual({ status: "deleted_batch", delete…
+       |                              ^
+     87|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+     88|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |callExpired@old| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: expired says []
+AssertionError: expected [ 'erase_late' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_late",
++ ]
+
+ ❯ src/safety/erase/loop-all.test.ts:377:34
+    375|       await sql("UPDATE calls SET state = $1", [state]);
+    376|       await sql(ROOM.room_cleanup, [`c_f_acct_${state}_b1`, "5 minutes…
+    377|       expect(await words("all")).toEqual(said);
+       |                                  ^
+    378|     });
+    379|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 47 passed (50)
+      Tests  3 failed | 735 passed (738)
+   Start at  00:09:35
+   Duration  243.87s (tests 96%, import 4%, transform 1%)
+

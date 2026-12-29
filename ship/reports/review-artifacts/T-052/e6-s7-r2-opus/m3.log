@@ -1,0 +1,297 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ × |a-endings@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 6967ms
+   → seed=1 step=5 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 C asks D accept; h0.0 C calls D: decline (201); h0.0 D calls C: cancel (201)] the call did not end as meant: cancel: expected 'declined' to be 'cancelled' // Object.is equality
+ ✓ |a-endings@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 13994ms
+ ✓ |a-endings@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2411ms
+ × |a-evidence@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 34447ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: reports.evidence_text rpt_p1VDB5MgU1detZht4-Ci9BCv ["hello","gone"]: expected false to be true // Object.is equality
+ × |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 15504ms
+   → seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] forbidden: erase_line.line 1 ["2026-12-27T00:59:20.732712+00:00","2026-12-27T04:36:47.348245+00:00"]: expected false to be true // Object.is equality
+ × |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 1185ms
+   → seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T05:06:48.12356+00:00","2026-12-27T04:36:48.519997+00:00"]: expected false to be true // Object.is equality
+ × |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1827ms
+   → seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T05:06:49.388075+00:00","2026-12-27T04:36:50.31949+00:00"]: expected false to be true // Object.is equality
+ ✓ |a-evidence@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 13062ms
+ ✓ |a-evidence@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2510ms
+ × |a-room@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 32039ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] gone too early or must stay: call_participants call_2zzTtzUlTFMQNjIdyNIKMM6z acct_KenmDaWMoJjfX4n3mex57zFR: expected false to be true // Object.is equality
+ ✓ |a-room@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11374ms
+ × |a-room@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2242ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] gone too early or must stay: call_participants call_VZyyIcNt6kF-7R416oItnpo3 acct_xl6vHEea3ZJXcfLe0wdMN6u_: expected false to be true // Object.is equality
+ × |hashEarly@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 51550ms
+   → seed=1 step=87 last=[h294.6 clock 1.5; h319.6 clock 25; h294.6 clock -25; h294.6 C tries everything towards F; h294.6 F tries everything towards C; h319.6 clock 25; h342.6 clock 23; h359.6 clock 17; h359.6 D deletes; h382.6 clock 23] forbidden: account_erasures.sign_in_hash acct_NcYh-gSFjPyDXO7mvZrIwqd5 ["8446acf2f3a4a0f626949952cc8303fa3888eddaed72beb3bd801672b1b13499",null]: expected false to be true // Object.is equality
+ × |hashEarly@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 1039ms
+   → seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: account_erasures.sign_in_hash acct_EvehMpJqHEqVkVYHGGNE1hQe ["2a04cd037dd983e7cefbcbc61ace5f224da2d0f32c42b032ebdb22cc51a8dbad",null]: expected false to be true // Object.is equality
+ ✓ |hashEarly@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2159ms
+ × |hashLate@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 51706ms
+   → seed=1 step=90 last=[h294.6 C tries everything towards F; h294.6 F tries everything towards C; h319.6 clock 25; h342.6 clock 23; h359.6 clock 17; h359.6 D deletes; h382.6 clock 23; h383.1 clock 0.5; h383.5 clock 0.37999999999999545; h384.1 clock 0.6200000000000045] still there after its end: account_erasures acct_3n_1CWrxojGhu-N42N1RaBX5: the sign-in hash: expected true to be false // Object.is equality
+ ✓ |hashLate@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11299ms
+ ✓ |hashLate@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2079ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |a-endings@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=5 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 C asks D accept; h0.0 C calls D: decline (201); h0.0 D calls C: cancel (201)] the call did not end as meant: cancel: expected 'declined' to be 'cancelled' // Object.is equality
+
+Expected: "cancelled"
+Received: "declined"
+
+ ❯ Object.call src/safety/erase/test-s7-world.ts:267:81
+    265|     if (way === "lost") { silent.add(id); await clock(2.1); await reco…
+    266|     if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true…
+    267|     expect(await stateOf(id), `${say()} the call did not end as meant:…
+       |                                                                                 ^
+    268|     return id;
+    269|   }
+ ❯ src/safety/erase/s7-model.test.ts:55:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] forbidden: erase_line.line 1 ["2026-12-27T00:59:20.732712+00:00","2026-12-27T04:36:47.348245+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ Object.round src/safety/erase/test-s7-world.ts:110:7
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T05:06:48.12356+00:00","2026-12-27T04:36:48.519997+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |a-line@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T05:06:49.388075+00:00","2026-12-27T04:36:50.31949+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |a-room@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] gone too early or must stay: call_participants call_2zzTtzUlTFMQNjIdyNIKMM6z acct_KenmDaWMoJjfX4n3mex57zFR: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |a-room@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] gone too early or must stay: call_participants call_VZyyIcNt6kF-7R416oItnpo3 acct_xl6vHEea3ZJXcfLe0wdMN6u_: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |a-evidence@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: reports.evidence_text rpt_p1VDB5MgU1detZht4-Ci9BCv ["hello","gone"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:342:9
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |hashEarly@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=87 last=[h294.6 clock 1.5; h319.6 clock 25; h294.6 clock -25; h294.6 C tries everything towards F; h294.6 F tries everything towards C; h319.6 clock 25; h342.6 clock 23; h359.6 clock 17; h359.6 D deletes; h382.6 clock 23] forbidden: account_erasures.sign_in_hash acct_NcYh-gSFjPyDXO7mvZrIwqd5 ["8446acf2f3a4a0f626949952cc8303fa3888eddaed72beb3bd801672b1b13499",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:60:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |hashEarly@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: account_erasures.sign_in_hash acct_EvehMpJqHEqVkVYHGGNE1hQe ["2a04cd037dd983e7cefbcbc61ace5f224da2d0f32c42b032ebdb22cc51a8dbad",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:60:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |hashLate@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=90 last=[h294.6 C tries everything towards F; h294.6 F tries everything towards C; h319.6 clock 25; h342.6 clock 23; h359.6 clock 17; h359.6 D deletes; h382.6 clock 23; h383.1 clock 0.5; h383.5 clock 0.37999999999999545; h384.1 clock 0.6200000000000045] still there after its end: account_erasures acct_3n_1CWrxojGhu-N42N1RaBX5: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:172:82
+ ❯ src/safety/erase/s7-model.test.ts:178:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  10 failed | 8 passed (18)
+   Start at  23:06:05
+   Duration  159.57s (tests 96%, transform 2%, import 1%)
+

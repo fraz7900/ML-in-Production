@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "1213978d15319d744b4c55dfb2d2233692ca78df",
+  "base": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e1a277da-8eda-4d2c-9601-df050440c5d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts"
+  ],
+  "written_at": "2026-12-29T05:32:17.530571+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2100",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 4,
+      "title": "Random deletions can invalidate both pairs reserved for the clock test",
+      "evidence": "[ordinary mistake] seed 18004 green, and seeds of my own.",
+      "test": "s1.log, s2.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2108",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 159,
+      "title": "go-on bypasses every-commit protection",
+      "evidence": "[ordinary mistake] a-go red ('more than the line changed'), a-evidence red, goFar red.",
+      "test": "m2.log, m3.log, m4.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2111",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 219,
+      "title": "The only post-erasure write probe skips both call routes",
+      "evidence": "[ordinary mistake] `sent` is filled at each request; every route of TRIED is asserted before and after. Practice routes carry a made-up id (practice is off, known).",
+      "test": "by reading, base-tests.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2081",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 24,
+      "title": "No bar ever stands while it matters",
+      "evidence": "[ordinary mistake] repaired in S7e: o1, o2, o3, o6 and o18 red.",
+      "test": "c1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2082",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 36,
+      "title": "Content that the design promises to empty is never there",
+      "evidence": "[ordinary mistake] repaired here and in S7e: o20 red; o10 and o21 red as erase_failed, because the database check of migration 044 refuses them first.",
+      "test": "c1.log, why.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2084",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 1,
+      "title": "Four more states are never reached or not told apart",
+      "evidence": "[ordinary mistake] left on purpose. o7, o8 and o13 stay green here; o7, o8, o11, o12 and o13 are each held by older tests. For the names in the header see 2144.",
+      "test": "data/t052-s7r2-o/m5.log, old1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2088",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 83,
+      "title": "Wrong comment, and after a block only the blocker tries the routes",
+      "evidence": "[ordinary mistake] both sides probe now.",
+      "test": "by reading",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2089",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 3,
+      "title": "One seed by default; the pull request text says seeds 1 and 2",
+      "evidence": "[ordinary mistake] the header says what the code does; I did not open the pull request text.",
+      "test": null,
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2090",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 84,
+      "title": "A held room that settles late is never followed to the end",
+      "evidence": "[ordinary mistake] repaired in S7e: o4 and o19 red.",
+      "test": "c1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2091",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 24,
+      "title": "No test holds 'a suspension alone does not erase the profile'",
+      "evidence": "[ordinary mistake] repaired in S7e: o18 red ('forbidden: accounts.profile_erased_at').",
+      "test": "c1.log",
+      "decision": null
+    }
+  ]
+}

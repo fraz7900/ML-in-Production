@@ -1,0 +1,254 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ × |a-expiry@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 26502ms
+   → seed=1 step=45 last=[h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8] gone too early or must stay: invitations 58974c7f959ef11abb093a37295351cf045f2079bfa393aa8d01c079cc3de672: expected false to be true // Object.is equality
+ × |a-expiry@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 7081ms
+   → seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 585f8d6a3b57afd0c6c6d58e67a361e480f20eb85ecffab4b5244afccdab3931: expected false to be true // Object.is equality
+ ✓ |a-expiry@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2795ms
+ × |a-go@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 41599ms
+   → seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed: expected [ …(14) ] to deeply equal []
+ ✓ |a-go@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 12362ms
+ ✓ |a-go@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2072ms
+ × |a-hash@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 28423ms
+   → seed=1 step=43 last=[h4.1 staff lift H; h4.1 G tries everything towards H; h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004] still there after its end: account_erasures acct_vqvluYOIJynGc3WMcOTEUPjg: the sign-in hash: expected true to be false // Object.is equality
+ ✓ |a-hash@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 10674ms
+ ✓ |a-hash@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 3005ms
+ × |a-hidden@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 33529ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_M8o2cbZM2JSpkHDIw4Qy_-DJ [true,false]: expected false to be true // Object.is equality
+ ✓ |a-hidden@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 9817ms
+ × |a-hidden@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1398ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_phVcQjAi4EKeV-EvhK1p7v5a [true,false]: expected false to be true // Object.is equality
+ × |a-split@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 31488ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: friendships.opener_asked_by fshp_A9nSIxL-_8_g4r-T5L_F9BAW ["acct_X4bqo_IuadzGOqTIgYKeJThc",null]: expected false to be true // Object.is equality
+ × |a-temporary@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 10162ms
+   → seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_TsQ48QwbuD9i491Ehu7aJYe0/call-consent: expected [ Array(1) ] to deeply equal []
+ ✓ |a-split@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11003ms
+ ✓ |a-temporary@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11015ms
+ ✓ |a-split@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 3556ms
+ ✓ |a-temporary@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 3508ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |a-hidden@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_M8o2cbZM2JSpkHDIw4Qy_-DJ [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:7
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |a-hidden@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_phVcQjAi4EKeV-EvhK1p7v5a [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:7
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |a-split@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: friendships.opener_asked_by fshp_A9nSIxL-_8_g4r-T5L_F9BAW ["acct_X4bqo_IuadzGOqTIgYKeJThc",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:342:9
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |a-hash@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=43 last=[h4.1 staff lift H; h4.1 G tries everything towards H; h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004] still there after its end: account_erasures acct_vqvluYOIJynGc3WMcOTEUPjg: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ src/safety/erase/s7-model.test.ts:137:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |a-expiry@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=45 last=[h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8] gone too early or must stay: invitations 58974c7f959ef11abb093a37295351cf045f2079bfa393aa8d01c079cc3de672: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |a-expiry@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 585f8d6a3b57afd0c6c6d58e67a361e480f20eb85ecffab4b5244afccdab3931: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |a-temporary@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_TsQ48QwbuD9i491Ehu7aJYe0/call-consent: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents undefined -> {\"account_id\":\"acct_WVjReXdpATTT1SKTVUCPlltR\",\"friendship_id\":\"fshp_TsQ48QwbuD9i491Ehu7aJYe0\"}",
++ ]
+
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:340:10
+    338|       await quiet();
+    339|       expect(changes(before, await db.snap()), `${say()} something new…
+    340|         .toEqual([]);
+       |          ^
+    341|     };
+    342|     const valid = (reply: { body: string }) => expect(reply.body, `${s…
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:351:7
+ ❯ src/safety/erase/s7-model.test.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |a-go@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed: expected [ …(14) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports {\"id\":\"rpt_gUYBUCSlr_QEJ8Sq6Qoh2Wsd\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T20:26:50.435+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T20:26:50.435+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:50.092+00:00\"} -> {\"id\":\"rpt_gUYBUCSlr_QEJ8Sq6Qoh2Wsd\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T20:26:50.435+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T20:26:50.435+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_cS_Jfd0VhothGlIAMot2Ci6U\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:06.228+00:00\",\"message_id\":\"msg_zPmTlESSK-4CnVoHpkvFxSql\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:06.228+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.398+00:00\"} -> {\"id\":\"rpt_cS_Jfd0VhothGlIAMot2Ci6U\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:06.228+00:00\",\"message_id\":\"msg_zPmTlESSK-4CnVoHpkvFxSql\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:06.228+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt__LL-4k7FlwP3PFowEBxtqaO8\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:09.193+00:00\",\"message_id\":\"msg_v5yFJs4NWNZB5IEdCIBJ7slg\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:09.193+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.373+00:00\"} -> {\"id\":\"rpt__LL-4k7FlwP3PFowEBxtqaO8\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:09.193+00:00\",\"message_id\":\"msg_v5yFJs4NWNZB5IEdCIBJ7slg\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:09.193+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_XPeTs0qrOqK8WWnJveHnIF7y\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_vsz963cGE-2F9tTTMzROJlcw\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_54Q4_hMsKf9pR2x90qQZbrAA\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:12.157+00:00\",\"message_id\":\"msg_wk8I8wCpvPdJZI6YhyJ9DqQG\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:12.157+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:44.93+00:00\"} -> {\"id\":\"rpt_XPeTs0qrOqK8WWnJveHnIF7y\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_vsz963cGE-2F9tTTMzROJlcw\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_54Q4_hMsKf9pR2x90qQZbrAA\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:12.157+00:00\",\"message_id\":\"msg_wk8I8wCpvPdJZI6YhyJ9DqQG\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:12.157+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_vIAxKpNqQH5bhNxEvvh8riXY\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_P_FMEyXxELzyssvNx11ARgRg\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_4VXdLwp8LVBpuNfY1wIKSYu6\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:14.922+00:00\",\"message_id\":\"msg_PNGoJrEqNwIY6a_TYuHD16CY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:14.922+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.754+00:00\"} -> {\"id\":\"rpt_vIAxKpNqQH5bhNxEvvh8riXY\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_P_FMEyXxELzyssvNx11ARgRg\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_4VXdLwp8LVBpuNfY1wIKSYu6\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:14.922+00:00\",\"message_id\":\"msg_PNGoJrEqNwIY6a_TYuHD16CY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:14.922+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_WG8CHpx_ckYWi4z0Wo7w_Lpj\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:17.705+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:17.705+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:50.092+00:00\"} -> {\"id\":\"rpt_WG8CHpx_ckYWi4z0Wo7w_Lpj\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:17.705+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:17.705+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_f-mBxnH0Shsv-D__ir1rg4ts\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_FHoguWrRzGkSdRolQN9EgZh-\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_e8xpLj4ie1Y3YyKvz-zC9q0q\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:20.578+00:00\",\"message_id\":\"msg_-UxzPM5Ctbxjp-4dum_jHpl5\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:20.578+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:34:02.945+00:00\"} -> {\"id\":\"rpt_f-mBxnH0Shsv-D__ir1rg4ts\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_FHoguWrRzGkSdRolQN9EgZh-\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_e8xpLj4ie1Y3YyKvz-zC9q0q\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:20.578+00:00\",\"message_id\":\"msg_-UxzPM5Ctbxjp-4dum_jHpl5\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:20.578+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_gUYBUCSlr_QEJ8Sq6Qoh2Wsd\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T20:26:50.435+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T20:26:50.435+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:50.092+00:00\"} -> {\"id\":\"rpt_gUYBUCSlr_QEJ8Sq6Qoh2Wsd\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T20:26:50.435+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T20:26:50.435+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_cS_Jfd0VhothGlIAMot2Ci6U\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:06.228+00:00\",\"message_id\":\"msg_zPmTlESSK-4CnVoHpkvFxSql\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:06.228+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.398+00:00\"} -> {\"id\":\"rpt_cS_Jfd0VhothGlIAMot2Ci6U\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:06.228+00:00\",\"message_id\":\"msg_zPmTlESSK-4CnVoHpkvFxSql\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:06.228+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt__LL-4k7FlwP3PFowEBxtqaO8\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:09.193+00:00\",\"message_id\":\"msg_v5yFJs4NWNZB5IEdCIBJ7slg\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:09.193+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.373+00:00\"} -> {\"id\":\"rpt__LL-4k7FlwP3PFowEBxtqaO8\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_u9YV5NmaVTVQgIXkjrPewVBc\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_flL3I94vsvXa3y_gCSUJalO_\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T23:34:09.193+00:00\",\"message_id\":\"msg_v5yFJs4NWNZB5IEdCIBJ7slg\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T23:34:09.193+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_XPeTs0qrOqK8WWnJveHnIF7y\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_vsz963cGE-2F9tTTMzROJlcw\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_54Q4_hMsKf9pR2x90qQZbrAA\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:12.157+00:00\",\"message_id\":\"msg_wk8I8wCpvPdJZI6YhyJ9DqQG\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:12.157+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:44.93+00:00\"} -> {\"id\":\"rpt_XPeTs0qrOqK8WWnJveHnIF7y\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_vsz963cGE-2F9tTTMzROJlcw\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_54Q4_hMsKf9pR2x90qQZbrAA\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:12.157+00:00\",\"message_id\":\"msg_wk8I8wCpvPdJZI6YhyJ9DqQG\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:12.157+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_vIAxKpNqQH5bhNxEvvh8riXY\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_P_FMEyXxELzyssvNx11ARgRg\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_4VXdLwp8LVBpuNfY1wIKSYu6\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:14.922+00:00\",\"message_id\":\"msg_PNGoJrEqNwIY6a_TYuHD16CY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:14.922+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:49.754+00:00\"} -> {\"id\":\"rpt_vIAxKpNqQH5bhNxEvvh8riXY\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_P_FMEyXxELzyssvNx11ARgRg\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_4VXdLwp8LVBpuNfY1wIKSYu6\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:14.922+00:00\",\"message_id\":\"msg_PNGoJrEqNwIY6a_TYuHD16CY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:14.922+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_WG8CHpx_ckYWi4z0Wo7w_Lpj\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:17.705+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:17.705+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T20:26:50.092+00:00\"} -> {\"id\":\"rpt_WG8CHpx_ckYWi4z0Wo7w_Lpj\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_8gRwneyB94A6wcr66N7I-Ncz\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PwteT0DOc9vvj9Y7BSyLsXdP\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:17.705+00:00\",\"message_id\":\"msg_-ZlBGkfPybm1EId0ITNOd1XY\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:17.705+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports {\"id\":\"rpt_f-mBxnH0Shsv-D__ir1rg4ts\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_FHoguWrRzGkSdRolQN9EgZh-\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_e8xpLj4ie1Y3YyKvz-zC9q0q\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:20.578+00:00\",\"message_id\":\"msg_-UxzPM5Ctbxjp-4dum_jHpl5\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:20.578+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:34:02.945+00:00\"} -> {\"id\":\"rpt_f-mBxnH0Shsv-D__ir1rg4ts\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_FHoguWrRzGkSdRolQN9EgZh-\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_e8xpLj4ie1Y3YyKvz-zC9q0q\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T00:34:20.578+00:00\",\"message_id\":\"msg_-UxzPM5Ctbxjp-4dum_jHpl5\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T00:34:20.578+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:152:58
+    150|     await seen();
+    151|     seen = async () => {};
+    152|     expect(wrong, `${say()} more than the line changed`).toEqual([]);
+       |                                                          ^
+    153|   }
+    154|   async function clock(hours: number) { await quiet(); await db.move(h…
+ ❯ src/safety/erase/s7-model.test.ts:159:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  8 failed | 10 passed (18)
+   Start at  23:03:54
+   Duration  130.00s (tests 97%, transform 2%, import 1%)
+

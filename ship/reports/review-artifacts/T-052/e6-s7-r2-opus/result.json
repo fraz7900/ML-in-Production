@@ -1,0 +1,445 @@
+{
+ "slices": [
+  {
+   "slice": "S7a",
+   "head": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+   "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+   "verdict": "PASS",
+   "summary": "All round 1 findings of the model are repaired; each fault turns red with its own assertion. Two MINOR notes.",
+   "findings": [
+    {
+     "id": "F-T-052-2101",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 311,
+     "title": "The watcher skips commits made through SELECT",
+     "evidence": "[ordinary mistake] a write outside a transaction is seen: fault a-hidden is red ('forbidden: accounts.receive_calls').",
+     "test": "m2.log a-hidden@model; watcher.json",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2102",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 130,
+     "title": "A valid profile erasure fails the used rule",
+     "evidence": "[ordinary mistake] correct job green; usedNoProfile, usedLowered, usedNoAccepted, usedSenderOnly, usedAlways and o5 red with 'used was not raised'.",
+     "test": "c1.log, m5.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2103",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 159,
+     "title": "The model gives the small clean an extra day",
+     "evidence": "[ordinary mistake] a-hash and a-expiry red; hash and code one hour early and one hour late red.",
+     "test": "m2.log, m3.log, m4.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2104",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 153,
+     "title": "The opener and chat stamp can be committed separately",
+     "evidence": "[ordinary mistake] a-split red ('forbidden: friendships.opener_asked_by').",
+     "test": "m2.log a-split@model",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2112",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 7,
+     "title": "Clock exceptions extend beyond the two named tables",
+     "evidence": "[ordinary mistake] the header names all three, by reading.",
+     "test": null,
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2080",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 130,
+     "title": "The model forbids the profile step to raise `used`",
+     "evidence": "[ordinary mistake] same as 2102; o5 red by the model itself ('used was not raised').",
+     "test": "c1.log o5@cases",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2083",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 226,
+     "title": "False red when a round falls exactly on the hour",
+     "evidence": "[ordinary mistake] the story on the hour is green on the correct job; profile, request, consent, call, hash and code one hour early red.",
+     "test": "c1.log, m3.log, m4.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2087",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 7,
+     "title": "The header's list of times that do not move is not complete",
+     "evidence": "[ordinary mistake] same as 2112.",
+     "test": null,
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2144",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 10,
+     "title": "The header names the wrong older test for two of the four states",
+     "evidence": "[ordinary mistake] fault o8 (a held request is never erased) turns no loop-all test red but seven of friend-request-end.test.ts; fault o13 (clock instead of line) turns no line.test.ts test red but call-step, consent-step, chat-step, f7-clock and others. Proposal: name friend-request-end and f7-clock/call-step.",
+     "test": "data/t052-s7r2-o/old1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2145",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+     "line": 329,
+     "title": "The watcher does not see a commit written as END or behind a comment",
+     "evidence": "[ordinary mistake] watcher.json: 'begin-end' and 'comment before commit' show no look at all, a DO block with inner commits only one afterwards. The job writes plain COMMIT, and a lasting change is still found at the end of the round ('a change that no commit showed'); only a write undone in between would be missed. Proposal: strip comments first and accept END.",
+     "test": "data/t052-s7r2-o/gaps.test.ts case W",
+     "decision": null
+    }
+   ]
+  },
+  {
+   "slice": "S7b",
+   "head": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+   "base": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+   "verdict": "PASS",
+   "summary": "The world compares after each attempt, has participants, and every call ends as meant. Two MINOR notes.",
+   "findings": [
+    {
+     "id": "F-T-052-2105",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+     "line": 336,
+     "title": "A second route can undo a forbidden write before it is checked",
+     "evidence": "[ordinary mistake] a-temporary red, naming the route (PUT v1 call-consent).",
+     "test": "m2.log a-temporary@model",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2106",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+     "line": 257,
+     "title": "The stuck call has no participant mappings to protect",
+     "evidence": "[ordinary mistake] a-room red ('gone too early or must stay: call_participants').",
+     "test": "m3.log a-room@model",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2107",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+     "line": 267,
+     "title": "The cancellation case can disappear while all call checks pass",
+     "evidence": "[ordinary mistake] a-endings red ('the call did not end as meant: cancel').",
+     "test": "m3.log a-endings@model",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2146",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+     "line": 320,
+     "title": "The v3 confirm route never gets a real receipt after the end",
+     "evidence": "[ordinary mistake] with the pair check taken out of v3 confirm the probe sees nothing written with its made-up receipt; the model file is red only because that fault answers 500 once the chat is gone. With a fresh real receipt (my case R3) the write is seen. Held elsewhere: f7-story case 8 and consent-step ('changed pair data'). Proposal: hand probe a v3 receipt too.",
+     "test": "data/t052-s7r2-o/gaps.test.ts R3, m1.log and con1.log v3confirm",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2147",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+     "line": 381,
+     "title": "A failing clean-up hides the error that stopped the run",
+     "evidence": "[ordinary mistake] on an overloaded machine seed 777 ended with 'Connection terminated due to connection timeout' from DROP SCHEMA in close(); the first error was replaced by it and two v3 requests of the probe were reported as unhandled 503. The run was red, never falsely green. Proposal: keep the first error and throw it, and settle the started v3 requests before leaving probe.",
+     "test": "data/t052-s7r2-o/s1.log",
+     "decision": null
+    }
+   ]
+  },
+  {
+   "slice": "S7c",
+   "head": "1213978d15319d744b4c55dfb2d2233692ca78df",
+   "base": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+   "verdict": "PASS",
+   "summary": "The clock case keeps its people, go-on is watched and every write route is sent before and after.",
+   "findings": [
+    {
+     "id": "F-T-052-2100",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 4,
+     "title": "Random deletions can invalidate both pairs reserved for the clock test",
+     "evidence": "[ordinary mistake] seed 18004 green, and seeds of my own.",
+     "test": "s1.log, s2.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2108",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 159,
+     "title": "go-on bypasses every-commit protection",
+     "evidence": "[ordinary mistake] a-go red ('more than the line changed'), a-evidence red, goFar red.",
+     "test": "m2.log, m3.log, m4.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2111",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 219,
+     "title": "The only post-erasure write probe skips both call routes",
+     "evidence": "[ordinary mistake] `sent` is filled at each request; every route of TRIED is asserted before and after. Practice routes carry a made-up id (practice is off, known).",
+     "test": "by reading, base-tests.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2081",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 24,
+     "title": "No bar ever stands while it matters",
+     "evidence": "[ordinary mistake] repaired in S7e: o1, o2, o3, o6 and o18 red.",
+     "test": "c1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2082",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 36,
+     "title": "Content that the design promises to empty is never there",
+     "evidence": "[ordinary mistake] repaired here and in S7e: o20 red; o10 and o21 red as erase_failed, because the database check of migration 044 refuses them first.",
+     "test": "c1.log, why.txt",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2084",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 1,
+     "title": "Four more states are never reached or not told apart",
+     "evidence": "[ordinary mistake] left on purpose. o7, o8 and o13 stay green here; o7, o8, o11, o12 and o13 are each held by older tests. For the names in the header see 2144.",
+     "test": "data/t052-s7r2-o/m5.log, old1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2088",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 83,
+     "title": "Wrong comment, and after a block only the blocker tries the routes",
+     "evidence": "[ordinary mistake] both sides probe now.",
+     "test": "by reading",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2089",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+     "line": 3,
+     "title": "One seed by default; the pull request text says seeds 1 and 2",
+     "evidence": "[ordinary mistake] the header says what the code does; I did not open the pull request text.",
+     "test": null,
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2090",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 84,
+     "title": "A held room that settles late is never followed to the end",
+     "evidence": "[ordinary mistake] repaired in S7e: o4 and o19 red.",
+     "test": "c1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2091",
+     "severity": "MINOR",
+     "class": "out-of-diff",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 24,
+     "title": "No test holds 'a suspension alone does not erase the profile'",
+     "evidence": "[ordinary mistake] repaired in S7e: o18 red ('forbidden: accounts.profile_erased_at').",
+     "test": "c1.log",
+     "decision": null
+    }
+   ]
+  },
+  {
+   "slice": "S7d",
+   "head": "511b043060264f9963b88902b8fa76ecfbfa825c",
+   "base": "1213978d15319d744b4c55dfb2d2233692ca78df",
+   "verdict": "PASS",
+   "summary": "Ids one to one, headers compared, a look at hour 47. One MINOR: times are compared in whole hours.",
+   "findings": [
+    {
+     "id": "F-T-052-2109",
+     "severity": "MAJOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+     "line": 42,
+     "title": "Normalization erases a visible distinction between accepted request ids",
+     "evidence": "[ordinary mistake] a-ids red (6 answers differ).",
+     "test": "w1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2110",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+     "line": 230,
+     "title": "The talk creation probe compares validation errors",
+     "evidence": "[ordinary mistake] an answer 'invalid_request' is now red at both places, by reading; green on the correct product.",
+     "test": "base-tests.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2085",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+     "line": 235,
+     "title": "A report window that differs is not seen",
+     "evidence": "[ordinary mistake] o14 red on exactly the report at hour 47 (204 against 404).",
+     "test": "w1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2086",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "fixed",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+     "line": 130,
+     "title": "Answer headers are not compared",
+     "evidence": "[ordinary mistake] o15 red (70 answers differ).",
+     "test": "w1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2143",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+     "line": 53,
+     "title": "Times are compared in whole hours, so a small difference that gives a deletion away is not seen",
+     "evidence": "[ordinary mistake] fault twentyMinutes (expiresAt of a request moves by 20 minutes when the other person deleted) stays green; L can read that time, so L could tell a deletion from a block. The product is right today. Not checked whether an older test holds it. Proposal: give every time that was stored before the end a name by its first value, as ids get one.",
+     "test": "data/t052-s7r2-o/w2.log twentyMinutes@worlds",
+     "decision": null
+    }
+   ]
+  },
+  {
+   "slice": "S7e",
+   "head": "d9279da8fa50a9095dad4c6a2c1f0435376695c2",
+   "base": "511b043060264f9963b88902b8fa76ecfbfa825c",
+   "verdict": "PASS",
+   "summary": "The four stories assert the state first and hold their faults. Three MINOR states are missing; older tests hold the two that change behaviour.",
+   "findings": [
+    {
+     "id": "F-T-052-2140",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 36,
+     "title": "Nobody deletes while suspended and is lifted days later",
+     "evidence": "[ordinary mistake] design 5 counts from the earlier of asked_at and closed_at. Fault laterClosed (closed_at alone) stays green in all three S7 files; such an account would be finished days after day 30. Held elsewhere by one test: profile-step.test.ts 'uses the earlier end (2, 673 hours ago)'. My case R1 is red with it ('erase_late') and green on the correct job. Proposal: take R1 over.",
+     "test": "data/t052-s7r2-o/gaps.test.ts R1; c1, m1, w3, old1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2141",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 60,
+     "title": "No chat ends twice at different hours",
+     "evidence": "[ordinary mistake] design 2 takes the earliest end. Fault latestEnd (GREATEST for LEAST) stays green in all three S7 files; a deletion after a block would keep the chat longer. Held elsewhere: ended, chat-step and f7-clock tests. My case R2 is red with it ('not emptied by hour 72') and green on the correct job. Proposal: take R2 over.",
+     "test": "data/t052-s7r2-o/gaps.test.ts R2; c1, m1, w3, old1.log",
+     "decision": null
+    },
+    {
+     "id": "F-T-052-2142",
+     "severity": "MINOR",
+     "class": "new",
+     "status": "open",
+     "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+     "line": 36,
+     "title": "No closed account without a profile that only declined",
+     "evidence": "[ordinary mistake] fault usedClosedDeclined stays green in the stories and the model file; my case R4 is red with it. By reading, no behaviour changes, because the mark 'answered' of a closed account is not used. Not checked against older tests.",
+     "test": "data/t052-s7r2-o/gaps.test.ts R4; c1.log, m1.log",
+     "decision": null
+    }
+   ]
+  }
+ ]
+}

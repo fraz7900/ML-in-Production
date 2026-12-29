@@ -1,0 +1,85 @@
+
+> lint
+> eslint .
+
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/b2-faults.config.mjs
+  27:14  error  'process' is not defined  no-undef
+  30:23  error  'process' is not defined  no-undef
+  39:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/check-worlds.check.ts
+  3:1  error  Do not use "@ts-nocheck" because it alters compilation errors  @typescript-eslint/ban-ts-comment
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/dry-worlds.check.ts
+  3:1  error  Do not use "@ts-nocheck" because it alters compilation errors  @typescript-eslint/ban-ts-comment
+  7:9  error  'world' is assigned a value but never used                     @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/era.mjs
+  10:1  error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/faults.config.mjs
+  75:14  error  'process' is not defined  no-undef
+  86:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/fix1/faults.config.mjs
+  23:14  error  'process' is not defined  no-undef
+  35:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/kit.ts
+   3:1   error  Do not use "@ts-nocheck" because it alters compilation errors  @typescript-eslint/ban-ts-comment
+  37:71  error  '_' is defined but never used                                  @typescript-eslint/no-unused-vars
+  37:74  error  'i' is defined but never used                                  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/probe.test.ts
+  75:9  error  'loop' is never reassigned. Use 'const' instead  prefer-const
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/report-cost.config.mjs
+  14:12  error  'process' is not defined  no-undef
+  15:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/report-faults.config.mjs
+  41:14  error  'process' is not defined  no-undef
+  52:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/s6b2a-fix1.config.mjs
+  31:14  error  'process' is not defined  no-undef
+  42:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/s6b2a2-fix1.config.mjs
+  67:14  error  'process' is not defined  no-undef
+  81:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/switch-faults.config.mjs
+  16:14  error  'process' is not defined  no-undef
+  27:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6b/worlds.config.mjs
+   4:21  error  'URL' is not defined                  no-undef
+   5:18  error  'URL' is not defined                  no-undef
+  12:29  error  'importer' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6bn/child-fault.mjs
+  15:38  error  'process' is not defined  no-undef
+  24:34  error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6bn/child.config.mjs
+  5:14  error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6bn/faults.config.mjs
+  23:14  error  'process' is not defined  no-undef
+  37:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6bn/last.config.mjs
+  24:14  error  'process' is not defined  no-undef
+  38:7   error  'process' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend/data/t052-s6bn/steps.mjs
+   4:16  error  'process' is not defined  no-undef
+   5:17  error  'URL' is not defined      no-undef
+   7:21  error  'process' is not defined  no-undef
+   9:26  error  'process' is not defined  no-undef
+  10:3   error  'console' is not defined  no-undef
+
+✖ 40 problems (40 errors, 0 warnings)
+

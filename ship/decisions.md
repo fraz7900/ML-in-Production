@@ -7875,3 +7875,5 @@ Correction (2026-12-29, orchestrator): the note above on T-056 A6 says "after 00
 - Not used for a deletion, money, a package, a merge or anything that relaxes security, privacy or safety. Brief: data/s7-fix2-brief.md, the same builder (Sonnet at medium).
 
 Note (2026-12-29, 00:29 EST, orchestrator): T-056 A7 85cea6f358149458dff56fade7ea42a711f295c5 and A7b 87991ed88eb4e984e5cadd554e58fc5c7fdf3e0d are finished: both reviews PASS (T-056.66 to T-056.69), and the orchestrator's full run at A7b passed 3,970 tests with 10 skipped, typecheck and lint clean. They are joined with A6 and A8 before their pull requests. T-056 A8 has the narrow pass of D-608 at d5417412f0d64d26a5655512ea078cb5a12ac601 (two test files); the last two reviews run.
+
+Note (2026-12-29, 00:46 EST, orchestrator): T-056 A8 d5417412f0d64d26a5655512ea078cb5a12ac601 is finished: both last looks PASS (T-056.70, T-056.71), and the orchestrator's full run passed 4,000 tests with 10 skipped, typecheck and lint clean. T-052 E6 S7 round 2: Opus PASS for all five slices (T-052.181 to T-052.185), Astra FAIL (T-052.176 to T-052.180); the narrow pass of D-609 is being built and has the push released.

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "511b043060264f9963b88902b8fa76ecfbfa825c",
+  "base": "1213978d15319d744b4c55dfb2d2233692ca78df",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e1a277da-8eda-4d2c-9601-df050440c5d6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts"
+  ],
+  "written_at": "2026-12-29T05:32:17.618985+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2109",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 42,
+      "title": "Normalization erases a visible distinction between accepted request ids",
+      "evidence": "[ordinary mistake] a-ids red (6 answers differ).",
+      "test": "w1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 230,
+      "title": "The talk creation probe compares validation errors",
+      "evidence": "[ordinary mistake] an answer 'invalid_request' is now red at both places, by reading; green on the correct product.",
+      "test": "base-tests.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2085",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 235,
+      "title": "A report window that differs is not seen",
+      "evidence": "[ordinary mistake] o14 red on exactly the report at hour 47 (204 against 404).",
+      "test": "w1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2086",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 130,
+      "title": "Answer headers are not compared",
+      "evidence": "[ordinary mistake] o15 red (70 answers differ).",
+      "test": "w1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2143",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 53,
+      "title": "Times are compared in whole hours, so a small difference that gives a deletion away is not seen",
+      "evidence": "[ordinary mistake] fault twentyMinutes (expiresAt of a request moves by 20 minutes when the other person deleted) stays green; L can read that time, so L could tell a deletion from a block. The product is right today. Not checked whether an older test holds it. Proposal: give every time that was stored before the end a name by its first value, as ids get one.",
+      "test": "data/t052-s7r2-o/w2.log twentyMinutes@worlds",
+      "decision": null
+    }
+  ]
+}
