@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "c81e1dad3c8651953a1650fff163722338a6f5f9",
+  "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "77971a9e-f101-41f6-a7cb-2a172355e0a6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/all-queues.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/report.ts"
+  ],
+  "written_at": "2026-12-29T00:02:42.352251+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2060",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 484,
+      "title": "'A turn takes at most 500 of a kind' is not true of the messages and calls that dry-run prints",
+      "evidence": "[missing context] The fix brief gave this sentence. loop.ts limits a list to 500 pairs, requests or accounts, not rows. One ended pair's chat is drained in batches of 500 messages, and its calls go in batches of 50 for as long as there is time. Measured with the real loop, clock and pauses: dry-run said due_messages=1200 and calls=700, and ONE turn took all of them in 1.5 s. The totals are right and no acceptance criterion promises a limit per turn, so MINOR. Proposed words: 'a turn takes up at most 500 pairs, requests or accounts of a kind (with all their messages and calls, as far as the time goes) and has about ten seconds'. Also at README line 506 on S6b2b.",
+      "test": "cap.mjs, cap.log",
+      "decision": null
+    }
+  ]
+}

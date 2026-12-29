@@ -1,0 +1,160 @@
+$ staff -> exit 0
+  Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+  1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+  >
+  >>> 1
+  1
+  Open reports: 4 in 4 lines. Page 1.
+  1. threats or violence, profile, 45 days old, not opened
+  2. other, profile, 500 days old, not opened, preserved
+  3. other, profile, 45 days old, not opened
+  4. other, profile, 5 days old, not opened
+  Number to open, n next, p previous, b back:
+  >>> 1
+  1
+  Report: threats or violence, from a profile, 2026-11-13 23:55 UTC
+  Words of the reporter:
+  (no text)
+  The two were friends from 2026-09-29 23:55 UTC to 2026-11-18 23:55 UTC.
+  The reporter has blocked the reported person: no.
+  
+  Reported person:
+  │ h_b
+  Interests and languages of the reported account:
+  │ 
+  │ en
+  Bio now: none.
+  Reported account made: 0 h ago
+  Now: active
+  Other reports about this person: 0, by 0 other people; 0 by this reporter.
+  Of the other reports, closed as no breach: 0, as false: 0.
+  Earlier decisions: none
+  
+  Reporter:
+  │ h_a
+  Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+  p preserve, s suspend, x ban, c close, b back:
+  >>> p
+  p
+  
+  Preserve this report. It is kept at least 365 days and is not deleted on its own.
+  This cannot be undone.
+  Type preserve to do it, or anything else to go back:
+  >>> preserve
+  preserve
+  Report: threats or violence, from a profile, 2026-11-13 23:55 UTC, preserved
+  Words of the reporter:
+  (no text)
+  The two were friends from 2026-09-29 23:55 UTC to 2026-11-18 23:55 UTC.
+  The reporter has blocked the reported person: no.
+  
+  Reported person:
+  │ h_b
+  Interests and languages of the reported account:
+  │ 
+  │ en
+  Bio now: none.
+  Reported account made: 0 h ago
+  Now: active
+  Other reports about this person: 0, by 0 other people; 0 by this reporter.
+  Of the other reports, closed as no breach: 0, as false: 0.
+  Earlier decisions: none
+  
+  Reporter:
+  │ h_a
+  Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+  
+  Done.
+  s suspend, x ban, c close, b back:
+  >>> b
+  
+== after the staff command, server stopped
+  reports rpt_lost00000000000000000000: opened_at null -> "2026-12-28T23:55:35.977855+00:00", preserved false -> true, preserved_at null -> "2026-12-28T23:55:36.844749+00:00", retain_until "2026-12-13T23:55:34.388669+00:00" -> "2027-12-28T23:55:36.844749+00:00"
+  staff_log row new 1
+  staff_log row new 2
+  staff_log row new 3
+  staff_log row new 4
+$ erase check -> exit 1
+  clock=2026-12-28T23:55:38.371Z line=2026-11-24T23:55:34.403Z would_move_hours=768.0 due=1 late=2 old_hashes=1 waiting_for_clock=true oldest_hours=960.0
+  erasing=off
+  kind=requests due=1 late=2 oldest_hours=864.0
+  kind=consents due=1 late=2 oldest_hours=960.0
+  kind=calls due=0 late=1 waiting_for_room=0 oldest_hours=744.0
+  kind=profiles due=0 oldest_hours=none
+  kind=friendships due=0
+  kind=accounts due=0 late=1 oldest_hours=792.0
+  account_day=2026-12-25 accounts=1
+  result=late
+  
+$ erase dry-run -> exit 1
+  status=erase_waits_for_clock reason=clock_ahead now=nothing
+  after_go_on:
+  due_chats=2 due_messages=2
+  line=2026-11-24T23:55:34.403Z counted_to=2026-12-26T23:55:38.851Z waiting_for_clock=true
+  erasing=off
+  kind=requests rows=2
+  kind=consents pairs=2 rows=7
+  kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+  kind=profiles accounts=1
+  kind=friendships rows=0 after_the_others=0
+  kind=finished accounts=0 after_the_others=1
+  
+$ erase go-on -> exit 0
+  status=preview clock=2026-12-28T23:55:39.229Z line=2026-11-24T23:55:34.403Z would_move_hours=768.0 hint=pass --yes to move
+  
+== after ANALYZE, check, dry-run and go-on without --yes
+  nothing changed
+$ erase go-on --yes -> exit 0
+  status=ok before=2026-11-24T23:55:34.403Z after=2026-12-26T23:55:39.603Z would_move_hours=768.0
+  
+$ erase check -> exit 1
+  clock=2026-12-28T23:55:39.953Z line=2026-12-26T23:55:39.603Z would_move_hours=0.0 due=2 late=2 old_hashes=1 waiting_for_clock=false oldest_hours=960.0
+  erasing=off
+  kind=requests due=2 late=2 oldest_hours=864.0
+  kind=consents due=2 late=2 oldest_hours=960.0
+  kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=744.0
+  kind=profiles due=1 oldest_hours=792.0
+  kind=friendships due=0
+  kind=accounts due=1 late=1 oldest_hours=792.0
+  account_day=2026-12-25 accounts=1
+  result=late
+  
+$ erase dry-run -> exit 0
+  due_chats=2 due_messages=2
+  line=2026-12-26T23:55:39.603Z counted_to=2026-12-26T23:55:40.317Z waiting_for_clock=false
+  erasing=off
+  kind=requests rows=2
+  kind=consents pairs=2 rows=7
+  kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+  kind=profiles accounts=1
+  kind=friendships rows=0 after_the_others=0
+  kind=finished accounts=0 after_the_others=1
+  
+== after go-on --yes
+  erase_line 1: line "2026-11-24T23:55:34.403048+00:00" -> "2026-12-26T23:55:39.603736+00:00"
+== ERASING=off, first seconds of the server
+  consent_era row: era 1 -> 9, changed_at "2026-12-28T23:55:33.997092+00:00" -> "2026-12-28T23:55:41.070022+00:00"
+  consent_owners ended40/acct_a00000000000000000000000: generation 0 -> 1
+  consent_owners ended40/acct_b00000000000000000000000: generation 0 -> 1
+  consent_owners ended31/acct_c00000000000000000000000: generation 0 -> 1
+  consent_owners ended31/acct_d00000000000000000000000: generation 0 -> 1
+  consent_owners living/acct_e00000000000000000000000: generation 0 -> 1
+  consent_owners living/acct_f00000000000000000000000: generation 0 -> 1
+  consents ROW GONE ended31/acct_c00000000000000000000000
+  consents ROW GONE living/acct_e00000000000000000000000
+  consents ROW GONE living/acct_f00000000000000000000000
+  friend_requests fr_pending: status "pending" -> "expired"
+  friendships ended40: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  friendships ended31: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  friendships living: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  livekit_inbox ROW GONE ev
+  reports ROW GONE rpt_left00000000000000000000
+  reports ROW GONE rpt_closedlost00000000000000
+  talk_requests ROW GONE treq_a00000000000000000000000
+  talk_requests treq_c00000000000000000000000: status "pending" -> "expired", closed_at null -> "2026-12-28T23:55:42.109515+00:00"
+== ERASING=off, after its first minute
+  account_erasures acct_g00000000000000000000000: sign_in_hash "old" -> null, sign_in_kept_until "2026-11-26T23:55:34.398459+00:00" -> null
+  erase_line 1: line "2026-12-26T23:55:39.603736+00:00" -> "2026-12-26T23:56:41.104609+00:00"
+  invitations ROW GONE aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+server exit 0 log: {"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}

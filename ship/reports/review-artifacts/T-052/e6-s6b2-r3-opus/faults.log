@@ -1,0 +1,273 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+FAULT LOADED all-made-chats-in-app
+
+
+ ❯ |all-made-chats-in-app| src/safety/erase/app-wiring.test.ts (3 tests | 1 failed | 2 skipped) 1712ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 816ms
+stdout | src/safety/erase/f6d.test.ts
+FAULT LOADED check-late-at-39
+
+ ❯ |check-late-at-39| src/safety/erase/f6d.test.ts (6 tests | 1 failed | 5 skipped) 566ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 565ms
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+FAULT LOADED all-has-only-chats
+
+
+ ❯ |all-has-only-chats| src/safety/erase/app-wiring.test.ts (3 tests | 1 failed | 2 skipped) 21674ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 20715ms
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+FAULT LOADED kept-not-asked
+
+
+ ❯ |kept-not-asked| src/safety/erase/app-wiring.test.ts (3 tests | 1 failed | 2 skipped) 21666ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × the real server with ERASING=off deletes a report whose time is over, and no due chat 20924ms
+stdout | src/safety/erase/report.test.ts
+FAULT LOADED late-start-hides-nothing
+
+ ❯ |late-start-hides-nothing| src/safety/erase/report.test.ts (30 tests | 1 failed | 29 skipped) 10856ms
+   ❯ erase check and dry-run (T-052 S6b2a) (30)
+     × judges every count of one report at one time 10119ms
+stdout | src/safety/erase/report.test.ts
+FAULT LOADED no-cap-and-no-pauses
+
+ ❯ |no-cap-and-no-pauses| src/safety/erase/report.test.ts (30 tests | 1 failed | 29 skipped) 3297ms
+   ❯ erase check and dry-run (T-052 S6b2a) (30)
+     × counts in dry-run all that is due, though one turn takes no more than 500 2568ms
+stdout | src/safety/erase/report.test.ts
+FAULT LOADED no-cap-in-a-turn
+
+ ❯ |no-cap-in-a-turn| src/safety/erase/report.test.ts (30 tests | 1 failed | 29 skipped) 3106ms
+   ❯ erase check and dry-run (T-052 S6b2a) (30)
+     × counts in dry-run all that is due, though one turn takes no more than 500 2534ms
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+FAULT LOADED off-loop-goes-on
+
+
+ ❯ |off-loop-goes-on| src/safety/erase/app-wiring.test.ts (3 tests | 1 failed | 2 skipped) 2512ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × the real server with ERASING=off deletes a report whose time is over, and no due chat 2120ms
+stdout | src/safety/erase/report.test.ts
+FAULT LOADED one-request-never-goes
+
+ ❯ |one-request-never-goes| src/safety/erase/report.test.ts (30 tests | 1 failed | 29 skipped) 3326ms
+   ❯ erase check and dry-run (T-052 S6b2a) (30)
+     × counts in dry-run all that is due, though one turn takes no more than 500 2832ms
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+FAULT LOADED never-early
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+FAULT LOADED never-early
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+FAULT LOADED never-early
+
+ ❯ |never-early| src/safety/erase/report.test.ts (30 tests | 1 failed | 29 skipped) 15618ms
+   ❯ erase check and dry-run (T-052 S6b2a) (30)
+     × counts all of dry-run at one time 15154ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |late-start-hides-nothing| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+
+- Expected
++ Received
+
+  [
+-   "0",
++   "1",
+    "0",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:447:32
+    445|     }, 1, () => { texts.length = 0; return erase("check", {}, pool); }…
+    446|     expect(late(across.lines)).toEqual(["0", "0"]);
+    447|     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); //…
+       |                                ^
+    448|     // F-T-052-2000: nor now(), which is the start of the transaction …
+    449|     expect(texts.filter((text) => /(clock_timestamp|\bnow)\(\)/.test(t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |never-early| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+Error: the report never began to wait before its hour
+ ❯ acrossTheHour src/safety/erase/report.test.ts:432:11
+    432|   }
+    433|
+    434|   // F-T-052-1924: a chat and a request come to their late hour while …
+       |      ^
+    435|   it("judges every count of one report at one time", async () => {
+    436|     await seed("edge", 1, 1);
+ ❯ src/safety/erase/report.test.ts:461:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |no-cap-in-a-turn| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500
+AssertionError: expected 501 to be less than or equal to 500
+ ❯ src/safety/erase/report.test.ts:391:24
+    389|     const rest = await left();
+    390|     expect(501 - rest).toBeGreaterThan(0);
+    391|     expect(501 - rest).toBeLessThanOrEqual(500);
+       |                        ^
+    392|     expect(await counted()).toBe(rest);
+    393|     for (let turn = 0; turn < 5 && await left() > 0; turn += 1) await …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |no-cap-and-no-pauses| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500
+AssertionError: expected 501 to be less than or equal to 500
+ ❯ src/safety/erase/report.test.ts:391:24
+    389|     const rest = await left();
+    390|     expect(501 - rest).toBeGreaterThan(0);
+    391|     expect(501 - rest).toBeLessThanOrEqual(500);
+       |                        ^
+    392|     expect(await counted()).toBe(rest);
+    393|     for (let turn = 0; turn < 5 && await left() > 0; turn += 1) await …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |one-request-never-goes| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500
+AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:394:45
+    392|     expect(await counted()).toBe(rest);
+    393|     for (let turn = 0; turn < 5 && await left() > 0; turn += 1) await …
+    394|     expect([await left(), await counted()]).toEqual([0, 0]);
+       |                                             ^
+    395|   });
+    396|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |check-late-at-39| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/f6d.test.ts:522:85
+    520|
+    521|       const checkOut: string[] = [];
+    522|       expect(await runEraseCommand(suite.pool, ["check"], (s) => check…
+       |                                                                                     ^
+    523|       expect(checkOut.join("\n")).toMatch(/due=0/);
+    524|       expect(checkOut.join("\n")).toMatch(/oldest_hours=none/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |off-loop-goes-on| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+AssertionError: expected [ 1, +0 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
++   0,
+  ]
+
+ ❯ src/safety/erase/app-wiring.test.ts:147:83
+    145|         { timeout: 20_000 });
+    146|       await new Promise((done) => setTimeout(done, 500)); // some turn…
+    147|       expect([await count("reports WHERE id = 'kept'"), await count("m…
+       |                                                                                   ^
+    148|     });
+    149|   }, 60_000);
+ ❯ withServer src/safety/erase/app-wiring.test.ts:108:7
+ ❯ src/safety/erase/app-wiring.test.ts:142:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |kept-not-asked| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+AssertionError: expected [ 1, 1 ] to deeply equal [ 1, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   0,
++   1,
+  ]
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:144:108
+    142|     await withServer("off", async () => {
+    143|       const turned = "erase_line WHERE line > clock_timestamp() - inte…
+    144|       await vi.waitFor(async () => expect([await count(turned), await …
+       |                                                                                                            ^
+    145|         { timeout: 20_000 });
+    146|       await new Promise((done) => setTimeout(done, 500)); // some turn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |all-made-chats-in-app| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'FAULT LOADED all-made-chats-in-app\ne…' to contain 'erase mode all\n'
+
+- Expected
++ Received
+
+- erase mode all
++ FAULT LOADED all-made-chats-in-app
++ erase mode chats
++ {"commit":"unknown"}
++ {"error":"friend_calls_without_webhook"}
+
+
+ ❯ src/safety/erase/app-wiring.test.ts:125:21
+    123|       VALUES ('due', 'acct_all_a', 'acct_all_b', 'new_here', 'declined…
+    124|     await withServer("all", async (out) => {
+    125|       expect(out()).toContain("erase mode all\n");
+       |                     ^
+    126|       await vi.waitFor(async () => expect(await count("friend_requests…
+    127|     });
+ ❯ withServer src/safety/erase/app-wiring.test.ts:108:13
+ ❯ src/safety/erase/app-wiring.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |all-has-only-chats| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:126:75
+    124|     await withServer("all", async (out) => {
+    125|       expect(out()).toContain("erase mode all\n");
+    126|       await vi.waitFor(async () => expect(await count("friend_requests…
+       |                                                                           ^
+    127|     });
+    128|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  10 failed | 2 passed (12)
+      Tests  10 failed | 2 passed | 216 skipped (228)
+   Start at  18:56:52
+   Duration  54.05s (tests 93%, transform 4%, import 3%)
+

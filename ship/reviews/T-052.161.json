@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "fc9b9c7d445d7008181e3271a36ba603330179a2",
+  "base": "c81e1dad3c8651953a1650fff163722338a6f5f9",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "77971a9e-f101-41f6-a7cb-2a172355e0a6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-29T00:02:42.428605+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2061",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 444,
+      "title": "The staff command cannot put back the keeping of a report that was already closed in the backup",
+      "evidence": "[ordinary mistake] The guide offers the staff command for putting back which reports are kept, without its limit. Its list asks WHERE r.closed_at IS NULL (staff/read.ts:147) and it cannot search. In the walk a closed, unkept report was missing from the list without a word, and the server deleted it in its first seconds. Such a report must have been closed before the backup and kept after it. The staff screen offers keeping a closed report only right after closing it, so this is rare, and the guide does ask for a copy: MINOR. Reports about the reader are left out too when STAFF_ACCOUNT is set. Proposed sentence: 'It shows open reports only: one that was closed before the backup has to be secured by a copy.'",
+      "test": "walk.mjs, staff.py, walk-off.log (rpt_closedlost)",
+      "decision": null
+    }
+  ]
+}

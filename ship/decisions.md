@@ -7713,3 +7713,7 @@ Note (orchestrator, 2026-12-28, after 18:55):
 Note (orchestrator, 2026-12-28, after 19:01):
 - T-056 A4b at c0fa4199f5788d055be71587fb27b71dcc00fdee: round 2, Astra PASS (T-056.21), one MINOR (F-T-056-365, a test's one-second poll) for a later slice. With Opus PASS (T-056.20) and my green full run it is ready for a pull request.
 - T-056 A3: the Opus review of round 2 began at 19:00. A3b and A3c: their first full review by Astra begins now; Opus follows.
+
+Note (orchestrator, 2026-12-28, after 19:03):
+- T-052 S6b2a2 at c81e1dad3c8651953a1650fff163722338a6f5f9: Opus PASS on the difference (T-052.160), S6b2b at fc9b9c7d445d7008181e3271a36ba603330179a2: Opus PASS (T-052.161). Both MAJOR findings (F-T-052-2040, 2041) are repaired by its own proof. Two new MINOR in the guide for a later slice: F-T-052-2060 (the 500 are pairs, requests or accounts, not messages and calls) and 2061 (the staff command lists open reports only). The Astra review goes on. Evidence: T-052/e6-s6b2-r3-opus/.
+- dcg codes 661529 and 809183, reported by that reviewer: each blocked command only wrote its own scratch files (the second also held the making of its own test database). It wrote the files with the Write tool under D-583 and made the database by its own separate script; neither command was run again.

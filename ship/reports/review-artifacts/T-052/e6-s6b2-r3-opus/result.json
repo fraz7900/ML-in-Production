@@ -1,0 +1,80 @@
+{
+  "slices": [
+    {
+      "slice": "S6b2a2",
+      "head": "c81e1dad3c8651953a1650fff163722338a6f5f9",
+      "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+      "delta_from": "b3201be1e4d22614830fca660cf3e0a7121f64b7",
+      "verdict": "PASS",
+      "summary": "2041, 2042, 2043 and 2045 are repaired. One new MINOR: 'at most 500 of a kind' is not true of messages and calls. report and f6d: 36/36 at this head.",
+      "previous": {
+        "F-T-052-2041": "fixed. The counts are now described as all that is due, over several turns. The new test is red when one request never goes ([1,1] instead of [0,0]) and when a turn takes 501. The new half sentence has a small error of its own: F-T-052-2060.",
+        "F-T-052-2042": "fixed. A first start 2.3 s late stays green; the same late start with a late count judged by the moving clock is red ([1,0]); a report that never starts early ends red with 'the report never began to wait before its hour' after 15 s.",
+        "F-T-052-2043": "fixed. A late limit of 39 h only in check turns test 750 red on the line of the chats.",
+        "F-T-052-2045": "fixed. Compared with report.ts: clock_behind and missing_line answer without the mode."
+      },
+      "findings": [
+        {
+          "id": "F-T-052-2060",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "'A turn takes at most 500 of a kind' is not true of the messages and calls that dry-run prints",
+          "evidence": "[missing context] The fix brief gave this sentence. loop.ts limits a list to 500 pairs, requests or accounts, not rows. One ended pair's chat is drained in batches of 500 messages, and its calls go in batches of 50 for as long as there is time. Measured with the real loop, clock and pauses: dry-run said due_messages=1200 and calls=700, and ONE turn took all of them in 1.5 s. The totals are right and no acceptance criterion promises a limit per turn, so MINOR. Proposed words: 'a turn takes up at most 500 pairs, requests or accounts of a kind (with all their messages and calls, as far as the time goes) and has about ten seconds'. Also at README line 506 on S6b2b.",
+          "test": "cap.mjs, cap.log",
+          "decision": null
+        }
+      ]
+    },
+    {
+      "slice": "S6b2b",
+      "head": "fc9b9c7d445d7008181e3271a36ba603330179a2",
+      "base": "c81e1dad3c8651953a1650fff163722338a6f5f9",
+      "delta_from": "6397e1f3c43fa8886bd5aeda40cc26613b398029",
+      "verdict": "PASS",
+      "summary": "2040 and 2044 are repaired. Following the guide on a database made to look restored loses nothing before the server starts, and the list of what off does not stop matches a row by row comparison. One new MINOR about reports that were already closed. 70/70 in seven files, typecheck clean, lint clean without the ignored data/ folders.",
+      "previous": {
+        "F-T-052-2040": "fixed. Walked literally with no server running: staff preserve, ANALYZE, check, dry-run and go-on without --yes deleted nothing; go-on --yes changed only the line. The unhooked server with off then deleted the consents (era raised), 2 expired unkept reports, 1 ended practice request, 1 done inbox row, 1 old invitation, and emptied 1 sign-in hash: exactly the guide's list. The report preserved by the staff command stayed, and so did both due chats.",
+        "F-T-052-2044": "fixed. Red when app.ts hands chats for all, and when the loop announces all but has only the chats queue. The comment in f6b.test.ts names the right test."
+      },
+      "findings": [
+        {
+          "id": "F-T-052-2061",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 444,
+          "title": "The staff command cannot put back the keeping of a report that was already closed in the backup",
+          "evidence": "[ordinary mistake] The guide offers the staff command for putting back which reports are kept, without its limit. Its list asks WHERE r.closed_at IS NULL (staff/read.ts:147) and it cannot search. In the walk a closed, unkept report was missing from the list without a word, and the server deleted it in its first seconds. Such a report must have been closed before the backup and kept after it. The staff screen offers keeping a closed report only right after closing it, so this is rare, and the guide does ask for a copy: MINOR. Reports about the reader are left out too when STAFF_ACCOUNT is set. Proposed sentence: 'It shows open reports only: one that was closed before the backup has to be secured by a copy.'",
+          "test": "walk.mjs, staff.py, walk-off.log (rpt_closedlost)",
+          "decision": null
+        }
+      ]
+    }
+  ],
+  "faults": [
+    { "name": "late-start-hides-nothing", "test": "report: judges every count of one report", "result": "red" },
+    { "name": "late-start-alone (no fault)", "test": "report: judges every count of one report", "result": "green, as it should be" },
+    { "name": "never-early", "test": "report: counts all of dry-run at one time", "result": "red in its own words" },
+    { "name": "line-by-moving-clock", "test": "report: counts all of dry-run at one time", "result": "green: changes no count, because the due rule also asks statement_timestamp() - 48 h; not counted as a gap" },
+    { "name": "no-cap-in-a-turn", "test": "report: counts in dry-run all that is due", "result": "red" },
+    { "name": "no-cap-and-no-pauses", "test": "report: counts in dry-run all that is due", "result": "red" },
+    { "name": "one-request-never-goes", "test": "report: counts in dry-run all that is due", "result": "red" },
+    { "name": "check-late-at-39", "test": "f6d: 750", "result": "red" },
+    { "name": "off-loop-goes-on", "test": "app-wiring: ERASING=off", "result": "red" },
+    { "name": "kept-not-asked", "test": "app-wiring: ERASING=off", "result": "red" },
+    { "name": "all-made-chats-in-app", "test": "app-wiring: ERASING=all", "result": "red" },
+    { "name": "all-has-only-chats", "test": "app-wiring: ERASING=all", "result": "red" }
+  ],
+  "checks": {
+    "tests_S6b2b": "7 files, 70 passed (tests-b.log)",
+    "tests_S6b2a2": "2 files, 36 passed (tests-a.log)",
+    "typecheck": "exit 0 (typecheck.log)",
+    "lint": "npm run lint exits 1 in this worktree: 9 errors, all in git-ignored apps/mobile/data/ files of an earlier review. The same eslint without data/ folders exits 0 (lint-tracked.log).",
+    "not_run": "the whole suite; a backup from an older build; staging or production settings; a real backup",
+    "database": "both databases dropped by full name"
+  }
+}

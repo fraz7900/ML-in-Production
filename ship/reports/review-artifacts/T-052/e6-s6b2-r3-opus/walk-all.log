@@ -1,0 +1,105 @@
+== after the staff command, server stopped
+  nothing changed
+$ erase check -> exit 1
+  clock=2026-12-28T23:55:35.025Z line=2026-11-24T23:55:34.411Z would_move_hours=768.0 due=1 late=2 old_hashes=1 waiting_for_clock=true oldest_hours=960.0
+  erasing=all
+  kind=requests due=1 late=2 oldest_hours=864.0
+  kind=consents due=1 late=2 oldest_hours=960.0
+  kind=calls due=0 late=1 waiting_for_room=0 oldest_hours=744.0
+  kind=profiles due=0 oldest_hours=none
+  kind=friendships due=0
+  kind=accounts due=0 late=1 oldest_hours=792.0
+  account_day=2026-12-25 accounts=1
+  result=late
+  
+$ erase dry-run -> exit 1
+  status=erase_waits_for_clock reason=clock_ahead now=nothing
+  after_go_on:
+  due_chats=2 due_messages=2
+  line=2026-11-24T23:55:34.411Z counted_to=2026-12-26T23:55:35.422Z waiting_for_clock=true
+  erasing=all
+  kind=requests rows=2
+  kind=consents pairs=2 rows=7
+  kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+  kind=profiles accounts=1
+  kind=friendships rows=0 after_the_others=0
+  kind=finished accounts=0 after_the_others=1
+  
+$ erase go-on -> exit 0
+  status=preview clock=2026-12-28T23:55:35.778Z line=2026-11-24T23:55:34.411Z would_move_hours=768.0 hint=pass --yes to move
+  
+== after ANALYZE, check, dry-run and go-on without --yes
+  nothing changed
+$ erase go-on --yes -> exit 0
+  status=ok before=2026-11-24T23:55:34.411Z after=2026-12-26T23:55:36.189Z would_move_hours=768.0
+  
+$ erase check -> exit 1
+  clock=2026-12-28T23:55:36.564Z line=2026-12-26T23:55:36.189Z would_move_hours=0.0 due=2 late=2 old_hashes=1 waiting_for_clock=false oldest_hours=960.0
+  erasing=all
+  kind=requests due=2 late=2 oldest_hours=864.0
+  kind=consents due=2 late=2 oldest_hours=960.0
+  kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=744.0
+  kind=profiles due=1 oldest_hours=792.0
+  kind=friendships due=0
+  kind=accounts due=1 late=1 oldest_hours=792.0
+  account_day=2026-12-25 accounts=1
+  result=late
+  
+$ erase dry-run -> exit 0
+  due_chats=2 due_messages=2
+  line=2026-12-26T23:55:36.189Z counted_to=2026-12-26T23:55:36.972Z waiting_for_clock=false
+  erasing=all
+  kind=requests rows=2
+  kind=consents pairs=2 rows=7
+  kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+  kind=profiles accounts=1
+  kind=friendships rows=0 after_the_others=0
+  kind=finished accounts=0 after_the_others=1
+  
+== after go-on --yes
+  erase_line 1: line "2026-11-24T23:55:34.411929+00:00" -> "2026-12-26T23:55:36.189111+00:00"
+== ERASING=all, first seconds of the server
+  consent_era row: era 1 -> 9, changed_at "2026-12-28T23:55:34.007816+00:00" -> "2026-12-28T23:55:37.781383+00:00"
+  consent_owners ended40/acct_a00000000000000000000000: generation 0 -> 1
+  consent_owners ended40/acct_b00000000000000000000000: generation 0 -> 1
+  consent_owners ended31/acct_c00000000000000000000000: generation 0 -> 1
+  consent_owners ended31/acct_d00000000000000000000000: generation 0 -> 1
+  consent_owners living/acct_e00000000000000000000000: generation 0 -> 1
+  consent_owners living/acct_f00000000000000000000000: generation 0 -> 1
+  consents ROW GONE ended31/acct_c00000000000000000000000
+  consents ROW GONE living/acct_e00000000000000000000000
+  consents ROW GONE living/acct_f00000000000000000000000
+  friend_requests fr_pending: status "pending" -> "expired"
+  friendships ended40: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  friendships ended31: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  friendships living: consent_generation_a 0 -> 1, consent_generation_b 0 -> 1
+  livekit_inbox ROW GONE ev
+  reports ROW GONE rpt_lost00000000000000000000
+  reports ROW GONE rpt_left00000000000000000000
+  reports ROW GONE rpt_closedlost00000000000000
+  talk_requests ROW GONE treq_a00000000000000000000000
+  talk_requests treq_c00000000000000000000000: status "pending" -> "expired", closed_at null -> "2026-12-28T23:55:38.832617+00:00"
+== ERASING=all, after its first minute
+  account_erasures acct_g00000000000000000000000: sign_in_hash "old" -> null, sign_in_kept_until "2026-11-26T23:55:34.404829+00:00" -> null
+  accounts acct_a00000000000000000000000: used "no" -> "reached"
+  accounts acct_b00000000000000000000000: used "no" -> "reached"
+  accounts acct_e00000000000000000000000: used "no" -> "answered"
+  accounts acct_g00000000000000000000000: languages ["en"] -> [], receive_calls true -> false, terms_version "2026-12-28" -> null, declared_adult true -> false, practice_requests true -> false, profile_erased_at null -> "2026-12-28T23:56:38.16667+00:00"
+  calls ROW GONE call_x00000000000000000000000
+  consent_owners ROW GONE ended40/acct_a00000000000000000000000
+  consent_owners ROW GONE ended40/acct_b00000000000000000000000
+  consent_owners ROW GONE ended31/acct_c00000000000000000000000
+  consent_owners ROW GONE ended31/acct_d00000000000000000000000
+  erase_line 1: line "2026-12-26T23:55:36.189111+00:00" -> "2026-12-26T23:56:37.832526+00:00"
+  friend_requests ROW GONE fr_declined
+  friend_requests ROW GONE fr_pending
+  friendships ended40: warmed_up_at "2026-12-28T23:55:34.383894+00:00" -> null, chat_erased_at null -> "2026-12-28T23:56:37.891814+00:00", consent_generation_a 1 -> 0, consent_generation_b 1 -> 0
+  friendships ended31: warmed_up_at "2026-12-28T23:55:34.383894+00:00" -> null, chat_erased_at null -> "2026-12-28T23:56:37.948833+00:00", consent_generation_a 1 -> 0, consent_generation_b 1 -> 0
+  invitations ROW GONE aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  messages ROW GONE m40
+  messages ROW GONE m31
+  pair_notice ROW GONE ended40/undefined
+  pair_notice ROW GONE ended31/undefined
+server exit 0 log: {"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+{"error":"erase_late"}
