@@ -11,6 +11,7 @@ import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite,
   type Sent } from "./test-receive.js";
 import { gate, loose, stored, suite } from "./test-store.js";
 import { Admission } from "../admission.js";
+import { SignInLine } from "../auth/sign-in-line.js";
 import { RateLimiter } from "../limits.js";
 import { skipDbTests } from "../test-db.js";
 
@@ -260,6 +261,33 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     second!();
     expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id), places.taken,
       preAuth.totalCount - preAuth.idleCount]).toEqual([0, [], 0, 0]);
+  });
+
+  // D-616, F-T-056-845: the save reads the session again, and a refusal there ends the key's place in front too.
+  it.each<[string, string, number, number[]]>([
+    ["suspended", "UPDATE accounts SET status = 'suspended' WHERE id = $1", 403, [1, 0, 2]],
+    ["banned", "UPDATE accounts SET status = 'banned' WHERE id = $1", 403, [1, 0, 2]],
+    ["signed out", "DELETE FROM sessions WHERE account_id = $1", 401, [1, 0, 2]],
+    ["active", "SELECT $1::text", 200, [1, 1, 1]],
+  ])("orders the next request by what the save saw: %s", async (_state, change, status, waiting) => {
+    const { app, port, places, preAuth, occupy } = await server();
+    const entered = vi.spyOn(SignInLine.prototype, "run"), me = await person(), nobody = `yr1_${"B".repeat(43)}`;
+    const to = upload(port, me);
+    await expect.poll(() => places.taken, SIGNED).toBe(1);
+    await suite.pool.query(change, [me.id]);
+    to.write(BODY);
+    expect((await to.answer()).status).toBe(status);
+    const line = entered.mock.contexts[0] as SignInLine, releases = await occupy(preAuth, 2);
+    const ask = (token: string) => app.inject({ method: "GET", url: "/v1/friendships",
+      headers: { authorization: `Bearer ${token}` } }).then((reply) => reply.statusCode);
+    const first = ask(nobody);
+    await expect.poll(() => line.counts()).toEqual([1, 0, 0]);
+    const second = ask(nobody);
+    await expect.poll(() => line.counts()).toEqual([1, 0, 1]);
+    const mine = ask(me.token);
+    await expect.poll(() => line.counts()).toEqual(waiting);
+    releases.forEach((release) => release());
+    expect(await Promise.all([first, second, mine])).toEqual([401, 401, status]);
   });
 
   it("asks an old sum anew once for all who wait", async () => {
