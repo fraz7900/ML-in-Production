@@ -31,12 +31,12 @@ Known: practice calls are not covered (switched off); `F-T-052-906` and `940` al
 
 Finding ids: Opus F-T-052-2080 to 2099, Astra F-T-052-2100 to 2119. Severity, class and cause tag as in `docs/review-protocol.md`: a BLOCKER names the rule and has a saved reproduction, a MAJOR has a broken criterion or documented behaviour and a reproduction; everything else is MINOR. Name the slice of each finding.
 
-**Run** at S7d's head: the two S7 files, `src/email-confirmed-at.test.ts`, the guard tests that read source or tables, typecheck, lint; the S7 files with three other seeds (`S7_SEED=…`). My own full run at that head covers the rest; do not run the whole suite.
+**Run** at S7d's head: the two S7 files, `src/email-confirmed-at.test.ts`, the guard tests that read source or tables, typecheck, lint; the S7 files with three other seeds (`S7_SEED=…`). My own full run at that head is green (4,047 passed, 10 skipped, typecheck and lint ok); do not run the whole suite.
 
 ## Work rules
 - Only in your own folder: `git status --short` first, then `git switch --detach <head>`. No tracked file changes, no commit, push, fetch, install, container. Untracked files you find are not yours. Build the shared package first (`npm run build -w @yaarian/shared`, from `projects/yaarian`).
-- Everything heavy (vitest, typecheck, lint, build, scripts against the database) behind `flock -w 7000 /tmp/yaarian-tests-b.lock`, one at a time; never slot a, never delete the lock file. The queue is long: read first, then few grouped runs.
-- Vitest from `projects/yaarian/services/backend`: `flock -w 7000 /tmp/yaarian-tests-b.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=<yours> ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 --dir src <files>`.
+- Everything heavy (vitest, typecheck, lint, build, scripts against the database) behind `flock -w 7000 /tmp/yaarian-tests-a.lock`, one at a time; this review uses slot a, not b; never delete the lock file. My own full runs use the same slot: read first, then few grouped runs.
+- Vitest from `projects/yaarian/services/backend`: `flock -w 7000 /tmp/yaarian-tests-a.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_TEST_DATABASE=<yours> ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 --dir src <files>`.
 - Database: Opus `yaarian_t052s7o_test`, Astra `yaarian_t052s7a_test` (each with its `_guard_test`), port 5433 only, dropped at the end by full name. Port 5432 is not touched. Scratch at the top of the worktree: Opus `data/t052-s7-o/`, Astra `data/t052-s7-a/`.
 - Faults and probes only by a vitest config in the scratch that changes the source while loading, with a mark that proves it was loaded. A red counts only with its assertion.
 - No heredoc, no variable in a redirect, no `rm`, `mv`, `sed -i`, no `git checkout` of files, never `npx`, no subagents, no `shipctl`, no `paseo`. A refused command is not tried another way: stop that step and say so. Codex: whole scripts in the scratch that I can read, one at a time.
