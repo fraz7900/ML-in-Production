@@ -93,7 +93,9 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () 
   // README, "Used": a closed account that only declined reached nobody.
   it("keeps the mark no for a closed account that only declined", () => story(async (w) => {
     const [A, B] = w.everyone as [Person, Person];
-    await w.request(A, B, "decline");
+    const asked = await w.request(A, B, "decline");
+    expect((await one(w, "SELECT status FROM friend_requests WHERE id = $1", asked?.id ?? ""))?.status,
+      `${w.say()} a request made and declined`).toBe("declined");
     await w.remove(B);
     await w.runOut();
     expect(await one(w, SHELL, B), w.say()).toMatchObject({ used: "no", done: true });
