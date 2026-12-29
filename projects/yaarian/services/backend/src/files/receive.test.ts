@@ -1,9 +1,11 @@
 // T-056 A6: taking a file in. No route of the server uses the receiver yet: these tests bring their own.
-import { MAX_FILE_BYTES } from "@yaarian/shared";
+import type { Socket } from "node:net";
+
+import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
 import { describe, expect, it } from "vitest";
 
-import { person, picture, server, upload, useReceiveSuite, type Sent } from "./test-receive.js";
-import { loose, stored, suite } from "./test-store.js";
+import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Sent } from "./test-receive.js";
+import { gate, loose, stored, suite } from "./test-store.js";
 import { skipDbTests } from "../test-db.js";
 
 const BODY = Buffer.alloc(10, 1);
@@ -21,6 +23,7 @@ async function fill(bytes: number) {
     [id, Math.min(bytes, MAX_FILE_BYTES), `filled${n}`]);
   }
 }
+const FULL_AT = 943_718; // 90 % of 1 MB, rounded down
 // A store of 1 MB. One line's share of it is small, so only the cases about a full store use it.
 const SMALL = { FILES_MAX_TOTAL_MB: 1 };
 
@@ -73,12 +76,217 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     expect(await answerOf(upload(port, await person()))).toBe("503 files_full");
   });
 
+  it("answers 503 when the tries cannot be counted", async () => {
+    const { port } = await server({ config: { REDIS_URL: "redis://127.0.0.1:1" } });
+    expect(await answerOf(upload(port, await person()))).toBe("503 internal");
+  });
+
+  it.each([[false, FULL_AT], [true, 1_048_576]])(
+    "is full for a new key from the byte that does not fit (last tenth: %s)", async (lastTenth, limit) => {
+      await fill(limit - BODY.length);
+      const kind = { ...picture, lastTenth };
+      const me = await person();
+      expect(await answerOf(upload((await server({ kind, config: SMALL })).port, me, { body: BODY }))).toBe("200");
+      await suite.pool.query("DELETE FROM files");
+      await fill(limit - BODY.length + 1);
+      const second = await server({ kind, config: SMALL });
+      // Only the head is sent: the answer comes before any byte of the body.
+      expect(await answerOf(upload(second.port, await person(), { length: BODY.length }))).toBe("503 files_full");
+      expect(second.lines.filter((line) => line.includes('"error":"files_full"')).length).toBeGreaterThan(0);
+    });
+
+  it("lets a known key pass a full store, and answers with its id", async () => {
+    const me = await person();
+    const first = await upload((await server()).port, me, { body: BODY }).answer();
+    await fill(1_000_000);
+    const { port } = await server({ config: SMALL });
+    const again = await upload(port, me, { body: BODY }).answer();
+    expect([again.status, again.body]).toEqual([200, first.body]);
+  });
+
+  it("asks for the sum once for all who wait, and again when it is old", async () => {
+    const { port, held } = await server({ times: { sumMs: 500 } });
+    const sums = () => held.asked.filter((text) => text.includes("sum(size)")).length;
+    held.state.hold = /sum\(size\)/;
+    const phones = [upload(port, await person()), upload(port, await person()), upload(port, await person())];
+    await expect.poll(() => held.asked.filter((text) => text.includes("upload_key")).length).toBe(3);
+    held.open();
+    await expect.poll(sums).toBe(1);
+    phones.forEach((to) => to.leave());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    upload(port, await person());
+    await expect.poll(sums).toBe(2);
+  });
+
+  it("ends the stage with 503 when no connection for files is free in its time", async () => {
+    const { port, files, places } = await server({ filesMax: 1, times: { stageMs: 300 } });
+    const busy = await files.connect();
+    try {
+      expect(await answerOf(upload(port, await person()))).toBe("503 internal");
+    } finally {
+      busy.release();
+    }
+    expect(places.taken).toBe(0);
+  });
+
+  it("keeps 300 strangers off the connections of chat", async () => {
+    const { app, port, foreground } = await server();
+    let taken = 0;
+    foreground.on("acquire", () => { taken++; });
+    const nobody = { id: newOpaqueId("acct"), token: `yr1_${"A".repeat(43)}` };
+    const strangers = Array.from({ length: 300 }, () => upload(port, nobody));
+    const me = await person();
+    const chat = app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
+    const answers = await Promise.all(strangers.map(answerOf));
+    expect(answers.filter((answer) => answer === "401 unauthorized")).toHaveLength(300);
+    expect((await chat).statusCode).toBe(200);
+    // The connections that were taken are the chat request's own.
+    const ofChat = taken;
+    await app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
+    expect(ofChat).toBe(taken - ofChat);
+  });
+
+  it("reads pictures in its own scope only", async () => {
+    const { app } = await server();
+    const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
+      payload: BODY });
+    expect(sent.statusCode).toBe(415);
+  });
+
   it("does not start without a total, or with a kind that names no type", async () => {
     await expect(server({ config: { FILES_MAX_TOTAL_MB: undefined } })).rejects.toThrow("the total for files is wrong");
     const wrong = [[], ["JPEG"], ["image/jpeg; q=1"]].map((types) => ({ ...picture, types }));
     for (const kind of [{ ...loose, name: "trial" }, ...wrong]) {
       await expect(server({ kind })).rejects.toThrow("a kind of file is wrong");
     }
+  });
+});
+
+describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", () => {
+  useReceiveSuite();
+
+  it("closes a refused request while its body still comes, and keeps none of it", async () => {
+    const { app, port } = await server();
+    let read = 0;
+    app.server.on("connection", (socket) => socket.once("close", () => { read = socket.bytesRead; }));
+    const to = upload(port, undefined, { length: 100_000, headers: { "content-type": "image/png" } });
+    const sending = trickle(to, 100_000, 20_000);
+    const reply = await to.answer();
+    expect([reply.status, reply.head.includes("connection: close")]).toEqual([415, true]);
+    expect(await to.closed - reply.at).toBeLessThan(1_500);
+    await sending;
+    await expect.poll(() => read).toBeGreaterThan(0);
+    expect(read).toBeLessThan(40_000);
+  });
+
+  it.each([["just above the speed", 23_000, "200"], ["at half the speed", 10_000, "408 bad_request"]])(
+    "judges a body %s", async (_name, perSecond, expected) => {
+      const { port, places } = await server({ times: FAST });
+      const to = upload(port, await person(), { length: 30_000 });
+      void trickle(to, 30_000, perSecond);
+      expect(await answerOf(to)).toBe(expected);
+      await expect.poll(() => places.taken).toBe(0);
+    });
+
+  it("counts what came with the head", async () => {
+    const { port } = await server({ times: FAST });
+    const to = upload(port, await person(), { body: Buffer.alloc(12_000, 1), length: 14_000 });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    to.write(Buffer.alloc(2_000, 1));
+    expect(await answerOf(to)).toBe("200");
+  });
+
+  it("counts this body and not the connection: a body that stops is cut after the first seconds", async () => {
+    const { port, places } = await server({ times: FAST });
+    const to = upload(port, await person(), { body: Buffer.alloc(40_000, 1) });
+    expect(await answerOf(to)).toBe("200");
+    const started = performance.now();
+    upload(port, await person(), { length: 30_000, on: to });
+    const reply = await to.answer();
+    expect([reply.status, reply.head.includes("connection: close")]).toEqual([408, true]);
+    expect(reply.at - started).toBeGreaterThan(300);
+    expect(reply.at - started).toBeLessThan(1_200);
+    await to.closed;
+    expect(places.taken).toBe(0);
+  });
+
+  it("frees the place and cuts when the refusal waits behind an answer that is not read", async () => {
+    const { app, port, places } = await server({ times: FAST });
+    let line: Socket | undefined;
+    app.server.on("connection", (socket) => { line = socket; });
+    const to = phone(port);
+    to.socket.pause();
+    const who = await person();
+    // One write: a request of another route with a large answer, then the head of an upload whose body never comes.
+    to.socket.cork();
+    to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
+    upload(port, who, { length: 30_000, on: to });
+    to.socket.uncork();
+    await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
+    await expect.poll(() => line!.destroyed, { timeout: 1_500 }).toBe(true);
+    to.leave();
+  });
+});
+
+describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
+  useReceiveSuite();
+
+  it("holds one for a person and four for all, from the head until the work has ended", async () => {
+    const { port, places } = await server();
+    const me = await person();
+    const first = upload(port, me);
+    await expect.poll(() => places.taken).toBe(1);
+    expect(await answerOf(upload(port, me))).toBe("503 internal");
+    const others = [upload(port, await person()), upload(port, await person())];
+    await expect.poll(() => places.taken).toBe(3);
+    // Two at once for the last one.
+    const two = [upload(port, await person()), upload(port, await person())];
+    expect(await Promise.race(two.map(answerOf))).toBe("503 internal");
+    expect(places.taken).toBe(4);
+    expect(await answerOf(upload(port, await person()))).toBe("503 internal");
+    // Gone during the body.
+    [first, ...others, ...two].forEach((to) => to.leave());
+    await expect.poll(() => places.taken).toBe(0);
+  });
+
+  it("takes none for a phone that left while the stage still asked", async () => {
+    const { port, places, held } = await server();
+    held.state.hold = /sum\(size\)/;
+    const to = upload(port, await person());
+    await held.reached;
+    to.leave();
+    held.open();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(places.taken).toBe(0);
+  });
+
+  it("frees none for a phone that left just after the last question", async () => {
+    const { port, places, held } = await server();
+    held.state.hold = /sum\(size\)/;
+    const to = upload(port, await person());
+    await held.reached;
+    held.open();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    to.leave();
+    // Not polled: none is taken yet either way. A place that is taken late, and kept, shows only afterwards.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(places.taken).toBe(0);
+  });
+
+  it("keeps the place of a phone that left during the save, until the save has settled", async () => {
+    const reached = gate(), go = gate();
+    const { port, places } = await server({ kind: { ...picture,
+      use: async () => { reached.open(); await go.opened; } } });
+    const me = await person();
+    const to = upload(port, me, { body: BODY });
+    await reached.opened;
+    to.leave();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect([places.taken, await answerOf(upload(port, me))]).toEqual([1, "503 internal"]);
+    go.open();
+    await expect.poll(() => places.taken).toBe(0);
+    expect((await stored()).files).toBe(1);
   });
 
   it("frees the place after a throw", async () => {
