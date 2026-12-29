@@ -5,7 +5,7 @@ import { newOpaqueId } from "@yaarian/shared";
 import type { Pool, PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { lockMembership, one, transact } from "../db.js";
+import { lockAccountForStatus, lockMembership, one, transact } from "../db.js";
 import { checkedFriendship } from "../friends.js";
 import { HttpError } from "../http.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -209,6 +209,20 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     } };
     expect(await outcome(() => save(p, storeOn(suite.pool, twice)))).toMatch(/^fil_/);
     expect(block).toBe("55P03");
+  });
+
+  it("takes no key of the others when a kind names two of them", async () => {
+    const p = await people(), q = await people(), held = gate(), go = gate();
+    const holding = transact(suite.pool, async (db) => {
+      await lockAccountForStatus(db, q.me);
+      held.open();
+      await go.opened;
+    });
+    await held.opened;
+    await signOut(p);
+    const three: Kind = { ...trial, parties: async () => [p.me, p.friend, q.me] };
+    expect(await outcome(() => save(p, storeOn(suite.pool, three))).finally(go.open)).toBe("401 unauthorized");
+    await holding;
   });
 
   it("sees the people change also when a kind hands out one array that it changes", async () => {
