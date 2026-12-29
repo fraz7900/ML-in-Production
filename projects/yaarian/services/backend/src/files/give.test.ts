@@ -9,6 +9,7 @@ import type { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
+import { RateLimiter } from "../limits.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import type { ServedKind } from "./kinds.js";
 
@@ -114,10 +115,10 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   }
   const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
   // A connection that asks and reads nothing.
-  function deaf(who: Person, ...ids: string[]) {
+  function deaf(...asks: [Person, string][]) {
     const socket = connect(port, "127.0.0.1").on("error", () => {});
     socket.pause();
-    socket.write(ids.map((id) => `GET /v1/files/${id} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${who.token}\r\n\r\n`).join(""));
+    socket.write(asks.map(([who, path]) => `GET /v1/${path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${who.token}\r\n\r\n`).join(""));
     return socket;
   }
   // Both of a person's places are free: two new questions reach the database together.
@@ -267,11 +268,34 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
 
   it("gives the connection of the database back before the bytes go out", async () => {
     const me = await person(), id = await file(me, [me], randomBytes(LARGEST));
-    const socket = deaf(me, ...Array<string>(12).fill(id));
+    const socket = deaf(...Array<[Person, string]>(12).fill([me, `files/${id}`]));
     await new Promise((resolve) => setTimeout(resolve, 1_000));
     expect([files.totalCount > 0, files.totalCount - files.idleCount, files.waitingCount]).toEqual([true, 0, 0]);
     socket.destroy();
     await bothPlacesFree(me, id);
+  });
+
+  it("ends an answer without a file too, also one that waits behind another route's", async () => {
+    const [me, other] = [await person(), await person()], id = await file(me);
+    // The answer in front never comes, so nothing behind it can go out.
+    const stuck = gate(), check = RateLimiter.prototype.check;
+    vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, name, subject) {
+      if (name === "discovery") await stuck.opened;
+      return check.call(this, name, subject);
+    });
+    const statements = vi.spyOn(files, "query"), missing = `files/${newOpaqueId("fil")}`;
+    const socket = deaf([other, "discovery"], [me, missing], [me, missing]);
+    try {
+      await expect.poll(() => statements.mock.calls.length).toBe(2);
+      expect(await status(me, id)).toBe(503); // the two 404s hold both places
+      socket.resume();
+      await expect.poll(() => socket.destroyed, { timeout: 3_000 }).toBe(true);
+      statements.mockRestore();
+      await bothPlacesFree(me, id);
+    } finally {
+      socket.destroy();
+      stuck.open();
+    }
   });
 
   it("says nothing of the database's error", async () => {
