@@ -93,17 +93,44 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   }, 20_000);
 
   // The clock of the save stands and only the test moves it, so the limit is exact on every computer.
-  it.each([["connection", 1_000, 1, ONE], ["connection", 480, 1, NOTHING], ["second ask", 1_500, 2, NOTHING],
-    ["second ask", 480, 1, NOTHING]] as const)("judges the %s with %i ms left", async (what, left, asks, kept) => {
+  it.each([["connection", 1_000, 1, ONE], ["connection", 500, 1, ONE], ["connection", 499, 1, NOTHING],
+    ["connection", 480, 1, NOTHING], ["second ask", 1_500, 2, NOTHING], ["second ask", 500, 2, NOTHING],
+    ["second ask", 499, 1, NOTHING], ["second ask", 480, 1, NOTHING]] as const)(
+    "judges the %s with %i ms left", async (what, left, asks, kept) => {
     const p = await people(), clock = vi.spyOn(performance, "now").mockReturnValue(0);
     const move = () => clock.mockReturnValue(5_000 - left);
     const first = what === "connection" ? suite.pool : at([/INSERT INTO files/, async () => (move(), { rowCount: 0 })]);
-    let asked = 0;
-    const connect = () => { if (what === "connection") move(); return (asked++ ? suite.pool : first).connect(); };
+    let asked = 0, sent: unknown[] = [];
+    const connect = async () => {
+      if (what === "connection") move();
+      const client = await (asked++ ? suite.pool : first).connect();
+      if (what === "connection") sent = vi.spyOn(client, "query").mock.calls;
+      return client;
+    };
     expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool))))
       .toMatch(kept === ONE ? /^fil_/ : /^503 internal$/);
-    expect([asked, await stored(), suite.pool.idleCount]).toEqual([asks, kept, suite.pool.totalCount]);
+    // Read now: the look at what is stored takes this connection from the pool again.
+    const ran = sent.length > 0;
+    expect([asked,await stored(), suite.pool.idleCount]).toEqual([asks, kept, suite.pool.totalCount]);
+    // A connection that is refused goes back with no statement run on it (F-T-056-461).
+    if (what === "connection") expect(ran).toBe(kept === ONE);
   });
+
+  // The first attempt loses for real, at a key with other content: 409 says that the second connection was used.
+  it.each([[500, "409 conflict"], [499, "503 internal"]] as const)(
+    "judges the second connection that comes with %i ms left by the same limit", async (left, said) => {
+      const p = await people(), clock = vi.spyOn(performance, "now").mockReturnValue(0);
+      const losing = at([/INSERT INTO files/, async (run) => {
+        await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
+          INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, repeat('0', 64), $5)`,
+        [newOpaqueId("fil"), CONTENT, p.me, KEY, CONTENT.length]);
+        return run();
+      }]);
+      let asked = 0;
+      const connect = () => asked++ ? (clock.mockReturnValue(5_000 - left), suite.pool.connect()) : losing.connect();
+      expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool)))).toBe(said);
+      expect([asked, suite.pool.idleCount]).toEqual([2, suite.pool.totalCount]);
+    });
 
   it("ends after 5 s in all", async () => {
     const p = await people();
@@ -115,7 +142,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await stored()).toEqual(NOTHING);
   }, 20_000);
 
-  it.each([["2.5 s", 2_500, 2], ["4.7 s", 4_700, 1]] as const)(
+  it.each([["2.5 s", 2_500, 2], ["4.55 s", 4_550, 1]] as const)(
     "holds the 5 s over both attempts: the first takes %s", async (_, first, asks) => {
       const p = await people();
       await save(p);
