@@ -7799,3 +7799,10 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Slices take, store and store-tests have used the one narrow pass of D-605. A MAJOR that is still open there becomes question 86.
 - Fresh reviewers on the difference: Opus (claude4) and Astra (codex-academic), brief data/mvp/t056-a3-r3-review-brief.md. My own full run at the top is going on.
 - dcg code 922264 (the builder): a loop with a redirect to a variable path; nothing ran. It then ran each step as its own command with the file name written out, which is the safe form that dcg itself names. No git command had been the reason of the block. dcg code 309368 (the orchestrator, earlier today): also a redirect to a variable path, not run again.
+
+### T-056 A3, A3b, A3c: my full run green, Opus PASS for all five slices (2026-12-28, logged after 21:18 EST)
+
+- My full run at the top b93657d8ffc4041bf0e1aeedf30c4afc1000bd70: 3,948 passed, 10 skipped, none failed; typecheck and lint ok.
+- Opus (claude4) on the difference: PASS for take, store, store-tests, A3b and A3c; every finding of this pass is repaired. Two new MINOR in A3b: F-T-056-430 (when saying the word about the nearly full store fails, a file that was saved is answered with 503; the same request once more gives its id) and 431 (the new test of the 72 hours can turn red on a very slow computer). Both go to the next slice that touches the store (A6).
+- The Astra review of the same five slices is still at work.
+- dcg code 103729 (the Opus reviewer): an inline script whose only effect was an edit of its own scratch file; the same edit was made with the Edit tool (D-583).
