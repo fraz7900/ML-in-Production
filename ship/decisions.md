@@ -7939,3 +7939,9 @@ Note (2026-12-29, 01:21 EST, orchestrator): T-056 A6 round 2, Opus: PASS for A6p
 - If a last look after a) still ends in FAIL, there is no further repair: the question goes to the user.
 
 Note (2026-12-29, orchestrator): refused by dcg, not run and not worked around: codes 747403 and 044916 (builder of T-056 signin-gone, output redirects into its own scratch) and 099743 (builder of T-056 J3, a heredoc into a file in its own scratch).
+
+## D-618 (2026-12-29): question 91 = a: one closing repair of the big erasing test (settles D-617)
+- Question and options as in D-617.
+- Answered by the operator session under the human's standing instruction of 2026-12-27 (D-593), not a new word of the human: "Question 91 = a: one closing repair, tests only, exactly the three points plus the one small check, then a fresh Opus and a fresh Codex look at the changed lines."
+- From the same answer: "if that look still ends in FAIL there is no further repair and it goes to the user. If the repair turns out to need product code or goes well beyond the brief, stop and ask again."
+- Changes: T-052 E6 S7 (F-T-052-2190, 2191, 2165, 2194), brief data/s7-fix3-brief.md, the same builder (Sonnet 5.6, medium). `ERASING=all` stays off everywhere. This is the tenth answer of the batch under D-593.
