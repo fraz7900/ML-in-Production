@@ -33,14 +33,15 @@ export async function person({ profile = true, status = "active" } = {}) {
 }
 export type Person = Awaited<ReturnType<typeof person>>;
 
-// The files pool, watched: each question is counted, and one that matches `hold` waits for `open`.
+// The files pool, watched: each question is counted, and one that matches `hold` is answered only after `open`.
 function watched(real: Pool) {
   const asked: string[] = [], reached = gate(), go = gate();
   const state = { hold: undefined as RegExp | undefined };
   const query = async (text: string, values?: unknown[]) => {
     asked.push(text);
+    const result = await real.query(text, values);
     if (state.hold?.test(text)) { reached.open(); await go.opened; }
-    return real.query(text, values);
+    return result;
   };
   const pool = { query, connect: () => real.connect(), on: real.on.bind(real) } as unknown as Pool;
   return { pool, asked, state, reached: reached.opened, open: go.open };
