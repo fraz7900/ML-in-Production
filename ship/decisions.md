@@ -8042,3 +8042,9 @@ Note (2026-12-29, orchestrator): agent/T-056-line-small at eb122b0137e88699c2e2b
 Note (2026-12-29, orchestrator): agent/T-056-line-small is finished at eb122b0137e88699c2e2b33c3790f67e40c90f44: both reviews PASS and the orchestrator's full run green (4,148 passed, 10 skipped, typecheck and lint clean). It waits for GitHub's checks like the other finished parts.
 
 Note (2026-12-29, orchestrator): all finished parts together with agent/T-056-line-small in the merge order (local commit 17bfdd8b49d72172f675ddaaa77c343d44e86781, the expected end state of main): 4,365 passed, 10 skipped, typecheck and lint clean.
+
+## D-627 (2026-12-29): answer to question 92 (D-620): a, one more small repair of the big erasing test (T-052 S7)
+
+- Answered by: the user personally, relayed by the operator session on 2026-12-29. The operator asked "Which should the orchestrator do for question 92: a, b or c?"; the user's words: "Go with a."
+- Scope as relayed: one more small repair, tests only (the test stops as soon as two queries run at once on one connection), then a fresh Opus and a fresh Astra look at the changed lines. It covers that only; it is not a yes to merging anything with a FAIL.
+- Changes: F-T-052-2190 = 2200 (S7a) and, as named in the question, the one-line repair of F-T-052-2201 (S7b); brief data/s7-fix4-brief.md; the same builder (Sonnet at medium). ERASING stays off until S6b2b and S7 are merged. If this look also ends with a BLOCKER or MAJOR, there is no further repair and it goes to the user.
