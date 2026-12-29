@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "30fa07eedb6ae9ce9f07f4e55ec1f884d13ab245",
+  "base": "615dd74bed5e626b77400559e57947710dbc1fdf",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "c3c78c3e-5214-4634-8179-db5f2f37a810"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T06:21:45.491497+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-501",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 395,
+      "title": "Which refusals close, and that nothing is collected after a 408, was held by no test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 156,
+      "title": "The listeners `gone` and the check `held` do nothing that could be seen",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "kept by the orchestrator in the repair brief; no D-number given"
+    },
+    {
+      "id": "F-T-056-525",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 339,
+      "title": "Full-store test passed without a notice",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-526",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "accepted",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 149,
+      "title": "Disconnect checks miss transient grants",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "accepted without a test, as the review brief allows"
+    },
+    {
+      "id": "F-T-056-622",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 257,
+      "title": "With the new `watched` an older test no longer sees a phone that left while the stage asked",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
