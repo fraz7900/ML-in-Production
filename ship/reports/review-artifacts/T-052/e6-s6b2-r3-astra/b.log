@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says for a server with nothing to do exactly these lines 72ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 667ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup 124ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning 122ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook 124ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588) 1759ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live 125ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet 119ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead 112ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind 73ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a chat late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 203ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 127ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 242ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 230ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 183ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late 153ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a accepted call that young room work holds in late=1 93ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a declined call that young room work holds in late=0 75ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many 72ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588) 1787ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is 92ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 140ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing 59ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 2ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing 81ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 566ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 446ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 1081ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 417ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500 2539ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 396ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 840ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 2364ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 4133ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 889ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1689ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 691ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3166ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads with JIT off 64ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 743ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time 560ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 364ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time 553ms
+ ✓ src/talk/readme.test.ts > names the legal and age work, and last the user's own yes, before practice calls go on (D-276) 1ms
+ ✓ src/talk/readme.test.ts > the SQL of the README (requires compose) > switches the kind on and off, bars a person also over an old bar, lifts it, and counts running calls 7ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads 463ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in erase_failed alone when its connection is cut as it reads 455ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a active person, until null, why null 54ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until 2027-01-02T03:04:05.000Z, why review 9ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why adults_only 7ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why harassment 6ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why null 7ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why null 6ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > answers 401 without a sign-in and to a closed account, also one closed while it was asking 10ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > limits how often it is asked, each account for itself 59ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 2020-01-01T00:00:00.000Z, the edge of what is stored 7ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 9999-12-31T23:59:59.999Z, the edge of what is stored 5ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241) 1ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status 81ms
+ ✓ src/settings-list.test.ts > the README's list of settings > names every setting the server reads, once, and no other 8ms
+ ✓ src/settings-list.test.ts > the README's list of settings > gives the defaults that development has 5ms
+ ✓ src/settings-list.test.ts > the README's list of settings > knows every word the start can say, and no other 1ms
+ ✓ src/settings-list.test.ts > the README's list of settings > has a block for the first outside test that starts with no missing setting and no warning 4ms
+ ✓ src/settings-list.test.ts > the README's list of settings > refuses a placeholder where a secret or a key goes, however long it is 33ms
+ ✓ src/settings-list.test.ts > the README's list of settings > accepts good secrets that contain angle brackets 4ms
+ ✓ src/settings-list.test.ts > the README's list of settings > warns of a tester's app that can never be too old, and of calls without the webhook 4ms
+ ✓ src/settings-list.test.ts > the README's list of settings > prints a full commit id and nothing else that is in the variable 0ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 373ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 887ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat 2245ms
+
+ Test Files  7 passed (7)
+      Tests  70 passed (70)
+   Start at  19:05:20
+   Duration  20.76s (tests 94%, import 4%, transform 2%)
+

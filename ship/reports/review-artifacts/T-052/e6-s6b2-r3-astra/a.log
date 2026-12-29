@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says for a server with nothing to do exactly these lines 77ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 630ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup 138ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning 123ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook 128ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live 125ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet 112ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead 99ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind 65ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a chat late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 167ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 2916ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 118ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 194ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 169ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 477ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 169ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late 142ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a accepted call that young room work holds in late=1 71ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a declined call that young room work holds in late=0 76ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many 86ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is 107ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 138ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing 62ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing 81ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1432ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 392ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 478ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 452ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500 2561ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 4090ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3102ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads with JIT off 51ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time 546ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time 555ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads 410ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in erase_failed alone when its connection is cut as it reads 458ms
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  19:00:16
+   Duration  17.25s (tests 91%, transform 6%, import 4%)
+

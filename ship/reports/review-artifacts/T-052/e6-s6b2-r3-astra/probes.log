@@ -1,0 +1,617 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/app-wiring.test.ts
+LOADED allReject app-wiring.test.ts
+
+stdout | src/safety/erase/app-wiring.test.ts
+LOADED allOff app-wiring.test.ts
+
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+LOADED CHILD allOff
+erase mode off
+{"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+
+
+ × |allOff| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 1729ms
+   → expected 'LOADED CHILD allOff\nerase mode off\n…' to contain 'erase mode all\n'
+stdout | src/safety/erase/report.test.ts
+LOADED bounds report.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > Before the move on a 12-hour-old backup
+12h restore clock=2026-12-29T00:32:00.946Z line=2026-12-26T12:32:00.935Z would_move_hours=12.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none {
+  code: 0,
+  lines: [
+    'due_chats=0 due_messages=0',
+    'line=2026-12-26T12:32:00.935Z counted_to=2026-12-27T00:32:00.992Z waiting_for_clock=false',
+    'erasing=off',
+    'kind=requests rows=0',
+    'kind=consents pairs=0 rows=0',
+    'kind=calls calls=0 participants=0 held=0 waiting_for_room=0',
+    'kind=profiles accounts=0',
+    'kind=friendships rows=0 after_the_others=0',
+    'kind=finished accounts=0 after_the_others=0'
+  ]
+}
+
+ × |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > Before the move on a 12-hour-old backup 233ms
+   → expected 'due_chats=0 due_messages=0' to contain 'reason=clock_ahead'
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+before {
+  code: 1,
+  lines: [
+    'status=erase_waits_for_clock reason=clock_ahead now=nothing',
+    'after_go_on:',
+    'due_chats=1 due_messages=601',
+    'line=2026-12-25T00:32:01.404Z counted_to=2026-12-27T00:32:01.418Z waiting_for_clock=true',
+    'erasing=all',
+    'kind=requests rows=0',
+    'kind=consents pairs=1 rows=605',
+    'kind=calls calls=601 participants=0 held=0 waiting_for_room=0',
+    'kind=profiles accounts=0',
+    'kind=friendships rows=0 after_the_others=0',
+    'kind=finished accounts=0 after_the_others=0'
+  ]
+}
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+status=ok before=2026-12-25T00:32:01.404Z after=2026-12-27T00:32:01.462Z would_move_hours=48.0
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+after one unmodified tick 927.44103 { m: 0, c: 0, o: 0 } [ 'erase_late' ] [
+  'due_chats=0 due_messages=0',
+  'line=2026-12-27T00:32:01.467Z counted_to=2026-12-27T00:32:02.404Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=0 rows=0',
+  'kind=calls calls=0 participants=0 held=0 waiting_for_room=0',
+  'kind=profiles accounts=0',
+  'kind=friendships rows=0 after_the_others=0',
+  'kind=finished accounts=0 after_the_others=0'
+]
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+line wait total ms 10290.486434999999 [ 'erase_late' ]
+
+ × |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line 11627ms
+   → m: expected 601 to be less than or equal to 500
+   → c: expected 601 to be less than or equal to 500
+   → o: expected 601 to be less than or equal to 500
+   → expected 10290.727964 to be less than or equal to 10000
+stdout | src/safety/erase/report.test.ts
+LOADED cap report.ts
+
+stdout | src/safety/erase/report.test.ts
+LOADED cap report.test.ts
+
+ × |cap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500 97ms
+   → expected 500 to be 501 // Object.is equality
+stdout | src/safety/erase/f6b.test.ts
+LOADED deployedReject f6b.test.ts
+
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+LOADED CHILD allReject
+startup_failed
+
+
+ × |allReject| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 20021ms
+   → expected 'LOADED CHILD allReject\nstartup_faile…' to contain '{"commit":'
+stdout | src/safety/erase/report.test.ts
+LOADED gap report.test.ts
+
+stdout | src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588)
+LOADED CHILD deployedReject
+
+
+ ✓ |deployedReject| src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING, and takes off and all (588) 1847ms
+stdout | src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588)
+LOADED CHILD deployedReject
+
+
+ ✓ |deployedReject| src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING, and takes off and all (588) 1542ms
+stdout | src/safety/erase/f6d.test.ts
+LOADED guard39 report.ts
+
+stdout | src/safety/erase/f6d.test.ts
+LOADED guard39 f6d.test.ts
+
+ × |guard39| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 541ms
+   → expected 'clock=2026-12-29T00:32:20.296Z line=2…' to match / due=0 late=0 .* oldest_hours=none$/
+stdout | src/safety/erase/report.test.ts
+LOADED movingCheck report.ts
+
+stdout | src/safety/erase/report.test.ts
+LOADED movingCheck report.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+{ ahead: 2, early: true } [
+  'clock=2026-12-29T00:32:19.653Z line=2026-12-27T00:32:17.325Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+  'erasing=off',
+  'kind=requests due=1 late=0 oldest_hours=60.0',
+  'kind=consents due=1 late=1 oldest_hours=60.0',
+  'kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=60.0',
+  'kind=profiles due=0 oldest_hours=none'
+]
+
+ × |gap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 6417ms
+   → expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+{ ahead: 2, early: true } [
+  'clock=2026-12-29T00:32:21.611Z line=2026-12-27T00:32:21.590Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+  'erasing=off',
+  'kind=requests due=1 late=0 oldest_hours=60.0',
+  'kind=consents due=1 late=0 oldest_hours=60.0',
+  'kind=calls due=1 late=0 waiting_for_room=0 oldest_hours=60.0',
+  'kind=profiles due=0 oldest_hours=none'
+]
+
+ × |movingCheck| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 4109ms
+   → expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+stdout | src/safety/erase/report.test.ts
+LOADED movingDry report.ts
+
+stdout | src/safety/erase/report.test.ts
+LOADED movingDry report.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 2, early: true } [
+  'due_chats=1 due_messages=1',
+  'line=2026-12-27T00:32:23.743Z counted_to=2026-12-27T00:32:26.067Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=1 rows=3',
+  'kind=calls calls=1 participants=0 held=0 waiting_for_room=0'
+]
+
+ × |gap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 5427ms
+   → expected [ 1, 1, 1, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+stdout | src/safety/erase/app-wiring.test.ts
+LOADED offChats app-wiring.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 2, early: true } [
+  'due_chats=0 due_messages=0',
+  'line=2026-12-27T00:32:27.402Z counted_to=2026-12-27T00:32:27.435Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=0 rows=0',
+  'kind=calls calls=1 participants=0 held=0 waiting_for_room=0'
+]
+
+ × |movingDry| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3094ms
+   → expected [ +0, +0, +0, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+stdout | src/safety/erase/report.test.ts
+LOADED restore report.test.ts
+
+stdout | src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup
+before staff { era: 1, consents: 1, messages: 1, reports: 2, restored: false }
+
+stdout | src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup
+staff [ 'list', 'open_report', 'preserve' ] { era: 1, consents: 1, messages: 1, reports: 2, restored: true }
+
+stdout | src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+LOADED CHILD offChats
+erase mode chats
+{"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+{"error":"erase_late"}
+
+
+ × |offChats| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat 2289ms
+   → expected [ 1, +0 ] to deeply equal [ 1, 1 ]
+stdout | src/safety/erase/report.test.ts
+LOADED retry report.test.ts
+
+stdout | src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup
+[ 'check' ] 1 clock=2026-12-29T00:32:33.081Z line=2026-12-25T00:32:31.687Z would_move_hours=48.0 due=0 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=80.0
+erasing=off
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=1 oldest_hours=80.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=late
+ 
+[ 'dry-run' ] 1 status=erase_waits_for_clock reason=clock_ahead now=nothing
+after_go_on:
+due_chats=1 due_messages=1
+line=2026-12-25T00:32:31.687Z counted_to=2026-12-27T00:32:33.304Z waiting_for_clock=true
+erasing=off
+kind=requests rows=0
+kind=consents pairs=1 rows=4
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+ 
+[ 'go-on' ] 0 status=preview clock=2026-12-29T00:32:33.495Z line=2026-12-25T00:32:31.687Z would_move_hours=48.0 hint=pass --yes to move
+ 
+[ 'go-on', '--yes' ] 0 status=ok before=2026-12-25T00:32:31.687Z after=2026-12-27T00:32:33.672Z would_move_hours=48.0
+ 
+[ 'dry-run' ] 0 due_chats=1 due_messages=1
+line=2026-12-27T00:32:33.672Z counted_to=2026-12-27T00:32:33.870Z waiting_for_clock=false
+erasing=off
+kind=requests rows=0
+kind=consents pairs=1 rows=4
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+ 
+
+stdout | src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup
+after offline commands { era: 1, consents: 1, messages: 1, reports: 2, restored: true }
+
+stdout | src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup
+off after maintenance { era: 19, consents: 0, messages: 1, reports: 1, restored: true }
+
+ ✓ |restore| src/safety/erase/report.test.ts > offline restore > reconcile a lost preservation first, then CLI, then ordinary off startup 3762ms
+stdout | src/safety/erase/report.test.ts
+LOADED singleRemainder report.ts
+
+stdout | src/safety/erase/report.test.ts
+LOADED singleRemainder report.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+{ ahead: 2, early: false } [
+  'clock=2026-12-29T00:32:36.170Z line=2026-12-27T00:32:33.845Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+  'erasing=off',
+  'kind=requests due=1 late=0 oldest_hours=60.0',
+  'kind=consents due=1 late=1 oldest_hours=60.0',
+  'kind=calls due=1 late=1 waiting_for_room=0 oldest_hours=60.0',
+  'kind=profiles due=0 oldest_hours=none'
+]
+
+ × |singleRemainder| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500 3068ms
+   → expected 2 to be 1 // Object.is equality
+stdout | src/safety/erase/report.test.ts
+LOADED slowObserver report.ts
+
+stdout | src/safety/erase/report.test.ts
+LOADED slowObserver report.test.ts
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+{ ahead: 4, early: true } [
+  'clock=2026-12-29T00:32:37.889Z line=2026-12-27T00:32:33.845Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=60.0',
+  'erasing=off',
+  'kind=requests due=1 late=0 oldest_hours=60.0',
+  'kind=consents due=1 late=0 oldest_hours=60.0',
+  'kind=calls due=1 late=0 waiting_for_room=0 oldest_hours=60.0',
+  'kind=profiles due=0 oldest_hours=none'
+]
+
+ ✓ |retry| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 10112ms
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 2, early: false } [
+  'due_chats=0 due_messages=0',
+  'line=2026-12-27T00:32:41.377Z counted_to=2026-12-27T00:32:41.412Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=0 rows=0',
+  'kind=calls calls=1 participants=0 held=0 waiting_for_room=0'
+]
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 2, early: false } [
+  'due_chats=1 due_messages=1',
+  'line=2026-12-27T00:32:43.958Z counted_to=2026-12-27T00:32:46.282Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=1 rows=3',
+  'kind=calls calls=1 participants=0 held=0 waiting_for_room=0'
+]
+
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 4, early: true } [
+  'due_chats=0 due_messages=0',
+  'line=2026-12-27T00:32:41.377Z counted_to=2026-12-27T00:32:44.446Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=0 rows=0',
+  'kind=calls calls=0 participants=0 held=0 waiting_for_room=0'
+]
+
+ ✓ |slowObserver| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8142ms
+stdout | src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+{ ahead: 4, early: true } [
+  'due_chats=0 due_messages=0',
+  'line=2026-12-27T00:32:43.958Z counted_to=2026-12-27T00:32:47.019Z waiting_for_clock=false',
+  'erasing=off',
+  'kind=requests rows=0',
+  'kind=consents pairs=0 rows=0',
+  'kind=calls calls=0 participants=0 held=0 waiting_for_room=0'
+]
+
+ ✓ |retry| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8179ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > Before the move on a 12-hour-old backup
+AssertionError: expected 'due_chats=0 due_messages=0' to contain 'reason=clock_ahead'
+
+Expected: "reason=clock_ahead"
+Received: "due_chats=0 due_messages=0"
+
+ ❯ src/safety/erase/report.test.ts:528:23
+    522|     }
+    523|   });
+    524| });
+       |    ^
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+AssertionError: m: expected 601 to be less than or equal to 500
+ ❯ src/safety/erase/report.test.ts:554:58
+    522|     }
+    523|   });
+    524| });
+       |    ^
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+AssertionError: c: expected 601 to be less than or equal to 500
+ ❯ src/safety/erase/report.test.ts:554:58
+    522|     }
+    523|   });
+    524| });
+       |    ^
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+AssertionError: o: expected 601 to be less than or equal to 500
+ ❯ src/safety/erase/report.test.ts:554:58
+    522|     }
+    523|   });
+    524| });
+       |    ^
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  |bounds| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > README turn bounds with a single pair and a blocked line
+AssertionError: expected 10290.727964 to be less than or equal to 10000
+ ❯ src/safety/erase/report.test.ts:566:40
+    522|     }
+    523|   });
+    524| });
+       |    ^
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  |gap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+
+- Expected
++ Received
+
+  [
+-   "0",
++   "1",
+    "0",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:446:32
+    444|         [ahead + 1]);
+    445|     }, 1, () => { texts.length = 0; return erase("check", {}, pool); }…
+    446|     expect(late(across.lines)).toEqual(["0", "0"]);
+       |                                ^
+    447|     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); //…
+    448|     // F-T-052-2000: nor now(), which is the start of the transaction …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  |gap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
+-   0,
+-   0,
++   1,
++   1,
++   1,
++   1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:463:28
+    461|       "UPDATE friendships SET removed_at = now() - interval '48 hours'…
+    462|     0, () => erase("dry-run"));
+    463|     expect(counts(across)).toEqual([0, 0, 0, 0]);
+       |                            ^
+    464|     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // t…
+    465|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  |movingCheck| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ '1', '0' ] to deeply equal [ '0', '0' ]
+
+- Expected
++ Received
+
+  [
+-   "0",
++   "1",
+    "0",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:446:32
+    444|         [ahead + 1]);
+    445|     }, 1, () => { texts.length = 0; return erase("check", {}, pool); }…
+    446|     expect(late(across.lines)).toEqual(["0", "0"]);
+       |                                ^
+    447|     expect(late((await erase("check")).lines)).toEqual(["1", "1"]); //…
+    448|     // F-T-052-2000: nor now(), which is the start of the transaction …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  |movingDry| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: expected [ +0, +0, +0, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+    0,
+    0,
+-   0,
++   1,
+  ]
+
+ ❯ src/safety/erase/report.test.ts:463:28
+    461|       "UPDATE friendships SET removed_at = now() - interval '48 hours'…
+    462|     0, () => erase("dry-run"));
+    463|     expect(counts(across)).toEqual([0, 0, 0, 0]);
+       |                            ^
+    464|     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // t…
+    465|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  |guard39| src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+AssertionError: expected 'clock=2026-12-29T00:32:20.296Z line=2…' to match / due=0 late=0 .* oldest_hours=none$/
+
+- Expected:
+/ due=0 late=0 .* oldest_hours=none$/
+
++ Received:
+"clock=2026-12-29T00:32:20.296Z line=2026-12-27T18:32:20.293Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=40.0"
+
+ ❯ src/safety/erase/f6d.test.ts:526:27
+    524|       expect(checkOut.join("\n")).toMatch(/oldest_hours=none/);
+    525|       // F-T-052-2043: other lines say these words too, so the line of…
+    526|       expect(checkOut[0]).toMatch(/ due=0 late=0 .* oldest_hours=none$…
+       |                           ^
+    527|
+    528|       const dryOut: string[] = [];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  |cap| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500
+AssertionError: expected 500 to be 501 // Object.is equality
+
+- Expected
++ Received
+
+- 501
++ 500
+
+ ❯ src/safety/erase/report.test.ts:386:29
+    384|     const left = async () => (await sql<{ n: number }>("SELECT count(*…
+    385|     const counted = async () => numbers((await erase("dry-run", { eras…
+    386|     expect(await counted()).toBe(501);
+       |                             ^
+    387|     expect(await runEraseCommand(world.pool, ["go-on", "--yes"], () =>…
+    388|     expect(await minute()).not.toContain("erase_failed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  |singleRemainder| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes no more than 500
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/safety/erase/report.test.ts:392:29
+    390|     expect(501 - rest).toBeGreaterThan(0);
+    391|     expect(501 - rest).toBeLessThanOrEqual(500);
+    392|     expect(await counted()).toBe(rest);
+       |                             ^
+    393|     for (let turn = 0; turn < 5 && await left() > 0; turn += 1) await …
+    394|     expect([await left(), await counted()]).toEqual([0, 0]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  |allOff| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'LOADED CHILD allOff\nerase mode off\n…' to contain 'erase mode all\n'
+
+- Expected
++ Received
+
+- erase mode all
++ LOADED CHILD allOff
++ erase mode off
++ {"commit":"unknown"}
++ {"error":"friend_calls_without_webhook"}
+
+
+ ❯ src/safety/erase/app-wiring.test.ts:125:21
+    123|       VALUES ('due', 'acct_all_a', 'acct_all_b', 'new_here', 'declined…
+    124|     await withServer("all", async (out) => {
+    125|       expect(out()).toContain("erase mode all\n");
+       |                     ^
+    126|       await vi.waitFor(async () => expect(await count("friend_requests…
+    127|     });
+ ❯ withServer src/safety/erase/app-wiring.test.ts:108:13
+ ❯ src/safety/erase/app-wiring.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  |offChats| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server with ERASING=off deletes a report whose time is over, and no due chat
+AssertionError: expected [ 1, +0 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
++   0,
+  ]
+
+ ❯ src/safety/erase/app-wiring.test.ts:147:83
+    145|         { timeout: 20_000 });
+    146|       await new Promise((done) => setTimeout(done, 500)); // some turn…
+    147|       expect([await count("reports WHERE id = 'kept'"), await count("m…
+       |                                                                                   ^
+    148|     });
+    149|   }, 60_000);
+ ❯ withServer src/safety/erase/app-wiring.test.ts:108:7
+ ❯ src/safety/erase/app-wiring.test.ts:142:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  |allReject| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'LOADED CHILD allReject\nstartup_faile…' to contain '{"commit":'
+
+- Expected
++ Received
+
+- {"commit":
++ LOADED CHILD allReject
++ startup_failed
++
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:107:42
+    105|     const exited = new Promise<number | null>((resolve) => { child.onc…
+    106|     try {
+    107|       await vi.waitFor(() => expect(out).toContain('{"commit":'), { ti…
+       |                                          ^
+    108|       await use(() => out);
+    109|       child.kill("SIGTERM");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  10 failed | 4 passed (14)
+      Tests  12 failed | 6 passed | 249 skipped (267)
+   Start at  19:31:52
+   Duration  59.78s (tests 89%, transform 7%, import 5%)
+

@@ -7740,3 +7740,8 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - I read the code beside each finding: 410 and 411 are right. This is the first fix pass of A3b and A3c, an ordinary one; it runs together with the narrow pass of D-605, bottom slice first, after the Opus reviews. 413 goes to A6, 414 to A7.
 - S7 (T-052 E6): the three lower heads are green each alone (its builder), the top in my full run (4,047 passed, 10 skipped).
 - GitHub starts no checks at the moment, an account matter, the user's.
+
+### T-056 A3, round 2, Opus (2026-12-28, logged after 19:34 EST)
+
+- PASS for all three heads: take 6139bee3f5dab5cbcf1c3336435ef757fd005029 = T-056.27, store 9c7ba00813d72ebd22d41e9482434972e36db7af = T-056.28 (MINOR F-T-056-370, 371), store-tests 061fef4aab3cfea3af5db7883cabd656ce83b3b0 = T-056.29 (MINOR 372). All three MINOR are about tests.
+- The two reviewers differ on F-T-056-380. Opus saw the same thing (a kind changed in place after the check still lifts the limit) and raised no finding, because the type is read-only. The Astra finding stands and is repaired in the pass of D-605; nobody waives it.
