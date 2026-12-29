@@ -1,6 +1,8 @@
 fix(yaarian): one waiting line in front of the sign-in, keys seen before go first (T-056, D-614, D-616)
 
-Branch `agent/T-056-signin-line`, head `57fa6b923310`, on `agent/T-056-signin-end`.
+Branch `agent/T-056-signin-line`, head `f078256271de`, on `agent/T-056-signin-end`.
+
+**Fix pass 1** (F-T-056-730, 740, 741, 742): after 8 places in a row to the front the next goes to someone waiting at the back; an overdue waiter is refused at the handover; a refusal at the second look ends the priority; an answer older than a refusal does not restore it. With one person holding 16 to 100 requests in the air, every newcomer was served (in 32 to 472 ms). One flood window after the fix: 0 of 299 refused for the known person at 3,000 a second. The figures in the flood table below are from before the fix.
 
 ## Summary
 During a flood of sign-ins with unknown keys, people the server has already seen sign in should stay served.
@@ -23,8 +25,8 @@ As the memo expected for a known person. **The line does not help a key the serv
 
 ## Test plan
 - [x] The new tests are red against a pass-through line
-- [x] Eight faults each turn a named test red
-- [x] typecheck, lint, named test groups (395 tests)
+- [x] Planted faults each turn a named test red
+- [x] typecheck, lint, named test groups (403 tests), the two new test files 20 times in a row
 - [ ] Two fresh reviews (critical path `auth/**`) and the orchestrator's full run
 - [x] Flood cells with and without the line
 - [ ] The same on the real server

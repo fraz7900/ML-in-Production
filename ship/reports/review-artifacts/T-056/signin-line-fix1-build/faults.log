@@ -1,0 +1,38 @@
+Summary copied from the tool output of mutants-fix1.mjs: one fault at a time, source restored after each.
+Run at 4ae2a75ef (36 tests); the two marked * run again at the tree of f07825627 (37 tests), which only adds a test.
+Every fault turns at least one named test red.
+
+fault                                                      red / tests   a test it turns red
+730 back never served in between                           2/36   does not let one known key ... shut out a newcomer
+730 back served first every time                           11/36  asks a key it has seen before the others
+730 count not started again after a place to the back      1/36   gives the back the next place after its turns
+730 count not started again when nobody waits at the back* 1/37   starts the count of places in front again (green at 4ae2a75ef: test added)
+740 overdue waiter served                                  1/36   refuses a waiter whose time is over
+740 place lost when all waiters are overdue                1/36   refuses a waiter whose time is over
+741 second look does not forget                            1/36   forgets a key that the second look refuses
+741 second look forgets on 503 too                         1/36   forgets a key that the second look refuses
+742 older answer brings priority back                      1/36   does not learn a key from an answer that was on its way
+742 refusal of one key stops another                       1/36   does not learn a key from an answer that was on its way
+732a signal not handed over                                1/36   is empty again after a storm
+732b deadline not handed over                              1/36   gives the line the deadline of the request
+732c running emptied when nobody waits                     1/36   leaves nothing behind
+732d timer left                                            1/36   leaves nothing behind
+732e listener left                                         1/36   leaves nothing behind
+744 fiftieth phone never waits                             2/36   session-gone B
+745 socket destroyed at every end                          1/12   session-gone G
+no cap                                                     3/36   refuses the 201st stranger
+no limit per key at the back                               2/36   gives a key it has not seen 8 places
+priority kept after a 403                                  2/36   does not learn a key from a 401 or a 503
+priority kept for a suspended person on an open route      2/36   forgets a key at once
+database skipped for a known key*                          13/37  asks the database for a seen key every time
+place not given back after an error                        10/36  keeps the place of a lookup whose phone has left
+running places are all the connections                     1/36   leaves the listener its connection
+690 no rule for end                                        1/12   session-gone F
+691a no signal on a route with a deadline                  1/12   session-gone H
+691b no signal for whileSuspended                          1/12   session-gone I
+691c a gone phone ends as 401                              2/12   session-gone J, L
+691d aborted signal of a finished request handed on        1/12   session-gone K
+701 with a deadline the signal is not looked at            2/12   session-gone H, L
+
+*database skipped: the fault first hung the run (killed after 240 s), because it answered without giving the event loop a
+turn and the starving test's loop never yielded. It now takes one turn, as a lookup does.

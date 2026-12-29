@@ -49,7 +49,22 @@ The diff adds 168 lines, over the brief's "about 150"; most of it is tests.
   not freed on failure 4; retry time from the asking 4; old reads count for ever 6; late answer frees twice 2; `close()`
   leaves the waiting ids 1.
 
-## Left open (the sections above this pass describe head `85e1ea9b5`)
+## Narrow pass after round 2 (D-621, from `2ad50d7c6`; head `131b8f03da3a09a56dfa59078c231372b898ac87`)
+- F-T-056-775: each time the book looks (a `request` or a read that ends), a read found old leaves the set that holds places,
+  for good; its id may be asked for again when a screen asks, also after the clock was put right. Its late answer still
+  counts. The rule for failed reads is unchanged. No timer. If the clock jumps and is put right with no look in between,
+  the book never saw the read as old and it keeps its place.
+- F-T-056-770 (test only): a second id now waits behind the re-read and the order of sends is checked. **Green on the old code.**
+- F-T-056-771: unchanged, accepted.
+- Class comment: same number of lines, none over 120. Added lines in this pass: 49 (11 product file, 38 tests), "about 40" asked.
+- Tests first: the 2 tests for 775 failed, 45 passed. After: typecheck and whole lint exit 0; all mobile tests 293 suites,
+  4278 passed, 10 todo.
+- Faults (58 tests), failed: negative wall time counts as passed 4; only the wall clock 3; only the elapsed clock 16;
+  passing failure drops the waiting id 1; every id gets the first name 2; no limit 13; place not freed on failure 4; retry
+  time from the asking 2; old reads count for ever 8; late answer frees twice 4; old read gets its place back 2; no place
+  back but cannot be asked again 2; re-read goes last 1; `close()` leaves the waiting ids 1.
+
+## Left open (the first sections describe head `85e1ea9b5`)
 - If 4 reads never answer and no screen asks again, the waiting ids stay "Someone" until a screen asks (as the brief
   rules: no timer).
 - Each re-ask after 60 s can put 4 more requests on the wire while the old ones are still open: the 4 limits what counts,

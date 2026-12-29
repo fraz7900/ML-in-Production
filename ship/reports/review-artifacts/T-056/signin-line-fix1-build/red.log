@@ -1,0 +1,7 @@
+Excerpt copied from the tool output. Commit 7149ccb89 (tests only) on 57fa6b923, src/auth/sign-in-line.test.ts.
+ x does not let one known key that keeps asking shut out a newcomer        -> expected 2010 to be less than 200
+ x gives the back the next place after its turns in front, ...             -> order f1 f2 f3 f4 f5 b1 b2
+ x refuses a waiter whose time is over when a place comes free, ...        -> the late waiter got 200 and was looked up
+ x does not learn a key from an answer that was on its way ...             -> order k o x
+ x forgets a key that the second look refuses, ...                         -> 403: expected 1 to be 2
+      Tests  5 failed | 17 passed (22)
