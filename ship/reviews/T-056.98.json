@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "4a46a2707b799471a6394510edcd3fbbc0f29f50",
+  "base": "75a45038d19d03628591151d97e42e775076e737",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3ecee45c-0163-4096-860b-d1038b8b792a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts"
+  ],
+  "written_at": "2026-12-29T11:44:44.505976+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-745",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 178,
+      "title": "G accepts unconditional destruction of an established socket",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-746",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 47,
+      "title": "Repeated test apps leave listeners on the suite pool",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}

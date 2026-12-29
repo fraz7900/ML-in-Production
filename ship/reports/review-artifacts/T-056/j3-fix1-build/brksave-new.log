@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED brkSave /src/files/receive.test.ts
+LOADED brkSave /src/files/receive.test.ts
+ ❯ src/files/receive.test.ts (65 tests | 2 failed | 63 skipped) 1285ms
+   ❯ T-056 A6: the places (requires compose) (12)
+     × keeps the place of a phone that left during the save, until the save has settled 103ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (8)
+     × cuts a request whose work does not end in time, and keeps its place until the work has ended 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > keeps the place of a phone that left during the save, until the save has settled
+Error: probe save
+ ❯ src/files/receive.test.ts:405:40
+    404|     const to = upload(port, me, { body: BODY });
+    405|     await reach(reached.opened);
+    406|     to.leave();
+       |       ^
+    407|     await new Promise((resolve) => setTimeout(resolve, 100));
+    408|     expect([places.taken, await answerOf(upload(port, me))]).toEqual([…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose work does not end in time, and keeps its place until the work has ended
+Error: probe total
+ ❯ src/files/receive.test.ts:598:40
+    596|     const go = gated();
+    597|     const started = performance.now();
+    598|     const to = upload(port, await person(), { body: BODY });
+       |                                        ^
+    599|     await reach(reached.opened);
+    600|     expect(await to.closed - started).toBeLessThan(5_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 63 skipped (65)
+   Start at  06:33:16
+   Duration  2.25s (tests 60%, transform 26%, import 14%)
+

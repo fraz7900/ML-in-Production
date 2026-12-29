@@ -1,0 +1,127 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED old /src/files/receive.test.ts
+LOADED many /src/files/receive.test.ts
+LOADED old /src/files/test-receive.ts
+LOADED slow900 /src/files/receive.ts
+ ❯ src/files/receive.test.ts (65 tests | 1 failed | 64 skipped) 436750ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × counts this body and not the connection: a body that stops is cut after the first seconds 436047ms (repeat x199)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (initial run)
+AssertionError: expected 298.76798899999994 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (11th repeat)
+AssertionError: expected 297.2066219999979 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (13th repeat)
+AssertionError: expected 298.7364840000009 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (28th repeat)
+AssertionError: expected 299.4490050000022 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (50th repeat)
+AssertionError: expected 299.65825799999584 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (51st repeat)
+AssertionError: expected 298.1163119999983 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (87th repeat)
+AssertionError: expected 299.71306100001675 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (92nd repeat)
+AssertionError: expected 298.703474000009 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds (187th repeat)
+AssertionError: expected 296.007145999989 to be greater than 300
+ ❯ src/files/receive.test.ts:322:32
+    320|     const reply = await to.answer();
+    321|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    322|     // The server's 300 ms of grace run from a little before the clock…
+       |                                ^
+    323|     expect(reply.at - started).toBeGreaterThan(250);
+    324|     expect(reply.at - started).toBeLessThan(1_200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 skipped (65)
+   Start at  06:15:06
+   Duration  438.13s (tests 100%)
+

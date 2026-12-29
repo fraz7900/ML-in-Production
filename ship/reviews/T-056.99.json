@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "57fa6b923310c043ff77802f65da9926c1a74db9",
+  "base": "4a46a2707b799471a6394510edcd3fbbc0f29f50",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3ecee45c-0163-4096-860b-d1038b8b792a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+    "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+    "projects/yaarian/services/backend/src/auth/sign-in-line.ts"
+  ],
+  "written_at": "2026-12-29T11:44:44.604506+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-740",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 55,
+      "title": "An overdue waiter can start a lookup after the one-second cap",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-741",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 28,
+      "title": "A confirmed suspension at the second session read leaves the key in front",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-742",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 28,
+      "title": "A stale active result can restore priority after revocation",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-743",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 359,
+      "title": "Storm test does not exercise a queue timeout or verify teardown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-744",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 143,
+      "title": "Test B counts attempts even if a phone never joined the queue",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
