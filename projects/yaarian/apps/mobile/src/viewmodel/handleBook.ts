@@ -9,6 +9,9 @@ export const UNKNOWN_HANDLE = "Someone";
 /** The least time before an id without an answer is read again. */
 export const HANDLE_RETRY_MS = 60_000;
 
+/** How many reads of one book are on their way at once; the server lets only a few of one sign-in wait (D-614). */
+export const HANDLE_READS_AT_ONCE = 4;
+
 /** The answers of `GET /v1/profiles/:accountId` that are about the id itself. Every other failure may pass. */
 const DEFINITE: ReadonlySet<ApiErrorCode> = new Set(["not_found", "invalid_request"]);
 
@@ -20,10 +23,12 @@ interface Read {
 const SETTLED: Read = { since: null };
 
 /**
- * Resolves account ids to handles (`GET /v1/profiles/:id` in the app), one book per signed-in session. A handle or a
- * definite refusal settles the id. Otherwise (a passing failure, or no answer: the API client has no request timeout) it
- * may be read again, but only when a screen asks and at least `HANDLE_RETRY_MS` later (no timer, no retry loop). The
- * first handle to arrive counts, also from a superseded read, since a slow read is not a failed one; a handle cannot
+ * Resolves account ids to handles (`GET /v1/profiles/:id` in the app), one book per signed-in session. At most
+ * `HANDLE_READS_AT_ONCE` reads are on their way; the other ids wait in the order asked, and go when a read ends or a screen
+ * asks. A read sent `HANDLE_RETRY_MS` ago or longer holds no place, so unanswered reads cannot block the book. A handle or
+ * a definite refusal settles the id. Otherwise (a passing failure, or no answer: the API client has no request timeout) it
+ * may be read again, but only when a screen asks and at least `HANDLE_RETRY_MS` after that failure or the sending (no
+ * timer, no retry loop). The first handle to arrive counts, also from a superseded read, since a slow read is not a failed one; a handle cannot
  * change. So a name can stay if a newer read, still pending then, would have said `not_found`, as it does when a block
  * follows a resolved read. A superseded read's failure is ignored. A failed lookup shows a generic name and nothing
  * about the failure is exposed. A closed book is empty for good: it sends nothing and drops answers that arrive late.
@@ -31,6 +36,8 @@ const SETTLED: Read = { since: null };
 export class HandleBook implements ScopeOwned {
   private handles: Readonly<Record<string, string>> = {};
   private readonly reads = new Map<string, Read>();
+  private readonly waiting = new Set<AccountId>();
+  private readonly unanswered = new Set<Read>();
   private readonly listeners: Set<() => void>;
   private version = 0;
   private closed = false;
@@ -44,17 +51,12 @@ export class HandleBook implements ScopeOwned {
   }
 
   request(ids: readonly AccountId[]): void {
+    if (this.closed) return;
     for (const id of ids) {
-      if (this.closed) return;
       const last = this.reads.get(id);
-      if (last !== undefined && !this.mayReadAgain(last)) continue;
-      const read: Read = { since: this.now() };
-      this.reads.set(id, read);
-      this.lookup(id).then(
-        (profile) => this.remember(id, profile.handle),
-        (failure: unknown) => this.failed(id, read, failure),
-      );
+      if (last === undefined || this.mayReadAgain(last)) this.waiting.add(id);
     }
+    this.send();
   }
 
   get(id: AccountId): string {
@@ -81,9 +83,34 @@ export class HandleBook implements ScopeOwned {
     this.closed = true;
     this.handles = {};
     this.reads.clear(); // with no entry, an answer still on its way is dropped
+    this.waiting.clear(); // and nothing is left to send
     const listeners = [...this.listeners];
     this.listeners.clear();
     this.notify(listeners); // a mounted screen must stop showing the names now, not at its next render
+  }
+
+  private send(): void {
+    for (const id of this.waiting) {
+      const holding = [...this.unanswered].filter((read) => !this.mayReadAgain(read));
+      if (holding.length >= HANDLE_READS_AT_ONCE) return;
+      this.waiting.delete(id);
+      const read: Read = { since: this.now() };
+      this.reads.set(id, read);
+      this.unanswered.add(read);
+      // Async, so a lookup that throws at once rejects like any other and gives its place back.
+      (async () => this.lookup(id))().then(
+        (profile) => {
+          this.unanswered.delete(read);
+          this.remember(id, profile.handle);
+          this.send();
+        },
+        (failure: unknown) => {
+          this.unanswered.delete(read);
+          this.failed(id, read, failure);
+          this.send();
+        },
+      );
+    }
   }
 
   /** A clock moved back since then does not count as "recently". */
@@ -97,6 +124,7 @@ export class HandleBook implements ScopeOwned {
     const current = this.reads.get(id);
     if (current === undefined || current === SETTLED) return;
     this.reads.set(id, SETTLED);
+    this.waiting.delete(id);
     this.handles = { ...this.handles, [id]: handle };
     this.notify([...this.listeners]);
   }
@@ -105,6 +133,7 @@ export class HandleBook implements ScopeOwned {
     if (this.reads.get(id) !== read) return;
     const definite = failure instanceof ApiError && DEFINITE.has(failure.code);
     this.reads.set(id, definite ? SETTLED : { since: this.now() });
+    this.waiting.delete(id);
   }
 
   private notify(listeners: readonly (() => void)[]): void {
