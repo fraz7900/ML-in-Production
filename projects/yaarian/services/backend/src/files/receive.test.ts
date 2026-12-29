@@ -112,7 +112,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     app.server.on("connection", (socket) => socket.once("close", gone.open));
     const tries = vi.spyOn(RateLimiter.prototype, "check");
     held.state.hold = /profile_set/;
-    const to = upload(port, await person());
+    const me = await person(), to = upload(port, me);
     await held.reached;
     if (late) {
       expect(await answerOf(to)).toBe("503 internal");
@@ -121,9 +121,27 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
       await gone.opened;
     }
     held.open();
+    await pause(200); // nothing outside shows that the stage has settled
+    // Only this person's tries: a late one of another test is not counted here.
+    expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id)]).toEqual([1, []]);
+  });
+
+  it("asks nothing further for a phone that left while the sign-in waited for a connection", async () => {
+    const { app, port, places, held, preAuth } = await server();
+    const gone = gate(), me = await person(), tries = vi.spyOn(RateLimiter.prototype, "check");
+    app.server.on("connection", (socket) => socket.once("close", gone.open));
+    const [first, second] = [await preAuth.connect(), await preAuth.connect()];
+    const to = upload(port, me);
+    await expect.poll(() => preAuth.waitingCount).toBe(1);
+    to.leave();
+    await gone.opened;
+    first.release();
+    // The sign-in has begun: it runs to its end and gives the connection back.
+    await expect.poll(() => [preAuth.waitingCount, preAuth.idleCount]).toEqual([0, 1]);
     await pause(200);
-    expect([held.asked.length, tries.mock.calls.length]).toEqual([1, 0]);
-    tries.mockRestore();
+    second.release();
+    expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id), places.taken,
+      preAuth.totalCount - preAuth.idleCount]).toEqual([0, [], 0, 0]);
   });
 
   it("says files_full once for several refusals, and not on their request lines", async () => {

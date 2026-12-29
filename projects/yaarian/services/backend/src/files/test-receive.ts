@@ -4,7 +4,7 @@ import { connect } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { Pool } from "pg";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
 import { digest } from "../auth/replace.js";
@@ -20,7 +20,7 @@ const running: (() => Promise<unknown>)[] = [];
 export function useReceiveSuite() {
   // The hooks of one suite run last first: the servers close, then the store's tables are cleared.
   useStoreSuite();
-  afterEach(async () => { for (const stop of running.splice(0)) await stop(); });
+  afterEach(async () => { vi.restoreAllMocks(); for (const stop of running.splice(0)) await stop(); });
 }
 
 export async function person({ profile = true, status = "active" } = {}) {

@@ -96,7 +96,8 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
 
   // The rest of the stage, in this order. The sign-in here is not the decision: the store reads everything anew.
   async function ask(request: FastifyRequest, reply: FastifyReply, kind: Kind, { size, key }: { size: number; key: string }) {
-    // After every wait the stage goes on only while its time lasts and the phone is there. What runs may still settle.
+    // After every wait the stage goes on only while its time lasts and the phone is there. What runs may still settle;
+    // the sign-in, common to all routes, counts as one question.
     const until = performance.now() + times.stageMs;
     const still = async <T>(work: Promise<T>): Promise<T> => {
       const result = await work;
