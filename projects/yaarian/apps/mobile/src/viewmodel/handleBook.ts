@@ -24,6 +24,12 @@ interface Read {
   readonly sentElapsed?: number;
 }
 
+/** A read on its way. */
+interface SentRead extends Read {
+  readonly since: number;
+  readonly sentElapsed: number;
+}
+
 const SETTLED: Read = { since: null };
 
 /**
@@ -41,7 +47,7 @@ export class HandleBook implements ScopeOwned {
   private handles: Readonly<Record<string, string>> = {};
   private readonly reads = new Map<string, Read>();
   private readonly waiting = new Set<AccountId>();
-  private readonly unanswered = new Set<Read>();
+  private readonly unanswered = new Set<SentRead>(); // those that hold a place
   private readonly listeners: Set<() => void>;
   private version = 0;
   private closed = false;
@@ -57,6 +63,7 @@ export class HandleBook implements ScopeOwned {
 
   request(ids: readonly AccountId[]): void {
     if (this.closed) return;
+    this.letOldReadsGo();
     for (const id of ids) {
       const last = this.reads.get(id);
       if (last === undefined || this.mayReadAgain(last)) this.waiting.add(id);
@@ -94,12 +101,23 @@ export class HandleBook implements ScopeOwned {
     this.notify(listeners); // a mounted screen must stop showing the names now, not at its next render
   }
 
+  /**
+   * The one look at the clocks for the reads on their way. One gets old only by time that has passed, on either clock
+   * (one may stand in sleep), and gives up its place for good.
+   */
+  private letOldReadsGo(): void {
+    for (const read of this.unanswered) {
+      if (this.now() - read.since >= HANDLE_RETRY_MS || this.elapsed() - read.sentElapsed >= HANDLE_RETRY_MS) {
+        this.unanswered.delete(read);
+      }
+    }
+  }
+
   private send(): void {
-    for (const read of this.unanswered) if (this.mayReadAgain(read)) this.unanswered.delete(read); // for good
     for (const id of this.waiting) {
       if (this.unanswered.size >= HANDLE_READS_AT_ONCE) return;
       this.waiting.delete(id);
-      const read: Read = { since: this.now(), sentElapsed: this.elapsed() };
+      const read: SentRead = { since: this.now(), sentElapsed: this.elapsed() };
       this.reads.set(id, read);
       this.unanswered.add(read);
       // Async, so a lookup that throws at once rejects like any other and gives its place back.
@@ -107,28 +125,26 @@ export class HandleBook implements ScopeOwned {
         (profile) => {
           this.unanswered.delete(read);
           this.remember(id, profile.handle);
+          this.letOldReadsGo();
           this.send();
         },
         (failure: unknown) => {
           this.unanswered.delete(read);
           this.failed(id, read, failure);
+          this.letOldReadsGo();
           this.send();
         },
       );
     }
   }
 
-  /**
-   * A read on its way gets old only by time that has passed, on either clock (one may stand in sleep). After a failure,
-   * a clock moved back since then does not count as "recently".
-   */
+  /** On its way: only once it holds no place. After a failure, a clock moved back does not count as "recently". */
   private mayReadAgain(read: Read): boolean {
     const { since, sentElapsed } = read;
     if (since === null) return false;
+    if (sentElapsed !== undefined) return !this.unanswered.has(read as SentRead);
     const wall = this.now() - since;
-    if (sentElapsed === undefined) return wall < 0 || wall >= HANDLE_RETRY_MS;
-    if (!this.unanswered.has(read)) return true; // it gave up its place, whatever the clocks say now
-    return wall >= HANDLE_RETRY_MS || this.elapsed() - sentElapsed >= HANDLE_RETRY_MS;
+    return wall < 0 || wall >= HANDLE_RETRY_MS;
   }
 
   private remember(id: string, handle: string): void {
