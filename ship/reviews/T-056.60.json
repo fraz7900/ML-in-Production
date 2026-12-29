@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "906bc1cb137cbbb35e22d1471233aa5eec509189",
+  "base": "669d9028b001cd74e4160dcbeafe01b1a8146cf4",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "9e2ecb4b-48bc-4ddd-a091-2614a77d108a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-29T04:51:04.501371+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-580",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 96,
+      "title": "When the second app fails to be made or to close, the test of the pools turns red too, and a failed close hides the first error",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Leave it, or when the file is next opened: make the app inside the try, and in the finally set opened.length = pools before `await other?.close()`. Tried here: only the picture test is red then, for each of the three single faults. That does not yet change which error is shown when both fail."
+    },
+    {
+      "id": "F-T-056-550",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 124,
+      "title": "Parenthesized access to createRequire passes the import guard",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-540",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 124,
+      "title": "The narrower import check lets through spellings that the old check refused",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-551",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 84,
+      "title": "Forcing consent V3 loses the default files-off route check",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed. The rest is 580."
+    },
+    {
+      "id": "F-T-056-542",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 16,
+      "title": "A route that takes image/heic or a multipart form passes",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-543",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 24,
+      "title": "When the word files_full cannot be said, the person gets 503 internal",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-552",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 411,
+      "title": "The throwing-warning test accepts an unrelated ID",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-553",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+      "line": 193,
+      "title": "Maintenance startup failure leaves the app's pool open",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-554",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 139,
+      "title": "The retry checkout can issue SQL before refusal without failing its test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    }
+  ]
+}
