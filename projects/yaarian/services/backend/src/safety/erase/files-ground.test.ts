@@ -1,5 +1,6 @@
 // T-056 A2: the database itself refuses every change of a stored file. Only these tests open a kind, in their own schema.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { PoolClient } from "pg";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 
@@ -43,10 +44,15 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       VALUES ('a', 'a', '2026-12-16', true), ('b', 'b', '2026-12-16', true)`);
   }, 40_000);
   afterAll(async () => { await suite?.close(); });
+  // Each case starts with no rows, also after one that failed half way (F-T-056-191).
+  afterEach(async () => { await suite.pool.query("DELETE FROM files; DELETE FROM report_copies; DELETE FROM file_days"); });
 
   // All statements in one transaction with COMMIT, as a caller would. The answer is "ok" or the reason of the refusal.
   async function attempt(...statements: string[]): Promise<string> {
-    const db = await suite.pool.connect();
+    return attemptOn(await suite.pool.connect(), statements);
+  }
+  // The same on a connection of the caller's choice, which is released at the end.
+  async function attemptOn(db: PoolClient, statements: string[]): Promise<string> {
     try {
       await db.query("BEGIN");
       for (const statement of statements) await db.query(statement);
@@ -93,6 +99,19 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       expect(await attempt("DELETE FROM files")).toBe("ok");
     });
 
+    it("takes the largest size and not one byte more, no count of 0, and one key once for each kind", async () => {
+      const content = (size: number) => `decode(repeat('61', ${size}), 'hex')`;
+      const big = (size: number) => [`INSERT INTO file_bytes VALUES ('big', ${content(size)})`, fileOf("big", size)];
+      const bigCopy = (size: number) => `INSERT INTO report_copies VALUES ('big', 'trial', ${size}, ${content(size)})`;
+      expect(await attempt(...big(409_600))).toBe("ok");
+      expect(await attempt("DELETE FROM files", ...big(409_601))).toMatch(/^23514 .*files_size_check/);
+      expect(await attempt(bigCopy(409_600))).toBe("ok");
+      expect(await attempt("DELETE FROM report_copies", bigCopy(409_601))).toMatch(/^23514 .*report_copies_size_check/);
+      expect(await attempt("INSERT INTO file_days VALUES ('a', 'trial', current_date, 0)")).toMatch(/^23514 .*file_days_n_check/);
+      expect(await attempt(bytesOf("k1"), fileOf("k1", 3, "NULL", "same"), bytesOf("k2"),
+        fileOf("k2", 3, "NULL", "same").replace("'trial'", "'trial2'"))).toBe("ok");
+    });
+
     it.each(STATES)("refuses every change of a file with %s, and takes the bytes along when it goes", async (_state, marks) => {
       expect(await attempt(bytesOf("f"), fileOf("f"), ...marks ? [mark(marks)] : [])).toBe("ok");
       const before = await stored();
@@ -110,15 +129,24 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
       try {
         await first.query("BEGIN");
         await first.query(DROP_FILE);
-        const second = attempt(DROP_BYTES, bytesOf("f", "626262"));
-        expect(await Promise.race([second, new Promise((done) => setTimeout(done, 300, "waits"))])).toBe("waits");
+        const { rows: [holder] } = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+        const other = await suite.pool.connect();
+        // Until `attemptOn` has it, a failure here has to let it go (F-T-056-330).
+        const { rows: [waiter] } = await other.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")
+          .catch((error: unknown) => { other.release(); throw error; });
+        const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626262")]);
+        // The second has really met the first: that very connection waits for it (F-T-056-173, 264).
+        await expect.poll(async () => (await suite.pool.query<{ waits: boolean }>(
+          "SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS waits", [holder!.pid, waiter!.pid])).rows[0]!.waits,
+        { timeout: 10_000 }).toBe(true);
         await first.query(end);
         expect(await second).toMatch(end === "COMMIT" ? /^23503 / : BYTES_STAY);
         expect(await byteRows()).toEqual(end === "COMMIT" ? [] : [{ hex: "616161" }]);
       } finally {
+        // Nothing to undo after the end above; after a failure it frees the rows for the next case.
+        await first.query("ROLLBACK");
         first.release();
       }
-      await attempt(DROP_FILE);
     });
 
     it("lets staff empty their mark, and nobody a mark of the person", async () => {

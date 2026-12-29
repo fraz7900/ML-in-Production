@@ -15,7 +15,7 @@ import { startMustEnd } from "./calls/must-end.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { markVersionDependent, refuseOldApps } from "./client-version.js";
-import { readConfig, type Config } from "./config.js";
+import { FILES_POOL_SIZE, readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
@@ -23,8 +23,12 @@ import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
+import { registerFileGive } from "./files/give.js";
+import { KINDS, type ServedKind } from "./files/kinds.js";
+import { createReceiver, type Receiver } from "./files/receive.js";
+import type { UploadTimes } from "./files/receive-parts.js";
 import { expireRequests, registerFriends } from "./friends.js";
-import { HttpError } from "./http.js";
+import { HttpError, noConnectionWord } from "./http.js";
 import { RateLimiter } from "./limits.js";
 import { createLogging } from "./logging.js";
 import { registerProfiles } from "./profiles.js";
@@ -63,6 +67,11 @@ interface Options {
   maintenance?: boolean;
   /** Test-only override for UPGRADE_LIMIT_MS (F-T-051-452). Production uses UPGRADE_LIMIT_MS (30_000). */
   upgradeLimitMs?: number;
+  /** Test-only: the kinds of file (the server's own list is empty), the routes that take them in and shortened times
+   * (T-056). */
+  fileKinds?: readonly ServedKind[];
+  fileRoutes?: (receive: Receiver) => void;
+  fileTimes?: Partial<UploadTimes>;
 }
 
 const WEBHOOK_HOST = "127.0.0.1";
@@ -75,21 +84,6 @@ const WEBHOOK_HOST = "127.0.0.1";
 // go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
-
-// What pg and pg-pool say when no connection was to be had in time, with the word the log gets for each (F-T-051-348).
-// Nothing has begun then, so the client is told 503: the pool was full, or the database did not complete a connection.
-const NO_CONNECTION = new Map([
-  ["timeout exceeded when trying to connect", "database_pool_full"],
-  ["Connection terminated due to connection timeout", "database_no_answer"],
-]);
-
-function noConnectionWord(error: unknown): string | undefined {
-  try {
-    return error instanceof Error ? NO_CONNECTION.get(error.message) : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function safeStatusCode(error: unknown): number {
   try {
@@ -192,6 +186,8 @@ function createAppPools(config: Config): AppPools {
     maintenance: createAppPool(url, config.DB_MAINTENANCE_POOL_SIZE, "yaarian_maintenance"),
     delivery: createAppPool(url, config.DB_DELIVERY_POOL_SIZE, "yaarian_delivery"),
     preAuth: createAppPool(url, config.DB_PRE_AUTH_POOL_SIZE, "yaarian_pre_auth"),
+    // readConfig never returns `on` until the file store is built (T-056); until then only a test comes here.
+    ...(config.FILES === "on" ? { files: createAppPool(url, FILES_POOL_SIZE, "yaarian_files") } : {}),
   };
 }
 
@@ -269,7 +265,8 @@ export function buildApp(options: Options = {}) {
     const error = await secondLook(pool, request, thrown);
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
-    errorCodes.set(request, (error instanceof HttpError ? error.logCode : noConnectionWord(error)) ?? code);
+    // `files_full` stands in the log once a minute, by its notice (T-056): the request's line does not say it again.
+    if (code !== "files_full") errorCodes.set(request, (error instanceof HttpError ? error.logCode : noConnectionWord(error)) ?? code);
     return reply.code(statusCode).send({ error: code });
   });
 
@@ -343,6 +340,15 @@ export function buildApp(options: Options = {}) {
   registerSafety(app, services);
   registerTalk(app, services);
   registerTalkReads(app, services);
+  const fileKinds = options.fileKinds ?? KINDS;
+  // Not there without the pool for files, which only `FILES=on` makes.
+  if (pools.files) registerFileGive(app, services, { files: pools.files, admit, kinds: fileKinds });
+  // Taking files in (T-056): only with the pool for files and a kind. The server's own list of kinds is empty.
+  if (pools.files && fileKinds.length > 0) {
+    options.fileRoutes?.(createReceiver(app, { kinds: fileKinds, pool: pools.files, preAuth: pools.preAuth,
+      rate: services.rate, admit, maxTotalMb: config.FILES_MAX_TOTAL_MB, warn: logging.warnNotice,
+      times: options.fileTimes }));
+  }
 
   const maintenanceServices = { ...services, pool: maintenancePool };
   let webhook: FastifyInstance | undefined;
@@ -466,9 +472,10 @@ export function buildApp(options: Options = {}) {
     await removals.close();
     redis.disconnect();
     await closeRevocations();
-    await readyPool.end();
-    if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
-    for (const job of closedJobs) {
+    // The ready pool and the pools that the app made: each is closed, also when another one fails to.
+    const made = options.pool || options.pools ? [] : distinctPools;
+    const closedPools = await Promise.allSettled([readyPool, ...made].map((partition) => partition.end()));
+    for (const job of [...closedJobs, ...closedPools]) {
       if (job.status === "rejected") throw job.reason;
     }
   });
