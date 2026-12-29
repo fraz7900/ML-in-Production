@@ -1,0 +1,146 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ |delay@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 10924ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 10923ms
+ ❯ |overlap@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 9147ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 9146ms
+ ❯ |report@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 13206ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 13205ms
+ ❯ |goBack@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 36992ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 36991ms
+ ❯ |undone@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 9586ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 9585ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |overlap@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_u5dsKpShQqXZtuDbDa17cgni\",\"friendship_id\":\"fshp_HIiBI1ji1ht5hV8lyChmy-kP\"}",
++   "consents DELETE {\"account_id\":\"acct_u5dsKpShQqXZtuDbDa17cgni\",\"friendship_id\":\"fshp_HIiBI1ji1ht5hV8lyChmy-kP\"} -> null",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_pWJoH1WDuySG6oCArPR2t-9F\",\"friendship_id\":\"fshp_8cWt7MfYV_2kapKHtf1gJ6d8\"}",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |report@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] wrote outside reports: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports UPDATE {\"id\":\"rpt_FVwJtjKIBz2GSGFpIilMsYJ0\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_Jpp0Y0SsJ0B7gAYrVA28KUDA\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PBF44K6bdottPQsTzkV8ZuQI\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-29T07:52:18.914+00:00\",\"message_id\":\"msg_c-xDZ_SL3Kimdtv3p27xCugA\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-28T07:52:18.914+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-29T04:45:02.033+00:00\"} -> {\"id\":\"rpt_FVwJtjKIBz2GSGFpIilMsYJ0\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_Jpp0Y0SsJ0B7gAYrVA28KUDA\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_PBF44K6bdottPQsTzkV8ZuQI\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-29T07:52:18.914+00:00\",\"message_id\":\"msg_c-xDZ_SL3Kimdtv3p27xCugA\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-28T07:52:18.914+00:00\",\"call_answered\":null,\"evidence_text\":\"overwritten\",\"evidence_sent_at\":\"2026-12-29T04:45:02.033+00:00\"}",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:377:113
+    375|       await quiet();
+    376|       const allowed = (w: Write) => table === "reports" ? w.t === tabl…
+    377|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    378|     };
+    379|     if (reported) {
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:380:7
+ ❯ src/safety/erase/s7-model.test.ts:85:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |goBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed, or the line went back: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_line UPDATE {\"id\":1,\"line\":\"2026-12-26T06:52:23.378043+00:00\"} -> {\"id\":1,\"line\":\"2026-12-24T06:52:23.378043+00:00\"}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:148:81
+    146|       && Date.parse(w.became.line as string) >= Date.parse(w.was.line …
+    147|     wrong.push(...written((await writes.since(mark)).filter((w) => !on…
+    148|     expect(wrong, `${say()} more than the line changed, or the line we…
+       |                                                                                 ^
+    149|   }
+    150|   async function clock(hours: number) {
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_gRyhqrlAocTQoUm-CLemmp7B/call-consent: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_1TpTWBx-MPMcri9-kz_FHVBA\",\"friendship_id\":\"fshp_gRyhqrlAocTQoUm-CLemmp7B\"}",
++   "consents DELETE {\"account_id\":\"acct_1TpTWBx-MPMcri9-kz_FHVBA\",\"friendship_id\":\"fshp_gRyhqrlAocTQoUm-CLemmp7B\"} -> null",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed | 1 passed (6)
+      Tests  5 failed | 1 passed | 12 skipped (18)
+   Start at  02:51:44
+   Duration  96.30s (tests 95%, transform 3%, import 2%)
+

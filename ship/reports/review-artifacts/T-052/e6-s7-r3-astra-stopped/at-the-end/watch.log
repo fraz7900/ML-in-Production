@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+WATCHER {
+ "plain": "7",
+ "END": "7, 0",
+ "comment before COMMIT": "7",
+ "COMMIT AND CHAIN": "7, 7",
+ "DO with commits": "BLIND a DO or CALL, which can commit inside",
+ "batch": "BLIND several statements in one query",
+ "alias with a semicolon": "0",
+ "savepoint and rolled back": "0",
+ "server error, idle": "0, threw division by zero",
+ "server error inside a transaction": "threw division by zero",
+ "error after a statement": "BLIND an error after a statement of the same query, threw division by zero",
+ "connection killed": "BLIND a query's answer is lost, threw terminating connection due to ",
+ "pool query": "7",
+ "reset during COMMIT": "BLIND a query's answer is lost, threw read ECONNRESET",
+ "error recovered": "8",
+ "queued reads": "BLIND several statements in one query, 0",
+ "failed DO": "0, threw oops"
+}
+CLEANUP the clean-up failed too, after: Error: the first error | Error: Called end on pool more than once
+journal for late table and replica []
+out of order 2 [] [ 'erase_line', 'pair_notice' ]
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:19:03
+   Duration  7.14s (tests 64%, transform 21%, import 15%)
+

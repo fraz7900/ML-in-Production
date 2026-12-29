@@ -1,0 +1,310 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ |early@model+cases| src/safety/erase/s7-cases.test.ts (10 tests | 4 failed) 39638ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 3914ms
+     × keeps the mark no for a closed account that only declined 3888ms
+     × finishes a suspended account and empties a full profile 1551ms
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1355ms
+ ❯ |early@model+cases| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 47722ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 37344ms
+ ❯ |early@model+cases@old| src/safety/erase/s7-cases.test.ts (4 tests | 2 failed) 16146ms
+   ❯ T-052 S7: fixed stories beside the model run (4)
+     × finishes a suspended account and empties a full profile 1611ms
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1454ms
+ ❯ |early@model+cases@old| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 47483ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 37943ms
+ ❯ |late@model+cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 50933ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1482ms
+ ❯ |late@model+cases@old| src/safety/erase/s7-cases.test.ts (4 tests | 1 failed) 20275ms
+   ❯ T-052 S7: fixed stories beside the model run (4)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1473ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |late@model+cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1; h48.5 clock 0.5] still there: expected [ { …(2) }, { n: 10 } ] to deeply equal [ { by: null, erased: true }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "by": null,
+-     "erased": true,
++     "by": "acct_PMwR2EmBMB-vlg-m-Wt2gDeb",
++     "erased": false,
+    },
+    {
+-     "n": 0,
++     "n": 10,
+    },
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:156:8
+    154|     await w.advance(end + H.erase + 0.5);
+    155|     expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], `${…
+    156|       .toEqual([{ by: null, erased: true }, { n: 0 }]);
+       |        ^
+    157|     await w.advance(made + H.request - 1);
+    158|     expect(await one(w, request, asked), `${w.say()} gone too early`).…
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |early@model+cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=22 last=[h189.0 clock 23; h212.0 clock 23; h235.0 clock 23; h258.0 clock 23; h281.0 clock 23; h304.0 clock 23; h327.0 clock 23; h350.0 clock 23; h373.0 clock 23; h383.5 clock 10.5] gone too early or must stay: friend_requests freq__ZGIwTYh0JpKnLo-uQNl9DUf: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:22:12
+ ❯ Object.step src/safety/erase/all-queues.ts:61:24
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |early@model+cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=21 last=[h185.5 clock 23; h208.5 clock 23; h231.5 clock 23; h254.5 clock 23; h277.5 clock 23; h300.5 clock 23; h323.5 clock 23; h346.5 clock 23; h369.5 clock 23; h383.5 clock 14] gone too early or must stay: friend_requests freq_yBJF_oujMSuXAqnP6XdTDGBQ: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:22:12
+ ❯ Object.step src/safety/erase/all-queues.ts:61:24
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |early@model+cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=10 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1; h47.5 clock 23] gone too early or must stay: messages msg_793_yQaN4zAQdEl2bgWomA4u: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |early@model+cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1] gone too early or must stay: messages msg_FfL_-HxxkFTDkTEtwJsv8-so: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |early@model+cases| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=78 last=[h223.1 clock 20; h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5] gone too early or must stay: messages msg_paBNpdaIHlI1eXem9FTaVrI0: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |late@model+cases@old| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1; h48.5 clock 0.5] still there: expected [ { …(2) }, { n: 10 } ] to deeply equal [ { by: null, erased: true }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "by": null,
+-     "erased": true,
++     "by": "acct_S1rlzqO22I38xAJs1pLBbzFA",
++     "erased": false,
+    },
+    {
+-     "n": 0,
++     "n": 10,
+    },
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:76:8
+     74|   }), 60_000);
+     75|
+     76|   // Line 433: after the end a confirm is 404, with a receipt that is …
+       |        ^
+     77|   it.each(["v2", "v3"])("confirms nothing after the end with a fresh r…
+     78|     const [A, B] = w.everyone as [Person, Person];
+ ❯ story src/safety/erase/s7-cases.test.ts:14:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |early@model+cases@old| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=10 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1; h47.5 clock 23] gone too early or must stay: messages msg_B3xyi364LGNSytTHp-aMWr2e: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                     ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |early@model+cases@old| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1] gone too early or must stay: messages msg_h9A5QTg8VrZcInSJP7hMzwoW: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                     ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |early@model+cases@old| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=78 last=[h223.1 clock 20; h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5] gone too early or must stay: messages msg_TeaaGBUfxNxlB1DC685uDCGY: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                     ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  6 failed | 2 passed (8)
+      Tests  10 failed | 30 passed (40)
+   Start at  02:53:21
+   Duration  207.15s (tests 98%, transform 1%, import 1%)
+

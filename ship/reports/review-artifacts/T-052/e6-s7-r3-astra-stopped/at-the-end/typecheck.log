@@ -1,0 +1,126 @@
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/data/dressfix3-o/old/accept-beside.test.ts(11,26): error TS2307: Cannot find module '../delivery.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(12,29): error TS2307: Cannot find module '../limits.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(13,67): error TS2307: Cannot find module '../pair-lock-harness.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(14,31): error TS2307: Cannot find module '../services.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(15,40): error TS2307: Cannot find module '../test-call-ends.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(16,47): error TS2307: Cannot find module '../test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(17,34): error TS2307: Cannot find module '../test-practice-call.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(18,35): error TS2307: Cannot find module './end.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(20,66): error TS2307: Cannot find module '../test-create-budget.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/accept-beside.test.ts(63,32): error TS7006: Parameter 'client' implicitly has an 'any' type.
+src/data/dressfix3-o/old/accept-beside.test.ts(74,17): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/data/dressfix3-o/old/accept-beside.test.ts(104,11): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/accept-beside.test.ts(114,11): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(9,26): error TS2307: Cannot find module '../delivery.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(10,29): error TS2307: Cannot find module '../limits.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(11,56): error TS2307: Cannot find module '../pair-lock-harness.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(12,31): error TS2307: Cannot find module '../services.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(13,40): error TS2307: Cannot find module '../test-call-ends.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(14,47): error TS2307: Cannot find module '../test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(15,34): error TS2307: Cannot find module '../test-practice-call.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(16,45): error TS2307: Cannot find module '../test-talk-bare.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(17,35): error TS2307: Cannot find module './end.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(19,66): error TS2307: Cannot find module '../test-create-budget.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/block-closing.test.ts(49,8): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(55,88): error TS7006: Parameter 'accounts' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(55,98): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(55,104): error TS7019: Rest parameter 'rest' implicitly has an 'any[]' type.
+src/data/dressfix3-o/old/block-closing.test.ts(57,38): error TS7006: Parameter 'to' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(70,32): error TS7006: Parameter 'client' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(81,17): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(125,100): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/block-closing.test.ts(390,57): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(9,26): error TS2307: Cannot find module '../app.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(10,26): error TS2307: Cannot find module '../delivery.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(11,67): error TS2307: Cannot find module '../pair-lock-harness.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(12,31): error TS2307: Cannot find module '../services.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(13,28): error TS2307: Cannot find module '../test-call-ends.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(14,47): error TS2307: Cannot find module '../test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(15,29): error TS2307: Cannot find module '../test-log-lines.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(16,34): error TS2307: Cannot find module '../test-practice-call.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(17,45): error TS2307: Cannot find module '../test-talk-bare.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(18,35): error TS2307: Cannot find module './end.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(20,66): error TS2307: Cannot find module '../test-create-budget.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/end.test.ts(48,88): error TS7006: Parameter 'accounts' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(48,98): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(48,104): error TS7019: Rest parameter 'rest' implicitly has an 'any[]' type.
+src/data/dressfix3-o/old/end.test.ts(50,38): error TS7006: Parameter 'to' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(55,66): error TS7019: Rest parameter 'args' implicitly has an 'any[]' type.
+src/data/dressfix3-o/old/end.test.ts(56,62): error TS7019: Rest parameter 'args' implicitly has an 'any[]' type.
+src/data/dressfix3-o/old/end.test.ts(63,17): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(106,80): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(139,106): error TS7006: Parameter 'r' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(264,22): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(264,48): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/data/dressfix3-o/old/end.test.ts(456,36): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(10,26): error TS2307: Cannot find module '../delivery.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(11,56): error TS2307: Cannot find module '../pair-lock-harness.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(12,77): error TS2307: Cannot find module '../test-create-budget.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(13,47): error TS2307: Cannot find module '../test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(14,29): error TS2307: Cannot find module '../test-log-lines.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(15,34): error TS2307: Cannot find module '../test-practice-call.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(17,66): error TS2307: Cannot find module '../test-create-budget.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/routes.test.ts(51,88): error TS7006: Parameter 'accounts' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(51,98): error TS7006: Parameter 'body' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(51,104): error TS7019: Rest parameter 'rest' implicitly has an 'any[]' type.
+src/data/dressfix3-o/old/routes.test.ts(52,59): error TS7006: Parameter 'to' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(63,17): error TS7006: Parameter 'user' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(185,42): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(232,76): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(281,27): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(355,42): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(420,28): error TS7006: Parameter 'status' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(454,23): error TS7031: Binding element 'status' implicitly has an 'any' type.
+src/data/dressfix3-o/old/routes.test.ts(456,37): error TS7031: Binding element 'took' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(11,77): error TS2307: Cannot find module './app.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-base.test.ts(12,29): error TS2307: Cannot find module './auth/revocations.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-base.test.ts(13,47): error TS2307: Cannot find module './test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-base.test.ts(136,37): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(136,46): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(165,37): error TS7006: Parameter '_request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(240,37): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(378,34): error TS7006: Parameter 'socket' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(402,52): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-base.test.ts(402,61): error TS7006: Parameter 'response' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(11,77): error TS2307: Cannot find module './app.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-old.test.ts(12,29): error TS2307: Cannot find module './auth/revocations.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-old.test.ts(13,47): error TS2307: Cannot find module './test-db.js' or its corresponding type declarations.
+src/data/dressfix3-o/old/upgrade-old.test.ts(139,37): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(139,46): error TS7006: Parameter 'reply' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(168,37): error TS7006: Parameter '_request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(242,37): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(381,34): error TS7006: Parameter 'socket' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(407,52): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/data/dressfix3-o/old/upgrade-old.test.ts(407,61): error TS7006: Parameter 'response' implicitly has an 'any' type.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

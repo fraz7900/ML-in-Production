@@ -1,0 +1,1383 @@
+     1	// T-052 S7: twelve people, fixed cases and a seeded random run, over the real routes and the server's own erasing loop
+     2	// with ERASING=all. The model, the clock and the commit watcher are in test-s7-model.ts (its header says how time moves);
+     3	// the running app and the acts are in test-s7-world.ts, the journal of writes in test-s7-journal.ts. It runs seed 1.
+     4	// By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
+     5	// Seed 18004 once lost both people of the clock case to the random deletions; C and F are now kept for it (F-T-052-2100).
+     6	import { describe, expect, it } from "vitest";
+     7	
+     8	import { preserve } from "../../staff/decide.js";
+     9	import type { Person } from "../../test-call-ends.js";
+    10	import { skipDbTests } from "../../test-db.js";
+    11	import { runEraseCommand } from "./main.js";
+    12	import { H } from "./test-s7-model.js";
+    13	import { world } from "./test-s7-world.js";
+    14	
+    15	const SEEDS = process.env.S7_SEED ? [Number(process.env.S7_SEED)]
+    16	  : Array.from({ length: Number(process.env.S7_SEEDS ?? 1) }, (_, i) => i + 1);   // one, to stay under a minute
+    17	const RANDOM_STEPS = 30;
+    18	
+    19	// Every route of the running app that is not a read, by who it writes for.
+    20	const TRIED = ["/v1/blocks", "/v1/calls", "/v1/calls/:callId/actions", "/v1/calls/:callId/token", "/v1/friend-requests",
+    21	  "/v1/friend-requests/:id/actions", "/v1/friendships/:id/call-consent", "/v1/friendships/:id/messages", "/v1/reports",
+    22	  "/v1/talk-requests", "/v1/talk-requests/:id/actions", "/v2/friendships/:id/call-consent",
+    23	  "/v2/friendships/:id/call-consent/confirm", "/v3/friendships/:id/call-consent",
+    24	  "/v3/friendships/:id/call-consent/confirm"];
+    25	// One's own account, session and settings, and LiveKit's webhook: none names a second person.
+    26	const OWN = ["/v1/account", "/v1/accounts", "/v1/session", "/v1/session/renew", "/v1/me/profile", "/v1/me/call-settings",
+    27	  "/v1/me/practice", "/livekit/webhook"];
+    28	function writeRoutes(tree: string) {
+    29	  const path: string[] = [];
+    30	  return tree.split("\n").flatMap((line) => {
+    31	    const found = /^((?:[│ ] {3})*)[├└]── (\S+)(?: \(([^)]*)\))?/.exec(line);
+    32	    if (!found) return [];
+    33	    path.length = found[1]!.length / 4;
+    34	    path.push(found[2]!);
+    35	    return /POST|PUT|PATCH|DELETE/.test(found[3] ?? "") ? [path.join("").replace(/(.)\/$/, "$1")] : [];
+    36	  });
+    37	}
+    38	
+    39	describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+    40	  it.each(SEEDS)("seed %i keeps what must stay and erases what is due, and no earlier", async (seed) => {
+    41	    const w = await world(seed);
+    42	    const { m, say, everyone, eyes } = w;
+    43	    const [A, B, C, D, E, F, G, HH, I, J, K, L] = everyone as [Person, Person, Person, Person, Person, Person, Person,
+    44	      Person, Person, Person, Person, Person];
+    45	    const rows = async (query: string, values: unknown[] = []) => (await eyes.query(query, values)).rows;
+    46	    let first: unknown;
+    47	    try {
+    48	      // ---- the fixed cases. Everybody saves a profile and one chat opens with a question: there is something to empty.
+    49	      for (const who of everyone) await w.profile(who);
+    50	      expect(await rows("SELECT id FROM accounts WHERE bio = '' OR NOT profile_set"), say()).toEqual([]);
+    51	      const ab = await w.friends(A, B, "ask_song");
+    52	      expect((await rows("SELECT opener_asked_by AS by FROM friendships WHERE id = $1", [ab]))[0].by, say()).toBe(A.accountId);
+    53	      expect((await w.v3(A, ab, true)).statusCode, say()).toBe(200);
+    54	      await w.call(ab, A, B, "hangup");
+    55	      const cd = await w.friends(C, D);
+    56	      await w.call(cd, C, D, "decline");
+    57	      await w.call(cd, D, C, "cancel");
+    58	      const receipt = (await w.send("GET", `/v2/friendships/${cd}/call-consent`, C)).json<{ receipt: string }>().receipt;
+    59	      const ef = await w.friends(E, F);
+    60	      const heldCall = (await w.call(ef, F, E, "stuck"))!;
+    61	      const gh = await w.friends(G, HH);
+    62	      const reportedCall = (await w.call(gh, HH, G, "hangup"))!;
+    63	      const said = (await rows("SELECT id FROM messages WHERE friendship_id = $1 AND sender = $2", [gh, HH.accountId]))[0].id;
+    64	      for (const what of [{ context: "chat", messageId: said }, { context: "call", callId: reportedCall }]) {
+    65	        const reply = await w.send("POST", "/v1/reports", G, { targetAccountId: HH.accountId, category: "harassment", ...what });
+    66	        expect(reply.statusCode, say()).toBe(204);
+    67	      }
+    68	      // The copy of the reported message, which outlives the message.
+    69	      const evidence = () => rows("SELECT id, evidence_text FROM reports ORDER BY id");
+    70	      const copied = await evidence();
+    71	      expect(copied.map((r) => r.evidence_text), `${say()} no copy of the message`).toContain("hello");
+    72	      const [{ id: kept }] = await rows("SELECT id FROM reports WHERE call_id = $1", [reportedCall]);
+    73	      expect((await preserve(w.staff, "s7", kept)).answer, say()).toBe("done");
+    74	      const ij = await w.friends(I, J);
+    75	      await w.call(ij, I, J, "rang out");
+    76	      await w.call(ij, J, I, "lost");
+    77	      const kl = await w.friends(K, L);
+    78	      await w.call(kl, L, K, "suspend");
+    79	      await w.request(A, C);
+    80	      await w.request(B, D, "decline");
+    81	      await w.request(E, G, "cancel");
+    82	      await w.clock(1);
+    83	      await w.call(cd, D, C, "block");
+    84	      await w.probe(C, D, cd, receipt);
+    85	      await w.probe(D, C, cd);                 // the blocked person tries too
+    86	      await w.round();
+    87	      await w.clock(1);
+    88	      await w.remove(A);                       // both of a pair delete: B does later
+    89	      await w.probe(B, A, ab);
+    90	      await w.remove(E);                       // the room of their call never settles
+    91	      await w.probe(F, E, ef);
+    92	      expect(await w.suspended(HH), say()).toBe("done");
+    93	      await w.remove(HH);                      // deletes while suspended; the call of theirs is the reported one
+    94	      expect(await w.lifted(HH), say()).toBe("done");
+    95	      await w.probe(G, HH, gh);
+    96	      await w.call(kl, L, K, "delete");
+    97	      await w.probe(L, K, kl);
+    98	      await w.code(A, 1);                      // names a deleted account and is soon gone
+    99	      await w.code(undefined, 40);             // still in its time on day 30: must stay until a day after its end
+   100	      await w.round();
+   101	
+   102	      // ---- the rest is random: who acts, how, and how much time goes by. I and J stay a living pair; C and F are kept
+   103	      // alive and apart for the clock case.
+   104	      const kept2 = (who: Person) => [I, J, C, F].includes(who);
+   105	      let state = seed >>> 0;
+   106	      const random = (below: number) => {
+   107	        state = (state + 0x6d2b79f5) >>> 0;
+   108	        let t = Math.imul(state ^ (state >>> 15), state | 1);
+   109	        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+   110	        return (((t ^ (t >>> 14)) >>> 0) / 4294967296 * below) | 0;
+   111	      };
+   112	      const living = () => everyone.filter((p) => !m.deleted.has(p.accountId));
+   113	      const pick = <T,>(from: T[]) => from[random(from.length)]!;
+   114	      const open = () => [...m.pairs].filter(([, p]) => p.ended === undefined && p.a !== I.accountId);
+   115	      const barred: Person[] = [];
+   116	      let removals = 0;
+   117	      for (let step = 0; step < RANDOM_STEPS; step++) {
+   118	        const [a, b] = [pick(living()), pick(living())];
+   119	        const pair = open().length ? pick(open()) : undefined;
+   120	        const [x, y] = pair ? [pair[1].a, pair[1].b].map((id) => everyone.find((p) => p.accountId === id)!) : [];
+   121	        const staying = kept2(a);
+   122	        const act = random(10);
+   123	        if (act === 0 && a !== b && !(staying && kept2(b))) {
+   124	          await w.request(a, b, pick(["accept", "accept", "decline", "cancel", undefined]));
+   125	        } else if (act === 1 && pair) { w.note(`${w.name(x!)} writes`); await w.message(x!, pair[0]); }
+   126	        else if (act === 2 && pair) { w.note(`${w.name(x!)} switches consent`); await w.consent(x!, pair[0], random(2) === 0); }
+   127	        else if (act === 3 && pair) {
+   128	          for (let i = 0; i < 5; i++) for (const by of [x!, y!]) await w.message(by, pair[0]);
+   129	          for (const by of [x!, y!]) await w.consent(by, pair[0], true);
+   130	          await w.call(pair[0], x!, y!, pick(["decline", "cancel", "rang out", "hangup", "lost"]), false);
+   131	        } else if (act === 4 && pair && random(3) === 0) {
+   132	          await w.block(x!, y!);
+   133	          await w.probe(x!, y!, pair[0]);
+   134	          await w.probe(y!, x!, pair[0]);
+   135	        }
+   136	        else if (act === 5 && !staying && removals < 2 && !barred.includes(a) && random(3) === 0) { removals++; await w.remove(a); }
+   137	        else if (act === 6 && !staying && barred.length === 0) { if (await w.suspended(a) === "done") barred.push(a); }
+   138	        else if (act === 7 && barred.length) { await w.lifted(barred.pop()!); }
+   139	        else await w.advance(m.v + 1 + random(20));
+   140	        await w.round();
+   141	      }
+   142	      for (const who of barred) expect(await w.lifted(who), say()).toBe("done");
+   143	
+   144	      // ---- the clock. Ahead by 23 h the job goes on; by 25 h it waits until a person says so; back by 25 h it waits.
+   145	      const late = await w.friends(C, F);
+   146	      await w.call(late, C, F, "hangup");       // an old call id for the probe after the erasure
+   147	      await w.round();
+   148	      await w.clock(23);
+   149	      w.newLoop();
+   150	      await w.round();
+   151	      await w.block(C, F);
+   152	      expect(m.pairs.get(late)!.ended, `${say()} the block did not end the pair`).toBeDefined();
+   153	      await w.advance(m.v + H.erase - 0.5);     // half an hour before anything of theirs may go
+   154	      await w.clock(25);
+   155	      w.newLoop();
+   156	      const stored = async () => (await rows("SELECT line FROM erase_line"))[0].line.getTime() as number;
+   157	      const lineBefore = await stored();
+   158	      await w.round();                          // waits: round() checks that the job changed nothing, and its word
+   159	      expect(await stored(), `${say()} the line moved without go-on`).toBe(lineBefore);
+   160	      const out: string[] = [];
+   161	      await w.onlyTheLine(async (pool) =>
+   162	        expect(await runEraseCommand(pool, ["go-on", "--yes"], (line) => out.push(line)), `${say()} ${out}`).toBe(0));
+   163	      expect(m.moveLine(true)).toBe(true);
+   164	      expect(Math.abs(Date.now() - H.erase * 3_600_000 - await stored()), say()).toBeLessThan(300_000);
+   165	      await w.round();
+   166	      expect(await rows("SELECT id FROM messages WHERE friendship_id = $1", [late]), `${say()} go-on`).toEqual([]);
+   167	      await w.clock(-25);
+   168	      w.newLoop();
+   169	      await w.round();
+   170	      await w.probe(C, F, late);                // nothing ended or erased opens again
+   171	      await w.probe(F, C, late);
+   172	      await w.clock(25);
+   173	      await w.round();
+   174	
+   175	      // ---- the later deletions, then every boundary the model knows
+   176	      if (!m.deleted.has(B.accountId)) await w.remove(B);
+   177	      await w.advance(m.v + 40);
+   178	      if (!m.deleted.has(D.accountId)) await w.remove(D);   // D, whom C blocked, deletes later
+   179	      await w.round();
+   180	      await w.runOut();
+   181	      const end = await w.round();
+   182	
+   183	      // ---- the end
+   184	      expect(w.count.sameLoop, "no round with the same loop across a step of time").toBeGreaterThan(0);
+   185	      expect(w.count.commits, "the watcher saw no commit").toBeGreaterThan(50);
+   186	      expect(w.count.either, "the model never had an 'either'").toBeGreaterThan(0);
+   187	      expect(m.due(end, say), `${say()} still 'either' after the last boundary`).toEqual([]);
+   188	      const shell = new Set<string>();
+   189	      for (const [account] of m.deleted) {
+   190	        const row = end.get("accounts")!.get(account)!;
+   191	        expect(row.profile_erased_at, `${say()} no profile step`).not.toBeNull();
+   192	        expect([row.interests, row.languages, row.bio, row.quiet_hours, row.client_version, row.email_confirmed_at,
+   193	          row.terms_version], `${say()} the shell`).toEqual([[], [], "", null, null, null, null]);
+   194	        shell.add(JSON.stringify([row.declared_adult, row.age_assurance, row.receive_calls, row.practice_requests,
+   195	          row.call_settings_revision, row.profile_set]));
+   196	        if (m.held(account)) expect(row.erased_at, `${say()} finished while a room is open`).toBeNull();
+   197	        else {
+   198	          expect(row.erased_at, `${say()} not finished: ${m.left(account, end)}`).not.toBeNull();
+   199	          expect(m.left(account, end), say()).toEqual([]);
+   200	        }
+   201	      }
+   202	      expect(shell.size, `${say()} one fixed value for all`).toBe(1);
+   203	      expect(m.held(E.accountId), say()).toBe(true);
+   204	      expect([end.get("calls")!.get(heldCall)?.state, end.get("friendships")!.has(ef),
+   205	        [...end.get("call_participants")!.values()].some((r) => r.call_id === heldCall)], `${say()} held`)
+   206	        .toEqual(["ended", true, true]);
+   207	      // Every copy of the run, those of the probes too, is at the end what it was when its report was made.
+   208	      const made = (await w.writes.since(0)).filter((r) => r.t === "reports" && r.op === "INSERT")
+   209	        .map((r) => ({ id: r.became.id, evidence_text: r.became.evidence_text }));
+   210	      expect(made.length, `${say()} no report of a probe`).toBeGreaterThan(copied.length);
+   211	      const now = await evidence();
+   212	      expect(made.map((c) => now.find((r) => r.id === c.id)), `${say()} a copy changed`).toEqual(made);
+   213	      expect([...w.heard], say()).toContain("erase_waits_for_room");
+   214	      expect(end.get("calls")!.has(reportedCall), say()).toBe(false);
+   215	      const [facts] = await rows("SELECT call_kind, call_answered, call_caller, call_at, preserved FROM reports WHERE id = $1",
+   216	        [kept]);
+   217	      expect([facts.call_kind, facts.call_answered, facts.call_caller, facts.call_at !== null, facts.preserved],
+   218	        `${say()} the facts of the reported call`).toEqual(["friend", true, HH.accountId, true, true]);
+   219	      expect(end.get("friendships")!.get(ij)!.consent_confirmed_value_a, `${say()} the living pair`).not.toBeUndefined();
+   220	      expect((await rows("SELECT count(*)::int AS n FROM consents WHERE friendship_id = $1", [ij]))[0].n, say()).toBe(2);
+   221	      expect([...end.get("messages")!.values()].filter((r) => r.friendship_id === ij).length, say()).toBe(10);
+   222	      expect(end.get("invitations")!.size, `${say()} codes`).toBe(0);
+   223	
+   224	      const routes = writeRoutes(w.app.printRoutes({ commonPrefix: false }));
+   225	      expect(routes, "the route tree was not read").toContain("/v1/calls/:callId/token");
+   226	      expect(routes.filter((route) => !TRIED.includes(route) && !OWN.includes(route)), "a write route nobody tries").toEqual([]);
+   227	      // Once more when the bare row of a pair is gone too; then every write route was truly sent, before and after.
+   228	      await w.probe(G, HH, gh);
+   229	      const due = ["before", "after"].flatMap((phase) => TRIED.map((route) =>
+   230	        `${phase} ${route.endsWith("call-consent") ? "PUT" : "POST"} ${route.replace(":callId", ":id")}`));
+   231	      expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
+   232	    } catch (error) {
+   233	      if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;
+   234	      first = error;
+   235	      throw error;
+   236	    } finally {
+   237	      await w.close(first);
+   238	    }
+   239	  }, 600_000);
+   240	
+   241	  // Ledger, F-T-052-906 and 940 (for codes it replaces design §5.5): a code still in its time does not hold up the end of
+   242	  // the erasing; one whose end is more than 25 hours ago does. A code itself goes a day after its end, never before (§6).
+   243	  it("finishes an account beside a code in its time, and not beside one that ended over 25 hours ago", async () => {
+   244	    const w = await world(0);
+   245	    let first: unknown;
+   246	    try {
+   247	      const [A, B] = w.everyone as [Person, Person];
+   248	      const stored = async (who: Person) => (await w.eyes.query(`SELECT a.erased_at IS NOT NULL AS done,
+   249	        (SELECT count(*)::int FROM invitations i WHERE i.after_account_id = a.id) AS codes
+   250	        FROM accounts a WHERE a.id = $1`, [who.accountId])).rows[0];
+   251	      const at = w.m.v;
+   252	      await w.remove(A);
+   253	      await w.remove(B);
+   254	      await w.code(A, 40);                      // still in its time on day 30
+   255	      await w.code(B, 27);                      // ends a day before the profile step of its account
+   256	      await w.advance(at + H.profile - 0.5);    // B's code ended 23.5 h ago and is not yet cleared away
+   257	      expect((await stored(B)).codes, w.say()).toBe(1);
+   258	      // 25.5 h after its end, at the first round that could finish B, the code is still there: it is judged commit by commit.
+   259	      await w.advance(at + H.profile + 1.5);
+   260	      await w.advance(at + H.day30 + 1);
+   261	      expect([await stored(A), await stored(B)], w.say()).toEqual([{ done: true, codes: 1 }, { done: true, codes: 0 }]);
+   262	      await w.runOut();
+   263	      expect(await stored(A), w.say()).toEqual({ done: true, codes: 0 });
+   264	    } catch (error) {
+   265	      first = error;
+   266	      throw error;
+   267	    } finally {
+   268	      await w.close(first);
+   269	    }
+   270	  }, 60_000);
+   271	
+   272	  it("says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables", async () => {
+   273	    const w = await world(0);
+   274	    let first: unknown;
+   275	    try {
+   276	      const [A, B] = w.everyone as [Person, Person];
+   277	      const ab = await w.friends(A, B);
+   278	      const id = (await w.call(ab, A, B, "hangup"))!;
+   279	      await w.block(A, B);
+   280	      // No route leaves a call live after a block: the ending is made lost by hand.
+   281	      await w.eyes.query("UPDATE calls SET state = 'accepted', ended_at = NULL, end_kind = NULL WHERE id = $1", [id]);
+   282	      w.m.calls.get(id)!.live = true;
+   283	      await w.advance(w.m.v + 61);
+   284	      // And a room event that has just arrived stands for the call.
+   285	      await w.eyes.query(`INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid)
+   286	        VALUES ('s7-fresh', 'room_started', extract(epoch FROM now())::bigint, $1, 'RM_s7')`, [id]);
+   287	      w.note("a fresh room event for the live call");
+   288	      await w.round();
+   289	    } catch (error) {
+   290	      first = error;
+   291	      throw error;
+   292	    } finally {
+   293	      await w.close(first);
+   294	    }
+   295	  }, 60_000);
+   296	});
+   297	// T-052 S7, slice 2: two worlds that differ in one thing. In one, the other people of L block L; in the other they delete
+   298	// their accounts. On days 1 to 30 every answer L can get is the same. TIME is moved back in each world's own schema, not
+   299	// waited for, as test-s7-model.ts says; the routes, the job (ERASING=all) and the database are the real ones.
+   300	import { randomUUID } from "node:crypto";
+   301	import type { HTTPMethods } from "fastify";
+   302	import { describe, expect, it, vi } from "vitest";
+   303	
+   304	import { Delivery } from "../../delivery.js";
+   305	import type { Person } from "../../test-call-ends.js";
+   306	import { skipDbTests } from "../../test-db.js";
+   307	import { world } from "./test-s7-world.js";
+   308	
+   309	const DAYS = [1, 3, 15, 17, 27, 28, 30];
+   310	
+   311	// Routes of the running app that are not asked here: nothing of a second person can come back from them.
+   312	const NOT_ASKED = [
+   313	  "GET /health", "GET /healthz", "GET /readyz",                                         // about the server
+   314	  "POST /livekit/webhook",                                                              // LiveKit's, not a person's
+   315	  "POST /v1/accounts", "DELETE /v1/account", "POST /v1/session/renew", "DELETE /v1/session",    // L's own account
+   316	  "PUT /v1/me/profile", "PUT /v1/me/call-settings", "PUT /v1/me/practice",                      // L's own settings
+   317	];
+   318	
+   319	function routes(tree: string): string[] {
+   320	  const path: string[] = [];
+   321	  return tree.split("\n").flatMap((line) => {
+   322	    const found = /^((?:[│ ] {3})*)[├└]── (\S+)(?: \(([^)]*)\))?/.exec(line);
+   323	    if (!found) return [];
+   324	    path.length = found[1]!.length / 4;
+   325	    path.push(found[2]!);
+   326	    const url = path.join("").replace(/(.)\/$/, "$1");
+   327	    return (found[3] ?? "").split(", ").filter((method) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(method))
+   328	      .map((method) => `${method} ${url}`);
+   329	  });
+   330	}
+   331	
+   332	// A word counts only when it stands alone, so that no part of a longer one (`weekend_100`) is taken for an id.
+   333	const CHANCE =
+   334	  /(?<![A-Za-z0-9_-])(?:(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![A-Za-z0-9_-])/g;
+   335	const BIO = "my weekend_100 plan";               // C's, in both worlds: it must reach L's answers unchanged
+   336	
+   337	// THE ONE FUNCTION that takes out what differs by chance: ids and handles become the story's names, one to one (an id,
+   338	// receipt or UUID that the story did not make gets the next number where it is first seen, so equal stays equal and
+   339	// different stays different), a time becomes its age in whole hours (finer would make the comparison red by chance on a
+   340	// slow computer), and the discovery list, which the server orders by random account ids, is ordered by name. Nothing else
+   341	// is touched. `blank` numbers nothing: it is for ordering events.
+   342	function named(body: string, names: Map<string, string>, discovery: boolean, blank = false): string {
+   343	  const text = body
+   344	    .replace(CHANCE, (word) => {
+   345	      const known = names.get(word);
+   346	      if (known !== undefined) return known;
+   347	      if (blank) return "*";
+   348	      const kind = word.startsWith("cr1_") ? "receipt" : /^[0-9a-f]{8}-/.test(word) ? "uuid" : "new";
+   349	      names.set(word, `<${kind}#${names.size}>`);
+   350	      return names.get(word)!;
+   351	    })
+   352	    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, (at) => `h${Math.round((Date.now() - Date.parse(at)) / 3_600_000)}`);
+   353	  if (!discovery) return text;
+   354	  const page = JSON.parse(text) as { items: unknown[] };
+   355	  return JSON.stringify({ ...page, items: page.items.map((item) => JSON.stringify(item)).sort() });
+   356	}
+   357	
+   358	/** L with five other people, who all do the same thing to L in this world; C does nothing and stays. */
+   359	async function story(how: "blocks" | "deletes") {
+   360	  const w = await world(1);
+   361	  const [L, D, E, F, G, H, C] = w.everyone as [Person, Person, Person, Person, Person, Person, Person];
+   362	  const names = new Map<string, string>();
+   363	  for (const [letter, who] of Object.entries({ L, D, E, F, G, H, C })) {
+   364	    const [row] = (await w.eyes.query("SELECT handle FROM accounts WHERE id = $1", [who.accountId])).rows;
+   365	    names.set(who.accountId, letter).set(row.handle, `@${letter}`);
+   366	  }
+   367	  // Saved profiles, or nobody is in the list of people and every profile is "not found" in both worlds.
+   368	  for (const who of [L, D, E, F, G, H, C]) {
+   369	    await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], ...(who === C && { bio: BIO }) });
+   370	  }
+   371	  const d = await w.friends(L, D);
+   372	  await w.v3(L, d, true);
+   373	  await w.v3(D, d, true);
+   374	  const hungUp = (await w.call(d, D, L, "hangup"))!;
+   375	  const rang = (await w.call(d, L, D, "rang out"))!;
+   376	  const g = await w.friends(L, G);
+   377	  const c = await w.friends(L, C);
+   378	  const withC = (await w.call(c, C, L, "hangup"))!;
+   379	  const fromE = (await w.request(E, L))!.id;
+   380	  const toF = (await w.request(L, F))!.id;
+   381	  await w.request(L, H);
+   382	  const messages = (await w.eyes.query("SELECT id, sender FROM messages WHERE friendship_id = $1 ORDER BY sent_at, id", [d]))
+   383	    .rows as { id: string; sender: string }[];
+   384	  messages.forEach(({ id }, i) => names.set(id, `msg${i}`));
+   385	  (await w.eyes.query("SELECT id FROM messages WHERE friendship_id <> $1 ORDER BY sent_at, id", [d])).rows
+   386	    .forEach(({ id }, i) => names.set(id, `other-msg${i}`));
+   387	  for (const [id, label] of [[d, "f(L,D)"], [g, "f(L,G)"], [c, "f(L,C)"], [hungUp, "call1"], [rang, "call2"],
+   388	    [withC, "callC"]]) names.set(id!, label!);
+   389	  for (const r of (await w.eyes.query("SELECT id, sender, recipient FROM friend_requests")).rows) {
+   390	    names.set(r.id, `r(${names.get(r.sender)}>${names.get(r.recipient)})`);
+   391	  }
+   392	  await w.round();
+   393	  const start = w.m.v;
+   394	  // What the server says to L unasked: the events of an old and of a new app, and the pushes.
+   395	  const told: string[] = [];
+   396	  await w.app.ready();
+   397	  for (const version of ["yaarian.v1", "yaarian.v3"]) {
+   398	    const socket = await w.app.injectWS("/v1/events",
+   399	      { headers: { "sec-websocket-protocol": `${version}, ${L.sessionToken}` } });
+   400	    socket.on("message", (data) => told.push(`${version} event ${String(data)}`));
+   401	  }
+   402	  const pushes = vi.mocked(Delivery.prototype.standard);
+   403	  const rings = vi.mocked(Delivery.prototype.voip);
+   404	  let pushed = pushes.mock.calls.filter(([to]) => to === L.accountId).length;
+   405	  const rung = rings.mock.calls.filter(([to]) => to === L.accountId).length;
+   406	  // Sorted: the server sends to several sockets and queues at once, so the order is chance.
+   407	  async function unasked(): Promise<string[]> {
+   408	    await w.quiet();
+   409	    await new Promise((resolve) => setTimeout(resolve, 250));
+   410	    const toL = pushes.mock.calls.filter(([to]) => to === L.accountId);
+   411	    const fresh = toL.slice(pushed).map(([, payload]) => `push ${JSON.stringify(payload)}`);
+   412	    pushed = toL.length;
+   413	    const more = rings.mock.calls.filter(([to]) => to === L.accountId).length - rung;
+   414	    // Ordered with the new ids blanked before they are numbered, so that their chance values order nothing.
+   415	    const order = (line: string) => named(line, names, false, true);
+   416	    return [...told.splice(0), ...fresh, `rings ${more}`].sort((a, b) => order(a).localeCompare(order(b)))
+   417	      .map((line) => named(line, names, false)).sort();
+   418	  }
+   419	  for (const other of [D, E, F, G, H]) await (how === "blocks" ? w.block(other, L) : w.remove(other));
+   420	  await w.round();
+   421	
+   422	  const asked = new Set<string>(["GET /v1/events"]);
+   423	  const writer = randomUUID();
+   424	  const theirs = messages.find(({ sender }) => sender === D.accountId)!.id;
+   425	  // A line is named when the whole look is done, in the order of its place: the order the replies came in names nothing.
+   426	  async function line(day: number, route: string, url: string, payload?: object, headers?: object) {
+   427	    const method = route.split(" ")[0] as HTTPMethods;
+   428	    asked.add(route);
+   429	    const reply = await w.send(method, url, L, payload, headers);
+   430	    const what = `${method} ${url}${payload ? ` ${JSON.stringify(payload)}` : ""}`;
+   431	    const head = JSON.stringify(Object.entries(reply.headers)
+   432	      .filter(([key]) => !["date", "x-request-id", "content-length"].includes(key)).sort());
+   433	    return () => `day ${day} ${named(what, names, false).replace(/"op":"<uuid#\d+>",?/, "")} -> ${reply.statusCode} ${
+   434	      named(reply.body, names, route === "GET /v1/discovery" && reply.statusCode === 200)} ${named(head, names, false)}`;
+   435	  }
+   436	  const theirReport = (day: number, more: object) => line(day, "POST /v1/reports", "/v1/reports",
+   437	    { targetAccountId: D.accountId, category: "harassment", ...more });
+   438	  // One more look before 48 hours, at the reports only.
+   439	  async function reports(day: number): Promise<string[]> {
+   440	    await w.advance(start + day * 24);
+   441	    await w.round();
+   442	    const lines = [await theirReport(day, { context: "chat", messageId: theirs }),
+   443	      await theirReport(day, { context: "call", callId: hungUp })];
+   444	    return lines.map((of) => of());
+   445	  }
+   446	  async function answers(day: number): Promise<string[]> {
+   447	    const lines: (() => string)[] = [];
+   448	    const ask = async (...of: [string, string, object?, object?]) => { lines.push(await line(day, ...of)); };
+   449	    // The version 3 consent GET only reads and answers after a fixed 2 s, so these go after the other reads, two at a
+   450	    // time, and their lines are put back in their places. Two, because the app gives one account two database slots
+   451	    // (DB_VIEWER_SLOTS) and this GET keeps its slot for the 2 s: a third would end as 503. The other reads go one by
+   452	    // one, and the v1 and v2 consent GETs may write the warm-up. No read moves across a write.
+   453	    async function reads() {
+   454	      for (const url of ["/v1/friendships", "/v1/friend-requests", "/v1/talk-requests", "/v1/me/practice", "/v1/me/profile",
+   455	        "/v1/me/call-settings", "/v1/account/status", "/v1/catalog"]) await ask(`GET ${url}`, url);
+   456	      await ask("GET /v1/discovery", "/v1/discovery?languages=en&interests=chess");
+   457	      await ask("GET /v1/talk-requests/:id", `/v1/talk-requests/treq_${"a".repeat(22)}`);
+   458	      for (const who of [D, E, F, G, H, C]) await ask("GET /v1/profiles/:accountId", `/v1/profiles/${who.accountId}`);
+   459	      const held: { at: number; url: string }[] = [];
+   460	      for (const f of [d, g, c]) {
+   461	        await ask("GET /v1/friendships/:id/messages", `/v1/friendships/${f}/messages`);
+   462	        for (const version of ["v1", "v2"]) {
+   463	          await ask(`GET /${version}/friendships/:id/call-consent`, `/${version}/friendships/${f}/call-consent`);
+   464	        }
+   465	        held.push({ at: lines.push(() => "") - 1, url: `/v3/friendships/${f}/call-consent` });
+   466	      }
+   467	      for (const id of [hungUp, rang, withC]) await ask("GET /v1/calls/:callId", `/v1/calls/${id}`);
+   468	      for (const two of [held.slice(0, 2), held.slice(2)]) {
+   469	        await Promise.all(two.map(async ({ at, url }) => {
+   470	          lines[at] = await line(day, "GET /v3/friendships/:id/call-consent", url, undefined, { "consent-writer": writer });
+   471	        }));
+   472	      }
+   473	    }
+   474	    // What L can still try towards the others. The same is tried in both worlds, so what one of them writes is in both.
+   475	    async function writes() {
+   476	      for (const more of [{ context: "chat", messageId: theirs }, { context: "call", callId: hungUp },
+   477	        { context: "profile" }]) lines.push(await theirReport(day, more));
+   478	      await ask("POST /v1/friendships/:id/messages", `/v1/friendships/${d}/messages`, { friendshipId: d, text: "late" });
+   479	      for (const version of ["v1", "v2"]) {
+   480	        await ask(`PUT /${version}/friendships/:id/call-consent`, `/${version}/friendships/${d}/call-consent`,
+   481	          { friendshipId: d, enabled: false });
+   482	      }
+   483	      await ask("PUT /v3/friendships/:id/call-consent", `/v3/friendships/${d}/call-consent`,
+   484	        { friendshipId: d, enabled: true, writer, op: randomUUID(), writeSeq: 1, base: 0, era: 1 });
+   485	      for (const version of ["v2", "v3"]) {
+   486	        await ask(`POST /${version}/friendships/:id/call-consent/confirm`,
+   487	          `/${version}/friendships/${d}/call-consent/confirm`, { receipt: `cr1_${"A".repeat(342)}` });
+   488	      }
+   489	      await ask("POST /v1/calls", "/v1/calls", { friendshipId: d });
+   490	      for (const id of [hungUp, rang]) {
+   491	        await ask("POST /v1/calls/:callId/token", `/v1/calls/${id}/token`);
+   492	        for (const action of ["accept", "end"]) {
+   493	          await ask("POST /v1/calls/:callId/actions", `/v1/calls/${id}/actions`, { callId: id, action });
+   494	        }
+   495	      }
+   496	      for (const who of [D, E, F]) {
+   497	        await ask("POST /v1/friend-requests", "/v1/friend-requests", { to: who.accountId, introPromptId: "new_here" });
+   498	      }
+   499	      const act = (id: string, action: string) => ask("POST /v1/friend-requests/:id/actions",
+   500	        `/v1/friend-requests/${id}/actions`, { requestId: id, action });
+   501	      await act(fromE, "accept");
+   502	      if (day === 3) { await act(fromE, "decline"); await act(toF, "cancel"); }   // H's request stays untouched
+   503	      await ask("POST /v1/talk-requests", "/v1/talk-requests",
+   504	        { to: D.accountId, kind: "practice", language: "en", promptId: "practice_short",
+   505	          idempotencyKey: "0".repeat(8) + "-0000-4000-8000-" + "0".repeat(12) });
+   506	      await ask("POST /v1/talk-requests/:id/actions", `/v1/talk-requests/treq_${"a".repeat(22)}/actions`,
+   507	        { requestId: `treq_${"a".repeat(22)}`, action: "cancel" });
+   508	      // A block hides what lies behind it: G early, so that its effect is seen on every later day, the rest at the end.
+   509	      for (const who of day === DAYS.at(-1) ? [D, E, F, G, H] : [G]) {
+   510	        await ask("POST /v1/blocks", "/v1/blocks", { accountId: who.accountId });
+   511	      }
+   512	    }
+   513	    await w.advance(start + day * 24);
+   514	    await w.round();
+   515	    const hear = async () => lines.push(...(await unasked()).map((heard) => () => `day ${day} ${heard}`));
+   516	    await hear();
+   517	    await reads();
+   518	    await writes();
+   519	    await hear();
+   520	    await reads();
+   521	    return lines.map((of) => of());
+   522	  }
+   523	  return { w, answers, reports, asked, D, d, start };
+   524	}
+   525	
+   526	describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () => {
+   527	  it("answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts", async () => {
+   528	    vi.spyOn(Delivery.prototype, "standard");
+   529	    vi.spyOn(Delivery.prototype, "voip");
+   530	    // Side by side: each has its own schema and app, and what the shared spies saw is counted for its own L only.
+   531	    const [blocks, deletes] = await Promise.all([story("blocks"), story("deletes")]);
+   532	    let first: unknown;
+   533	    try {
+   534	      const differ: string[] = [];
+   535	      const compare = (a: string[], b: string[], day: number) => {
+   536	        expect(b.length, `day ${day}: as many answers`).toBe(a.length);
+   537	        a.forEach((line, i) => { if (line !== b[i]) differ.push(`blocks:  ${line}\ndeletes: ${b[i]}`); });
+   538	        expect(a.filter((line) => line.includes("invalid_request")), "a probe the server cannot read").toEqual([]);
+   539	      };
+   540	      for (const day of DAYS) {
+   541	        if (day === 3) compare(...await Promise.all([blocks.reports(47 / 24), deletes.reports(47 / 24)]), 47 / 24);
+   542	        const [a, b] = await Promise.all([blocks.answers(day), deletes.answers(day)]);
+   543	        compare(a, b, day);
+   544	        // Not the same because both are empty: what stays is there to be seen.
+   545	        const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
+   546	          && line.includes(part));
+   547	        expect([has("GET /v1/friendships", "f(L,C)"), has("GET /v1/friendships/f(L,C)/messages", "other-msg"),
+   548	          has("GET /v1/profiles/C", "@C") && has("GET /v1/profiles/C", BIO),
+   549	          has("GET /v1/discovery?languages=en&interests=chess", "@C"),
+   550	          day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
+   551	          day === 1 ? a.some((line) => line.includes('event {') && line.includes('"friend.request.updated"')) : true],
+   552	        `day ${day}: the answers have content`).toEqual([true, true, true, true, true, true]);
+   553	      }
+   554	      expect(differ.slice(0, 12), `${differ.length} answers differ between the worlds`).toEqual([]);
+   555	
+   556	      // The two worlds did part behind the answers: the job erased the one profile and not the other.
+   557	      const erased = async (of: typeof blocks) => (await of.w.eyes.query(
+   558	        `SELECT profile_erased_at IS NOT NULL AS profile, (SELECT count(*)::int FROM messages WHERE friendship_id = $2) AS messages
+   559	         FROM accounts WHERE id = $1`, [of.D.accountId, of.d])).rows[0];
+   560	      expect([await erased(blocks), await erased(deletes)]).toEqual([{ profile: false, messages: 0 },
+   561	        { profile: true, messages: 0 }]);
+   562	      const all = routes(blocks.w.app.printRoutes({ commonPrefix: false }));
+   563	      expect(all, "the route tree was not read").toContain("GET /v1/discovery");
+   564	      expect(all.filter((route) => !blocks.asked.has(route) && !NOT_ASKED.includes(route)), "a route nobody asks").toEqual([]);
+   565	    } catch (error) {
+   566	      first = error;
+   567	      throw error;
+   568	    } finally {
+   569	      await Promise.all([blocks.w.close(first), deletes.w.close(first)]);
+   570	    }
+   571	  }, 600_000);
+   572	});
+   573	// T-052 S7: a journal of every committed write to the tables of the test's own schema, kept by the database itself, so
+   574	// that what is written and put back between two looks is seen too. A rolled-back write leaves nothing. Moving the time
+   575	// runs in replica mode, in which these triggers do not fire (world.clock asserts it).
+   576	import type { Pool } from "pg";
+   577	
+   578	type Row = Record<string, unknown>;
+   579	export type Write = { t: string; op: "INSERT" | "UPDATE" | "DELETE" | "TRUNCATE"; was: Row; became: Row };
+   580	
+   581	export const written = (writes: Write[]) =>
+   582	  writes.map((w) => `${w.t} ${w.op} ${JSON.stringify(w.was)} -> ${JSON.stringify(w.became)}`);
+   583	
+   584	export async function journal(pool: Pool) {
+   585	  const s = (await pool.query<{ s: string }>("SELECT current_schema() AS s")).rows[0]!.s;
+   586	  // An UPDATE that changes nothing is not written down; a TRUNCATE has no rows and is written down as one line.
+   587	  await pool.query(`CREATE TABLE ${s}.s7_journal (n bigserial PRIMARY KEY, t text NOT NULL, op text NOT NULL,
+   588	      was jsonb, became jsonb);
+   589	    CREATE FUNCTION ${s}.s7_note() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+   590	      IF TG_OP <> 'UPDATE' OR to_jsonb(OLD) IS DISTINCT FROM to_jsonb(NEW) THEN
+   591	        INSERT INTO ${s}.s7_journal (t, op, was, became) VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD), to_jsonb(NEW));
+   592	      END IF;
+   593	      RETURN NULL;
+   594	    END $$;
+   595	    DO $$ DECLARE name text; BEGIN
+   596	      FOR name IN SELECT table_name FROM information_schema.tables
+   597	        WHERE table_schema = '${s}' AND table_type = 'BASE TABLE' AND table_name <> 's7_journal' LOOP
+   598	        EXECUTE format('CREATE TRIGGER s7_rows AFTER INSERT OR UPDATE OR DELETE ON ${s}.%I
+   599	          FOR EACH ROW EXECUTE FUNCTION ${s}.s7_note()', name);
+   600	        EXECUTE format('CREATE TRIGGER s7_all AFTER TRUNCATE ON ${s}.%I
+   601	          FOR EACH STATEMENT EXECUTE FUNCTION ${s}.s7_note()', name);
+   602	      END LOOP;
+   603	    END $$`);
+   604	  return {
+   605	    // Taken at rest: a write still under way could get a lower number than this and be missed.
+   606	    mark: async () => Number((await pool.query("SELECT coalesce(max(n), 0) AS n FROM s7_journal")).rows[0].n),
+   607	    since: async (mark: number) =>
+   608	      (await pool.query<Write>("SELECT t, op, was, became FROM s7_journal WHERE n > $1 ORDER BY n", [mark])).rows,
+   609	  };
+   610	}
+   611	// T-052 S7: the model of the erasing job, written from e6-design sections 2 to 6 by a third author, and what watches the job.
+   612	// TIME is moved, not waited for: every stored timestamp of the test's own schema (the erase line included) goes back by the
+   613	// same amount in one transaction, which to every rule that compares stored times with the database clock is the clock
+   614	// going on. Two tables stay: `sessions`, so that living people stay signed in, and `staff_log`, whose triggers hold even in
+   615	// replica mode and whose times the job does not read. Redis limits do not move either and are mocked off; the loop's memory
+   616	// (queue marks, once-a-minute words) is met by a fresh loop after a big step, the same one after a small.
+   617	// Times that are no stored timestamp do not move either: `livekit_inbox.event_created_at` (a number), `file_days.day` (a
+   618	// date) and the `Date.now` in the consent receipts. No erasing rule that is asked here reads them.
+   619	// NOT COVERED: practice calls, which stay switched off (no practice row is made, and any that appeared would be red).
+   620	// Held by older tests only: a waiting webhook (call-step), a held request (friend-request-end), an account closed with no
+   621	// deletion asked (profile-step), its chats (ended), the clock instead of the line (f7-clock, call-, consent-, chat-step).
+   622	import type { EventEmitter } from "node:events";
+   623	import { readFileSync } from "node:fs";
+   624	import { DatabaseError, type Pool, type PoolClient } from "pg";
+   625	import { expect } from "vitest";
+   626	
+   627	// Hours, each a number of the design.
+   628	export const H = {
+   629	  erase: 48,          // §1: erasing from hour 48
+   630	  promise: 72,        // §1: the promise; the 24 h between "are for a job that stood still"
+   631	  request: 384,       // §5.4: a request goes 16 days after it was made
+   632	  requestLate: 408,   // §1: the same 24 h for a job that stood still
+   633	  profile: 672,       // §5: work begins 48 h before the day, measured by the line
+   634	  day30: 720,         // §5: due at the earlier of asked and closed, plus 720 hours
+   635	  small: 24,          // §4, §6: the sign-in hash after 24 hours, a code a day after its end; no extra day, as chats have
+   636	  late: 60,           // the design's words in the log: erase_late for "a chat 60 hours after its end"
+   637	  accountLate: 696,   // the same sentence: "an account 24 hours before its day"
+   638	  linked: 25,         // ledger, F-T-052-906 and 940: a code naming an account holds it once its end is more than this ago
+   639	} as const;
+   640	
+   641	// §6, every table and column, in s7-verdicts.json: how a row may go (first word), then for each column the only change
+   642	// the job may make. It is data that names columns and decides nothing, kept out of the .ts files that the static guards
+   643	// on the one definition of `ended` read. Not in §6 (written at migration 041): call_attendance, talk_requests, files,
+   644	// file_bytes, file_days, report_copies: no practice here and no route writes a file yet, so any change is red.
+   645	const VERDICTS = JSON.parse(readFileSync(new URL("./s7-verdicts.json", import.meta.url), "utf8")) as
+   646	  Record<string, string[]>;
+   647	const verdicts = new Map(Object.entries(VERDICTS).map(([table, lines]) => {
+   648	  const [row, ...words] = lines.join(" ").split(" ");
+   649	  let rule = "keep";
+   650	  const columns = new Map<string, string>();
+   651	  for (const word of words) if (word.endsWith(":")) rule = word.slice(0, -1); else columns.set(word, rule);
+   652	  return [table, { row: row!, columns }];
+   653	}));
+   654	
+   655	export type Row = Record<string, unknown>;
+   656	export type Snap = Map<string, Map<string, Row>>;
+   657	const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+   658	const empty = (value: unknown) => value === null || value === "" || value === 0 || same(value, []);
+   659	
+   660	/** What the test did and when, in hours of the moved clock: the only source of every expected time. */
+   661	export class Model {
+   662	  v = 0;
+   663	  line = -H.erase;
+   664	  deleted = new Map<string, number>();                                    // account → asked or closed
+   665	  pairs = new Map<string, { a: string; b: string; ended?: number }>();    // friendship → first end for good
+   666	  requests = new Map<string, number>();                                   // request → made
+   667	  // held: finished, and only its room work keeps it (§ on rooms). live: never ended at all, which is late, not waiting.
+   668	  calls = new Map<string, { pair: string; held?: boolean; live?: boolean }>();
+   669	  codes = new Map<string, { expires: number; after: string | null }>();
+   670	
+   671	  /** §3: false when the job has to wait for the clock. */
+   672	  moveLine(goOn = false): boolean {
+   673	    if (this.line > this.v - 24 || (!goOn && this.v - H.erase - this.line > 24)) return false;
+   674	    this.line = Math.max(this.line, this.v - H.erase);
+   675	    return true;
+   676	  }
+   677	  end(friendship: string) { this.pairs.get(friendship)!.ended ??= this.v; }
+   678	  endBetween(x: string, y: string) {
+   679	    for (const [id, p] of this.pairs) if ([p.a, p.b].sort().join() === [x, y].sort().join()) this.end(id);
+   680	  }
+   681	  remove(account: string) {
+   682	    if (!this.deleted.has(account)) this.deleted.set(account, this.v);
+   683	    for (const [id, p] of this.pairs) if (p.a === account || p.b === account) this.end(id);
+   684	  }
+   685	  // Real seconds pass between the acts, so exactly on an hour both answers are right: the job MAY from it on, MUST after.
+   686	  reached(at: number) { return this.v >= at - 1e-6; }
+   687	  past(at: number) { return this.v > at + 1e-6; }
+   688	  endedFor(friendship: string, hours: number) {
+   689	    const ended = this.pairs.get(friendship)?.ended;
+   690	    return ended !== undefined && this.reached(ended + hours);
+   691	  }
+   692	  pairDue(friendship: string) {
+   693	    return this.endedFor(friendship, H.erase) && this.pairs.get(friendship)!.ended! <= this.line + 1e-6;
+   694	  }
+   695	  requestDue(id: string) {
+   696	    const made = this.requests.get(id);
+   697	    return made !== undefined && made + H.request - H.erase <= this.line + 1e-6 && this.reached(made + H.request);
+   698	  }
+   699	  profileDue(account: string) {
+   700	    const gone = this.deleted.get(account);
+   701	    return gone !== undefined && Math.min(this.line + H.erase, this.v) >= gone + H.profile - 1e-6;
+   702	  }
+   703	  held(account: string) {
+   704	    return [...this.calls.values()].some((c) => (c.held || c.live)
+   705	      && [this.pairs.get(c.pair)!.a, this.pairs.get(c.pair)!.b].includes(account));
+   706	  }
+   707	
+   708	  /** Nothing of the account outside what §6 lets stay. */
+   709	  left(account: string, snap: Snap): string[] {
+   710	    const stays = ["accounts", "blocks", "reports", "staff_log", "call_kind_restrictions", "account_erasures"];
+   711	    const ids = [account, ...[...this.pairs].filter(([, p]) => p.a === account || p.b === account).map(([id]) => id)];
+   712	    const found = [...snap].filter(([table]) => !stays.includes(table)).flatMap(([table, rows]) =>
+   713	      [...rows.values()].filter((row) => Object.values(row).some((x) => ids.includes(x as string))
+   714	        // A linked code still in its time, or just ended, does not hold its account (F-T-052-906, 940).
+   715	        && (table !== "invitations" || this.v > this.codes.get(row.code_hash as string)!.expires + H.linked))
+   716	        .map(() => table));
+   717	    if (snap.get("account_erasures")!.get(account)?.sign_in_hash) found.push("account_erasures.sign_in_hash");
+   718	    return found;
+   719	  }
+   720	
+   721	  private mayGo(table: string, row: Row, next: Snap): boolean {
+   722	    const kind = verdicts.get(table)!.row;
+   723	    const call = this.calls.get((table === "calls" ? row.id : row.call_id) as string);
+   724	    if (kind === "chat" || kind === "pair") return this.pairDue(row.friendship_id as string);
+   725	    if (kind === "call") return Boolean(call && !call.held && !call.live && this.pairDue(call.pair));
+   726	    if (kind === "request") return this.requestDue(row.id as string);
+   727	    if (kind === "code") return this.reached(this.codes.get(row.code_hash as string)!.expires + H.small);
+   728	    // §5: the bare row "goes with the first deletion of the two".
+   729	    return kind === "bare" && this.pairDue(row.id as string)
+   730	      && [row.account_a, row.account_b].some((x) => next.get("accounts")!.get(x as string)!.profile_erased_at !== null);
+   731	  }
+   732	
+   733	  // The accounts whose `used` this commit must leave at its mark: it erased their profile (§5.1) or a request (§5.4).
+   734	  private marked(prev: Snap, next: Snap): string[] {
+   735	    const requests = [...prev.get("friend_requests")!].filter(([key]) => !next.get("friend_requests")!.has(key))
+   736	      .flatMap(([, r]) => [r.sender as string, r.recipient as string]);
+   737	    return [...requests, ...[...next.get("accounts")!].filter(([key, row]) =>
+   738	      row.profile_erased_at !== null && prev.get("accounts")!.get(key)!.profile_erased_at === null).map(([key]) => key)];
+   739	  }
+   740	  // The README's "Used", from what the account had before: a saved profile, a request sent, or one it got and accepted
+   741	  // (never a held one) is "reached"; one it declined is "answered" unless the account is closed. Never lowered.
+   742	  private mark(account: string, prev: Snap): string {
+   743	    const marks = ["no", "answered", "reached"];
+   744	    const row = prev.get("accounts")!.get(account)!;
+   745	    const requests = [...prev.get("friend_requests")!.values()];
+   746	    const got = (status: string) => requests.some((r) => r.recipient === account && !r.held && r.status === status);
+   747	    const facts = row.profile_set || requests.some((r) => r.sender === account) || got("accepted") ? 2
+   748	      : row.status !== "closed" && got("declined") ? 1 : 0;
+   749	    return marks[Math.max(marks.indexOf(row.used as string), facts)]!;
+   750	  }
+   751	
+   752	  private mayChange(table: string, column: string, before: Row, after: Row, prev: Snap, next: Snap): boolean {
+   753	    const rule = verdicts.get(table)!.columns.get(column);
+   754	    const value = after[column];
+   755	    const id = after.id as string;
+   756	    const profiled = before.profile_erased_at === null && after.profile_erased_at !== null;
+   757	    if (rule === "shell") return profiled && empty(value);
+   758	    if (rule === "fixed") return profiled;
+   759	    if (rule === "profiled") return before[column] === null && this.profileDue(id);
+   760	    if (rule === "finished") return before[column] === null && after.profile_erased_at !== null && this.profileDue(id)
+   761	      && this.left(id, next).length === 0;
+   762	    // §5: "only ever raised", to the mark its facts give, by a commit that takes some of those facts away.
+   763	    if (rule === "used") return this.marked(prev, next).includes(id) && value === this.mark(id, prev);
+   764	    // §4.2: the opener is emptied and the chat stamped by one statement, when no message is left.
+   765	    if (rule === "stamp") return before[column] === null && this.pairDue(id)
+   766	      && ![...next.get("messages")!.values()].some((m) => m.friendship_id === id)
+   767	      && [...verdicts.get(table)!.columns].every(([c, r]) => r !== "opener" || empty(after[c]));
+   768	    if (rule === "opener") return empty(value) && this.pairDue(id)
+   769	      && before.chat_erased_at === null && after.chat_erased_at !== null;
+   770	    if (rule === "consent") return empty(value) && this.pairDue(id);
+   771	    if (rule === "hash") return value === null && this.reached(this.deleted.get(after.account_id as string)! + H.small);
+   772	    if (rule === "line") return Date.parse(value as string) > Date.parse(before[column] as string)
+   773	      && Math.abs(Date.now() - H.erase * 3_600_000 - Date.parse(value as string)) < 300_000;
+   774	    return false;
+   775	  }
+   776	
+   777	  /** One commit of the job: (a) what stays is unchanged, (b) nothing forbidden is written, (c) nothing goes early. */
+   778	  judge(prev: Snap, next: Snap, say: () => string) {
+   779	    for (const [table, rows] of next) {
+   780	      for (const [key, row] of rows) {
+   781	        expect(prev.get(table)!.has(key), `${say()} written: a new row in ${table} ${key} ${JSON.stringify(row)}`).toBe(true);
+   782	      }
+   783	    }
+   784	    for (const account of this.marked(prev, next)) {
+   785	      expect(next.get("accounts")!.get(account)!.used, `${say()} used was not raised: ${account}`)
+   786	        .toBe(this.mark(account, prev));
+   787	    }
+   788	    for (const [table, rows] of prev) {
+   789	      for (const [key, before] of rows) {
+   790	        const after = next.get(table)!.get(key);
+   791	        if (!after) {
+   792	          expect(this.mayGo(table, before, next), `${say()} gone too early or must stay: ${table} ${key}`).toBe(true);
+   793	          continue;
+   794	        }
+   795	        for (const column of Object.keys(before)) {
+   796	          if (same(before[column], after[column])) continue;
+   797	          expect(this.mayChange(table, column, before, after, prev, next),
+   798	            `${say()} forbidden: ${table}.${column} ${key} ${JSON.stringify([before[column], after[column]])}`
+   799	            + (column === "erased_at" ? ` asked at h${this.deleted.get(key)}, still held: ${this.left(key, next).join()}` : ""))
+   800	            .toBe(true);
+   801	        }
+   802	      }
+   803	    }
+   804	  }
+   805	
+   806	  /** Returns the rows in an "either". After a round that did not wait (`strict`), nothing may be past its end. */
+   807	  due(snap: Snap, say: () => string, strict = true): string[] {
+   808	    const either: string[] = [];
+   809	    const must = (late: boolean, may: boolean, what: string) => {
+   810	      if (strict) expect(late, `${say()} still there after its end: ${what}`).toBe(false);
+   811	      if (may) either.push(what);
+   812	    };
+   813	    const over = (account: unknown) => this.past((this.deleted.get(account as string) ?? Infinity) + H.day30);
+   814	    const late = (friendship: string) => {
+   815	      const ended = this.pairs.get(friendship)?.ended;
+   816	      return ended !== undefined && this.past(ended + H.promise);
+   817	    };
+   818	    for (const [table, rows] of snap) {
+   819	      const kind = verdicts.get(table)!.row;
+   820	      for (const [key, row] of rows) {
+   821	        const what = `${table} ${key}`;
+   822	        const call = this.calls.get((table === "calls" ? row.id : row.call_id) as string);
+   823	        // §4, §5: may from hour 48 after the end, since the job does one step at a time; due at the promise, hour 72.
+   824	        if (kind === "chat" || kind === "pair") {
+   825	          const f = row.friendship_id as string;
+   826	          must(late(f), this.pairDue(f), what);
+   827	        }
+   828	        if (kind === "call" && call && !call.held && !call.live) {
+   829	          must(late(call.pair), this.pairDue(call.pair), what);
+   830	        }
+   831	        // §5.4: 16 days after it was made; §1: 24 h more.
+   832	        if (kind === "request") {
+   833	          must(this.past(this.requests.get(key)! + H.requestLate), this.requestDue(key), what);
+   834	        }
+   835	        // §4: the small cleaning goes by the clock: gone after the first clean that succeeds after its day.
+   836	        if (kind === "code") {
+   837	          const { expires } = this.codes.get(key)!;
+   838	          must(this.past(expires + H.small), this.reached(expires + H.small), what);
+   839	        }
+   840	        if (table === "account_erasures" && row.sign_in_hash !== null) {
+   841	          const asked = this.deleted.get(key)!;
+   842	          must(this.past(asked + H.small), this.reached(asked + H.small), `${what}: the sign-in hash`);
+   843	        }
+   844	        if (table === "friendships") {
+   845	          if (strict && late(key)) {
+   846	            const kept = [...verdicts.get(table)!.columns].filter(([c, rule]) =>
+   847	              (rule === "opener" || rule === "consent") && !empty(row[c])).map(([c]) => c);
+   848	            expect(kept, `${say()} not emptied by hour 72: ${what}`).toEqual([]);
+   849	            expect(row.chat_erased_at, `${say()} no chat stamp by hour 72: ${what}`).not.toBeNull();
+   850	          }
+   851	          // §5.5: the bare row may go once a profile is erased, and is due at day 30 unless a call holds it.
+   852	          const held = [...this.calls.values()].some((c) => (c.held || c.live) && c.pair === key);
+   853	          must(!held && (over(row.account_a) || over(row.account_b)), !held && this.pairDue(key)
+   854	            && [row.account_a, row.account_b].some((x) => snap.get("accounts")!.get(x as string)!.profile_erased_at !== null), what);
+   855	        }
+   856	        // §5: from 48 h before the day ("measured by the line") to the day itself.
+   857	        if (table === "accounts" && this.deleted.has(key)) {
+   858	          must(over(key) && row.profile_erased_at === null, this.profileDue(key) && row.profile_erased_at === null, what);
+   859	          const ago = [...snap.get("invitations")!.values()].filter((c) => c.after_account_id === key)
+   860	            .map((c) => this.v - this.codes.get(c.code_hash as string)!.expires);       // hours since each code's end
+   861	          const recent = ago.some((h) => h >= 0 && h <= H.linked);                      // then either, up to H.linked
+   862	          const free = row.erased_at === null && !this.held(key) && !ago.some((h) => h > H.linked);
+   863	          must(over(key) && free && !recent, row.profile_erased_at !== null && free,    // what holds it is not "either"
+   864	            `${what}: erased_at${recent ? ", a code naming it just ended (F-T-052-906, 940)" : ""}`);
+   865	        }
+   866	      }
+   867	    }
+   868	    return either;
+   869	  }
+   870	}
+   871	
+   872	/** The database as whole rows, the clock of the test, and a pool that reports every commit. */
+   873	export async function database(pool: Pool) {
+   874	  const columns = (await pool.query<{ t: string; c: string; time: boolean }>(`SELECT c.table_name AS t, c.column_name AS c,
+   875	    c.data_type LIKE 'timestamp%' AS time FROM information_schema.columns c JOIN information_schema.tables b
+   876	    ON b.table_schema = c.table_schema AND b.table_name = c.table_name AND b.table_type = 'BASE TABLE'
+   877	    WHERE c.table_schema = current_schema() AND c.table_name <> 's7_journal'`)).rows;
+   878	  const listed = [...verdicts].flatMap(([t, v]) => [...v.columns.keys()].map((c) => `${t}.${c}`)).sort();
+   879	  expect(columns.map(({ t, c }) => `${t}.${c}`).sort(), "a table or column without a verdict (or a verdict without one)")
+   880	    .toEqual(listed);
+   881	  const tables = [...verdicts.keys()];
+   882	  const keys = new Map((await pool.query<{ t: string; k: string[] }>(`SELECT c.relname AS t,
+   883	    array_agg(a.attname::text ORDER BY a.attnum) AS k FROM pg_index i JOIN pg_class c ON c.oid = i.indrelid
+   884	    JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY(i.indkey)
+   885	    WHERE i.indisprimary AND c.relnamespace = current_schema()::regnamespace GROUP BY 1`)).rows.map((r) => [r.t, r.k]));
+   886	  const all = tables.map((t) => `SELECT '${t}' AS t, to_jsonb(x) AS r FROM ${t} x`).join(" UNION ALL ");
+   887	
+   888	  async function snap(db: Pool | PoolClient = pool): Promise<Snap> {
+   889	    const found: Snap = new Map(tables.map((t) => [t, new Map()]));
+   890	    for (const { t, r } of (await db.query<{ t: string; r: Row }>(all)).rows) {
+   891	      found.get(t)!.set((keys.get(t) ?? ["filename"]).map((k) => String(r[k])).join(" "), r);
+   892	    }
+   893	    return found;
+   894	  }
+   895	
+   896	  /** The one place that moves time: the clock goes on by `hours` (back, if negative). */
+   897	  async function move(hours: number) {
+   898	    const timed = new Map<string, string[]>();
+   899	    for (const { t, c, time } of columns) {
+   900	      if (time && t !== "sessions" && t !== "staff_log") timed.set(t, [...timed.get(t) ?? [], c]);
+   901	    }
+   902	    const rest = (s: Snap) => [...s].map(([t, rows]) => [t, [...rows].map(([key, row]) =>
+   903	      [key, Object.entries(row).filter(([c]) => !timed.get(t)?.includes(c))]).sort()]);
+   904	    const db = await pool.connect();
+   905	    try {
+   906	      await db.query("BEGIN");
+   907	      await db.query("SET LOCAL session_replication_role = replica");
+   908	      const before = await snap(db);
+   909	      for (const [table, names] of timed) {
+   910	        await db.query(`UPDATE ${table} SET ${names.map((c) => `${c} = ${c} - make_interval(secs => $1)`).join(", ")}`,
+   911	          [hours * 3600]);
+   912	      }
+   913	      expect(rest(await snap(db)), "moving time changed something that is not a time").toEqual(rest(before));
+   914	      await db.query("COMMIT");
+   915	    } finally {
+   916	      await db.query("ROLLBACK");
+   917	      db.release();
+   918	    }
+   919	  }
+   920	
+   921	  /** `seen` is awaited after every statement that leaves its connection idle, as the server says, and after a commit
+   922	   *  inside a chain; a function a SELECT calls can write too. With a word it says that something went by that cannot be
+   923	   *  followed, and the test has to stop. Nothing is read from the text of the SQL. */
+   924	  function watched(of: Pool, seen: (blind?: string) => Promise<void>): Pool {
+   925	    const blind = (what: string) => () => seen(`the watcher cannot follow: ${what}`);
+   926	    const quiet = async () => {};
+   927	    /** One query of a client: its answer or its error, and the look that is then owed. */
+   928	    async function ask(db: PoolClient, args: [string, unknown[]?]) {
+   929	      const wire = (db as unknown as { connection: EventEmitter }).connection;
+   930	      const status = () => (db as unknown as { getTransactionStatus(): string }).getTransactionStatus();
+   931	      const tags: string[] = [];
+   932	      const tag = (done: { text: string }) => void tags.push(done.text.split(" ")[0]!);
+   933	      wire.on("commandComplete", tag);
+   934	      // Listened for before the query: the server's "ready" can arrive in the same packet as its error.
+   935	      let ready: (alive: boolean) => void = () => {};
+   936	      const settled = new Promise<boolean>((resolve) => { ready = resolve; });
+   937	      const yes = () => ready(true), no = () => ready(false);
+   938	      wire.once("readyForQuery", yes).once("end", no).once("error", no);
+   939	      try {
+   940	        const result = await db.query(...args);
+   941	        const owed = tags.length > 1 ? blind("several statements in one query")
+   942	          : tags[0] === "DO" || tags[0] === "CALL" ? blind("a DO or CALL, which can commit inside")
+   943	          : status() === "I" || tags[0] === "COMMIT" ? () => seen() : quiet;
+   944	        return { result, owed, failed: false as const };
+   945	      } catch (error) {
+   946	        let lost: string | undefined;
+   947	        if (!(error instanceof DatabaseError) || error.severity === "FATAL" || error.severity === "PANIC") {
+   948	          lost = "a query's answer is lost";
+   949	        } else if (tags.length > 0) lost = "an error after a statement of the same query";
+   950	        else if (!await settled) lost = "the connection ended after an error";
+   951	        const owed = lost ? blind(lost) : status() === "I" ? () => seen() : quiet;
+   952	        return { error: error as Error, owed, failed: true as const };
+   953	      } finally {
+   954	        wire.off("commandComplete", tag).off("readyForQuery", yes).off("end", no).off("error", no);
+   955	      }
+   956	    }
+   957	    const answer = async (asked: Awaited<ReturnType<typeof ask>>) => {
+   958	      await asked.owed();
+   959	      if (asked.failed) throw asked.error;
+   960	      return asked.result;
+   961	    };
+   962	    const wrap = (db: PoolClient): PoolClient => Object.create(db, {
+   963	      release: { value: (error?: Error) => db.release(error) },
+   964	      query: { writable: true, value: async (...args: [string, unknown[]?]) => answer(await ask(db, args)) },
+   965	    });
+   966	    return Object.create(of, {
+   967	      connect: { value: async () => wrap(await of.connect()) },
+   968	      query: { value: async (...args: [string, unknown[]?]) => {
+   969	        const db = await of.connect();
+   970	        const asked = await ask(db, args);
+   971	        db.release(asked.failed ? asked.error : undefined);
+   972	        return answer(asked);
+   973	      } },
+   974	    }) as Pool;
+   975	  }
+   976	
+   977	  return { snap, move, watched };
+   978	}
+   979	// T-052 S7: one world of twelve people for s7-model.test.ts: the running app, the server's own erasing loop watched at
+   980	// every commit, and the acts over the real routes and staff functions, each of which tells the model what happened.
+   981	import { randomUUID } from "node:crypto";
+   982	
+   983	import type { HTTPMethods } from "fastify";
+   984	import { Pool } from "pg";
+   985	import { expect, vi } from "vitest";
+   986	
+   987	import { buildApp } from "../../app.js";
+   988	import { runSmallCleanOnce } from "../../auth/small-clean.js";
+   989	import { mustEndPasses } from "../../calls/must-end.js";
+   990	import { expireRingingCalls, reconcileAcceptedCalls } from "../../calls/routes.js";
+   991	import { RateLimiter } from "../../limits.js";
+   992	import { retryRoomCleanup, type Media } from "../../rooms/media.js";
+   993	import type { Services } from "../../services.js";
+   994	import { makeInvitation } from "../../staff/codes.js";
+   995	import { lift, suspend } from "../../staff/decide.js";
+   996	import { callPeople, type Person } from "../../test-call-ends.js";
+   997	import { isolatedDatabase } from "../../test-db.js";
+   998	import { roomStub } from "../../test-room-media.js";
+   999	import { createEraseLoop } from "./loop.js";
+  1000	import { journal, written, type Write } from "./test-s7-journal.js";
+  1001	import { H, Model, database, type Snap } from "./test-s7-model.js";
+  1002	
+  1003	const text = (snap: Snap) => JSON.stringify([...snap].map(([table, rows]) => [table, [...rows].sort()]));
+  1004	
+  1005	export async function world(seed: number) {
+  1006	  vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+  1007	  const suite = await isolatedDatabase();
+  1008	  const stuck = new Set<string>();
+  1009	  const silent = new Set<string>();
+  1010	  const stub = roomStub();
+  1011	  const media: Media = { ...stub.media, occupied: async (id) => !silent.has(id),
+  1012	    close: async (id, ...rest) => { if (stuck.has(id)) throw new Error("stuck"); await stub.media.close(id, ...rest); } };
+  1013	  // Both switches on, so that friend calls and the v3 consent tables have rows to keep and to erase.
+  1014	  const config = { ...suite.config, FRIEND_CALLS_ENABLED: true, CONSENT_V3_ENABLED: true, ERASING: "all" as const };
+  1015	  const app = buildApp({ ...suite, pool: suite.pool, media, config });
+  1016	  const eyes = new Pool({ connectionString: suite.config.DATABASE_URL, max: 2 });
+  1017	  const db = await database(eyes);
+  1018	  const writes = await journal(eyes);           // after the app has started
+  1019	  const nobody = new Proxy({}, { get: () => async () => undefined });
+  1020	  const services = { pool: suite.pool, config, media, delivery: nobody, rate: nobody, warnRoomCleanup: () => undefined } as
+  1021	    unknown as Services;
+  1022	  const people = callPeople(app, suite.pool);
+  1023	  const m = new Model();
+  1024	  const log: string[] = [];
+  1025	  const say = () => `seed=${seed} step=${log.length} last=[${log.slice(-10).join("; ")}]`;
+  1026	  const note = (what: string) => { log.push(`h${m.v.toFixed(1)} ${what}`); };
+  1027	  const everyone: Person[] = [];
+  1028	  for (let i = 0; i < 12; i++) everyone.push(await people.person());
+  1029	  const name = (p: Person) => "ABCDEFGHIJKL"[everyone.indexOf(p)]!;
+  1030	
+  1031	  const raw = (method: HTTPMethods, url: string, by: Person, payload?: object, headers: object = {}) => app.inject({ method,
+  1032	    url, ...(payload ? { payload } : {}), headers: { ...headers, authorization: `Bearer ${by.sessionToken}` } });
+  1033	  async function send(...of: Parameters<typeof raw>) {
+  1034	    const reply = await raw(...of);
+  1035	    expect(reply.statusCode, `${say()} ${of[0]} ${of[1]} ${reply.body}`).toBeLessThan(500);
+  1036	    return reply;
+  1037	  }
+  1038	  // Nothing of the app's own is under way any more: what a request left to do after its reply is done.
+  1039	  async function quiet() {
+  1040	    for (let idle = 0, tries = 0; idle < 2; tries++) {
+  1041	      const busy = await eyes.query("SELECT 1 FROM pg_stat_activity WHERE application_name = $1 AND state <> 'idle'",
+  1042	        [suite.redisPrefix.slice(0, 63)]);
+  1043	      idle = busy.rowCount ? 0 : idle + 1;
+  1044	      expect(tries, "the app never came to rest").toBeLessThan(500);
+  1045	      await new Promise((resolve) => setTimeout(resolve, 5));
+  1046	    }
+  1047	  }
+  1048	
+  1049	  // ---- the job, watched
+  1050	  let seen: (blind?: string) => Promise<void> = async () => {};
+  1051	  const job = db.watched(suite.pool, (blind) => seen(blind));
+  1052	  const words: string[] = [];
+  1053	  const heard = new Set<string>();
+  1054	  const warn = (word: string) => { words.push(word); heard.add(word); };
+  1055	  const freshLoop = () => createEraseLoop({ pool: job, mode: config.ERASING, consentEra: config.CONSENT_ERA, warn,
+  1056	    pause: async () => undefined });
+  1057	  let loop = freshLoop();
+  1058	  const count = { either: 0, commits: 0, sameLoop: 0 };
+  1059	  async function round() {
+  1060	    await quiet();
+  1061	    const going = m.moveLine();
+  1062	    let last = await db.snap();
+  1063	    const first = last;
+  1064	    // How often the job finds a row that it may erase now and need not yet: without any, "may" was never put to it.
+  1065	    if (going) count.either += m.due(first, say, false).length;
+  1066	    // What the judge throws is kept and thrown after the round: thrown inside, the loop would catch it and only warn.
+  1067	    let wrong: unknown;
+  1068	    seen = async (blind) => {
+  1069	      const now = await db.snap();
+  1070	      if (blind) wrong ??= new Error(`${say()} ${blind}`);
+  1071	      try { m.judge(last, now, say); } catch (error) { wrong ??= error; }
+  1072	      last = now;
+  1073	      count.commits++;
+  1074	    };
+  1075	    const failed = () => {
+  1076	      if (wrong) throw wrong;
+  1077	      for (const word of ["erase_failed", "small_clean_failed"]) expect(words, say()).not.toContain(word);
+  1078	    };
+  1079	    words.length = 0;
+  1080	    // At rest when a tick changes nothing but the line, which goes on with the clock at every tick.
+  1081	    const rows = (s: Snap) => text(new Map([...s].filter(([table]) => table !== "erase_line")));
+  1082	    for (let ticks = 0, before = ""; before !== rows(last); ticks++) {
+  1083	      expect(ticks, `${say()} the job never came to rest`).toBeLessThan(6);
+  1084	      before = rows(last);
+  1085	      await loop.tick();
+  1086	    }
+  1087	    if (!going) {
+  1088	      expect(text(last), `${say()} the job changed something while it waited for the clock`).toBe(text(first));
+  1089	      expect(words, say()).toContain("erase_waits_for_clock");
+  1090	    }
+  1091	    await runSmallCleanOnce(job, warn);
+  1092	    failed();
+  1093	    if (going) {
+  1094	      // At rest, what a server that starts now says; it asks its questions before it works, so the rows are read first.
+  1095	      // §3: "erase_late (a chat 60 hours after its end; an account 24 hours before its day)": no exception for an
+  1096	      // account, so a held room adds its own word and takes none away. A call that only room work holds waits.
+  1097	      const asked = await db.snap();
+  1098	      words.length = 0;
+  1099	      await freshLoop().tick();
+  1100	      failed();
+  1101	      const late = [...m.calls.values()].some((c) => c.live && m.endedFor(c.pair, H.late))
+  1102	        || [...m.deleted].some(([account, at]) => m.v >= at + H.accountLate - 0.001    // the hours are sums of fractions
+  1103	          && asked.get("accounts")!.get(account)!.erased_at === null);
+  1104	      expect(words.includes("erase_late"), `${say()} erase_late: said, or not said`).toBe(late);
+  1105	      if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pair, H.promise))) {
+  1106	        expect(words, `${say()} a held room and no word`).toContain("erase_waits_for_room");
+  1107	      }
+  1108	    }
+  1109	    seen = async () => {};
+  1110	    const end = await db.snap();
+  1111	    expect(text(end), `${say()} a change that no commit showed`).toBe(text(last));
+  1112	    if (going) m.due(end, say);
+  1113	    return end;
+  1114	  }
+  1115	  // A command run by hand, under the same watch: every write of it may move the line on and change nothing else.
+  1116	  async function onlyTheLine(run: (pool: Pool) => Promise<unknown>) {
+  1117	    await quiet();
+  1118	    const mark = await writes.mark();
+  1119	    const wrong: string[] = [];
+  1120	    seen = async (blind) => { if (blind) wrong.push(blind); };
+  1121	    await run(job);
+  1122	    seen = async () => {};
+  1123	    const onward = (w: Write) => w.t === "erase_line" && w.op === "UPDATE"
+  1124	      && Date.parse(w.became.line as string) >= Date.parse(w.was.line as string);
+  1125	    wrong.push(...written((await writes.since(mark)).filter((w) => !onward(w))));
+  1126	    expect(wrong, `${say()} more than the line changed, or the line went back`).toEqual([]);
+  1127	  }
+  1128	  async function clock(hours: number) {
+  1129	    await quiet();
+  1130	    const mark = await writes.mark();
+  1131	    await db.move(hours);
+  1132	    expect(await writes.since(mark), `${say()} moving the time wrote into the journal`).toEqual([]);
+  1133	    m.v += hours;
+  1134	    note(`clock ${hours}`);
+  1135	  }
+  1136	  // A server that runs: never more than 23 h between two rounds. A fresh loop after a big step, else the same one.
+  1137	  async function advance(to: number) {
+  1138	    while (to - m.v > 0.01) {
+  1139	      const step = Math.min(23, to - m.v);
+  1140	      if (step > 12) loop = freshLoop(); else count.sameLoop++;
+  1141	      await clock(step);
+  1142	      await round();
+  1143	    }
+  1144	  }
+  1145	  // Every time at which the model says something becomes possible or due: half an hour before and after.
+  1146	  const marks = () => [
+  1147	    ...[...m.pairs.values()].flatMap((p) => p.ended === undefined ? [] : [H.erase, H.promise].map((h) => p.ended! + h)),
+  1148	    ...[...m.requests.values()].flatMap((at) => [at + H.request, at + H.requestLate]),
+  1149	    ...[...m.deleted.values()].flatMap((at) => [H.small, H.profile, H.day30].map((h) => at + h)),
+  1150	    ...[...m.codes.values()].map((c) => c.expires + H.small),
+  1151	  ].flatMap((at) => [at - 0.5, at + 0.5]).sort((a, b) => a - b);
+  1152	  async function runOut() {
+  1153	    for (let next; (next = marks().find((at) => at > m.v + 0.2)) !== undefined;) await advance(next);
+  1154	  }
+  1155	
+  1156	  // ---- the acts
+  1157	  const staff = { pool: suite.pool, delivery: services.delivery };
+  1158	  // A saved profile, so that there is something to empty.
+  1159	  async function profile(who: Person) {
+  1160	    const saved = await send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], bio: "I like chess" });
+  1161	    expect(saved.statusCode, `${say()} ${saved.body}`).toBe(200);
+  1162	  }
+  1163	  // `ask_song` opens an accepted chat with a question (the `opener_*` columns); `new_here` with none.
+  1164	  async function request(a: Person, b: Person, answer?: "accept" | "decline" | "cancel", introPromptId = "new_here") {
+  1165	    note(`${name(a)} asks ${name(b)} ${answer ?? ""}`);
+  1166	    const reply = await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId });
+  1167	    if (reply.statusCode !== 201) return undefined;
+  1168	    const { id } = reply.json<{ id: string }>();
+  1169	    m.requests.set(id, m.v);
+  1170	    if (!answer) return { id };
+  1171	    const done = await send("POST", `/v1/friend-requests/${id}/actions`, answer === "cancel" ? a : b,
+  1172	      { requestId: id, action: answer });
+  1173	    const friendship = done.json<{ friendship?: { id: string } }>().friendship?.id;
+  1174	    if (friendship) m.pairs.set(friendship, { a: a.accountId, b: b.accountId });
+  1175	    return { id, friendship };
+  1176	  }
+  1177	  const message = (by: Person, f: string, words = "hello") =>
+  1178	    send("POST", `/v1/friendships/${f}/messages`, by, { friendshipId: f, text: words });
+  1179	  const consent = (by: Person, f: string, enabled: boolean) =>
+  1180	    send("PUT", `/v1/friendships/${f}/call-consent`, by, { friendshipId: f, enabled });
+  1181	  async function friends(a: Person, b: Person, introPromptId?: string) {
+  1182	    const f = (await request(a, b, "accept", introPromptId))!.friendship!;
+  1183	    for (let i = 0; i < 5; i++) for (const by of [a, b]) await message(by, f);
+  1184	    for (const by of [a, b]) expect((await consent(by, f, true)).statusCode, say()).toBe(200);
+  1185	    return f;
+  1186	  }
+  1187	  async function v3(by: Person, f: string, enabled: boolean) {
+  1188	    const path = `/v3/friendships/${f}/call-consent`;
+  1189	    const writer = randomUUID();
+  1190	    const offer = await send("GET", path, by, undefined, { "consent-writer": writer });
+  1191	    const { era = 1, ownVersion = 0 } = offer.json<{ offer?: { era: number; ownVersion: number } }>().offer ?? {};
+  1192	    return send("PUT", path, by, { friendshipId: f, enabled, writer, op: randomUUID(), writeSeq: 1, base: ownVersion, era });
+  1193	  }
+  1194	  async function block(a: Person, b: Person) {
+  1195	    note(`${name(a)} blocks ${name(b)}`);
+  1196	    if ((await send("POST", "/v1/blocks", a, { accountId: b.accountId })).statusCode === 204) {
+  1197	      m.endBetween(a.accountId, b.accountId);
+  1198	    }
+  1199	  }
+  1200	  async function remove(who: Person) {
+  1201	    note(`${name(who)} deletes`);
+  1202	    expect((await send("DELETE", "/v1/account", who)).statusCode, say()).toBe(200);
+  1203	    m.remove(who.accountId);
+  1204	  }
+  1205	  const suspended = async (who: Person) => {
+  1206	    note(`staff suspend ${name(who)}`);
+  1207	    return (await suspend(staff, "s7", who.accountId, { reason: "rules", until: "until_lifted" })).answer;
+  1208	  };
+  1209	  const lifted = async (who: Person) => { note(`staff lift ${name(who)}`); return (await lift(staff, "s7", who.accountId)).answer; };
+  1210	
+  1211	  type Way = "decline" | "cancel" | "rang out" | "hangup" | "lost" | "stuck" | "block" | "delete" | "suspend";
+  1212	  // What each way leaves stored; a stuck call is accepted and stays so until something ends it.
+  1213	  const OUTCOME: Record<Way, string> = { decline: "declined", cancel: "cancelled", "rang out": "expired",
+  1214	    hangup: "ended", lost: "ended", stuck: "accepted", block: "declined", delete: "declined", suspend: "declined" };
+  1215	  const stateOf = async (id: string) => (await eyes.query("SELECT state FROM calls WHERE id = $1", [id])).rows[0]?.state;
+  1216	  // `sure`: the call must come to be. The random run passes false, as consent or an end may rightly refuse it there.
+  1217	  async function call(f: string, caller: Person, callee: Person, way: Way, sure = true) {
+  1218	    const reply = await send("POST", "/v1/calls", caller, { friendshipId: f });
+  1219	    note(`${name(caller)} calls ${name(callee)}: ${way} (${reply.statusCode})`);
+  1220	    if (sure) expect(reply.statusCode, `${say()} no call: ${reply.body}`).toBe(201);
+  1221	    if (reply.statusCode !== 201) return undefined;
+  1222	    const { id } = reply.json<{ id: string }>();
+  1223	    m.calls.set(id, { pair: f });
+  1224	    const action = async (by: Person, what: string) => expect((await send("POST", `/v1/calls/${id}/actions`, by,
+  1225	      { callId: id, action: what })).statusCode, `${say()} ${what}`).toBe(200);
+  1226	    if (way === "decline") await action(callee, "decline");
+  1227	    if (way === "cancel") await action(caller, "cancel");
+  1228	    if (way === "rang out") { await clock(0.02); await expireRingingCalls(services); }
+  1229	    if (way === "block") await block(callee, caller);
+  1230	    if (way === "delete") await remove(callee);
+  1231	    if (way === "suspend") {
+  1232	      expect(await suspended(callee), say()).toBe("done");
+  1233	      await mustEndPasses(services, new AbortController().signal)();
+  1234	      expect(await lifted(callee), say()).toBe("done");
+  1235	    }
+  1236	    if (way === "hangup" || way === "lost" || way === "stuck") {
+  1237	      await action(callee, "accept");
+  1238	      // Room tokens, so that the call has participants to keep and to erase.
+  1239	      for (const by of [caller, callee]) {
+  1240	        expect((await send("POST", `/v1/calls/${id}/token`, by)).statusCode, `${say()} no token`).toBe(200);
+  1241	      }
+  1242	      const joined = await eyes.query("SELECT 1 FROM call_participants WHERE call_id = $1", [id]);
+  1243	      expect(joined.rowCount, `${say()} no participants`).toBeGreaterThan(0);
+  1244	    }
+  1245	    if (way === "hangup") await action(caller, "end");
+  1246	    if (way === "lost") { silent.add(id); await clock(2.1); await reconcileAcceptedCalls(services); }
+  1247	    if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true; } else await retryRoomCleanup(services);
+  1248	    expect(await stateOf(id), `${say()} the call did not end as meant: ${way}`).toBe(OUTCOME[way]);
+  1249	    return id;
+  1250	  }
+  1251	  // The room of a held call closes at last.
+  1252	  async function settle(id: string) {
+  1253	    note("the stuck room settles");
+  1254	    stuck.delete(id);
+  1255	    await retryRoomCleanup(services);
+  1256	    m.calls.get(id)!.held = false;
+  1257	  }
+  1258	  async function code(after: Person | undefined, days: number) {
+  1259	    const before = await db.snap();
+  1260	    const made = await makeInvitation(staff, "s7", { days, after: after?.accountId ?? "nobody" });
+  1261	    note(`staff make a code after ${after ? name(after) : "nobody"} (${made.answer})`);
+  1262	    for (const [key] of (await db.snap()).get("invitations")!) {
+  1263	      if (!before.get("invitations")!.has(key)) m.codes.set(key, { expires: m.v + days * 24, after: after?.accountId ?? null });
+  1264	    }
+  1265	  }
+  1266	
+  1267	  // What the probes truly sent: before or after the chat of the pair was erased, the method and the route.
+  1268	  const sent = new Set<string>();
+  1269	  // §2 to §5: after an end nothing new is written between the two, except a block and a report (479).
+  1270	  async function probe(me: Person, other: Person, f: string, receipt = `cr1_${"A".repeat(342)}`) {
+  1271	    await quiet();
+  1272	    note(`${name(me)} tries everything towards ${name(other)}`);
+  1273	    const before = await db.snap();
+  1274	    const calls = [...m.calls].filter(([, c]) => c.pair === f).map(([id]) => id);
+  1275	    const asked = [...before.get("friend_requests")!.values()].filter((r) =>
+  1276	      [r.sender, r.recipient].sort().join() === [me.accountId, other.accountId].sort().join()).map((r) => r.id as string);
+  1277	    const chat = `/v1/friendships/${f}/messages`;
+  1278	    const writer = randomUUID();
+  1279	    const ordered = { friendshipId: f, writer, writeSeq: 1, base: 0, era: 1 };
+  1280	    const talk = `treq_${"a".repeat(22)}`;
+  1281	    const phase = before.get("friendships")!.get(f)?.chat_erased_at === null ? "before" : "after";
+  1282	    const tried = (method: string, url: string) =>
+  1283	      sent.add(`${phase} ${method} ${url.replace(/\/(?:fshp|call|freq|treq)_[^/]+/g, "/:id")}`);
+  1284	    // Once the chat is erased a call of theirs can no longer be reported either: it is past the 48 h.
+  1285	    const oldCall = phase === "after" ? calls.slice(0, 1) : [];
+  1286	    const tries: Parameters<typeof raw>[] = [
+  1287	      ...oldCall.map((callId): Parameters<typeof raw> => ["POST", "/v1/reports", me,
+  1288	        { targetAccountId: other.accountId, context: "call", category: "spam_or_scam", callId }]),
+  1289	      ["POST", "/v1/friend-requests", me, { to: other.accountId, introPromptId: "new_here" }],
+  1290	      ...asked.flatMap((id) => ["accept", "decline", "cancel"].map((action): Parameters<typeof raw> =>
+  1291	        ["POST", `/v1/friend-requests/${id}/actions`, me, { requestId: id, action }])),
+  1292	      ["GET", chat, me], ["POST", chat, me, { friendshipId: f, text: "late" }],
+  1293	      ...[true, false].map((enabled): Parameters<typeof raw> =>
+  1294	        ["PUT", `/v1/friendships/${f}/call-consent`, me, { friendshipId: f, enabled }]),
+  1295	      ["GET", `/v1/friendships/${f}/call-consent`, me], ["GET", `/v2/friendships/${f}/call-consent`, me],
+  1296	      ["PUT", `/v2/friendships/${f}/call-consent`, me, { friendshipId: f, enabled: true }],
+  1297	      ["POST", `/v2/friendships/${f}/call-consent/confirm`, me, { receipt }],
+  1298	      ["GET", `/v3/friendships/${f}/call-consent`, me, undefined, { "consent-writer": writer }],
+  1299	      ...[true, false].map((enabled): Parameters<typeof raw> =>
+  1300	        ["PUT", `/v3/friendships/${f}/call-consent`, me, { ...ordered, enabled, op: randomUUID() }]),
+  1301	      ["POST", `/v3/friendships/${f}/call-consent/confirm`, me, { receipt }],
+  1302	      ["POST", "/v1/calls", me, { friendshipId: f }],
+  1303	      ...calls.flatMap((id): Parameters<typeof raw>[] => [["POST", `/v1/calls/${id}/token`, me],
+  1304	        ...["accept", "decline", "cancel", "end"].map((action): Parameters<typeof raw> =>
+  1305	          ["POST", `/v1/calls/${id}/actions`, me, { callId: id, action }])]),
+  1306	      ["POST", "/v1/talk-requests", me,
+  1307	        { to: other.accountId, kind: "practice", language: "en", promptId: "practice_short", idempotencyKey: randomUUID() }],
+  1308	      ...["accept", "decline", "cancel"].map((action): Parameters<typeof raw> =>
+  1309	        ["POST", `/v1/talk-requests/${talk}/actions`, me, { requestId: talk, action }]),
+  1310	    ];
+  1311	    // v3 answers after a fixed 2 s, so its requests start 100 ms apart and overlap; the rest go one after another. An
+  1312	    // action on a call whose room cannot be closed (the stub's stuck room) may say 503: nothing is written either way.
+  1313	    const slow = tries.filter((of) => String(of[1]).startsWith("/v3/"));
+  1314	    const unclosable = calls.filter((id) => m.calls.get(id)!.held);
+  1315	    const later: ReturnType<typeof send>[] = [];
+  1316	    // The journal stays empty from the first try to the last answer. Looked at after each attempt, to name it; a write
+  1317	    // may still come late, so the look after every answer is the one that decides.
+  1318	    const mark = await writes.mark();
+  1319	    const nothing = async (at: string) => {
+  1320	      await quiet();
+  1321	      expect(written(await writes.since(mark)), `${say()} something new between two after their end${at}`).toEqual([]);
+  1322	    };
+  1323	    const nothingNew = async (of: Parameters<typeof raw>) => {
+  1324	      tried(of[0], String(of[1]));
+  1325	      await nothing(`: ${of[0]} ${of[1]}`);
+  1326	    };
+  1327	    const valid = (reply: { body: string }) => expect(reply.body, `${say()} a try that is no valid request`)
+  1328	      .not.toContain("invalid_request");
+  1329	    try {
+  1330	      for (const of of slow) {
+  1331	        later.push(send(...of));
+  1332	        await new Promise((resolve) => setTimeout(resolve, 100));
+  1333	        await nothingNew(of);
+  1334	      }
+  1335	      for (const of of tries.filter((of) => !slow.includes(of))) {
+  1336	        valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
+  1337	        await nothingNew(of);
+  1338	      }
+  1339	    } finally {
+  1340	      await Promise.allSettled(later);        // none is left to fail by itself when a look above has thrown
+  1341	    }
+  1342	    (await Promise.all(later)).forEach(valid);
+  1343	    await nothing("");
+  1344	    // The two that §5 lets through. A report adds rows to its own table and writes nothing else, and takes a message only
+  1345	    // within the 48 h; a block writes its own table and what a block removes of the two: the friendship is marked removed
+  1346	    // and their consent rows go.
+  1347	    const reported = [...before.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
+  1348	    const removal = (w: Write) => w.t === "consents" ? w.op === "DELETE" && w.was.friendship_id === f
+  1349	      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null;
+  1350	    const only = async (table: "reports" | "blocks", what: () => Promise<unknown>) => {
+  1351	      const from = await writes.mark();
+  1352	      await what();
+  1353	      await quiet();
+  1354	      const allowed = (w: Write) => table === "reports" ? w.t === table && w.op === "INSERT" : w.t === table || removal(w);
+  1355	      expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
+  1356	    };
+  1357	    if (reported) {
+  1358	      await only("reports", async () => {
+  1359	        tried("POST", "/v1/reports");
+  1360	        const reply = await send("POST", "/v1/reports", me, { targetAccountId: other.accountId, context: "chat",
+  1361	          category: "spam_or_scam", messageId: reported.id });
+  1362	        expect(reply.statusCode, `${say()} reporting a message by the line`).toBe(m.pairs.get(f)!.ended! >= m.line ? 204 : 404);
+  1363	      });
+  1364	    }
+  1365	    tried("POST", "/v1/blocks");
+  1366	    await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
+  1367	  }
+  1368	  // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
+  1369	  const close = async (first?: unknown) => {
+  1370	    let later: unknown;
+  1371	    try {
+  1372	      try { await app.close(); await eyes.end(); } finally { await suite.close(); vi.restoreAllMocks(); }
+  1373	    } catch (error) {
+  1374	      later = error;
+  1375	    }
+  1376	    if (later === undefined) return;
+  1377	    if (first === undefined) throw later;
+  1378	    throw new AggregateError([first, later], `the clean-up failed too, after: ${String(first)}`, { cause: first });
+  1379	  };
+  1380	  return { suite, app, eyes, db, m, say, note, everyone, name, send, quiet, round, clock, advance, runOut, count, words,
+  1381	    heard, newLoop: () => { loop = freshLoop(); }, request, message, consent, friends, v3, block, remove, suspended,
+  1382	    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, writes, close };
+  1383	}

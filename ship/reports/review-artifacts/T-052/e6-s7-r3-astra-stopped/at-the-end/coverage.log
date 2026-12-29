@@ -1,0 +1,702 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ |12| src/safety/erase/ended.test.ts (2 tests | 1 failed) 1629ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 1563ms
+ ❯ |11| src/safety/erase/profile-step.test.ts (23 tests | 15 failed) 1869ms
+   ❯ profile erasure step (23)
+     × waits for the line 31ms
+     × waits for the database clock 15ms
+     × waits for a missing line 13ms
+     × uses the earlier end (673, 2 hours ago) 11ms
+     × starts at 672 hours by closed_at (1 minutes off) 11ms
+     × leaves each column that the map calls emptied or reset with its erased value 18ms
+     × holds the account key before attempting the write 285ms
+     × keeps the registration answer and recent count for untouched 21ms
+     × keeps the registration answer and recent count for profile seen 5ms
+     × keeps the registration answer and recent count for sent held request 11ms
+     × keeps the registration answer and recent count for accepted incoming 19ms
+     × keeps the registration answer and recent count for declined before closing 10ms
+     × keeps the registration answer and recent count for report only 11ms
+     × keeps an existing usage mark and does nothing on replay 11ms
+     × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 38ms
+ ❯ |7| src/safety/erase/call-step.test.ts (22 tests | 3 failed) 8580ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 182ms
+   × takes nothing when room work for the only call arrives after the choice 125ms
+   × takes nothing when room work for one of two calls arrives after the choice 98ms
+ ❯ |13| src/safety/erase/f7-clock.test.ts (12 tests | 5 failed) 11666ms
+   × F7 case 6: a 25-hour rollback keeps refusals and erases nothing 1433ms
+   × F7 case 6: forward jump of 23 hours 755ms
+   × F7 case 6: forward jump of 25 hours 697ms
+   × F7 case 7: after three days idle, go-on erases only the due chats 955ms
+   × F7 case 5: report wins the race with complete evidence or refusal 732ms
+ ❯ |8| src/friend-request-end.test.ts (34 tests | 7 failed) 3431ms
+   ❯ friend requests end by the stored line (34)
+     × preserves both usage answers for pending, held true, through closing 37ms
+     × preserves both usage answers for accepted, held true, through closing 30ms
+     × preserves both usage answers for declined, held true, through closing 25ms
+     × preserves both usage answers for cancelled, held true, through closing 17ms
+     × preserves both usage answers for expired, held true, through closing 12ms
+     × keeps the replacement question and all three used accounts after erasure 27ms
+     × skips already raised account rows and replays safely beside a second step 25ms
+ ❯ |late| src/safety/erase/reports-by-line.test.ts (3 tests | 1 failed) 3229ms
+   ❯ POST /v1/reports by erase_line (T-052 F2) (3)
+     × refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 1142ms
+ ❯ |late| src/safety/erase/chat-step.test.ts (5 tests | 2 failed) 4241ms
+   ❯ eraseChatStep (T-052 F3) (4)
+     × handles two steps at once and a report in flight cleanly 1202ms
+     × handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 975ms
+ ❯ |late| src/friend-request-end.test.ts (34 tests | 27 failed) 2615ms
+   ❯ friend requests end by the stored line (34)
+     × lists and acts on pending, held false, only up to the line 185ms
+     × lists and acts on pending, held true, only up to the line 91ms
+     × lists and acts on accepted, held false, only up to the line 69ms
+     × lists and acts on accepted, held true, only up to the line 63ms
+     × lists and acts on declined, held false, only up to the line 62ms
+     × lists and acts on declined, held true, only up to the line 71ms
+     × lists and acts on cancelled, held false, only up to the line 82ms
+     × lists and acts on cancelled, held true, only up to the line 86ms
+     × lists and acts on expired, held false, only up to the line 105ms
+     × lists and acts on expired, held true, only up to the line 104ms
+     × expires unknown rows silently and still tells for known rows 28ms
+     × preserves both usage answers for pending, held false, through closing 34ms
+     × preserves both usage answers for pending, held true, through closing 20ms
+     × preserves both usage answers for accepted, held false, through closing 31ms
+     × preserves both usage answers for accepted, held true, through closing 20ms
+     × preserves both usage answers for declined, held false, through closing 18ms
+     × preserves both usage answers for declined, held true, through closing 29ms
+     × preserves both usage answers for cancelled, held false, through closing 13ms
+     × preserves both usage answers for cancelled, held true, through closing 16ms
+     × preserves both usage answers for expired, held false, through closing 29ms
+     × preserves both usage answers for expired, held true, through closing 15ms
+     × checks both clocks at 49 with line age 48 10ms
+     × keeps the replacement question and all three used accounts after erasure 23ms
+     × preserves usage across profile erasure in both orders, profile first false 21ms
+     × preserves usage across profile erasure in both orders, profile first true 12ms
+     × skips already raised account rows and replays safely beside a second step 35ms
+     × erases an accepted request without touching an opening question, chat, or a younger request 96ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 61 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |7| src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
++   "deleted": 2,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:142:28
+    140|   await line(-48);
+    141|   const before = await snapshot(ids);
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+       |                            ^
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    144|   expect(await snapshot(ids)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/30]⎯
+
+ FAIL  |7| src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/30]⎯
+
+ FAIL  |7| src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:49:30
+     47|       await query("UPDATE accounts SET closed_at = now() - interval '6…
+     48|       await line(0);
+     49|       expect(await step(id)).toBe(true);
+       |                              ^
+     50|     });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:55:28
+     53|     const id = await seed("closed", closed);
+     54|     await asked(id, requested);
+     55|     expect(await step(id)).toBe(true);
+       |                            ^
+     56|   });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:64:30
+     62|       const id = await seed(end === "closed_at" ? "closed" : "suspende…
+     63|       if (end === "asked_at") await asked(id, hours);
+     64|       expect(await step(id)).toBe(minutes > 0);
+       |                              ^
+     65|     });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:84:28
+     82|     // The row holds something in each of them, or the step could leav…
+     83|     for (const column of marked) if (column !== "install_id") expect(b…
+     84|     expect(await step(id)).toBe(true);
+       |                            ^
+     85|     const after = await accountRow(id);
+     86|     expect(Object.fromEntries(marked.map((column) => [column, after[co…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:96:28
+     94|     });
+     95|     expect((await accountRow(id)).bio).toBe("Profile to clear");
+     96|     expect(await step(id)).toBe(true);
+       |                            ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:148:28
+    146|     const answer = { used, recent: Number(used) };
+    147|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    148|     expect(await step(id)).toBe(true);
+       |                            ^
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    150|     expect((await accountRow(id)).used).toBe(saved);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:165:28
+    163|     const id = await seed();
+    164|     await query("UPDATE accounts SET used = 'reached' WHERE id = $1", …
+    165|     expect(await step(id)).toBe(true);
+       |                            ^
+    166|     const erased = await accountRow(id);
+    167|     expect(erased.used).toBe("reached");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/30]⎯
+
+ FAIL  |11| src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:180:28
+    178|     await violates("terms_version = NULL", "accounts_profile_erased_ch…
+    179|     await violates("erased_at = now()", "accounts_erased_check");
+    180|     expect(await step(id)).toBe(true);
+       |                            ^
+    181|     for (const assignment of [
+    182|       "terms_version = '2026-12-16'", "client_version = '1.0.0'", "ema…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/30]⎯
+
+ FAIL  |12| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/ended.test.ts:119:34
+    117|       const afterRep = await readEnded(suite.pool, l.accountId, dRep.a…
+    118|       expect(afterRep?.ended).toBeInstanceOf(Date);
+    119|       expect(afterRep?.for_good).toBeInstanceOf(Date);
+       |                                  ^
+    120|
+    121|       // 5. Suspend -> ended is barred_at, endedForGood is NULL.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/30]⎯
+
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:110:28
+    108|         status === "declined" && accountStatus !== "closed" ? "answere…
+    109|       const before = await usage(ids);
+    110|       expect(await step()).toBe("erased");
+       |                            ^
+    111|       expect(await usage(ids)).toEqual(before);
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/30]⎯
+
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:137:26
+    135|     await sql("UPDATE accounts SET install_hash = $2, line_id = gen_ra…
+    136|       [living.ids[0], createHash("sha256").update(installId).digest("h…
+    137|     expect(await step()).toBe("erased");
+       |                          ^
+    138|     expect((await register()).headers[EXISTING_ACCOUNT_HEADER.toLowerC…
+    139|     for (let at = 0; at < 2; at++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/30]⎯
+
+ FAIL  |8| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step
+AssertionError: expected [ 'nothing_due', 'nothing_due' ] to include 'erased'
+ ❯ src/friend-request-end.test.ts:165:51
+    163|     await transact(suite.pool, async (db) => {
+    164|       await db.query("SELECT id FROM accounts WHERE id = ANY($1) FOR N…
+    165|       expect(await Promise.all([step(), step()])).toContain("erased");
+       |                                                   ^
+    166|     });
+    167|     expect(await step()).toBe("nothing_due");
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/friend-request-end.test.ts:163:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/30]⎯
+
+ FAIL  |13| src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+AssertionError: expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   204,
++   "",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:104:34
+    102|     const old = await chat(49);
+    103|     const before = await oldLine(23);
+    104|     expect(await young.report()).toEqual(missing);
+       |                                  ^
+    105|     expect(await round()).toContain("erase_waits_for_clock");
+    106|     expect(await line()).toBe(before);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:100:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/30]⎯
+
+ FAIL  |13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ FAIL  |13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:129:32
+    127|     const due = await chat(49);
+    128|     const before = await oldLine(48 + hours);
+    129|     expect(await due.report()).toEqual(accepted);
+       |                                ^
+    130|     const words = await round();
+    131|     if (hours === 25) {
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:126:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/30]⎯
+
+ FAIL  |13| src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:157:35
+    155|     for (const pair of due) {
+    156|       expect(await pair.kept()).toEqual(intact);
+    157|       expect(await pair.report()).toEqual(accepted);
+       |                                   ^
+    158|     }
+    159|     expect(await goOn(true)).toBe(0);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:149:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/30]⎯
+
+ FAIL  |13| src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:327:21
+    325|       }
+    326|     }
+    327|     expect(outcome).toEqual(first === "report" ? accepted : []);
+       |                     ^
+    328|     if (first === "report") {
+    329|       const stored = await storedEvidence();
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/friend-request-end.test.ts:57:100
+     55|         const visible = hours === 47 && (who === sender || !held);
+     56|         const list = await people.send("GET", "/v1/friend-requests", w…
+     57|         expect(list.json<{ items: Array<{ id: string }> }>().items.som…
+       |                                                                                                    ^
+     58|         for (const name of ["accept", "decline", "cancel"]) {
+     59|           const absent = wire(await action(missing, who, name));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows
+AssertionError: expected [ [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ] ]
+
+- Expected
++ Received
+
+  [
+    [
++     "acct_UBygZBu-7ul3WhG_1mmomet-",
++     "acct_ROZsW-PmEduXDbcdaZNuFyW4",
++   ],
++   [
+      "acct_HgEQrpleSO3Ndtt1YAjQESMg",
+      "acct_1x2T0XB7OkeuwLXKvOPY3UZV",
+    ],
+  ]
+
+ ❯ src/friend-request-end.test.ts:89:62
+     87|     const deliver = Object.assign(vi.fn(), { required: vi.fn() });
+     88|     await transact(suite.pool, (db) => expireRequests(db, deliver, new…
+     89|     expect(deliver.mock.calls.map(([audience]) => audience)).toEqual([…
+       |                                                              ^
+     90|     expect((await sql("SELECT status FROM friend_requests WHERE id = $…
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:110:28
+    108|         status === "declined" && accountStatus !== "closed" ? "answere…
+    109|       const before = await usage(ids);
+    110|       expect(await step()).toBe("erased");
+       |                            ^
+    111|       expect(await usage(ids)).toEqual(before);
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48
+AssertionError: expected [ { due: false, late: false } ] to deeply equal [ { due: true, late: false } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "due": true,
++     "due": false,
+      "late": false,
+    },
+  ]
+
+ ❯ src/friend-request-end.test.ts:123:8
+    121|     const due = hours >= 48 && hours > cutoff;
+    122|     expect((await sql(`SELECT ${requestEraseWorkSql} AS due, ${request…
+    123|       .toEqual([{ due, late: hours >= 60 }]);
+       |        ^
+    124|     expect(await step()).toBe(due ? "erased" : "nothing_due");
+    125|     expect(await marks(ids)).toEqual([due ? "reached" : "no", "reached…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:137:26
+    135|     await sql("UPDATE accounts SET install_hash = $2, line_id = gen_ra…
+    136|       [living.ids[0], createHash("sha256").update(installId).digest("h…
+    137|     expect(await step()).toBe("erased");
+       |                          ^
+    138|     expect((await register()).headers[EXISTING_ACCOUNT_HEADER.toLowerC…
+    139|     for (let at = 0; at < 2; at++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:154:26
+    152|     await sql("UPDATE accounts SET profile_set = true WHERE id = $1", …
+    153|     if (first) expect(await eraseProfileStep(suite.pool, profile)).toB…
+    154|     expect(await step()).toBe("erased");
+       |                          ^
+    155|     if (!first) expect(await eraseProfileStep(suite.pool, profile)).to…
+    156|     expect(await marks(ids)).toEqual(["reached", "reached"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step
+AssertionError: expected [ 'nothing_due', 'nothing_due' ] to include 'erased'
+ ❯ src/friend-request-end.test.ts:165:51
+    163|     await transact(suite.pool, async (db) => {
+    164|       await db.query("SELECT id FROM accounts WHERE id = ANY($1) FOR N…
+    165|       expect(await Promise.all([step(), step()])).toContain("erased");
+       |                                                   ^
+    166|     });
+    167|     expect(await step()).toBe("nothing_due");
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/friend-request-end.test.ts:163:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/30]⎯
+
+ FAIL  |late| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:222:26
+    220|     const before = (await snapshot()).rows;
+    221|     await sql("UPDATE friend_requests SET expires_at = now() - interva…
+    222|     expect(await step()).toBe("erased");
+       |                          ^
+    223|     expect((await snapshot()).rows).toEqual(before);
+    224|     await sql("UPDATE friend_requests SET expires_at = now() - interva…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/30]⎯
+
+ FAIL  |late| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/chat-step.test.ts:277:39
+    275|
+    276|       const frAfter = await one<{ chat_erased_at: Date | null }>(suite…
+    277|       expect(frAfter?.chat_erased_at).toBeInstanceOf(Date);
+       |                                       ^
+    278|     } finally {
+    279|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/30]⎯
+
+ FAIL  |late| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477)
+AssertionError: promise resolved "{ status: 'not_due', deleted: +0, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "deleted": 0,
++   "remaining": 0,
++   "status": "not_due",
+  }
+
+ ❯ src/safety/erase/chat-step.test.ts:311:52
+    309|         await holder.query("BEGIN");
+    310|         await holder.query("SELECT 1 FROM friendships WHERE id = $1 FO…
+    311|         await expect(eraseChatStep(suite.pool, fr)).rejects.toThrow(/l…
+       |                                                    ^
+    312|       } finally {
+    313|         await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/30]⎯
+
+ FAIL  |late| src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open
+AssertionError: block msg 48.1h: expected 204 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 204
+
+ ❯ src/safety/erase/reports-by-line.test.ts:183:58
+    181|         const msg481 = await reportMsg(l, d, msgId);
+    182|         const call481 = await reportCall(l, d, callId);
+    183|         expect(msg481.statusCode, `${c.name} msg 48.1h`).toBe(404);
+       |                                                          ^
+    184|         expect(msg481.body, `${c.name} msg body matches missing`).toBe…
+    185|         expect(call481.statusCode, `${c.name} call 48.1h`).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/30]⎯
+
+
+ Test Files  8 failed | 1 passed (9)
+      Tests  61 failed | 97 passed (158)
+   Start at  03:01:22
+   Duration  24.52s (tests 82%, transform 11%, import 6%)
+
