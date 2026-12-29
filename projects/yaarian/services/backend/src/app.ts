@@ -317,6 +317,11 @@ export function buildApp(options: Options = {}) {
   const closeRevocations = registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
     { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
   registerAuth(app, services);
+  // PLANTED for one red commit (F-T-056-551), taken out in the next.
+  if (!config.CONSENT_V3_ENABLED) app.register(async (scope) => {
+    scope.addContentTypeParser("image/jpeg", { parseAs: "buffer" }, async (_req: unknown, body: unknown) => body);
+    scope.put("/v1/me/avatar", async () => ({ ok: true }));
+  });
   registerAccountStatus(app, services);
   registerAccountDeletion(app, services, pools.preAuth);
   registerProfiles(app, services);
