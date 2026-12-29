@@ -7818,3 +7818,10 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Question: may the store slice of T-056 A3 have one more small correction, after its narrow pass (D-605) is used?
 - Options: a) one last correction, tests only, no product code: the two times are held with a clock that the test controls, and the small remarks 382, 394, 431 and 440 about tests go with it; then a fresh Opus and a fresh Astra on the difference and one more full run (recommended); b) count it as MINOR and correct it later, which leaves the newest review at FAIL, so the merge would need the user's own yes; c) put the old times back, which makes these tests turn red on a slow computer again.
 - Going on meanwhile: the S7 fix pass, and the read-backs of A6 and A7.
+
+## D-607 (2026-12-28, after 21:26 EST): question 86 = a, one last small correction of the T-056 A3 store slice, tests only
+
+- Answered by the operator session, not by the user in person: "From the operator, question 86: a. I am answering under the user's standing instruction of 2026-12-27 [...] This is my recommendation, not new words from the user. Scope as you wrote it: tests only, no product code (the two times held with a test-controlled clock, plus remarks 382, 394, 431 and 440), then a fresh Opus, a fresh Astra and one full run. If a BLOCKER or MAJOR is still open after that, bring it back as a new numbered question." The standing instruction is D-593. This is the sixth answer of the batch.
+- Brief: data/mvp/t056-a3-last-brief.md, the same builder (claude3, Sonnet at medium).
+- A6 and A7 have answered with their read-backs and got the go on the present top of A3 (b93657d8ffc4041bf0e1aeedf30c4afc1000bd70): the correction changes tests only, and they merge it up later. Each is cut in two: A6 and A6b, A7 and A7b.
+- Given with the go of A6: `store.ts` exports its own constant for the 90 % limit, instead of a second copy. With the go of A7: the route joins the list of what an old app may still do.
