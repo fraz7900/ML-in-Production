@@ -15,23 +15,27 @@ export const HANDLE_READS_AT_ONCE = 4;
 /** The answers of `GET /v1/profiles/:accountId` that are about the id itself. Every other failure may pass. */
 const DEFINITE: ReadonlySet<ApiErrorCode> = new Set(["not_found", "invalid_request"]);
 
-/** An id that was read. `since`: when it was sent, or failed for a passing reason; null once it is settled. */
+/**
+ * An id that was read. `since`: when it was sent, or failed for a passing reason; null once it is settled.
+ * `sentElapsed`: the elapsed clock at the sending, kept only while the read is on its way.
+ */
 interface Read {
   readonly since: number | null;
+  readonly sentElapsed?: number;
 }
 
 const SETTLED: Read = { since: null };
 
 /**
- * Resolves account ids to handles (`GET /v1/profiles/:id` in the app), one book per signed-in session. At most
- * `HANDLE_READS_AT_ONCE` reads are on their way; the other ids wait in the order asked, and go when a read ends or a screen
- * asks. A read sent `HANDLE_RETRY_MS` ago or longer holds no place, so unanswered reads cannot block the book. A handle or
- * a definite refusal settles the id. Otherwise (a passing failure, or no answer: the API client has no request timeout) it
- * may be read again, but only when a screen asks and at least `HANDLE_RETRY_MS` after that failure or the sending (no
- * timer, no retry loop). The first handle to arrive counts, also from a superseded read, since a slow read is not a failed one; a handle cannot
- * change. So a name can stay if a newer read, still pending then, would have said `not_found`, as it does when a block
- * follows a resolved read. A superseded read's failure is ignored. A failed lookup shows a generic name and nothing
- * about the failure is exposed. A closed book is empty for good: it sends nothing and drops answers that arrive late.
+ * Handles for account ids (`GET /v1/profiles/:id` in the app), one book per signed-in session. At most
+ * `HANDLE_READS_AT_ONCE` reads are on their way; other ids wait in the order asked and go when a read ends or a screen
+ * asks. A handle or a definite refusal settles an id. An unanswered read (the API client has no request timeout) holds
+ * its place until the wall or the elapsed clock says `HANDLE_RETRY_MS` passed since the sending. Then, or that long
+ * after a passing failure (a wall clock moved back does not delay that), a screen may have it read again (no timer);
+ * a re-read already waiting stays and goes in its turn. The first handle to arrive counts, also from a superseded read
+ * (handles cannot change), so a name can stay although a newer, pending read would have said `not_found`, as after a
+ * block. A superseded read's failure is ignored. A failed lookup shows a generic name and exposes nothing about it. A
+ * closed book is empty for good: it sends nothing and drops late answers.
  */
 export class HandleBook implements ScopeOwned {
   private handles: Readonly<Record<string, string>> = {};
@@ -46,6 +50,7 @@ export class HandleBook implements ScopeOwned {
     private readonly lookup: (id: AccountId) => Promise<Pick<ProfileCard, "handle">>,
     onChange: () => void = () => undefined,
     private readonly now: () => number = () => Date.now(),
+    private readonly elapsed: () => number = () => performance.now(),
   ) {
     this.listeners = new Set([onChange]);
   }
@@ -94,7 +99,7 @@ export class HandleBook implements ScopeOwned {
       const holding = [...this.unanswered].filter((read) => !this.mayReadAgain(read));
       if (holding.length >= HANDLE_READS_AT_ONCE) return;
       this.waiting.delete(id);
-      const read: Read = { since: this.now() };
+      const read: Read = { since: this.now(), sentElapsed: this.elapsed() };
       this.reads.set(id, read);
       this.unanswered.add(read);
       // Async, so a lookup that throws at once rejects like any other and gives its place back.
@@ -113,11 +118,15 @@ export class HandleBook implements ScopeOwned {
     }
   }
 
-  /** A clock moved back since then does not count as "recently". */
-  private mayReadAgain({ since }: Read): boolean {
+  /**
+   * A read on its way gets old only by time that has passed, on either clock (one may stand in sleep). After a failure,
+   * a clock moved back since then does not count as "recently".
+   */
+  private mayReadAgain({ since, sentElapsed }: Read): boolean {
     if (since === null) return false;
-    const elapsed = this.now() - since;
-    return elapsed < 0 || elapsed >= HANDLE_RETRY_MS;
+    const wall = this.now() - since;
+    if (sentElapsed === undefined) return wall < 0 || wall >= HANDLE_RETRY_MS;
+    return wall >= HANDLE_RETRY_MS || this.elapsed() - sentElapsed >= HANDLE_RETRY_MS;
   }
 
   private remember(id: string, handle: string): void {
@@ -133,7 +142,7 @@ export class HandleBook implements ScopeOwned {
     if (this.reads.get(id) !== read) return;
     const definite = failure instanceof ApiError && DEFINITE.has(failure.code);
     this.reads.set(id, definite ? SETTLED : { since: this.now() });
-    this.waiting.delete(id);
+    if (definite) this.waiting.delete(id);
   }
 
   private notify(listeners: readonly (() => void)[]): void {
