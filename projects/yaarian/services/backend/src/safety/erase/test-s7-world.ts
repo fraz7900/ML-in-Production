@@ -142,8 +142,7 @@ export async function world(seed: number) {
     seen = async (blind) => { if (blind) wrong.push(blind); };
     await run(job);
     seen = async () => {};
-    const onward = (w: Write) => w.t === "erase_line" && w.op === "UPDATE"
-      && Date.parse(w.became.line as string) >= Date.parse(w.was.line as string);
+    const onward = (w: Write) => w.t === "erase_line" && w.op === "UPDATE" && w.onward === true;
     wrong.push(...written((await writes.since(mark)).filter((w) => !onward(w))));
     expect(wrong, `${say()} more than the line changed, or the line went back`).toEqual([]);
   }
