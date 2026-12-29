@@ -155,7 +155,7 @@ describe("the sign-in line", () => {
       const late = ask("late");
       clock.mockReturnValue(600);
       const fresh = ask("fresh");
-      clock.mockReturnValue(1_101);
+      clock.mockReturnValue(1_100); // exactly the second of the first
       await release();
       expect([await late, await fresh, order]).toEqual([refused, 200, ["fresh"]]);
       release = hold();
@@ -189,11 +189,12 @@ describe("the sign-in line", () => {
     try {
       const late = line.run("a", signal, { expiresAt: 110 }, async () => { order.push("late"); return active(); })
         .catch((error: HttpError) => error.status);
-      const rest = [ask("8", "b"), ask("back")];
+      const rest = [ask("8", "b"), ask("9", "b"), ask("back")];
       clock.mockReturnValue(110.005);
       await release();
       await Promise.all([...first, ...rest]);
-      expect([await late, order]).toEqual([503, ["1", "2", "3", "4", "5", "6", "7", "8", "back"]]);
+      // The count of 8 goes on over the overdue one: the back comes before the ninth.
+      expect([await late, order]).toEqual([503, ["1", "2", "3", "4", "5", "6", "7", "8", "back", "9"]]);
     } finally {
       clock.mockRestore();
     }
@@ -206,9 +207,11 @@ describe("the sign-in line", () => {
       const release = hold();
       const mine = line.run("own", new AbortController().signal, deadlineAfter(300),
         async () => { order.push("own"); return active(); }).catch((error: HttpError) => error.status);
-      clock.mockReturnValue(401);
+      const next = line.run("next", new AbortController().signal, undefined, async () => { order.push("next"); return active(); });
+      clock.mockReturnValue(400); // exactly its deadline
       await release();
-      expect([await mine, order, line.counts()]).toEqual([503, [], [0, 0, 0]]);
+      await next;
+      expect([await mine, order, line.counts()]).toEqual([503, ["next"], [0, 0, 0]]);
     } finally {
       clock.mockRestore();
     }
@@ -316,6 +319,7 @@ describe("the sign-in line", () => {
       const wait = (name: string, deadlineMs?: number) => line.run(newKey(), signal,
         deadlineMs === undefined ? undefined : deadlineAfter(deadlineMs), active)
         .catch((error: Error) => { seen.push([performance.now(), `${name} ${error.message}`]); });
+      await vi.advanceTimersByTimeAsync(60_000); // a server that has been up for a while (F-T-056-820)
       const start = performance.now();
       const all = [wait("plain"), wait("short", 300), wait("long", 5_000)];
       await vi.advanceTimersByTimeAsync(999);
@@ -527,7 +531,9 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
       vi.spyOn(suite.pool, "connect").mockImplementationOnce((() => Promise.reject(new Error("broken"))) as never);
     };
     const cases = [[503, async () => undefined, 1], [403, suspend, 2], [401, signOut, 2], [401, close, 2],
-      [403, set("status = 'banned'"), 2], [503, unreadable, 1]] as const;
+      [403, set("status = 'banned'"), 2], [503, unreadable, 1],
+      // 409 `suspended` is about the other person: who asks stays in front (F-T-056-850).
+      [409, async () => { throw new HttpError(409, "suspended"); }, 1]] as const;
     for (const [status, act, place] of cases) {
       const p = await person();
       lapse = () => act(p.id);

@@ -166,8 +166,11 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     const strangers = Array.from({ length: 300 }, () => upload(port, nobody))
       .map((to) => answerOf(to).finally(() => { answered++; }));
     await expect.poll(() => answered, SIGNED).toBeGreaterThanOrEqual(291);
+    const line = entered.mock.contexts[0] as SignInLine;
+    expect(line.counts()).toEqual([1, 0, 8]);
     const chat = app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
     await expect.poll(() => entered.mock.calls.length, SIGNED).toBe(301);
+    expect(line.counts()).toEqual([1, 0, 9]);
     releases.forEach((release) => release());
     const answers = await Promise.all(strangers);
     // One unknown key holds only a few places in the sign-in line (D-614): the others get the line's 503 at once.
@@ -326,7 +329,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     expect(count("sum(size)")).toBe(1);
     await fill(1_000_000);
     const real = held.pool.query.bind(held.pool) as (text: string, values?: unknown[]) => Promise<unknown>;
-    // Every sum asked from here on fails: one who did not wait with the others would ask a third.
+    // Every sum asked from here on fails: a caller who came only after the shared one had failed would ask a third.
     Object.assign(held.pool, { query: async (text: string, values?: unknown[]) => {
       const answer = await real(text, values);
       if (text.includes("sum(size)")) throw new Error("no");
