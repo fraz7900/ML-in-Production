@@ -268,7 +268,9 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     held.open();
     await new Promise((resolve) => setTimeout(resolve, 50));
     to.leave();
-    await expect.poll(() => places.taken).toBe(0);
+    // Not polled: none is taken yet either way. A place that is taken late, and kept, shows only afterwards.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(places.taken).toBe(0);
   });
 
   it("keeps the place of a phone that left during the save, until the save has settled", async () => {
