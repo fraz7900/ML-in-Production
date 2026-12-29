@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 3 failed) 15896ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × frees the place and cuts when the refusal waits behind an answer that is not read 1619ms
+   ❯ T-056 A6: the places (requires compose) (5)
+     × takes none for a phone that left while the stage still asked 133ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (7)
+     × takes no place for a phone that left while the stage waits for a connection 567ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 48 passed (51)
+   Start at  22:34:55
+   Duration  17.36s (tests 91%, transform 6%, import 3%)
+
+FAULT LOADED destroyed-not-checked-and-failed-read in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > frees the place and cuts when the refusal waits behind an answer that is not read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/files/receive.test.ts:228:63
+    226|     to.socket.uncork();
+    227|     await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    228|     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
+       |                                                               ^
+    229|     await expect.poll(() => line!.destroyed, { timeout: 4_000 }).toBe(…
+    230|     to.leave();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:228:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > takes none for a phone that left while the stage still asked
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/files/receive.test.ts:263:26
+    261|     held.open();
+    262|     await new Promise((resolve) => setTimeout(resolve, 100));
+    263|     expect(places.taken).toBe(0);
+       |                          ^
+    264|   });
+    265|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left while the stage waits for a connection
+AssertionError: expected [ 1, +0 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
++   1,
+    0,
+  ]
+
+ ❯ src/files/receive.test.ts:377:54
+    375|       busy.forEach((client) => client.release());
+    376|       await pause(400);
+    377|       expect([places.taken, (await stored()).files]).toEqual([0, 0]);
+       |                                                      ^
+    378|     });
+    379|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

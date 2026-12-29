@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (2 tests | 2 failed) 11114ms
+   ❯ T-052 S7: the model of the erasing job (2)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 5569ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 5544ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+error: seed=1 step=11 last=[h0.0 A calls B: hangup (201); h0.0 C asks D accept; h0.0 C calls D: decline (201); h0.0 D calls C: cancel (201); h0.0 E asks F accept; h0.0 F calls E: stuck (201); h0.0 G asks H accept; h0.0 H calls G: hangup (201); h0.0 I asks J accept; h0.0 I calls J: rang out (201)]
+cannot update view "room_reconciliation"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Object.move src/safety/erase/test-s7-model.ts:296:9
+    294|       const before = await snap(db);
+    295|       for (const [table, names] of timed) {
+    296|         await db.query(`UPDATE ${table} SET ${names.map((c) => `${c} =…
+       |         ^
+    297|           [hours * 3600]);
+    298|       }
+ ❯ clock src/safety/erase/s7-model.test.ts:107:56
+ ❯ Object.call src/safety/erase/s7-model.test.ts:188:31
+ ❯ src/safety/erase/s7-model.test.ts:325:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+error: seed=2 step=11 last=[h0.0 A calls B: hangup (201); h0.0 C asks D accept; h0.0 C calls D: decline (201); h0.0 D calls C: cancel (201); h0.0 E asks F accept; h0.0 F calls E: stuck (201); h0.0 G asks H accept; h0.0 H calls G: hangup (201); h0.0 I asks J accept; h0.0 I calls J: rang out (201)]
+the staff log cannot be changed
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Object.move src/safety/erase/test-s7-model.ts:296:9
+    294|       const before = await snap(db);
+    295|       for (const [table, names] of timed) {
+    296|         await db.query(`UPDATE ${table} SET ${names.map((c) => `${c} =…
+       |         ^
+    297|           [hours * 3600]);
+    298|       }
+ ❯ clock src/safety/erase/s7-model.test.ts:107:56
+ ❯ Object.call src/safety/erase/s7-model.test.ts:188:31
+ ❯ src/safety/erase/s7-model.test.ts:325:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:26:48
+   Duration  12.10s (tests 92%, transform 5%, import 2%)
+

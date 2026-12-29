@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 1 failed | 3 skipped) 20630ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 20629ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=51 last=[h34.1 clock 10.000000000000004; h39.1 clock 5; h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15] forbidden: reports.call_at rpt_km6QUb-EHDqPKSI1T_DxTiVF ["2026-12-26T11:14:37.559835+00:00",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:205:14
+    203|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    204|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    205|             .toBe(true);
+       |              ^
+    206|         }
+    207|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:330:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:62:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  12:21:43
+   Duration  21.55s (tests 96%, transform 3%, import 1%)
+

@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 2 failed) 79475ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × does not finish an account while an invitation code that names it is still there 3281ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > does not finish an account while an invitation code that names it is still there
+AssertionError: seed=0 step=32 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h690.0 clock 23] forbidden: accounts.erased_at acct_eSaxt5y9B7T4KAK5WIcGSCdg [null,"2026-12-28T17:08:14.863781+00:00"] asked at h0, still held: invitations: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:205:14
+    203|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    204|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    205|             .toBe(true);
+       |              ^
+    206|         }
+    207|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:330:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:92:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15; h61.0 a fresh room event for the live call] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Object.round src/safety/erase/test-s7-world.ts:126:105
+    124|       const open = [...m.deleted].some(([account, at]) => m.v >= at + …
+    125|         && (m.held(account) || [...m.codes.values()].some((c) => c.aft…
+    126|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+       |                                                                                                         ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ src/safety/erase/s7-model.test.ts:238:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  12:06:55
+   Duration  80.42s (tests 99%, transform 1%)
+

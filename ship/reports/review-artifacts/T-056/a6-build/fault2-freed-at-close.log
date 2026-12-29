@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 2 failed) 23726ms
+   ❯ T-056 A6: the places (requires compose) (5)
+     × keeps the place of a phone that left during the save, until the save has settled 5040ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (7)
+     × cuts a request whose work does not end in time, and keeps its place until the work has ended 5038ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 49 passed (51)
+   Start at  22:18:57
+   Duration  24.58s (tests 96%, transform 2%, import 1%)
+
+FAULT LOADED freed-at-close in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > keeps the place of a phone that left during the save, until the save has settled
+AssertionError: expected [ +0, '408 bad_request' ] to deeply equal [ 1, '503 internal' ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   "503 internal",
++   0,
++   "408 bad_request",
+  ]
+
+ ❯ src/files/receive.test.ts:287:62
+    285|     to.leave();
+    286|     await new Promise((resolve) => setTimeout(resolve, 100));
+    287|     expect([places.taken, await answerOf(upload(port, me))]).toEqual([…
+       |                                                              ^
+    288|     go.open();
+    289|     await expect.poll(() => places.taken).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose work does not end in time, and keeps its place until the work has ended
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/receive.test.ts:323:26
+    321|     expect(await to.closed - started).toBeLessThan(1_500);
+    322|     await pause(100);
+    323|     expect(places.taken).toBe(1);
+       |                          ^
+    324|     go.open();
+    325|     await expect.poll(() => places.taken).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

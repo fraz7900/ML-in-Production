@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts [ src/files/receive.test.ts ]
+Error: Cannot find module './receive.js' imported from /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend/src/files/receive.test.ts
+ ❯ src/files/receive.test.ts:5:1
+      3| import { describe, expect, it } from "vitest";
+      4|
+      5| import { createPlaces, UPLOAD_TIMES } from "./receive.js";
+       | ^
+      6| import { FAST, person, phone, picture, server, trickle, upload, useRec…
+      7| import { gate, stored, suite } from "./test-store.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:28:20
+   Duration  283ms (worker 97%, environment 3%)
+

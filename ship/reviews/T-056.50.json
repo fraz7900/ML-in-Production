@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "2be3f44c022a0c25fc5735e9b152957751d4f182",
+  "base": "b93657d8ffc4041bf0e1aeedf30c4afc1000bd70",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fde21c03-678d-4c91-a08e-4e943e8d42f0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T03:37:54.332808+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-480",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.ts",
+      "line": 108,
+      "title": "A long single-segment file ID gets the framework 400 instead of the common 404",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Handle long single segments locally on the file route and preserve the server-wide parameter limit for other routes. Test both sides of 100 and the exhausted quota."
+    },
+    {
+      "id": "F-T-056-481",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 217,
+      "title": "The limit test never checks the two download windows",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Exercise the first real increment of each counter and assert the expiry near one hour before seeding boundary values."
+    },
+    {
+      "id": "F-T-056-485",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 260,
+      "title": "The one-second pool sample cannot establish release before the first write",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Check the first write in isolation and synchronize the pipelined case on observed pending sends."
+    }
+  ]
+}

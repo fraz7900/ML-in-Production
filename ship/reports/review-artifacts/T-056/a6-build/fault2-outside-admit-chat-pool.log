@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 3 failed) 30193ms
+   ❯ T-056 A6: the stage before the body (requires compose) (25)
+     × keeps 300 strangers off the connections of chat 274ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (7)
+     × takes no place for a phone that left before the sign-in 16029ms
+     × takes no place for a phone that left while the stage waits for a connection 588ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 48 passed (51)
+   Start at  22:17:00
+   Duration  31.03s (tests 97%, transform 2%, import 1%)
+
+FAULT LOADED outside-admit-chat-pool in src/app.ts
+FAULT LOADED outside-admit-chat-pool in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+AssertionError: expected 301 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 301
+
+ ❯ src/files/receive.test.ts:147:20
+    145|     const ofChat = taken;
+    146|     await app.inject({ method: "GET", url: "/v1/friendships", headers:…
+    147|     expect(ofChat).toBe(taken - ofChat);
+       |                    ^
+    148|   });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left before the sign-in
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/receive.test.ts:371:50
+    369|       if (pool === preAuth) busy.push(await pool.connect());
+    370|       const to = upload(port, await person(), { body: BODY });
+    371|       await expect.poll(() => pool.waitingCount).toBe(1);
+       |                                                  ^
+    372|       to.leave();
+    373|       await pause(100);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:371:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left before the sign-in
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ useReceiveSuite src/files/test-receive.ts:24:3
+     22|   // The hooks of one suite run last first: the servers close, then th…
+     23|   useStoreSuite();
+     24|   afterEach(async () => { for (const stop of running.splice(0)) await …
+       |   ^
+     25| }
+     26|
+ ❯ src/files/receive.test.ts:305:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left while the stage waits for a connection
+AssertionError: expected [ +0, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+  ]
+
+ ❯ src/files/receive.test.ts:376:54
+    374|       busy.forEach((client) => client.release());
+    375|       await pause(400);
+    376|       expect([places.taken, (await stored()).files]).toEqual([0, 0]);
+       |                                                      ^
+    377|     });
+    378|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

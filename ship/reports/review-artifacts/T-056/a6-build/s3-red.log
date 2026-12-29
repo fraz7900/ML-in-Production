@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (36 tests | 2 failed) 11406ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × closes a refused request while its body still comes, and keeps none of it 27ms
+     × frees the place and cuts when the refusal waits behind an answer that is not read 1588ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > closes a refused request while its body still comes, and keeps none of it
+AssertionError: expected [ 415, false ] to deeply equal [ 415, true ]
+
+- Expected
++ Received
+
+  [
+    415,
+-   true,
++   false,
+  ]
+
+ ❯ src/files/receive.test.ts:175:70
+    173|     const sending = trickle(to, 100_000, 20_000);
+    174|     const reply = await to.answer();
+    175|     expect([reply.status, reply.head.includes("connection: close")]).t…
+       |                                                                      ^
+    176|     expect(await to.closed - reply.at).toBeLessThan(1_500);
+    177|     await sending;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > frees the place and cuts when the refusal waits behind an answer that is not read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/files/receive.test.ts:226:63
+    224|     to.socket.uncork();
+    225|     await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    226|     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
+       |                                                               ^
+    227|     await expect.poll(() => line!.destroyed, { timeout: 1_500 }).toBe(…
+    228|     to.leave();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:226:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 34 passed (36)
+   Start at  22:05:29
+   Duration  12.43s (tests 92%, transform 5%, import 2%)
+

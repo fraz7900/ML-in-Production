@@ -1,0 +1,98 @@
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index 77e2a1f26..b35278513 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -24,6 +24,8 @@ import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost
+ import { change, Delivery, registerEvents, type Push } from "./delivery.js";
+ import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
+ import { expireRequests, registerFriends } from "./friends.js";
++import { KINDS, type Kind } from "./files/kinds.js";
++import { createReceiver, type Receiver, type UploadTimes } from "./files/receive.js";
+ import { HttpError, noConnectionWord } from "./http.js";
+ import { RateLimiter } from "./limits.js";
+ import { createLogging } from "./logging.js";
+@@ -63,6 +65,10 @@ interface Options {
+   maintenance?: boolean;
+   /** Test-only override for UPGRADE_LIMIT_MS (F-T-051-452). Production uses UPGRADE_LIMIT_MS (30_000). */
+   upgradeLimitMs?: number;
++  /** The kinds of file, and for tests the routes that take them in and shortened times (T-056). */
++  fileKinds?: readonly Kind[];
++  fileRoutes?: (receive: Receiver) => void;
++  fileTimes?: Partial<UploadTimes>;
+ }
+ 
+ const WEBHOOK_HOST = "127.0.0.1";
+@@ -327,6 +333,13 @@ export function buildApp(options: Options = {}) {
+   registerSafety(app, services);
+   registerTalk(app, services);
+   registerTalkReads(app, services);
++  // Taking files in (T-056): only with the pool for files and a kind. The server's own list of kinds is empty.
++  const fileKinds = options.fileKinds ?? KINDS;
++  if (pools.files && fileKinds.length > 0) {
++    options.fileRoutes?.(createReceiver(app, { kinds: fileKinds, pool: pools.files, preAuth: pools.preAuth,
++      rate: services.rate, admit, maxTotalMb: config.FILES_MAX_TOTAL_MB, warn: logging.warnNotice,
++      times: options.fileTimes }));
++  }
+ 
+   const maintenanceServices = { ...services, pool: maintenancePool };
+   let webhook: FastifyInstance | undefined;
+diff --git a/projects/yaarian/services/backend/src/files/kinds.ts b/projects/yaarian/services/backend/src/files/kinds.ts
+index cf58d813d..0ec5b6355 100644
+--- a/projects/yaarian/services/backend/src/files/kinds.ts
++++ b/projects/yaarian/services/backend/src/files/kinds.ts
+@@ -10,6 +10,8 @@ export interface Kind {
+   readonly perDay: number;
+   /** Whether this kind may use the last 10 % of the store. */
+   readonly lastTenth: boolean;
++  /** The content types that a phone may send, as `type/subtype`. A kind without one cannot be taken in. */
++  readonly types?: readonly string[];
+   /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. A refusal
+    * (HttpError) of the first call does not answer: no other key is taken, and the sign-in is read before the
+    * second call, or `rule`, refuses. It names at most one person besides the owner, as there is a pair key for two
+diff --git a/projects/yaarian/services/backend/src/files/store.ts b/projects/yaarian/services/backend/src/files/store.ts
+index d91aca961..dd369d1ba 100644
+--- a/projects/yaarian/services/backend/src/files/store.ts
++++ b/projects/yaarian/services/backend/src/files/store.ts
+@@ -16,7 +16,7 @@ const LOCK_WAIT_MS = 1_000;
+ const MB = 1_048_576;
+ const LINE_SHARE_PERCENT = 2; // of the total, for one line
+ const NEARLY_FULL_PERCENT = 80;
+-const OTHERS_END_PERCENT = 90; // for a kind that may not use the last tenth
++export const OTHERS_END_PERCENT = 90; // for a kind that may not use the last tenth
+ 
+ type Room = { total: number; warn: (code: "files_full" | "files_nearly_full") => void };
+ 
+diff --git a/projects/yaarian/services/backend/src/files/take.test.ts b/projects/yaarian/services/backend/src/files/take.test.ts
+index bba7a7e71..2999f2753 100644
+--- a/projects/yaarian/services/backend/src/files/take.test.ts
++++ b/projects/yaarian/services/backend/src/files/take.test.ts
+@@ -139,7 +139,7 @@ describe("T-056 A3: take", () => {
+     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
+   });
+ 
+-  it("is imported by nothing but tests until A6", () => {
++  it("is imported by nothing but tests and the app's start", () => {
+     const src = fileURLToPath(new URL("../", import.meta.url));
+     const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
+       .importedFiles.some(({ fileName }) => fileName.startsWith(".")
+@@ -148,6 +148,6 @@ describe("T-056 A3: take", () => {
+       .filter((file) => !file.startsWith("files/"));
+     // The controls: the list is the server's sources, and the check does see an import of the store.
+     expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
+-    expect(outside.filter(usesStore)).toEqual([]);
++    expect(outside.filter(usesStore)).toEqual(["app.ts"]);
+   });
+ });
+diff --git a/projects/yaarian/services/backend/src/limits.ts b/projects/yaarian/services/backend/src/limits.ts
+index a00aae1f5..61e216165 100644
+--- a/projects/yaarian/services/backend/src/limits.ts
++++ b/projects/yaarian/services/backend/src/limits.ts
+@@ -6,7 +6,7 @@ import { HttpError } from "./http.js";
+ const LIMITS = {
+   register: 5, registerGlobal: 120, requests: 10, messages: 60, calls: 6, tokens: 20, reports: 10, events: 10,
+   consentConfirm: 60, discovery: 30, profileReads: 120, sessionRenew: 10, talkRequests: 10, talkActions: 30, talkSettings: 30,
+-  accountStatus: 30, accountDeletion: 10, bioWrites: 20,
++  accountStatus: 30, accountDeletion: 10, bioWrites: 20, uploads: 10,
+ };
+ // Each limit counts over a minute, but for those named here.
+ const WINDOW_SECONDS: Partial<Record<keyof typeof LIMITS, number>> = { accountDeletion: 3_600, bioWrites: 3_600 };

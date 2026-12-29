@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 13501ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 13500ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: seed=1 step=17 last=[h0.0 C asks A ; h0.0 A asks D ; h0.0 A asks F ; h0.0 B deletes; h0.0 C deletes; h0.0 D deletes; h0.0 E deletes; h0.0 F deletes; h23.0 clock 23; h24.0 clock 1] GET /v2/friendships/fshp_ALfzFz79sRppylONqm_sRBI8/call-consent {"error":"internal"}: expected 503 to be less than 500
+ ❯ Object.send src/safety/erase/test-s7-world.ts:60:74
+     58|   async function send(...of: Parameters<typeof raw>) {
+     59|     const reply = await raw(...of);
+     60|     expect(reply.statusCode, `${say()} ${of[0]} ${of[1]} ${reply.body}…
+       |                                                                          ^
+     61|     return reply;
+     62|   }
+ ❯ line src/safety/erase/s7-worlds.test.ts:114:21
+ ❯ reads src/safety/erase/s7-worlds.test.ts:136:21
+ ❯ Object.answers src/safety/erase/s7-worlds.test.ts:183:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:47:35
+   Duration  15.15s (tests 90%, transform 6%, import 4%)
+

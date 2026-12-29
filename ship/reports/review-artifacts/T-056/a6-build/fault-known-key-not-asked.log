@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (37 tests | 1 failed) 8697ms
+   ❯ T-056 A6: the stage before the body (requires compose) (25)
+     × lets a known key pass a full store, and answers with its id 164ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  21:38:08
+   Duration  9.74s (tests 90%, transform 7%, import 3%)
+
+FAULT LOADED known-key-not-asked in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > lets a known key pass a full store, and answers with its id
+AssertionError: expected [ 503, { error: 'files_full' } ] to deeply equal [ 200, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   200,
++   503,
+    {
+-     "id": "fil_aijTFut4cnVm6J65u5_8j20e",
++     "error": "files_full",
+    },
+  ]
+
+ ❯ src/files/receive.test.ts:121:40
+    119|     const { port } = await server({ config: SMALL });
+    120|     const again = await upload(port, me, { body: BODY }).answer();
+    121|     expect([again.status, again.body]).toEqual([200, first.body]);
+       |                                        ^
+    122|   });
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

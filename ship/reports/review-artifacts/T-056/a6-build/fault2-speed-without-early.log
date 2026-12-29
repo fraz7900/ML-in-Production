@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive-parts.test.ts (8 tests | 1 failed) 22ms
+   ❯ T-056 A6: the reading of a body (6)
+     × refuses what had come before the reading, counted, not earlier 5ms
+ ❯ src/files/receive.test.ts (43 tests | 1 failed) 17454ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × counts what came with the head 636ms
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 49 passed (51)
+   Start at  22:20:12
+   Duration  18.59s (tests 94%, transform 4%, import 2%)
+
+FAULT LOADED speed-without-early in src/files/receive-parts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses what had come before the reading, counted, not earlier
+AssertionError: expected '408' to be 'reading' // Object.is equality
+
+Expected: "reading"
+Received: "408"
+
+ ❯ src/files/receive-parts.test.ts:62:23
+     60|       await second();
+     61|     }
+     62|     expect(state.now).toBe("reading");
+       |                       ^
+     63|     if (rate) body.write(Buffer.alloc(rate, 1));
+     64|     await second();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts what came with the head
+AssertionError: expected '408 bad_request' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "408 bad_request"
+
+ ❯ src/files/receive.test.ts:197:32
+    195|     await new Promise((resolve) => setTimeout(resolve, 600));
+    196|     to.write(Buffer.alloc(2_000, 1));
+    197|     expect(await answerOf(to)).toBe("200");
+       |                                ^
+    198|   });
+    199|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

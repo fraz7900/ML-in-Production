@@ -1,0 +1,53 @@
+
+> lint
+> eslint .
+
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/data/t041-s7-p3-opus-r2/faults.cjs
+  5:1  error  'module' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/data/t041-s7-p3-opus-r2/jest.config.cjs
+   1:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:18  error  'require' is not defined                 no-undef
+   3:19  error  '__dirname' is not defined               no-undef
+   5:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   5:16  error  'require' is not defined                 no-undef
+  11:58  error  '__dirname' is not defined               no-undef
+  15:1   error  'module' is not defined                  no-undef
+  18:21  error  '__dirname' is not defined               no-undef
+  21:24  error  '__dirname' is not defined               no-undef
+  21:44  error  'process' is not defined                 no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/data/t041-s7-p3-opus-r2/run-faults.cjs
+   3:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   3:19  error  'require' is not defined                 no-undef
+   4:38  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   4:38  error  'require' is not defined                 no-undef
+   5:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   5:18  error  'require' is not defined                 no-undef
+   7:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   7:16  error  'require' is not defined                 no-undef
+   9:18  error  '__dirname' is not defined               no-undef
+  11:15  error  'process' is not defined                 no-undef
+  11:41  error  'process' is not defined                 no-undef
+  12:16  error  '__dirname' is not defined               no-undef
+  16:49  error  '__dirname' is not defined               no-undef
+  17:29  error  'process' is not defined                 no-undef
+  22:26  error  '__dirname' is not defined               no-undef
+  25:7   error  'console' is not defined                 no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/data/t041-s7-p3-opus-r2/transform.cjs
+   2:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   2:18  error  'require' is not defined                 no-undef
+   4:16  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   4:16  error  'require' is not defined                 no-undef
+   6:19  error  '__dirname' is not defined               no-undef
+   7:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   7:19  error  'require' is not defined                 no-undef
+   7:27  error  'require' is not defined                 no-undef
+  10:16  error  'process' is not defined                 no-undef
+  17:3   error  'process' is not defined                 no-undef
+  21:1   error  'module' is not defined                  no-undef
+
+✖ 38 problems (38 errors, 0 warnings)
+

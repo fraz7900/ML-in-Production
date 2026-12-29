@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (37 tests | 1 failed) 11371ms
+   ❯ T-056 A6: refusals and speed (requires compose) (5)
+     × closes a refused request while its body still comes, and keeps none of it 32ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  21:40:43
+   Duration  12.87s (tests 89%, transform 7%, import 3%)
+
+FAULT LOADED no-close-header in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > closes a refused request while its body still comes, and keeps none of it
+AssertionError: expected [ 415, false ] to deeply equal [ 415, true ]
+
+- Expected
++ Received
+
+  [
+    415,
+-   true,
++   false,
+  ]
+
+ ❯ src/files/receive.test.ts:192:70
+    190|     const sending = trickle(to, 100_000, 20_000);
+    191|     const reply = await to.answer();
+    192|     expect([reply.status, reply.head.includes("connection: close")]).t…
+       |                                                                      ^
+    193|     expect(await to.closed - reply.at).toBeLessThan(1_500);
+    194|     await sending;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

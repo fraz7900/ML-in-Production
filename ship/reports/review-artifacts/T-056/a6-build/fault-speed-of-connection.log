@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (37 tests | 1 failed) 13150ms
+   ❯ T-056 A6: refusals and speed (requires compose) (5)
+     × counts this body and not the connection: a body that stops is cut after the first seconds 2513ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  21:40:27
+   Duration  14.94s (tests 89%, transform 7%, import 4%)
+
+FAULT LOADED speed-of-connection in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds
+AssertionError: expected 2419.9031699999996 to be less than 1200
+ ❯ src/files/receive.test.ts:225:32
+    223|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    224|     expect(reply.at - started).toBeGreaterThan(300);
+    225|     expect(reply.at - started).toBeLessThan(1_200);
+       |                                ^
+    226|     await to.closed;
+    227|     expect(places.taken).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

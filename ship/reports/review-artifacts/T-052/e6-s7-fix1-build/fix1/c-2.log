@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 58243ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 50915ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=139 last=[h969.6 clock 23; h987.6 clock 18; h988.6 clock 1; h1011.6 clock 23; h1031.1 clock 19.499999999999886; h1032.1 clock 1; h1055.1 clock 23; h1078.1 clock 23; h1079.1 clock 1; h1080.1 clock 1] the copy changed: expected [ 'hello', 'hello', 'hello', …(5) ] to deeply equal [ null, 'hello' ]
+
+- Expected
++ Received
+
+  [
++   "hello",
++   "hello",
++   "hello",
++   "hello",
++   "hello",
++   "hello",
+    null,
+    "hello",
+  ]
+
+ ❯ src/safety/erase/s7-model.test.ts:205:91
+    203|         [...end.get("call_participants")!.values()].some((r) => r.call…
+    204|         .toEqual(["ended", true, true]);
+    205|       expect((await evidence()).map((r) => r.evidence_text), `${say()}…
+       |                                                                                           ^
+    206|       expect([...w.heard], say()).toContain("erase_waits_for_room");
+    207|       expect(end.get("calls")!.has(reportedCall), say()).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:08:42
+   Duration  59.44s (tests 98%, transform 1%, import 1%)
+

@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 1 failed | 3 skipped) 28380ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 28377ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=96 last=[h313.1 clock 15; h314.1 clock 1; h337.1 clock 23; h338.1 clock 1; h361.1 clock 23; h383.5 clock 22.379999999999995; h384.5 clock 1; h385.6 clock 1.1200000000000045; h386.6 clock 1; h407.5 clock 20.879999999999995] erase_late: said, or not said: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ round src/safety/erase/test-s7-world.ts:126:105
+    124|       const open = [...m.deleted].some(([account, at]) => m.v >= at + …
+    125|         && (m.held(account) || [...m.codes.values()].some((c) => c.aft…
+    126|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+       |                                                                                                         ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ advance src/safety/erase/test-s7-world.ts:144:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:155:82
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  12:20:07
+   Duration  34.34s (tests 83%, transform 14%, import 3%)
+

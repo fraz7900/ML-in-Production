@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (4 tests | 1 failed | 3 skipped) 3731ms
+   ❯ T-052 S7: the model of the erasing job (4)
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 3730ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=35 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h673.5 clock 2] forbidden: accounts.erased_at acct_7PiyC76mKQtT1KzF_Qt0wWI5 [null,"2026-12-28T18:07:13.757031+00:00"] asked at h0, still held: invitations: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:165:14
+    163|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    164|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    165|             .toBe(true);
+       |              ^
+    166|         }
+    167|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:293:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:92:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  13:07:09
+   Duration  4.64s (tests 82%, transform 13%, import 5%)
+

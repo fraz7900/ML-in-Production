@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (37 tests | 1 failed) 11295ms
+   ❯ T-056 A6: refusals and speed (requires compose) (5)
+     × counts what came with the head 628ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  21:39:36
+   Duration  12.87s (tests 89%, transform 8%, import 4%)
+
+FAULT LOADED speed-without-early in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts what came with the head
+AssertionError: expected '408 bad_request' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "408 bad_request"
+
+ ❯ src/files/receive.test.ts:213:32
+    211|     await new Promise((resolve) => setTimeout(resolve, 600));
+    212|     to.write(Buffer.alloc(2_000, 1));
+    213|     expect(await answerOf(to)).toBe("200");
+       |                                ^
+    214|   });
+    215|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

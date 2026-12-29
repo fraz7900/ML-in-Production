@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 1 failed) 18158ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × frees the place and cuts when the refusal waits behind an answer that is not read 1623ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 50 passed (51)
+   Start at  22:33:12
+   Duration  19.91s (tests 91%, transform 5%, import 3%)
+
+FAULT LOADED not-freed-after-failed-read in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > frees the place and cuts when the refusal waits behind an answer that is not read
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/files/receive.test.ts:228:63
+    226|     to.socket.uncork();
+    227|     await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    228|     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
+       |                                                               ^
+    229|     await expect.poll(() => line!.destroyed, { timeout: 4_000 }).toBe(…
+    230|     to.leave();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:228:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive-parts.test.ts (8 tests | 1 failed) 15ms
+   ❯ T-056 A6: the places (1)
+     × gives one place to a person and four to the server, each freed once 4ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 50 passed (51)
+   Start at  22:19:22
+   Duration  15.88s (tests 93%, transform 5%, import 2%)
+
+FAULT LOADED freed-twice in src/files/receive-parts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the places > gives one place to a person and four to the server, each freed once
+AssertionError: expected [ 3, false ] to deeply equal [ 4, false ]
+
+- Expected
++ Received
+
+  [
+-   4,
++   3,
+    false,
+  ]
+
+ ❯ src/files/receive-parts.test.ts:24:39
+     22|     expect(places.take("a")).toBeDefined();
+     23|     mine.release();
+     24|     expect([places.taken, mine.held]).toEqual([4, false]);
+       |                                       ^
+     25|   });
+     26| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

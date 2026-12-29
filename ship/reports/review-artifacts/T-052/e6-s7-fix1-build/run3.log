@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (2 tests | 2 failed) 16102ms
+   ❯ T-052 S7: the model of the erasing job (2)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 8278ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 7823ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] POST /v3/friendships/fshp_nxSrOObkVLxFS6dMbpRRfm7H/call-consent/confirm {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/s7-model.test.ts:59:73
+     57|     const reply = await app.inject({ method, url, ...(payload ? { payl…
+     58|       headers: { ...headers, authorization: `Bearer ${by.sessionToken}…
+     59|     expect(reply.statusCode, `${say()} ${method} ${url} ${reply.body}`…
+       |                                                                         ^
+     60|     return reply;
+     61|   }
+ ❯ Object.probe src/safety/erase/s7-model.test.ts:246:5
+ ❯ src/safety/erase/s7-model.test.ts:334:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=2 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] PUT /v3/friendships/fshp_N5rChxctNGCB_WAUnwiqzl1i/call-consent {"error":"internal"}: expected 503 to be less than 500
+ ❯ send src/safety/erase/s7-model.test.ts:59:73
+     57|     const reply = await app.inject({ method, url, ...(payload ? { payl…
+     58|       headers: { ...headers, authorization: `Bearer ${by.sessionToken}…
+     59|     expect(reply.statusCode, `${say()} ${method} ${url} ${reply.body}`…
+       |                                                                         ^
+     60|     return reply;
+     61|   }
+ ❯ Object.probe src/safety/erase/s7-model.test.ts:246:5
+ ❯ src/safety/erase/s7-model.test.ts:334:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:27:24
+   Duration  16.94s (tests 95%, transform 3%, import 1%)
+

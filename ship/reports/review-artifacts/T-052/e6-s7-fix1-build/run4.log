@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (2 tests | 2 failed) 24733ms
+   ❯ T-052 S7: the model of the erasing job (2)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 12490ms
+     × seed 2 keeps what must stay and erases what is due, and no earlier 12241ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] the job never came to rest: expected 6 to be less than 6
+ ❯ Object.round src/safety/erase/s7-model.test.ts:92:60
+     90|     words.length = 0;
+     91|     for (let ticks = 0, before = ""; before !== text(last); ticks++) {
+     92|       expect(ticks, `${say()} the job never came to rest`).toBeLessTha…
+       |                                                            ^
+     93|       before = text(last);
+     94|       await loop.tick();
+ ❯ src/safety/erase/s7-model.test.ts:341:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 2 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=2 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] the job never came to rest: expected 6 to be less than 6
+ ❯ Object.round src/safety/erase/s7-model.test.ts:92:60
+     90|     words.length = 0;
+     91|     for (let ticks = 0, before = ""; before !== text(last); ticks++) {
+     92|       expect(ticks, `${say()} the job never came to rest`).toBeLessTha…
+       |                                                            ^
+     93|       before = text(last);
+     94|       await loop.tick();
+ ❯ src/safety/erase/s7-model.test.ts:341:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  11:30:41
+   Duration  25.68s (tests 97%, transform 2%, import 1%)
+

@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 52964ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 52963ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=116 last=[h537.6 clock 21; h538.6 clock 1; h561.6 clock 23; h562.6 clock 1; h585.6 clock 23; h608.6 clock 23; h631.6 clock 23; h654.6 clock 23; h675.6 clock 21; h676.6 clock 1] a held room and no word: expected [ 'erase_failed' ] to include 'erase_waits_for_room'
+ ❯ round src/safety/erase/s7-model.test.ts:118:59
+    116|       if (late || !open) expect(words.includes("erase_late"), `${say()…
+    117|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    118|         expect(words, `${say()} a held room and no word`).toContain("e…
+       |                                                           ^
+    119|       }
+    120|     }
+ ❯ advance src/safety/erase/s7-model.test.ts:135:7
+ ❯ Object.runOut src/safety/erase/s7-model.test.ts:146:82
+ ❯ src/safety/erase/s7-model.test.ts:454:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:40:16
+   Duration  53.75s (tests 99%, transform 1%)
+

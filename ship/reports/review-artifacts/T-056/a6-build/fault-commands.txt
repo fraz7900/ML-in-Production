@@ -1,0 +1,29 @@
+From projects/yaarian/services/backend, on agent/T-056-a6b-ends45.
+
+export DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_DB_TESTS=1 YAARIAN_TEST_DATABASE=yaarian_t056a6_test
+
+Run at 577a6b520 (the last head 1f205d0a7 differs from it only in the queued case of receive.test.ts):
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs outside-admit fault2-outside-admit.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs outside-admit-chat-pool fault2-outside-admit-chat-pool.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs head-after-sign-in fault2-head-after-sign-in.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs known-key-not-asked fault2-known-key-not-asked.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs sum-each-time fault2-sum-each-time.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs wait-before-place fault2-wait-before-place.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs destroyed-not-checked fault2-destroyed-not-checked.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs freed-at-close fault2-freed-at-close.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs freed-twice fault2-freed-twice.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs not-freed-after-throw fault2-not-freed-after-throw.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs speed-without-early fault2-speed-without-early.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs speed-of-connection fault2-speed-of-connection.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs no-close-header fault2-no-close-header.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs no-end fault2-no-end.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs end-not-cleared fault2-end-not-cleared.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs reader-on-app fault2-reader-on-app.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs no-second-look fault2-no-second-look.log
+
+Run at 1f205d0a7:
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs not-freed-after-failed-read fault3-not-freed-after-failed-read.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs cut-at-finish fault3-cut-at-finish.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs no-cut fault3-no-cut.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs destroyed-not-checked-and-failed-read fault3-destroyed-and-read.log
+flock -w 7000 /tmp/yaarian-tests-b.lock node ../../../../data/t056-a6/faults2.mjs wait-before-place-and-failed-read fault3-wait-and-read.log

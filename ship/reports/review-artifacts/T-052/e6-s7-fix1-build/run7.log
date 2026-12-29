@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (2 tests | 1 failed | 1 skipped) 18894ms
+   ❯ T-052 S7: the model of the erasing job (2)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 18892ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=28 last=[h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A] wrote outside blocks: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "friendships {\"id\":\"fshp_l2gKFp81QrrABbHCPIUPbVNw\",\"since\":\"2026-12-28T12:26:45.362+00:00\",\"account_a\":\"acct_LlrUfIY1kUfrbcVgeC8n07O5\",\"account_b\":\"acct_lxwsB9M9_1tKGTDRZomn8DnD\",\"removed_at\":null,\"warmed_up_at\":\"2026-12-28T12:26:45.543+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null} -> {\"id\":\"fshp_l2gKFp81QrrABbHCPIUPbVNw\",\"since\":\"2026-12-28T12:26:45.362+00:00\",\"account_a\":\"acct_LlrUfIY1kUfrbcVgeC8n07O5\",\"account_b\":\"acct_lxwsB9M9_1tKGTDRZomn8DnD\",\"removed_at\":\"2026-12-28T16:34:15.178341+00:00\",\"warmed_up_at\":\"2026-12-28T12:26:45.543+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null}",
++   "consents {\"account_id\":\"acct_lxwsB9M9_1tKGTDRZomn8DnD\",\"friendship_id\":\"fshp_l2gKFp81QrrABbHCPIUPbVNw\"} -> undefined",
++   "consents {\"account_id\":\"acct_LlrUfIY1kUfrbcVgeC8n07O5\",\"friendship_id\":\"fshp_l2gKFp81QrrABbHCPIUPbVNw\"} -> undefined",
++ ]
+
+ ❯ only src/safety/erase/s7-model.test.ts:271:67
+    269|       const is = await db.snap();
+    270|       is.set(table, was.get(table)!);
+    271|       expect(changes(was, is), `${say()} wrote outside ${table}`).toEq…
+       |                                                                   ^
+    272|     };
+    273|     if (reported) {
+ ❯ Object.probe src/safety/erase/s7-model.test.ts:280:5
+ ❯ src/safety/erase/s7-model.test.ts:351:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  11:33:55
+   Duration  19.75s (tests 96%, transform 3%, import 1%)
+

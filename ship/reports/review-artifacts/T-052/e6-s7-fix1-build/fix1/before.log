@@ -1,0 +1,524 @@
+=== FAULT visible 20:36:04
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 25241ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 19957ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 943ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=51 last=[h34.1 clock 10.000000000000004; h39.1 clock 5; h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15] forbidden: accounts.receive_calls acct_AxYYUfOxsCaFPTEAg9Pj6DPZ [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:310:38
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_F-hYj_jUeZVpxX89b-lIMNO6 [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:310:38
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  20:36:04
+   Duration  26.35s (tests 96%, transform 2%, import 2%)
+
+EXIT 1
+=== FAULT hidden 20:36:31
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:36:31
+   Duration  42.35s (tests 98%, transform 1%, import 1%)
+
+EXIT 0
+=== FAULT split 20:37:13
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:37:13
+   Duration  45.14s (tests 98%, transform 1%, import 1%)
+
+EXIT 0
+=== FAULT profileOnly 20:37:58
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 49803ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 3806ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=35 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h673.5 clock 2] forbidden: accounts.used acct_bEses3d88O6J-nCQTTHBlXwz ["no","reached"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  20:37:59
+   Duration  51.25s (tests 97%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT line 20:38:50
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 3 failed) 11240ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 9509ms
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 828ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 902ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] forbidden: erase_line.line 1 ["2026-12-26T22:31:40.692346+00:00","2026-12-27T02:09:01.578803+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ Object.round src/safety/erase/test-s7-world.ts:109:7
+ ❯ src/safety/erase/s7-model.test.ts:75:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T02:39:02.062045+00:00","2026-12-27T02:09:02.418674+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T02:39:02.863623+00:00","2026-12-27T02:09:03.275363+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  20:38:51
+   Duration  12.49s (tests 91%, transform 7%, import 3%)
+
+EXIT 1
+=== FAULT expiry 20:39:03
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 47261ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 41373ms
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 4316ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=136 last=[h885.6 clock 23; h908.6 clock 23; h921.1 clock 12.5; h922.1 clock 1; h945.1 clock 23; h961.1 clock 16; h962.1 clock 1; h969.1 clock 7; h970.1 clock 1; h987.6 clock 17.5] gone too early or must stay: invitations aed18deb0488f99ca656fc0225858a48725136a01181a01cbe45982226d02d7d: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:115:5
+ ❯ advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 8f96983d135066d8887ebe5742e92f2c930a4ba3fa563ad553021229a4b8f4ce: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:115:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  20:39:03
+   Duration  48.46s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT hash 20:39:52
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:39:52
+   Duration  43.82s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT evidence 20:40:36
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 24992ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 19937ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=51 last=[h34.1 clock 10.000000000000004; h39.1 clock 5; h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15] forbidden: reports.evidence_text rpt_Kv__OKaZq0G7cSFfJN5AuaKX ["hello","gone"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:310:38
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  20:40:36
+   Duration  26.07s (tests 96%, transform 3%, import 1%)
+
+EXIT 1
+=== FAULT room 20:41:02
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:41:02
+   Duration  50.63s (tests 98%, transform 1%)
+
+EXIT 0
+=== FAULT go 20:41:53
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:41:53
+   Duration  49.23s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT temporary 20:42:43
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:42:43
+   Duration  54.61s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT endings 20:43:38
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:43:38
+   Duration  44.32s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT ids 20:44:22
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:44:23
+   Duration  109.26s (tests 99%, transform 1%)
+
+EXIT 0
+=== FAULT o:1,2 20:46:12
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:46:12
+   Duration  46.63s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT o:3,4 20:46:59
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault4| src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 42491ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 36077ms
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 4306ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault4| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=116 last=[h537.6 clock 21; h538.6 clock 1; h561.6 clock 23; h562.6 clock 1; h585.6 clock 23; h608.6 clock 23; h631.6 clock 23; h654.6 clock 23; h675.6 clock 21; h676.6 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:101:91
+     99|     const failed = () => {
+    100|       if (wrong) throw wrong;
+    101|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    102|     };
+    103|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ advance src/safety/erase/test-s7-world.ts:146:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:157:82
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault4| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=35 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h673.5 clock 2]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:101:91
+     99|     const failed = () => {
+    100|       if (wrong) throw wrong;
+    101|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    102|     };
+    103|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+ ❯ src/safety/erase/s7-model.test.ts:225:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  20:46:59
+   Duration  49.41s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT o:6,10 20:47:49
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:47:49
+   Duration  45.69s (tests 98%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT o:18,20 20:48:35
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:48:35
+   Duration  43.29s (tests 97%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT o:21,5 20:49:18
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  20:49:18
+   Duration  42.71s (tests 98%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT w:14,15 20:50:01
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  20:50:01
+   Duration  106.13s (tests 99%, transform 1%)
+
+EXIT 0

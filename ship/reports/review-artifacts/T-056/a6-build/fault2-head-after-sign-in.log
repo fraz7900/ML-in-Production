@@ -1,0 +1,107 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 5 failed) 14686ms
+   ❯ T-056 A6: the stage before the body (requires compose) (25)
+     × refuses a wrong type and no sign-in without its body 22ms
+     × refuses no length and no sign-in without its body 17ms
+     × refuses too long and no sign-in without its body 18ms
+     × refuses a wrong key and no sign-in without its body 16ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × closes a refused request while its body still comes, and keeps none of it 17ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 46 passed (51)
+   Start at  22:17:32
+   Duration  15.53s (tests 95%, transform 4%, import 2%)
+
+FAULT LOADED head-after-sign-in in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a wrong type and no sign-in without its body
+AssertionError: expected '401 unauthorized' to be '415 bad_request' // Object.is equality
+
+Expected: "415 bad_request"
+Received: "401 unauthorized"
+
+ ❯ src/files/receive.test.ts:54:32
+     52|     const { port, places } = await server();
+     53|     const to = upload(port, await person(), sent);
+     54|     expect(await answerOf(to)).toBe(expected);
+       |                                ^
+     55|     expect(places.taken).toBe(0);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no length and no sign-in without its body
+AssertionError: expected '401 unauthorized' to be '411 bad_request' // Object.is equality
+
+Expected: "411 bad_request"
+Received: "401 unauthorized"
+
+ ❯ src/files/receive.test.ts:54:32
+     52|     const { port, places } = await server();
+     53|     const to = upload(port, await person(), sent);
+     54|     expect(await answerOf(to)).toBe(expected);
+       |                                ^
+     55|     expect(places.taken).toBe(0);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses too long and no sign-in without its body
+AssertionError: expected '401 unauthorized' to be '413 bad_request' // Object.is equality
+
+Expected: "413 bad_request"
+Received: "401 unauthorized"
+
+ ❯ src/files/receive.test.ts:54:32
+     52|     const { port, places } = await server();
+     53|     const to = upload(port, await person(), sent);
+     54|     expect(await answerOf(to)).toBe(expected);
+       |                                ^
+     55|     expect(places.taken).toBe(0);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a wrong key and no sign-in without its body
+AssertionError: expected '401 unauthorized' to be '400 invalid_request' // Object.is equality
+
+Expected: "400 invalid_request"
+Received: "401 unauthorized"
+
+ ❯ src/files/receive.test.ts:54:32
+     52|     const { port, places } = await server();
+     53|     const to = upload(port, await person(), sent);
+     54|     expect(await answerOf(to)).toBe(expected);
+       |                                ^
+     55|     expect(places.taken).toBe(0);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > closes a refused request while its body still comes, and keeps none of it
+AssertionError: expected [ 401, true ] to deeply equal [ 415, true ]
+
+- Expected
++ Received
+
+  [
+-   415,
++   401,
+    true,
+  ]
+
+ ❯ src/files/receive.test.ts:176:70
+    174|     const sending = trickle(to, 100_000, 20_000);
+    175|     const reply = await to.answer();
+    176|     expect([reply.status, reply.head.includes("connection: close")]).t…
+       |                                                                      ^
+    177|     expect(await to.closed - reply.at).toBeLessThan(1_500);
+    178|     await sending;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

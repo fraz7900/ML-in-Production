@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 14746ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 6485ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=18 last=[h0.0 H calls G: hangup (201); h0.0 I asks J accept; h0.0 I calls J: rang out (201); h0.0 clock 0.02; h0.0 J calls I: lost (201); h2.1 clock 2.1; h2.1 K asks L accept; h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K] the call did not end as meant: suspend: expected 'declined' to be 'ended' // Object.is equality
+
+Expected: "ended"
+Received: "declined"
+
+ ❯ Object.call src/safety/erase/test-s7-world.ts:267:81
+    265|     if (way === "lost") { silent.add(id); await clock(2.1); await reco…
+    266|     if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true…
+    267|     expect(await stateOf(id), `${say()} the call did not end as meant:…
+       |                                                                                 ^
+    268|     return id;
+    269|   }
+ ❯ src/safety/erase/s7-model.test.ts:76:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:07:16
+   Duration  15.90s (tests 93%, transform 4%, import 3%)
+

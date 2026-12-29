@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (43 tests | 1 failed) 15173ms
+   ❯ T-056 A6: the stage before the body (requires compose) (25)
+     × reads pictures in its own scope only 10ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 50 passed (51)
+   Start at  22:23:36
+   Duration  16.88s (tests 90%, transform 7%, import 3%)
+
+FAULT LOADED reader-on-app in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > reads pictures in its own scope only
+AssertionError: expected 400 to be 415 // Object.is equality
+
+- Expected
++ Received
+
+- 415
++ 400
+
+ ❯ src/files/receive.test.ts:154:29
+    152|     const sent = await app.inject({ method: "POST", url: "/v1/accounts…
+    153|       payload: BODY });
+    154|     expect(sent.statusCode).toBe(415);
+       |                             ^
+    155|   });
+    156|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

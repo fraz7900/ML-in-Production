@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "11636c1ef781ba62fd130977b3a19b36ec977d08",
+  "base": "2be3f44c022a0c25fc5735e9b152957751d4f182",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "24c50b1e-8a1d-43a1-8ed4-ca9dc3a458ba"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T03:42:23.252351+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-472",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 401,
+      "title": "No test sees a cut that outlives its answer, nor a wrong speed or start of the time",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Take over P1, and an upper bound of about 6 s in the test of the size."
+    },
+    {
+      "id": "F-T-056-473",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 185,
+      "title": "No test sees the sign-in move to chat's connections",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Take over P11."
+    },
+    {
+      "id": "F-T-056-474",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 205,
+      "title": "No test sees the limits open when Redis is away",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Take over P5, for both limits."
+    },
+    {
+      "id": "F-T-056-475",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 209,
+      "title": "Who counts as a friend is tested one way round, by luck, and never after the friendship has ended",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Take over P6: one pair in each order, one ended."
+    },
+    {
+      "id": "F-T-056-476",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 158,
+      "title": "Three smaller faults stay green: an extra header on a file, a growing list, a wait for the server that ignores leaving",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Compare the exact names of the headers of a 200; the other two if there is room."
+    }
+  ]
+}

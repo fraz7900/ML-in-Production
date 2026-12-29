@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 38356ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 38353ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+Error: Connection terminated due to connection timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.close src/test-db.ts:65:7
+     63|     await pool.end();
+     64|     try {
+     65|       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+       |       ^
+     66|       if (leasedBlock !== undefined) {
+     67|         await owner.query("DELETE FROM public.suite_lock_block WHERE b…
+ ❯ Object.close src/safety/erase/test-s7-world.ts:320:60
+ ❯ src/safety/erase/s7-worlds.test.ts:233:7
+
+Caused by: Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:54:22
+   Duration  40.90s (tests 95%, transform 3%, import 2%)
+

@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive-parts.test.ts (8 tests | 4 failed) 15ms
+   ❯ T-056 A6: the reading of a body (6)
+     × gives a body that comes just above the speed 6ms
+     × refuses a body at half the speed, not earlier 2ms
+     × refuses a body that stops at once, not earlier 2ms
+     × refuses what had come before the reading, counted, not earlier 2ms
+ ❯ src/files/receive.test.ts (43 tests | 1 failed) 18911ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × counts this body and not the connection: a body that stops is cut after the first seconds 2496ms
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 46 passed (51)
+   Start at  22:20:31
+   Duration  20.27s (tests 93%, transform 5%, import 3%)
+
+FAULT LOADED speed-of-connection in src/files/receive-parts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > gives a body that comes just above the speed
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses a body at half the speed, not earlier
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses a body that stops at once, not earlier
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses what had come before the reading, counted, not earlier
+TypeError: Cannot read properties of undefined (reading 'bytesRead')
+ ❯ src/files/receive-parts.ts:59:44
+     57|     const timer = setInterval(() => {
+     58|       const counted = ++ticks * times.tickMs - times.graceMs;
+     59|       if (counted < 0 || got > times.bytesPerSecond * counted / 1_000)…
+       |                                            ^
+     60|       end();
+     61|       chunks.length = 0; // the stream flows on, and what still comes …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds
+AssertionError: expected 2423.4811139999983 to be less than 1200
+ ❯ src/files/receive.test.ts:209:32
+    207|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    208|     expect(reply.at - started).toBeGreaterThan(300);
+    209|     expect(reply.at - started).toBeLessThan(1_200);
+       |                                ^
+    210|     await to.closed;
+    211|     expect(places.taken).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

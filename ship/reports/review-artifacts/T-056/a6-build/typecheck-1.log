@@ -1,0 +1,45 @@
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/app.ts(339,46): error TS2379: Argument of type '{ kinds: readonly Kind[]; pool: Pool; preAuth: Pool; rate: RateLimiter; admit: <T>(reply: FastifyReply, run: () => T | Promise<T>) => Promise<T>; maxTotalMb: number | undefined; warn: (code: NoticeCode) => void; times: Partial<...> | undefined; }' is not assignable to parameter of type 'Options' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'times' are incompatible.
+    Type 'Partial<UploadTimes> | undefined' is not assignable to type 'Partial<UploadTimes>'.
+      Type 'undefined' is not assignable to type 'Partial<UploadTimes>'.
+src/files/receive.test.ts(154,70): error TS2345: Argument of type '{ id: string; token: string; }' is not assignable to parameter of type '{ id: `acct_${string}`; token: string; }'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type '`acct_${string}`'.
+src/files/receive.test.ts(176,29): error TS2375: Type '{ types: string[] | undefined; name: string; maxBytes: number; perDay: number; lastTenth: boolean; parties(db: PoolClient, owner: string, target: string): Promise<readonly string[]>; rule(db: PoolClient, owner: string, target: string): Promise<void>; use(db: PoolClient, owner: string, target: string, fileId: string)...' is not assignable to type 'Kind' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'types' are incompatible.
+    Type 'string[] | undefined' is not assignable to type 'readonly string[]'.
+      Type 'undefined' is not assignable to type 'readonly string[]'.
+src/files/receive.ts(214,67): error TS7006: Parameter '_request' implicitly has an 'any' type.
+src/files/receive.ts(214,77): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

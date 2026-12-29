@@ -1,0 +1,90 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/auth/suspended.test.ts (127 tests | 5 failed | 122 skipped) 821ms
+   ❯ T-056 A6 the store's 401 takes the second look (requires compose) (5)
+     × answers for an account that is suspended at the second look 132ms
+     × answers for an account that is active again at the second look 39ms
+     × answers for an account that is not to be read at the second look 53ms
+     × answers for an account that is closed at the second look 49ms
+     × answers for an account that is signed out at the second look 47ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 122 skipped (127)
+   Start at  22:27:04
+   Duration  1.99s (tests 43%, transform 40%, import 16%)
+
+FAULT LOADED no-second-look in src/app.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/suspended.test.ts > T-056 A6 the store's 401 takes the second look (requires compose) > answers for an account that is suspended at the second look
+AssertionError: expected [ '401 unauthorized', 2 ] to deeply equal [ '403 suspended', 3 ]
+
+- Expected
++ Received
+
+  [
+-   "403 suspended",
+-   3,
++   "401 unauthorized",
++   2,
+  ]
+
+ ❯ src/auth/suspended.test.ts:346:50
+    344|       });
+    345|       const { status, body } = await upload(port, me, { body: Buffer.a…
+    346|       expect([`${status} ${body.error}`, looks]).toEqual([expected, 3]…
+       |                                                  ^
+    347|     });
+    348| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/auth/suspended.test.ts > T-056 A6 the store's 401 takes the second look (requires compose) > answers for an account that is active again at the second look
+ FAIL  src/auth/suspended.test.ts > T-056 A6 the store's 401 takes the second look (requires compose) > answers for an account that is not to be read at the second look
+AssertionError: expected [ '401 unauthorized', 2 ] to deeply equal [ '503 internal', 3 ]
+
+- Expected
++ Received
+
+  [
+-   "503 internal",
+-   3,
++   "401 unauthorized",
++   2,
+  ]
+
+ ❯ src/auth/suspended.test.ts:346:50
+    344|       });
+    345|       const { status, body } = await upload(port, me, { body: Buffer.a…
+    346|       expect([`${status} ${body.error}`, looks]).toEqual([expected, 3]…
+       |                                                  ^
+    347|     });
+    348| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/auth/suspended.test.ts > T-056 A6 the store's 401 takes the second look (requires compose) > answers for an account that is closed at the second look
+ FAIL  src/auth/suspended.test.ts > T-056 A6 the store's 401 takes the second look (requires compose) > answers for an account that is signed out at the second look
+AssertionError: expected [ '401 unauthorized', 2 ] to deeply equal [ '401 unauthorized', 3 ]
+
+- Expected
++ Received
+
+  [
+    "401 unauthorized",
+-   3,
++   2,
+  ]
+
+ ❯ src/auth/suspended.test.ts:346:50
+    344|       });
+    345|       const { status, body } = await upload(port, me, { body: Buffer.a…
+    346|       expect([`${status} ${body.error}`, looks]).toEqual([expected, 3]…
+       |                                                  ^
+    347|     });
+    348| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
