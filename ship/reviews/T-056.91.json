@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "75a45038d19d03628591151d97e42e775076e737",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "765b9b09-b579-4904-aa02-b72b1b625fd7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+    "projects/yaarian/services/backend/src/auth/session-lookup.ts"
+  ],
+  "written_at": "2026-12-29T10:01:44.463097+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-700",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 98,
+      "title": "Failed assertions leave the test server and pool open",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-701",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 95,
+      "title": "A–E miss cancellation when the caller supplies a deadline",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-702",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-lookup.ts",
+      "line": 65,
+      "title": "A disconnected retry of a completed account deletion skips the counter",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-703",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 378,
+      "title": "An orderly FIN during upgrade leaves the sign-in running",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}

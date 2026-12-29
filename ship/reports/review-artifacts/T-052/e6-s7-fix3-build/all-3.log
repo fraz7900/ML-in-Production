@@ -1,0 +1,325 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |laterClosed@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 59520ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 5203ms
+ ❯ |latestEnd@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 59557ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × does not put the chat off for a deletion 40 hours after the block 1730ms
+ ❯ |profileEarly@cases| src/safety/erase/s7-cases.test.ts (10 tests | 4 failed) 61832ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 7558ms
+     × keeps the mark no for a closed account that only declined 10314ms
+     × empties a profile at hour 672, not earlier 7479ms
+     × finishes a suspended account and empties a full profile 4755ms
+ ❯ |profileLate@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 63851ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties a profile at hour 672, not earlier 6726ms
+ ❯ |usedClosedDeclined@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 41453ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × keeps the mark no for a closed account that only declined 3058ms
+ ❯ |savedBar@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 44358ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × erases nothing of somebody who is only suspended, for 29 days 4290ms
+ ❯ |v2confirm@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 47348ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × confirms nothing after the end with a fresh receipt of v2 697ms
+ ❯ |v3confirm@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 47630ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × confirms nothing after the end with a fresh receipt of v3 4786ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |savedBar@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=33 last=[h471.0 clock 23; h494.0 clock 23; h517.0 clock 23; h540.0 clock 23; h563.0 clock 23; h586.0 clock 23; h609.0 clock 23; h632.0 clock 23; h655.0 clock 23; h678.0 clock 23] forbidden: accounts.profile_erased_at acct_9ZYSQrNarmndn9lrgQVZa5ha [null,"2026-12-29T09:50:48.957212+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  |profileEarly@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=37 last=[h477.5 clock 23; h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10] forbidden: accounts.profile_erased_at acct_mLktU3BH6NaqPDToX5OXw7dc [null,"2026-12-29T09:50:00.024362+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |profileEarly@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=36 last=[h477.5 clock 23; h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10] forbidden: accounts.profile_erased_at acct_1KPJ3VghtCQBnGiozLhTprh6 [null,"2026-12-29T09:50:23.31767+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |profileEarly@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+AssertionError: seed=0 step=31 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5] forbidden: accounts.profile_erased_at acct_tebQus3kO61JqUSzwF8-Zmx- [null,"2026-12-29T09:50:30.689484+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |profileEarly@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=42 last=[h477.5 clock 23; h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10] forbidden: accounts.profile_erased_at acct_ZzAg8wZpzUCilEHes4Fo3ove [null,"2026-12-29T09:50:35.654068+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |profileLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+AssertionError: seed=0 step=32 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h672.5 clock 1] still there: expected { bio: 'I like chess', …(6) } to match object { bio: '', profile: true }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "bio": "",
+-   "profile": true,
++   "bio": "I like chess",
++   "profile": false,
+  }
+
+ ❯ src/safety/erase/s7-cases.test.ts:113:62
+    111|     expect(await one(w, SHELL, A), `${w.say()} gone too early`).toMatc…
+    112|     await w.advance(at + H.profile + 0.5);
+    113|     expect(await one(w, SHELL, A), `${w.say()} still there`).toMatchOb…
+       |                                                              ^
+    114|   }), 60_000);
+    115|
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |laterClosed@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=40 last=[h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1; h695.5 clock 23; h718.5 clock 23] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ round src/safety/erase/test-s7-world.ts:126:86
+    124|         || [...m.deleted].some(([account, at]) => m.v >= at + H.accoun…
+    125|           && asked.get("accounts")!.get(account)!.erased_at === null);
+    126|       expect(words.includes("erase_late"), `${say()} erase_late: said,…
+       |                                                                                      ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:174:82
+ ❯ src/safety/erase/s7-cases.test.ts:58:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |latestEnd@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h40.0 clock 17; h40.0 B deletes; h48.5 clock 8.5; h71.5 clock 23; h72.5 clock 1] not emptied by hour 72: friendships fshp_1gtwBbVZ8i-Z8iQSEnGtcKV3: expected [ 'warmed_up_at', …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "warmed_up_at",
++   "consent_write_stamp_a",
++   "consent_write_stamp_b",
++ ]
+
+ ❯ Model.due src/safety/erase/test-s7-model.ts:238:70
+    236|             const kept = [...verdicts.get(table)!.columns].filter(([c,…
+    237|               (rule === "opener" || rule === "consent") && !empty(row[…
+    238|             expect(kept, `${say()} not emptied by hour 72: ${what}`).t…
+       |                                                                      ^
+    239|             expect(row.chat_erased_at, `${say()} no chat stamp by hour…
+    240|           }
+ ❯ round src/safety/erase/test-s7-world.ts:134:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:72:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |usedClosedDeclined@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=22 last=[h208.5 clock 23; h231.5 clock 23; h254.5 clock 23; h277.5 clock 23; h300.5 clock 23; h323.5 clock 23; h346.5 clock 23; h369.5 clock 23; h383.5 clock 14; h384.5 clock 1] used was not raised: acct_Oh4_Sx3uCfDaBp4FDIHNyogp: expected 'answered' to be 'no' // Object.is equality
+
+Expected: "no"
+Received: "answered"
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:176:10
+    174|     for (const account of this.marked(prev, next)) {
+    175|       expect(next.get("accounts")!.get(account)!.used, `${say()} used …
+    176|         .toBe(this.mark(account, prev));
+       |          ^
+    177|     }
+    178|     for (const [table, rows] of prev) {
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:22:12
+ ❯ Object.step src/safety/erase/all-queues.ts:61:24
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |v2confirm@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v2
+AssertionError: seed=0 step=2 last=[h0.0 A asks B accept; h0.0 B blocks A]: expected [ 200, …(1) ] to deeply equal [ 404, [] ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   [],
++   200,
++   [
++     "friendships UPDATE {\"id\":\"fshp_1KKZC7OPwouMYNM-deCW-uw9\",\"since\":\"2026-12-29T09:51:42.372+00:00\",\"account_a\":\"acct_6y46haVGSxxIccExVs4mJHv4\",\"account_b\":\"acct_rzlFNI_4RBCTiZUpRmQiRKzU\",\"removed_at\":\"2026-12-29T09:51:42.526901+00:00\",\"warmed_up_at\":\"2026-12-29T09:51:42.481+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null} -> {\"id\":\"fshp_1KKZC7OPwouMYNM-deCW-uw9\",\"since\":\"2026-12-29T09:51:42.372+00:00\",\"account_a\":\"acct_6y46haVGSxxIccExVs4mJHv4\",\"account_b\":\"acct_rzlFNI_4RBCTiZUpRmQiRKzU\",\"removed_at\":\"2026-12-29T09:51:42.526901+00:00\",\"warmed_up_at\":\"2026-12-29T09:51:42.481+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":1,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":7,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":1,\"consent_confirmed_revision_b\":null}",
++   ],
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:90:78
+     88|     const reply = await w.send("POST", `${path}/confirm`, A, { receipt…
+     89|     await w.quiet();
+     90|     expect([reply.statusCode, written(await w.writes.since(mark))], w.…
+       |                                                                              ^
+     91|   }), 60_000);
+     92|
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |v3confirm@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v3
+AssertionError: seed=0 step=2 last=[h0.0 A asks B accept; h0.0 B blocks A]: expected [ 200, …(1) ] to deeply equal [ 404, [] ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   [],
++   200,
++   [
++     "consent_owners UPDATE {\"account_id\":\"acct_fWEcBGDoR6lsOwZEmdzf6V81\",\"generation\":0,\"own_version\":0,\"write_stamp\":1,\"reply_seen_a\":null,\"reply_seen_b\":null,\"friendship_id\":\"fshp_PNzxDdOOo3RV7V71iD8acoAG\",\"confirmed_value\":null,\"confirmed_revision\":null} -> {\"account_id\":\"acct_fWEcBGDoR6lsOwZEmdzf6V81\",\"generation\":1,\"own_version\":0,\"write_stamp\":1,\"reply_seen_a\":null,\"reply_seen_b\":null,\"friendship_id\":\"fshp_PNzxDdOOo3RV7V71iD8acoAG\",\"confirmed_value\":7,\"confirmed_revision\":1}",
++   ],
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:90:78
+     88|     const reply = await w.send("POST", `${path}/confirm`, A, { receipt…
+     89|     await w.quiet();
+     90|     expect([reply.statusCode, written(await w.writes.since(mark))], w.…
+       |                                                                              ^
+     91|   }), 60_000);
+     92|
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  8 failed (8)
+      Tests  11 failed | 69 passed (80)
+   Start at  04:48:39
+   Duration  217.88s (tests 98%, transform 1%, import 1%)
+

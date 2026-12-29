@@ -1,0 +1,133 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |bio@worlds| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 24206ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 24206ms
+WATCHER {
+ "plain": "7",
+ "END": "7, 0",
+ "comment before COMMIT": "7",
+ "COMMIT AND CHAIN": "7, 7",
+ "DO with commits": "BLIND a DO or CALL, which can commit inside",
+ "batch": "BLIND several statements in one query",
+ "alias with a semicolon": "0",
+ "savepoint and rolled back": "0",
+ "server error, idle": "BLIND an error outside a transaction, which can hide a commit, threw division by zero",
+ "server error inside a transaction": "threw division by zero",
+ "error after a statement": "BLIND an error after a statement of the same query, threw division by zero",
+ "connection killed": "BLIND a query's answer is lost, threw terminating connection due to ",
+ "pool query": "7",
+ "reset during COMMIT": "BLIND a query's answer is lost, threw read ECONNRESET"
+}
+CLEANUP the clean-up failed too, after: Error: the first error | Error: Called end on pool more than once
+ ❯ |undone@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 17008ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 8595ms
+ ❯ |bioTail@worlds| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 109455ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 109454ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_iCVZQ_C-8VLvXPSwF6JGk3Tl/call-consent: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_g8hr0WrJogVspw19jSVkBrC6\",\"friendship_id\":\"fshp_iCVZQ_C-8VLvXPSwF6JGk3Tl\"}",
++   "consents DELETE {\"account_id\":\"acct_g8hr0WrJogVspw19jSVkBrC6\",\"friendship_id\":\"fshp_iCVZQ_C-8VLvXPSwF6JGk3Tl\"} -> null",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:342:108
+    340|     const nothing = async (at: string) => {
+    341|       await quiet();
+    342|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    343|     };
+    344|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:346:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:358:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |bio@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: day 1: the answers have content: expected [ true, true, false, true, true, true ] to deeply equal [ true, true, true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+    true,
+-   true,
++   false,
+    true,
+    true,
+    true,
+  ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:256:49
+    254|           day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
+    255|           day === 1 ? a.some((line) => line.includes('event {') && lin…
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+       |                                                 ^
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |bioTail@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 14 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:258:89
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    259|
+    260|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  3 failed | 8 passed (11)
+   Start at  04:46:48
+   Duration  110.30s (tests 98%, transform 1%, import 1%)
+

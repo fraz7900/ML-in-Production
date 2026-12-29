@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |noDecline@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 41917ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × keeps the mark no for a closed account that only declined 2573ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |noDecline@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=22 last=[h208.5 clock 23; h231.5 clock 23; h254.5 clock 23; h277.5 clock 23; h300.5 clock 23; h323.5 clock 23; h346.5 clock 23; h369.5 clock 23; h383.5 clock 14; h384.5 clock 1] used was not raised: acct_AnaAwvw2Arjwf_lZun8V67mK: expected 'answered' to be 'no' // Object.is equality
+
+Expected: "no"
+Received: "answered"
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:176:10
+    174|     for (const account of this.marked(prev, next)) {
+    175|       expect(next.get("accounts")!.get(account)!.used, `${say()} used …
+    176|         .toBe(this.mark(account, prev));
+       |          ^
+    177|     }
+    178|     for (const [table, rows] of prev) {
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseRequestStep src/safety/erase/request-step.ts:22:12
+ ❯ Object.step src/safety/erase/all-queues.ts:61:24
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 41 passed (42)
+   Start at  04:40:22
+   Duration  217.99s (tests 99%, transform 1%)
+

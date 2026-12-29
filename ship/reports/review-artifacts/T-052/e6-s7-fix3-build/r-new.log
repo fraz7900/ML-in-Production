@@ -1,0 +1,286 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |doError@cases| src/safety/erase/s7-cases.test.ts (10 tests | 5 failed) 32260ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 1481ms
+     × does not put the chat off for a deletion 40 hours after the block 1488ms
+     × finishes a suspended account and empties a full profile 1787ms
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1647ms
+     × finishes an account when its held room settles after day 30 1580ms
+ ❯ |micro1@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 45166ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 36592ms
+ ❯ |micro800@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 43933ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 36547ms
+ ❯ |noDecline@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 43749ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × keeps the mark no for a closed account that only declined 652ms
+ ❯ |noRequest@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 41376ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × keeps the mark no for a closed account that only declined 763ms
+ ❯ |replica@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 42395ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 34000ms
+ ❯ |replicaProbe@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 17774ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 8785ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |doError@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+Error: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 A deletes; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:53:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  |doError@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block
+Error: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h40.0 clock 17; h40.0 B deletes; h48.5 clock 8.5] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:71:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  |doError@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+Error: seed=0 step=11 last=[h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1; h47.5 clock 23; h48.5 clock 1] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:174:82
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  |doError@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:155:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  |doError@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+Error: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: stuck (201); h0.0 A deletes; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:352:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:171:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  |replica@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed, or the line went back: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts UPDATE {\"id\":\"acct_VHpYWglnMk_N6iFYYol0K-Ql\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_3\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000003,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.318319+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"05ca5599c845894f9114b36f8a9dc1983b777f1b404428f0570ac4d070479353\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_VHpYWglnMk_N6iFYYol0K-Ql\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_3\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000003,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.318319+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"05ca5599c845894f9114b36f8a9dc1983b777f1b404428f0570ac4d070479353\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_eiufYeaEI7L-DeeVX16Wb5A3\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_1\",\"status\":\"closed\",\"line_id\":\"2398fda0-901c-4fc4-bd1d-ea3836fccadf\",\"lock_seq\":52000001,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:46.917223+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.301188+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_eiufYeaEI7L-DeeVX16Wb5A3\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_1\",\"status\":\"closed\",\"line_id\":\"2398fda0-901c-4fc4-bd1d-ea3836fccadf\",\"lock_seq\":52000001,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:46.917223+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.301188+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_UEqmYKAI42mjinDJWl0lUrVh\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_2\",\"status\":\"closed\",\"line_id\":\"2ba21ab3-cb57-4b9a-ade3-88756dcea963\",\"lock_seq\":52000002,\"barred_at\":null,\"closed_at\":\"2026-12-24T13:10:06.108165+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.313806+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_UEqmYKAI42mjinDJWl0lUrVh\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_2\",\"status\":\"closed\",\"line_id\":\"2ba21ab3-cb57-4b9a-ade3-88756dcea963\",\"lock_seq\":52000002,\"barred_at\":null,\"closed_at\":\"2026-12-24T13:10:06.108165+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.313806+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_heSikiGk_bELym9DS4uVWo9S\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_4\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000004,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.321719+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"806f68b8efc3a86c9f4565b2b094d209d02d963abe9b707d07397a9287047de1\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_heSikiGk_bELym9DS4uVWo9S\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_4\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000004,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.321719+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"806f68b8efc3a86c9f4565b2b094d209d02d963abe9b707d07397a9287047de1\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_dPWEMVDZG8SnSg-GRyeqZRDB\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_5\",\"status\":\"closed\",\"line_id\":\"90222424-af1e-4580-ab00-f9faae7f8340\",\"lock_seq\":52000005,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:49.656057+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.325106+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_dPWEMVDZG8SnSg-GRyeqZRDB\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_5\",\"status\":\"closed\",\"line_id\":\"90222424-af1e-4580-ab00-f9faae7f8340\",\"lock_seq\":52000005,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:49.656057+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.325106+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_Sx2qI97I7qgzzCJRdgZIOham\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_8\",\"status\":\"closed\",\"line_id\":\"13d9534a-bf76-4654-af4d-e25a16254101\",\"lock_seq\":52000008,\"barred_at\":\"2026-12-16T06:09:52.402854+00:00\",\"closed_at\":\"2026-12-16T06:09:52.424854+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.335377+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_Sx2qI97I7qgzzCJRdgZIOham\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_8\",\"status\":\"closed\",\"line_id\":\"13d9534a-bf76-4654-af4d-e25a16254101\",\"lock_seq\":52000008,\"barred_at\":\"2026-12-16T06:09:52.402854+00:00\",\"closed_at\":\"2026-12-16T06:09:52.424854+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.335377+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_OobV3vhE7yriRfUbvBr42Gh3\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_6\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000006,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.328371+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"3ce9da57b72c06bb11b7afef2cbcbbc7b6cf6808839d88c9fd2f964162fcc16a\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_OobV3vhE7yriRfUbvBr42Gh3\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_6\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000006,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.328371+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"3ce9da57b72c06bb11b7afef2cbcbbc7b6cf6808839d88c9fd2f964162fcc16a\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_kFk5WmoLXYXfRQlKm1_No0f_\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_7\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000007,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.331782+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"ad6187a7d6baaa4f7b89e2e4aa66333545157dfc808eadde072c3f2baf5f3626\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_kFk5WmoLXYXfRQlKm1_No0f_\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_7\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000007,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.331782+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"ad6187a7d6baaa4f7b89e2e4aa66333545157dfc808eadde072c3f2baf5f3626\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_bnkGqRWmUtoxMWQh9i70T3Th\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_9\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000009,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.33868+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"49065bb6a3fb1010a533324d8854a4d45f997116e40df8d80f9baee7bf5853e2\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_bnkGqRWmUtoxMWQh9i70T3Th\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_9\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000009,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.33868+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"49065bb6a3fb1010a533324d8854a4d45f997116e40df8d80f9baee7bf5853e2\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_jeKgKAPpbRrAJKoNOJGPco56\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_10\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000010,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.341571+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"27f73ed0270f7bd3f126651fe896f1a034130ca49769c1c7fda6c98510ff86f9\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_jeKgKAPpbRrAJKoNOJGPco56\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_10\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000010,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.341571+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"27f73ed0270f7bd3f126651fe896f1a034130ca49769c1c7fda6c98510ff86f9\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_i3QcmgWT4cMeKkNslyW04zVL\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_11\",\"status\":\"closed\",\"line_id\":\"4a06914d-dc9d-4ed3-bc30-fd436fa8c03a\",\"lock_seq\":52000011,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:55.103861+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.344554+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_i3QcmgWT4cMeKkNslyW04zVL\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_11\",\"status\":\"closed\",\"line_id\":\"4a06914d-dc9d-4ed3-bc30-fd436fa8c03a\",\"lock_seq\":52000011,\"barred_at\":null,\"closed_at\":\"2026-12-16T06:09:55.103861+00:00\",\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.344554+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":null,\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_jJgSiXJNmw1uf_1XHEeqwVay\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_12\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000012,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.347479+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"7c31b5ecd7da5cd6bd956a5975a1fc72bb19251bb2f31f39c2bb60fa270a5851\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_jJgSiXJNmw1uf_1XHEeqwVay\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_12\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":52000012,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-16T02:02:23.347479+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"7c31b5ecd7da5cd6bd956a5975a1fc72bb19251bb2f31f39c2bb60fa270a5851\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:147:81
+    145|     const onward = (w: Write) => w.t === "erase_line" && w.op === "UPD…
+    146|     wrong.push(...written((await writes.since(mark)).filter((w) => !on…
+    147|     expect(wrong, `${say()} more than the line changed, or the line we…
+       |                                                                                 ^
+    148|   }
+    149|   async function clock(hours: number) {
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  |replicaProbe@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_P3npn2-o1TeTonQQoEhqI6RC/call-consent: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "accounts UPDATE {\"id\":\"acct__inPrmwoc7xELPg4TmFDuTFc\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_1\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000001,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.576986+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"3ab5b811900690280e7ef0e0e6027b924f2ff6fce948069575cdcc9c4dd39edd\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct__inPrmwoc7xELPg4TmFDuTFc\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_1\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000001,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.576986+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"3ab5b811900690280e7ef0e0e6027b924f2ff6fce948069575cdcc9c4dd39edd\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_Tg-aRILm-DtZcd2gvhDGFAQM\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_2\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000002,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.589264+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"dec7f238bf40b751b010cb4ecd30587646747c02d4c6ae4b7916e91e93d1a25a\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_Tg-aRILm-DtZcd2gvhDGFAQM\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_2\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000002,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.589264+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"dec7f238bf40b751b010cb4ecd30587646747c02d4c6ae4b7916e91e93d1a25a\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_dwSnsfEfz0oYHsZ62H2F9IDA\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_3\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000003,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.594481+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"718b55e3593df680ae3266c3f249972a9bb0f8c7169e10766e6c259e71ff8b1a\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_dwSnsfEfz0oYHsZ62H2F9IDA\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_3\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000003,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.594481+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"718b55e3593df680ae3266c3f249972a9bb0f8c7169e10766e6c259e71ff8b1a\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_lRptwrlprSPbjAo_cGAiabYe\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_4\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000004,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.599165+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"76c2def072889f4c99419665c54179e5643ad7a3f423ca4c0a0861bb6d9666eb\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_lRptwrlprSPbjAo_cGAiabYe\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_4\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000004,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.599165+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"76c2def072889f4c99419665c54179e5643ad7a3f423ca4c0a0861bb6d9666eb\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_9GWxZiub3APLbAp5Wyy0tIxX\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_5\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000005,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.603594+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"741bceab9f6d5c93ff256c8036d7e9656ad636f47d8d23cdf3222ff9e55cc4be\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_9GWxZiub3APLbAp5Wyy0tIxX\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_5\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000005,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.603594+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"741bceab9f6d5c93ff256c8036d7e9656ad636f47d8d23cdf3222ff9e55cc4be\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_0nuSvrfra9mP7V_pVYHtkfsa\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_6\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000006,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.607883+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"843cef5c5363e1b5d90cc968092cc59d703f9f0c0f70aaab6de1de238278255c\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_0nuSvrfra9mP7V_pVYHtkfsa\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_6\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000006,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.607883+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"843cef5c5363e1b5d90cc968092cc59d703f9f0c0f70aaab6de1de238278255c\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_p9Tc6ibdu2EBSY3rbK18k3Dn\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_7\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000007,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.611637+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"4dfc3cd673ebe2e6fa6299ceeab3d7b7dc7927bea13727bf5d088b4825546334\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_p9Tc6ibdu2EBSY3rbK18k3Dn\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_7\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000007,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.611637+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"4dfc3cd673ebe2e6fa6299ceeab3d7b7dc7927bea13727bf5d088b4825546334\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_HG1Kz9UVFhybuXXBgDEWqf82\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_8\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000008,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.615954+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"5756c1963647118bc13c7813120675a3a2af84ff6cc7ae8c855ad8be2988f540\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_HG1Kz9UVFhybuXXBgDEWqf82\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_8\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000008,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.615954+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"5756c1963647118bc13c7813120675a3a2af84ff6cc7ae8c855ad8be2988f540\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_VoyRWJgNPY_miwR35PFDNNbV\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_9\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000009,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.620096+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"665bfc7f39aefd3fd1411c2a4640ff35e9201266661e82b840f9366e4c031ffe\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_VoyRWJgNPY_miwR35PFDNNbV\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_9\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000009,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.620096+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"665bfc7f39aefd3fd1411c2a4640ff35e9201266661e82b840f9366e4c031ffe\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_lGqnsmBS5I6dq39o5Wsgapya\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_10\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000010,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.623955+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"7547c854d1f7c42c8cc71555e80d156358ed4a0c98d388fcd783c1f684bd2704\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_lGqnsmBS5I6dq39o5Wsgapya\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_10\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000010,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.623955+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"7547c854d1f7c42c8cc71555e80d156358ed4a0c98d388fcd783c1f684bd2704\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_XICV1ggaYCTt3FWyk4WandLx\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_12\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000012,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.631856+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"168e3267b1397c9cd6d1b662388dfce93c573b447343b5ff197009b0063b4a0e\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_XICV1ggaYCTt3FWyk4WandLx\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_12\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000012,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.631856+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"168e3267b1397c9cd6d1b662388dfce93c573b447343b5ff197009b0063b4a0e\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++   "accounts UPDATE {\"id\":\"acct_on23LW1VXnKFttwschsSjxqz\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_11\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000011,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.627983+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"c6b7676b52d6116340e8633aa44abefdfcd1b03420ac1b6fcc351b066cacdbd2\",\"age_assurance\":\"declared\",\"receive_calls\":true,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1} -> {\"id\":\"acct_on23LW1VXnKFttwschsSjxqz\",\"bio\":\"I like chess\",\"used\":\"no\",\"handle\":\"end_11\",\"status\":\"active\",\"line_id\":null,\"lock_seq\":60000011,\"barred_at\":null,\"closed_at\":null,\"erased_at\":null,\"interests\":[\"chess\"],\"languages\":[\"en\"],\"created_at\":\"2026-12-29T06:32:52.627983+00:00\",\"install_id\":null,\"profile_set\":true,\"quiet_hours\":null,\"install_hash\":\"c6b7676b52d6116340e8633aa44abefdfcd1b03420ac1b6fcc351b066cacdbd2\",\"age_assurance\":\"declared\",\"receive_calls\":false,\"status_reason\":null,\"terms_version\":\"2026-12-16\",\"client_version\":\"1.0.0\",\"declared_adult\":true,\"suspended_until\":null,\"practice_requests\":true,\"profile_erased_at\":null,\"email_confirmed_at\":null,\"call_settings_revision\":1}",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:342:108
+    340|     const nothing = async (at: string) => {
+    341|       await quiet();
+    342|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    343|     };
+    344|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:346:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:358:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  |micro800@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed, or the line went back: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_line UPDATE {\"id\":1,\"line\":\"2026-12-26T08:39:13.4839+00:00\"} -> {\"id\":1,\"line\":\"2026-12-26T08:39:13.4831+00:00\"}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:147:81
+    145|     const onward = (w: Write) => w.t === "erase_line" && w.op === "UPD…
+    146|     wrong.push(...written((await writes.since(mark)).filter((w) => !on…
+    147|     expect(wrong, `${say()} more than the line changed, or the line we…
+       |                                                                                 ^
+    148|   }
+    149|   async function clock(hours: number) {
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  |noRequest@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=1 last=[h0.0 A asks B decline] a request made and declined: expected undefined to be 'declined' // Object.is equality
+
+- Expected:
+"declined"
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/s7-cases.test.ts:98:49
+     96|     const asked = await w.request(A, B, "decline");
+     97|     expect((await one(w, "SELECT status FROM friend_requests WHERE id …
+     98|       `${w.say()} a request made and declined`).toBe("declined");
+       |                                                 ^
+     99|     await w.remove(B);
+    100|     await w.runOut();
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  |noDecline@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=1 last=[h0.0 A asks B decline] a request made and declined: expected 'pending' to be 'declined' // Object.is equality
+
+Expected: "declined"
+Received: "pending"
+
+ ❯ src/safety/erase/s7-cases.test.ts:98:49
+     96|     const asked = await w.request(A, B, "decline");
+     97|     expect((await one(w, "SELECT status FROM friend_requests WHERE id …
+     98|       `${w.say()} a request made and declined`).toBe("declined");
+       |                                                 ^
+     99|     await w.remove(B);
+    100|     await w.runOut();
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  |micro1@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed, or the line went back: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_line UPDATE {\"id\":1,\"line\":\"2026-12-26T08:38:40.3029+00:00\"} -> {\"id\":1,\"line\":\"2026-12-26T08:38:40.302899+00:00\"}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:147:81
+    145|     const onward = (w: Write) => w.t === "erase_line" && w.op === "UPD…
+    146|     wrong.push(...written((await writes.since(mark)).filter((w) => !on…
+    147|     expect(wrong, `${say()} more than the line changed, or the line we…
+       |                                                                                 ^
+    148|   }
+    149|   async function clock(hours: number) {
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  7 failed (7)
+      Tests  11 failed | 31 passed (42)
+   Start at  04:38:02
+   Duration  139.40s (tests 98%, transform 2%, import 1%)
+
