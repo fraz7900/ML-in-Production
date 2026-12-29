@@ -83,7 +83,9 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     let sent!: ReturnType<typeof request>;
     const answer = new Promise<Answer>((resolve, reject) => {
       sent = request({ host: "127.0.0.1", port, path: `/v1/files/${id}`, agent: false,
-        headers: who ? { authorization: `Bearer ${who.token}` } : {} }, (response) => {
+        // A type that the phone names is not the type it gets.
+        headers: { accept: "text/html", "content-type": "text/html",
+          ...who && { authorization: `Bearer ${who.token}` } } }, (response) => {
         const chunks: Buffer[] = [];
         response.on("data", (chunk) => chunks.push(chunk)).on("error", reject).on("end", () =>
           resolve({ status: response.statusCode!, headers: response.headers, body: Buffer.concat(chunks) }));
@@ -171,7 +173,8 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
 
   it("lets nothing through that a mark or the rule refuses between the question and the statement", async () => {
     const [me, viewer] = [await person(), await person()];
-    for (const change of ["UPDATE files SET taken_down_at = now() WHERE id = $1", "DELETE FROM may WHERE file_id = $1"]) {
+    for (const change of ["UPDATE files SET taken_down_at = now() WHERE id = $1", "DELETE FROM may WHERE file_id = $1",
+      "UPDATE accounts SET status = 'suspended' WHERE id = (SELECT viewer FROM may WHERE file_id = $1)"]) {
       const id = await file(me, [viewer]), held = hold("before"), answer = ask(viewer, id);
       await expect.poll(() => held.asked).toBe(1);
       await db(change, [id]);
@@ -188,6 +191,7 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     const unknown = await file(me, [viewer], bytes, "other");
     const sent = vi.spyOn(files, "query");
     expect(await status(viewer, allowed)).toBe(200);
+    expect(sent).toHaveBeenCalledTimes(1); // one statement decides and reads
     const statement = (sent.mock.calls[0] as unknown[])[0] as string;
     expect(statement).toContain("ELSE false");
     // The blocks of the large values that this transaction alone has asked for.
