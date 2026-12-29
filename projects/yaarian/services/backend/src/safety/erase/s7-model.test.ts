@@ -1,6 +1,7 @@
 // T-052 S7: twelve people, fixed cases and a seeded random run, over the real routes and the server's own erasing loop
 // with ERASING=all. The model, the clock and the commit watcher are in test-s7-model.ts (its header says how time moves);
-// the running app and the acts are in test-s7-world.ts. A seed by hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
+// the running app and the acts are in test-s7-world.ts. It runs seed 1. By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
+// Seed 18004 once lost both people of the clock case to the random deletions; C and F are now kept for it (F-T-052-2100).
 import { describe, expect, it } from "vitest";
 
 import { preserve } from "../../staff/decide.js";
@@ -42,8 +43,11 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       Person, Person, Person, Person, Person];
     const rows = async (query: string, values: unknown[] = []) => (await eyes.query(query, values)).rows;
     try {
-      // ---- the fixed cases
-      const ab = await w.friends(A, B);
+      // ---- the fixed cases. Everybody saves a profile and one chat opens with a question: there is something to empty.
+      for (const who of everyone) await w.profile(who);
+      expect(await rows("SELECT id FROM accounts WHERE bio = '' OR NOT profile_set"), say()).toEqual([]);
+      const ab = await w.friends(A, B, "ask_song");
+      expect((await rows("SELECT opener_asked_by AS by FROM friendships WHERE id = $1", [ab]))[0].by, say()).toBe(A.accountId);
       expect((await w.v3(A, ab, true)).statusCode, say()).toBe(200);
       await w.call(ab, A, B, "hangup");
       const cd = await w.friends(C, D);
@@ -59,6 +63,10 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
         const reply = await w.send("POST", "/v1/reports", G, { targetAccountId: HH.accountId, category: "harassment", ...what });
         expect(reply.statusCode, say()).toBe(204);
       }
+      // The copy of the reported message, which outlives the message.
+      const evidence = () => rows("SELECT id, evidence_text FROM reports ORDER BY id");
+      const copied = await evidence();
+      expect(copied.map((r) => r.evidence_text), `${say()} no copy of the message`).toContain("hello");
       const [{ id: kept }] = await rows("SELECT id FROM reports WHERE call_id = $1", [reportedCall]);
       expect((await preserve(w.staff, "s7", kept)).answer, say()).toBe("done");
       const ij = await w.friends(I, J);
@@ -72,6 +80,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       await w.clock(1);
       await w.call(cd, D, C, "block");
       await w.probe(C, D, cd, receipt);
+      await w.probe(D, C, cd);                 // the blocked person tries too
       await w.round();
       await w.clock(1);
       await w.remove(A);                       // both of a pair delete: B does later
@@ -88,7 +97,9 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       await w.code(undefined, 40);             // still in its time on day 30: must stay until a day after its end
       await w.round();
 
-      // ---- the rest is random: who acts, how, and how much time goes by. I and J stay a living pair.
+      // ---- the rest is random: who acts, how, and how much time goes by. I and J stay a living pair; C and F are kept
+      // alive and apart for the clock case.
+      const kept2 = (who: Person) => [I, J, C, F].includes(who);
       let state = seed >>> 0;
       const random = (below: number) => {
         state = (state + 0x6d2b79f5) >>> 0;
@@ -105,17 +116,21 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
         const [a, b] = [pick(living()), pick(living())];
         const pair = open().length ? pick(open()) : undefined;
         const [x, y] = pair ? [pair[1].a, pair[1].b].map((id) => everyone.find((p) => p.accountId === id)!) : [];
-        const staying = a === I || a === J;
+        const staying = kept2(a);
         const act = random(10);
-        if (act === 0 && a !== b && !(staying && (b === I || b === J))) {
+        if (act === 0 && a !== b && !(staying && kept2(b))) {
           await w.request(a, b, pick(["accept", "accept", "decline", "cancel", undefined]));
         } else if (act === 1 && pair) { w.note(`${w.name(x!)} writes`); await w.message(x!, pair[0]); }
         else if (act === 2 && pair) { w.note(`${w.name(x!)} switches consent`); await w.consent(x!, pair[0], random(2) === 0); }
         else if (act === 3 && pair) {
           for (let i = 0; i < 5; i++) for (const by of [x!, y!]) await w.message(by, pair[0]);
           for (const by of [x!, y!]) await w.consent(by, pair[0], true);
-          await w.call(pair[0], x!, y!, pick(["decline", "cancel", "rang out", "hangup", "lost"]));
-        } else if (act === 4 && pair && random(3) === 0) { await w.block(x!, y!); await w.probe(x!, y!, pair[0]); }
+          await w.call(pair[0], x!, y!, pick(["decline", "cancel", "rang out", "hangup", "lost"]), false);
+        } else if (act === 4 && pair && random(3) === 0) {
+          await w.block(x!, y!);
+          await w.probe(x!, y!, pair[0]);
+          await w.probe(y!, x!, pair[0]);
+        }
         else if (act === 5 && !staying && removals < 2 && !barred.includes(a) && random(3) === 0) { removals++; await w.remove(a); }
         else if (act === 6 && !staying && barred.length === 0) { if (await w.suspended(a) === "done") barred.push(a); }
         else if (act === 7 && barred.length) { await w.lifted(barred.pop()!); }
@@ -125,14 +140,14 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       for (const who of barred) expect(await w.lifted(who), say()).toBe("done");
 
       // ---- the clock. Ahead by 23 h the job goes on; by 25 h it waits until a person says so; back by 25 h it waits.
-      const late = (await w.request(B, C, "accept"))?.friendship ?? (await w.friends(F, J));
-      const [one, two] = [m.pairs.get(late)!.a, m.pairs.get(late)!.b].map((id) => everyone.find((p) => p.accountId === id)!);
-      await w.message(one!, late);
+      const late = await w.friends(C, F);
+      await w.call(late, C, F, "hangup");       // an old call id for the probe after the erasure
       await w.round();
       await w.clock(23);
       w.newLoop();
       await w.round();
-      await w.block(one!, two!);
+      await w.block(C, F);
+      expect(m.pairs.get(late)!.ended, `${say()} the block did not end the pair`).toBeDefined();
       await w.advance(m.v + H.erase - 0.5);     // half an hour before anything of theirs may go
       await w.clock(25);
       w.newLoop();
@@ -141,7 +156,8 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       await w.round();                          // waits: round() checks that the job changed nothing, and its word
       expect(await stored(), `${say()} the line moved without go-on`).toBe(lineBefore);
       const out: string[] = [];
-      expect(await runEraseCommand(w.suite.pool, ["go-on", "--yes"], (line) => out.push(line)), `${say()} ${out}`).toBe(0);
+      await w.onlyTheLine(async (pool) =>
+        expect(await runEraseCommand(pool, ["go-on", "--yes"], (line) => out.push(line)), `${say()} ${out}`).toBe(0));
       expect(m.moveLine(true)).toBe(true);
       expect(Math.abs(Date.now() - H.erase * 3_600_000 - await stored()), say()).toBeLessThan(300_000);
       await w.round();
@@ -149,14 +165,15 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       await w.clock(-25);
       w.newLoop();
       await w.round();
-      await w.probe(one!, two!, late);          // nothing ended or erased opens again
+      await w.probe(C, F, late);                // nothing ended or erased opens again
+      await w.probe(F, C, late);
       await w.clock(25);
       await w.round();
 
       // ---- the later deletions, then every boundary the model knows
       if (!m.deleted.has(B.accountId)) await w.remove(B);
       await w.advance(m.v + 40);
-      if (!m.deleted.has(D.accountId)) await w.remove(D);   // deletes after having blocked
+      if (!m.deleted.has(D.accountId)) await w.remove(D);   // D, whom C blocked, deletes later
       await w.round();
       await w.runOut();
       const end = await w.round();
@@ -182,7 +199,10 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       }
       expect(shell.size, `${say()} one fixed value for all`).toBe(1);
       expect(m.held(E.accountId), say()).toBe(true);
-      expect([end.get("calls")!.has(heldCall), end.get("friendships")!.has(ef)], `${say()} held`).toEqual([true, true]);
+      expect([end.get("calls")!.get(heldCall)?.state, end.get("friendships")!.has(ef),
+        [...end.get("call_participants")!.values()].some((r) => r.call_id === heldCall)], `${say()} held`)
+        .toEqual(["ended", true, true]);
+      expect((await evidence()).filter((r) => copied.some((c) => c.id === r.id)), `${say()} the copy changed`).toEqual(copied);
       expect([...w.heard], say()).toContain("erase_waits_for_room");
       expect(end.get("calls")!.has(reportedCall), say()).toBe(false);
       const [facts] = await rows("SELECT call_kind, call_answered, call_caller, call_at, preserved FROM reports WHERE id = $1",
@@ -197,6 +217,11 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       const routes = writeRoutes(w.app.printRoutes({ commonPrefix: false }));
       expect(routes, "the route tree was not read").toContain("/v1/calls/:callId/token");
       expect(routes.filter((route) => !TRIED.includes(route) && !OWN.includes(route)), "a write route nobody tries").toEqual([]);
+      // Once more when the bare row of a pair is gone too; then every write route was truly sent, before and after.
+      await w.probe(G, HH, gh);
+      const due = ["before", "after"].flatMap((phase) => TRIED.map((route) =>
+        `${phase} ${route.endsWith("call-consent") ? "PUT" : "POST"} ${route.replace(":callId", ":id")}`));
+      expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
     } catch (error) {
       if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;
       throw error;

@@ -72,8 +72,8 @@ export async function world(seed: number) {
   }
 
   // ---- the job, watched
-  let seen = async () => {};
-  const job = db.watched(suite.pool, () => seen());
+  let seen: (blind?: string) => Promise<void> = async () => {};
+  const job = db.watched(suite.pool, (blind) => seen(blind));
   const words: string[] = [];
   const heard = new Set<string>();
   const warn = (word: string) => { words.push(word); heard.add(word); };
@@ -90,8 +90,9 @@ export async function world(seed: number) {
     if (going) count.either += m.due(first, say, false).length;
     // What the judge throws is kept and thrown after the round: thrown inside, the loop would catch it and only warn.
     let wrong: unknown;
-    seen = async () => {
+    seen = async (blind) => {
       const now = await db.snap();
+      if (blind) wrong ??= new Error(`${say()} ${blind}`);
       try { m.judge(last, now, say); } catch (error) { wrong ??= error; }
       last = now;
       count.commits++;
@@ -136,6 +137,20 @@ export async function world(seed: number) {
     if (going) m.due(end, say);
     return end;
   }
+  // A command run by hand, under the same watch: every commit of it may move the line and change nothing else.
+  async function onlyTheLine(run: (pool: Pool) => Promise<unknown>) {
+    await quiet();
+    const before = await db.snap();
+    const wrong: string[] = [];
+    seen = async (blind) => {
+      if (blind) wrong.push(blind);
+      wrong.push(...changes(before, await db.snap()).filter((change) => !change.startsWith("erase_line ")));
+    };
+    await run(job);
+    await seen();
+    seen = async () => {};
+    expect(wrong, `${say()} more than the line changed`).toEqual([]);
+  }
   async function clock(hours: number) { await quiet(); await db.move(hours); m.v += hours; note(`clock ${hours}`); }
   // A server that runs: never more than 23 h between two rounds. A fresh loop after a big step, else the same one.
   async function advance(to: number) {
@@ -150,8 +165,8 @@ export async function world(seed: number) {
   const marks = () => [
     ...[...m.pairs.values()].flatMap((p) => p.ended === undefined ? [] : [H.erase, H.promise].map((h) => p.ended! + h)),
     ...[...m.requests.values()].flatMap((at) => [at + H.request, at + H.requestLate]),
-    ...[...m.deleted.values()].flatMap((at) => [H.small, H.smallLate, H.profile, H.day30].map((h) => at + h)),
-    ...[...m.codes.values()].flatMap((c) => [c.expires + H.small, c.expires + H.smallLate]),
+    ...[...m.deleted.values()].flatMap((at) => [H.small, H.profile, H.day30].map((h) => at + h)),
+    ...[...m.codes.values()].map((c) => c.expires + H.small),
   ].flatMap((at) => [at - 0.5, at + 0.5]).sort((a, b) => a - b);
   async function runOut() {
     for (let next; (next = marks().find((at) => at > m.v + 0.2)) !== undefined;) await advance(next);
@@ -159,9 +174,15 @@ export async function world(seed: number) {
 
   // ---- the acts
   const staff = { pool: suite.pool, delivery: services.delivery };
-  async function request(a: Person, b: Person, answer?: "accept" | "decline" | "cancel") {
+  // A saved profile, so that there is something to empty.
+  async function profile(who: Person) {
+    const saved = await send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], bio: "I like chess" });
+    expect(saved.statusCode, `${say()} ${saved.body}`).toBe(200);
+  }
+  // `ask_song` opens an accepted chat with a question (the `opener_*` columns); `new_here` with none.
+  async function request(a: Person, b: Person, answer?: "accept" | "decline" | "cancel", introPromptId = "new_here") {
     note(`${name(a)} asks ${name(b)} ${answer ?? ""}`);
-    const reply = await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId: "new_here" });
+    const reply = await send("POST", "/v1/friend-requests", a, { to: b.accountId, introPromptId });
     if (reply.statusCode !== 201) return undefined;
     const { id } = reply.json<{ id: string }>();
     m.requests.set(id, m.v);
@@ -176,8 +197,8 @@ export async function world(seed: number) {
     send("POST", `/v1/friendships/${f}/messages`, by, { friendshipId: f, text: words });
   const consent = (by: Person, f: string, enabled: boolean) =>
     send("PUT", `/v1/friendships/${f}/call-consent`, by, { friendshipId: f, enabled });
-  async function friends(a: Person, b: Person) {
-    const f = (await request(a, b, "accept"))!.friendship!;
+  async function friends(a: Person, b: Person, introPromptId?: string) {
+    const f = (await request(a, b, "accept", introPromptId))!.friendship!;
     for (let i = 0; i < 5; i++) for (const by of [a, b]) await message(by, f);
     for (const by of [a, b]) expect((await consent(by, f, true)).statusCode, say()).toBe(200);
     return f;
@@ -207,9 +228,15 @@ export async function world(seed: number) {
   const lifted = async (who: Person) => { note(`staff lift ${name(who)}`); return (await lift(staff, "s7", who.accountId)).answer; };
 
   type Way = "decline" | "cancel" | "rang out" | "hangup" | "lost" | "stuck" | "block" | "delete" | "suspend";
-  async function call(f: string, caller: Person, callee: Person, way: Way) {
+  // What each way leaves stored; a stuck call is accepted and stays so until something ends it.
+  const OUTCOME: Record<Way, string> = { decline: "declined", cancel: "cancelled", "rang out": "expired",
+    hangup: "ended", lost: "ended", stuck: "accepted", block: "declined", delete: "declined", suspend: "declined" };
+  const stateOf = async (id: string) => (await eyes.query("SELECT state FROM calls WHERE id = $1", [id])).rows[0]?.state;
+  // `sure`: the call must come to be. The random run passes false, as consent or an end may rightly refuse it there.
+  async function call(f: string, caller: Person, callee: Person, way: Way, sure = true) {
     const reply = await send("POST", "/v1/calls", caller, { friendshipId: f });
     note(`${name(caller)} calls ${name(callee)}: ${way} (${reply.statusCode})`);
+    if (sure) expect(reply.statusCode, `${say()} no call: ${reply.body}`).toBe(201);
     if (reply.statusCode !== 201) return undefined;
     const { id } = reply.json<{ id: string }>();
     m.calls.set(id, { pair: f });
@@ -225,14 +252,27 @@ export async function world(seed: number) {
       await mustEndPasses(services, new AbortController().signal)();
       expect(await lifted(callee), say()).toBe("done");
     }
-    if (way === "hangup" || way === "lost" || way === "stuck") await action(callee, "accept");
+    if (way === "hangup" || way === "lost" || way === "stuck") {
+      await action(callee, "accept");
+      // Room tokens, so that the call has participants to keep and to erase.
+      for (const by of [caller, callee]) {
+        expect((await send("POST", `/v1/calls/${id}/token`, by)).statusCode, `${say()} no token`).toBe(200);
+      }
+      const joined = await eyes.query("SELECT 1 FROM call_participants WHERE call_id = $1", [id]);
+      expect(joined.rowCount, `${say()} no participants`).toBeGreaterThan(0);
+    }
     if (way === "hangup") await action(caller, "end");
     if (way === "lost") { silent.add(id); await clock(2.1); await reconcileAcceptedCalls(services); }
-    if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true; return id; }
-    await retryRoomCleanup(services);
-    const [row] = (await eyes.query("SELECT state FROM calls WHERE id = $1", [id])).rows;
-    expect(["declined", "cancelled", "expired", "ended"], `${say()} the call did not end`).toContain(row.state);
+    if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true; } else await retryRoomCleanup(services);
+    expect(await stateOf(id), `${say()} the call did not end as meant: ${way}`).toBe(OUTCOME[way]);
     return id;
+  }
+  // The room of a held call closes at last.
+  async function settle(id: string) {
+    note("the stuck room settles");
+    stuck.delete(id);
+    await retryRoomCleanup(services);
+    m.calls.get(id)!.held = false;
   }
   async function code(after: Person | undefined, days: number) {
     const before = await db.snap();
@@ -243,6 +283,8 @@ export async function world(seed: number) {
     }
   }
 
+  // What the probes truly sent: before or after the chat of the pair was erased, the method and the route.
+  const sent = new Set<string>();
   // §2 to §5: after an end nothing new is written between the two, except a block and a report (479).
   async function probe(me: Person, other: Person, f: string, receipt = `cr1_${"A".repeat(342)}`) {
     await quiet();
@@ -255,7 +297,14 @@ export async function world(seed: number) {
     const writer = randomUUID();
     const ordered = { friendshipId: f, writer, writeSeq: 1, base: 0, era: 1 };
     const talk = `treq_${"a".repeat(22)}`;
+    const phase = before.get("friendships")!.get(f)?.chat_erased_at === null ? "before" : "after";
+    const tried = (method: string, url: string) =>
+      sent.add(`${phase} ${method} ${url.replace(/\/(?:fshp|call|freq|treq)_[^/]+/g, "/:id")}`);
+    // Once the chat is erased a call of theirs can no longer be reported either: it is past the 48 h.
+    const oldCall = phase === "after" ? calls.slice(0, 1) : [];
     const tries: Parameters<typeof raw>[] = [
+      ...oldCall.map((callId): Parameters<typeof raw> => ["POST", "/v1/reports", me,
+        { targetAccountId: other.accountId, context: "call", category: "spam_or_scam", callId }]),
       ["POST", "/v1/friend-requests", me, { to: other.accountId, introPromptId: "new_here" }],
       ...asked.flatMap((id) => ["accept", "decline", "cancel"].map((action): Parameters<typeof raw> =>
         ["POST", `/v1/friend-requests/${id}/actions`, me, { requestId: id, action }])),
@@ -274,7 +323,7 @@ export async function world(seed: number) {
         ...["accept", "decline", "cancel", "end"].map((action): Parameters<typeof raw> =>
           ["POST", `/v1/calls/${id}/actions`, me, { callId: id, action }])]),
       ["POST", "/v1/talk-requests", me,
-        { to: other.accountId, language: "en", promptId: "new_here", idempotencyKey: randomUUID() }],
+        { to: other.accountId, kind: "practice", language: "en", promptId: "practice_short", idempotencyKey: randomUUID() }],
       ...["accept", "decline", "cancel"].map((action): Parameters<typeof raw> =>
         ["POST", `/v1/talk-requests/${talk}/actions`, me, { requestId: talk, action }]),
     ];
@@ -282,15 +331,26 @@ export async function world(seed: number) {
     // action on a call whose room cannot be closed (the stub's stuck room) may say 503: nothing is written either way.
     const slow = tries.filter((of) => String(of[1]).startsWith("/v3/"));
     const unclosable = calls.filter((id) => m.calls.get(id)!.held);
-    const later: Promise<unknown>[] = [];
+    const later: ReturnType<typeof send>[] = [];
+    // Compared after EACH attempt: a later one could put right what an earlier one wrote.
+    const nothingNew = async (of: Parameters<typeof raw>) => {
+      tried(of[0], String(of[1]));
+      await quiet();
+      expect(changes(before, await db.snap()), `${say()} something new between two after their end: ${of[0]} ${of[1]}`)
+        .toEqual([]);
+    };
+    const valid = (reply: { body: string }) => expect(reply.body, `${say()} a try that is no valid request`)
+      .not.toContain("invalid_request");
     for (const of of slow) {
       later.push(send(...of));
       await new Promise((resolve) => setTimeout(resolve, 100));
+      await nothingNew(of);
     }
     for (const of of tries.filter((of) => !slow.includes(of))) {
-      if (unclosable.some((id) => String(of[1]).includes(id))) await raw(...of); else await send(...of);
+      valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
+      await nothingNew(of);
     }
-    await Promise.all(later);
+    (await Promise.all(later)).forEach(valid);
     await quiet();
     const after = await db.snap();
     expect(changes(before, after), `${say()} something new between two after their end`).toEqual([]);
@@ -309,11 +369,13 @@ export async function world(seed: number) {
     };
     if (reported) {
       await only("reports", async () => {
+        tried("POST", "/v1/reports");
         const reply = await send("POST", "/v1/reports", me, { targetAccountId: other.accountId, context: "chat",
           category: "spam_or_scam", messageId: reported.id });
         expect(reply.statusCode, `${say()} reporting a message by the line`).toBe(m.pairs.get(f)!.ended! >= m.line ? 204 : 404);
       });
     }
+    tried("POST", "/v1/blocks");
     await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
   }
   const close = async () => {
@@ -321,5 +383,5 @@ export async function world(seed: number) {
   };
   return { suite, app, eyes, db, m, say, note, everyone, name, send, quiet, round, clock, advance, runOut, count, words,
     heard, newLoop: () => { loop = freshLoop(); }, request, message, consent, friends, v3, block, remove, suspended,
-    lifted, call, code, probe, staff, close };
+    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, close };
 }
