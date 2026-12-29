@@ -39,10 +39,17 @@ function digestOf(...parts: Buffer[]): string {
 
 const NAME = /^[a-z][a-z0-9_]*$/;
 const count = (n: number) => Number.isInteger(n) && n >= 1;
-// A programmer's mistake: it stops the start and is no answer to a person.
-function checkKinds(kinds: readonly Kind[]) {
-  const wrong = kinds.some(({ name, maxBytes, perDay }) => !NAME.test(name) || !count(maxBytes) || !count(perDay));
-  if (wrong || new Set(kinds.map(({ name }) => name)).size !== kinds.length) throw new Error("a kind of file is wrong");
+// The store's own copy: every value is read once, so that what was checked is what is used. A wrong kind is a
+// programmer's mistake: it stops the start and is no answer to a person.
+function ownKinds(kinds: readonly Kind[]): readonly Kind[] {
+  const own = Array.from(kinds, (kind) => {
+    const { name, maxBytes, perDay, lastTenth, parties, rule, use } = kind;
+    return Object.freeze({ name, maxBytes, perDay, lastTenth,
+      parties: parties.bind(kind), rule: rule.bind(kind), use: use.bind(kind) });
+  });
+  const wrong = own.some(({ name, maxBytes, perDay }) => !NAME.test(name) || !count(maxBytes) || !count(perDay));
+  if (wrong || new Set(own.map(({ name }) => name)).size !== own.length) throw new Error("a kind of file is wrong");
+  return own;
 }
 
 type SignIn = Pick<Session, "accountId" | "tokenHash">;
@@ -116,7 +123,8 @@ async function save(db: PoolClient, taken: Taken,
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;
   }
-  await lockPairKeys(db, [owner, ...named], "shared");
+  // More than one other is refused below, so no key of theirs is taken: a refused save must not wait for them.
+  await lockPairKeys(db, named.length > 1 ? [owner] : [owner, ...named], "shared");
 
   // The decision: everything is read anew under the keys.
   const session = await lookupSession(db, tokenHash);
@@ -181,10 +189,10 @@ export async function mark(db: PoolClient, fileId: string, change: Change): Prom
   }
 }
 
-export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
+export function createFileStore({ pool, kinds: given = KINDS, maxTotalMb, warn }: {
   pool: Pool; kinds?: readonly Kind[]; maxTotalMb: number; warn: Room["warn"];
 }) {
-  checkKinds(kinds);
+  const kinds = ownKinds(given);
   const room: Room = { total: maxTotalMb * MB, warn };
   const takenBy = new WeakMap<Held, Taken>();
   return {
@@ -193,7 +201,8 @@ export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
       const kind = kinds.find(({ name }) => name === kindName);
       if (!kind) throw new HttpError(404, "not_found");
       if (bytes.length === 0 || !UploadKey.safeParse(key).success) throw new HttpError(400, "invalid_request");
-      if (bytes.length > Math.min(kind.maxBytes, MAX_FILE_BYTES)) throw new HttpError(413, "bad_request");
+      // Each limit holds by itself.
+      if (bytes.length > MAX_FILE_BYTES || bytes.length > kind.maxBytes) throw new HttpError(413, "bad_request");
       // A copy: the caller cannot change what was checked and digested. The target goes in as its UTF-16 units,
       // because UTF-8 turns different broken strings into the same bytes.
       const copy = Buffer.from(bytes);

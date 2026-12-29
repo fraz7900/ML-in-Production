@@ -67,6 +67,31 @@ describe("T-056 A3: take", () => {
     expect(made(kind("a_2", 1), kind("b", 10 ** 9))).toBe("taken");
   });
 
+  const takes = (from: typeof store, name: string, size: number) => word(take(name, Buffer.alloc(size), KEY, from));
+
+  it("holds the limit it checked, also when the kind's own value changes to no number", () => {
+    let limit = 123;
+    const own = createFileStore({ ...settings, kinds: [{ ...kind("small", 1), get maxBytes() { return limit; } }] });
+    expect(takes(own, "small", 124)).toBe("413 bad_request");
+    limit = Number.NaN;
+    expect([takes(own, "small", 123), takes(own, "small", 124), takes(own, "small", MAX_FILE_BYTES + 1)])
+      .toEqual(["taken", "413 bad_request", "413 bad_request"]);
+  });
+
+  it("knows no kind that the caller adds to the list afterwards", () => {
+    const list = [kind("small", 5)];
+    const own = createFileStore({ ...settings, kinds: list });
+    list.push(kind("a\ud800", 5), kind("a\ud801", 5));
+    expect([takes(own, "a\ud800", 1), takes(own, "a\ud801", 1)]).toEqual(["404 not_found", "404 not_found"]);
+  });
+
+  it("holds the names it checked, also when a kind's own name changes", () => {
+    let name = "alpha";
+    const own = createFileStore({ ...settings, kinds: [{ ...kind("x", 5), get name() { return name; } }] });
+    name = "a\ud800";
+    expect([takes(own, "alpha", 1), takes(own, "a\ud800", 1)]).toEqual(["taken", "404 not_found"]);
+  });
+
   it("knows no kind of its own", () => {
     expect(KINDS).toEqual([]);
     expect(word(take("small", Buffer.alloc(1), KEY, createFileStore(settings)))).toBe("404 not_found");
