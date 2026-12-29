@@ -118,17 +118,17 @@ export function registerFileGive(app: FastifyInstance, { pool, rate }: Services,
     try {
       row = await read(account, id.data);
     } finally {
-      // The statement has settled. From here on the place belongs to the answer.
+      // The statement has settled. From here on the place belongs to the answer, whatever that will be, and every
+      // answer has its time. A queued answer's time runs already, and its end cuts the whole connection (accepted).
       if (over.aborted) free();
-      else over.addEventListener("abort", free, { once: true });
+      else {
+        const cut = setTimeout(() => request.raw.socket.destroy(),
+          ANSWER_BASE_MS + (row?.bytes.length ?? 0) / LEAST_BYTES_PER_MS);
+        over.addEventListener("abort", () => { clearTimeout(cut); free(); }, { once: true });
+      }
     }
     if (!row) throw new HttpError(404, "not_found");
     await rate.check(row.quota === "stranger" ? "filesStranger" : "filesFriend", account);
-    if (!over.aborted) {
-      // A queued answer's time runs already, and its end cuts the whole connection (accepted).
-      const cut = setTimeout(() => request.raw.socket.destroy(), ANSWER_BASE_MS + row.bytes.length / LEAST_BYTES_PER_MS);
-      over.addEventListener("abort", () => clearTimeout(cut), { once: true });
-    }
     return reply.headers(HEADERS).type(types.get(row.kind)!).send(row.bytes);
   });
 }
