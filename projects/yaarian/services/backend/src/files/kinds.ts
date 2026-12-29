@@ -21,4 +21,13 @@ export interface Kind {
   use(db: PoolClient, owner: string, target: string, fileId: string): Promise<void>;
 }
 
-export const KINDS: readonly Kind[] = [];
+/** A kind as the server has it: with what giving its files out needs. */
+export interface ServedKind extends Kind {
+  /** The type a file of this kind is given out as. */
+  readonly type: string;
+  /** Who may read a file, as SQL that is given the names of its viewer and of its row in `files`. It is asked in the
+   * statement that reads, and holds nothing a person sent. */
+  read(viewer: string, file: string): string;
+}
+
+export const KINDS: readonly ServedKind[] = [];

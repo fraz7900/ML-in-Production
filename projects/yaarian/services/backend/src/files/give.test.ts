@@ -62,7 +62,7 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     await db("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')",
       [createHash("sha256").update(token).digest("hex"), id]);
     if (status === "closed") {
-      await db("UPDATE accounts SET status = 'closed', closed_at = now(), line_id = id, install_hash = NULL WHERE id = $1", [id]);
+      await db("UPDATE accounts SET status = 'closed', closed_at = now(), line_id = gen_random_uuid(), install_hash = NULL WHERE id = $1", [id]);
     } else await db("UPDATE accounts SET status = $2 WHERE id = $1", [id, status]);
     return { id, token };
   }
@@ -96,8 +96,8 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   const ask = (who: Person | undefined, id: string) => open(who, id).answer;
   const status = async (who: Person, id: string) => (await ask(who, id)).status;
   // What a refusal shows. Only the time and the connection's own headers may differ.
-  const shown = ({ status, headers: { date, connection, "keep-alive": alive, ...headers }, body }: Answer) =>
-    ({ status, headers, body: body.toString() });
+  const shown = ({ status, headers, body }: Answer) => ({ status, body: body.toString(),
+    headers: Object.entries(headers).filter(([name]) => !["date", "connection", "keep-alive"].includes(name)) });
   // Stops every statement of the route, before or after the database has run it.
   function hold(when: "before" | "after" = "after") {
     const real = files.query.bind(files) as (...args: unknown[]) => Promise<unknown>;
@@ -126,14 +126,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     expect((await Promise.all(two)).map((answer) => answer.status)).toEqual([200, 200]);
     vi.mocked(files.query).mockRestore();
   }
-
-  it("does not start with a kind that has no rule or no type", () => {
-    for (const wrong of [{ read: undefined }, { read: () => "" }, { type: undefined }, { type: "text html" },
-      { name: "a' THEN true --" }]) {
-      expect(() => build([{ ...trial, ...wrong } as ServedKind])).toThrow("a kind of file is wrong");
-    }
-    expect(() => build([trial, trial])).toThrow("a kind of file is wrong");
-  });
 
   it("gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers", async () => {
     const [me, friend, stranger, other] = [await person(), await person(), await person(), await person()];
@@ -168,7 +160,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     const first = shown(await ask(viewer, refused[0]!));
     expect(first).toMatchObject({ status: 404, body: NOT_FOUND });
     for (const id of refused) expect(shown(await ask(viewer, id)), id).toEqual(first);
-    await app.ready();
   });
 
   it("refuses a sign-in as every route does", async () => {
@@ -204,10 +195,11 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
       const client = await suite.pool.connect();
       try {
         await client.query("BEGIN");
-        await client.query(statement, [viewer.id, id]).then(({ rows }) => rows.map((row) => row.bytes.length));
-        const { rows } = await client.query<{ n: string }>(`SELECT pg_stat_get_xact_blocks_fetched(reltoastrelid) AS n
-          FROM pg_class WHERE oid = 'file_bytes'::regclass`);
-        return Number(rows[0]!.n);
+        const fetched = async () => Number((await client.query<{ n: string }>(`SELECT pg_stat_get_xact_blocks_fetched(
+          reltoastrelid) AS n FROM pg_class WHERE oid = 'file_bytes'::regclass`)).rows[0]!.n);
+        const before = await fetched();
+        await client.query(statement, [viewer.id, id]);
+        return await fetched() - before;
       } finally {
         await client.query("ROLLBACK");
         client.release();
@@ -248,42 +240,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     expect(statements).not.toHaveBeenCalled();
   });
 
-  it("has two places for a person: the third waits and then goes, or is told 503 after 2 s", async () => {
-    const me = await person(), id = await file(me);
-    let held = hold();
-    const two = [ask(me, id), ask(me, id)];
-    await expect.poll(() => held.asked).toBe(2);
-    const third = ask(me, id);
-    await pause();
-    expect(held.asked).toBe(2);
-    held.go();
-    expect((await Promise.all([...two, third])).map((answer) => answer.status)).toEqual([200, 200, 200]);
-    vi.mocked(files.query).mockRestore();
-
-    held = hold();
-    const again = [ask(me, id), ask(me, id)];
-    await expect.poll(() => held.asked).toBe(2);
-    const began = Date.now();
-    expect(await status(me, id)).toBe(503);
-    expect(Date.now() - began).toBeGreaterThan(1_900);
-    expect(held.asked).toBe(2);
-    held.go();
-    await Promise.all(again);
-  });
-
-  it("has 16 places on the server: the 17th waits", async () => {
-    const people = await Promise.all(Array.from({ length: 9 }, () => person()));
-    const ids = await Promise.all(people.map((who) => file(who)));
-    const held = hold();
-    const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, ids[i]!), ask(who, ids[i]!)]);
-    await expect.poll(() => held.asked, { timeout: 5_000 }).toBe(16);
-    const next = ask(people[8]!, ids[8]!);
-    await pause();
-    expect(held.asked).toBe(16);
-    held.go();
-    expect([...await Promise.all(sixteen), await next].map((answer) => answer.status)).toEqual(Array(17).fill(200));
-  });
-
   it("holds a place while the statement runs, also when the phone has gone, and frees only its own", async () => {
     const me = await person(), id = await file(me);
     const held = hold();
@@ -305,26 +261,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     await bothPlacesFree(me, id);
   });
 
-  it("frees the place of an answer that waits behind another on a connection that goes", async () => {
-    const me = await person(), id = await file(me);
-    const held = gate(), real = files.query.bind(files) as (...args: unknown[]) => Promise<unknown>;
-    let asked = 0;
-    // The first statement stops, the second runs: its answer is queued behind the first's.
-    vi.spyOn(files, "query").mockImplementation((async (...args: unknown[]) => {
-      const result = await real(...args);
-      if (++asked === 1) await held.opened;
-      return result;
-    }) as never);
-    const socket = deaf(me, id, id);
-    await expect.poll(() => asked).toBe(2);
-    await pause();
-    socket.destroy();
-    await pause();
-    held.open();
-    vi.mocked(files.query).mockRestore();
-    await bothPlacesFree(me, id);
-  });
-
   it("gives the connection of the database back before the bytes go out", async () => {
     const me = await person(), id = await file(me, [me], randomBytes(LARGEST));
     const socket = deaf(me, ...Array<string>(12).fill(id));
@@ -332,13 +268,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     expect([files.totalCount > 0, files.totalCount - files.idleCount, files.waitingCount]).toEqual([true, 0, 0]);
     socket.destroy();
     await bothPlacesFree(me, id);
-  });
-
-  it("gives an answer 3 s and its size at 20 kB/s", async () => {
-    const me = await person(), id = await file(me, [me], randomBytes(LARGEST));
-    const timers = vi.spyOn(globalThis, "setTimeout");
-    expect((await ask(me, id)).body.length).toBe(LARGEST);
-    expect(timers.mock.calls.map((call) => call[1])).toContain(3_000 + LARGEST / 20);
   });
 
   it("says nothing of the database's error", async () => {

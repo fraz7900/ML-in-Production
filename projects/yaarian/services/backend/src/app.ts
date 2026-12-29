@@ -23,6 +23,8 @@ import { orderedDelivery, registerConsentV3 } from "./consent/v3.js";
 import { CLIENT_EXPIRY_MARGIN_MS, DEFAULT_STATEMENT_TIMEOUT_MS, isConnectionLost, migrate, POOL_CHECKOUT_TIMEOUT_MS, type AppPools } from "./db.js";
 import { change, Delivery, registerEvents, type Push } from "./delivery.js";
 import { ENDED_CHANNEL, endedListener } from "./staff/tell.js";
+import { registerFileGive } from "./files/give.js";
+import { KINDS, type ServedKind } from "./files/kinds.js";
 import { expireRequests, registerFriends } from "./friends.js";
 import { HttpError, noConnectionWord } from "./http.js";
 import { RateLimiter } from "./limits.js";
@@ -61,6 +63,8 @@ interface Options {
   media?: Services["media"];
   log?: (line: string) => void;
   maintenance?: boolean;
+  /** Test-only kinds of file (T-056). The server's own list is empty. */
+  fileKinds?: readonly ServedKind[];
   /** Test-only override for UPGRADE_LIMIT_MS (F-T-051-452). Production uses UPGRADE_LIMIT_MS (30_000). */
   upgradeLimitMs?: number;
 }
@@ -327,6 +331,8 @@ export function buildApp(options: Options = {}) {
   registerSafety(app, services);
   registerTalk(app, services);
   registerTalkReads(app, services);
+  // Not there without the pool for files, which only `FILES=on` makes.
+  if (pools.files) registerFileGive(app, services, { files: pools.files, admit, kinds: options.fileKinds ?? KINDS });
 
   const maintenanceServices = { ...services, pool: maintenancePool };
   let webhook: FastifyInstance | undefined;
