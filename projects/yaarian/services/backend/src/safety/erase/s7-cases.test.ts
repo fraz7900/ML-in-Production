@@ -54,16 +54,30 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () 
     expect(await one(w, SHELL, D), w.say()).toMatchObject({ used: "reached", done: true });
   }), 60_000);
 
-  // §4.2: the opener goes with the chat, between two living people too; and exactly on the hour both answers are right.
-  it("empties the opener with the chat, with a round exactly 48 hours after the end", () => story(async (w) => {
-    const [A, B] = w.everyone as [Person, Person];
+  // §4.2: the opener goes with the chat, between two living people too. An hour before its time a chat or a request is
+  // there; half an hour after it, with the job running, it is gone (so that a job one hour late shows); exactly on the
+  // hour both answers are right.
+  it("empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier", () => story(async (w) => {
+    const [A, B, C] = w.everyone as [Person, Person, Person];
     const ab = await w.friends(A, B, "ask_song");
+    const asked = (await w.request(A, C))!.id;
+    const made = w.m.v;
+    const request = "SELECT count(*)::int AS n FROM friend_requests WHERE id = $1";
     const opener = "SELECT opener_asked_by AS by, chat_erased_at IS NOT NULL AS erased FROM friendships WHERE id = $1";
     expect(await one(w, opener, ab), `${w.say()} there to be emptied`).toEqual({ by: A.accountId, erased: false });
     await w.block(A, B);
-    await w.advance(w.m.v + H.erase);
-    await w.advance(w.m.v + H.promise - H.erase + 1);
-    expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], w.say()).toEqual([{ by: null, erased: true }, { n: 0 }]);
+    const end = w.m.v;
+    await w.advance(end + H.erase - 1);
+    expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], `${w.say()} gone too early`)
+      .toEqual([{ by: A.accountId, erased: false }, { n: 10 }]);
+    await w.advance(end + H.erase);
+    await w.advance(end + H.erase + 0.5);
+    expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], `${w.say()} still there`)
+      .toEqual([{ by: null, erased: true }, { n: 0 }]);
+    await w.advance(made + H.request - 1);
+    expect(await one(w, request, asked), `${w.say()} gone too early`).toEqual({ n: 1 });
+    await w.advance(made + H.request + 0.5);
+    expect(await one(w, request, asked), `${w.say()} still there`).toEqual({ n: 0 });
   }), 60_000);
 
   // §5: a room that settles after day 30: the call goes then, the bare row follows, and the account is finished.
