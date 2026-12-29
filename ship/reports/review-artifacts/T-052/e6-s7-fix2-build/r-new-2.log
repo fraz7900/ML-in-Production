@@ -1,0 +1,153 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |bio@worlds| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 24411ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 24409ms
+ ❯ |chain@model| src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 36127ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 27922ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1346ms
+ ❯ |report@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 23393ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 12655ms
+ ❯ |undone@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 19005ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 9342ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |report@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] wrote outside reports: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports UPDATE {\"id\":\"rpt_zJHPNl-LHL-nZTQPYqJTpOKT\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_Fb3Fx2lmBFiwbpLIy0lcQj5Z\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_F0kxw8BcoQ4P222K59fDdh06\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-29T06:47:33.21+00:00\",\"message_id\":\"msg_FdUnrjfGPskgTjRgsmKAANgl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-28T06:47:33.21+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-29T03:40:16.888+00:00\"} -> {\"id\":\"rpt_zJHPNl-LHL-nZTQPYqJTpOKT\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_Fb3Fx2lmBFiwbpLIy0lcQj5Z\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_F0kxw8BcoQ4P222K59fDdh06\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-29T06:47:33.21+00:00\",\"message_id\":\"msg_FdUnrjfGPskgTjRgsmKAANgl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-28T06:47:33.21+00:00\",\"call_answered\":null,\"evidence_text\":\"overwritten\",\"evidence_sent_at\":\"2026-12-29T03:40:16.888+00:00\"}",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:377:113
+    375|       await quiet();
+    376|       const allowed = (w: Write) => table === "reports" ? w.t === tabl…
+    377|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    378|     };
+    379|     if (reported) {
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:380:7
+ ❯ src/safety/erase/s7-model.test.ts:85:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_W8RhiN1uj2y9SaWEhmEmLMxW [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:137
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_NcYUCjocCgUbdfPUlBmH8uiC [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:137
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_gpdJOW1favVNfcWCWODZqISO/call-consent: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_UW_BHV29wpLnQ8M-gB9QVU3i\",\"friendship_id\":\"fshp_gpdJOW1favVNfcWCWODZqISO\"}",
++   "consents DELETE {\"account_id\":\"acct_UW_BHV29wpLnQ8M-gB9QVU3i\",\"friendship_id\":\"fshp_gpdJOW1favVNfcWCWODZqISO\"} -> null",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |bio@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: day 1: the answers have content: expected [ true, true, false, true, true, true ] to deeply equal [ true, true, true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+    true,
+-   true,
++   false,
+    true,
+    true,
+    true,
+  ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:256:49
+    254|           day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
+    255|           day === 1 ? a.some((line) => line.includes('event {') && lin…
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+       |                                                 ^
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  5 failed | 8 passed (13)
+   Start at  01:46:56
+   Duration  109.70s (tests 97%, transform 2%, import 1%)
+

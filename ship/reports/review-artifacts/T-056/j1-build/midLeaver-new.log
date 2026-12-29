@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED midLeaver give.test.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 22259ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives a person's own place back at once when, the server being full, their wait ends or they leave 2075ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives a person's own place back at once when, the server being full, their wait ends or they leave
+Error: planted: the test breaks here
+ ❯ src/files/give.test.ts:474:7
+    472|     expect(waiting).toEqual([{ waits: false, own: { back: true } }]);
+    473|     const leaver = open(ninth, id);
+    474|     await expect.poll(() => waiting.length).toBe(2);
+       |       ^
+    475|     expect(waiting[1]).toEqual({ waits: true, own: { back: false } });
+    476|     leaver.sent.destroy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  01:17:30
+   Duration  23.52s (tests 95%, transform 3%, import 2%)
+

@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED hang files-off.test.ts
+LOADED hang app.ts
+ ❯ src/files-off.test.ts (8 tests | 1 failed) 10541ms
+   ❯ T-056: the file store is off (requires compose) (8)
+     × has no route for a file and takes no picture 8017ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+TestTimeoutError: Test timed out in 8000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files-off.test.ts:90:3
+     88|   }
+     89|
+     90|   it("has no route for a file and takes no picture", async () => {
+       |   ^
+     91|     // The usual app, with consent V3 off (F-T-056-551), and one with …
+     92|     expect(usual.routes).not.toContain(CONSENT_V3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:33:54
+   Duration  11.81s (tests 90%, transform 6%, import 4%)
+

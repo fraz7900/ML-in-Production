@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED backLate give.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 2946ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives a person's own place back at once when, the server being full, their wait ends or they leave 2221ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives a person's own place back at once when, the server being full, their wait ends or they leave
+AssertionError: expected [ { waits: false, …(1) } ] to deeply equal [ { waits: false, …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "own": {
+-       "back": true,
++       "back": false,
+      },
+      "waits": false,
+    },
+  ]
+
+ ❯ src/files/give.test.ts:472:21
+    470|     // Both ends are seen while the 16 are still held.
+    471|     expect(await status(ninth, id)).toBe(503);
+    472|     expect(waiting).toEqual([{ waits: false, own: { back: true } }]);
+       |                     ^
+    473|     const leaver = open(ninth, id);
+    474|     await expect.poll(() => waiting.length).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:13:37
+   Duration  3.93s (tests 77%, transform 14%, import 9%)
+

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (23 tests | 1 failed | 21 skipped) 1021ms
+   ❯ T-056 A6: the stage before the body (requires compose) (23)
+     × asks nothing further once its time is over, and counts no try 103ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 21 skipped (23)
+   Start at  01:38:06
+   Duration  2.10s (tests 51%, transform 33%, import 16%)
+
+FAULT LOADED 632-with-restore in src/files/receive.test.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further once its time is over, and counts no try
+Error: planted failure in the middle
+ ❯ src/files/receive.test.ts:118:21
+    116|     await held.reached;
+    117|     if (late) {
+    118|       expect(await answerOf(to)).toBe("503 internal");
+       |                     ^
+    119|     } else {
+    120|       to.leave();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,1275 @@
+=== FAULT hidden 01:19:59
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 35704ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 27097ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1369ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_4w-lvxw-YfY-OscYxRiLqDRv [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:15
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_D1a62yRi8oKsPsIlWXL6BL6C [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:15
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:20:00
+   Duration  37.08s (tests 97%, transform 2%, import 2%)
+
+EXIT 1
+=== FAULT profileOnly 01:20:37
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:20:37
+   Duration  69.93s (tests 99%, transform 1%)
+
+EXIT 0
+=== FAULT hash 01:21:47
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 34197ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 25451ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=43 last=[h4.1 staff lift H; h4.1 G tries everything towards H; h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004] still there after its end: account_erasures acct_tU5ltUg_4CUtxeFdwD4AEmgf: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:200:79
+    198|     const either: string[] = [];
+    199|     const must = (late: boolean, may: boolean, what: string) => {
+    200|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    201|       if (may) either.push(what);
+    202|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:232:11
+ ❯ round src/safety/erase/test-s7-world.ts:134:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-model.test.ts:139:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:21:47
+   Duration  35.58s (tests 96%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT expiry 01:22:23
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 30830ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 25095ms
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 4434ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=45 last=[h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8] gone too early or must stay: invitations 1924d17cd504adebd64d778dfe7a72e51a93d7bb07e2f40f7a1b0465ee3a2ba5: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:113:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 543c23681ed7a16f4b8636a0de1abc61f16cb4ef17f8df7f74ede70f518e37e8: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:113:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:22:23
+   Duration  31.91s (tests 97%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT split 01:22:55
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 40243ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 28260ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: friendships.opener_asked_by fshp_zZzqCmspKeogIzyjxACTcrKk ["acct_VD5M9UQ3C0x6_aHaeU73qU6n",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:13
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:22:55
+   Duration  41.34s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT temporary 01:23:37
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 18212ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 9348ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_XEGGckMxV62EFYxZZb-Yh9Xb/call-consent: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_L8wZF2mZJwpC_-zbImkDSHj7\",\"friendship_id\":\"fshp_XEGGckMxV62EFYxZZb-Yh9Xb\"}",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:23:37
+   Duration  21.54s (tests 85%, transform 12%, import 2%)
+
+EXIT 1
+=== FAULT room 01:23:59
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 39624ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 28546ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1722ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] gone too early or must stay: call_participants call_vDprzDGcegj7eKTgqKNKNHnj acct_oxtN1YwfBAPsSHz-pAixcOTO: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] gone too early or must stay: call_participants call_59vGR8bcjhHczj82DW8z24M0 acct_-rSM0gueuWoBbWdvNa2QHMlT: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:23:59
+   Duration  40.66s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT endings 01:24:39
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 18041ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 5851ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=5 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 C asks D accept; h0.0 C calls D: decline (201); h0.0 D calls C: cancel (201)] the call did not end as meant: cancel: expected 'declined' to be 'cancelled' // Object.is equality
+
+Expected: "cancelled"
+Received: "declined"
+
+ ❯ Object.call src/safety/erase/test-s7-world.ts:270:81
+    268|     if (way === "lost") { silent.add(id); await clock(2.1); await reco…
+    269|     if (way === "stuck") { stuck.add(id); m.calls.get(id)!.held = true…
+    270|     expect(await stateOf(id), `${say()} the call did not end as meant:…
+       |                                                                                 ^
+    271|     return id;
+    272|   }
+ ❯ src/safety/erase/s7-model.test.ts:57:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:24:40
+   Duration  19.42s (tests 94%, transform 4%, import 2%)
+
+EXIT 1
+=== FAULT go 01:24:59
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 44103ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 35682ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=79 last=[h224.1 clock 1; h224.1 staff lift D; h224.1 C asks F accept; h224.1 C calls F: hangup (201); h247.1 clock 23; h247.1 C blocks F; h270.1 clock 23; h293.1 clock 23; h294.6 clock 1.5; h319.6 clock 25] more than the line changed, or the line went back: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports UPDATE {\"id\":\"rpt_3YJEMx4L5ns-F0HemP-bTVfO\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_zvdT9IYIFzqNZ8poynjwmmQm\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_6lVTAfVuSeAEPnAY2r8zUQMe\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T22:47:56.247+00:00\",\"message_id\":\"msg_K3IzXe__fr2VRBC7YV6GZHkl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T22:47:56.247+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:56.027+00:00\"} -> {\"id\":\"rpt_3YJEMx4L5ns-F0HemP-bTVfO\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_zvdT9IYIFzqNZ8poynjwmmQm\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"harassment\",\"reporter\":\"acct_6lVTAfVuSeAEPnAY2r8zUQMe\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-15T22:47:56.247+00:00\",\"message_id\":\"msg_K3IzXe__fr2VRBC7YV6GZHkl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-14T22:47:56.247+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_rDxhydZan2zuw7ALeXm8uRVT\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_ubyHiA2A2Wn7oJOkmj4zK8Qp\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_wG1Asww3U4jD_q7hkT0uwi-p\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T01:55:11.863+00:00\",\"message_id\":\"msg_XWFGLAJrpdHIoKlDRbcWmG8D\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T01:55:11.863+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:55.55+00:00\"} -> {\"id\":\"rpt_rDxhydZan2zuw7ALeXm8uRVT\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_ubyHiA2A2Wn7oJOkmj4zK8Qp\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_wG1Asww3U4jD_q7hkT0uwi-p\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T01:55:11.863+00:00\",\"message_id\":\"msg_XWFGLAJrpdHIoKlDRbcWmG8D\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T01:55:11.863+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_TQ36by3mFUoR4nFG-CwM1Vhh\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_wG1Asww3U4jD_q7hkT0uwi-p\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_ubyHiA2A2Wn7oJOkmj4zK8Qp\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T01:55:14.874+00:00\",\"message_id\":\"msg_5sfj66OTccbm5hiTwxu9ofl4\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T01:55:14.874+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:55.54+00:00\"} -> {\"id\":\"rpt_TQ36by3mFUoR4nFG-CwM1Vhh\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_wG1Asww3U4jD_q7hkT0uwi-p\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_ubyHiA2A2Wn7oJOkmj4zK8Qp\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T01:55:14.874+00:00\",\"message_id\":\"msg_5sfj66OTccbm5hiTwxu9ofl4\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T01:55:14.874+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_DDKFD6j6ky8ubK07asIgjOZ5\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_LvQtdvlYdGtQSzZAOD2vbl83\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_hmgNwwlUsKBOlbRizdFkjiH0\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:17.893+00:00\",\"message_id\":\"msg_agbQO67wvLOl2o-kiVwFNVA9\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:17.893+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:51.079+00:00\"} -> {\"id\":\"rpt_DDKFD6j6ky8ubK07asIgjOZ5\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_LvQtdvlYdGtQSzZAOD2vbl83\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_hmgNwwlUsKBOlbRizdFkjiH0\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:17.893+00:00\",\"message_id\":\"msg_agbQO67wvLOl2o-kiVwFNVA9\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:17.893+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_NdQV_TrwLoTMN1V1KXuND4ao\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_9oIV8eusieJ4CvyGBgMcMbAd\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct__1ESrcemOIUzSNUHRTTWO7R5\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:20.655+00:00\",\"message_id\":\"msg_9o4Kmw2KKs1iIzGtmrcYfKc2\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:20.655+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:55.778+00:00\"} -> {\"id\":\"rpt_NdQV_TrwLoTMN1V1KXuND4ao\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_9oIV8eusieJ4CvyGBgMcMbAd\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct__1ESrcemOIUzSNUHRTTWO7R5\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:20.655+00:00\",\"message_id\":\"msg_9o4Kmw2KKs1iIzGtmrcYfKc2\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:20.655+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_9nWYYv21GnCy6C17L0aevEWG\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_zvdT9IYIFzqNZ8poynjwmmQm\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_6lVTAfVuSeAEPnAY2r8zUQMe\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:23.395+00:00\",\"message_id\":\"msg_K3IzXe__fr2VRBC7YV6GZHkl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:23.395+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-15T22:47:56.027+00:00\"} -> {\"id\":\"rpt_9nWYYv21GnCy6C17L0aevEWG\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_zvdT9IYIFzqNZ8poynjwmmQm\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_6lVTAfVuSeAEPnAY2r8zUQMe\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:23.395+00:00\",\"message_id\":\"msg_K3IzXe__fr2VRBC7YV6GZHkl\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:23.395+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++   "reports UPDATE {\"id\":\"rpt_QuABTPaI6lWmLLK7i0FmIcj6\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_mEtFWJAG6d6MXdLveffmUv9h\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_SBsMKPjqJX_X4_FjstWyKgc-\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:26.239+00:00\",\"message_id\":\"msg_E_WafTBrOy6X4xq1YA7JRznu\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:26.239+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-16T00:55:08.686+00:00\"} -> {\"id\":\"rpt_QuABTPaI6lWmLLK7i0FmIcj6\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_mEtFWJAG6d6MXdLveffmUv9h\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_SBsMKPjqJX_X4_FjstWyKgc-\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-16T02:55:26.239+00:00\",\"message_id\":\"msg_E_WafTBrOy6X4xq1YA7JRznu\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-15T02:55:26.239+00:00\",\"call_answered\":null,\"evidence_text\":null,\"evidence_sent_at\":null}",
++ ]
+
+ ❯ Object.onlyTheLine src/safety/erase/test-s7-world.ts:148:81
+    146|       && Date.parse(w.became.line as string) >= Date.parse(w.was.line …
+    147|     wrong.push(...written((await writes.since(mark)).filter((w) => !on…
+    148|     expect(wrong, `${say()} more than the line changed, or the line we…
+       |                                                                                 ^
+    149|   }
+    150|   async function clock(hours: number) {
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:25:00
+   Duration  45.78s (tests 97%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT evidence 01:25:45
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 38386ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 27924ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: reports.evidence_text rpt_Ed9hRjZgzDNHM7ysDxRSM3vf ["hello","gone"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:25:46
+   Duration  39.43s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT visible 01:26:25
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 35776ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 26975ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1356ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_-y18sFb4eCRWev7TivqT_B_l [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_UzunuGyDINBOrFSN76ELWhmL [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:26:25
+   Duration  36.75s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT ids 01:27:02
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 111239ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 111237ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 6 answers differ between the worlds: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h24\",\"expiresAt\":\"h-312\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h72\",\"expiresAt\":\"h-264\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>G)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>D)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/friend-requests -> 200 {\"items\":[{\"id\":\"r(L>H)\",\"from\":\"L\",\"to\":\"H\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>F)\",\"from\":\"L\",\"to\":\"F\",\"introPromptId\":\"new_here\",\"status\":\"declined\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(E>L)\",\"from\":\"E\",\"to\":\"L\",\"introPromptId\":\"new_here\",\"status\":\"cancelled\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"C\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"G\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"},{\"id\":\"r(L>C)\",\"from\":\"L\",\"to\":\"D\",\"introPromptId\":\"new_here\",\"status\":\"accepted\",\"createdAt\":\"h360\",\"expiresAt\":\"h24\"}]} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:258:89
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    259|
+    260|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:27:02
+   Duration  112.63s (tests 99%, transform 1%)
+
+EXIT 1
+=== FAULT o:5 01:28:55
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:28:56
+   Duration  76.51s (tests 98%, transform 2%, import 1%)
+
+EXIT 0
+=== FAULT o:20 01:30:12
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault20| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 40269ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 28650ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault20| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: friendships.chat_erased_at fshp__lMncTRpq9qlNN-t86s7eA8b [null,"2026-12-29T06:30:42.657834+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:30:13
+   Duration  42.00s (tests 96%, transform 3%, import 1%)
+
+EXIT 1
+=== FAULT c:1 01:30:55
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault1| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 49125ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × erases nothing of somebody who is only suspended, for 29 days 2045ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault1| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_MFqfycc2GgYRLBHqwbGsIcr3: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  01:30:55
+   Duration  50.21s (tests 98%, transform 1%, import 1%)
+
+EXIT 1
+=== FAULT c:2 01:31:45
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault2| src/safety/erase/s7-cases.test.ts (10 tests | 2 failed) 50221ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 6774ms
+     × finishes a suspended account and empties a full profile 6813ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault2| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=40 last=[h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1; h695.5 clock 23; h718.5 clock 23] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ round src/safety/erase/test-s7-world.ts:126:86
+    124|         || [...m.deleted].some(([account, at]) => m.v >= at + H.accoun…
+    125|           && asked.get("accounts")!.get(account)!.erased_at === null);
+    126|       expect(words.includes("erase_late"), `${say()} erase_late: said,…
+       |                                                                                      ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:58:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault2| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=45 last=[h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1; h695.5 clock 23; h718.5 clock 23] erase_late: said, or not said: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ round src/safety/erase/test-s7-world.ts:126:86
+    124|         || [...m.deleted].some(([account, at]) => m.v >= at + H.accoun…
+    125|           && asked.get("accounts")!.get(account)!.erased_at === null);
+    126|       expect(words.includes("erase_late"), `${say()} erase_late: said,…
+       |                                                                                      ^
+    127|       if ([...m.calls.values()].some((c) => c.held && m.endedFor(c.pai…
+    128|         expect(words, `${say()} a held room and no word`).toContain("e…
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:128:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  01:31:46
+   Duration  51.28s (tests 98%, transform 1%, import 1%)
+
+EXIT 1
+=== FAULT c:3 01:32:37
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault3| src/safety/erase/s7-cases.test.ts (10 tests | 2 failed) 38752ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 1499ms
+     × finishes a suspended account and empties a full profile 1942ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault3| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 A deletes; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23; h92.0 clock 23] not emptied by hour 72: friendships fshp_P7Hy_VZQaKVRuvHdZQjBwlZc: expected [ 'warmed_up_at', …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "warmed_up_at",
++   "consent_write_stamp_a",
++   "consent_write_stamp_b",
++ ]
+
+ ❯ Model.due src/safety/erase/test-s7-model.ts:238:70
+    236|             const kept = [...verdicts.get(table)!.columns].filter(([c,…
+    237|               (rule === "opener" || rule === "consent") && !empty(row[…
+    238|             expect(kept, `${say()} not emptied by hour 72: ${what}`).t…
+       |                                                                      ^
+    239|             expect(row.chat_erased_at, `${say()} no chat stamp by hour…
+    240|           }
+ ❯ round src/safety/erase/test-s7-world.ts:134:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-cases.test.ts:53:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault3| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=13 last=[h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1; h47.5 clock 23; h48.5 clock 1; h71.5 clock 23; h72.5 clock 1] not emptied by hour 72: friendships fshp_VMaaHtK9ign0aTQWVtx0AAc2: expected [ 'warmed_up_at', …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "warmed_up_at",
++   "consent_write_stamp_a",
++   "consent_write_stamp_b",
++ ]
+
+ ❯ Model.due src/safety/erase/test-s7-model.ts:238:70
+    236|             const kept = [...verdicts.get(table)!.columns].filter(([c,…
+    237|               (rule === "opener" || rule === "consent") && !empty(row[…
+    238|             expect(kept, `${say()} not emptied by hour 72: ${what}`).t…
+       |                                                                      ^
+    239|             expect(row.chat_erased_at, `${say()} no chat stamp by hour…
+    240|           }
+ ❯ round src/safety/erase/test-s7-world.ts:134:18
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:128:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  01:32:37
+   Duration  40.22s (tests 97%, transform 3%, import 1%)
+
+EXIT 1
+=== FAULT c:6 01:33:18
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault6| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 52287ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × finishes a suspended account and empties a full profile 7188ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault6| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=43 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1] forbidden: accounts.install_hash acct_m2uBM1cbuCVF6geH_yYe1lz6 ["ca084c524a55405251b01b02221f3d5576d8ff7e51f25d8d59ade46e15fd3971",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  01:33:18
+   Duration  53.23s (tests 98%, transform 1%)
+
+EXIT 1
+=== FAULT c:18 01:34:11
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault18| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 60615ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × erases nothing of somebody who is only suspended, for 29 days 5437ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault18| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=33 last=[h471.0 clock 23; h494.0 clock 23; h517.0 clock 23; h540.0 clock 23; h563.0 clock 23; h586.0 clock 23; h609.0 clock 23; h632.0 clock 23; h655.0 clock 23; h678.0 clock 23] forbidden: accounts.profile_erased_at acct_i4QPO-RMnSwC7Lnn-O4Xp6XE [null,"2026-12-29T06:34:20.718333+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  01:34:12
+   Duration  63.90s (tests 95%, transform 4%, import 1%)
+
+EXIT 1
+=== FAULT c:4 01:35:16
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault4| src/safety/erase/s7-cases.test.ts (10 tests | 5 failed) 49383ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × counts from the deletion when a suspension is lifted five days after it 8049ms
+     × keeps the mark no for a closed account that only declined 5040ms
+     × empties a profile at hour 672, not earlier 4612ms
+     × finishes a suspended account and empties a full profile 5939ms
+     × finishes an account when its held room settles after day 30 5435ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault4| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+AssertionError: seed=0 step=38 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:58:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |fault4| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=37 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:98:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |fault4| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+AssertionError: seed=0 step=32 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-cases.test.ts:110:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |fault4| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=43 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:128:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |fault4| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+AssertionError: seed=0 step=33 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h690.0 clock 23]: expected [ 'erase_waits_for_room', …(1) ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-cases.test.ts:169:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+   Start at  01:35:16
+   Duration  50.85s (tests 97%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT c:10 01:36:07
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault10| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 44090ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × finishes a suspended account and empties a full profile 5711ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault10| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=43 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:128:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  01:36:07
+   Duration  45.04s (tests 98%, transform 1%, import 1%)
+
+EXIT 1
+=== FAULT c:21 01:36:52
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault21| src/safety/erase/s7-cases.test.ts (10 tests | 2 failed) 63619ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties a profile at hour 672, not earlier 8974ms
+     × finishes a suspended account and empties a full profile 11273ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault21| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+AssertionError: seed=0 step=32 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-cases.test.ts:110:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault21| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=43 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:99:91
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+     99|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    100|     };
+    101|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:114:5
+ ❯ advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:175:82
+ ❯ src/safety/erase/s7-cases.test.ts:128:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  01:36:53
+   Duration  64.57s (tests 99%, transform 1%)
+
+EXIT 1
+=== FAULT c:5 01:37:57
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault5| src/safety/erase/s7-cases.test.ts (10 tests | 2 failed) 56423ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties a profile at hour 672, not earlier 4791ms
+     × finishes a suspended account and empties a full profile 7145ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault5| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+AssertionError: seed=0 step=32 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h672.5 clock 1] used was not raised: acct_AzLy6IWbEepJjUeJgikaqv2E: expected 'no' to be 'reached' // Object.is equality
+
+Expected: "reached"
+Received: "no"
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:176:10
+    174|     for (const account of this.marked(prev, next)) {
+    175|       expect(next.get("accounts")!.get(account)!.used, `${say()} used …
+    176|         .toBe(this.mark(account, prev));
+       |          ^
+    177|     }
+    178|     for (const [table, rows] of prev) {
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault5| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=43 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1] used was not raised: acct_5AJmNi1_11ctdsdFuCyNpgPL: expected 'no' to be 'reached' // Object.is equality
+
+Expected: "reached"
+Received: "no"
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:176:10
+    174|     for (const account of this.marked(prev, next)) {
+    175|       expect(next.get("accounts")!.get(account)!.used, `${say()} used …
+    176|         .toBe(this.mark(account, prev));
+       |          ^
+    177|     }
+    178|     for (const [table, rows] of prev) {
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  01:37:58
+   Duration  57.92s (tests 98%, transform 2%, import 1%)
+
+EXIT 1
+=== FAULT w:14 01:38:56
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault14| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 115438ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 115437ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault14| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 1 answers differ between the worlds: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1.9583333333333333 POST /v1/reports {\"targetAccountId\":\"D\",\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg1\"} -> 204  [[\"connection\",\"keep-alive\"]]
++ deletes: day 1.9583333333333333 POST /v1/reports {\"targetAccountId\":\"D\",\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg1\"} -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:258:89
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    259|
+    260|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:38:56
+   Duration  116.84s (tests 99%, transform 1%)
+
+EXIT 1
+=== FAULT w:15 01:40:53
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |fault15| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 114241ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 114240ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault15| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 70 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/F -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/G -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/H -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 3 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/D -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++   "blocks:  day 3 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/E -> 404 {\"error\":\"not_found\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"],[\"x-account\",\"closed\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:258:89
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    259|
+    260|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:40:53
+   Duration  115.31s (tests 99%, transform 1%)
+
+EXIT 1

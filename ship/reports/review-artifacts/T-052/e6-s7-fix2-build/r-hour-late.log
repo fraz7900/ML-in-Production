@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+planted: deadlines -1 hour
+ ❯ src/safety/erase/s7-cases.test.ts (10 tests | 1 failed) 75889ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2875ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1; h48.5 clock 0.5] still there: expected [ { …(2) }, { n: 10 } ] to deeply equal [ { by: null, erased: true }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "by": null,
+-     "erased": true,
++     "by": "acct_RvzRgoQyaJUyw2uuxSvRoOGj",
++     "erased": false,
+    },
+    {
+-     "n": 0,
++     "n": 10,
+    },
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:156:8
+    154|     await w.advance(end + H.erase + 0.5);
+    155|     expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], `${…
+    156|       .toEqual([{ by: null, erased: true }, { n: 0 }]);
+       |        ^
+    157|     await w.advance(made + H.request - 1);
+    158|     expect(await one(w, request, asked), `${w.say()} gone too early`).…
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  02:07:12
+   Duration  94.59s (tests 98%, transform 1%, import 1%)
+

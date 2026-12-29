@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (54 tests | 1 failed | 53 skipped) 1012ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × asks nothing further for a phone that left while the sign-in waited for a connection 408ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 53 skipped (54)
+   Start at  01:41:07
+   Duration  2.20s (tests 49%, transform 35%, import 16%)
+
+FAULT LOADED 521-left-phone-admission-and-look in src/admission.ts
+FAULT LOADED 521-left-phone-admission-and-look in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection
+AssertionError: expected [ 1, [], +0, +0 ] to deeply equal [ +0, [], +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
++   1,
+    [],
+    0,
+    0,
+  ]
+
+ ❯ src/files/receive.test.ts:216:48
+    214|     second.release();
+    215|     expect([held.asked.length, tries.mock.calls.filter(([, subject]) =…
+    216|       preAuth.totalCount - preAuth.idleCount]).toEqual([0, [], 0, 0]);
+       |                                                ^
+    217|   });
+    218|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

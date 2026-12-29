@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (54 tests | 1 failed | 49 skipped) 8644ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × goes no further when its time is over after tries 1593ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed | 49 skipped (54)
+   Start at  01:40:28
+   Duration  9.90s (tests 88%, transform 8%, import 3%)
+
+FAULT LOADED 620-no-look-after-tries in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after tries
+AssertionError: expected [ 2, 1 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
++   2,
+    1,
+  ]
+
+ ❯ src/files/receive.test.ts:196:22
+    194|       busy.forEach((client) => client.release());
+    195|       await pause(300);
+    196|       expect(done()).toEqual(before);
+       |                      ^
+    197|       expect(lines.filter((line) => line.includes("files_full"))).toEq…
+    198|       to.leave();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED timerAfterLimit give.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 6430ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 5495ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/give.test.ts:608:28
+    606|       const took = closed - began;
+    607|       // The answer's time runs already when the second limit is asked.
+    608|       expect(timedAtLimit).toBe(true);
+       |                            ^
+    609|       expect(took).toBeGreaterThan(4_500);
+    610|       expect(took).toBeLessThan(6_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:18:18
+   Duration  8.04s (tests 82%, transform 12%, import 6%)
+

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED nobodyWaits give.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 836ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives a person's own place back at once when, the server being full, their wait ends or they leave 212ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives a person's own place back at once when, the server being full, their wait ends or they leave
+AssertionError: expected { waits: false, own: { back: true } } to deeply equal { waits: true, own: { back: false } }
+
+- Expected
++ Received
+
+  {
+    "own": {
+-     "back": false,
++     "back": true,
+    },
+-   "waits": true,
++   "waits": false,
+  }
+
+ ❯ src/files/give.test.ts:475:24
+    473|     const leaver = open(ninth, id);
+    474|     await expect.poll(() => waiting.length).toBe(2);
+    475|     expect(waiting[1]).toEqual({ waits: true, own: { back: false } });
+       |                        ^
+    476|     leaver.sent.destroy();
+    477|     await expect.poll(() => waiting[1], { timeout: 500 }).toEqual({ wa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:33:09
+   Duration  1.87s (tests 47%, transform 37%, import 16%)
+

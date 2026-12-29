@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED firstSegment give.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 761ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × answers an id of any length or form as a missing file, and counts it 85ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > answers an id of any length or form as a missing file, and counts it
+AssertionError: fil_-_Gwbwu9LViQ8TO8nJ8q0-6t/x: expected { status: 200, …(2) } to deeply equal { status: 404, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"not_found\"}",
++   "body": "PRIVATE-BYTES",
+    "headers": [
++     [
++       "x-content-type-options",
++       "nosniff",
++     ],
++     [
++       "cache-control",
++       "private, no-store",
++     ],
++     [
++       "content-security-policy",
++       "sandbox; default-src 'none'",
++     ],
++     [
++       "cross-origin-resource-policy",
++       "same-origin",
++     ],
+      [
++       "content-disposition",
++       "attachment",
++     ],
++     [
+        "content-type",
+-       "application/json; charset=utf-8",
++       "image/jpeg",
+      ],
+      [
+        "vary",
+        "Client-Version",
+      ],
+      [
+-       "cache-control",
+-       "no-store",
+-     ],
+-     [
+        "content-length",
+-       "21",
++       "13",
+      ],
+    ],
+-   "status": 404,
++   "status": 200,
+  }
+
+ ❯ src/files/give.test.ts:247:44
+    245|       `${await file(me)}/x`]; // behind the id of a file that this per…
+    246|     for (const [i, id] of wrong.entries()) {
+    247|       expect(shown(await ask(me, id)), id).toEqual(missing);
+       |                                            ^
+    248|       expect(await redis.get(key), id).toBe(String(i + 2));
+    249|       expect((await ask(undefined, id)).status, id).toBe(401);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:04:30
+   Duration  2.00s (transform 42%, tests 40%, import 18%)
+

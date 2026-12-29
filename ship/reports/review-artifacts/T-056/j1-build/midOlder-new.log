@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED midOlder give.test.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed) 22141ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × has 16 places on the server: the 17th waits, and none is left taken 402ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > has 16 places on the server: the 17th waits, and none is left taken
+Error: planted: the test breaks here
+ ❯ src/files/give.test.ts:461:7
+    459|       await pause();
+    460|       expect(held.asked, `round ${round}`).toBe(16);
+    461|       held.go();
+       |       ^
+    462|       expect([...await Promise.all(sixteen), await next].map((answer) …
+    463|       vi.mocked(files.query).mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+   Start at  01:19:31
+   Duration  23.22s (tests 96%, transform 3%, import 1%)
+

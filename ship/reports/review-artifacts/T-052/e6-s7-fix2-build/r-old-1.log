@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ |delay@model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 20437ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 10410ms
+ ❯ |alias@model| src/safety/erase/s7-model.test.ts (3 tests | 2 failed) 43823ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 30968ms
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1907ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents undefined -> {\"account_id\":\"acct_SP6m9CUxBzcH5O2qUpEKEYbZ\",\"friendship_id\":\"fshp_0bzKVd984u0pXsxuNVcKHiwc\"}",
++ ]
+
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:340:10
+    338|     // The journal stays empty from the first try to the last answer. …
+    339|     // may still come late, so the look after every answer is the one …
+    340|     const mark = await writes.mark();
+       |          ^
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:351:7
+ ❯ src/safety/erase/s7-model.test.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |alias@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+Error: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:95:28
+     94|       last = now;
+     95|       count.commits++;
+     96|     };
+       |     ^
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+ ❯ run src/safety/erase/test-s7-model.ts:315:32
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:341:24
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:1
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |alias@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+Error: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:95:28
+     94|       last = now;
+     95|       count.commits++;
+     96|     };
+       |     ^
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+ ❯ run src/safety/erase/test-s7-model.ts:315:32
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:341:24
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:1
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] PUT /v3/friendships/fshp_0bzKVd984u0pXsxuNVcKHiwc/call-consent {"error":"internal"}: expected 500 to be less than 500
+ ❯ send src/safety/erase/test-s7-world.ts:60:74
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "src/safety/erase/s7-model.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "finishes an account beside a code in its time, and not beside one that ended over 25 hours ago". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 15 passed (18)
+     Errors  1 error
+   Start at  01:56:55
+   Duration  225.62s (tests 98%, transform 1%, import 1%)
+

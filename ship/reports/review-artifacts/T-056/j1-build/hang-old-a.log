@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED hang files-off.test.ts (tests of the join)
+LOADED hang app.ts
+ ❯ src/files-off.test.ts (8 tests | 2 failed) 10123ms
+   ❯ T-056: the file store is off (requires compose) (8)
+     × has no route for a file and takes no picture 8010ms
+     × opens no connection for files 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+TestTimeoutError: Test timed out in 8000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files-off.test.ts:90:3
+     88|   }
+     89|
+     90|   it("has no route for a file and takes no picture", async () => {
+       |   ^
+     91|     // The usual app, with consent V3 off (F-T-056-551), and one with …
+     92|     expect(usual.routes).not.toContain(CONSENT_V3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files
+AssertionError: expected [ 'yaarian_delivery', …(9) ] to deeply equal [ 'yaarian_delivery', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "yaarian_delivery",
++   "yaarian_delivery",
++   "yaarian_foreground",
+    "yaarian_foreground",
+    "yaarian_maintenance",
++   "yaarian_maintenance",
+    "yaarian_pre_auth",
++   "yaarian_pre_auth",
++   "yaarian_ready",
+    "yaarian_ready",
+  ]
+
+ ❯ src/files-off.test.ts:128:32
+    126|     // A pool that nothing has used shows in no database, so the pools…
+    127|     expect([...opened].sort()).toEqual(["yaarian_delivery", "yaarian_f…
+    128|       "yaarian_pre_auth", "yaarian_ready"]);
+       |                                ^
+    129|   });
+    130|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  01:33:42
+   Duration  11.29s (tests 91%, transform 7%, import 2%)
+

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED lateLook give.test.ts (tests of the join)
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 8283ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 7193ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected 6753 to be less than 6500
+ ❯ src/files/give.test.ts:557:20
+    555|       const ended = vi.spyOn(AbortController.prototype, "abort");
+    556|       server.destroy();
+    557|       await once(server, "close");
+       |                    ^
+    558|       expect(ended).not.toHaveBeenCalled();
+    559|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:19:20
+   Duration  11.10s (tests 75%, transform 20%, import 5%)
+

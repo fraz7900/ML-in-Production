@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (54 tests | 1 failed | 53 skipped) 903ms
+   ❯ T-056 A6: the places (requires compose) (10)
+     × takes none for a phone that left while the stage still asked 229ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 53 skipped (54)
+   Start at  01:41:01
+   Duration  2.17s (tests 44%, transform 38%, import 17%)
+
+FAULT LOADED 622-looks-and-catch in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > takes none for a phone that left while the stage still asked
+AssertionError: expected [ 1, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   1,
++   1,
+  ]
+
+ ❯ src/files/receive.test.ts:334:52
+    332|     held.open();
+    333|     await pause(100);
+    334|     expect([take.mock.calls.length, places.taken]).toEqual([0, 0]);
+       |                                                    ^
+    335|   });
+    336|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

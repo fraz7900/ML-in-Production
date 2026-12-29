@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (54 tests | 1 failed | 53 skipped) 1833ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × asks an old sum anew once for all who wait 1246ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 53 skipped (54)
+   Start at  01:40:58
+   Duration  2.81s (tests 68%, transform 23%, import 9%)
+
+FAULT LOADED 621-each-asks-its-own in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks an old sum anew once for all who wait
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ src/files/receive.test.ts:230:32
+    228|     held.open();
+    229|     for (const to of phones) expect(await answerOf(to)).toBe("503 file…
+    230|     expect(count("sum(size)")).toBe(2);
+       |                                ^
+    231|   });
+    232| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

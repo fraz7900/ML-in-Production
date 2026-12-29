@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED lateCut give.ts
+ ❯ src/files/give.test.ts (22 tests | 1 failed | 21 skipped) 7995ms
+   ❯ T-056 A7: giving a file out (requires compose) (22)
+     × gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled 7143ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled
+AssertionError: expected 6750.621956000001 to be less than 6500
+ ❯ src/files/give.test.ts:610:20
+    608|       expect(timedAtLimit).toBe(true);
+    609|       expect(took).toBeGreaterThan(4_500);
+    610|       expect(took).toBeLessThan(6_500);
+       |                    ^
+    611|     } finally {
+    612|       socket.destroy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  01:34:22
+   Duration  9.29s (tests 87%, transform 9%, import 4%)
+
