@@ -1,0 +1,388 @@
+// T-056, D-614 and D-616: one waiting line in front of the sign-in, people the server has seen first.
+import { randomBytes } from "node:crypto";
+import { connect } from "node:net";
+import { inspect } from "node:util";
+
+import { newOpaqueId } from "@yaarian/shared";
+import type { PoolClient } from "pg";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { buildApp, createAppPool } from "../app.js";
+import { idleMedia } from "../pair-lock-harness.js";
+import { isolatedDatabase, skipDbTests } from "../test-db.js";
+import { HttpError } from "../http.js";
+import { deadlineAfter } from "./deadline.js";
+import { digest } from "./replace.js";
+import { viewer } from "./routes.js";
+import { Revocations } from "./revocations.js";
+import { SIGN_IN_LINE, SignInLine } from "./sign-in-line.js";
+
+const newToken = () => `yr1_${randomBytes(32).toString("base64url")}`;
+const newKey = () => digest(newToken());
+const tick = () => new Promise<void>((resolve) => { setImmediate(resolve); });
+function gate() {
+  let open!: () => void;
+  return { opened: new Promise<void>((resolve) => { open = resolve; }), open: () => open() };
+}
+const active = async () => ({ status: "active" as const });
+const unauthorized = { status: 401 };
+
+// The class alone: one running place unless said otherwise. `hold` keeps that place until it is called.
+function lineOf(numbers: Partial<typeof SIGN_IN_LINE> = {}, running = 1) {
+  const line = new SignInLine(running, { ...SIGN_IN_LINE, waitMs: 600_000, ...numbers });
+  const order: string[] = [], signal = new AbortController().signal;
+  const ask = (name: string, key = name, leaving: AbortSignal = signal) =>
+    line.run(key, leaving, undefined, async () => { order.push(name); return { status: "active" as const }; })
+      .then(() => 200, (error: Error & { status?: number }) => error.status ?? error.message);
+  const hold = () => {
+    const go = gate();
+    const held = line.run(newKey(), signal, undefined, async () => { await go.opened; return { status: "active" as const }; });
+    return () => { go.open(); return held; };
+  };
+  return { line, order, ask, hold };
+}
+const refused = "timeout exceeded when trying to connect"; // the pool's own words, so reply and log are the pool's
+
+describe("the sign-in line", () => {
+  it("asks a key it has seen before the others, each side in the order of arrival", async () => {
+    const { order, ask, hold } = lineOf();
+    await ask("seen");
+    const release = hold();
+    const all = [ask("a"), ask("b"), ask("seen"), ask("c")];
+    await release();
+    await Promise.all(all);
+    expect(order).toEqual(["seen", "seen", "a", "b", "c"]);
+  });
+
+  it("holds 200 at the back and refuses the next at once, while a seen key still gets a place", async () => {
+    const { order, ask, hold } = lineOf();
+    await ask("seen");
+    const release = hold();
+    const back = Array.from({ length: 200 }, (_, i) => ask(`u${i}`, newKey()));
+    expect(await ask("201st", newKey())).toBe(refused);
+    const front = ask("seen");
+    await release();
+    expect(await front).toBe(200);
+    expect(new Set(await Promise.all(back))).toEqual(new Set([200]));
+    expect(order).not.toContain("201st");
+    expect(order[1]).toBe("seen");
+  });
+
+  it("sends a seen key to the back when the front is full", async () => {
+    const { order, ask, hold } = lineOf({ front: 1 });
+    await ask("a");
+    await ask("b");
+    const release = hold();
+    const all = [ask("a"), ask("x", newKey()), ask("b")];
+    await release();
+    expect(await Promise.all(all)).toEqual([200, 200, 200]);
+    expect(order).toEqual(["a", "b", "a", "x", "b"]);
+  });
+
+  it("gives one key 8 places in front and 8 at the back, and no 17th", async () => {
+    const { order, ask, hold } = lineOf();
+    await ask("seen");
+    const release = hold();
+    const early = ask("early", newKey());
+    const mine = Array.from({ length: 16 }, (_, i) => ask(`m${i + 1}`, "seen"));
+    expect(await ask("m17", "seen")).toBe(refused);
+    const other = ask("other", newKey());
+    await release();
+    expect(await Promise.all([early, other, ...mine])).toEqual(Array(18).fill(200));
+    expect(order.slice(1)).toEqual([...Array.from({ length: 8 }, (_, i) => `m${i + 1}`), "early",
+      ...Array.from({ length: 8 }, (_, i) => `m${i + 9}`), "other"]);
+  });
+
+  it("gives a key it has not seen 8 places, all at the back", async () => {
+    const { ask, hold } = lineOf();
+    const release = hold();
+    const mine = Array.from({ length: 8 }, (_, i) => ask(`m${i}`, "stranger"));
+    expect(await ask("ninth", "stranger")).toBe(refused);
+    const other = ask("other", newKey());
+    await release();
+    expect(await Promise.all([other, ...mine])).toEqual(Array(9).fill(200));
+  });
+
+  it("does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403", async () => {
+    const { line, order, ask, hold } = lineOf();
+    const signal = new AbortController().signal;
+    const answering = (key: string, status: number) => line.run(key, signal, undefined,
+      async () => { throw new HttpError(status, status === 503 ? "internal" : "unauthorized"); })
+      .catch((error: { status: number }) => error.status);
+    expect(await answering("never", 401)).toBe(401);
+    expect(await answering("never", 503)).toBe(503);
+    for (const key of ["kept", "lost401", "lost403"]) await ask(key);
+    await answering("kept", 503);
+    await answering("lost401", 401);
+    await answering("lost403", 403);
+    await line.run("closed", signal, undefined, active);
+    await line.run("closed", signal, undefined, async () => ({ status: "closed" as const }));
+    order.length = 0;
+    const release = hold();
+    const all = ["never", "lost401", "lost403", "closed", "kept"].map((name) => ask(name));
+    await release();
+    await Promise.all(all);
+    expect(order).toEqual(["kept", "never", "lost401", "lost403", "closed"]);
+  });
+
+  it("forgets the least recently used key when it holds as many as it may", async () => {
+    const { order, ask, hold } = lineOf({ known: 2 });
+    for (const key of ["a", "b", "a", "c"]) await ask(key);
+    order.length = 0;
+    const release = hold();
+    const all = [ask("b"), ask("a"), ask("c")];
+    await release();
+    await Promise.all(all);
+    expect(order).toEqual(["a", "c", "b"]);
+  });
+
+  it("frees the place of one whose phone leaves, without asking the database", async () => {
+    const { order, ask, hold } = lineOf({ back: 1 });
+    const release = hold();
+    const phone = new AbortController();
+    const gone = ask("gone", newKey(), phone.signal);
+    phone.abort();
+    expect(await gone).toBe(503);
+    const next = ask("next", newKey());
+    await release();
+    expect(await next).toBe(200);
+    expect(order).toEqual(["next"]);
+  });
+
+  it("lets nobody wait longer than a second, or than its own deadline", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    try {
+      const { line, order, hold } = lineOf({ waitMs: SIGN_IN_LINE.waitMs });
+      const release = hold();
+      const signal = new AbortController().signal, seen: Array<[number, string]> = [];
+      const wait = (name: string, deadlineMs?: number) => line.run(newKey(), signal,
+        deadlineMs === undefined ? undefined : deadlineAfter(deadlineMs), active)
+        .catch((error: Error) => { seen.push([performance.now(), `${name} ${error.message}`]); });
+      const start = performance.now();
+      const all = [wait("plain"), wait("short", 300), wait("long", 5_000)];
+      await vi.advanceTimersByTimeAsync(999);
+      expect(seen.map(([at, what]) => [at - start, what])).toEqual([[300, "short internal"]]);
+      await vi.advanceTimersByTimeAsync(1);
+      await Promise.all(all);
+      expect(seen.slice(1).map(([at, what]) => [at - start, what]))
+        .toEqual([[1_000, `plain ${refused}`], [1_000, `long ${refused}`]]);
+      expect(vi.getTimerCount()).toBe(0);
+      await release();
+      expect(order).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the place of a lookup whose phone has left until the lookup settles, and gives it back once", async () => {
+    const { line, order, ask } = lineOf();
+    const phone = new AbortController(), go = gate();
+    const running = line.run(newKey(), phone.signal, undefined, async () => { await go.opened; throw new Error("broken"); })
+      .catch((error: Error) => error.message);
+    phone.abort();
+    const next = ask("next", newKey());
+    await tick();
+    expect(order).toEqual([]);
+    go.open();
+    expect(await running).toBe("broken");
+    expect(await next).toBe(200);
+    // Given back once: with one place, a second lookup waits for the first again.
+    const second = gate();
+    const held = line.run(newKey(), new AbortController().signal, undefined,
+      async () => { await second.opened; return { status: "active" as const }; });
+    const last = ask("last", newKey());
+    await tick();
+    expect(order).toEqual(["next"]);
+    second.open();
+    await Promise.all([held, last]);
+  });
+
+  it("shows no key and no hash of one to whoever looks at it", async () => {
+    const { line, ask, hold } = lineOf();
+    const hash = newKey();
+    await ask("seen", hash);
+    const release = hold();
+    const waiting = ask("waiting", hash);
+    expect(`${JSON.stringify(line)} ${inspect(line, { showHidden: true, depth: 10 })}`).not.toContain(hash);
+    await release();
+    await waiting;
+  });
+});
+
+describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  const waitMs = SIGN_IN_LINE.waitMs;
+  const cleanups: Array<() => Promise<unknown>> = [];
+  beforeAll(async () => {
+    SIGN_IN_LINE.waitMs = 600_000; // nothing here may run out of time
+    suite = await isolatedDatabase();
+  }, 40_000);
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+  });
+  afterAll(async () => { SIGN_IN_LINE.waitMs = waitMs; await suite?.close(); });
+
+  async function person() {
+    const id = newOpaqueId("acct"), token = newToken();
+    await suite.pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult)
+      VALUES ($1, $1, '2026-12-16', true)`, [id]);
+    await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [digest(token), id]);
+    return { id, token };
+  }
+
+  // A sign-in pool of one connection: one lookup runs, the others stand in the line.
+  async function server(max = 1) {
+    const preAuth = createAppPool(suite.config.DATABASE_URL, max);
+    preAuth.options.connectionTimeoutMillis = 30_000;
+    cleanups.push(() => preAuth.end());
+    const lines: string[] = [], selects: string[] = [];
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, media: idleMedia,
+      log: (line) => { lines.push(line); },
+      pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
+    app.get("/test/me", async (request) => ({ id: await viewer(suite.pool, request) }));
+    cleanups.push(() => app.close());
+    await app.ready();
+    preAuth.on("connect", (client: PoolClient) => {
+      const query = client.query.bind(client) as (...args: unknown[]) => unknown;
+      client.query = ((...args: unknown[]) => {
+        if (String(args[0]).includes("FROM sessions")) selects.push((args[1] as string[])[0]!);
+        return query(...args);
+      }) as never;
+    });
+    const entered = vi.spyOn(SignInLine.prototype, "run");
+    const ask = (token: string, url = "/test/me", method: "GET" | "DELETE" = "GET") =>
+      app.inject({ method, url, headers: { authorization: `Bearer ${token}` } }).then((reply) => reply);
+    const stand = async (count: number) => { while (entered.mock.calls.length < count) await tick(); };
+    const hold = async () => {
+      const held = await preAuth.connect();
+      let free = false;
+      const release = () => { if (!free) held.release(); free = true; };
+      cleanups.push(async () => release());
+      return release;
+    };
+    return { app, preAuth, lines, selects, ask, stand, hold, entered };
+  }
+
+  it("answers a person the server has seen before the strangers who came first", async () => {
+    const s = await server(), p = await person();
+    expect((await s.ask(p.token)).statusCode).toBe(200);
+    s.selects.length = 0;
+    const release = await s.hold();
+    const strangers = Array.from({ length: 50 }, () => s.ask(newToken()));
+    await s.stand(51);
+    const mine = s.ask(p.token);
+    await s.stand(52);
+    release();
+    expect((await mine).statusCode).toBe(200);
+    await Promise.all(strangers);
+    // One stranger's lookup already ran; the person's is the next.
+    expect(s.selects.indexOf(digest(p.token))).toBe(1);
+  });
+
+  it("refuses the 201st stranger at once, with no database work, and the pool's own log word", async () => {
+    const s = await server(), p = await person();
+    await s.ask(p.token);
+    s.selects.length = 0;
+    const release = await s.hold();
+    const strangers = Array.from({ length: 201 }, () => s.ask(newToken()));
+    await s.stand(202);
+    const connect = vi.spyOn(s.preAuth, "connect");
+    const over = await s.ask(newToken());
+    expect([over.statusCode, over.json()]).toEqual([503, { error: "internal" }]);
+    expect(connect).not.toHaveBeenCalled();
+    expect(s.selects).toEqual([]);
+    expect(s.lines.join("")).toContain("database_pool_full");
+    const mine = s.ask(p.token);
+    await s.stand(204);
+    release();
+    expect((await mine).statusCode).toBe(200);
+    await Promise.all(strangers);
+  });
+
+  it("forgets a key at once when its person signs out or is suspended, also on the routes still open to them", async () => {
+    const s = await server();
+    const cases: Array<[string, (p: { id: string; token: string }) => Promise<number[]>]> = [
+      ["signed out", async (p) => [(await s.ask(p.token, "/v1/session", "DELETE")).statusCode, (await s.ask(p.token)).statusCode]],
+      ["suspended", async (p) => { await suspend(p.id); return [(await s.ask(p.token)).statusCode]; }],
+      ["status of a suspended", async (p) => { await suspend(p.id); return [(await s.ask(p.token, "/v1/account/status")).statusCode]; }],
+    ];
+    const expected = [[204, 401], [403], [200]];
+    for (const [index, [name, lose]] of cases.entries()) {
+      const p = await person(), keeper = await person();
+      await s.ask(p.token);
+      await s.ask(keeper.token);
+      expect(await lose(p), name).toEqual(expected[index]);
+      s.selects.length = 0;
+      const release = await s.hold();
+      s.entered.mockClear();
+      const first = s.ask(newToken()), stranger = s.ask(newToken());
+      await s.stand(2);
+      const lost = s.ask(p.token), kept = s.ask(keeper.token);
+      await s.stand(4);
+      release();
+      await Promise.all([first, stranger, lost, kept]);
+      expect(s.selects.slice(1).indexOf(digest(keeper.token)), name).toBe(0);
+      expect(s.selects.at(-1), name).toBe(digest(p.token));
+    }
+  });
+  const suspend = (id: string) => suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [id]);
+
+  it("asks the database for a seen key every time", async () => {
+    const s = await server(), p = await person();
+    await s.ask(p.token);
+    await suite.pool.query("DELETE FROM sessions WHERE account_id = $1", [p.id]);
+    expect((await s.ask(p.token)).statusCode).toBe(401);
+    expect(s.selects).toEqual([digest(p.token), digest(p.token)]);
+  });
+
+  it("leaves the listener its connection: one lookup fewer than the pool can hold", async () => {
+    const s = await server(2);
+    const go = gate();
+    cleanups.push(async () => go.open());
+    s.preAuth.on("connect", (client: PoolClient) => {
+      const query = client.query.bind(client) as (...args: unknown[]) => Promise<unknown>;
+      client.query = (async (...args: unknown[]) => {
+        if (String(args[0]).includes("FROM sessions")) await go.opened;
+        return query(...args);
+      }) as never;
+    });
+    const strangers = Array.from({ length: 5 }, () => s.ask(newToken()));
+    await s.stand(5);
+    const revocations = new Revocations(s.preAuth);
+    cleanups.push(() => revocations.close());
+    s.preAuth.options.connectionTimeoutMillis = 2_000;
+    await expect(revocations.listen()).resolves.toBeUndefined();
+    go.open();
+    await Promise.all(strangers);
+  });
+
+  it("is empty again after a storm, and says nothing of a key", async () => {
+    const s = await server(), p = await person();
+    await s.ask(p.token);
+    await s.app.listen({ host: "127.0.0.1", port: 0 });
+    const port = (s.app.server.address() as { port: number }).port;
+    const release = await s.hold();
+    s.entered.mockClear();
+    const tokens = [p.token, ...Array.from({ length: 5 }, newToken)];
+    const replies = [...tokens.map((token) => s.ask(token)), ...Array.from({ length: 12 }, () => s.ask(p.token))];
+    const phones = Array.from({ length: 10 }, () => {
+      const socket = connect(port, "127.0.0.1");
+      socket.on("error", () => undefined);
+      socket.write(`GET /test/me HTTP/1.1\r\nhost: 127.0.0.1\r\nauthorization: Bearer ${newToken()}\r\n\r\n`);
+      return socket;
+    });
+    await s.stand(28);
+    phones.forEach((socket) => socket.destroy());
+    release();
+    const bodies = (await Promise.all(replies)).map((reply) => reply.body);
+    // All places are free: a stranger is asked and answered as on a quiet server.
+    expect((await s.ask(newToken())).statusCode).toBe(401);
+    expect((await s.ask(p.token)).statusCode).toBe(200);
+    const said = [...s.lines, ...bodies].join("");
+    for (const token of tokens) {
+      expect(said).not.toContain(token);
+      expect(said).not.toContain(digest(token));
+    }
+  });
+});
