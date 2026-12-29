@@ -149,14 +149,16 @@ describe("T-056 A3: take", () => {
 
   it("is imported by nothing but tests and the named files", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
-    const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
-      .importedFiles.some(({ fileName }) => fileName.startsWith(".")
-        && join(dirname(file), fileName).startsWith("files/"));
+    // What a source imports from the folder of files.
+    const fromFiles = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
+      .importedFiles.filter(({ fileName }) => fileName.startsWith("."))
+      .map(({ fileName }) => join(dirname(file), fileName)).filter((path) => path.startsWith("files/"));
     const outside = sourcesOf(readdirSync(src, { recursive: true, encoding: "utf8" }))
       .filter((file) => !file.startsWith("files/"));
     // The controls: the list is the server's sources, and the check does see an import of the store.
-    expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
-    // The route that gives a file out (A7) and the receiver that takes one in (A6).
-    expect(outside.filter(usesStore)).toEqual(["app.ts"]);
+    expect([outside.includes("app.ts"), fromFiles("files/take.test.ts").length > 0]).toEqual([true, true]);
+    // The route that gives a file out (A7) and the receiver that takes one in (A6), with a type of its own. Not the store.
+    expect(outside.flatMap((file) => fromFiles(file).map((path) => `${file} ${path}`)).sort()).toEqual(
+      ["give", "kinds", "receive-parts", "receive"].map((name) => `app.ts files/${name}.js`));
   });
 });

@@ -1,14 +1,28 @@
 // T-056 A6: taking a file in. No route of the server uses the receiver yet: these tests bring their own.
+import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 
 import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Phone,
   type Sent } from "./test-receive.js";
 import { gate, loose, stored, suite } from "./test-store.js";
 import { RateLimiter } from "../limits.js";
 import { skipDbTests } from "../test-db.js";
+
+// The server's own logger lets no failure of its output through, so a word that cannot be said is made here.
+const words = vi.hoisted(() => ({ fail: false }));
+vi.mock("../logging.js", async (original) => {
+  const real = await original<typeof import("../logging.js")>();
+  return { ...real, createLogging: (write: (line: string) => void) => {
+    const made = real.createLogging(write);
+    return { ...made, warnNotice: (code: Parameters<typeof made.warnNotice>[0]) => {
+      if (words.fail) throw new Error("no word");
+      made.warnNotice(code);
+    } };
+  } };
+});
 
 const BODY = Buffer.alloc(10, 1);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -413,6 +427,29 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     await expect.poll(() => lines.filter((line) => line.includes('"method"')).length).toBe(2);
     expect(lines.filter((line) => !line.includes('"method"'))).toEqual(['{"error":"files_full"}\n']);
     expect(lines.filter((line) => line.includes("files_full"))).toHaveLength(1);
+  });
+
+  it("still answers files_full when the word cannot be said, and keeps no place", async () => {
+    const { port, places } = await server({ config: SMALL });
+    await fill(1_000_000);
+    words.fail = true;
+    onTestFinished(() => { words.fail = false; });
+    expect(await answerOf(upload(port, await person()))).toBe("503 files_full");
+    expect(places.taken).toBe(0);
+  });
+
+  it("gives a file that was sent in out again, to its owner and to nobody else", async () => {
+    const { port } = await server();
+    const [me, other] = [await person(), await person()], body = randomBytes(1_000);
+    const sent = await upload(port, me, { body }).answer();
+    expect(sent.status).toBe(200);
+    const get = (who: typeof me) => fetch(`http://127.0.0.1:${port}/v1/files/${sent.body.id}`,
+      { headers: { authorization: `Bearer ${who.token}` } });
+    const mine = await get(me);
+    expect([mine.status, mine.headers.get("content-type")]).toEqual([200, "image/jpeg"]);
+    expect(Buffer.from(await mine.arrayBuffer())).toEqual(body);
+    const theirs = await get(other);
+    expect([theirs.status, await theirs.json()]).toEqual([404, { error: "not_found" }]);
   });
 
   it("frees the place once the body cannot be read, also when the answer cannot leave", async () => {
