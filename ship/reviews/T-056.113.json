@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "0b3d81c40a948816fd96dba55773921c32476db8",
+  "base": "651702f5a89fe2661aa2eee442466be7f3f71256",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "28d09315-2e7c-4475-8749-3283142ceb6d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/files/give.test.ts",
+    "projects/yaarian/services/backend/src/files/give.ts",
+    "projects/yaarian/services/backend/src/files/kinds.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.test.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.ts",
+    "projects/yaarian/services/backend/src/files/receive.test.ts",
+    "projects/yaarian/services/backend/src/files/receive.ts",
+    "projects/yaarian/services/backend/src/files/store-cases.test.ts",
+    "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+    "projects/yaarian/services/backend/src/files/store-locks.test.ts",
+    "projects/yaarian/services/backend/src/files/store.test.ts",
+    "projects/yaarian/services/backend/src/files/store.ts",
+    "projects/yaarian/services/backend/src/files/take.test.ts",
+    "projects/yaarian/services/backend/src/files/test-receive.ts",
+    "projects/yaarian/services/backend/src/files/test-store.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+    "projects/yaarian/services/backend/src/staff/read-shape.test.ts"
+  ],
+  "written_at": "2026-12-29T14:05:13.254850+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-845",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 146,
+      "title": "A suspension or ban confirmed at upload completion leaves the key in the priority queue",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-846",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 161,
+      "title": "The chat assertion depends on the speed of earlier lookups",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-847",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 27,
+      "title": "database_pool_full can be logged with an idle connection",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}

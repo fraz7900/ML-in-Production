@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "0b3d81c40a948816fd96dba55773921c32476db8",
+  "base": "651702f5a89fe2661aa2eee442466be7f3f71256",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "81fbecff-d292-4fd3-bd84-155ebf557ccd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/files/give.test.ts",
+    "projects/yaarian/services/backend/src/files/give.ts",
+    "projects/yaarian/services/backend/src/files/kinds.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.test.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.ts",
+    "projects/yaarian/services/backend/src/files/receive.test.ts",
+    "projects/yaarian/services/backend/src/files/receive.ts",
+    "projects/yaarian/services/backend/src/files/store-cases.test.ts",
+    "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+    "projects/yaarian/services/backend/src/files/store-locks.test.ts",
+    "projects/yaarian/services/backend/src/files/store.test.ts",
+    "projects/yaarian/services/backend/src/files/store.ts",
+    "projects/yaarian/services/backend/src/files/take.test.ts",
+    "projects/yaarian/services/backend/src/files/test-receive.ts",
+    "projects/yaarian/services/backend/src/files/test-store.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+    "projects/yaarian/services/backend/src/staff/read-shape.test.ts"
+  ],
+  "written_at": "2026-12-29T14:06:38.003248+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-840",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 257,
+      "title": "The comment 'The sign-in has begun: it runs to its end and gives the connection back' is untrue after the join",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.ts",
+      "line": 112,
+      "title": "More than 18 downloads at once with one key: those beyond get 503 at once; without the line all are served",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
