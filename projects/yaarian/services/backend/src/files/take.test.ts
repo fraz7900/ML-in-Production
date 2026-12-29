@@ -139,7 +139,7 @@ describe("T-056 A3: take", () => {
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
   });
 
-  it("is imported by nothing but tests until A6", () => {
+  it("is imported by nothing but tests and the app's start", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
     const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
       .importedFiles.some(({ fileName }) => fileName.startsWith(".")
