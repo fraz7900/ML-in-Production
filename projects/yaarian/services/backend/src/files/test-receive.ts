@@ -51,7 +51,7 @@ export async function server({ kind = picture, times = {} as Partial<UploadTimes
   const [foreground, preAuth, files] = [createAppPool(url, 2), createAppPool(url, 2), createAppPool(url, filesMax)];
   const held = watched(files), lines: string[] = [];
   let receive!: Receiver;
-  const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 1, ...config }, redisPrefix: newOpaqueId("suite"),
+  const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 100, ...config }, redisPrefix: newOpaqueId("suite"),
     pools: { foreground, maintenance: foreground, delivery: foreground, preAuth, files: held.pool },
     log: (line) => lines.push(line), fileKinds: [kind], fileTimes: times,
     fileRoutes: (made) => {

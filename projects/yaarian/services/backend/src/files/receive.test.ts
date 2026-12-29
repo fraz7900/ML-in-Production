@@ -1,10 +1,10 @@
 // T-056 A6: taking a file in. No route of the server uses the receiver yet: these tests bring their own.
-import { MAX_FILE_BYTES } from "@yaarian/shared";
+import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
 import { describe, expect, it } from "vitest";
 
 import { createPlaces, UPLOAD_TIMES } from "./receive.js";
-import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Sent } from "./test-receive.js";
-import { gate, stored, suite } from "./test-store.js";
+import { FAST, person, picture, server, trickle, upload, useReceiveSuite, type Sent } from "./test-receive.js";
+import { gate, loose, stored, suite } from "./test-store.js";
 import { skipDbTests } from "../test-db.js";
 
 const BODY = Buffer.alloc(10, 1);
@@ -23,6 +23,8 @@ async function fill(bytes: number) {
   }
 }
 const FULL_AT = 943_718; // 90 % of 1 MB, rounded down
+// A store of 1 MB. One line's share of it is small, so only the cases about a full store use it.
+const SMALL = { FILES_MAX_TOTAL_MB: 1 };
 
 describe("T-056 A6: the values", () => {
   it("are these where nothing shortens them", () => {
@@ -79,7 +81,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
   });
 
   it("asks after the sign-in: suspended, profile, tries, store, place, in this order", async () => {
-    const { port, places } = await server();
+    const { port, places } = await server({ config: SMALL });
     await fill(1_000_000);
     const [barred, bare, me] = [await person({ status: "suspended", profile: false }), await person({ profile: false }),
       await person()];
@@ -101,10 +103,10 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
       await fill(limit - BODY.length);
       const kind = { ...picture, lastTenth };
       const me = await person();
-      expect(await answerOf(upload((await server({ kind })).port, me, { body: BODY }))).toBe("200");
+      expect(await answerOf(upload((await server({ kind, config: SMALL })).port, me, { body: BODY }))).toBe("200");
       await suite.pool.query("DELETE FROM files");
       await fill(limit - BODY.length + 1);
-      const second = await server({ kind });
+      const second = await server({ kind, config: SMALL });
       // Only the head is sent: the answer comes before any byte of the body.
       expect(await answerOf(upload(second.port, await person(), { length: BODY.length }))).toBe("503 files_full");
       expect(second.lines.filter((line) => line.includes('"error":"files_full"')).length).toBeGreaterThan(0);
@@ -114,7 +116,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     const me = await person();
     const first = await upload((await server()).port, me, { body: BODY }).answer();
     await fill(1_000_000);
-    const { port } = await server();
+    const { port } = await server({ config: SMALL });
     const again = await upload(port, me, { body: BODY }).answer();
     expect([again.status, again.body]).toEqual([200, first.body]);
   });
@@ -148,7 +150,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     const { app, port, foreground } = await server();
     let taken = 0;
     foreground.on("acquire", () => { taken++; });
-    const nobody = { id: "", token: `yr1_${"A".repeat(43)}` };
+    const nobody = { id: newOpaqueId("acct"), token: `yr1_${"A".repeat(43)}` };
     const strangers = Array.from({ length: 300 }, () => upload(port, nobody));
     const me = await person();
     const chat = app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
@@ -170,8 +172,9 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
 
   it("does not start without a total, or with a kind that names no type", async () => {
     await expect(server({ config: { FILES_MAX_TOTAL_MB: undefined } })).rejects.toThrow("the total for files is wrong");
-    for (const types of [undefined, [], ["JPEG"], ["image/jpeg; q=1"]]) {
-      await expect(server({ kind: { ...picture, types } })).rejects.toThrow("a kind of file is wrong");
+    const wrong = [[], ["JPEG"], ["image/jpeg; q=1"]].map((types) => ({ ...picture, types }));
+    for (const kind of [{ ...loose, name: "trial" }, ...wrong]) {
+      await expect(server({ kind })).rejects.toThrow("a kind of file is wrong");
     }
   });
 });
