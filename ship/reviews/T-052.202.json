@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d1850bd4b3b8301950634f2251be2e312d004cf0",
+  "base": "c6f7b337c8375be51db11d0be1e71750b555b710",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8c186595-2496-4746-aa01-c9ddddb69e05"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T11:06:30.155064+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2165",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 145,
+      "title": "go-on still accepts backward commits inside one millisecond",
+      "evidence": "[ordinary mistake] Both 800 and 1 microsecond retreats passed on the previous head. Each failed onlyTheLine at step 79 on the new head. Two updates in a transaction yielded true then false. DELETE and INSERT yielded null and were rejected.",
+      "test": "faults.sh earlier, faults.sh current, faults.sh cases (new-audit). See earlier.log, current.log, cases.log and marks.log.",
+      "decision": "PostgreSQL checks the recorded timestamps at microsecond precision."
+    },
+    {
+      "id": "F-T-052-2191",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 147,
+      "title": "Replica-mode commits outside erase_line now pass go-on",
+      "evidence": "[ordinary mistake] old-replica and old-probe passed. new-replica failed onlyTheLine with 12 changes. new-probe failed the ended-pair PUT call-consent check with 12 changes. All 33 tables had both triggers set to A. The clock exemption did not leak.",
+      "test": "faults.sh earlier, faults.sh current, faults.sh cases (new-audit). See earlier.log, current.log, cases.log and marks.log.",
+      "decision": "Replica-mode activity is journalled outside the explicit clock exemption."
+    }
+  ]
+}

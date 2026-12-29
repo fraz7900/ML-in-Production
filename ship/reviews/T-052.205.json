@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "f6ddaec046fe1002442951395773ca0adb1993f9",
+  "base": "5a2a14b6f117b76dee2c20c58de3c2c0a263da79",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8c186595-2496-4746-aa01-c9ddddb69e05"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts"
+  ],
+  "written_at": "2026-12-29T11:06:30.505093+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2194",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 97,
+      "title": "The declined-only fixture never verifies that a request exists",
+      "evidence": "[ordinary mistake] old-missing passed with the request absent and the closed-account rule wrong. new-missing and new-pending stop at a request made and declined with undefined and pending. new-used alone still fails on the usage mark.",
+      "test": "faults.sh cases, cases.log, marks.log",
+      "decision": "The persisted request status is checked before account removal."
+    }
+  ]
+}

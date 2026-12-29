@@ -1,0 +1,19 @@
+Excerpts copied from the tool output, 2026-12-29: one fault at a time (mutants.mjs), source restored after each. Every fault turns a named test red.
+
+== Line faults, tree of 6606e2b5a (= 57fa6b923), sign-in-line.test.ts + session-gone.test.ts (29 tests)
+back first                                       8 failed: "asks a key it has seen before the others", "answers a person the server has seen before the strangers who came first", ...
+no cap                                           3 failed: "holds 200 at the back...", "sends a seen key to the back when the front is full", "refuses the 201st stranger at once..."
+no limit per key at the back                     2 failed: "gives one key 8 places in front and 8 at the back, and no 17th", "gives a key it has not seen 8 places..."
+priority kept after a suspension (ordinary, 403) 2 failed: "does not learn a key from a 401 or a 503...", "forgets a key at once when its person signs out or is suspended..."
+priority kept after a suspension (open route)    2 failed: the same two
+database skipped for a known key                 8 failed: among them "asks the database for a seen key every time"
+place not given back after an error              9 failed: among them "keeps the place of a lookup whose phone has left until the lookup settles, and gives it back once"
+running places = all connections                 1 failed: "leaves the listener its connection: one lookup fewer than the pool can hold"
+
+== Slice 1 faults at 4a46a2707, session-gone.test.ts (12 tests)
+690  no rule for end                                      1 failed: F
+691a no signal on a route with a deadline                 1 failed: H
+691b no signal for whileSuspended                         1 failed: I
+691c a gone phone ends as 401                             2 failed: J, L
+691d the aborted signal of a finished request handed on   1 failed: K
+701  with a deadline the signal is not looked at          2 failed: H, L

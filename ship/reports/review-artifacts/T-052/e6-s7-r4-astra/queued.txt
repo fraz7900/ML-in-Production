@@ -1,0 +1,35 @@
+import {it,expect} from "vitest"
+import {isolatedDatabase} from "../../test-db.js"
+import {database} from "./test-s7-model.js"
+
+it("the watcher must flag unobservable commits queued after a rejected COMMIT",async()=>{
+ const suite=await isolatedDatabase()
+ try{
+   const db=await database(suite.pool)
+   // Independent record of both committed values, read outside the watched client.
+   await suite.pool.query("CREATE TABLE s7_receipts (x bigint, value integer)")
+   const seen=[]
+   const watched=db.watched(suite.pool,async reason=>{seen.push(reason || "snapshot")})
+   const c=await watched.connect()
+   try{
+     await c.query("BEGIN")
+     await c.query("INSERT INTO file_bytes(file_id,bytes) VALUES ('no_parent','a')")
+     const commit=c.query("COMMIT").catch(e=>e.code)
+     const queuedIn=c.getTransactionStatus()
+     const next=c.query(`DO $$ BEGIN
+       INSERT INTO s7_receipts VALUES (txid_current(), 1);
+       COMMIT;
+       INSERT INTO s7_receipts VALUES (txid_current(), 0);
+       COMMIT;
+       RAISE EXCEPTION 'after two';
+     END $$`).catch(e=>e.code)
+     const results=await Promise.all([commit,next])
+     const rows=(await suite.pool.query("SELECT * FROM s7_receipts ORDER BY x")).rows
+     proof(JSON.stringify({queuedIn,results,seen,rows}))
+     expect(results).toEqual(["23503","P0001"])
+     expect(rows.map(row=>row.value)).toEqual([1,0])
+     expect(rows[0].x).not.toBe(rows[1].x)
+     expect(seen.some(reason=>reason.includes("cannot follow")),"two internal commits escaped the watcher").toBe(true)
+   }finally{c.release()}
+ }finally{await suite.close()}
+})

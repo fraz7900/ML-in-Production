@@ -1,0 +1,95 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "c6f7b337c8375be51db11d0be1e71750b555b710",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "FAIL",
+      "summary": "F-T-052-2190 remains open and gates. The isolated idle DO is detected, but the changed status check misses a failing DO queued behind a failed COMMIT. No failure of the unmodified job.",
+      "findings": [
+        {
+          "id": "F-T-052-2190",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 330,
+          "title": "A DO that raises after internal commits evades the watcher",
+          "evidence": "[ordinary mistake] old-do passes and new-do stops on an idle error as required. But old-queued and new-queued both pass with 24 forbidden committed changes. When COMMIT fails with 23503 it emits no completion tag. The queued DO runs idle and raises P0001 after restoring the accounts, but the new sentIn check captured T at enqueue. No alarm. new-normal stops after a successful COMMIT and new-control with a SELECT passes. The direct S7a witness logged transactions 6290133 and 6290134 and only two snapshots. This still violates the per-commit check in design §8 and the idle-error stop in repair §1.",
+          "test": "faults.sh cases (old-queued, new-queued, new-normal, new-control) and faults.sh current (s7a-witness, queued.txt). See cases.log, current.log and marks.log.",
+          "decision": "Serialize observation and query per client or fail closed on overlapping queries before sampling status. Keep the original regression ID because the same missed DO commits remain possible. Hold the stack for D-618 disposition."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "d1850bd4b3b8301950634f2251be2e312d004cf0",
+      "base": "c6f7b337c8375be51db11d0be1e71750b555b710",
+      "verdict": "PASS",
+      "summary": "F-T-052-2191 and F-T-052-2165 fixed. Both replica cases and both sub-millisecond rewinds now fail at their intended assertions.",
+      "findings": [
+        {
+          "id": "F-T-052-2165",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 145,
+          "title": "go-on still accepts backward commits inside one millisecond",
+          "evidence": "[ordinary mistake] Both 800 and 1 microsecond retreats passed on the previous head. Each failed onlyTheLine at step 79 on the new head. Two updates in a transaction yielded true then false. DELETE and INSERT yielded null and were rejected.",
+          "test": "faults.sh earlier, faults.sh current, faults.sh cases (new-audit). See earlier.log, current.log, cases.log and marks.log.",
+          "decision": "PostgreSQL checks the recorded timestamps at microsecond precision."
+        },
+        {
+          "id": "F-T-052-2191",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 147,
+          "title": "Replica-mode commits outside erase_line now pass go-on",
+          "evidence": "[ordinary mistake] old-replica and old-probe passed. new-replica failed onlyTheLine with 12 changes. new-probe failed the ended-pair PUT call-consent check with 12 changes. All 33 tables had both triggers set to A. The clock exemption did not leak.",
+          "test": "faults.sh earlier, faults.sh current, faults.sh cases (new-audit). See earlier.log, current.log, cases.log and marks.log.",
+          "decision": "Replica-mode activity is journalled outside the explicit clock exemption."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "7b76b31d35bedd229ec32ef1ccc442950cc9254f",
+      "base": "d1850bd4b3b8301950634f2251be2e312d004cf0",
+      "verdict": "PASS",
+      "summary": "No independent changes since the previous review. Top typecheck and baseline 14/14 passed. Inherited changes assessed under S7a and S7b.",
+      "findings": []
+    },
+    {
+      "slice": "S7d",
+      "head": "5a2a14b6f117b76dee2c20c58de3c2c0a263da79",
+      "base": "7b76b31d35bedd229ec32ef1ccc442950cc9254f",
+      "verdict": "PASS",
+      "summary": "No independent changes since the previous review. Top typecheck and baseline 14/14 passed. Inherited changes assessed under S7a and S7b.",
+      "findings": []
+    },
+    {
+      "slice": "S7e",
+      "head": "f6ddaec046fe1002442951395773ca0adb1993f9",
+      "base": "5a2a14b6f117b76dee2c20c58de3c2c0a263da79",
+      "verdict": "PASS",
+      "summary": "F-T-052-2194 fixed. The original usage and hour 72 comparison faults still turn red.",
+      "findings": [
+        {
+          "id": "F-T-052-2194",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+          "line": 97,
+          "title": "The declined-only fixture never verifies that a request exists",
+          "evidence": "[ordinary mistake] old-missing passed with the request absent and the closed-account rule wrong. new-missing and new-pending stop at a request made and declined with undefined and pending. new-used alone still fails on the usage mark.",
+          "test": "faults.sh cases, cases.log, marks.log",
+          "decision": "The persisted request status is checked before account removal."
+        }
+      ]
+    }
+  ]
+}

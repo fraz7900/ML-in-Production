@@ -1,0 +1,91 @@
+import {it,expect} from "vitest"
+import {Pool} from "pg"
+import {world} from "./test-s7-world.js"
+it("verifies watcher status, clock isolation, journal, and precision",async()=>{
+ const w=await world(7)
+ const fresh=new Pool({connectionString:w.suite.config.DATABASE_URL,max:1})
+ try {
+  const signals=[]
+  const watched=w.db.watched(fresh,async blind=>{signals.push(blind||"look")})
+  const c=await watched.connect()
+  try{
+   proof("fresh="+c.getTransactionStatus())
+   expect(c.getTransactionStatus()).toBe("I")
+   await expect(c.query("SELECT 1/0")).rejects.toMatchObject({code:"22012"})
+   expect(signals.pop()).toContain("outside a transaction")
+   await c.query("BEGIN")
+   await c.query("SAVEPOINT initial")
+   await expect(c.query("DO $$ BEGIN COMMIT; END $$")).rejects.toMatchObject({code:"2D000"})
+   await c.query("ROLLBACK TO initial")
+   await expect(c.query("SELECT 1/0")).rejects.toMatchObject({code:"22012"})
+   await c.query("ROLLBACK TO initial")
+   expect(signals).toEqual([])
+   await c.query("COMMIT")
+   expect(signals.splice(0)).toEqual(["look"])
+   await c.query("BEGIN")
+   await c.query("INSERT INTO file_bytes(file_id,bytes) VALUES ('missing','a')")
+   await expect(c.query("COMMIT")).rejects.toMatchObject({code:"23503"})
+   expect(signals.splice(0)).toEqual(["look"])
+   await Promise.all([c.query("SELECT 1"),c.query("SELECT 2")])
+   proof("parallel "+JSON.stringify(signals))
+   expect(signals.join()).toContain("several statements")
+  } finally {c.release()}
+  const triggers=(await w.eyes.query(`SELECT c.relname,array_agg(t.tgname||'='||t.tgenabled::text ORDER BY t.tgname) AS flags
+    FROM pg_class c LEFT JOIN pg_trigger t ON t.tgrelid=c.oid AND t.tgname IN ('s7_rows','s7_all')
+    WHERE c.relnamespace=current_schema()::regnamespace AND c.relkind IN ('r','p') AND c.relname<>'s7_journal' GROUP BY 1 ORDER BY 1`)).rows
+  proof("catalog "+JSON.stringify(triggers))
+  expect(triggers.length).toBeGreaterThan(0)
+  for(const row of triggers)expect(row.flags,row.relname).toEqual(["s7_all=A","s7_rows=A"])
+  await w.clock(1)
+  const state="SELECT pg_backend_pid() AS pid,current_setting('s7.moving',true) AS moving,current_setting('session_replication_role') AS role"
+  const eye=await w.eyes.connect()
+  const app=await w.suite.pool.connect()
+  try{
+    const after=(await eye.query(state)).rows[0]
+    proof("clock after "+JSON.stringify(after))
+    expect(after.moving).not.toBe("on")
+    expect(after.role).toBe("origin")
+    await eye.query("BEGIN")
+    await eye.query("SET LOCAL s7.moving='on'")
+    const other=(await app.query(state)).rows[0]
+    proof("app during "+JSON.stringify(other))
+    expect(other.pid).not.toEqual(after.pid)
+    expect(other.moving).not.toBe("on")
+    expect((await eye.query(state)).rows[0].moving).toBe("on")
+    await eye.query("ROLLBACK")
+    expect((await eye.query(state)).rows[0].moving).not.toBe("on")
+    const mark=await w.writes.mark()
+    await app.query("BEGIN")
+    await app.query("SET LOCAL session_replication_role=replica")
+    await app.query("TRUNCATE pair_notice")
+    await app.query("UPDATE erase_line SET line=line+interval '1 microsecond'")
+    await app.query("COMMIT")
+    const writes=await w.writes.since(mark)
+    proof("replica "+JSON.stringify(writes))
+    expect(writes.map(x=>[x.t,x.op,x.onward])).toEqual([["pair_notice","TRUNCATE",null],["erase_line","UPDATE",true]])
+  } finally {eye.release();app.release()}
+  const mark=await w.writes.mark()
+  await w.onlyTheLine(p=>p.query("UPDATE erase_line SET line=line"))
+  expect(await w.writes.since(mark)).toEqual([])
+  const red=async action=>await expect(w.onlyTheLine(action)).rejects.toThrow("more than the line changed")
+  await red(async p=>{
+    const c=await p.connect()
+    try{
+     await c.query("BEGIN")
+     await c.query("UPDATE erase_line SET line=date_trunc('milliseconds',line)+interval '1900 microseconds'")
+     await c.query("UPDATE erase_line SET line=line-interval '1 microsecond'")
+     await c.query("COMMIT")
+    }finally{c.release()}
+  })
+  const before=await w.db.snap()
+  await w.eyes.query("UPDATE erase_line SET line=line-interval '1 microsecond'")
+  const after=await w.db.snap()
+  expect(()=>w.m.judge(before,after,w.say)).toThrow("forbidden: erase_line.line")
+  await red(p=>p.query("DELETE FROM erase_line"))
+  await w.onlyTheLine(p=>p.query("UPDATE erase_line SET line=line"))
+  await red(p=>p.query("INSERT INTO erase_line VALUES (1,statement_timestamp())"))
+  const history=await w.writes.since(mark)
+  proof("history "+JSON.stringify(history))
+  expect(history.map(x=>[x.op,x.onward])).toEqual([["UPDATE",true],["UPDATE",false],["UPDATE",false],["DELETE",null],["INSERT",null]])
+ } finally {await fresh.end();await w.close()}
+},60000)

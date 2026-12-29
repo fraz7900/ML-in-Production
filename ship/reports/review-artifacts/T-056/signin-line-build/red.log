@@ -1,0 +1,25 @@
+Excerpts copied from the tool output, 2026-12-29. Database yaarian_t056sl_test, vitest --maxWorkers 2 --testTimeout 8000.
+
+== Slice 1: commit babfb8611 (tests) on 75a45038d, src/auth/session-gone.test.ts
+ x F: the upgrade also lets go when its phone leaves in the ordinary way 8029ms -> Test timed out in 8000ms.
+ ok A B C D E G H I J K L
+      Tests  1 failed | 11 passed (12)
+(The tests of F-T-056-691 and 701 pass on the base; they are proven by their faults, mutants.log.)
+
+== Slice 2: the new tests against a pass-through stub of SignInLine, wired in, not committed
+(On commit aec046ebd alone the two files do not load: the module is missing.)
+ x the sign-in line > asks a key it has seen before the others, each side in the order of arrival
+ x the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place
+ x the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th
+ x the sign-in line > gives a key it has not seen 8 places, all at the back
+ x the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403
+ x the sign-in line > forgets the least recently used key when it holds as many as it may
+ x the sign-in line > frees the place of one whose phone leaves, without asking the database
+ x the sign-in line > lets nobody wait longer than a second, or than its own deadline
+ x the sign-in line > keeps the place of a lookup whose phone has left until the lookup settles, and gives it back once
+ x the sign-in line in the server > answers a person the server has seen before the strangers who came first
+ x the sign-in line in the server > refuses the 201st stranger at once, with no database work, and the pool's own log word
+ x the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them
+ x the sign-in line in the server > leaves the listener its connection: one lookup fewer than the pool can hold
+ x session-gone > F: the upgrade also lets go when its phone leaves in the ordinary way
+      Tests  14 failed | 15 passed (29)

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "c6f7b337c8375be51db11d0be1e71750b555b710",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8c186595-2496-4746-aa01-c9ddddb69e05"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T11:06:30.038015+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2190",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 330,
+      "title": "A DO that raises after internal commits evades the watcher",
+      "evidence": "[ordinary mistake] old-do passes and new-do stops on an idle error as required. But old-queued and new-queued both pass with 24 forbidden committed changes. When COMMIT fails with 23503 it emits no completion tag. The queued DO runs idle and raises P0001 after restoring the accounts, but the new sentIn check captured T at enqueue. No alarm. new-normal stops after a successful COMMIT and new-control with a SELECT passes. The direct S7a witness logged transactions 6290133 and 6290134 and only two snapshots. This still violates the per-commit check in design §8 and the idle-error stop in repair §1.",
+      "test": "faults.sh cases (old-queued, new-queued, new-normal, new-control) and faults.sh current (s7a-witness, queued.txt). See cases.log, current.log and marks.log.",
+      "decision": "Serialize observation and query per client or fail closed on overlapping queries before sampling status. Keep the original regression ID because the same missed DO commits remain possible. Hold the stack for D-618 disposition."
+    }
+  ]
+}

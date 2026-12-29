@@ -1,0 +1,119 @@
+new-chain chat-step.ts loaded
+new-audit s7-cases.test.ts loaded
+new-chain s7-cases.test.ts loaded
+new-audit s7-cases.test.ts fresh=I
+new-audit s7-cases.test.ts parallel ["look","the watcher cannot follow: several statements in one query"]
+new-audit s7-cases.test.ts catalog [{"relname":"account_erasures","flags":["s7_all=A","s7_rows=A"]},{"relname":"accounts","flags":["s7_all=A","s7_rows=A"]},{"relname":"blocks","flags":["s7_all=A","s7_rows=A"]},{"relname":"call_attendance","flags":["s7_all=A","s7_rows=A"]},{"relname":"call_kind_restrictions","flags":["s7_all=A","s7_rows=A"]},{"relname":"call_kind_switches","flags":["s7_all=A","s7_rows=A"]},{"relname":"call_participants","flags":["s7_all=A","s7_rows=A"]},{"relname":"call_refs","flags":["s7_all=A","s7_rows=A"]},{"relname":"calls","flags":["s7_all=A","s7_rows=A"]},{"relname":"consent_era","flags":["s7_all=A","s7_rows=A"]},{"relname":"consent_ops","flags":["s7_all=A","s7_rows=A"]},{"relname":"consent_owners","flags":["s7_all=A","s7_rows=A"]},{"relname":"consent_writers","flags":["s7_all=A","s7_rows=A"]},{"relname":"consents","flags":["s7_all=A","s7_rows=A"]},{"relname":"erase_line","flags":["s7_all=A","s7_rows=A"]},{"relname":"file_bytes","flags":["s7_all=A","s7_rows=A"]},{"relname":"file_days","flags":["s7_all=A","s7_rows=A"]},{"relname":"files","flags":["s7_all=A","s7_rows=A"]},{"relname":"friend_requests","flags":["s7_all=A","s7_rows=A"]},{"relname":"friendships","flags":["s7_all=A","s7_rows=A"]},{"relname":"invitations","flags":["s7_all=A","s7_rows=A"]},{"relname":"livekit_inbox","flags":["s7_all=A","s7_rows=A"]},{"relname":"livekit_sweep_cursor","flags":["s7_all=A","s7_rows=A"]},{"relname":"messages","flags":["s7_all=A","s7_rows=A"]},{"relname":"pair_notice","flags":["s7_all=A","s7_rows=A"]},{"relname":"report_copies","flags":["s7_all=A","s7_rows=A"]},{"relname":"reports","flags":["s7_all=A","s7_rows=A"]},{"relname":"room_cleanup","flags":["s7_all=A","s7_rows=A"]},{"relname":"room_provisioning","flags":["s7_all=A","s7_rows=A"]},{"relname":"schema_migrations","flags":["s7_all=A","s7_rows=A"]},{"relname":"sessions","flags":["s7_all=A","s7_rows=A"]},{"relname":"staff_log","flags":["s7_all=A","s7_rows=A"]},{"relname":"talk_requests","flags":["s7_all=A","s7_rows=A"]}]
+new-audit s7-cases.test.ts clock after {"pid":387331,"moving":"","role":"origin"}
+new-audit s7-cases.test.ts app during {"pid":387327,"moving":null,"role":"origin"}
+new-audit s7-cases.test.ts replica [{"t":"pair_notice","op":"TRUNCATE","was":null,"became":null,"onward":null},{"t":"erase_line","op":"UPDATE","was":{"id":1,"line":"2026-12-27T09:56:24.825111+00:00"},"became":{"id":1,"line":"2026-12-27T09:56:24.825112+00:00"},"onward":true}]
+new-audit s7-cases.test.ts history [{"t":"erase_line","op":"UPDATE","was":{"id":1,"line":"2026-12-27T09:56:24.825112+00:00"},"became":{"id":1,"line":"2026-12-27T09:56:24.8269+00:00"},"onward":true},{"t":"erase_line","op":"UPDATE","was":{"id":1,"line":"2026-12-27T09:56:24.8269+00:00"},"became":{"id":1,"line":"2026-12-27T09:56:24.826899+00:00"},"onward":false},{"t":"erase_line","op":"UPDATE","was":{"id":1,"line":"2026-12-27T09:56:24.826899+00:00"},"became":{"id":1,"line":"2026-12-27T09:56:24.826898+00:00"},"onward":false},{"t":"erase_line","op":"DELETE","was":{"id":1,"line":"2026-12-27T09:56:24.826898+00:00"},"became":null,"onward":null},{"t":"erase_line","op":"INSERT","was":null,"became":{"id":1,"line":"2026-12-29T10:56:25.230971+00:00"},"onward":null}]
+new-chain chat-step.ts chained
+new-clock test-s7-model.ts loaded
+new-clock s7-cases.test.ts loaded
+new-control chat-step.ts loaded
+new-control s7-cases.test.ts loaded
+new-clock test-s7-model.ts changing non-time
+new-do chat-step.ts loaded
+new-do s7-cases.test.ts loaded
+new-control chat-step.ts before second T
+new-control chat-step.ts {"results":["23503","ok"],"changes":"0","after":"I"}
+new-do chat-step.ts P0001 after two
+new-end chat-step.ts loaded
+new-end s7-cases.test.ts loaded
+new-idle chat-step.ts loaded
+new-idle s7-cases.test.ts loaded
+new-end chat-step.ts END
+new-latest ended.ts loaded
+new-idle chat-step.ts caught 22012
+new-latest s7-cases.test.ts loaded
+new-missing replace.ts loaded
+new-missing test-s7-world.ts loaded
+new-missing s7-cases.test.ts loaded
+new-missing test-s7-world.ts skipped
+new-pending replace.ts loaded
+new-normal chat-step.ts loaded
+new-normal s7-cases.test.ts loaded
+new-pending test-s7-world.ts loaded
+new-pending s7-cases.test.ts loaded
+new-pending test-s7-world.ts skipped
+new-normal chat-step.ts before second T
+new-queued chat-step.ts loaded
+new-queued s7-cases.test.ts loaded
+new-normal chat-step.ts {"results":["ok","P0001:after two"],"changes":"24","after":"I"}
+new-used replace.ts loaded
+new-used s7-cases.test.ts loaded
+new-queued chat-step.ts before second T
+new-queued chat-step.ts {"results":["23503","P0001:after two"],"changes":"24","after":"I"}
+old-do prior s7-cases.test.ts
+old-idle prior s7-cases.test.ts
+old-do chat-step.ts loaded
+old-do prior test-s7-journal.ts
+old-do prior test-s7-model.ts
+old-do prior test-s7-world.ts
+old-do s7-cases.test.ts loaded
+old-idle chat-step.ts loaded
+old-idle prior test-s7-journal.ts
+old-idle prior test-s7-model.ts
+old-idle prior test-s7-world.ts
+old-idle s7-cases.test.ts loaded
+old-do chat-step.ts P0001 after two
+old-idle chat-step.ts caught 22012
+old-missing prior s7-cases.test.ts
+old-queued prior s7-cases.test.ts
+old-missing replace.ts loaded
+old-missing prior test-s7-journal.ts
+old-missing prior test-s7-model.ts
+old-missing prior test-s7-world.ts
+old-missing test-s7-world.ts loaded
+old-missing s7-cases.test.ts loaded
+old-queued chat-step.ts loaded
+old-queued prior test-s7-journal.ts
+old-queued prior test-s7-model.ts
+old-queued prior test-s7-world.ts
+old-queued s7-cases.test.ts loaded
+old-missing test-s7-world.ts skipped
+old-queued chat-step.ts before second T
+old-queued chat-step.ts {"results":["23503","P0001:after two"],"changes":"24","after":"I"}
+old-micro800 main.ts loaded
+old-micro1 main.ts loaded
+old-micro800 prior test-s7-model.ts
+old-micro1 prior test-s7-model.ts
+old-micro800 prior test-s7-world.ts
+old-micro1 prior test-s7-world.ts
+old-micro1 prior test-s7-journal.ts
+old-micro800 prior test-s7-journal.ts
+old-micro1 main.ts 2026-12-26 09:59:33.1459+00 -> 2026-12-26 09:59:33.145899+00
+old-micro800 main.ts 2026-12-26 09:59:33.1569+00 -> 2026-12-26 09:59:33.1561+00
+old-probe routes.ts loaded
+old-replica main.ts loaded
+old-replica prior test-s7-model.ts
+old-probe prior test-s7-model.ts
+old-replica prior test-s7-world.ts
+old-probe prior test-s7-world.ts
+old-replica prior test-s7-journal.ts
+old-probe prior test-s7-journal.ts
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-replica main.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+old-probe routes.ts replica committed 12
+new-micro1 main.ts loaded
+new-micro800 main.ts loaded
+new-micro1 main.ts 2026-12-26 10:02:47.8259+00 -> 2026-12-26 10:02:47.825899+00
+new-micro800 main.ts 2026-12-26 10:02:47.9029+00 -> 2026-12-26 10:02:47.9021+00
+new-probe routes.ts loaded
+new-replica main.ts loaded
+new-probe routes.ts replica committed 12
+s7a-witness test-s7-model.ts loaded
+s7a-witness s7-cases.test.ts loaded
+s7a-witness s7-cases.test.ts {"queuedIn":"T","results":["23503","P0001"],"seen":["snapshot","snapshot"],"rows":[{"x":"6290133","value":1},{"x":"6290134","value":0}]}
+new-replica main.ts replica committed 12
