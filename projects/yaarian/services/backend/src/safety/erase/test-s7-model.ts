@@ -4,7 +4,10 @@
 // going on. Two tables stay: `sessions`, so that living people stay signed in, and `staff_log`, whose triggers hold even in
 // replica mode and whose times the job does not read. Redis limits do not move either and are mocked off; the loop's memory
 // (queue marks, once-a-minute words) is met by a fresh loop after a big step, the same one after a small.
+// Times that are no stored timestamp do not move either: `livekit_inbox.event_created_at` (a number), `file_days.day` (a
+// date) and the `Date.now` in the consent receipts. No erasing rule that is asked here reads them.
 // NOT COVERED: practice calls, which stay switched off (no practice row is made, and any that appeared would be red).
+// Held by older tests only: a waiting webhook (call-step), a held request (loop-all), closed unasked (ended), line (line).
 import { readFileSync } from "node:fs";
 import type { Pool, PoolClient } from "pg";
 import { expect } from "vitest";
@@ -17,8 +20,7 @@ export const H = {
   requestLate: 408,   // §1: the same 24 h for a job that stood still
   profile: 672,       // §5: work begins 48 h before the day, measured by the line
   day30: 720,         // §5: due at the earlier of asked and closed, plus 720 hours
-  small: 24,          // §4: the sign-in hash after 24 hours, a code a day after its end
-  smallLate: 48,      // §1: and 24 h more
+  small: 24,          // §4, §6: the sign-in hash after 24 hours, a code a day after its end; no extra day, as chats have
   late: 60,           // the design's words in the log: erase_late for "a chat 60 hours after its end"
   accountLate: 696,   // the same sentence: "an account 24 hours before its day"
   linked: 25,         // ledger, F-T-052-906 and 940: a code naming an account holds it once its end is more than this ago
@@ -68,20 +70,23 @@ export class Model {
     if (!this.deleted.has(account)) this.deleted.set(account, this.v);
     for (const [id, p] of this.pairs) if (p.a === account || p.b === account) this.end(id);
   }
+  // Real seconds pass between the acts, so exactly on an hour both answers are right: the job MAY from it on, MUST after.
+  reached(at: number) { return this.v >= at - 1e-6; }
+  past(at: number) { return this.v > at + 1e-6; }
   endedFor(friendship: string, hours: number) {
     const ended = this.pairs.get(friendship)?.ended;
-    return ended !== undefined && this.v >= ended + hours;
+    return ended !== undefined && this.reached(ended + hours);
   }
   pairDue(friendship: string) {
-    return this.endedFor(friendship, H.erase) && this.pairs.get(friendship)!.ended! < this.line;
+    return this.endedFor(friendship, H.erase) && this.pairs.get(friendship)!.ended! <= this.line + 1e-6;
   }
   requestDue(id: string) {
     const made = this.requests.get(id);
-    return made !== undefined && made + H.request - H.erase < this.line && this.v >= made + H.request;
+    return made !== undefined && made + H.request - H.erase <= this.line + 1e-6 && this.reached(made + H.request);
   }
   profileDue(account: string) {
     const gone = this.deleted.get(account);
-    return gone !== undefined && Math.min(this.line + H.erase, this.v) >= gone + H.profile;
+    return gone !== undefined && Math.min(this.line + H.erase, this.v) >= gone + H.profile - 1e-6;
   }
   held(account: string) {
     return [...this.calls.values()].some((c) => (c.held || c.live)
@@ -107,10 +112,29 @@ export class Model {
     if (kind === "chat" || kind === "pair") return this.pairDue(row.friendship_id as string);
     if (kind === "call") return Boolean(call && !call.held && !call.live && this.pairDue(call.pair));
     if (kind === "request") return this.requestDue(row.id as string);
-    if (kind === "code") return this.v >= this.codes.get(row.code_hash as string)!.expires + H.small;
+    if (kind === "code") return this.reached(this.codes.get(row.code_hash as string)!.expires + H.small);
     // §5: the bare row "goes with the first deletion of the two".
     return kind === "bare" && this.pairDue(row.id as string)
       && [row.account_a, row.account_b].some((x) => next.get("accounts")!.get(x as string)!.profile_erased_at !== null);
+  }
+
+  // The accounts whose `used` this commit must leave at its mark: it erased their profile (§5.1) or a request (§5.4).
+  private marked(prev: Snap, next: Snap): string[] {
+    const requests = [...prev.get("friend_requests")!].filter(([key]) => !next.get("friend_requests")!.has(key))
+      .flatMap(([, r]) => [r.sender as string, r.recipient as string]);
+    return [...requests, ...[...next.get("accounts")!].filter(([key, row]) =>
+      row.profile_erased_at !== null && prev.get("accounts")!.get(key)!.profile_erased_at === null).map(([key]) => key)];
+  }
+  // The README's "Used", from what the account had before: a saved profile, a request sent, or one it got and accepted
+  // (never a held one) is "reached"; one it declined is "answered" unless the account is closed. Never lowered.
+  private mark(account: string, prev: Snap): string {
+    const marks = ["no", "answered", "reached"];
+    const row = prev.get("accounts")!.get(account)!;
+    const requests = [...prev.get("friend_requests")!.values()];
+    const got = (status: string) => requests.some((r) => r.recipient === account && !r.held && r.status === status);
+    const facts = row.profile_set || requests.some((r) => r.sender === account) || got("accepted") ? 2
+      : row.status !== "closed" && got("declined") ? 1 : 0;
+    return marks[Math.max(marks.indexOf(row.used as string), facts)]!;
   }
 
   private mayChange(table: string, column: string, before: Row, after: Row, prev: Snap, next: Snap): boolean {
@@ -123,17 +147,16 @@ export class Model {
     if (rule === "profiled") return before[column] === null && this.profileDue(id);
     if (rule === "finished") return before[column] === null && after.profile_erased_at !== null && this.profileDue(id)
       && this.left(id, next).length === 0;
-    // §5: "only ever raised", by the pass that deletes a request of theirs.
-    if (rule === "used") {
-      const order = ["no", "answered", "reached"];
-      return order.indexOf(value as string) > order.indexOf(before[column] as string)
-        && [...prev.get("friend_requests")!].some(([key, r]) => !next.get("friend_requests")!.has(key)
-          && (r.sender === id || r.recipient === id));
-    }
+    // §5: "only ever raised", to the mark its facts give, by a commit that takes some of those facts away.
+    if (rule === "used") return this.marked(prev, next).includes(id) && value === this.mark(id, prev);
+    // §4.2: the opener is emptied and the chat stamped by one statement, when no message is left.
     if (rule === "stamp") return before[column] === null && this.pairDue(id)
-      && ![...next.get("messages")!.values()].some((m) => m.friendship_id === id);
-    if (rule === "opener" || rule === "consent") return empty(value) && this.pairDue(id);
-    if (rule === "hash") return value === null && this.v >= this.deleted.get(after.account_id as string)! + H.small;
+      && ![...next.get("messages")!.values()].some((m) => m.friendship_id === id)
+      && [...verdicts.get(table)!.columns].every(([c, r]) => r !== "opener" || empty(after[c]));
+    if (rule === "opener") return empty(value) && this.pairDue(id)
+      && before.chat_erased_at === null && after.chat_erased_at !== null;
+    if (rule === "consent") return empty(value) && this.pairDue(id);
+    if (rule === "hash") return value === null && this.reached(this.deleted.get(after.account_id as string)! + H.small);
     if (rule === "line") return Date.parse(value as string) > Date.parse(before[column] as string)
       && Math.abs(Date.now() - H.erase * 3_600_000 - Date.parse(value as string)) < 300_000;
     return false;
@@ -146,22 +169,15 @@ export class Model {
         expect(prev.get(table)!.has(key), `${say()} written: a new row in ${table} ${key} ${JSON.stringify(row)}`).toBe(true);
       }
     }
+    for (const account of this.marked(prev, next)) {
+      expect(next.get("accounts")!.get(account)!.used, `${say()} used was not raised: ${account}`)
+        .toBe(this.mark(account, prev));
+    }
     for (const [table, rows] of prev) {
       for (const [key, before] of rows) {
         const after = next.get(table)!.get(key);
         if (!after) {
           expect(this.mayGo(table, before, next), `${say()} gone too early or must stay: ${table} ${key}`).toBe(true);
-          // §5.4 and the README, "Used": a request counts for its sender always, and for its recipient only when seen (not
-          // held) and accepted, or declined by an account that is not closed.
-          if (table === "friend_requests") {
-            const of = (who: unknown) => next.get("accounts")!.get(who as string)!;
-            const lost = `${say()} a request went and used was not raised`;
-            expect(of(before.sender).used, lost).toBe("reached");
-            if (!before.held && before.status === "accepted") expect(of(before.recipient).used, lost).toBe("reached");
-            if (!before.held && before.status === "declined" && of(before.recipient).status !== "closed") {
-              expect(of(before.recipient).used, lost).not.toBe("no");
-            }
-          }
           continue;
         }
         for (const column of Object.keys(before)) {
@@ -182,7 +198,11 @@ export class Model {
       if (strict) expect(late, `${say()} still there after its end: ${what}`).toBe(false);
       if (may) either.push(what);
     };
-    const over = (account: unknown) => this.v >= (this.deleted.get(account as string) ?? Infinity) + H.day30;
+    const over = (account: unknown) => this.past((this.deleted.get(account as string) ?? Infinity) + H.day30);
+    const late = (friendship: string) => {
+      const ended = this.pairs.get(friendship)?.ended;
+      return ended !== undefined && this.past(ended + H.promise);
+    };
     for (const [table, rows] of snap) {
       const kind = verdicts.get(table)!.row;
       for (const [key, row] of rows) {
@@ -191,25 +211,26 @@ export class Model {
         // §4, §5: may from hour 48 after the end, since the job does one step at a time; due at the promise, hour 72.
         if (kind === "chat" || kind === "pair") {
           const f = row.friendship_id as string;
-          must(this.endedFor(f, H.promise), this.pairDue(f), what);
+          must(late(f), this.pairDue(f), what);
         }
         if (kind === "call" && call && !call.held && !call.live) {
-          must(this.endedFor(call.pair, H.promise), this.pairDue(call.pair), what);
+          must(late(call.pair), this.pairDue(call.pair), what);
         }
         // §5.4: 16 days after it was made; §1: 24 h more.
         if (kind === "request") {
-          must(this.v >= this.requests.get(key)! + H.requestLate, this.requestDue(key), what);
+          must(this.past(this.requests.get(key)! + H.requestLate), this.requestDue(key), what);
         }
+        // §4: the small cleaning goes by the clock: gone after the first clean that succeeds after its day.
         if (kind === "code") {
           const { expires } = this.codes.get(key)!;
-          must(this.v >= expires + H.smallLate, this.v >= expires + H.small, what);
+          must(this.past(expires + H.small), this.reached(expires + H.small), what);
         }
         if (table === "account_erasures" && row.sign_in_hash !== null) {
           const asked = this.deleted.get(key)!;
-          must(this.v >= asked + H.smallLate, this.v >= asked + H.small, `${what}: the sign-in hash`);
+          must(this.past(asked + H.small), this.reached(asked + H.small), `${what}: the sign-in hash`);
         }
         if (table === "friendships") {
-          if (strict && this.endedFor(key, H.promise)) {
+          if (strict && late(key)) {
             const kept = [...verdicts.get(table)!.columns].filter(([c, rule]) =>
               (rule === "opener" || rule === "consent") && !empty(row[c])).map(([c]) => c);
             expect(kept, `${say()} not emptied by hour 72: ${what}`).toEqual([]);
@@ -285,20 +306,31 @@ export async function database(pool: Pool) {
     }
   }
 
-  /** `seen` is awaited after every COMMIT and after every statement that may write outside a transaction. */
-  function watched(of: Pool, seen: () => Promise<void>): Pool {
-    const reads = (text: string) => /^\s*SELECT\b/i.test(text) && !/\b(INSERT|UPDATE|DELETE)\b/i.test(text);
+  /** `seen` is awaited after every COMMIT and every statement outside a transaction, a SELECT too: a function it calls
+   *  can write. With a word it says that something went by that cannot be followed, and the test has to stop. */
+  function watched(of: Pool, seen: (blind?: string) => Promise<void>): Pool {
     const textOf = (q: unknown) => typeof q === "string" ? q : (q as { text: string }).text;
+    async function run<T>(text: string, query: () => Promise<T>, commits: boolean): Promise<T> {
+      const bare = text.replace(/'[^']*'|\$\$[\s\S]*?\$\$|--[^\n]*|\/\*[\s\S]*?\*\//g, "");
+      if (/;\s*\S/.test(bare)) await seen("the watcher cannot follow: several statements in one query");
+      try { return await query(); } catch (error) {
+        // An answer of the database has a code and means nothing was stored; a lost connection says nothing.
+        const code = (error as { code?: string }).code;
+        if (commits && (!code || code.startsWith("08"))) await seen("the watcher cannot follow: a commit's answer is lost");
+        throw error;
+      }
+    }
     const wrap = (db: PoolClient): PoolClient => {
       let open = false;
       return Object.create(db, {
         release: { value: (error?: Error) => db.release(error) },
         query: { writable: true, value: async (...args: [unknown, unknown[]?]) => {
           const text = textOf(args[0]);
-          const result = await db.query(...args as [string]);
+          const ends = /^\s*(COMMIT|ROLLBACK)\b/i.test(text);
+          const result = await run(text, () => db.query(...args as [string]), ends ? /^\s*COMMIT/i.test(text) : !open);
           if (/^\s*BEGIN\b/i.test(text)) open = true;
-          else if (/^\s*(COMMIT|ROLLBACK)\b/i.test(text)) { open = false; await seen(); }
-          else if (!open && !reads(text)) await seen();
+          else if (ends) open = false;
+          if (!open) await seen();
           return result;
         } },
       });
@@ -306,8 +338,8 @@ export async function database(pool: Pool) {
     return Object.create(of, {
       connect: { value: async () => wrap(await of.connect()) },
       query: { value: async (...args: [unknown, unknown[]?]) => {
-        const result = await of.query(...args as [string]);
-        if (!reads(textOf(args[0]))) await seen();
+        const result = await run(textOf(args[0]), () => of.query(...args as [string]), true);
+        await seen();
         return result;
       } },
     }) as Pool;
