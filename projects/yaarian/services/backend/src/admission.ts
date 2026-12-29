@@ -3,6 +3,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { FastifyInstance, FastifyReply } from "fastify";
 
 import { budgetExpired, deadlineAfter, remainingMs, type Deadline } from "./auth/deadline.js";
+import type { Session } from "./auth/session-lookup.js";
+import { SignInLine } from "./auth/sign-in-line.js";
 import { POOL_CHECKOUT_TIMEOUT_MS, type AppPools, type Db } from "./db.js";
 
 type Release = () => void;
@@ -64,6 +66,7 @@ export class Admission {
 interface RequestScope {
   pools: AppPools;
   admission: Admission;
+  line: SignInLine;
   signal: AbortSignal;
   slot?: Promise<Release>;
   finished?: boolean;
@@ -78,12 +81,14 @@ export const requestSignal = (): AbortSignal => requests.getStore()?.signal ?? n
 // A disconnected request stops waiting for admission. An admitted handler owns its slot until its work settles.
 export function registerAdmission(app: FastifyInstance, pools: AppPools, slots: number) {
   const admission = new Admission(slots);
+  // One connection of the sign-in pool is left for the revocation listener.
+  const line = new SignInLine(Math.max(1, (pools.preAuth.options.max ?? 1) - 1));
   const around = async <T>(reply: FastifyReply, run: () => T | Promise<T>): Promise<T> => {
     const abort = new AbortController();
     const close = () => abort.abort();
     reply.raw.once("close", close);
     if (reply.raw.destroyed) close();
-    const scope: RequestScope = { pools, admission, signal: abort.signal };
+    const scope: RequestScope = { pools, admission, line, signal: abort.signal };
     try {
       return await requests.run(scope, run);
     } finally {
@@ -108,12 +113,13 @@ export function registerAdmission(app: FastifyInstance, pools: AppPools, slots: 
 
 export type AdmissionScope = ReturnType<typeof registerAdmission>;
 
-export async function admitAuthenticated<T extends { accountId: string }>(db: Db, deadline: Deadline | undefined,
-  lookup: (db: Db, signal?: AbortSignal) => Promise<T>): Promise<T> {
+export async function admitAuthenticated<T extends Pick<Session, "accountId" | "status">>(db: Db,
+  deadline: Deadline | undefined, keyHash: string, lookup: (db: Db, signal?: AbortSignal) => Promise<T>): Promise<T> {
   const scope = requests.getStore();
   if (!scope || scope.finished || (db !== scope.pools.foreground && db !== scope.pools.preAuth)) return lookup(db);
   if (scope.signal.aborted) throw budgetExpired();
-  const session = await lookup(scope.pools.preAuth, scope.signal);
+  const session = await scope.line.run(keyHash, scope.signal, deadline,
+    () => lookup(scope.pools.preAuth, scope.signal));
   scope.slot ??= scope.admission.acquire(session.accountId, scope.signal,
     deadline ?? deadlineAfter(POOL_CHECKOUT_TIMEOUT_MS));
   await scope.slot;

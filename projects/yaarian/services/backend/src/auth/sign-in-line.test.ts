@@ -25,7 +25,6 @@ function gate() {
   return { opened: new Promise<void>((resolve) => { open = resolve; }), open: () => open() };
 }
 const active = async () => ({ status: "active" as const });
-const unauthorized = { status: 401 };
 
 // The class alone: one running place unless said otherwise. `hold` keeps that place until it is called.
 function lineOf(numbers: Partial<typeof SIGN_IN_LINE> = {}, running = 1) {

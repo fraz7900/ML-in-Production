@@ -142,6 +142,9 @@ function limitConnections(app: FastifyInstance, upgradeLimitMs: number): void {
     // `injectWS` has no real connection.
     socket.setTimeout?.(upgradeLimitMs, () => socket.destroy());
     if (latest.get(socket)?.writableFinished === false) socket.destroy();
+    // Until the upgrade is answered, a phone that ends has left: it gives up its sign-in (F-T-056-690).
+    const written = socket.bytesWritten;
+    socket.once("end", () => { if (socket.bytesWritten === written) socket.destroy(); });
   });
   // The first `preClose` hook, ahead of the plugin's, which would leave ours as the only `upgrade` listener.
   app.addHook("preClose", async () => {
