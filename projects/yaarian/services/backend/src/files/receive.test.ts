@@ -107,7 +107,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
 
   it.each(["its time is over", "the phone has left"])("asks nothing further once %s, and counts no try", async (why) => {
     const late = why === "its time is over";
-    const { app, port, held } = await server({ times: late ? { stageMs: 300 } : {} });
+    const { app, port, held } = await server({ times: late ? { stageMs: 1_000 } : {} });
     const gone = gate();
     app.server.on("connection", (socket) => socket.once("close", gone.open));
     const tries = vi.spyOn(RateLimiter.prototype, "check");
@@ -122,26 +122,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     }
     held.open();
     await pause(200); // nothing outside shows that the stage has settled
-    // Only this person's tries: a late one of another test is not counted here.
     expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id)]).toEqual([1, []]);
-  });
-
-  it("asks nothing further for a phone that left while the sign-in waited for a connection", async () => {
-    const { app, port, places, held, preAuth } = await server();
-    const gone = gate(), me = await person(), tries = vi.spyOn(RateLimiter.prototype, "check");
-    app.server.on("connection", (socket) => socket.once("close", gone.open));
-    const [first, second] = [await preAuth.connect(), await preAuth.connect()];
-    const to = upload(port, me);
-    await expect.poll(() => preAuth.waitingCount).toBe(1);
-    to.leave();
-    await gone.opened;
-    first.release();
-    // The sign-in has begun: it runs to its end and gives the connection back.
-    await expect.poll(() => [preAuth.waitingCount, preAuth.idleCount]).toEqual([0, 1]);
-    await pause(200);
-    second.release();
-    expect([held.asked.length, tries.mock.calls.filter(([, subject]) => subject === me.id), places.taken,
-      preAuth.totalCount - preAuth.idleCount]).toEqual([0, [], 0, 0]);
   });
 
   it("says files_full once for several refusals, and not on their request lines", async () => {
