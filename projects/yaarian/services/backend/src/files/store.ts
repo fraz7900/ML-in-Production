@@ -90,7 +90,8 @@ async function save(db: PoolClient, { kind, target, key, bytes, digest }: Taken,
 
   // The same keys, in the same order and mode, as for a message on its way: `keyedActiveFriendship` (friends.ts).
   const named = others(await kind.parties(db, owner, target), owner);
-  await lockPairKeys(db, [owner, ...named], "shared");
+  // More than one other is refused below, so no key of theirs is taken: a refused save must not wait for them.
+  await lockPairKeys(db, named.length > 1 ? [owner] : [owner, ...named], "shared");
 
   // The decision: everything is read anew under the keys.
   const session = await lookupSession(db, tokenHash);
