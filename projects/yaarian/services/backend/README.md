@@ -122,7 +122,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
 | `ERASING` | staging | `off` in development | `off`, `chats` or `all` (`all` is refused until part 2 exists) | `erasing_setting_required`, `erasing_all_not_built`, `startup_failed` |
 | `FILES` | optional | `off` | `off` or `on`. The file store is not built: leave it `off`, the server does not start with `on`. `on` needs three more database connections | `files_limit_setting_required`, `files_not_built`, `startup_failed` |
-| `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off` | `files_limit_setting_required`, `startup_failed` |
+| `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off`. One line of accounts may hold only 2 % of it, so a very small total refuses every ordinary file (with `1`: every file over 20,971 bytes) | `files_limit_setting_required`, `startup_failed` |
 | `FILES_MAX_EVIDENCE_MB` | with `FILES=on` | none | as `FILES_MAX_TOTAL_MB` | `files_limit_setting_required`, `startup_failed` |
 | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
 | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
