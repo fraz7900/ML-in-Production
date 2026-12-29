@@ -429,7 +429,6 @@ describe.skipIf(skipDbTests)("T-056 A6: smaller gaps (requires compose)", () => 
 
 describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that leaves (requires compose)", () => {
   useReceiveSuite();
-  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   // The server's side of the next connection.
   const lineOf = (app: Awaited<ReturnType<typeof server>>["app"]) => {
     const state = { socket: undefined as Socket | undefined };
@@ -450,6 +449,16 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
     go.open();
     await expect.poll(() => places.taken).toBe(0);
     expect((await stored()).files).toBe(1);
+  });
+
+  it("counts its time from the stage, not from the body", async () => {
+    const { port, held } = await server({ times: { totalMs: 500, stageMs: 3_000 } });
+    held.state.hold = /profile_set/;
+    const started = performance.now();
+    const to = upload(port, await person());
+    await held.reached;
+    expect(await to.closed - started).toBeLessThan(1_500);
+    held.open();
   });
 
   it("cuts a request whose answer waits behind an answer that is not read", async () => {
