@@ -85,6 +85,7 @@ function lend(client: PoolClient) {
 
 // For a new file only. "The line" is this account, or all accounts of its line, closed ones included. `today` has
 // this save in it already; the sizes do not have it yet. Says whether the store is nearly full with it.
+// The sums are numbers of JavaScript: times 100, they are exact to the byte up to about 85 million MB.
 async function withinLimits(db: PoolClient, { kind, key, bytes }: Taken, owner: string, day: string,
   { total, warn }: Room) {
   const { there, today, line, stored } = (await one<{ there: boolean; today: number; line: number; stored: number }>(db, `
@@ -241,7 +242,10 @@ export function createFileStore({ pool, kinds: given = KINDS, maxTotalMb, warn }
         const { id, nearlyFull } = await transact({ connect: async () => loan.lent } as unknown as Pool,
           (db) => save(db, taken, session, again, room).catch(plain), { transactionTimeoutMs: ms });
         // Only now: a save that is rolled back says nothing.
-        if (nearlyFull) room.warn("files_nearly_full");
+        if (nearlyFull) {
+          // The file is saved: a word that cannot be said must not turn that into a failure.
+          try { room.warn("files_nearly_full"); } catch { /* the log is what failed, so nothing can say it */ }
+        }
         return id;
       };
       // One end for all of it, also for what no statement's time limit sees: a wait for a connection or in a kind.
