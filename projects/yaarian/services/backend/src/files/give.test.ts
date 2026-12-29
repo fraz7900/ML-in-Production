@@ -163,6 +163,20 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     for (const id of refused) expect(shown(await ask(viewer, id)), id).toEqual(first);
   });
 
+  it("answers an id of any length or form as a missing file, and counts it", async () => {
+    const me = await person();
+    const key = `${suite.redisPrefix}:limit:fileQuestions:${createHash("sha256").update(me.id).digest("hex")}`;
+    const missing = shown(await ask(me, newOpaqueId("fil")));
+    const wrong = ["x".repeat(100), "x".repeat(101), "x".repeat(300), `${newOpaqueId("fil")}/x`, ""];
+    for (const [i, id] of wrong.entries()) {
+      expect(shown(await ask(me, id)), id).toEqual(missing);
+      expect(await redis.get(key), id).toBe(String(i + 2));
+      expect((await ask(undefined, id)).status, id).toBe(401);
+    }
+    await redis.set(key, 1_000);
+    for (const id of wrong) expect(await status(me, id), id).toBe(429);
+  });
+
   it("refuses a sign-in as every route does", async () => {
     const me = await person(), id = await file(me);
     expect(await status((await person("suspended")), id)).toBe(403);
@@ -191,6 +205,13 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     const id = await file(me, [me, friend, stranger]);
     const counts = (who: Person) => Promise.all(["fileQuestions", "filesStranger", "filesFriend"]
       .map((name) => redis.get(key(name, who))));
+    // A counter of downloads lasts an hour from its first one.
+    const [owner, reader] = [await person(), await person()], seen = await file(owner, [owner, reader]);
+    for (const [name, who] of [["filesFriend", owner], ["filesStranger", reader]] as const) {
+      expect(await status(who, seen)).toBe(200);
+      const ttl = await redis.ttl(key(name, who));
+      expect(ttl > 3_500 && ttl <= 3_600, name).toBe(true);
+    }
     expect(await status(stranger, newOpaqueId("fil"))).toBe(404);
     expect(await status(stranger, "x")).toBe(404);
     expect(await counts(stranger)).toEqual(["2", null, null]);
