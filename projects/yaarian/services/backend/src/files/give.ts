@@ -104,13 +104,15 @@ export function registerFileGive(app: FastifyInstance, { pool, rate }: Services,
     }
   }
 
-  app.get("/v1/files/:fileId", {
+  // A wildcard, because the router answers a named part over 100 letters itself, before the sign-in and the count.
+  // (A broken percent sign stays the framework's 400: that is a broken address, not an id.)
+  app.get("/v1/files/*", {
     // Signed in here, so that the account's slot among chat's connections is free again before anything waits.
     onRequest: async (request, reply) => { viewers.set(request, await admit(reply, () => viewer(pool, request))); },
   }, async (request, reply) => {
     const account = viewers.get(request)!;
     await rate.check("fileQuestions", account);
-    const id = FileId.safeParse((request.params as { fileId: string }).fileId);
+    const id = FileId.safeParse((request.params as { "*": string })["*"]);
     if (!id.success) throw new HttpError(404, "not_found");
     const over = answerOver(request, reply.raw);
     const free = await place(account, over);
