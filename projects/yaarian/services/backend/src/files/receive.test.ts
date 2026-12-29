@@ -1,0 +1,93 @@
+// T-056 A6: taking a file in. No route of the server uses the receiver yet: these tests bring their own.
+import { MAX_FILE_BYTES } from "@yaarian/shared";
+import { describe, expect, it } from "vitest";
+
+import { person, picture, server, upload, useReceiveSuite, type Sent } from "./test-receive.js";
+import { loose, stored, suite } from "./test-store.js";
+import { skipDbTests } from "../test-db.js";
+
+const BODY = Buffer.alloc(10, 1);
+const answerOf = async (to: ReturnType<typeof upload>) => {
+  const { status, body } = await to.answer();
+  return status === 200 ? "200" : `${status} ${body.error}`;
+};
+// Files that lie in the store already, of exactly this many bytes in all.
+async function fill(bytes: number) {
+  const { id } = await person();
+  for (let n = 0; bytes > 0; n++, bytes -= MAX_FILE_BYTES) {
+    await suite.pool.query(`WITH f AS (INSERT INTO files (id, owner_id, kind, upload_key, digest, size)
+        VALUES ($1 || $3, $1, 'trial', $3, 'd', $2) RETURNING id, size)
+      INSERT INTO file_bytes SELECT id, convert_to(repeat('x', size), 'UTF8') FROM f`,
+    [id, Math.min(bytes, MAX_FILE_BYTES), `filled${n}`]);
+  }
+}
+// A store of 1 MB. One line's share of it is small, so only the cases about a full store use it.
+const SMALL = { FILES_MAX_TOTAL_MB: 1 };
+
+describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires compose)", () => {
+  useReceiveSuite();
+
+  const NO_LENGTH = { "content-length": undefined };
+  it.each<[string, Sent, string]>([
+    ["another type", { headers: { "content-type": "image/png" } }, "415 bad_request"],
+    ["a type with a parameter", { headers: { "content-type": "image/jpeg; q=1" } }, "415 bad_request"],
+    ["no type", { headers: { "content-type": undefined } }, "415 bad_request"],
+    ["no length", { headers: NO_LENGTH }, "411 bad_request"],
+    ["chunks", { headers: { ...NO_LENGTH, "transfer-encoding": "chunked" } }, "411 bad_request"],
+    ["one byte too many", { length: 100_001 }, "413 bad_request"],
+    ["no byte", { headers: { "content-length": "0" } }, "400 invalid_request"],
+    ["no key", { headers: { "yaarian-upload-key": undefined } }, "400 invalid_request"],
+    ["a wrong key", { headers: { "yaarian-upload-key": "short" } }, "400 invalid_request"],
+    // Two faults: the earlier row answers.
+    ["a wrong type and no sign-in", { headers: { "content-type": "a/b", authorization: undefined } }, "415 bad_request"],
+    ["no length and no sign-in", { headers: { ...NO_LENGTH, authorization: undefined } }, "411 bad_request"],
+    ["too long and no sign-in", { length: 100_001, headers: { authorization: undefined } }, "413 bad_request"],
+    ["a wrong key and no sign-in", { headers: { "yaarian-upload-key": "x", authorization: undefined } }, "400 invalid_request"],
+    ["no sign-in", { headers: { authorization: undefined } }, "401 unauthorized"],
+  ])("refuses %s without its body", async (_name, sent, expected) => {
+    const { port, places } = await server();
+    const to = upload(port, await person(), sent);
+    expect(await answerOf(to)).toBe(expected);
+    expect(places.taken).toBe(0);
+  });
+
+  it("takes a file of exactly the kind's size, and holds the common limit whatever the kind says", async () => {
+    const me = await person();
+    const exact = await server();
+    expect(await answerOf(upload(exact.port, me, { body: Buffer.alloc(100_000, 1) }))).toBe("200");
+    const wide = await server({ kind: { ...picture, maxBytes: 10_000_000 } });
+    expect(await answerOf(upload(wide.port, me, { length: MAX_FILE_BYTES + 1 }))).toBe("413 bad_request");
+    expect([exact.places.taken, (await stored()).files]).toEqual([0, 1]);
+  });
+
+  it("asks after the sign-in: suspended, profile, tries, store, place, in this order", async () => {
+    const { port, places } = await server({ config: SMALL });
+    await fill(1_000_000);
+    const [barred, bare, me] = [await person({ status: "suspended", profile: false }), await person({ profile: false }),
+      await person()];
+    expect(await answerOf(upload(port, barred))).toBe("403 suspended");
+    for (let n = 0; n < 11; n++) expect(await answerOf(upload(port, bare))).toBe("409 conflict");
+    for (let n = 0; n < 10; n++) expect(await answerOf(upload(port, me))).toBe("503 files_full");
+    expect(await answerOf(upload(port, me))).toBe("429 rate_limited");
+    for (const who of ["a", "b", "c", "d"]) places.take(who);
+    expect(await answerOf(upload(port, await person()))).toBe("503 files_full");
+  });
+
+  it("does not start without a total, or with a kind that names no type", async () => {
+    await expect(server({ config: { FILES_MAX_TOTAL_MB: undefined } })).rejects.toThrow("the total for files is wrong");
+    const wrong = [[], ["JPEG"], ["image/jpeg; q=1"]].map((types) => ({ ...picture, types }));
+    for (const kind of [{ ...loose, name: "trial" }, ...wrong]) {
+      await expect(server({ kind })).rejects.toThrow("a kind of file is wrong");
+    }
+  });
+
+  it("frees the place after a throw", async () => {
+    let fail = true;
+    const { port, places } = await server({ kind: { ...picture,
+      use: async () => { if (fail) { fail = false; throw new Error("no"); } } } });
+    const me = await person();
+    expect(await answerOf(upload(port, me, { body: BODY }))).toBe("503 internal");
+    expect(places.taken).toBe(0);
+    expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
+  });
+});

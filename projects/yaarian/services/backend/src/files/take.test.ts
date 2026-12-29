@@ -139,7 +139,7 @@ describe("T-056 A3: take", () => {
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
   });
 
-  it("is imported by nothing but tests until A6", () => {
+  it("is imported by nothing but tests and the app's start", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
     const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
       .importedFiles.some(({ fileName }) => fileName.startsWith(".")
@@ -148,6 +148,6 @@ describe("T-056 A3: take", () => {
       .filter((file) => !file.startsWith("files/"));
     // The controls: the list is the server's sources, and the check does see an import of the store.
     expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
-    expect(outside.filter(usesStore)).toEqual([]);
+    expect(outside.filter(usesStore)).toEqual(["app.ts"]);
   });
 });
