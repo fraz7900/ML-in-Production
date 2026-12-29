@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "119bb20d7e107bce28769a7f32d939a5ef993bf2",
+  "base": "669d9028b001cd74e4160dcbeafe01b1a8146cf4",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0a77e1d3-76bc-447e-bedb-4a49fe3fd644"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-29T04:19:01.292082+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-550",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 132,
+      "title": "Parenthesized access to node:module.createRequire passes the import guard",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the label control. Unwrap transparent expressions and cover assignment patterns, reflection and key references. Conservatively flag unresolved uses of the literal."
+    },
+    {
+      "id": "F-T-056-551",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-off.test.ts",
+      "line": 54,
+      "title": "Forcing consent V3 loses the default files-off route check",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the app with V3 off and run the route probe again with V3 on. Isolate route and pool observations per app and close both."
+    },
+    {
+      "id": "F-T-056-552",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 400,
+      "title": "The throwing-warning test accepts an unrelated ID",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Compare the returned ID with the saved row for that owner and key."
+    },
+    {
+      "id": "F-T-056-553",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+      "line": 192,
+      "title": "Maintenance startup failure leaves the app's pool open",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "On ready rejection, await app.close() before restoring the spy, preserving the startup error."
+    },
+    {
+      "id": "F-T-056-554",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 131,
+      "title": "The retry checkout can issue SQL before refusal without failing its test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Count queries on the second client too. Require zero at 499 ms and at least one at 500 ms."
+    }
+  ]
+}
