@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED noStartCheck
+ ❯ src/files/give.test.ts (16 tests | 1 failed) 16329ms
+   ❯ T-056 A7: giving a file out (requires compose) (16)
+     × does not start with a wrong name or type of a kind, without a rule, or with a name twice 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > does not start with a wrong name or type of a kind, without a rule, or with a name twice
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/files/give.test.ts:325:67
+    323|     for (const wrong of [{ name: "a' THEN true --" }, { type: undefine…
+    324|       { read: undefined }, { read: () => "" }]) {
+    325|       expect(() => build([{ ...trial, ...wrong } as ServedKind])).toTh…
+       |                                                                   ^
+    326|     }
+    327|     expect(() => build([trial, trial])).toThrow("a kind of file is wro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  22:07:47
+   Duration  17.61s (tests 93%, transform 4%, import 2%)
+

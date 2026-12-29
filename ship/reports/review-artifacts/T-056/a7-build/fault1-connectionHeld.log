@@ -1,0 +1,177 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED connectionHeld
+ ❯ src/files/give.test.ts (8 tests | 7 failed) 20704ms
+   ❯ T-056 A7: giving a file out (requires compose) (8)
+     × gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers 2597ms
+     × answers every refusal of a file with the same bytes and headers 2519ms
+     × lets nothing through that a mark or the rule refuses between the question and the statement 1008ms
+     × counts every question first, then by who asks, and a refused one only in the first count 2513ms
+     × holds a place while the statement runs, also when the phone has gone, and frees only its own 1006ms
+     × gives the connection of the database back before the bytes go out 1015ms
+     × ends an answer without a file too, also one that waits behind another route's 1012ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers
+AssertionError: expected { status: 503, …(2) } to match object { status: 404 }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": 404,
++   "status": 503,
+  }
+
+ ❯ src/files/give.test.ts:146:82
+    144|     // Refused by the rule, also as the owner and as a friend.
+    145|     const theirs = await file(me, []);
+    146|     for (const who of [me, friend, other]) expect(shown(await ask(who,…
+       |                                                                                  ^
+    147|   });
+    148|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > answers every refusal of a file with the same bytes and headers
+AssertionError: expected { status: 503, …(2) } to match object { status: 404, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"not_found\"}",
+-   "status": 404,
++   "body": "{\"error\":\"internal\"}",
++   "status": 503,
+  }
+
+ ❯ src/files/give.test.ts:162:19
+    160|       await marked("taken_down_at")];
+    161|     const first = shown(await ask(viewer, refused[0]!));
+    162|     expect(first).toMatchObject({ status: 404, body: NOT_FOUND });
+       |                   ^
+    163|     for (const id of refused) expect(shown(await ask(viewer, id)), id)…
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets nothing through that a mark or the rule refuses between the question and the statement
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/give.test.ts:178:43
+    176|       "UPDATE accounts SET status = 'suspended' WHERE id = (SELECT vie…
+    177|       const id = await file(me, [viewer]), held = hold("before"), answ…
+    178|       await expect.poll(() => held.asked).toBe(1);
+       |                                           ^
+    179|       await db(change, [id]);
+    180|       held.go();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:178:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > counts every question first, then by who asks, and a refused one only in the first count
+AssertionError: expected 503 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 503
+
+ ❯ src/files/give.test.ts:194:56
+    192|     const counts = (who: Person) => Promise.all(["fileQuestions", "fil…
+    193|       .map((name) => redis.get(key(name, who))));
+    194|     expect(await status(stranger, newOpaqueId("fil"))).toBe(404);
+       |                                                        ^
+    195|     expect(await status(stranger, "x")).toBe(404);
+    196|     expect(await counts(stranger)).toEqual(["2", null, null]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > holds a place while the statement runs, also when the phone has gone, and frees only its own
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:221:41
+    219|     const held = hold();
+    220|     const first = open(me, id), second = open(me, id);
+    221|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    222|     // One that leaves while it waits frees nothing.
+    223|     const waiting = open(me, id);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:221:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the connection of the database back before the bytes go out
+AssertionError: expected [ true, 3, 4 ] to deeply equal [ true, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   0,
+-   0,
++   3,
++   4,
+  ]
+
+ ❯ src/files/give.test.ts:242:92
+    240|     const socket = deaf(...Array<[Person, string]>(12).fill([me, `file…
+    241|     await new Promise((resolve) => setTimeout(resolve, 1_000));
+    242|     expect([files.totalCount > 0, files.totalCount - files.idleCount, …
+       |                                                                                            ^
+    243|     socket.destroy();
+    244|     await bothPlacesFree(me, id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > ends an answer without a file too, also one that waits behind another route's
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:258:61
+    256|     const socket = deaf([other, "discovery"], [me, missing], [me, miss…
+    257|     try {
+    258|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+       |                                                             ^
+    259|       expect(await status(me, id)).toBe(503); // the two 404s hold bot…
+    260|       socket.resume();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:258:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 1 passed (8)
+   Start at  21:46:04
+   Duration  21.62s (tests 96%, transform 3%, import 1%)
+

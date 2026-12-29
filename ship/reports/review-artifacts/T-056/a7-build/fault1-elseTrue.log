@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED elseTrue
+ ❯ src/files/give.test.ts (8 tests | 1 failed) 6472ms
+   ❯ T-056 A7: giving a file out (requires compose) (8)
+     × answers every refusal of a file with the same bytes and headers 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > answers every refusal of a file with the same bytes and headers
+AssertionError: fil_-5nyaEBS3TOg3y7HAlbqW2uB: expected { status: 200, body: 'x', …(1) } to deeply equal { status: 404, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"not_found\"}",
++   "body": "x",
+    "headers": [
++     [
++       "x-content-type-options",
++       "nosniff",
++     ],
++     [
++       "cache-control",
++       "private, no-store",
++     ],
++     [
++       "content-security-policy",
++       "sandbox; default-src 'none'",
++     ],
++     [
++       "cross-origin-resource-policy",
++       "same-origin",
++     ],
+      [
++       "content-disposition",
++       "attachment",
++     ],
++     [
+        "content-type",
+-       "application/json; charset=utf-8",
++       "application/octet-stream",
+      ],
+      [
+        "vary",
+        "Client-Version",
+      ],
+      [
+-       "cache-control",
+-       "no-store",
+-     ],
+-     [
+        "content-length",
+-       "21",
++       "1",
+      ],
+    ],
+-   "status": 404,
++   "status": 200,
+  }
+
+ ❯ src/files/give.test.ts:163:72
+    161|     const first = shown(await ask(viewer, refused[0]!));
+    162|     expect(first).toMatchObject({ status: 404, body: NOT_FOUND });
+    163|     for (const id of refused) expect(shown(await ask(viewer, id)), id)…
+       |                                                                        ^
+    164|   });
+    165|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:45:11
+   Duration  8.19s (tests 80%, transform 15%, import 5%)
+

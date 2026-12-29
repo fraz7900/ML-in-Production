@@ -1,0 +1,330 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/take.test.ts (12 tests | 1 failed) 168ms
+   ❯ T-056 A3: take (12)
+     × is imported by nothing but tests and the named files 25ms
+ ❯ src/files/give.test.ts (14 tests | 13 failed) 10906ms
+   ❯ T-056 A7: giving a file out (requires compose) (14)
+     × does not start with a kind that has no rule or no type 7ms
+     × gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers 33ms
+     × refuses a sign-in as every route does 5ms
+     × lets nothing through that a mark or the rule refuses between the question and the statement 1008ms
+     × reads no byte of a refused file 21ms
+     × counts every question first, then by who asks, and a refused one only in the first count 16ms
+     × has two places for a person: the third waits and then goes, or is told 503 after 2 s 1004ms
+     × has 16 places on the server: the 17th waits 5026ms
+     × holds a place while the statement runs, also when the phone has gone, and frees only its own 1007ms
+     × frees the place of an answer that waits behind another on a connection that goes 1005ms
+     × gives the connection of the database back before the bytes go out 1018ms
+     × gives an answer 3 s and its size at 20 kB/s 19ms
+     × says nothing of the database's error 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > does not start with a kind that has no rule or no type
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/files/give.test.ts:133:67
+    131|     for (const wrong of [{ read: undefined }, { read: () => "" }, { ty…
+    132|       { name: "a' THEN true --" }]) {
+    133|       expect(() => build([{ ...trial, ...wrong } as ServedKind])).toTh…
+       |                                                                   ^
+    134|     }
+    135|     expect(() => build([trial, trial])).toThrow("a kind of file is wro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the file to the owner, a friend and a stranger whom the rule lets through, with fixed headers
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 200, 'PRIVATE-BYTES' ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   "PRIVATE-BYTES",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/files/give.test.ts:145:41
+    143|     for (const who of [me, friend, stranger]) {
+    144|       const { status, headers, body } = await ask(who, id);
+    145|       expect([status, body.toString()]).toEqual([200, "PRIVATE-BYTES"]…
+       |                                         ^
+    146|       expect(headers).toMatchObject({ "content-type": "image/jpeg", "c…
+    147|         "x-content-type-options": "nosniff", "cache-control": "private…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > refuses a sign-in as every route does
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ src/files/give.test.ts:176:59
+    174|   it("refuses a sign-in as every route does", async () => {
+    175|     const me = await person(), id = await file(me);
+    176|     expect(await status((await person("suspended")), id)).toBe(403);
+       |                                                           ^
+    177|     expect(await status((await person("closed")), id)).toBe(401);
+    178|     expect((await ask(undefined, id)).status).toBe(401);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets nothing through that a mark or the rule refuses between the question and the statement
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/give.test.ts:185:43
+    183|     for (const change of ["UPDATE files SET taken_down_at = now() WHER…
+    184|       const id = await file(me, [viewer]), held = hold("before"), answ…
+    185|       await expect.poll(() => held.asked).toBe(1);
+       |                                           ^
+    186|       await db(change, [id]);
+    187|       held.go();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:185:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > reads no byte of a refused file
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ src/files/give.test.ts:199:43
+    197|     const unknown = await file(me, [viewer], bytes, "other");
+    198|     const sent = vi.spyOn(files, "query");
+    199|     expect(await status(viewer, allowed)).toBe(200);
+       |                                           ^
+    200|     const statement = (sent.mock.calls[0] as unknown[])[0] as string;
+    201|     expect(statement).toContain("ELSE false");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > counts every question first, then by who asks, and a refused one only in the first count
+AssertionError: expected [ null, null, null ] to deeply equal [ '2', null, null ]
+
+- Expected
++ Received
+
+  [
+-   "2",
++   null,
+    null,
+    null,
+  ]
+
+ ❯ src/files/give.test.ts:230:36
+    228|     expect(await status(stranger, newOpaqueId("fil"))).toBe(404);
+    229|     expect(await status(stranger, "x")).toBe(404);
+    230|     expect(await counts(stranger)).toEqual(["2", null, null]);
+       |                                    ^
+    231|     // 100 for a stranger, 600 for one's own files and a friend's toge…
+    232|     await redis.set(key("filesStranger", stranger), 99);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > has two places for a person: the third waits and then goes, or is told 503 after 2 s
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:255:41
+    253|     let held = hold();
+    254|     const two = [ask(me, id), ask(me, id)];
+    255|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    256|     const third = ask(me, id);
+    257|     await pause();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:255:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > has 16 places on the server: the 17th waits
+AssertionError: expected +0 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 0
+
+ ❯ src/files/give.test.ts:279:61
+    277|     const held = hold();
+    278|     const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, i…
+    279|     await expect.poll(() => held.asked, { timeout: 5_000 }).toBe(16);
+       |                                                             ^
+    280|     const next = ask(people[8]!, ids[8]!);
+    281|     await pause();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:279:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > holds a place while the statement runs, also when the phone has gone, and frees only its own
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:291:41
+    289|     const held = hold();
+    290|     const first = open(me, id), second = open(me, id);
+    291|     await expect.poll(() => held.asked).toBe(2);
+       |                                         ^
+    292|     // One that leaves while it waits frees nothing.
+    293|     const waiting = open(me, id);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:291:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > frees the place of an answer that waits behind another on a connection that goes
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/files/give.test.ts:319:36
+    317|     }) as never);
+    318|     const socket = deaf(me, id, id);
+    319|     await expect.poll(() => asked).toBe(2);
+       |                                    ^
+    320|     await pause();
+    321|     socket.destroy();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:319:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives the connection of the database back before the bytes go out
+AssertionError: expected [ false, +0, +0 ] to deeply equal [ true, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    0,
+    0,
+  ]
+
+ ❯ src/files/give.test.ts:332:92
+    330|     const socket = deaf(me, ...Array<string>(12).fill(id));
+    331|     await new Promise((resolve) => setTimeout(resolve, 1_000));
+    332|     expect([files.totalCount > 0, files.totalCount - files.idleCount, …
+       |                                                                                            ^
+    333|     socket.destroy();
+    334|     await bothPlacesFree(me, id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > gives an answer 3 s and its size at 20 kB/s
+AssertionError: expected 21 to be 409600 // Object.is equality
+
+- Expected
++ Received
+
+- 409600
++ 21
+
+ ❯ src/files/give.test.ts:340:45
+    338|     const me = await person(), id = await file(me, [me], randomBytes(L…
+    339|     const timers = vi.spyOn(globalThis, "setTimeout");
+    340|     expect((await ask(me, id)).body.length).toBe(LARGEST);
+       |                                             ^
+    341|     expect(timers.mock.calls.map((call) => call[1])).toContain(3_000 +…
+    342|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > says nothing of the database's error
+AssertionError: expected { Object (status, headers, ...) } to match object { status: 503, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "body": "{\"error\":\"internal\"}",
+-   "status": 503,
++   "body": "{\"error\":\"not_found\"}",
++   "status": 404,
+  }
+
+ ❯ src/files/give.test.ts:348:38
+    346|     vi.spyOn(files, "query").mockRejectedValue(new Error(`PRIVATE ${id…
+    347|     logs.length = 0;
+    348|     expect(shown(await ask(me, id))).toMatchObject({ status: 503, body…
+       |                                      ^
+    349|     await expect.poll(() => logs.join("")).toContain("/v1/files/:fileI…
+    350|     expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/files/take.test.ts > T-056 A3: take > is imported by nothing but tests and the named files
+AssertionError: expected [] to deeply equal [ 'app.ts' ]
+
+- Expected
++ Received
+
+- [
+-   "app.ts",
+- ]
++ []
+
+ ❯ src/files/take.test.ts:152:39
+    150|     expect([outside.includes("app.ts"), usesStore("files/take.test.ts"…
+    151|     // The route that gives a file out (A7).
+    152|     expect(outside.filter(usesStore)).toEqual(["app.ts"]);
+       |                                       ^
+    153|   });
+    154| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  14 failed | 12 passed (26)
+   Start at  21:28:08
+   Duration  11.80s (tests 90%, import 6%, transform 4%)
+

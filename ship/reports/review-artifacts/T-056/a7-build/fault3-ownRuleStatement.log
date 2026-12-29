@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED ownRuleStatement
+ ❯ src/files/give.test.ts (16 tests | 3 failed) 16436ms
+   ❯ T-056 A7: giving a file out (requires compose) (16)
+     × reads no byte of a refused file 56ms
+     × lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing 1020ms
+     × frees the places of answers queued on a connection that goes, with one listener on it 1313ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > reads no byte of a refused file
+AssertionError: expected "query" to be called 1 times, but got 2 times
+ ❯ src/files/give.test.ts:291:18
+    289|     const sent = vi.spyOn(files, "query");
+    290|     expect(await status(viewer, allowed)).toBe(200);
+    291|     expect(sent).toHaveBeenCalledTimes(1); // one statement decides an…
+       |                  ^
+    292|     const statement = (sent.mock.calls[0] as unknown[])[0] as string;
+    293|     expect(statement).toContain("ELSE false");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing
+AssertionError: expected 8 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ src/files/give.test.ts:347:24
+    345|     held.go();
+    346|     expect((await Promise.all([...two, third, fourth])).map((answer) =…
+    347|     expect(held.asked).toBe(4); // the one that left never reached the…
+       |                        ^
+    348|   });
+    349|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > frees the places of answers queued on a connection that goes, with one listener on it
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ src/files/give.test.ts:388:61
+    386|       const statements = vi.spyOn(files, "query");
+    387|       socket.write(questions(Array<[Person, string]>(6).fill([me, `fil…
+    388|       await expect.poll(() => statements.mock.calls.length).toBe(2);
+       |                                                             ^
+    389|       await pause();
+    390|       expect(server.listenerCount("close")).toBe(before + 1);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:388:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 13 passed (16)
+   Start at  22:07:04
+   Duration  17.19s (tests 96%, transform 2%, import 1%)
+

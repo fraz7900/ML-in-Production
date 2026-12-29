@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED noViewerState
+ ❯ src/files/give.test.ts (8 tests | 1 failed) 6419ms
+   ❯ T-056 A7: giving a file out (requires compose) (8)
+     × lets nothing through that a mark or the rule refuses between the question and the statement 187ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > lets nothing through that a mark or the rule refuses between the question and the statement
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/files/give.test.ts:181:37
+    179|       await db(change, [id]);
+    180|       held.go();
+    181|       expect((await answer).status).toBe(404);
+       |                                     ^
+    182|       vi.mocked(files.query).mockRestore();
+    183|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:45:03
+   Duration  7.90s (tests 82%, transform 13%, import 5%)
+

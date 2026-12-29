@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+FAULT LOADED noEndWithoutFile
+ ❯ src/files/give.test.ts (8 tests | 1 failed) 8340ms
+   ❯ T-056 A7: giving a file out (requires compose) (8)
+     × ends an answer without a file too, also one that waits behind another route's 5081ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/give.test.ts > T-056 A7: giving a file out (requires compose) > ends an answer without a file too, also one that waits behind another route's
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/give.test.ts:261:69
+    259|       expect(await status(me, id)).toBe(503); // the two 404s hold bot…
+    260|       socket.resume();
+    261|       await expect.poll(() => socket.destroyed, { timeout: 3_000 }).to…
+       |                                                                     ^
+    262|       statements.mockRestore();
+    263|       await bothPlacesFree(me, id);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/give.test.ts:261:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:45:54
+   Duration  9.48s (tests 89%, transform 8%, import 3%)
+
