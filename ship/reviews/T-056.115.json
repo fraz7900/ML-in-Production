@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "2b7b8619e2a358cff134fc9e16e7ee282a9f9318",
+  "base": "651702f5a89fe2661aa2eee442466be7f3f71256",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6637e601-f849-4684-b125-767797178e57"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/files/give.test.ts",
+    "projects/yaarian/services/backend/src/files/give.ts",
+    "projects/yaarian/services/backend/src/files/kinds.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.test.ts",
+    "projects/yaarian/services/backend/src/files/receive-parts.ts",
+    "projects/yaarian/services/backend/src/files/receive.test.ts",
+    "projects/yaarian/services/backend/src/files/receive.ts",
+    "projects/yaarian/services/backend/src/files/store-cases.test.ts",
+    "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+    "projects/yaarian/services/backend/src/files/store-locks.test.ts",
+    "projects/yaarian/services/backend/src/files/store.test.ts",
+    "projects/yaarian/services/backend/src/files/store.ts",
+    "projects/yaarian/services/backend/src/files/take.test.ts",
+    "projects/yaarian/services/backend/src/files/test-receive.ts",
+    "projects/yaarian/services/backend/src/files/test-store.ts",
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts",
+    "projects/yaarian/services/backend/src/staff/read-shape.test.ts"
+  ],
+  "written_at": "2026-12-29T14:28:44.499888+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-840",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 266,
+      "title": "The comment 'The sign-in has begun: it runs to its end and gives the connection back' is untrue after the join",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-845",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/auth/barred.ts",
+      "line": 34,
+      "title": "A suspension or ban confirmed at upload completion leaves the key in the priority queue",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-846",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 168,
+      "title": "The chat assertion depends on the speed of earlier lookups",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-847",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "not-fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 27,
+      "title": "database_pool_full can be logged with an idle connection",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-855",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 168,
+      "title": "Expired waiters can satisfy the 291-response check and hide a faulty queue limit",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}

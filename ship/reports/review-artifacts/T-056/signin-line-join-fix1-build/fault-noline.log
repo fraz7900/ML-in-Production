@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+FAULT APPLIED noline
+ ❯ src/files/receive.test.ts (70 tests | 1 failed | 69 skipped) 8258ms
+   ❯ T-056 A6: the stage before the body (requires compose) (37)
+     × keeps 300 strangers off the connections of chat 7767ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+AssertionError: expected 1 to be 301 // Object.is equality
+
+- Expected
++ Received
+
+- 301
++ 1
+
+ ❯ src/files/receive.test.ts:170:64
+    168|     await expect.poll(() => answered, SIGNED).toBeGreaterThanOrEqual(2…
+    169|     const chat = app.inject({ method: "GET", url: "/v1/friendships", h…
+    170|     await expect.poll(() => entered.mock.calls.length, SIGNED).toBe(30…
+       |                                                                ^
+    171|     releases.forEach((release) => release());
+    172|     const answers = await Promise.all(strangers);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:170:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 skipped (70)
+   Start at  09:09:59
+   Duration  9.12s (tests 91%, transform 6%, import 3%)
+

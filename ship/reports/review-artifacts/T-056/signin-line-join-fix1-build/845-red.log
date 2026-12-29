@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (70 tests | 2 failed | 66 skipped) 2973ms
+   ❯ T-056 A6: the stage before the body (requires compose) (37)
+     × orders the next request by what the save saw: suspended 1232ms
+     × orders the next request by what the save saw: banned 1102ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > orders the next request by what the save saw: suspended
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > orders the next request by what the save saw: banned
+AssertionError: expected [ 1, 1, 1 ] to deeply equal [ 1, +0, 2 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   0,
+-   2,
++   1,
++   1,
+  ]
+
+ ❯ src/files/receive.test.ts:288:44
+    286|     await expect.poll(() => line.counts()).toEqual([1, 0, 1]);
+    287|     const mine = ask(me.token);
+    288|     await expect.poll(() => line.counts()).toEqual(waiting);
+       |                                            ^
+    289|     releases.forEach((release) => release());
+    290|     expect(await Promise.all([first, second, mine])).toEqual([401, 401…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:288:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 66 skipped (70)
+   Start at  09:07:58
+   Duration  3.75s (tests 81%, transform 12%, import 7%)
+
