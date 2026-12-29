@@ -1,0 +1,117 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ |batch@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 3966ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3963ms
+ ❯ |chain@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 3518ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3516ms
+ ❯ |end@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 3109ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3106ms
+ ❯ |queue@cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 2814ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2811ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |end@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] forbidden: accounts.receive_calls acct_vdypNE6uoUs8UiDITKrjfI0U [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:18
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |batch@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:1
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+ ❯ src/safety/erase/s7-cases.test.ts:153:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |chain@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] forbidden: accounts.receive_calls acct_FiLG2LDR4gTAJZmcRxLScgsW [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:137
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |queue@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:39
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 2 passed (6)
+      Tests  4 failed | 2 passed | 54 skipped (60)
+   Start at  02:19:22
+   Duration  20.53s (tests 74%, transform 19%, import 7%)
+

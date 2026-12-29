@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "87863a8449e4d0b6095a4a6455e3e1e8fcc6475a",
+  "base": "93841f2a0cb1f68fb0ae5f0f4e33cbe94301a029",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "9e862ad4-30d1-475a-bd71-ef92ad9d7b9a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts"
+  ],
+  "written_at": "2026-12-29T08:48:46.563668+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2181",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 27,
+      "title": "No test has two suspended people in one chat, so a job that erases such a chat stays green",
+      "evidence": "[missing context] Fault bothBarred (a pair of which both are barred counts as ended for good; design section 2: a suspension or ban alone erases nothing) is green in the model (3), in the stories (10) and in ended, chat-step, f7-story and loop-all (69) (gc.log, gd.log, ge.log). In my story it really erases the messages (gg.log). The product is right today.",
+      "test": "data/t052-s7r3-o/gaps.test.ts, 'erases no chat of two people who are both suspended': green without the fault, red with it ('gone too early or must stay: messages') (gg.log)",
+      "decision": "Does not gate. Later: add the story, or suspend B too in the 29-day story."
+    }
+  ]
+}

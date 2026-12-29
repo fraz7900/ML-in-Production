@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ |blockBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 59585ms
+ ✓ |blockBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 8157ms
+ ✓ |blockBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2003ms
+ ✓ |chatLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 6089ms
+ ✓ |chatLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 7350ms
+ × |chatLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2049ms
+   → seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1; h48.5 clock 0.5] still there: expected [ { …(2) }, { n: 10 } ] to deeply equal [ { by: null, erased: true }, …(1) ]
+ ✓ |chatLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 8068ms
+ ✓ |bioTail@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 113256ms
+ ✓ |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 69426ms
+ ✓ |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11287ms
+ ✓ |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2361ms
+ ✓ |goBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 72075ms
+ ✓ |profileLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 9048ms
+ ✓ |goBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 9518ms
+ ✓ |goBack@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1494ms
+ ✓ |profileLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 7976ms
+ ✓ |profileLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3683ms
+ ✓ |profileLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 6258ms
+ ✓ |savedBar@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 5841ms
+ ✓ |savedBar@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 7326ms
+ ✓ |savedBar@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3771ms
+ ✓ |savedBar@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 6397ms
+ ✓ |report@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 57567ms
+ ✓ |report@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 10612ms
+ ✓ |report@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2802ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |chatLate@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1; h48.5 clock 0.5] still there: expected [ { …(2) }, { n: 10 } ] to deeply equal [ { by: null, erased: true }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "by": null,
+-     "erased": true,
++     "by": "acct_bJY5VmsCaChLQd9JFKtQ4lVO",
++     "erased": false,
+    },
+    {
+-     "n": 0,
++     "n": 10,
+    },
+  ]
+
+ ❯ src/safety/erase/s7-cases.test.ts:76:8
+     74|   }), 60_000);
+     75|
+     76|   // Line 433: after the end a confirm is 404, with a receipt that is …
+       |        ^
+     77|   it.each(["v2", "v3"])("confirms nothing after the end with a fresh r…
+     78|     const [A, B] = w.everyone as [Person, Person];
+ ❯ story src/safety/erase/s7-cases.test.ts:14:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 24 passed (25)
+   Start at  02:47:12
+   Duration  271.12s (tests 98%, transform 1%, import 1%)
+

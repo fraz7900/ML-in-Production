@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 8785ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it 8684ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block 2246ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v2 972ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v3 5234ms
+ × |neighbour@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 27294ms
+   → seed=1 step=19 last=[h0.0 A asks F ; h0.0 B blocks A; h0.0 C blocks A; h0.0 D blocks A; h0.0 E blocks A; h0.0 F blocks A; h23.0 clock 23; h24.0 clock 1; h47.0 clock 23; h70.0 clock 23] gone too early or must stay: consents fshp_d-fcoLfWVDuqrkPOabTq0B3O acct_0cKVLN1T11TM1kAs16nzuD7y: expected false to be true // Object.is equality
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined 8481ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier 6289ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 9135ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 4764ms
+ ✓ |neighbour@cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 9400ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |neighbour@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: seed=1 step=19 last=[h0.0 A asks F ; h0.0 B blocks A; h0.0 C blocks A; h0.0 D blocks A; h0.0 E blocks A; h0.0 F blocks A; h23.0 clock 23; h24.0 clock 1; h47.0 clock 23; h70.0 clock 23] gone too early or must stay: consents fshp_d-fcoLfWVDuqrkPOabTq0B3O acct_0cKVLN1T11TM1kAs16nzuD7y: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:69:28
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 10 passed (11)
+   Start at  02:57:08
+   Duration  65.71s (tests 97%, transform 2%, import 1%)
+

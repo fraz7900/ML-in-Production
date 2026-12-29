@@ -1,0 +1,69 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "INCONCLUSIVE",
+      "summary": "2160, 2161, 2162 and 2145 reproduced and fixed. Old-head controls and header checks pending.",
+      "findings": [
+        {
+          "id": "F-T-052-2190",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 322,
+          "title": "Queued reads share command tags and cause a false batch alarm",
+          "evidence": "[ordinary mistake] Two independent SELECT promises on one client both listen to the first commandComplete. The second collects two tags and stops the correct opener story. Serialize observation on a client through the end of the owed check.",
+          "test": "group1.sh queue@cases, opener.log and watch.log",
+          "decision": ""
+        },
+        {
+          "id": "F-T-052-2191",
+          "severity": "MAJOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 339,
+          "title": "A failing DO can hide two committed writes",
+          "evidence": "[ordinary mistake] A DO commits a forbidden receive_calls flip and its restoration, then raises oops. With no commandComplete, the DatabaseError branch observes only the final state. Both old and new opener stories pass. Design §8 requires each commit to be seen. Reject ambiguous server failures or reconcile against the journal across the failed statement.",
+          "test": "group1.sh failDO@cases and watch.log, group2.sh oldwatch.log, marks.log",
+          "decision": ""
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+      "base": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+      "verdict": "INCONCLUSIVE",
+      "summary": "Journal and cleanup unit probes run. Product comparisons pending.",
+      "findings": []
+    },
+    {
+      "slice": "S7c",
+      "head": "89982d7cc1e809a87c2059061a40fb07c6d9171c",
+      "base": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+      "verdict": "INCONCLUSIVE",
+      "summary": "Unmodified top passed all 14 tests and backend typecheck excluding src/data. Mutation checks pending.",
+      "findings": []
+    },
+    {
+      "slice": "S7d",
+      "head": "93841f2a0cb1f68fb0ae5f0f4e33cbe94301a029",
+      "base": "89982d7cc1e809a87c2059061a40fb07c6d9171c",
+      "verdict": "INCONCLUSIVE",
+      "summary": "Unmodified top passed all 14 tests and backend typecheck excluding src/data. Mutation checks pending.",
+      "findings": []
+    },
+    {
+      "slice": "S7e",
+      "head": "87863a8449e4d0b6095a4a6455e3e1e8fcc6475a",
+      "base": "93841f2a0cb1f68fb0ae5f0f4e33cbe94301a029",
+      "verdict": "PASS",
+      "summary": "2163 and 2164 fixed. Saved suspended profiles, 671.5/672.5, later closing, second end, v2/v3 confirms and declined mark all catch the planted job faults (stories.log). Setup controls pending.",
+      "findings": []
+    }
+  ]
+}

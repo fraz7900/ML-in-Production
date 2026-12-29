@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "5a202b0824e603265054e8d1353e1a7cdbbca4d6",
+  "base": "0bc22b5ad76deae4a2b07051416c53f5d0a72fbe",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a882188b-a475-4085-a108-927d3f9efcdb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T08:48:46.731656+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/kinds.ts",
+      "line": 29,
+      "title": "A kind may take in a content type that it is not given out as, and nothing refuses it",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Before the first kind: let statementFor in give.ts or createReceiver refuse a kind whose `types` holds anything but `type`, or write down that the kind converts."
+    },
+    {
+      "id": "F-T-056-671",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/limits.ts",
+      "line": 13,
+      "title": "No test holds the window of `uploads`, that an upload is not counted as a file question, or that no receiver is made without a kind",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Add the assertions with the next change of these files; no pass of its own."
+    },
+    {
+      "id": "F-T-056-672",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/kinds.ts",
+      "line": 30,
+      "title": "The comment on `read` does not say that the rule itself must refuse a suspended or closed owner",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Backlog, before the first kind: one sentence in the comment, or the owner's status in the common statement."
+    }
+  ]
+}

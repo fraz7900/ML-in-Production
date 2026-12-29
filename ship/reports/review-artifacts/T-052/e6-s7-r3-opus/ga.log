@@ -1,0 +1,236 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ × |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 12366ms
+   → seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+ ✓ |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 10862ms
+ ✓ |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2765ms
+ × |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 35032ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_TdRhk0CA5nKZyPHxoh5xXj4Q [true,false]: expected false to be true // Object.is equality
+ ✓ |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 17587ms
+ × |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2861ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_5hMNiuc-3fR3bQclYKzilPMG [true,false]: expected false to be true // Object.is equality
+WATCHER3 {
+ "rollback and chain, then a commit": "3",
+ "error in a transaction, then COMMIT": "0",
+ "error, back to a savepoint, COMMIT": "7",
+ "deferred constraint fails at COMMIT": "0, threw insert or update on table \"child\" violates foreign key const",
+ "deferred constraint fails, autocommit": "0, threw insert or update on table \"child\" violates foreign key const",
+ "statement_timeout in a transaction, ROLLBACK": "0",
+ "read timeout of the driver": "BLIND a query's answer is lost, threw Query read timeout",
+ "ended from outside in a transaction": "BLIND a query's answer is lost, threw Client has encountered a connection error and is not queryab",
+ "ended from outside in a statement": "0, BLIND a query's answer is lost, threw terminating connection due to administrator command",
+ "EXPLAIN ANALYZE of a write": "7",
+ "a function in a SELECT that writes": "5",
+ "a WITH that writes": "6",
+ "with parameters": "4",
+ "pool query with an error": "0, threw division by zero",
+ "empty query": "0",
+ "two at once on one client": "BLIND several statements in one query, 2"
+}
+LISTENERS {
+ "start": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "end": [
+  1,
+  1,
+  1,
+  1
+ ]
+}
+ ✓ |none@trials| ../../../../data/t052-s7r3-o/trials.test.ts > watcher 1778ms
+JOURNAL3 {
+ "undone inside one transaction": [
+  "erase_line UPDATE",
+  "erase_line UPDATE"
+ ],
+ "replica mode": [],
+ "a table made later": [],
+ "a cascade": [
+  "erase_line DELETE"
+ ],
+ "open at the mark, committed after": {
+  "mark": 5,
+  "seen": []
+ }
+}
+ ✓ |none@trials| ../../../../data/t052-s7r3-o/trials.test.ts > journal 1468ms
+ × |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 38745ms
+   → seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_3cK0ZxqXYDQM_CDQQTjlf5Ew [true,false]: expected false to be true // Object.is equality
+ × |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 13434ms
+   → seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_EHfwyisyc_fiof-nfHG0UeoA/call-consent: expected [ …(2) ] to deeply equal []
+ ✓ |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 16431ms
+ × |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 3870ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_UIhCHpO_-g5RnE1oWv0f83o6 [true,false]: expected false to be true // Object.is equality
+ ✓ |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 16577ms
+ ✓ |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2884ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_3cK0ZxqXYDQM_CDQQTjlf5Ew [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:18
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |end@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_UIhCHpO_-g5RnE1oWv0f83o6 [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:18
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |undone@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v1/friendships/fshp_EHfwyisyc_fiof-nfHG0UeoA/call-consent: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_qfOqigv4iCCJVGBlFU1aoBDS\",\"friendship_id\":\"fshp_EHfwyisyc_fiof-nfHG0UeoA\"}",
++   "consents DELETE {\"account_id\":\"acct_qfOqigv4iCCJVGBlFU1aoBDS\",\"friendship_id\":\"fshp_EHfwyisyc_fiof-nfHG0UeoA\"} -> null",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |delay@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents INSERT null -> {\"account_id\":\"acct_VXohwm1uQ6bmMMxDf_rMqorj\",\"friendship_id\":\"fshp_DZEePX7bYEV1GY8fZQJwtZ53\"}",
++ ]
+
+ ❯ nothing src/safety/erase/test-s7-world.ts:343:108
+    341|     const nothing = async (at: string) => {
+    342|       await quiet();
+    343|       expect(written(await writes.since(mark)), `${say()} something ne…
+       |                                                                                                            ^
+    344|     };
+    345|     const nothingNew = async (of: Parameters<typeof raw>) => {
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:347:7
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:359:9
+ ❯ src/safety/erase/s7-model.test.ts:84:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=49 last=[h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004; h39.1 clock 5; h47.1 clock 8; h48.1 clock 1; h48.1 staff lift L; h48.1 staff suspend D; h63.1 clock 15] forbidden: accounts.receive_calls acct_TdRhk0CA5nKZyPHxoh5xXj4Q [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:137
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |chain@model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_5hMNiuc-3fR3bQclYKzilPMG [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:137
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  6 failed | 8 passed (14)
+   Start at  02:26:18
+   Duration  97.83s (tests 95%, transform 3%, import 2%)
+

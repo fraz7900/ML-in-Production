@@ -1,0 +1,333 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ × |bio@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 27612ms
+   → day 1: the answers have content: expected [ true, true, false, true, true, true ] to deeply equal [ true, true, true, true, true, true ]
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers 114ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session 223ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes idle WebSocket sessions when a session is revoked or the account is banned 46ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > checks session expiry after a lock wait before sending private chat 1084ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases the sender's account locks while waiting to authorize chat delivery 3109ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a naturally expired idle socket without a frame 626ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame 101ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self 417ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position 125ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness 225ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path 67ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns capped list envelopes and the latest 200 messages oldest first 193ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details 569ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window 405ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically 1369ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls 2333ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits 190ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again 259ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds 164ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recovers accept, re-ring and end after CreateRoom gets connection refused 252ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > replaces an empty accepted call before ringing the pair again 253ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after block 267ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after end 254ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits 211ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block 227ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after end 236ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404 205ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502 160ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an unrelated LiveKit occupancy 404 as unavailable 206ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it 7622ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing 253ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it) 528ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: a lock-only release is unsafe while the backend runs and an intermediary is only drained at one moment (the README forbids it) 256ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records 2647ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: with the backend stopped and the hop's held request drained, the release leaves no room and no records 1192ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once 4477ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: reservation age alone cannot release a record whose sender has not drained 2491ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: an operator release of a retired accepted record retries once after restart 1430ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time 7015ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up 419ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival 3509ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1541 repeated end waits for a legitimate cleanup to confirm absence 7652ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns 204 for a block with only historical pending cleanup 278ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through block and confirms absence 409ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through end and confirms absence 451ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through expiry and confirms absence 347ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once 298ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > does not create a room again when mint finds it ready 242ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > emits one fixed-code warning when room cleanup passes the configured attempt threshold 2410ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases account locks before invoking a slow VoIP provider 147ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rings an unrelated pair before its deadline while a VoIP provider stalls 289ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > preserves chat order per recipient while a locked session cannot stall unrelated chat 255ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat 211ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale chat.message pushes while the provider stalls 295ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale consent.mutual pushes while the provider stalls 334ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns with a fixed code and aborts a hung push provider 1590ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns on delivery overflow and keeps one active dispatch per recipient 52ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > limits concurrent pushes for distinct recipients to four workers 102ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > clamps the JWT expiry to the accepted-call deadline (regression guard) 164ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit 2207ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline 2152ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline 1197ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token 381ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist 29ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block 79ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships 342ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows 172ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time 171ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date 343ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis 154ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: accepting a call stores the created room's nonce and SID as the generation 295ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a token-route repair settles a new generation that replaces the old one 325ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a create that arrives late is settled from the probe with the probed SID 226ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room 248ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a due room_cleanup row fences accept, and the call is accepted once it is gone 235ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a backed-off room_cleanup row fences accept, and the call is accepted once it is gone 243ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a due room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone 259ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a backed-off room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone 250ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > D-160: a delayed stale-room deletion may remove the fresh generation, and the next token request rebuilds the room 318ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: a stale room on a live call is closed bound to its SID, then the next token request mints in a new generation 354ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1922 changing SID during participant removal requires a new decision before deletion 195ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: a room_cleanup row fences the token route's repair create until it is gone 256ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: the token route settles a create it finds by nonce with the probed SID, so the call is not stale 215ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept 189ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation 225ms
+ ✓ |blockBack@heldBlock| src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles 963ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1443ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1135ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1048ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1075ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1224ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1063ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1184ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 968ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1240ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1280ms
+ × |bioTail@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 116483ms
+   → 14 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1586ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line 259ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line 177ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1653ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line 185ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line 198ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line 209ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line 193ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line 179ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line 138ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line 143ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line 157ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false 50ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true 80ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows 55ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1531ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing 101ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing 121ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing 68ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing 72ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing 99ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing 85ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing 102ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing 90ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing 82ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing 79ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 47 with line age 46 25ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50 14ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48 22ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 61 with line age 62 29ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 952ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure 105ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false 46ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true 36ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step 34ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account 70ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility 35ms
+ ✓ |blockBack@heldBlock| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request 138ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests 556ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 498ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > serves /healthz 83ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > answers a malformed URL with a generic 400 10ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > answers an unknown route with a generic 404 7ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > answers a thrown error with a generic 500 13ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > answers hostile thrown values with a generic 500 7ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400 5ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply 6ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > buildApp > registers health and no random pairing route 12ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers 142ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken 839ms
+ ✓ |blockBack@heldBlock| src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown 879ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > harness (every head) > [oracle] reports coupled when the viewer waits on a friend backend (positive control) 356ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > harness (every head) > [oracle] reports completed at the viewer's commit while the friend request is still parked (negative control) 174ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > harness (every head) > [barrier] fails fast when the request resolves before it blocks 51ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > S0 guards: block orderings (pass on main, stay green after the fence) > [S0-2][161.1] a friend request after a block: created, then declined by the block 164ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > S0 guards: block orderings (pass on main, stay green after the fence) > [S0-2][161.2] an accept against a block neither deadlocks nor leaves an active friendship 162ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > S0 guards: block orderings (pass on main, stay green after the fence) > [S0-2][161.3] chat after an unfriend: the message is stored, then the friendship is removed 146ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > S0 guards: block orderings (pass on main, stay green after the fence) > [S0-2][161.4] a ringing call after a block: the call exists and the block ends it 228ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > [S0-5][P-deadlock] concurrent blocks, accept, request and chat on overlapping pairs return no 5xx in any id order 298ms
+ ✓ |blockBack@heldBlock| src/pair-lock.test.ts > T-029 S0a pair-lock tests (requires compose; YAARIAN_DB_TESTS=0 skips) > [S0-4] H-121 (table: green in S0): a block queued behind a held P S is not overtaken by a later pair request 140ms
+ ✓ |blockBack@heldBlock| src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A block completes while B-C and A-B wait on A(b) 1360ms
+ ✓ |blockBack@heldBlock| src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A request completes while B-C and A-B wait on A(b) 1037ms
+ ✓ |blockBack@heldBlock| src/pair-lock-deadlock.test.ts > P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive 770ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11566ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit refuses: 204, the block stands, and the recorded clean-up is done later 191ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1244ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1212ms
+ ✓ |blockBack@heldBlock| src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 966ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit is slow: 204, the block stands, and the recorded clean-up is done later 4150ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > [S0-1][S0-2] H-124 (green in S1, D-151): F's block of G, parked after its own rows, does not delay V's chat with F 352ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > [S0-1][S0-2] H-101 (green in S1, D-151): X's block of F (X < F < V), parked after its own rows, does not delay V's chat with X 193ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > [S0-1][S0-2] C9 (H-124 row, green in S1, D-151): F's block of G waits on G's busy row; V's chat with F must not wait on F 201ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > [S0-1][S0-2] C8 (H-101 row, green in S1, D-151): X's block of F (X < F < V) waits on F's busy row; V's chat with X must not wait on X 201ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > H-141 retry by the sender > [S0-3] H-141 (table: green in S0): a redundant accept answers 409 without waiting behind F's parked revoke 303ms
+ ✓ |blockBack@heldBlock| src/pair-lock-orderings.test.ts > T-029 S0 orderings (red on main, green in S0; skipped until the fence lands) > H-141 retry by the recipient > [S0-3] H-141 (table: green in S0): a redundant accept answers 409 without waiting behind F's parked revoke 422ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit is silent: 204, the block stands, and the recorded clean-up is done later 4184ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > waits for the first try to close the room, with block.applied already sent 97ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new 596ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > answers 204 and logs one fixed line when the first try itself fails 55ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > a block that could not be stored answers as before and leaves the call 46ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself raises: nothing is stored and the call goes on 40ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself loses its connection: nothing is stored and the call goes on 52ms
+ ✓ |blockBack@heldBlock| src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the answer to the COMMIT is lost: the block stands, and the repeat is 204 81ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1638ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1626ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1394ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1921ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1155ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1485ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1263ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1135ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 921ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 958ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1141ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 958ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room 17026ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question 217ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 137ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds 175ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read 233ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1359ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself 294ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so 107ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished 201ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute 170ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 968ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 438ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 412ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 279ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once 340ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes exactly the request it is given, and only a due one 62ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before 173ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before 177ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before 261ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before 132ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account asked to be deleted from its time on, and not before 135ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a chat from its time on, and not before 267ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account whose profile is erased from its time on, and not before 103ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair ended by a deletion from its time on, and not before 387ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 395ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 163ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 199ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no room word for a pair that is not due 100ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says the room word for a call that is still live 158ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair's free call although a room holds another of its calls 145ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the reading of the line 43ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the chats' question 37ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during a later question 38ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 162ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 203ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 192ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ended says [] 83ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: expired says [] 104ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: cancelled says [] 79ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"] 101ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no erase_late for a late pair whose only call is over and held, beside a free call not yet late 78ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose finished held call stands beside a live held one 135ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute 157ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says them while the clock waits, in the mode all only, and one question that fails hides no other 134ms
+ ✓ |bothBarred@heldBar| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 100ms
+ ✓ |bothBarred@heldBar| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1222ms
+ ✓ |bothBarred@heldBar| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing 567ms
+ ✓ |bothBarred@heldBar| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly 625ms
+ ✓ |bothBarred@heldBar| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 911ms
+ ✓ |bothBarred@heldBar| src/safety/erase/chat-step.test.ts > caller guard for eraseChatStep > only safety/erase/loop.ts imports or calls eraseChatStep 59ms
+ ✓ |bothBarred@heldBar| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 954ms
+ ✓ |bothBarred@heldBar| src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 23ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11635ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1175ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1220ms
+ ✓ |bothBarred@heldBar| src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 1158ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bio@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: day 1: the answers have content: expected [ true, true, false, true, true, true ] to deeply equal [ true, true, true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+    true,
+-   true,
++   false,
+    true,
+    true,
+    true,
+  ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:256:49
+    254|           day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
+    255|           day === 1 ? a.some((line) => line.includes('event {') && lin…
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+       |                                                 ^
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |bioTail@worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: 14 answers differ between the worlds: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks:  day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 1 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 3 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 15 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 17 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 27 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++   "blocks:  day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_200\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]
++ deletes: day 28 GET /v1/profiles/C -> 200 {\"accountId\":\"C\",\"handle\":\"@C\",\"interests\":[\"chess\"],\"languages\":[\"en\"],\"bio\":\"my weekend_100 plan weekend_100\"} [[\"connection\",\"keep-alive\"],[\"content-type\",\"application/json; charset=utf-8\"]]",
++ ]
+
+ ❯ src/safety/erase/s7-worlds.test.ts:258:89
+    256|         `day ${day}: the answers have content`).toEqual([true, true, t…
+    257|       }
+    258|       expect(differ.slice(0, 12), `${differ.length} answers differ bet…
+       |                                                                                         ^
+    259|
+    260|       // The two worlds did part behind the answers: the job erased th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 12 passed (14)
+      Tests  2 failed | 247 passed (249)
+   Start at  02:41:23
+   Duration  177.58s (tests 97%, transform 1%, import 1%)
+

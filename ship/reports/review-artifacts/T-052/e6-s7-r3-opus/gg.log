@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ |blockBack@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > erases no chat of two people who are both suspended 2435ms
+ × |bothBarred@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > erases no chat of two people who are both suspended 2305ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend B; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_ZcFKlK_QLbmfA_4i7jR7yDnw: expected false to be true // Object.is equality
+ ✓ |bothBarred@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > keeps a person's block when the other one blocks back 1651ms
+ × |blockBack@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > keeps a person's block when the other one blocks back 1641ms
+   → seed=0 step=3 last=[h0.0 A asks B accept; h0.0 A blocks B; h0.0 B blocks A]: expected [ 'INSERT', 'DELETE' ] to deeply equal [ 'INSERT' ]
+ ✓ |none@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > erases no chat of two people who are both suspended 1960ms
+ ✓ |none@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > keeps a person's block when the other one blocks back 1311ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |bothBarred@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > erases no chat of two people who are both suspended
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend B; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_ZcFKlK_QLbmfA_4i7jR7yDnw: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |blockBack@gaps| ../../../../data/t052-s7r3-o/gaps.test.ts > keeps a person's block when the other one blocks back
+AssertionError: seed=0 step=3 last=[h0.0 A asks B accept; h0.0 A blocks B; h0.0 B blocks A]: expected [ 'INSERT', 'DELETE' ] to deeply equal [ 'INSERT' ]
+
+- Expected
++ Received
+
+  [
+    "INSERT",
++   "DELETE",
+  ]
+
+ ❯ ../../../../data/t052-s7r3-o/gaps.test.ts:31:106
+     29|   await w.block(B, A);
+     30|   await w.quiet();
+     31|   expect((await w.writes.since(mark)).filter((one) => one.t === "block…
+       |                                                                                                          ^
+     32| }), 60_000);
+     33|
+ ❯ story ../../../../data/t052-s7r3-o/gaps.test.ts:9:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 4 passed (6)
+   Start at  02:58:15
+   Duration  10.19s (tests 72%, transform 20%, import 8%)
+

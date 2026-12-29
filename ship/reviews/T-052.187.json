@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+  "base": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "9e862ad4-30d1-475a-bd71-ef92ad9d7b9a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T08:48:46.359313+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2180",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 376,
+      "title": "only(\"blocks\") allows any write to `blocks`, so a block that deletes the other person's own block stays green",
+      "evidence": "[ordinary mistake] Fault blockBack (POST /v1/blocks also deletes the reverse row) ran in seed 1 and deleted a row twice; all 3 model tests green (gb.log, marks.log). Green on the round-2 tests too (gold.log), so not a regression. 178 older tests that I tried were green as well (ge.log). Harm is small: the pair stays blocked by the other row. No product code deletes from `blocks`.",
+      "test": "data/t052-s7r3-o/gaps.test.ts, 'keeps a person's block when the other one blocks back': green without the fault, red with it ([INSERT, DELETE] instead of [INSERT]) (gg.log)",
+      "decision": "Does not gate. Later: allow only INSERT on blocks, as for reports."
+    }
+  ]
+}
