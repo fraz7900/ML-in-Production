@@ -401,6 +401,15 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect([said, await stored()]).toMatchObject([["files_nearly_full"], { files: 2, uses: 1 }]);
   });
 
+  it("refuses with files_full also when the word about it cannot be said", async () => {
+    const p = await people(), said: string[] = [];
+    await filled(p.friend, 10_000);
+    const warn = (code: string) => { said.push(code); throw new Error("no log"); };
+    const store = createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb: 10_000 / 2 ** 20, warn });
+    expect(await outcome(() => save(p, store))).toBe("503 files_full");
+    expect([said, await stored()]).toMatchObject([["files_full"], { files: 1, uses: 0 }]);
+  });
+
   it("sums with the day that the counter gave, not with the clock's", async () => {
     // As if midnight had passed between the two: the counter's row is a day behind the clock.
     await suite.pool.query(`CREATE FUNCTION day_before() RETURNS trigger LANGUAGE plpgsql AS
