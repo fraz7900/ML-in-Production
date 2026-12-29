@@ -516,17 +516,17 @@ describe("HandleBook", () => {
 
   it("sends a waiting re-read in its turn, once, after the first read's network failure", async () => {
     const t = handAnswered();
-    const others = ids(4);
+    const [others, behind] = [ids(4), ids(5)[4]!];
     t.book.request([FRIEND]);
     clock.now += WINDOW_MS;
-    t.book.request([...others, FRIEND]);
+    t.book.request([...others, FRIEND, behind]);
     t.sent[0]!.reject(network());
     await flush();
     t.book.request([FRIEND]);
     expect(t.sent).toHaveLength(5);
     for (let i = 1; i < 5; i += 1) t.sent[i]!.resolve({ handle: "name" });
     await flush();
-    expect(t.asked).toEqual([FRIEND, ...others, FRIEND]);
+    expect(t.asked).toEqual([FRIEND, ...others, FRIEND, behind]);
   });
 
   it.each([1_000, 3_600_000])("keeps 4 places when the clock is moved back %i ms, until a real minute has passed", async (back) => {
@@ -546,6 +546,41 @@ describe("HandleBook", () => {
     clock.elapsed += 1;
     t.book.request(all);
     expect(t.asked.slice(5)).toEqual(all.slice(5, 9));
+  });
+
+  const HOUR = 3_600_000;
+  const resolveEach = async (reads: readonly Answer[]) => {
+    reads.forEach((read) => read.resolve({ handle: "name" }));
+    await flush();
+  };
+
+  it("gives no place back to an old read when a clock set forward is put right", async () => {
+    const t = handAnswered();
+    const all = ids(12);
+    t.book.request(all);
+    clock.now += HOUR;
+    t.book.request(all.slice(4));
+    clock.now -= HOUR;
+    t.book.request(all.slice(4));
+    expect(t.sent).toHaveLength(8);
+    await resolveEach([t.sent[4]!]);
+    expect(t.sent).toHaveLength(9);
+    t.book.request([all[0]!]);
+    expect(t.sent).toHaveLength(9);
+    await resolveEach(t.sent.slice(5, 8));
+    expect(t.asked.slice(8)).toEqual(all.slice(8));
+    await resolveEach(t.sent.slice(8));
+    expect(t.asked.slice(12)).toEqual([all[0]]);
+  });
+
+  it("notes an old read whenever it looks, also with nothing waiting", () => {
+    const t = handAnswered();
+    t.book.request([FRIEND]);
+    clock.now += HOUR;
+    t.book.request([]);
+    clock.now -= HOUR;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(2);
   });
 
   it("asks an unanswered id again after a real minute, not because the clock was moved back", () => {
