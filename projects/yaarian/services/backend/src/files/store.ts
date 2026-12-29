@@ -39,10 +39,17 @@ function digestOf(...parts: Buffer[]): string {
 
 const NAME = /^[a-z][a-z0-9_]*$/;
 const count = (n: number) => Number.isInteger(n) && n >= 1;
-// A programmer's mistake: it stops the start and is no answer to a person.
-function checkKinds(kinds: readonly Kind[]) {
-  const wrong = kinds.some(({ name, maxBytes, perDay }) => !NAME.test(name) || !count(maxBytes) || !count(perDay));
-  if (wrong || new Set(kinds.map(({ name }) => name)).size !== kinds.length) throw new Error("a kind of file is wrong");
+// The store's own copy: every value is read once, so that what was checked is what is used. A wrong kind is a
+// programmer's mistake: it stops the start and is no answer to a person.
+function ownKinds(kinds: readonly Kind[]): readonly Kind[] {
+  const own = Array.from(kinds, (kind) => {
+    const { name, maxBytes, perDay, lastTenth, parties, rule, use } = kind;
+    return Object.freeze({ name, maxBytes, perDay, lastTenth,
+      parties: parties.bind(kind), rule: rule.bind(kind), use: use.bind(kind) });
+  });
+  const wrong = own.some(({ name, maxBytes, perDay }) => !NAME.test(name) || !count(maxBytes) || !count(perDay));
+  if (wrong || new Set(own.map(({ name }) => name)).size !== own.length) throw new Error("a kind of file is wrong");
+  return own;
 }
 
 type SignIn = Pick<Session, "accountId" | "tokenHash">;
@@ -77,14 +84,19 @@ function lend(client: PoolClient) {
 }
 
 // For a new file only. "The line" is this account, or all accounts of its line, closed ones included. `today` has
-// this save in it already; the sizes do not have it yet.
-async function withinLimits(db: PoolClient, { kind, bytes }: Taken, owner: string, day: string, { total, warn }: Room) {
-  const { today, line, stored } = (await one<{ today: number; line: number; stored: number }>(db, `
+// this save in it already; the sizes do not have it yet. Says whether the store is nearly full with it.
+async function withinLimits(db: PoolClient, { kind, key, bytes }: Taken, owner: string, day: string,
+  { total, warn }: Room) {
+  const { there, today, line, stored } = (await one<{ there: boolean; today: number; line: number; stored: number }>(db, `
     WITH members AS (SELECT id FROM accounts WHERE id = $1 OR line_id = (SELECT line_id FROM accounts WHERE id = $1))
     SELECT (SELECT coalesce(sum(n), 0) FROM file_days
         WHERE owner_id IN (SELECT id FROM members) AND kind = $2 AND day = $3)::float8 AS today,
       (SELECT coalesce(sum(size), 0) FROM files WHERE owner_id IN (SELECT id FROM members))::float8 AS line,
-      (SELECT coalesce(sum(size), 0) FROM files)::float8 AS stored`, [owner, kind.name, day]))!;
+      (SELECT coalesce(sum(size), 0) FROM files)::float8 AS stored,
+      EXISTS (SELECT 1 FROM files WHERE owner_id = $1 AND kind = $2 AND upload_key = $4) AS there`,
+  [owner, kind.name, day, key]))!;
+  // In the same look as the sums: a file under this key is in them, and nothing is judged or said against it.
+  if (there) throw new Lost();
   if (today > kind.perDay || (line + bytes.length) * 100 > total * LINE_SHARE_PERCENT) {
     throw new HttpError(429, "rate_limited");
   }
@@ -93,12 +105,12 @@ async function withinLimits(db: PoolClient, { kind, bytes }: Taken, owner: strin
     warn("files_full");
     throw new HttpError(503, "files_full");
   }
-  if (used >= total * NEARLY_FULL_PERCENT) warn("files_nearly_full");
+  return used >= total * NEARLY_FULL_PERCENT;
 }
 
 // One transaction. `again` is the second look after `Lost`: it decides anew and writes nothing.
 async function save(db: PoolClient, taken: Taken,
-  { accountId: owner, tokenHash }: SignIn, again: boolean, room: Room): Promise<string> {
+  { accountId: owner, tokenHash }: SignIn, again: boolean, room: Room): Promise<{ id: string; nearlyFull?: boolean }> {
   const { kind, target, key, bytes, digest } = taken;
   const find = () => one<{ id: string; digest: string }>(db,
     "SELECT id, digest FROM files WHERE owner_id = $1 AND kind = $2 AND upload_key = $3", [owner, kind.name, key]);
@@ -116,7 +128,8 @@ async function save(db: PoolClient, taken: Taken,
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;
   }
-  await lockPairKeys(db, [owner, ...named], "shared");
+  // More than one other is refused below, so no key of theirs is taken: a refused save must not wait for them.
+  await lockPairKeys(db, named.length > 1 ? [owner] : [owner, ...named], "shared");
 
   // The decision: everything is read anew under the keys.
   const session = await lookupSession(db, tokenHash);
@@ -142,16 +155,16 @@ async function save(db: PoolClient, taken: Taken,
   if (found) {
     if (!repeat) throw new Lost();
     if (found.digest !== digest) throw new HttpError(409, "conflict");
-    return found.id;
+    return { id: found.id };
   }
   // The file of a known key is gone: the same request once more saves it anew.
   if (repeat) throw new HttpError(503, "internal");
-  await withinLimits(db, taken, owner, day, room);
+  const nearlyFull = await withinLimits(db, taken, owner, day, room);
   const { rowCount } = await db.query(`INSERT INTO files (id, owner_id, kind, upload_key, digest, size)
     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (owner_id, kind, upload_key) DO NOTHING`,
   [id, owner, kind.name, key, digest, bytes.length]);
   if (!rowCount) throw new Lost();
-  return id;
+  return { id, nearlyFull };
 }
 
 export type Change = { change: "remove" | "replace"; owner: string } | { change: "takeDown" | "restore" };
@@ -172,19 +185,23 @@ export async function mark(db: PoolClient, fileId: string, change: Change): Prom
     ? `taken_down_at = NULL WHERE ${file} AND taken_down_at IS NOT NULL AND NOT ${DUE}`
     : `${COLUMN_OF[change.change]} = clock_timestamp() WHERE ${file} AND ${COLUMN_OF[change.change]} IS NULL`;
   try {
+    // The row first, and only then the judgement: a statement that waited for the row has judged the clock before.
+    const { rowCount } = await db.query(`SELECT 1 FROM files WHERE ${file} FOR UPDATE`, values);
+    if (!rowCount) return change.change === "restore" ? "gone" : "no_file";
     if ((await db.query(`UPDATE files SET ${set}`, values)).rowCount) return "set";
+    if (change.change !== "restore") return "stood";
     const found = await one<{ due: boolean }>(db, `SELECT ${DUE} AS due FROM files WHERE ${file}`, values);
-    if (change.change === "restore") return !found || found.due ? "gone" : "stood";
-    return found ? "stood" : "no_file";
+    return found!.due ? "gone" : "stood";
   } catch {
     throw new HttpError(503, "internal");
   }
 }
 
-export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
+export function createFileStore({ pool, kinds: given = KINDS, maxTotalMb, warn }: {
   pool: Pool; kinds?: readonly Kind[]; maxTotalMb: number; warn: Room["warn"];
 }) {
-  checkKinds(kinds);
+  const kinds = ownKinds(given);
+  if (!(Number.isFinite(maxTotalMb) && maxTotalMb > 0)) throw new Error("the total for files is wrong");
   const room: Room = { total: maxTotalMb * MB, warn };
   const takenBy = new WeakMap<Held, Taken>();
   return {
@@ -193,7 +210,8 @@ export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
       const kind = kinds.find(({ name }) => name === kindName);
       if (!kind) throw new HttpError(404, "not_found");
       if (bytes.length === 0 || !UploadKey.safeParse(key).success) throw new HttpError(400, "invalid_request");
-      if (bytes.length > Math.min(kind.maxBytes, MAX_FILE_BYTES)) throw new HttpError(413, "bad_request");
+      // Each limit holds by itself.
+      if (bytes.length > MAX_FILE_BYTES || bytes.length > kind.maxBytes) throw new HttpError(413, "bad_request");
       // A copy: the caller cannot change what was checked and digested. The target goes in as its UTF-16 units,
       // because UTF-8 turns different broken strings into the same bytes.
       const copy = Buffer.from(bytes);
@@ -220,8 +238,11 @@ export function createFileStore({ pool, kinds = KINDS, maxTotalMb, warn }: {
         const loan = lend(client);
         close = loan.close;
         // `transact` counts from the connection on: it is handed this one, with what is left of the 5 seconds.
-        return transact({ connect: async () => loan.lent } as unknown as Pool,
+        const { id, nearlyFull } = await transact({ connect: async () => loan.lent } as unknown as Pool,
           (db) => save(db, taken, session, again, room).catch(plain), { transactionTimeoutMs: ms });
+        // Only now: a save that is rolled back says nothing.
+        if (nearlyFull) room.warn("files_nearly_full");
+        return id;
       };
       // One end for all of it, also for what no statement's time limit sees: a wait for a connection or in a kind.
       let timer: NodeJS.Timeout | undefined;
