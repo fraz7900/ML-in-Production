@@ -102,6 +102,71 @@ describe("the sign-in line", () => {
     expect(await Promise.all([other, ...mine])).toEqual(Array(9).fill(200));
   });
 
+  it("does not let one known key that keeps asking shut out a newcomer", async () => {
+    const line = new SignInLine(2, { ...SIGN_IN_LINE, waitMs: 600_000 }), signal = new AbortController().signal;
+    await line.run("known", signal, undefined, active);
+    let stop = false, lookups = 0, newcomerAt: number | undefined;
+    const slow = async () => { lookups++; await tick(); return { status: "active" as const }; };
+    // Twelve requests of ONE person in the air, each sent again when it is answered or refused.
+    const again = async () => { while (!stop) await line.run("known", signal, undefined, slow).then(() => undefined, tick); };
+    const phones = Array.from({ length: 12 }, again);
+    await tick();
+    const from = lookups;
+    const newcomer = line.run("newcomer", signal, undefined, async () => { newcomerAt = lookups - from; return active(); });
+    while (newcomerAt === undefined && lookups - from < 2_000) await tick();
+    stop = true;
+    await Promise.all([newcomer, ...phones]);
+    expect(newcomerAt).toBeLessThan(200);
+  });
+
+  it("gives the back the next place after its turns in front, and counts them again each time", async () => {
+    const { order, ask, hold } = lineOf({ turns: 2 });
+    const seen = ["f1", "f2", "f3", "f4", "f5"];
+    for (const name of seen) await ask(name);
+    order.length = 0;
+    const release = hold();
+    const all = [ask("b1"), ask("b2"), ...seen.map((name) => ask(name))];
+    await release();
+    await Promise.all(all);
+    expect(order).toEqual(["f1", "f2", "b1", "f3", "f4", "b2", "f5"]);
+  });
+
+  it("refuses a waiter whose time is over when a place comes free, and gives the place to the next", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(100);
+    try {
+      const { order, ask, hold } = lineOf({ waitMs: 1_000 });
+      let release = hold();
+      const late = ask("late");
+      clock.mockReturnValue(600);
+      const fresh = ask("fresh");
+      clock.mockReturnValue(1_101);
+      await release();
+      expect([await late, await fresh, order]).toEqual([refused, 200, ["fresh"]]);
+      release = hold();
+      const last = ask("last");
+      clock.mockReturnValue(3_000);
+      await release();
+      expect([await last, await ask("after")]).toEqual([refused, 200]); // the place was given back
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("does not learn a key from an answer that was on its way when the key was refused", async () => {
+    const { line, order, ask, hold } = lineOf({}, 3);
+    const go = gate(), signal = new AbortController().signal;
+    const slow = (key: string) => line.run(key, signal, undefined, async () => { await go.opened; return active(); });
+    const older = [slow("k"), slow("o")];
+    await line.run("k", signal, undefined, async () => { throw new HttpError(401, "unauthorized"); }).catch(() => undefined);
+    go.open();
+    await Promise.all(older);
+    const releases = [hold(), hold(), hold()];
+    const all = [ask("x"), ask("k"), ask("o")];
+    for (const release of releases) await release();
+    await Promise.all(all);
+    expect(order).toEqual(["o", "x", "k"]);
+  });
+
   it("does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403", async () => {
     const { line, order, ask, hold } = lineOf();
     const signal = new AbortController().signal;
@@ -230,6 +295,8 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
     return { id, token };
   }
 
+  let lapse: () => Promise<unknown> = async () => undefined;
+
   // A sign-in pool of one connection: one lookup runs, the others stand in the line.
   async function server(max = 1) {
     const preAuth = createAppPool(suite.config.DATABASE_URL, max);
@@ -240,6 +307,12 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
       log: (line) => { lines.push(line); },
       pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
     app.get("/test/me", async (request) => ({ id: await viewer(suite.pool, request) }));
+    // A 401 after the sign-in, which makes the reply take its second look at the session.
+    app.get("/test/lapsed", async (request) => {
+      await viewer(suite.pool, request);
+      await lapse();
+      throw new HttpError(401, "unauthorized");
+    });
     cleanups.push(() => app.close());
     await app.ready();
     preAuth.on("connect", (client: PoolClient) => {
@@ -326,6 +399,25 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
     }
   });
   const suspend = (id: string) => suite.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [id]);
+
+  it("forgets a key that the second look refuses, and keeps it when the second look says 503", async () => {
+    const s = await server();
+    const signOut = (id: string) => suite.pool.query("DELETE FROM sessions WHERE account_id = $1", [id]);
+    const cases = [[503, async () => undefined, 1], [403, suspend, 2], [401, signOut, 2]] as const;
+    for (const [status, act, place] of cases) {
+      const p = await person();
+      lapse = () => act(p.id);
+      expect((await s.ask(p.token, "/test/lapsed")).statusCode).toBe(status);
+      const release = await s.hold();
+      s.selects.length = 0;
+      s.entered.mockClear();
+      const all = [s.ask(newToken()), s.ask(newToken()), s.ask(p.token)]; // one runs, a stranger waits, then the person
+      await s.stand(3);
+      release();
+      await Promise.all(all);
+      expect(s.selects.indexOf(digest(p.token)), `${status}`).toBe(place);
+    }
+  });
 
   it("asks the database for a seen key every time", async () => {
     const s = await server(), p = await person();
