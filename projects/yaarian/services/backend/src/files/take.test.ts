@@ -125,7 +125,7 @@ describe("T-056 A3: take", () => {
       const found = (node: ts.Node): boolean => (ts.isCallExpression(node)
         && node.expression.kind === ts.SyntaxKind.ImportKeyword && !ts.isStringLiteralLike(node.arguments[0]!))
         // `createRequire` loads by a name that neither check reads, so no source has it.
-        || (ts.isIdentifier(node) && node.text === "createRequire")
+        || ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === "createRequire")
         || ts.forEachChild(node, found) === true;
       return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
     };
