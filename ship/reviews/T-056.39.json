@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "f7861f4fdcb83052b0d705e850386ce94918dee3",
+  "base": "dde73dcde184725b60458a428a38a55ad98325cd",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d1256c5e-98b3-4509-9b25-aade23aa8ec7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T02:24:18.815697+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-381",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store-locks.test.ts",
+      "line": 130,
+      "title": "Pre-key block assertion allows 800 ms instead of 250 ms",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the separate assertions and unconditional release."
+    }
+  ]
+}

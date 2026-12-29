@@ -7806,3 +7806,15 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Opus (claude4) on the difference: PASS for take, store, store-tests, A3b and A3c; every finding of this pass is repaired. Two new MINOR in A3b: F-T-056-430 (when saying the word about the nearly full store fails, a file that was saved is answered with 503; the same request once more gives its id) and 431 (the new test of the 72 hours can turn red on a very slow computer). Both go to the next slice that touches the store (A6).
 - The Astra review of the same five slices is still at work.
 - dcg code 103729 (the Opus reviewer): an inline script whose only effect was an edit of its own scratch file; the same edit was made with the Edit tool (D-583).
+
+### T-056 A3 repairs, Astra: PASS for four of the five slices, FAIL for the store slice (2026-12-28, logged after 21:26 EST)
+
+- Astra (codex-academic) on the difference: take PASS = T-056.37, store (dde73dcde184725b60458a428a38a55ad98325cd) FAIL = T-056.38, store-tests PASS = T-056.39, A3b PASS = T-056.40, A3c PASS = T-056.41. With Opus's five PASS, four slices have both.
+- All earlier MAJOR (380, 381, 410, 411, 415) are repaired. One new MAJOR, F-T-056-441, a regression in the tests: two times in older tests were made shorter (4 s to 3 s, 3.5 s to 2.5 s) so that a slow computer does not turn them red. Since then no test notices when the store gives up with 1,650 ms left instead of 500 ms. The store's own limit is right. The changed times came from the orchestrator's brief (point 15, for F-T-056-372), not from the builder.
+- Open MINOR, all about tests: 382 (a slow answer to a rollback can still hide a missing guard), 440 (any blocked session on the server satisfies the test of the 72 hours; the same test as 431), 394 (one more spelling of an import that both checks let through).
+- A6 (taking a file in, claude4) and A7 (giving a file out, claude5) have their briefs and builders, both Sonnet at medium (D-602); they answer with a read-back first and wait for the go. Both are inside D-592 a, switched off.
+
+## Question 86 (2026-12-28, PENDING; sent to the operator session)
+- Question: may the store slice of T-056 A3 have one more small correction, after its narrow pass (D-605) is used?
+- Options: a) one last correction, tests only, no product code: the two times are held with a clock that the test controls, and the small remarks 382, 394, 431 and 440 about tests go with it; then a fresh Opus and a fresh Astra on the difference and one more full run (recommended); b) count it as MINOR and correct it later, which leaves the newest review at FAIL, so the merge would need the user's own yes; c) put the old times back, which makes these tests turn red on a slow computer again.
+- Going on meanwhile: the S7 fix pass, and the read-backs of A6 and A7.

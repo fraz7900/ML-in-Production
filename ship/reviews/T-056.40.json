@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "fe61c66cfd3a868427eed89c5e932828f3776646",
+  "base": "f7861f4fdcb83052b0d705e850386ce94918dee3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d1256c5e-98b3-4509-9b25-aade23aa8ec7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T02:24:18.875589+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-410",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 189,
+      "title": "A blocked restore can clear a takedown after 72 hours",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the row-first order. Scope the test poll as in 440."
+    },
+    {
+      "id": "F-T-056-411",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 96,
+      "title": "A same-key winner between the last lookup and quota sum can cause a 429",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Retain Lost before all limits and the unique insert fallback."
+    },
+    {
+      "id": "F-T-056-391",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 96,
+      "title": "An equal save that ends between the last look and the sums makes a saved key meet a limit",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Retain Lost before all limits and the unique insert fallback."
+    },
+    {
+      "id": "F-T-056-412",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 244,
+      "title": "A rolled-back write consumes the near-full warning",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Only acknowledged new commits warn. Preserve retry semantics."
+    },
+    {
+      "id": "F-T-056-390",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 204,
+      "title": "A total that is no number lifts both limits of room",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the five moved checks."
+    },
+    {
+      "id": "F-T-056-419",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 317,
+      "title": "The line-limit test never counts a marked file",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Tests delivered at the top of the stack."
+    },
+    {
+      "id": "F-T-056-392",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 317,
+      "title": "Four faults in the limits leave every test green",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Tests delivered at the top of the stack."
+    },
+    {
+      "id": "F-T-056-393",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 250,
+      "title": "The test of the log's word needs a real connection within 100 ms",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the longer setup allowance."
+    },
+    {
+      "id": "F-T-056-440",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 408,
+      "title": "An unrelated blocked session can satisfy the restore test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Capture both PIDs and assert the holder is in pg_blocking_pids(restorer) before expiry. Check the mark remains."
+    }
+  ]
+}

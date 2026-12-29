@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "b93657d8ffc4041bf0e1aeedf30c4afc1000bd70",
+  "base": "fe61c66cfd3a868427eed89c5e932828f3776646",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d1256c5e-98b3-4509-9b25-aade23aa8ec7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T02:24:18.936537+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-415",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 114,
+      "title": "Computed imports in TypeScript .mts sources escape the new guard",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Retain the shared enumeration."
+    },
+    {
+      "id": "F-T-056-416",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+      "line": 64,
+      "title": "The UTC test assumes both saves and its assertion share one UTC date",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Both named tests repaired. Stabilize the separate day_before fixture in follow-up."
+    },
+    {
+      "id": "F-T-056-417",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+      "line": 58,
+      "title": "The lock reset assertion can pass after a failed save",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep all three assertions."
+    },
+    {
+      "id": "F-T-056-395",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+      "line": 58,
+      "title": "The test of the lock limit does not ask whether the save went through",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep all three assertions."
+    },
+    {
+      "id": "F-T-056-394",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 128,
+      "title": "Forms of import that pass both checks",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Also check literal element access and quoted import names for createRequire."
+    }
+  ]
+}

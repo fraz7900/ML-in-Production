@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "dde73dcde184725b60458a428a38a55ad98325cd",
+  "base": "d2cf2a6a4af23148692ca581b7cb2b8e6c7357e1",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d1256c5e-98b3-4509-9b25-aade23aa8ec7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T02:24:18.758257+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 173,
+      "title": "Fixed waits can hide a missing retry guard or reject a correct one",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Control elapsed time at retry and observe completion of rollback and the retry decision before judging checkout count."
+    },
+    {
+      "id": "F-T-056-370",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 147,
+      "title": "No test holds the end at 5 s when it falls into the second attempt with its connection in use",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Covered at A3c, with the same bound as the existing retry tests."
+    },
+    {
+      "id": "F-T-056-371",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 209,
+      "title": "No test names the other person twice, only the owner",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep both repeated IDs."
+    },
+    {
+      "id": "F-T-056-372",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 134,
+      "title": "Three tests can turn red without a fault on a very slow computer",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "The requested slower-machine schedules are in place."
+    },
+    {
+      "id": "F-T-056-418",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 94,
+      "title": "An excessive party list can wait on unrelated accounts before sign-in",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the owner-only lock for excessive lists."
+    },
+    {
+      "id": "F-T-056-441",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 134,
+      "title": "The revised tests miss a premature checkout cutoff that two existing cases rejected",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the requested slower-machine schedules and supplement them with controlled-clock tests proving use of a connection with 1000 ms remaining and a second checkout with 1500 ms remaining."
+    }
+  ]
+}
