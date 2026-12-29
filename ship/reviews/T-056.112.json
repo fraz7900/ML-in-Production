@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "cc52daa0ea579eb6977e440df11adc913cc8a53c",
+  "base": "5a202b0824e603265054e8d1353e1a7cdbbca4d6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "49917b53-7808-4da3-94ec-136579cfb178"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T13:27:37.482698+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-723",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/test-receive.ts",
+      "line": 94,
+      "title": "Early rejection leaks a later successful checkout during teardown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "allSettled waits for registration before propagation. Promise.all preserves successful index order and propagates a failure even when both fail."
+    },
+    {
+      "id": "F-T-056-720",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 276,
+      "title": "Two key answers are an indirect check that both callers joined the held sum",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "The companion detects the specified faults and preserves the old success test. Its evidence concerns sharing the failed refresh. See 835 for the wording."
+    },
+    {
+      "id": "F-T-056-835",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 287,
+      "title": "Clarify which wait a third sum rules out",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Specify in both places that a caller arriving after the refreshed sum fails and is cleared would ask a third sum. No assertion change needed."
+    }
+  ]
+}

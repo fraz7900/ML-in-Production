@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "cc52daa0ea579eb6977e440df11adc913cc8a53c",
+  "base": "5a202b0824e603265054e8d1353e1a7cdbbca4d6",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "47585018-e151-478f-b026-7f83b5d6b0be"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T13:26:12.303748+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-723",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/test-receive.ts",
+      "line": 93,
+      "title": "occupy left a connection behind when one was refused before the other had been got",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-625"
+    },
+    {
+      "id": "F-T-056-720",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 276,
+      "title": "A second caller that joined the sum only just after the release passed the test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-625"
+    }
+  ]
+}

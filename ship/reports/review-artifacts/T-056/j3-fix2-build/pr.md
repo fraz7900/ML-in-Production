@@ -8,7 +8,7 @@ Tests only, on top of J2. The one change outside the tests is a sentence in the 
 - 671, 721: the upload's window is held between 50 and 60 s, it counts as no question and no download, and without a kind no receiver is made.
 - 680, 722: the join test compares status, then text as true or false, so no answer prints bytes of the file.
 - 712: the lower limit of the time of a stopped body is 250 ms, as the clock starts a little after the server's.
-- 720: a second test lets the sum asked anew fail. All who waited hear it; a caller who did not wait with them would ask a third sum.
+- 720: a second test lets the sum asked anew fail. All who waited hear it; a caller who comes only after that failure would ask a third sum.
 
 For the reviewer to judge:
 - The sign-in case of "goes no further" holds the sign-in once it has its connection: a wait for one ends by itself after 2.5 s.
