@@ -272,6 +272,29 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     for (const to of phones) expect(await answerOf(to)).toBe("503 files_full");
     expect(count("sum(size)")).toBe(2);
   });
+
+  it("tells all who wait when the sum asked anew fails", async () => {
+    const { port, held, reach } = await server({ times: { sumMs: 2_000, stageMs: 10_000 }, config: SMALL });
+    const count = (part: string, of = held.asked) => of.filter((text) => text.includes(part)).length;
+    held.state.hold = /sum\(size\)/;
+    const phones = [upload(port, await person()), upload(port, await person())];
+    await reach();
+    await expect.poll(() => count("upload_key", held.answered), SIGNED).toBe(2);
+    await new Promise(setImmediate);
+    expect(count("sum(size)")).toBe(1);
+    await fill(1_000_000);
+    const real = held.pool.query.bind(held.pool) as (text: string, values?: unknown[]) => Promise<unknown>;
+    // Every sum asked from here on fails: one who did not wait with the others would ask a third.
+    Object.assign(held.pool, { query: async (text: string, values?: unknown[]) => {
+      const answer = await real(text, values);
+      if (text.includes("sum(size)")) throw new Error("no");
+      return answer;
+    } });
+    await pause(2_100);
+    held.open();
+    expect(await Promise.all(phones.map(answerOf))).toEqual(["500 internal", "500 internal"]);
+    expect(count("sum(size)")).toBe(2);
+  });
 });
 
 describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", () => {

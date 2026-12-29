@@ -83,13 +83,15 @@ export async function server({ kind = picture, times = {} as Partial<UploadTimes
   const back: (() => void)[] = [];
   const gated = () => { const made = gate(); back.push(made.open); return made; };
   const occupy = async (pool: Pool, count: number) => {
-    // Each is noted as it is got: one that is not got leaves none behind.
-    return Promise.all(Array.from({ length: count }, () => pool.connect().then((client) => {
+    // Each is noted as it is got, and a failure is told only when all have settled: one that comes late is noted too.
+    const all = Array.from({ length: count }, () => pool.connect().then((client) => {
       let mine = true;
       const release = () => { if (mine) client.release(); mine = false; };
       back.push(release);
       return release;
-    })));
+    }));
+    await Promise.allSettled(all);
+    return Promise.all(all);
   };
   running.push(async () => {
     held.open();
