@@ -55,8 +55,9 @@ function statementFor(kinds: readonly ServedKind[]) {
 }
 
 const watched = new WeakMap<Socket, Set<() => void>>();
-/** Aborted once the answer is out or the connection is gone. An answer that waits behind another on the same
- * connection gets no `close` of its own, so the connection is watched too, with one listener for all of them. */
+/** Aborted once the answer is out or the connection is gone. On older Node 24 releases (seen in the source of 24.12.0,
+ * no longer in 24.16.0) an answer that waits behind another gets no `close` of its own when the connection goes, so
+ * the connection is watched too, with one listener for all of them. */
 function answerOver({ raw: request }: FastifyRequest, response: NodeJS.EventEmitter & { closed: boolean }): AbortSignal {
   const { socket } = request;
   let waiting = watched.get(socket);
