@@ -5,10 +5,11 @@ import { connect, type Socket } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { PoolClient } from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
 import { EVENT_PROTOCOL } from "../delivery.js";
+import type { HttpError } from "../http.js";
 import { idleMedia } from "../pair-lock-harness.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { digest } from "./replace.js";
@@ -20,29 +21,46 @@ function gate() {
   return { opened: new Promise<void>((resolve) => { open = resolve; }), open: () => open() };
 }
 const ran = ["BEGIN", "SELECT", "ROLLBACK"];
+const newToken = () => `yr1_${randomBytes(32).toString("base64url")}`;
 
 describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
-  const token = `yr1_${randomBytes(32).toString("base64url")}`;
+  const token = newToken();
+  let person: string;
+  // Registered where a thing is made and run backwards, so a test that fails leaves no server, pool or held connection.
+  const cleanups: Array<() => unknown> = [];
   beforeAll(async () => {
     suite = await isolatedDatabase();
-    const id = newOpaqueId("acct");
+    person = newOpaqueId("acct");
     await suite.pool.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult)
-      VALUES ($1, $1, '2026-12-16', true)`, [id]);
-    await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [digest(token), id]);
+      VALUES ($1, $1, '2026-12-16', true)`, [person]);
+    await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [digest(token), person]);
   }, 40_000);
+  afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
   afterAll(async () => { await suite?.close(); });
 
   // A server whose sign-in pool has one connection, held by the test until it hands it over. Its statements are noted.
   async function server(afterBegin?: () => Promise<void>) {
     const preAuth = createAppPool(suite.config.DATABASE_URL, 1);
     preAuth.options.connectionTimeoutMillis = 30_000; // nothing here may run out of time
-    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, media: idleMedia,
-      pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
+    cleanups.push(() => preAuth.end());
+    const app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix,
+      media: idleMedia, pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
+    cleanups.push(async () => { app.server.closeAllConnections(); await app.close(); });
+    const errors: number[] = [];
+    app.addHook("onError", async (_request, _reply, error) => { errors.push((error as unknown as HttpError).status); });
     app.get("/test/me", async (request) => ({ id: await viewer(suite.pool, request) }));
+    const later: Array<Promise<unknown>> = [];
+    app.get("/test/later", async (request) => { // a sign-in begun once the handler has ended
+      later.push(new Promise((resolve) => setTimeout(() => resolve(viewer(suite.pool, request)), 50)));
+      return {};
+    });
     await app.listen({ host: "127.0.0.1", port: 0 });
     app.server.setMaxListeners(0); // one for each phone below
     const held: PoolClient = await preAuth.connect();
+    let free = false;
+    const release = () => { if (!free) held.release(); free = true; };
+    cleanups.push(release);
     const pid = (await held.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
     const statements: string[] = [], released: unknown[] = [], back = gate();
     const query = held.query.bind(held) as (...args: unknown[]) => Promise<unknown>;
@@ -64,38 +82,51 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     });
     // A bare socket: `leave` ends when the server has seen it close.
     const phone = (head: string[], event: "request" | "upgrade" = "request") => {
-      const seen = gate();
+      const seen = gate(), heard = { text: "" }, ended = gate();
       const socket = connect((app.server.address() as { port: number }).port, "127.0.0.1");
+      cleanups.push(() => socket.destroy());
       app.server.prependListener(event, (request: IncomingMessage, other: ServerResponse | Socket) => {
         if (request.socket.remotePort === socket.localPort) other.once("close", seen.open);
       });
+      socket.on("data", (chunk) => { heard.text += chunk.toString("latin1"); });
+      socket.on("end", ended.open);
       socket.on("error", () => undefined);
       socket.write([...head, "host: 127.0.0.1", "", ""].join("\r\n"));
-      // An upgrade's phone leaves by a reset: Node reads an orderly end there but closes nothing, so nothing hears it
-      // (@fastify/websocket's onUpgrade listens for 'error' only).
-      return { leave: () => { if (event === "upgrade") socket.resetAndDestroy(); else socket.destroy(); return seen.opened; } };
+      return {
+        socket, heard, ended: ended.opened,
+        leave: (how: "destroy" | "reset" | "end" = "destroy") => {
+          if (how === "reset") socket.resetAndDestroy(); else if (how === "end") socket.end(); else socket.destroy();
+          return seen.opened;
+        },
+      };
     };
-    const ask = () => phone(["GET /test/me HTTP/1.1", `authorization: Bearer ${token}`]);
+    const ask = (path = "/test/me") => phone([`GET ${path} HTTP/1.1`, `authorization: Bearer ${token}`]);
+    const upgrade = (bearer = token) => phone(["GET /v1/events HTTP/1.1", "connection: upgrade", "upgrade: websocket",
+      "sec-websocket-version: 13", `sec-websocket-key: ${randomBytes(16).toString("base64")}`,
+      `sec-websocket-protocol: ${EVENT_PROTOCOL}, ${bearer}`], "upgrade");
     const same = async () => (await preAuth.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid === pid;
-    const close = async () => {
-      app.server.closeAllConnections();
-      await app.close();
-      await preAuth.end();
+    const untouched = async () => {
+      expect(statements).toEqual([]);
+      expect(released).toEqual([undefined, undefined]);
+      expect(await same()).toBe(true);
     };
-    return { app, preAuth, held, statements, released, back: back.opened, waiting, phone, ask, same, close };
+    return { app, preAuth, release, statements, released, back: back.opened, errors, later, waiting, phone, ask, upgrade,
+      same, untouched };
+  }
+
+  async function goneWhileWaiting(s: Awaited<ReturnType<typeof server>>, send: () => ReturnType<typeof s.phone>,
+    how?: "destroy" | "reset" | "end") {
+    const queued = s.waiting(1), phone = send();
+    await queued;
+    await phone.leave(how);
+    s.release();
+    await s.back;
+    await s.untouched();
   }
 
   it("A: sends nothing on the connection that comes free, and hands it back as it was", async () => {
     const s = await server();
-    const queued = s.waiting(1), phone = s.ask();
-    await queued;
-    await phone.leave();
-    s.held.release();
-    await s.back;
-    expect(s.statements).toEqual([]);
-    expect(s.released).toEqual([undefined, undefined]);
-    expect(await s.same()).toBe(true);
-    await s.close();
+    await goneWhileWaiting(s, () => s.ask());
   });
 
   it("B: a person behind many phones that left is answered, and only that sign-in is read", async () => {
@@ -107,16 +138,16 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     const last = s.waiting(51);
     const answer = s.app.inject({ url: "/test/me", headers: { authorization: `Bearer ${token}` } }).then((r) => r);
     await last;
-    s.held.release();
+    s.release();
     expect((await answer).statusCode).toBe(200);
     expect(s.statements.filter((word) => word === "SELECT")).toHaveLength(1);
-    await s.close();
   });
 
   it("C: lets a lookup that has begun run to its end", async () => {
     const begun = gate(), go = gate();
     const s = await server(async () => { begun.open(); await go.opened; });
-    s.held.release();
+    cleanups.push(go.open);
+    s.release();
     const phone = s.ask();
     await begun.opened;
     await phone.leave();
@@ -125,29 +156,67 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     expect(s.statements).toEqual(ran);
     expect(s.released).toEqual([undefined, undefined]);
     expect(await s.same()).toBe(true);
-    await s.close();
   });
 
   it("D: reads as before for a caller with no signal", async () => {
     const s = await server();
-    s.held.release();
+    s.release();
     expect(await lookupSession(s.preAuth, digest(token))).toMatchObject({ tokenHash: digest(token), status: "active" });
     expect(s.statements).toEqual(ran);
-    await s.close();
   });
 
   it("E: the upgrade of the events socket lets go of it in the same way", async () => {
     const s = await server();
-    const queued = s.waiting(1);
-    const phone = s.phone(["GET /v1/events HTTP/1.1", "connection: upgrade", "upgrade: websocket", "sec-websocket-version: 13",
-      `sec-websocket-key: ${randomBytes(16).toString("base64")}`,
-      `sec-websocket-protocol: ${EVENT_PROTOCOL}, ${token}`], "upgrade");
-    await queued;
-    await phone.leave();
-    s.held.release();
-    await s.back;
-    expect(s.statements).toEqual([]);
-    expect(s.released).toEqual([undefined, undefined]);
-    await s.close();
+    await goneWhileWaiting(s, () => s.upgrade(), "reset");
+  });
+
+  it("F: the upgrade also lets go when its phone leaves in the ordinary way", async () => {
+    const s = await server();
+    await goneWhileWaiting(s, () => s.upgrade(), "end");
+  });
+
+  it("G: an upgrade that stays is answered, and an open socket still ends when its phone ends it", async () => {
+    const s = await server();
+    s.release();
+    const stranger = s.upgrade(newToken());
+    await stranger.ended;
+    expect(stranger.heard.text).toMatch(/^HTTP\/1\.1 401/);
+    const mine = s.upgrade();
+    while (!mine.heard.text.includes("\r\n\r\n")) await new Promise((resolve) => setImmediate(resolve));
+    expect(mine.heard.text).toMatch(/^HTTP\/1\.1 101/);
+    const closed = mine.leave("end");
+    await Promise.all([closed, mine.ended]);
+  });
+
+  it("H: a route with a deadline lets go of a phone that left", async () => {
+    const s = await server();
+    await goneWhileWaiting(s, () => s.ask(`/v3/friendships/${newOpaqueId("fshp")}/call-consent`));
+  });
+
+  it("I: a route open to a suspended person lets go in the same way", async () => {
+    const s = await server();
+    await goneWhileWaiting(s, () => s.ask("/v1/account/status"));
+  });
+
+  it("J: a phone that left is not told that its sign-in is wrong", async () => {
+    const s = await server();
+    await goneWhileWaiting(s, () => s.ask());
+    expect(s.errors).toEqual([503]);
+  });
+
+  it("K: a sign-in begun after its handler has ended is not given the request's aborted signal", async () => {
+    const s = await server();
+    s.release();
+    expect((await s.app.inject({ url: "/test/later", headers: { authorization: `Bearer ${token}` } })).statusCode).toBe(200);
+    expect(await s.later[0]).toBe(person);
+  });
+
+  it("L: with a deadline, a phone gone as the connection comes free sends nothing and the connection is used again", async () => {
+    const s = await server(), gone = new AbortController();
+    s.preAuth.once("acquire", () => gone.abort());
+    const lookup = lookupSession(s.preAuth, digest(token), { expiresAt: performance.now() + 60_000 }, gone.signal);
+    s.release();
+    await expect(lookup).rejects.toMatchObject({ status: 503 });
+    await s.untouched();
   });
 });
