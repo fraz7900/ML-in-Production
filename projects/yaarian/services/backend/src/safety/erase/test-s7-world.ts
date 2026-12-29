@@ -19,14 +19,10 @@ import { callPeople, type Person } from "../../test-call-ends.js";
 import { isolatedDatabase } from "../../test-db.js";
 import { roomStub } from "../../test-room-media.js";
 import { createEraseLoop } from "./loop.js";
+import { journal, written, type Write } from "./test-s7-journal.js";
 import { H, Model, database, type Snap } from "./test-s7-model.js";
 
 const text = (snap: Snap) => JSON.stringify([...snap].map(([table, rows]) => [table, [...rows].sort()]));
-// The rows that are in one of the two and not the same in the other, by name: what a failed comparison shows.
-const changes = (was: Snap, is: Snap) => [...was].flatMap(([table, rows]) =>
-  [...new Set([...rows.keys(), ...is.get(table)!.keys()])].filter((key) =>
-    JSON.stringify(rows.get(key)) !== JSON.stringify(is.get(table)!.get(key)))
-    .map((key) => `${table} ${JSON.stringify(rows.get(key))} -> ${JSON.stringify(is.get(table)!.get(key))}`));
 
 export async function world(seed: number) {
   vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
@@ -41,6 +37,7 @@ export async function world(seed: number) {
   const app = buildApp({ ...suite, pool: suite.pool, media, config });
   const eyes = new Pool({ connectionString: suite.config.DATABASE_URL, max: 2 });
   const db = await database(eyes);
+  const writes = await journal(eyes);           // after the app has started
   const nobody = new Proxy({}, { get: () => async () => undefined });
   const services = { pool: suite.pool, config, media, delivery: nobody, rate: nobody, warnRoomCleanup: () => undefined } as
     unknown as Services;
@@ -137,21 +134,27 @@ export async function world(seed: number) {
     if (going) m.due(end, say);
     return end;
   }
-  // A command run by hand, under the same watch: every commit of it may move the line and change nothing else.
+  // A command run by hand, under the same watch: every write of it may move the line on and change nothing else.
   async function onlyTheLine(run: (pool: Pool) => Promise<unknown>) {
     await quiet();
-    const before = await db.snap();
+    const mark = await writes.mark();
     const wrong: string[] = [];
-    seen = async (blind) => {
-      if (blind) wrong.push(blind);
-      wrong.push(...changes(before, await db.snap()).filter((change) => !change.startsWith("erase_line ")));
-    };
+    seen = async (blind) => { if (blind) wrong.push(blind); };
     await run(job);
-    await seen();
     seen = async () => {};
-    expect(wrong, `${say()} more than the line changed`).toEqual([]);
+    const onward = (w: Write) => w.t === "erase_line" && w.op === "UPDATE"
+      && Date.parse(w.became.line as string) >= Date.parse(w.was.line as string);
+    wrong.push(...written((await writes.since(mark)).filter((w) => !onward(w))));
+    expect(wrong, `${say()} more than the line changed, or the line went back`).toEqual([]);
   }
-  async function clock(hours: number) { await quiet(); await db.move(hours); m.v += hours; note(`clock ${hours}`); }
+  async function clock(hours: number) {
+    await quiet();
+    const mark = await writes.mark();
+    await db.move(hours);
+    expect(await writes.since(mark), `${say()} moving the time wrote into the journal`).toEqual([]);
+    m.v += hours;
+    note(`clock ${hours}`);
+  }
   // A server that runs: never more than 23 h between two rounds. A fresh loop after a big step, else the same one.
   async function advance(to: number) {
     while (to - m.v > 0.01) {
@@ -332,40 +335,46 @@ export async function world(seed: number) {
     const slow = tries.filter((of) => String(of[1]).startsWith("/v3/"));
     const unclosable = calls.filter((id) => m.calls.get(id)!.held);
     const later: ReturnType<typeof send>[] = [];
-    // Compared after EACH attempt: a later one could put right what an earlier one wrote.
+    // The journal stays empty from the first try to the last answer. Looked at after each attempt, to name it; a write
+    // may still come late, so the look after every answer is the one that decides.
+    const mark = await writes.mark();
+    const nothing = async (at: string) => {
+      await quiet();
+      expect(written(await writes.since(mark)), `${say()} something new between two after their end${at}`).toEqual([]);
+    };
     const nothingNew = async (of: Parameters<typeof raw>) => {
       tried(of[0], String(of[1]));
-      await quiet();
-      expect(changes(before, await db.snap()), `${say()} something new between two after their end: ${of[0]} ${of[1]}`)
-        .toEqual([]);
+      await nothing(`: ${of[0]} ${of[1]}`);
     };
     const valid = (reply: { body: string }) => expect(reply.body, `${say()} a try that is no valid request`)
       .not.toContain("invalid_request");
-    for (const of of slow) {
-      later.push(send(...of));
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      await nothingNew(of);
-    }
-    for (const of of tries.filter((of) => !slow.includes(of))) {
-      valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
-      await nothingNew(of);
+    try {
+      for (const of of slow) {
+        later.push(send(...of));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        await nothingNew(of);
+      }
+      for (const of of tries.filter((of) => !slow.includes(of))) {
+        valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
+        await nothingNew(of);
+      }
+    } finally {
+      await Promise.allSettled(later);        // none is left to fail by itself when a look above has thrown
     }
     (await Promise.all(later)).forEach(valid);
-    await quiet();
-    const after = await db.snap();
-    expect(changes(before, after), `${say()} something new between two after their end`).toEqual([]);
-    // The two that §5 lets through. A report writes its own table and no other, and a message only within the 48 h; a block
-    // writes its row, and what a block removes of the two: the friendship is marked removed and their consent rows go.
-    const reported = [...after.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
-    const only = async (table: string, what: () => Promise<unknown>) => {
-      const was = await db.snap();
+    await nothing("");
+    // The two that §5 lets through. A report adds rows to its own table and writes nothing else, and takes a message only
+    // within the 48 h; a block writes its own table and what a block removes of the two: the friendship is marked removed
+    // and their consent rows go.
+    const reported = [...before.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
+    const removal = (w: Write) => w.t === "consents" ? w.op === "DELETE" && w.was.friendship_id === f
+      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null;
+    const only = async (table: "reports" | "blocks", what: () => Promise<unknown>) => {
+      const from = await writes.mark();
       await what();
       await quiet();
-      const is = await db.snap();
-      is.set(table, was.get(table)!);
-      const removal = (change: string) => table === "blocks" && change.includes(f)
-        && (/^consents .* -> undefined$/.test(change) || /^friendships .*"removed_at":null.* -> (?!.*"removed_at":null)/.test(change));
-      expect(changes(was, is).filter((change) => !removal(change)), `${say()} wrote outside ${table}`).toEqual([]);
+      const allowed = (w: Write) => table === "reports" ? w.t === table && w.op === "INSERT" : w.t === table || removal(w);
+      expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
     };
     if (reported) {
       await only("reports", async () => {
@@ -378,10 +387,19 @@ export async function world(seed: number) {
     tried("POST", "/v1/blocks");
     await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
   }
-  const close = async () => {
-    try { await app.close(); await eyes.end(); } finally { await suite.close(); vi.restoreAllMocks(); }
+  // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
+  const close = async (first?: unknown) => {
+    let later: unknown;
+    try {
+      try { await app.close(); await eyes.end(); } finally { await suite.close(); vi.restoreAllMocks(); }
+    } catch (error) {
+      later = error;
+    }
+    if (later === undefined) return;
+    if (first === undefined) throw later;
+    throw new AggregateError([first, later], `the clean-up failed too, after: ${String(first)}`, { cause: first });
   };
   return { suite, app, eyes, db, m, say, note, everyone, name, send, quiet, round, clock, advance, runOut, count, words,
     heard, newLoop: () => { loop = freshLoop(); }, request, message, consent, friends, v3, block, remove, suspended,
-    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, close };
+    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, writes, close };
 }
