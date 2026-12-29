@@ -1,0 +1,98 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED slow1500 /src/files/receive.ts
+ ❯ src/files/receive.test.ts (65 tests | 5 failed) 174095ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × asks after the sign-in: suspended, profile, tries, store, place, in this order 15016ms
+     × goes no further when its time is over after sign-in 15023ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × judges a body at half the speed 3056ms
+     × counts this body and not the connection: a body that stops is cut after the first seconds 3375ms
+   ❯ T-056 A6: the places (requires compose) (12)
+     × holds one for a person and four for all, from the head until the work has ended 8097ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks after the sign-in: suspended, profile, tries, store, place, in this order
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files/receive.test.ts:87:3
+     85|   });
+     86|
+     87|   it("asks after the sign-in: suspended, profile, tries, store, place,…
+       |   ^
+     88|     const { port, places } = await server({ config: SMALL });
+     89|     await fill(1_000_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sign-in
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files/receive.test.ts:187:78
+    185|
+    186|   // Behind an answer that is not read the connection stays after the …
+    187|   it.each(["sign-in", "profile_set", "tries", "upload_key", "sum\\(siz…
+       |                                                                              ^
+    188|     "goes no further when its time is over after %s", async (wait) => {
+    189|       // A late cut: between the refusal and the cut there is time to …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > judges a body at half the speed
+AssertionError: expected '200' to be '408 bad_request' // Object.is equality
+
+Expected: "408 bad_request"
+Received: "200"
+
+ ❯ src/files/receive.test.ts:291:34
+    289|       const to = upload(port, await person(), { length: 30_000 });
+    290|       void trickle(to, 30_000, perSecond);
+    291|       expect(await answerOf(to)).toBe(expected);
+       |                                  ^
+    292|       await expect.poll(() => places.taken).toBe(0);
+    293|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds
+AssertionError: expected 1817.4519650000002 to be less than 1200
+ ❯ src/files/receive.test.ts:312:32
+    310|     expect([reply.status, reply.head.includes("connection: close")]).t…
+    311|     expect(reply.at - started).toBeGreaterThan(300);
+    312|     expect(reply.at - started).toBeLessThan(1_200);
+       |                                ^
+    313|     await to.closed;
+    314|     expect(places.taken).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > holds one for a person and four for all, from the head until the work has ended
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ src/files/receive.test.ts:347:51
+    345|     expect(await answerOf(upload(port, me))).toBe("503 internal");
+    346|     const others = [upload(port, await person()), upload(port, await p…
+    347|     await expect.poll(() => places.taken, SIGNED).toBe(3);
+       |                                                   ^
+    348|     // Two at once for the last one.
+    349|     const two = [upload(port, await person()), upload(port, await pers…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:347:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 60 passed (65)
+   Start at  04:06:28
+   Duration  175.71s (tests 99%)
+

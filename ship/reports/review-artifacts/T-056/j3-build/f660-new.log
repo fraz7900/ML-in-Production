@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED f660_earlyCut /src/files/receive.ts
+LOADED f660_earlyCut /src/files/receive.ts
+ ❯ src/files/receive.test.ts (65 tests | 1 failed | 64 skipped) 4933ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × goes no further when its time is over after sign-in 4300ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sign-in
+AssertionError: expected [ false, true ] to deeply equal [ true, false ]
+
+- Expected
++ Received
+
+  [
+-   true,
+    false,
++   true,
+  ]
+
+ ❯ src/files/receive.test.ts:231:40
+    229|       await refused; // the time of the stage is over
+    230|       await pause(150);
+    231|       expect([there, line?.destroyed]).toEqual([true, false]);
+       |                                        ^
+    232|       go.open();
+    233|       held.open();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 skipped (65)
+   Start at  04:33:35
+   Duration  6.10s (tests 82%, transform 12%, import 6%)
+

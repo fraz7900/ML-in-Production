@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED f671_uploadsInTheHour /src/limits.ts
+ ❯ src/files/receive.test.ts (65 tests | 1 failed) 63602ms
+   ❯ T-056 A6: smaller gaps (requires compose) (7)
+     × counts an upload in the minute, and as no question and no download 55ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > counts an upload in the minute, and as no question and no download
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/files/receive.test.ts:542:34
+    540|     const key = (name: string) => `${redisPrefix}:limit:${name}:${crea…
+    541|     const ttl = await redis.ttl(key("uploads"));
+    542|     expect(ttl > 0 && ttl <= 60).toBe(true);
+       |                                  ^
+    543|     expect(await redis.exists(key("fileQuestions"), key("filesStranger…
+    544|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 passed (65)
+   Start at  04:35:08
+   Duration  65.05s (tests 98%, transform 1%, import 1%)
+

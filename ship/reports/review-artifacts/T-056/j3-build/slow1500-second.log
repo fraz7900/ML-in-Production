@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED slow1500 /src/files/receive.ts
+ ❯ src/files/receive.test.ts (65 tests | 1 failed) 183023ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × goes no further when its time is over after sign-in 1553ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sign-in
+Error: refused or closed before the hold
+ ❯ src/files/test-receive.ts:80:67
+     78|   // A hold that is not reached is said at once, not at the test's tim…
+     79|   const reach = (hold: PromiseLike<unknown> = held.reached) => Promise…
+     80|     Promise.race([refused.opened, cut.opened]).then(() => { throw new …
+       |                                                                   ^
+     81|   // What a test holds is given back before the server stops, also whe…
+     82|   const back: (() => void)[] = [];
+ ❯ src/files/receive.test.ts:226:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 passed (65)
+   Start at  04:10:02
+   Duration  184.47s (tests 99%)
+

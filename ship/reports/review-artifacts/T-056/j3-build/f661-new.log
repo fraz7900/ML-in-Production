@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED f661_slowResume /src/files/receive.ts
+ ❯ src/files/receive.test.ts (65 tests | 1 failed | 64 skipped) 5627ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × goes no further when its time is over after sign-in 5038ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sign-in
+AssertionError: expected [ 1, +0 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
++   1,
+    0,
+  ]
+
+ ❯ src/files/receive.test.ts:236:22
+    234|       if (wait === "sign-in") await signedIn.opened;
+    235|       await pause(300);
+    236|       expect(done()).toEqual(before);
+       |                      ^
+    237|       expect(lines.filter((line) => line.includes("files_full"))).toEq…
+    238|       to.leave();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 64 skipped (65)
+   Start at  04:34:42
+   Duration  7.07s (tests 81%, transform 14%, import 5%)
+

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "75a45038d19d03628591151d97e42e775076e737",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "508e7fbb-51cf-41ee-b3dc-19871a4813aa"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+    "projects/yaarian/services/backend/src/auth/session-lookup.ts"
+  ],
+  "written_at": "2026-12-29T09:36:24.416077+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-690",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 139,
+      "title": "An events-socket upgrade whose phone leaves in the ordinary way (FIN) is still looked up",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-691",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 133,
+      "title": "Four faults of the repair pass every sign-in, admission and delivery test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
