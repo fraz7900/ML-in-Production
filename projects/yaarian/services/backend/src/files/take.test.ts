@@ -110,6 +110,14 @@ describe("T-056 A3: take", () => {
     for (const secret of ["PRIVATE", "50 52 49 56", "SECRETKEY"]) expect(seen).not.toContain(secret);
   });
 
+  // The server's sources among these files, for both checks below: what `tsc` compiles, without the tests.
+  const sourcesOf = (files: string[]) => files.filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+
+  it("reads every kind of TypeScript source, and no test", () => {
+    expect(sourcesOf(["a.ts", "next.mts", "b/next.cts", "a.test.ts", "a.test.mts", "a.test.cts", "a.sql"]))
+      .toEqual(["a.ts", "next.mts", "b/next.cts"]);
+  });
+
   // The check below reads names that are written out. So no import may make its name at run time.
   it("has no import whose name is not written out, anywhere in the server", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
@@ -119,11 +127,11 @@ describe("T-056 A3: take", () => {
         || ts.forEachChild(node, found) === true;
       return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
     };
-    const sources = readdirSync(src, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+    const sources = sourcesOf(readdirSync(src, { recursive: true, encoding: "utf8" }));
     // The controls: what is refused, what is allowed, and that the list holds the server's sources.
     expect(['void import(name)', 'void import("./a/" + "b.js")', 'void import(`./${a}.js`)'].map(computed))
       .toEqual([true, true, true]);
+    expect(computed('import { createRequire } from "node:module";')).toBe(true);
     expect(['void import("./a.js")', "type A = import('./a.js').B"].map(computed)).toEqual([false, false]);
     expect(sources).toContain("app.ts");
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
@@ -134,8 +142,8 @@ describe("T-056 A3: take", () => {
     const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
       .importedFiles.some(({ fileName }) => fileName.startsWith(".")
         && join(dirname(file), fileName).startsWith("files/"));
-    const outside = readdirSync(src, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.startsWith("files/"));
+    const outside = sourcesOf(readdirSync(src, { recursive: true, encoding: "utf8" }))
+      .filter((file) => !file.startsWith("files/"));
     // The controls: the list is the server's sources, and the check does see an import of the store.
     expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
     expect(outside.filter(usesStore)).toEqual([]);
