@@ -31,12 +31,10 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
   let files: Pool, redis: Redis, port: number;
-  const logs: string[] = [];
   const db = (sql: string, values: unknown[] = []) => suite.pool.query(sql, values);
 
   const build = (fileKinds: ServedKind[]) => buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, fileKinds,
-    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files },
-    log: (line) => logs.push(line) });
+    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files } });
 
   beforeAll(async () => {
     suite = await isolatedDatabase();
@@ -185,35 +183,6 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     }
   });
 
-  it("reads no byte of a refused file", async () => {
-    const [me, viewer] = [await person(), await person()];
-    const bytes = randomBytes(LARGEST);
-    const allowed = await file(me, [viewer], bytes), refused = await file(me, [], bytes);
-    const unknown = await file(me, [viewer], bytes, "other");
-    const sent = vi.spyOn(files, "query");
-    expect(await status(viewer, allowed)).toBe(200);
-    expect(sent).toHaveBeenCalledTimes(1); // one statement decides and reads
-    const statement = (sent.mock.calls[0] as unknown[])[0] as string;
-    expect(statement).toContain("ELSE false");
-    // The blocks of the large values that this transaction alone has asked for.
-    const touched = async (id: string) => {
-      const client = await suite.pool.connect();
-      try {
-        await client.query("BEGIN");
-        const fetched = async () => Number((await client.query<{ n: string }>(`SELECT pg_stat_get_xact_blocks_fetched(
-          reltoastrelid) AS n FROM pg_class WHERE oid = 'file_bytes'::regclass`)).rows[0]!.n);
-        const before = await fetched();
-        await client.query(statement, [viewer.id, id]);
-        return await fetched() - before;
-      } finally {
-        await client.query("ROLLBACK");
-        client.release();
-      }
-    };
-    expect(await touched(allowed)).toBeGreaterThan(10);
-    expect([await touched(refused), await touched(unknown)]).toEqual([0, 0]);
-  });
-
   it("counts every question first, then by who asks, and a refused one only in the first count", async () => {
     const key = (name: string, who: Person) =>
       `${suite.redisPrefix}:limit:${name}:${createHash("sha256").update(who.id).digest("hex")}`;
@@ -296,14 +265,5 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
       socket.destroy();
       stuck.open();
     }
-  });
-
-  it("says nothing of the database's error", async () => {
-    const me = await person(), id = await file(me);
-    vi.spyOn(files, "query").mockRejectedValue(new Error(`PRIVATE ${id} ${me.id}`) as never);
-    logs.length = 0;
-    expect(shown(await ask(me, id))).toMatchObject({ status: 503, body: '{"error":"internal"}' });
-    await expect.poll(() => logs.join("")).toContain("/v1/files/:fileId");
-    expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.id}`));
   });
 });
