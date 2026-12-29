@@ -152,15 +152,21 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
   });
 
   it("keeps 300 strangers off the connections of chat", async () => {
-    const { app, port, foreground } = await server();
+    const { app, port, foreground, lines } = await server();
     let taken = 0;
     foreground.on("acquire", () => { taken++; });
     const nobody = { id: newOpaqueId("acct"), token: `yr1_${"A".repeat(43)}` };
-    const strangers = Array.from({ length: 300 }, () => upload(port, nobody));
     const me = await person();
+    const strangers = Array.from({ length: 300 }, () => upload(port, nobody)).map(answerOf);
+    await Promise.race(strangers); // they are at the server now, so the chat request comes while they wait
     const chat = app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
-    const answers = await Promise.all(strangers.map(answerOf));
-    expect(answers.filter((answer) => answer === "401 unauthorized")).toHaveLength(300);
+    const answers = await Promise.all(strangers);
+    // One unknown key holds only a few places in the sign-in line (D-614): the others get the line's 503 at once.
+    const asked = answers.filter((answer) => answer === "401 unauthorized").length;
+    const refused = answers.filter((answer) => answer === "503 internal").length;
+    expect([asked + refused, asked > 0, refused > 0]).toEqual([300, true, true]);
+    // The reply does not say why: the log has the word of a full line for each of those.
+    await vi.waitFor(() => expect(lines.filter((line) => line.includes("database_pool_full"))).toHaveLength(refused));
     expect((await chat).statusCode).toBe(200);
     // The connections that were taken are the chat request's own.
     const ofChat = taken;
