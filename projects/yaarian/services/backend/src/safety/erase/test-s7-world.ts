@@ -230,7 +230,7 @@ export async function world(seed: number) {
   type Way = "decline" | "cancel" | "rang out" | "hangup" | "lost" | "stuck" | "block" | "delete" | "suspend";
   // What each way leaves stored; a stuck call is accepted and stays so until something ends it.
   const OUTCOME: Record<Way, string> = { decline: "declined", cancel: "cancelled", "rang out": "expired",
-    hangup: "ended", lost: "ended", stuck: "accepted", block: "declined", delete: "declined", suspend: "ended" };
+    hangup: "ended", lost: "ended", stuck: "accepted", block: "declined", delete: "declined", suspend: "declined" };
   const stateOf = async (id: string) => (await eyes.query("SELECT state FROM calls WHERE id = $1", [id])).rows[0]?.state;
   // `sure`: the call must come to be. The random run passes false, as consent or an end may rightly refuse it there.
   async function call(f: string, caller: Person, callee: Person, way: Way, sure = true) {
