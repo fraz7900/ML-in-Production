@@ -7777,3 +7777,9 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - MINOR for a later slice that touches the guide or this test: F-T-052-2120 = 2132 (step 3 of the restore: a clock behind the line gives no counts), 2121 = 2130 (the test at the exact cutoff), 2122, 2131, 2133 (older: "within minutes" at `go-on`), and 2061.
 - Both parts wait for GitHub's checks with the twelve others. GitHub starts no checks at the moment, an account matter, the user's.
 - Evidence: ship/reports/review-artifacts/T-052/e6-s6b2-r4-opus/ and e6-s6b2-r4-astra/.
+
+### T-056 A3b and A3c, first Opus review: PASS for both; the repair pass starts (2026-12-28, logged after 20:09 EST)
+
+- A3b b99aafc0187bd9fbdaa4ddff35cb1e0b38e256d2 and A3c 2683e9dc02fb17e2524c8c70fc2ee7bace172f94: Opus PASS, six MINOR (F-T-056-390 to 395). F-T-056-391 is the same matter as Astra's MAJOR 411, 395 the same as 417. Astra's FAIL for both (T-056.25, T-056.26) stands, so the repair pass is needed.
+- All reviews of the five slices are in. One pass by the same builder: slices 1, 2 and 2t under D-605 (narrow), A3b and A3c as their ordinary fix pass 1. Afterwards my full run, a fresh Opus and a fresh Astra on the difference.
+- For the slice that connects the store (A6): a total limit below 20 MB makes a file of 400 KB always answer 429.
