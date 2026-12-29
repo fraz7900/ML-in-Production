@@ -141,6 +141,7 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     const s = await server(), gone = [];
     for (let i = 0; i < 50; i++) gone.push(s.ask("/test/me", newToken()));
     await stand(50);
+    expect((entered.mock.contexts[0] as SignInLine).counts()).toEqual([1, 0, 49]); // all of them really wait
     await Promise.all(gone.map((phone) => phone.leave()));
     const answer = s.app.inject({ url: "/test/me", headers: { authorization: `Bearer ${token}` } }).then((r) => r);
     await stand(51);
@@ -187,11 +188,14 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     const stranger = s.upgrade(newToken());
     await stranger.ended;
     expect(stranger.heard.text).toMatch(/^HTTP\/1\.1 401/);
+    let intact: boolean | undefined; // listens after the rule of app.ts
+    s.app.server.on("upgrade", (_request, socket) => { socket.once("end", () => { intact = !socket.destroyed; }); });
     const mine = s.upgrade();
     while (!mine.heard.text.includes("\r\n\r\n")) await new Promise((resolve) => setImmediate(resolve));
     expect(mine.heard.text).toMatch(/^HTTP\/1\.1 101/);
     const closed = mine.leave("end");
     await Promise.all([closed, mine.ended]);
+    expect(intact).toBe(true); // an answered upgrade is not destroyed at its end
   });
 
   it("H: a route with a deadline lets go of a phone that left", async () => {

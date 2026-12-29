@@ -1,5 +1,6 @@
 // T-056, D-614 and D-616: one waiting line in front of the sign-in, people the server has seen first.
 import { randomBytes } from "node:crypto";
+import { getEventListeners } from "node:events";
 import { connect } from "node:net";
 import { inspect } from "node:util";
 
@@ -261,6 +262,30 @@ describe("the sign-in line", () => {
     await Promise.all([held, last]);
   });
 
+  it("leaves nothing behind after grants, phones that left and waits that ran out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    try {
+      const { line, ask, hold } = lineOf({ waitMs: 1_000 }, 2);
+      const phone = new AbortController(), stays = new AbortController();
+      const first = hold(), second = hold();
+      const late = ask("late", "late", stays.signal);
+      await vi.advanceTimersByTimeAsync(1_000);
+      const gone = ask("gone", "gone", phone.signal), next = ask("next", "next", stays.signal);
+      phone.abort();
+      await first();
+      expect([await late, await gone, await next]).toEqual([refused, 503, 200]);
+      // A place given back while nobody waits leaves the other one taken.
+      const third = hold(), last = ask("last", "last", stays.signal);
+      expect(line.counts()).toEqual([2, 0, 1]);
+      await second();
+      await third();
+      expect([await last, line.counts(), vi.getTimerCount()]).toEqual([200, [0, 0, 0], 0]);
+      for (const { signal } of [phone, stays]) expect(getEventListeners(signal, "abort")).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows no key and no hash of one to whoever looks at it", async () => {
     const { line, ask, hold } = lineOf();
     const hash = newKey();
@@ -303,7 +328,7 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
     preAuth.options.connectionTimeoutMillis = 30_000;
     cleanups.push(() => preAuth.end());
     const lines: string[] = [], selects: string[] = [];
-    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, media: idleMedia,
+    const app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix, media: idleMedia,
       log: (line) => { lines.push(line); },
       pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
     app.get("/test/me", async (request) => ({ id: await viewer(suite.pool, request) }));
@@ -419,6 +444,18 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
     }
   });
 
+  it("gives the line the deadline of the request", async () => {
+    const s = await server();
+    const release = await s.hold();
+    const first = s.ask(newToken());
+    await s.stand(1);
+    const short = await s.ask(newToken(), `/v3/friendships/${newOpaqueId("fshp")}/call-consent`); // still held
+    expect(short.statusCode).toBe(503);
+    expect((s.entered.mock.contexts[0] as SignInLine).counts()).toEqual([1, 0, 0]);
+    release();
+    await first;
+  });
+
   it("asks the database for a seen key every time", async () => {
     const s = await server(), p = await person();
     await s.ask(p.token);
@@ -464,12 +501,20 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
       return socket;
     });
     await s.stand(28);
+    SIGN_IN_LINE.waitMs = 1; // three more, whose time runs out while the place is held
+    const late = Array.from({ length: 3 }, () => s.ask(newToken()));
+    await s.stand(31);
+    SIGN_IN_LINE.waitMs = 600_000;
+    expect((await Promise.all(late)).map((reply) => reply.statusCode)).toEqual([503, 503, 503]);
+    const line = s.entered.mock.contexts[0] as SignInLine;
     phones.forEach((socket) => socket.destroy());
+    await vi.waitFor(() => expect(line.counts()).toEqual([1, 8, 9])); // the phones gave up their places
     release();
     const bodies = (await Promise.all(replies)).map((reply) => reply.body);
     // All places are free: a stranger is asked and answered as on a quiet server.
     expect((await s.ask(newToken())).statusCode).toBe(401);
     expect((await s.ask(p.token)).statusCode).toBe(200);
+    expect(line.counts()).toEqual([0, 0, 0]);
     const said = [...s.lines, ...bodies].join("");
     for (const token of tokens) {
       expect(said).not.toContain(token);
