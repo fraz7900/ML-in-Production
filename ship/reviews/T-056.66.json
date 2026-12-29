@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "85cea6f358149458dff56fade7ea42a711f295c5",
+  "base": "b93657d8ffc4041bf0e1aeedf30c4afc1000bd70",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "963682dc-cc7e-47af-bcdc-336153c97645"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T05:22:16.529266+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-480",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/give.ts",
+      "line": 110,
+      "title": "A long single-segment file ID gets the framework 400 instead of the common 404",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-470",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/give.ts",
+      "line": 110,
+      "title": "An id of more than 100 characters gets 400 before the sign-in, not the common 404",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-481",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 208,
+      "title": "The limit test never checks the two download windows",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-056-471",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 152,
+      "title": "The import check lets app.ts import any file of the folder, the store too",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Later, by the orchestrator."
+    },
+    {
+      "id": "F-T-056-560",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 170,
+      "title": "The test of an id with a slash uses an id that has no file, so it cannot see a real one given out by that address",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "One word in the test, with the next change of this file. Does not gate."
+    }
+  ]
+}
