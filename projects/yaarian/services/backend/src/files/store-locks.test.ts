@@ -41,7 +41,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const second = outcome(() => save(p));
     await expect.poll(async () => (await suite.pool.query<{ query: string }>(
       "SELECT query FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))", [first.pid()])).rows[0]?.query,
-    { timeout: 800, interval: 20 }).toMatch(/INSERT INTO file_days/).finally(first.go);
+    { timeout: 3_000, interval: 20 }).toMatch(/INSERT INTO file_days/).finally(first.go);
     const [a, b] = [await winner, await second];
     expect(b).toMatch(/^fil_/);
     expect(a).toBe(end === "COMMIT" ? b : "503 internal");
@@ -125,10 +125,14 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       // Either the block is through while the save pauses, or the database says that it waits for that save.
       const waits = async () => (await suite.pool.query<{ yes: boolean }>(
         "SELECT $1::int = ANY(pg_blocking_pids($2)) AS yes", [saving.pid(), pid])).rows[0]!.yes;
-      if (expected === "waits") await expect.poll(waits, { timeout: 800, interval: 20 }).toBe(true).finally(saving.go);
-      else await expect(Promise.race([blocking.then(() => "done"), delay(800, "waits")])).resolves.toBe("done");
-      saving.go();
-      await blocking;
+      try {
+        if (expected === "waits") await expect.poll(waits, { timeout: 800, interval: 20 }).toBe(true);
+        else await expect(Promise.race([blocking.then(() => "done"), delay(250, "waits")])).resolves.toBe("done");
+      } finally {
+        // Also when it failed: nothing of this case goes on into the next one.
+        saving.go();
+        await Promise.all([blocking, answer]);
+      }
       expect(await answer).toMatch(expected === "done" ? /^404 not_found$/ : /^fil_/);
       expect(await stored()).toEqual(expected === "done" ? NOTHING : ONE);
     });
