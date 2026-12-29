@@ -7925,3 +7925,9 @@ Note (2026-12-29, 01:21 EST, orchestrator): T-056 A6 round 2, Opus: PASS for A6p
 ## D-615 (PENDING, 2026-12-29): question 90, for the human (privacy and hosting)
 - May the rented machine's firewall count new connections per internet address, in memory only and never logged? a) yes, in the firewall only, set generously, the app's server never sees an address (recommended); b) no; c) in our own server (not recommended: it would have to receive people's addresses).
 - To be asked together with the choice of hosting. Nothing waits for it now. No agent sets this up before the human's yes.
+
+## D-616 (2026-12-29): question 89 = a: the waiting line of D-614 is enough for the outside test
+- Question 89, asked by the orchestrator: is it enough for the outside test that people already known to the server stay served during a flood, while a first request may need several tries? a) yes, build this, measure on the real server, then decide about more (recommended); b) no, also build marked keys before the test.
+- Answered by the operator session under the human's standing instruction of 2026-12-27 (D-593), not a new word of the human: "Question 89 = a: build the waiting line, measure on the real server, then decide about more."
+- Two points for the brief and the reviewers, from the same answer: (1) one known key must not be able to fill the line or take all the priority places, and a key the database refuses loses its priority at once (so also on 403 `suspended`, which the memo had left unchanged); (2) the list of known keys is in memory only, holds fingerprints and not keys, has a size limit and is never logged.
+- Question 90 (D-615) stays with the human; the operator asks it with the hosting choice. Nothing is built that depends on it.

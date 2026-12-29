@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "5a202b0824e603265054e8d1353e1a7cdbbca4d6",
+  "base": "0bc22b5ad76deae4a2b07051416c53f5d0a72fbe",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "47723f5b-2b48-4dd9-84bb-ccd8a7006897"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T09:01:33.290562+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-680",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 452,
+      "title": "The non-owner assertion parses file bytes before checking the status",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Assert theirs.status is 404 first, then separately check the JSON error body."
+    }
+  ]
+}
