@@ -8040,3 +8040,5 @@ Note (2026-12-29, orchestrator): all finished parts together at their final head
 Note (2026-12-29, orchestrator): agent/T-056-line-small at eb122b0137e88699c2e2b33c3790f67e40c90f44: Opus PASS = T-056.117, Astra PASS = T-056.118. It closes the MINOR findings F-T-056-820, 821 = 825, 835, 850, 851 = 847 and 855. New MINOR F-T-056-865 (tests only: when one of the two count checks fails, open uploads end as unhandled rejections beside the real message) goes to the backlog. In the merge order it comes after the sign-in line's join and before the join of T-052 S6b2b; simulated, no conflicts.
 
 Note (2026-12-29, orchestrator): agent/T-056-line-small is finished at eb122b0137e88699c2e2b33c3790f67e40c90f44: both reviews PASS and the orchestrator's full run green (4,148 passed, 10 skipped, typecheck and lint clean). It waits for GitHub's checks like the other finished parts.
+
+Note (2026-12-29, orchestrator): all finished parts together with agent/T-056-line-small in the merge order (local commit 17bfdd8b49d72172f675ddaaa77c343d44e86781, the expected end state of main): 4,365 passed, 10 skipped, typecheck and lint clean.
