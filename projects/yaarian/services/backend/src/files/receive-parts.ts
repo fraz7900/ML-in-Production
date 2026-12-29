@@ -12,6 +12,7 @@ export const UPLOAD_TIMES = Object.freeze({
   tickMs: 1_000,
   bytesPerSecond: 20_000, // the least a body may come with
   cutMs: 1_000, // from the answer of a refusal to the cut
+  totalMs: 45_000, // for the whole request, its answer too
 });
 export type UploadTimes = Record<keyof typeof UPLOAD_TIMES, number>;
 

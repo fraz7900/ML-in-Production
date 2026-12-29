@@ -120,10 +120,19 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
   }
 
   async function stage(request: FastifyRequest, reply: FastifyReply, kind: Kind, types: readonly string[]) {
+    const { socket } = request.raw;
+    // The whole request has its end, whatever it waits for: the connection is cut. An answer that waits behind an
+    // unread one does not close, so it is cut too. Work that has begun settles by itself and keeps its place until then.
+    const end = setTimeout(() => socket.destroy(), times.totalMs);
+    const over = () => {
+      clearTimeout(end);
+      socket.off("close", over);
+    };
+    socket.once("close", over);
+    reply.raw.once("close", over);
     const head = checkHead(request, kind, types);
     const session = await inTime(ask(request, reply, kind, head), times.stageMs);
     // Still there, and a place: nothing is waited for between the two.
-    const { socket } = request.raw;
     const lease = socket.destroyed ? undefined : places.take(session.accountId);
     if (!lease) throw new HttpError(503, "internal");
     const taken: Taken = { lease, session, working: false };

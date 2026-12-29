@@ -352,7 +352,7 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
 
   it("takes a head that comes late: the speed is counted on the body", async () => {
     const { port } = await server({ times: FAST });
-    let bytes = Buffer.alloc(0);
+    let bytes: Buffer = Buffer.alloc(0);
     upload(port, await person(), { body: BODY, on: { write: (data: Buffer) => { bytes = data; } } as Phone });
     const to = phone(port);
     to.write(bytes.subarray(0, 40));
