@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "d3e993601afc89717deeb91185432130c7d20457",
+  "base": "8db93a41898948e382e07f1a891ccbe33f30b596",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ab02b525-1dbd-4ac3-8b61-d474f8cf2726"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T03:09:51.568437+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-440",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 432,
+      "title": "The restore test identifies both sessions and verifies the surviving mark",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep both PID and mark assertions."
+    },
+    {
+      "id": "F-T-056-431",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 432,
+      "title": "Very slow startup can still outrun the restore poll",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Pre-acquire both sessions and coordinate their readiness before setting the age. The requested 1.1 s reproduction is repaired."
+    }
+  ]
+}

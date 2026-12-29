@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "9913e9b20810576afa06c082696fa72a76ffe49d",
+  "base": "d3e993601afc89717deeb91185432130c7d20457",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ab02b525-1dbd-4ac3-8b61-d474f8cf2726"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T03:09:51.669562+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-394",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 128,
+      "title": "Both additional createRequire spellings are detected",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-607 proof met."
+    },
+    {
+      "id": "F-T-056-462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 128,
+      "title": "An unrelated string literal now fails the import guard",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Restrict the new literal check to access and binding sites, retaining both positive controls and adding a plain string negative control."
+    }
+  ]
+}

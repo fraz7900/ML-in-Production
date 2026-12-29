@@ -7834,3 +7834,13 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - dcg 618836 (core.filesystem, the orchestrator, earlier this evening): a shell overwrite of the dashboard note. Not run again; the note is written with the Write tool, as always.
 - T-056 A7, first state 6853bb5e3, read by the orchestrator: one fault by reading, not yet proven: an answer without a file (404, 429, 503) keeps its place with no end when it waits behind unread answers of another route. The builder proves or refutes it, red first. Two tests move unchanged to A7b so that A7 stays at about 400 lines; nothing is switched on before A7b.
 - Correction to the note on the go of A7: the route does NOT join the list of what an old app may still do in A7. A guard test wants every name in that list to be a route that is there, and this one is switched off. It comes with the first feature that uses it.
+
+**T-056 A3, the last correction (D-607): both reviews PASS, no question 87 (2026-12-28, 22:10 EST, orchestrator)**
+
+- Two test files changed, no product code. New heads: store `fbdba8d723d476cbac6f83cb8f3a5356ff0b8038`, store-tests `8db93a41898948e382e07f1a891ccbe33f30b596`, A3b `d3e993601afc89717deeb91185432130c7d20457`, A3c `9913e9b20810576afa06c082696fa72a76ffe49d`. take keeps `d2cf2a6a4af23148692ca581b7cb2b8e6c7357e1` (T-056.32 and T-056.37, PASS). store has 407 added lines, accepted by the orchestrator.
+- Fresh Opus: PASS for the four = T-056.42 to T-056.45. Fresh Astra: PASS for the four = T-056.46 to T-056.49. The MAJOR F-T-056-441 is fixed by both; 440 and 394 too.
+- The orchestrator's full run at `9913e9b20`: 3,952 passed, 10 skipped, typecheck and lint clean.
+- Open, all MINOR, all about tests: F-T-056-382 and 431 (Opus: fixed; Astra: open, so they stay open), 450 with 460 (a limit of 550 ms is not seen), 451, 461, 462. They go to A8.
+- The five slices of A3 are finished. Their pull requests are opened after #226 (D-597, the user merges it).
+- T-056 A7 (giving a file out): the fault that the orchestrator had suspected was real (an answer without a file kept its place with no end behind an unread answer) and is repaired, red first (`6361c40b9`, `e5b13201e`), head `2be3f44c0`. Its other tests follow as A7b, then both are reviewed. A6 (taking a file in) was refused for its size (686 added lines) and is being cut into a stack.
+- dcg 777578 (core.filesystem:redirect-truncate-dynamic-path; the Opus reviewer): a variable in a redirect. Nothing ran, the extra comparison was dropped.

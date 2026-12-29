@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "fbdba8d723d476cbac6f83cb8f3a5356ff0b8038",
+  "base": "d2cf2a6a4af23148692ca581b7cb2b8e6c7357e1",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "f162010d-8f8a-4d1a-b0a4-d0dc56756639"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T03:09:10.403044+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-441",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 138,
+      "title": "The least time left is judged again, on a clock that the test moves",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-607"
+    },
+    {
+      "id": "F-T-056-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 186,
+      "title": "The second ask is judged when the lost attempt is over",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-607"
+    },
+    {
+      "id": "F-T-056-450",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 138,
+      "title": "Limits from 501 to 1,000 ms, and the use of the second connection, are not judged",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-451",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 175,
+      "title": "A database that is itself 360 ms slow at the INSERT still turns correct code red",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

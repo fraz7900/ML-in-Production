@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "fbdba8d723d476cbac6f83cb8f3a5356ff0b8038",
+  "base": "d2cf2a6a4af23148692ca581b7cb2b8e6c7357e1",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ab02b525-1dbd-4ac3-8b61-d474f8cf2726"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T03:09:51.372780+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-441",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 138,
+      "title": "The clock cases restore detection of a premature cutoff",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-607 proof met. Retain the real conflict cases alongside these."
+    },
+    {
+      "id": "F-T-056-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 175,
+      "title": "The retry count can still be sampled before rollback or wait until timeout",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Observe the actual rollback or expiry release. Judge retry admission under the controlled clock with the save still pending until the decision. Avoid using elapsed test time or one event-loop turn as proof."
+    },
+    {
+      "id": "F-T-056-460",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 138,
+      "title": "The four clock cases miss a 550 ms minimum",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Keep the four cases and add 499 and 500 ms at both guards."
+    },
+    {
+      "id": "F-T-056-461",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 147,
+      "title": "The 480 ms checkout assertion does not establish zero queries",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Count queries on this checkout and assert zero when it is refused."
+    }
+  ]
+}
