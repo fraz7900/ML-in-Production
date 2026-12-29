@@ -583,6 +583,37 @@ describe("HandleBook", () => {
     expect(t.sent).toHaveLength(2);
   });
 
+  /** The wall clock reads an hour ahead `times` times, and is right again from then on. */
+  function aheadFor(times: number) {
+    let readings = 0;
+    jest.spyOn(Date, "now").mockImplementation(() => clock.now + (++readings <= times ? HOUR : 0));
+  }
+
+  it.each([
+    { old: 4, asked: 8, sends: [0, 1, 2, 3, 0, 1, 2, 3] },
+    { old: 1, asked: 4, sends: [0, 0, 1, 2, 3] },
+  ])("decides once about $old old read(s), though the clock is put right within the request", ({ old, asked, sends }) => {
+    const t = handAnswered();
+    const all = ids(asked);
+    t.book.request(all.slice(0, old));
+    aheadFor(old);
+    t.book.request(all);
+    t.book.request([]);
+    expect(t.asked).toEqual(sends.map((i) => all[i]));
+  });
+
+  it("lets old reads go also when a read ends, not only at a request", async () => {
+    const t = handAnswered();
+    const all = ids(12);
+    t.book.request(all);
+    clock.now += HOUR;
+    await resolveEach([t.sent[0]!]);
+    expect(t.sent).toHaveLength(8);
+    clock.now -= HOUR;
+    await resolveEach([t.sent[4]!]);
+    expect(t.asked).toEqual(all.slice(0, 9));
+  });
+
   it("asks an unanswered id again after a real minute, not because the clock was moved back", () => {
     const t = handAnswered();
     t.book.request([FRIEND]);
