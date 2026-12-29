@@ -8,6 +8,7 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, createAppPool } from "./app.js";
+import * as cleaner from "./auth/small-clean.js";
 import { connectionsNeeded, readConfig } from "./config.js";
 import { createLogging } from "./logging.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
@@ -58,7 +59,7 @@ describe("T-056 A5: the settings for files", () => {
   });
 
   // F-T-056-260: the text itself is held, because 0.99999999999999999 becomes the number 1.
-  it.each(["0", "-1", "1.5", "", "many", "0.99999999999999999", "1.0", "1e3", "0x10", " 5", "05", "+5",
+  it.each(["0", "-1", "1.5", "", "many", "0.99999999999999999", "1.0", "1e3", "0x10", " 5", "5\n", "05", "+5",
     "9007199254740993"])("refuses a limit of %j, also while off", (value) => {
     for (const name of LIMIT_NAMES) {
       for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMITS, [name]: value }), name).toBe("startup_failed");
@@ -153,8 +154,26 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
     }
   }, 40_000);
 
+  // Under the production name, so without a connection, which files-off.test.ts would see (F-T-056-261, 331).
+  it("logs an error of the pool also under its real name", async () => {
+    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_files");
+    const lines: string[] = [];
+    const shared = suite.pool;
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, log: (line) => lines.push(line),
+      pools: { foreground: shared, maintenance: shared, delivery: shared, preAuth: shared, files } });
+    try {
+      await app.ready();
+      files.emit("error", new Error("synthetic"), {} as never);
+      expect(lines.filter((line) => line.includes('"error"'))).toEqual(['{"error":"internal"}\n']);
+      expect(files.totalCount).toBe(0);
+    } finally {
+      await app.close();
+      await files.end();
+    }
+  }, 40_000);
+
   // The pools that an app made itself and ended at its stop, by name. `fail` names one whose close fails.
-  async function stop(FILES: "off" | "on", fail?: string) {
+  async function stop(FILES: "off" | "on", fail?: string, maintenance = false) {
     const ended: string[] = [];
     const sizes: Record<string, number | undefined> = {};
     const end = Pool.prototype.end as (this: Pool) => Promise<void>;
@@ -169,7 +188,7 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
       ended.push(name);
     }) as never);
     try {
-      const app = buildApp({ config: { ...suite.config, FILES }, redisPrefix: suite.redisPrefix });
+      const app = buildApp({ config: { ...suite.config, FILES }, redisPrefix: suite.redisPrefix, maintenance });
       await app.ready();
       const failure = await app.close().then(() => undefined, (error: Error) => error.message);
       return { ended: ended.sort(), sizes, failure };
@@ -188,6 +207,17 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
 
   it("is not made while files are off", async () => {
     expect((await stop("off")).ended).toEqual(NAMES);
+  }, 40_000);
+
+  it("says the failed background job first when a pool fails to close too", async () => {
+    const job = vi.spyOn(cleaner, "startSmallClean")
+      .mockReturnValue({ close: () => Promise.reject(new Error("the job failed")) } as never);
+    try {
+      expect((await stop("on", "yaarian_foreground", true)).failure).toBe("the job failed");
+      expect(job).toHaveBeenCalledTimes(1);
+    } finally {
+      job.mockRestore();
+    }
   }, 40_000);
 
   it.each(["yaarian_ready", "yaarian_foreground", "yaarian_files"])(

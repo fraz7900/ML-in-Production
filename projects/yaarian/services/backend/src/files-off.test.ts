@@ -12,7 +12,9 @@ import { readConfig } from "./config.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const routes: string[] = [];
-const takingBody: { method: "POST" | "PUT" | "PATCH" | "DELETE"; url: string }[] = [];
+// Every method for which Fastify reads a body.
+const BODY_METHODS = ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "QUERY"] as const;
+const takingBody: { method: typeof BODY_METHODS[number]; url: string }[] = [];
 vi.mock("fastify", async (original) => {
   const real = await original<typeof import("fastify")>();
   return { ...real, default: (options: object) => {
@@ -20,9 +22,8 @@ vi.mock("fastify", async (original) => {
     app.addHook("onRoute", (route) => {
       routes.push(route.url);
       for (const method of [route.method].flat()) {
-        if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-          takingBody.push({ method: method as "POST" | "PUT" | "PATCH" | "DELETE", url: route.url });
-        }
+        const taking = BODY_METHODS.find((known) => known === method);
+        if (taking) takingBody.push({ method: taking, url: route.url });
       }
     });
     return app;
@@ -49,7 +50,8 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     suite = await isolatedDatabase();
     opened.length = 0;
     // Without a pool of the suite's, so that the app opens its own connections under their names.
-    app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+    // With the routes that are mounted only behind a setting (F-T-056-262).
+    app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
     await app.ready();
   }, 40_000);
   afterAll(async () => { await app?.close(); await suite?.close(); }, 20_000);
@@ -63,12 +65,15 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(sent.statusCode).toBe(415);
     // No route takes a picture, whatever it is called.
     expect(takingBody.length).toBeGreaterThan(10);
+    expect(routes).toContain("/v3/friendships/:id/call-consent");
     for (const { method, url } of takingBody) {
-      const answer = await app.inject({ method, url: url.replaceAll(/:[A-Za-z]+/g, "x"),
-        headers: { "content-type": "image/jpeg" }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
-      expect(answer.statusCode, `${method} ${url}`).toBe(415);
+      for (const type of ["image/jpeg", "image/png", "image/webp", "application/octet-stream"]) {
+        const answer = await app.inject({ method: method as "POST", url: url.replaceAll(/:[A-Za-z]+/g, "x"),
+          headers: { "content-type": type }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
+        expect(answer.statusCode, `${method} ${url} ${type}`).toBe(415);
+      }
     }
-  });
+  }, 60_000);
 
   it("does not start with files on", () => {
     const on = { DEPLOY_ENV: "test", FILES: "on", FILES_MAX_TOTAL_MB: "1", FILES_MAX_EVIDENCE_MB: "1" };
@@ -98,8 +103,11 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(Object.keys(ProfileCard.shape).sort()).toEqual(["accountId", "bio", "handle", "interests", "languages"]);
     expect(Object.keys(ChatMessage.shape).sort()).toEqual(["friendshipId", "from", "id", "sentAt", "text"]);
     for (const field of ["photo", "picture"]) {
-      expect(ProfileCard.safeParse({ ...card, [field]: "x" }).success).toBe(false);
-      expect(ChatMessage.safeParse({ ...message, [field]: "x" }).success).toBe(false);
+      // A text, and a reference as an object, which a catch-all for objects would let in (F-T-056-263).
+      for (const value of ["x", { id: "x" }]) {
+        expect(ProfileCard.safeParse({ ...card, [field]: value }).success).toBe(false);
+        expect(ChatMessage.safeParse({ ...message, [field]: value }).success).toBe(false);
+      }
     }
   });
 
