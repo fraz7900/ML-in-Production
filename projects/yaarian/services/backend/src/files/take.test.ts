@@ -156,7 +156,7 @@ describe("T-056 A3: take", () => {
       .filter((file) => !file.startsWith("files/"));
     // The controls: the list is the server's sources, and the check does see an import of the store.
     expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
-    // The route that gives a file out (A7).
+    // The route that gives a file out (A7) and the receiver that takes one in (A6).
     expect(outside.filter(usesStore)).toEqual(["app.ts"]);
   });
 });

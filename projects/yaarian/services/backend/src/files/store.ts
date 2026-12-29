@@ -1,4 +1,5 @@
-// T-056: the file store. Nothing uses it yet: no route imports it, and the server's list of kinds is empty.
+// T-056: the file store. Only the receiver of uploads uses it, and the server's list of kinds is empty, so no file is
+// stored.
 import { createHash } from "node:crypto";
 
 import { MAX_FILE_BYTES, newOpaqueId, UploadKey } from "@yaarian/shared";
@@ -16,7 +17,7 @@ const LOCK_WAIT_MS = 1_000;
 const MB = 1_048_576;
 const LINE_SHARE_PERCENT = 2; // of the total, for one line
 const NEARLY_FULL_PERCENT = 80;
-const OTHERS_END_PERCENT = 90; // for a kind that may not use the last tenth
+export const OTHERS_END_PERCENT = 90; // for a kind that may not use the last tenth
 
 type Room = { total: number; warn: (code: "files_full" | "files_nearly_full") => void };
 

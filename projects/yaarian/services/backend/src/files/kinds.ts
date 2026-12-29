@@ -10,6 +10,8 @@ export interface Kind {
   readonly perDay: number;
   /** Whether this kind may use the last 10 % of the store. */
   readonly lastTenth: boolean;
+  /** The content types that a phone may send, as `type/subtype`. A kind without one cannot be taken in. */
+  readonly types?: readonly string[];
   /** Who else than the owner a save concerns: their keys are taken. Asked again under the keys. A refusal
    * (HttpError) of the first call does not answer: no other key is taken, and the sign-in is read before the
    * second call, or `rule`, refuses. It names at most one person besides the owner, as there is a pair key for two

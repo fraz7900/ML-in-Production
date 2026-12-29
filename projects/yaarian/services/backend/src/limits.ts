@@ -6,7 +6,7 @@ import { HttpError } from "./http.js";
 const LIMITS = {
   register: 5, registerGlobal: 120, requests: 10, messages: 60, calls: 6, tokens: 20, reports: 10, events: 10,
   consentConfirm: 60, discovery: 30, profileReads: 120, sessionRenew: 10, talkRequests: 10, talkActions: 30, talkSettings: 30,
-  accountStatus: 30, accountDeletion: 10, bioWrites: 20,
+  accountStatus: 30, accountDeletion: 10, bioWrites: 20, uploads: 10,
   fileQuestions: 1_000, filesStranger: 100, filesFriend: 600, // T-056: `filesFriend` counts one's own files too
 };
 // Each limit counts over a minute, but for those named here.
