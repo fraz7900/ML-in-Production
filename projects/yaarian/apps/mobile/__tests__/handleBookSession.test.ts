@@ -47,7 +47,7 @@ const reply = (status: number, body: unknown) =>
   ({ ok: status < 300, status, headers: new Headers(), text: async () => JSON.stringify(body) }) as unknown as Response;
 
 /** Profile reads under a fixed one-minute window. `hold(token)` keeps that account's answers until `release(token)`. */
-function fakeServer() {
+function fakeServer(perWindow = PROFILE_READS) {
   const reads: { token: string; id: string }[] = [];
   const held: { token: string; answer: () => void }[] = [];
   const holding = new Set<string>();
@@ -59,7 +59,7 @@ function fakeServer() {
     if (failure !== undefined) return reply(failure.status, failure.body);
     if (clock.now - window.start >= WINDOW_MS) Object.assign(window, { start: clock.now, used: 0 });
     window.used += 1;
-    if (window.used > PROFILE_READS) return reply(429, { error: "rate_limited" });
+    if (window.used > perWindow) return reply(429, { error: "rate_limited" });
     return reply(200, { accountId: id, handle: HANDLES[token], interests: [], languages: ["en"] });
   };
 
@@ -79,12 +79,23 @@ function fakeServer() {
     held: (token: string) => held.filter((item) => item.token === token).length,
     hold: (token: string) => void holding.add(token),
     release: (token: string) => held.filter((item) => item.token === token).forEach((item) => item.answer()),
+    /** Answers the held reads one at a time, oldest first, and gives the most that were on their way at once. */
+    async answerInTurn() {
+      let most = 0;
+      await flush();
+      while (held.length > 0) {
+        most = Math.max(most, held.length);
+        held.shift()!.answer();
+        await flush();
+      }
+      return most;
+    },
   };
 }
 
 /** The server, and sign-in and sign-out the way `AppRoot` owns the session scope. */
-function app() {
-  const server = fakeServer();
+function app(perWindow?: number) {
+  const server = fakeServer(perWindow);
   const client = new ApiClient({ baseUrl: "http://127.0.0.1:3000", getToken: () => null, fetchImpl: server.fetchImpl });
   const owner = new ScopeOwner(client, () => undefined);
   const signIn = (letter: "A" | "B"): SessionScope => {
@@ -207,6 +218,16 @@ describe("the Requests tab under the profile read limit", () => {
     expect(t.server.reads).toHaveLength(4);
   });
 
+  it.each([20, 200])("has 4 reads at most on their way for %i people, and every name in the end", async (count) => {
+    const t = app(count); // the fake server's per-minute limit is raised to the number of people
+    t.server.hold(tokenFor("A"));
+    const scope = t.signIn("A");
+    const tab = openTab(scope.api, scope, "A", ids(count));
+    expect(await t.server.answerInTurn()).toBe(4);
+    expect(t.server.reads.map((read) => read.id)).toEqual(ids(count));
+    expect(tab.names()).toEqual(Array.from({ length: count }, () => "from_a"));
+  });
+
   it("looks nothing up without a session scope", async () => {
     const t = app();
     const tab = openTab(t.client.forSession(tokenFor("A")), undefined, "A", ids(3));
@@ -324,15 +345,19 @@ describe("HandleBook", () => {
     expect(lookup).toHaveBeenCalledTimes(reads);
   });
 
-  /** A lookup the test answers by hand, one entry of `sent` per read. */
+  type Answer = ReturnType<typeof deferred<{ handle: string }>>;
+
+  /** A lookup the test answers by hand, one entry of `sent` (and of `asked`, its id) per read. */
   function handAnswered() {
-    const sent: ReturnType<typeof deferred<{ handle: string }>>[] = [];
-    const lookup = jest.fn(() => {
+    const sent: Answer[] = [];
+    const asked: AccountId[] = [];
+    const lookup = jest.fn((id: AccountId) => {
       const answer = deferred<{ handle: string }>();
       sent.push(answer);
+      asked.push(id);
       return answer.promise;
     });
-    return { sent, book: new HandleBook(lookup) };
+    return { sent, asked, book: new HandleBook(lookup) };
   }
 
   /** The id's first read has been pending for a minute, so a second one is out. */
@@ -409,6 +434,100 @@ describe("HandleBook", () => {
     await flush();
     expect(t.book.get(FRIEND)).toBe(UNKNOWN_HANDLE);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  const network = () => new ApiError("network", 0);
+
+  it.each([
+    { name: "passing", failure: network() },
+    { name: "definite", failure: new ApiError("not_found", 404) },
+  ])("sends the next waiting id when a read fails for a $name reason", async ({ failure }) => {
+    const t = handAnswered();
+    t.book.request(ids(6));
+    expect(t.sent).toHaveLength(4);
+    t.sent[0]!.reject(failure);
+    await flush();
+    expect(t.sent).toHaveLength(5);
+    t.sent[1]!.reject(failure);
+    await flush();
+    expect(t.asked).toEqual(ids(6));
+  });
+
+  it("sends past reads that never answer after 60 seconds, and their late answers free no place", async () => {
+    const t = handAnswered();
+    const all = ids(10);
+    t.book.request(all);
+    clock.now += WINDOW_MS - 1;
+    t.book.request(all);
+    expect(t.sent).toHaveLength(4);
+    clock.now += 1;
+    expect(t.sent).toHaveLength(4); // no timer
+    t.book.request(all);
+    expect(t.asked.slice(4)).toEqual(all.slice(4, 8));
+    t.sent[0]!.resolve({ handle: "late_name" });
+    t.sent[1]!.reject(network());
+    await flush();
+    expect(t.book.get(all[0]!)).toBe("late_name");
+    expect(t.sent).toHaveLength(8);
+    t.sent[4]!.resolve({ handle: "name" });
+    await flush();
+    expect(t.asked.slice(8)).toEqual([all[8]]);
+  });
+
+  it("reads an id asked for twice while waiting once, and counts its 60 seconds from the sending", async () => {
+    const t = handAnswered();
+    const all = ids(5);
+    const last = all[4]!;
+    t.book.request(all);
+    t.book.request([last, last]);
+    clock.now += WINDOW_MS / 2;
+    t.sent[0]!.resolve({ handle: "name" });
+    await flush();
+    t.book.request([last]);
+    expect(t.asked).toEqual(all);
+    clock.now += WINDOW_MS - 1;
+    t.book.request([last]);
+    expect(t.sent).toHaveLength(5);
+    clock.now += 1;
+    t.book.request([last]);
+    expect(t.asked).toEqual([...all, last]);
+  });
+
+  it.each([
+    { name: "handle", answer: (read: Answer) => read.resolve({ handle: "late_name" }) },
+    { name: "not_found", answer: (read: Answer) => read.reject(new ApiError("not_found", 404)) },
+    { name: "network failure", answer: (read: Answer) => read.reject(network()) },
+  ])("does not send a waiting re-read after the first read's $name arrives", async ({ answer }) => {
+    const t = handAnswered();
+    const others = ids(4);
+    t.book.request([FRIEND]);
+    clock.now += WINDOW_MS;
+    t.book.request([...others, FRIEND]);
+    expect(t.asked).toEqual([FRIEND, ...others]);
+    answer(t.sent[0]!);
+    await flush();
+    t.sent[1]!.resolve({ handle: "name" });
+    await flush();
+    expect(t.sent).toHaveLength(5);
+  });
+
+  it("sends nothing that was waiting once closed, also when answers arrive late", async () => {
+    const t = handAnswered();
+    t.book.request(ids(8));
+    t.book.close();
+    t.sent[0]!.resolve({ handle: "name" });
+    t.sent[1]!.reject(network());
+    await flush();
+    expect(t.sent).toHaveLength(4);
+  });
+
+  it("frees the place of a lookup that throws instead of rejecting", async () => {
+    const lookup = jest.fn((): Promise<{ handle: string }> => {
+      throw new Error("boom");
+    });
+    new HandleBook(lookup).request(ids(10));
+    await flush();
+    expect(lookup).toHaveBeenCalledTimes(10);
   });
 
   it("asks again when the phone's clock was moved back after the failure", async () => {
