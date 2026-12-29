@@ -132,6 +132,21 @@ describe("the sign-in line", () => {
     expect(order).toEqual(["f1", "f2", "b1", "f3", "f4", "b2", "f5"]);
   });
 
+  it("starts the count of places in front again once nobody waits at the back", async () => {
+    const { line, order, ask, hold } = lineOf({ turns: 2 });
+    for (const name of ["f1", "f2", "f3"]) await ask(name);
+    const release = hold(), go = gate(), phone = new AbortController(), signal = new AbortController().signal;
+    const first = line.run("f1", signal, undefined, async () => { await go.opened; return active(); });
+    const gone = ask("b1", "b1", phone.signal);
+    await release(); // the first place in front, given while b1 waits
+    phone.abort();
+    order.length = 0;
+    const all = [gone, ask("b2"), ask("f2"), ask("f3")];
+    go.open();
+    await Promise.all([first, ...all]);
+    expect(order).toEqual(["f2", "f3", "b2"]);
+  });
+
   it("refuses a waiter whose time is over when a place comes free, and gives the place to the next", async () => {
     const clock = vi.spyOn(performance, "now").mockReturnValue(100);
     try {
