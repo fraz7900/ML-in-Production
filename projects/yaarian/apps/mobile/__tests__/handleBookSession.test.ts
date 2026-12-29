@@ -1,7 +1,7 @@
 /**
  * T-045 (F-T-034-21): one HandleBook per signed-in session. The screen tests mount the real RequestsScreen over the real
  * ApiClient and ScopeOwner. The server is a fake `fetch`; its 120-a-minute profile limit (PR #176) is simulated here.
- * Time is a test clock behind `Date.now`: no timers and no sleeps.
+ * Time is a test clock behind `Date.now` and `performance.now`: no timers and no sleeps.
  */
 import type { AccountId } from "@yaarian/shared";
 import * as React from "react";
@@ -33,10 +33,11 @@ const WINDOW_MS = 60_000;
 const PROFILE_READS = 120;
 const HANDLES: Readonly<Record<string, string>> = { [tokenFor("A")]: "from_a", [tokenFor("B")]: "from_b" };
 
-const clock = { now: 0 };
+const clock = { now: 0, elapsed: 0 };
 beforeEach(() => {
-  clock.now = 1_000_000;
+  Object.assign(clock, { now: 1_000_000, elapsed: 0 });
   jest.spyOn(Date, "now").mockImplementation(() => clock.now);
+  jest.spyOn(performance, "now").mockImplementation(() => clock.elapsed);
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -47,7 +48,9 @@ const reply = (status: number, body: unknown) =>
   ({ ok: status < 300, status, headers: new Headers(), text: async () => JSON.stringify(body) }) as unknown as Response;
 
 /** Profile reads under a fixed one-minute window. `hold(token)` keeps that account's answers until `release(token)`. */
-function fakeServer(perWindow = PROFILE_READS) {
+type NameOf = (token: string, id: string) => string | undefined;
+
+function fakeServer(perWindow = PROFILE_READS, nameOf: NameOf = (token) => HANDLES[token]) {
   const reads: { token: string; id: string }[] = [];
   const held: { token: string; answer: () => void }[] = [];
   const holding = new Set<string>();
@@ -60,7 +63,7 @@ function fakeServer(perWindow = PROFILE_READS) {
     if (clock.now - window.start >= WINDOW_MS) Object.assign(window, { start: clock.now, used: 0 });
     window.used += 1;
     if (window.used > perWindow) return reply(429, { error: "rate_limited" });
-    return reply(200, { accountId: id, handle: HANDLES[token], interests: [], languages: ["en"] });
+    return reply(200, { accountId: id, handle: nameOf(token, id), interests: [], languages: ["en"] });
   };
 
   const fetchImpl = ((url: string, init: RequestInit) => {
@@ -79,13 +82,13 @@ function fakeServer(perWindow = PROFILE_READS) {
     held: (token: string) => held.filter((item) => item.token === token).length,
     hold: (token: string) => void holding.add(token),
     release: (token: string) => held.filter((item) => item.token === token).forEach((item) => item.answer()),
-    /** Answers the held reads one at a time, oldest first, and gives the most that were on their way at once. */
+    /** Answers the held reads one at a time, newest first, and gives the most that were on their way at once. */
     async answerInTurn() {
       let most = 0;
       await flush();
       while (held.length > 0) {
         most = Math.max(most, held.length);
-        held.shift()!.answer();
+        held.pop()!.answer();
         await flush();
       }
       return most;
@@ -94,8 +97,8 @@ function fakeServer(perWindow = PROFILE_READS) {
 }
 
 /** The server, and sign-in and sign-out the way `AppRoot` owns the session scope. */
-function app(perWindow?: number) {
-  const server = fakeServer(perWindow);
+function app(perWindow?: number, nameOf?: NameOf) {
+  const server = fakeServer(perWindow, nameOf);
   const client = new ApiClient({ baseUrl: "http://127.0.0.1:3000", getToken: () => null, fetchImpl: server.fetchImpl });
   const owner = new ScopeOwner(client, () => undefined);
   const signIn = (letter: "A" | "B"): SessionScope => {
@@ -218,14 +221,15 @@ describe("the Requests tab under the profile read limit", () => {
     expect(t.server.reads).toHaveLength(4);
   });
 
-  it.each([20, 200])("has 4 reads at most on their way for %i people, and every name in the end", async (count) => {
-    const t = app(count); // the fake server's per-minute limit is raised to the number of people
+  it.each([20, 200])("has 4 reads at most on their way for %i people, and every row's own name in the end", async (count) => {
+    const nameOf = (_token: string, id: string) => `name_${Number(id.slice("acct_".length))}`;
+    const t = app(count, nameOf); // the fake server's per-minute limit is raised to the number of people
     t.server.hold(tokenFor("A"));
     const scope = t.signIn("A");
     const tab = openTab(scope.api, scope, "A", ids(count));
     expect(await t.server.answerInTurn()).toBe(4);
     expect(t.server.reads.map((read) => read.id)).toEqual(ids(count));
-    expect(tab.names()).toEqual(Array.from({ length: count }, () => "from_a"));
+    expect(tab.names()).toEqual(ids(count).map((_, i) => `name_${i}`));
   });
 
   it("looks nothing up without a session scope", async () => {
@@ -496,7 +500,6 @@ describe("HandleBook", () => {
   it.each([
     { name: "handle", answer: (read: Answer) => read.resolve({ handle: "late_name" }) },
     { name: "not_found", answer: (read: Answer) => read.reject(new ApiError("not_found", 404)) },
-    { name: "network failure", answer: (read: Answer) => read.reject(network()) },
   ])("does not send a waiting re-read after the first read's $name arrives", async ({ answer }) => {
     const t = handAnswered();
     const others = ids(4);
@@ -509,6 +512,51 @@ describe("HandleBook", () => {
     t.sent[1]!.resolve({ handle: "name" });
     await flush();
     expect(t.sent).toHaveLength(5);
+  });
+
+  it("sends a waiting re-read in its turn, once, after the first read's network failure", async () => {
+    const t = handAnswered();
+    const others = ids(4);
+    t.book.request([FRIEND]);
+    clock.now += WINDOW_MS;
+    t.book.request([...others, FRIEND]);
+    t.sent[0]!.reject(network());
+    await flush();
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(5);
+    for (let i = 1; i < 5; i += 1) t.sent[i]!.resolve({ handle: "name" });
+    await flush();
+    expect(t.asked).toEqual([FRIEND, ...others, FRIEND]);
+  });
+
+  it.each([1_000, 3_600_000])("keeps 4 places when the clock is moved back %i ms, until a real minute has passed", async (back) => {
+    const t = handAnswered();
+    const all = ids(10);
+    t.book.request(all);
+    clock.now -= back;
+    t.book.request(all);
+    expect(t.sent).toHaveLength(4);
+    t.sent[0]!.resolve({ handle: "name" });
+    await flush();
+    t.book.request(all);
+    expect(t.sent).toHaveLength(5);
+    clock.elapsed += WINDOW_MS - 1;
+    t.book.request(all);
+    expect(t.sent).toHaveLength(5);
+    clock.elapsed += 1;
+    t.book.request(all);
+    expect(t.asked.slice(5)).toEqual(all.slice(5, 9));
+  });
+
+  it("asks an unanswered id again after a real minute, not because the clock was moved back", () => {
+    const t = handAnswered();
+    t.book.request([FRIEND]);
+    clock.now -= 3_600_000;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(1);
+    clock.elapsed += WINDOW_MS;
+    t.book.request([FRIEND]);
+    expect(t.sent).toHaveLength(2);
   });
 
   it("sends nothing that was waiting once closed, also when answers arrive late", async () => {
