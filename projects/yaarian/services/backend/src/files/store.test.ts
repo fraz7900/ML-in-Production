@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
 import { Pool, type PoolClient } from "pg";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app.js";
 import { lockAccountForStatus, lockMembership, transact } from "../db.js";
@@ -21,6 +21,7 @@ const key = (n: number) => `SECRETKEY_SECRETKEY_0${n}`;
 
 describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   useStoreSuite();
+  afterEach(() => { vi.restoreAllMocks(); });
 
   // A store with a total of so many bytes, and the lines it writes to the log, as the server writes them.
   function sized(total: number, kind: Kind = trial, pool: Pool = suite.pool) {
@@ -91,6 +92,19 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await save(p, late(3_000))).toMatch(/^fil_/);
   }, 20_000);
 
+  // The clock of the save stands and only the test moves it, so the limit is exact on every computer.
+  it.each([["connection", 1_000, 1, ONE], ["connection", 480, 1, NOTHING], ["second ask", 1_500, 2, NOTHING],
+    ["second ask", 480, 1, NOTHING]] as const)("judges the %s with %i ms left", async (what, left, asks, kept) => {
+    const p = await people(), clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const move = () => clock.mockReturnValue(5_000 - left);
+    const first = what === "connection" ? suite.pool : at([/INSERT INTO files/, async () => (move(), { rowCount: 0 })]);
+    let asked = 0;
+    const connect = () => { if (what === "connection") move(); return (asked++ ? suite.pool : first).connect(); };
+    expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool))))
+      .toMatch(kept === ONE ? /^fil_/ : /^503 internal$/);
+    expect([asked, await stored(), suite.pool.idleCount]).toEqual([asks, kept, suite.pool.totalCount]);
+  });
+
   it("ends after 5 s in all", async () => {
     const p = await people();
     // Three short statements: each is within its own cap, and together they are longer than the whole save may take.
@@ -109,14 +123,14 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       await suite.pool.query(CLEAR);
       // The first attempt loses at the unique key, `first` ms after the save began, however long its connection took.
       // The second waits 4 s for its connection.
-      let began = 0, lost = false;
-      const losing = at([/INSERT INTO files/, async (run) => {
+      let began = 0, lost = false; const over = gate();
+      const losing = at([/^ROLLBACK/, (run) => run().finally(over.open)], [/INSERT INTO files/, async (run) => {
         await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
           INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, $5, $6)`,
         [newOpaqueId("fil"), CONTENT, p.me, KEY, row.digest, CONTENT.length]);
         await delay(first - (performance.now() - began));
         const result = await run() as { rowCount: number };
-        lost = result.rowCount === 0;
+        lost = result.rowCount === 0; if (performance.now() - began > 5_000) over.open(); // too late for a ROLLBACK
         return result;
       }]);
       let asked = 0, used = 0;
@@ -126,7 +140,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       began = performance.now();
       const answer = await outcome(() => save(p, storeOn(pool)));
       const ms = performance.now() - began;
-      // First that the case was reached, then what came of it.
+      // Judged when the lost attempt is rolled back and, a turn later, the second one is decided. First: reached.
+      await over.opened.then(() => delay(0));
       expect([lost, asked]).toEqual([true, asks]);
       expect(answer).toBe("503 internal");
       expect(ms).toBeLessThan(5_600);
