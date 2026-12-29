@@ -126,9 +126,17 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
         [newOpaqueId("fil"), CONTENT, p.me, KEY, CONTENT.length]);
         return run();
       }]);
-      let asked = 0;
-      const connect = () => asked++ ? (clock.mockReturnValue(5_000 - left), suite.pool.connect()) : losing.connect();
+      let asked = 0, sent: unknown[] = [];
+      const connect = async () => {
+        if (!asked++) return losing.connect();
+        clock.mockReturnValue(5_000 - left);
+        const client = await suite.pool.connect();
+        sent = vi.spyOn(client, "query").mock.calls;
+        return client;
+      };
       expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool)))).toBe(said);
+      // A refused connection goes back with no statement run on it (F-T-056-554).
+      expect(sent.length > 0).toBe(left === 500);
       expect([asked, suite.pool.idleCount]).toEqual([2, suite.pool.totalCount]);
     });
 
@@ -397,8 +405,10 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     await filled(p.friend, 8_000);
     const warn = (code: string) => { said.push(code); throw new Error("no log"); };
     const store = createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb: 10_000 / 2 ** 20, warn });
-    expect(await outcome(() => save(p, store))).toMatch(/^fil_/);
+    const id = await outcome(() => save(p, store));
     expect([said, await stored()]).toMatchObject([["files_nearly_full"], { files: 2, uses: 1 }]);
+    // The id of this person's row, and no other.
+    expect((await suite.pool.query("SELECT id FROM files WHERE owner_id = $1", [p.me])).rows).toEqual([{ id }]);
   });
 
   it("refuses with files_full also when the word about it cannot be said", async () => {
