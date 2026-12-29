@@ -4,7 +4,8 @@ import type { Socket } from "node:net";
 import { MAX_FILE_BYTES, newOpaqueId } from "@yaarian/shared";
 import { describe, expect, it } from "vitest";
 
-import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Sent } from "./test-receive.js";
+import { FAST, person, phone, picture, server, trickle, upload, useReceiveSuite, type Phone,
+  type Sent } from "./test-receive.js";
 import { gate, loose, stored, suite } from "./test-store.js";
 import { skipDbTests } from "../test-db.js";
 
@@ -297,5 +298,90 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("503 internal");
     expect(places.taken).toBe(0);
     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
+  });
+});
+
+describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that leaves (requires compose)", () => {
+  useReceiveSuite();
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  // The server's side of the next connection.
+  const lineOf = (app: Awaited<ReturnType<typeof server>>["app"]) => {
+    const state = { socket: undefined as Socket | undefined };
+    app.server.on("connection", (socket) => { state.socket = socket; });
+    return state;
+  };
+
+  it("cuts a request whose work does not end in time, and keeps its place until the work has ended", async () => {
+    const reached = gate(), go = gate();
+    const { port, places } = await server({ times: { totalMs: 500 }, kind: { ...picture,
+      use: async () => { reached.open(); await go.opened; } } });
+    const started = performance.now();
+    const to = upload(port, await person(), { body: BODY });
+    await reached.opened;
+    expect(await to.closed - started).toBeLessThan(1_500);
+    await pause(100);
+    expect(places.taken).toBe(1);
+    go.open();
+    await expect.poll(() => places.taken).toBe(0);
+    expect((await stored()).files).toBe(1);
+  });
+
+  it("cuts a request whose answer waits behind an answer that is not read", async () => {
+    const { app, port, places } = await server({ times: { totalMs: 700 } });
+    const line = lineOf(app);
+    const to = phone(port);
+    to.socket.pause();
+    const who = await person();
+    to.socket.cork();
+    to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
+    upload(port, who, { body: BODY, on: to });
+    to.socket.uncork();
+    await expect.poll(async () => (await stored()).files).toBe(1);
+    await expect.poll(() => line.socket!.destroyed, { timeout: 1_500 }).toBe(true);
+    expect(places.taken).toBe(0);
+    to.leave();
+  });
+
+  it("leaves a connection alone once its request is answered", async () => {
+    const { port } = await server({ times: { totalMs: 300 } });
+    const to = upload(port, await person(), { body: BODY });
+    expect(await answerOf(to)).toBe("200");
+    await pause(600);
+    expect(to.socket.closed).toBe(false);
+  });
+
+  it("takes a head that comes late: the speed is counted on the body", async () => {
+    const { port } = await server({ times: FAST });
+    let bytes = Buffer.alloc(0);
+    upload(port, await person(), { body: BODY, on: { write: (data: Buffer) => { bytes = data; } } as Phone });
+    const to = phone(port);
+    to.write(bytes.subarray(0, 40));
+    await pause(700);
+    to.write(bytes.subarray(40));
+    expect(await answerOf(to)).toBe("200");
+  });
+
+  it.each(["before the sign-in", "while the stage waits for a connection"])(
+    "takes no place for a phone that left %s", async (when) => {
+      const { port, places, preAuth, files } = await server({ filesMax: 1 });
+      const pool = when === "before the sign-in" ? preAuth : files;
+      const busy = [await pool.connect()];
+      if (pool === preAuth) busy.push(await pool.connect());
+      const to = upload(port, await person(), { body: BODY });
+      await expect.poll(() => pool.waitingCount).toBe(1);
+      to.leave();
+      await pause(100);
+      busy.forEach((client) => client.release());
+      await pause(400);
+      expect([places.taken, (await stored()).files]).toEqual([0, 0]);
+    });
+
+  it("holds no place for a phone that left after its answer", async () => {
+    const { port, places } = await server();
+    const to = upload(port, await person(), { body: BODY });
+    expect(await answerOf(to)).toBe("200");
+    to.leave();
+    await pause(100);
+    expect(places.taken).toBe(0);
   });
 });

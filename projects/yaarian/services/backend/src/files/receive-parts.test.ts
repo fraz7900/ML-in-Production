@@ -8,7 +8,7 @@ import { createPlaces, readBody, UPLOAD_TIMES } from "./receive-parts.js";
 describe("T-056 A6: the values", () => {
   it("are these where nothing shortens them", () => {
     expect(UPLOAD_TIMES).toEqual({ stageMs: 5_000, sumMs: 10_000, graceMs: 3_000, tickMs: 1_000, bytesPerSecond: 20_000,
-      cutMs: 1_000 });
+      cutMs: 1_000, totalMs: 45_000 });
   });
 });
 

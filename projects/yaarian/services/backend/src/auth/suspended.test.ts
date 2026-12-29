@@ -16,7 +16,10 @@ import { RateLimiter } from "../limits.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { capturedLog } from "../test-log-lines.js";
 import { roomStub } from "../test-room-media.js";
+import { digest } from "./replace.js";
 import * as sessionLookup from "./session-lookup.js";
+import { person, server, upload, useReceiveSuite } from "../files/test-receive.js";
+import { suite } from "../files/test-store.js";
 
 const SOURCES = fileURLToPath(new URL("..", import.meta.url));
 // The room service's webhook listener has its own 401 for a bad signature. No account signs in there.
@@ -89,8 +92,8 @@ const CASES: Case[] = [
 ];
 // Renewal reads only the session and is allowed while suspended; the sign-in itself, the socket and the own status
 // (only a closing reaches its place: account-status.test.ts) have their own tests, as the deletion of one's own account has
-// (delete-account.test.ts): a suspended person may delete. No route uses the file store yet (files/store.test.ts); the
-// first one that does brings its case above (T-056 A6).
+// (delete-account.test.ts): a suspended person may delete. The file store's place has its cases at the end of this file,
+// with a server that has a kind of file: no route of the app uses the store yet (T-056 A6).
 const ELSEWHERE = ["auth/account-status.ts#1", "auth/delete-account.ts#1", "auth/delete-account.ts#2",
   "auth/delete-account.ts#3", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
   "delivery.ts#1", "delivery.ts#2", "delivery.ts#3", "files/store.ts#1"];
@@ -310,4 +313,36 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
     await next(again, "open");
     again.close();
   });
+});
+
+// The upload's sign-in before the body is a first look; the store's read under its keys is the one that answers 401.
+describe.skipIf(skipDbTests)("T-056 A6 the store's 401 takes the second look (requires compose)", () => {
+  useReceiveSuite();
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it.each([["suspended", "403 suspended"], ["active again", "503 internal"], ["not to be read", "503 internal"],
+    ["closed", "401 unauthorized"], ["signed out", "401 unauthorized"]])(
+    "answers for an account that is %s at the second look", async (then, expected) => {
+      const { port } = await server();
+      const me = await person();
+      const session = digest(me.token);
+      const lookup = sessionLookup.lookupSession;
+      let looks = 0;
+      vi.spyOn(sessionLookup, "lookupSession").mockImplementation(async (...args) => {
+        // The second look of all is the store's, the third the error handler's.
+        if (++looks === 2) await suite.pool.query("DELETE FROM sessions WHERE token_hash = $1", [session]);
+        if (looks === 3) {
+          if (then === "not to be read") throw new Error("database gone");
+          if (then !== "signed out") {
+            await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [session, me.id]);
+          }
+          if (then === "suspended") await suite.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [me.id, then]);
+          if (then === "closed") await suite.pool.query(`UPDATE accounts SET status = 'closed', closed_at = now(),
+            line_id = COALESCE(line_id, $2), install_hash = NULL, install_id = NULL WHERE id = $1`, [me.id, randomUUID()]);
+        }
+        return lookup(...args);
+      });
+      const { status, body } = await upload(port, me, { body: Buffer.alloc(10, 1) }).answer();
+      expect([`${status} ${body.error}`, looks]).toEqual([expected, 3]);
+    });
 });
