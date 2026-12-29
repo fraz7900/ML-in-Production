@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { connect } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
+import type { Pool } from "pg";
 import { afterEach } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
@@ -11,7 +12,7 @@ import type { Config } from "../config.js";
 import type { Kind } from "./kinds.js";
 import type { UploadTimes } from "./receive-parts.js";
 import type { Receiver } from "./receive.js";
-import { KEY, loose, suite, useStoreSuite } from "./test-store.js";
+import { gate, KEY, loose, suite, useStoreSuite } from "./test-store.js";
 
 export const picture: Kind = { ...loose, name: "trial", maxBytes: 100_000, perDay: 1_000, types: ["image/jpeg"] };
 
@@ -31,28 +32,45 @@ export async function person({ profile = true, status = "active" } = {}) {
 }
 export type Person = Awaited<ReturnType<typeof person>>;
 
+// The files pool, watched: each question is counted, and one that matches `hold` is answered only after `open`.
+function watched(real: Pool) {
+  const asked: string[] = [], reached = gate(), go = gate();
+  const state = { hold: undefined as RegExp | undefined };
+  const query = async (text: string, values?: unknown[]) => {
+    asked.push(text);
+    const result = await real.query(text, values);
+    if (state.hold?.test(text)) { reached.open(); await go.opened; }
+    return result;
+  };
+  const pool = { query, connect: () => real.connect(), on: real.on.bind(real) } as unknown as Pool;
+  return { pool, asked, state, reached: reached.opened, open: go.open };
+}
+
 export async function server({ kind = picture, times = {} as Partial<UploadTimes>, config = {} as Partial<Config>,
   filesMax = 3 } = {}) {
   const url = suite.config.DATABASE_URL;
   const [foreground, preAuth, files] = [createAppPool(url, 2), createAppPool(url, 2), createAppPool(url, filesMax)];
-  const lines: string[] = [];
+  const held = watched(files), lines: string[] = [];
   let receive!: Receiver;
   const app = buildApp({ config: { ...suite.config, FILES_MAX_TOTAL_MB: 100, ...config }, redisPrefix: newOpaqueId("suite"),
-    pools: { foreground, maintenance: foreground, delivery: foreground, preAuth, files },
+    pools: { foreground, maintenance: foreground, delivery: foreground, preAuth, files: held.pool },
     log: (line) => lines.push(line), fileKinds: [kind], fileTimes: times,
     fileRoutes: (made) => {
       receive = made;
       made({ kind: kind.name, method: "PUT", url: "/v1/trial/:target",
         target: (request) => (request.params as { target: string }).target, answer: (_reply, id) => ({ id }) });
     } });
+  // An answer of another route that is larger than what a connection holds unread.
+  app.get("/test/big", async () => "x".repeat(32_000_000));
   await app.listen({ host: "127.0.0.1", port: 0 });
   const { port } = app.server.address() as { port: number };
   running.push(async () => {
+    held.open();
     app.server.closeAllConnections();
     await app.close();
     await Promise.all([foreground.end(), preAuth.end(), files.end()]);
   });
-  return { app, port, places: receive.places, lines, foreground, preAuth, files };
+  return { app, port, places: receive.places, lines, held, foreground, preAuth, files };
 }
 
 export function phone(port: number) {
