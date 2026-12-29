@@ -1,7 +1,7 @@
 // T-052 S7: a journal of every committed write to the tables of the test's own schema, kept by the database itself, so
 // that what is written and put back between two looks is seen too. A rolled-back write leaves nothing. The triggers fire
-// in replica mode too. The one exemption is a transaction that says it moves the time (`s7.moving`), which world.clock
-// does through db.move and asserts.
+// in replica mode too. The one exemption is a transaction in replica mode that says it moves the time (`s7.moving`),
+// which world.clock does through db.move and asserts.
 import type { Pool } from "pg";
 
 type Row = Record<string, unknown>;
@@ -18,7 +18,8 @@ export async function journal(pool: Pool) {
   await pool.query(`CREATE TABLE ${s}.s7_journal (n bigserial PRIMARY KEY, t text NOT NULL, op text NOT NULL,
       was jsonb, became jsonb);
     CREATE FUNCTION ${s}.s7_note() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-      IF current_setting('s7.moving', true) = 'on' THEN RETURN NULL; END IF;
+      IF current_setting('s7.moving', true) = 'on' AND current_setting('session_replication_role') = 'replica'
+        THEN RETURN NULL; END IF;
       IF TG_OP <> 'UPDATE' OR to_jsonb(OLD) IS DISTINCT FROM to_jsonb(NEW) THEN
         INSERT INTO ${s}.s7_journal (t, op, was, became) VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD), to_jsonb(NEW));
       END IF;
