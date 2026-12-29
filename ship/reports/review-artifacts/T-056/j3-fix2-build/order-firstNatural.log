@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+PLANTED occ1 /src/files/receive.test.ts
+PLANTED occ1 /src/files/test-receive.ts
+PLANTED firstFailsNaturally /src/files/test-receive.ts
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE after giving back: known 1 still out 0
+
+ ❯ src/files/receive.test.ts (68 tests | 1 failed | 66 skipped) 484ms
+   ❯ probe occupy (2)
+     × probe 0 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > probe occupy > probe 0
+error: database "no_such_db" does not exist
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ occupy src/files/test-receive.ts:93:5
+     91|       return release;
+     92|     }));
+     93|     await Promise.allSettled(all);
+       |     ^
+     94|     return Promise.all(all);
+     95|   };
+ ❯ src/files/receive.test.ts:533:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 66 skipped (68)
+   Start at  07:55:49
+   Duration  1.36s (transform 43%, tests 38%, import 19%)
+

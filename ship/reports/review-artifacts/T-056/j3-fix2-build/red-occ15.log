@@ -1,0 +1,177 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+PLANTED occ15 /src/files/receive.test.ts
+PLANTED occ15 /src/files/test-receive.ts
+PLANTED secondFailsNaturally /src/files/test-receive.ts
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 1
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 1
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 2
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 2
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 3
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 3
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 4
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 4
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 5
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 5
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 6
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 6
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 7
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 7
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 8
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 8
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 9
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 9
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 10
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 10
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 11
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 11
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 12
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 12
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 13
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 13
+PROBE one second later: known 1 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 14
+PROBE after giving back: known 0 still out 1
+
+stdout | src/files/receive.test.ts > probe occupy > probe 14
+PROBE one second later: known 1 still out 1
+
+ ❯ src/files/receive.test.ts (81 tests | 15 failed | 65 skipped) 226011ms
+   ❯ probe occupy (16)
+     × probe 0 15198ms
+     × probe 1 15018ms
+     × probe 2 15027ms
+     × probe 3 15024ms
+     × probe 4 15014ms
+     × probe 5 15010ms
+     × probe 6 15009ms
+     × probe 7 15021ms
+     × probe 8 15014ms
+     × probe 9 15013ms
+     × probe 10 15012ms
+     × probe 11 15015ms
+     × probe 12 15007ms
+     × probe 13 15008ms
+     × probe 14 15007ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > probe occupy > probe 0
+ FAIL  src/files/receive.test.ts > probe occupy > probe 1
+ FAIL  src/files/receive.test.ts > probe occupy > probe 2
+ FAIL  src/files/receive.test.ts > probe occupy > probe 3
+ FAIL  src/files/receive.test.ts > probe occupy > probe 4
+ FAIL  src/files/receive.test.ts > probe occupy > probe 5
+ FAIL  src/files/receive.test.ts > probe occupy > probe 6
+ FAIL  src/files/receive.test.ts > probe occupy > probe 7
+ FAIL  src/files/receive.test.ts > probe occupy > probe 8
+ FAIL  src/files/receive.test.ts > probe occupy > probe 9
+ FAIL  src/files/receive.test.ts > probe occupy > probe 10
+ FAIL  src/files/receive.test.ts > probe occupy > probe 11
+ FAIL  src/files/receive.test.ts > probe occupy > probe 12
+ FAIL  src/files/receive.test.ts > probe occupy > probe 13
+ FAIL  src/files/receive.test.ts > probe occupy > probe 14
+error: database "no_such_db" does not exist
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/files/receive.test.ts:510:5
+    508|
+    509|   it("refuses a type that is given twice", async () => {
+    510|     const { port } = await server();
+       |     ^
+    511|     const to = upload(port, await person(), { body: BODY, headers: { "…
+    512|     expect(await answerOf(to)).toBe("415 bad_request");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/files/receive.test.ts > probe occupy > probe 0
+ FAIL  src/files/receive.test.ts > probe occupy > probe 1
+ FAIL  src/files/receive.test.ts > probe occupy > probe 2
+ FAIL  src/files/receive.test.ts > probe occupy > probe 3
+ FAIL  src/files/receive.test.ts > probe occupy > probe 4
+ FAIL  src/files/receive.test.ts > probe occupy > probe 5
+ FAIL  src/files/receive.test.ts > probe occupy > probe 6
+ FAIL  src/files/receive.test.ts > probe occupy > probe 7
+ FAIL  src/files/receive.test.ts > probe occupy > probe 8
+ FAIL  src/files/receive.test.ts > probe occupy > probe 9
+ FAIL  src/files/receive.test.ts > probe occupy > probe 10
+ FAIL  src/files/receive.test.ts > probe occupy > probe 11
+ FAIL  src/files/receive.test.ts > probe occupy > probe 12
+ FAIL  src/files/receive.test.ts > probe occupy > probe 13
+ FAIL  src/files/receive.test.ts > probe occupy > probe 14
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ Module.useReceiveSuite src/files/test-receive.ts:25:3
+     23|   // The hooks of one suite run last first: the servers close, then th…
+     24|   useStoreSuite();
+     25|   afterEach(async () => { vi.restoreAllMocks(); for (const stop of run…
+       |   ^
+     26| }
+     27|
+ ❯ src/files/receive.test.ts:507:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 1 passed | 65 skipped (81)
+   Start at  07:50:55
+   Duration  227.99s (tests 99%)
+

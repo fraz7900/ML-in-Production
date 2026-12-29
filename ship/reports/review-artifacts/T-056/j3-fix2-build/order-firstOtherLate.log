@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+PLANTED occ1 /src/files/receive.test.ts
+PLANTED occ1 /src/files/test-receive.ts
+PLANTED firstFailsOtherLate /src/files/test-receive.ts
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE pool ended after 6
+
+ ❯ src/files/receive.test.ts (68 tests | 1 failed | 66 skipped) 928ms
+   ❯ probe occupy (2)
+     × probe 0 276ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > probe occupy > probe 0
+Error: probe checkout
+ ❯ Timeout._onTimeout src/files/test-receive.ts:87:120
+     87|     const all = Array.from({ length: count }, () => pool.connect().the…
+     88|       let mine = true;
+     89|       const release = () => { if (mine) client.release(); mine = false…
+       |           ^
+     90|       back.push(release);
+     91|       return release;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 66 skipped (68)
+   Start at  07:55:51
+   Duration  1.64s (tests 59%, transform 27%, import 14%)
+

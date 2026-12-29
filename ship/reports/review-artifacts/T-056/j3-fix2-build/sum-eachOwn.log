@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+PLANTED eachOwn /src/files/receive.ts
+ ❯ src/files/receive.test.ts (66 tests | 1 failed | 65 skipped) 484ms
+   ❯ T-056 A6: the stage before the body (requires compose) (33)
+     × tells all who wait when the sum asked anew fails 94ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > tells all who wait when the sum asked anew fails
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/files/receive.test.ts:284:32
+    282|     await expect.poll(() => count("upload_key", held.answered), SIGNED…
+    283|     await new Promise(setImmediate);
+    284|     expect(count("sum(size)")).toBe(1);
+       |                                ^
+    285|     await fill(1_000_000);
+    286|     const real = held.pool.query.bind(held.pool) as (text: string, val…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 skipped (66)
+   Start at  07:56:19
+   Duration  1.65s (transform 49%, tests 32%, import 19%)
+

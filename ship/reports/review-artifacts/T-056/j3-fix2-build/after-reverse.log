@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED reverse /src/files/receive.test.ts const [first, second] = await oc
+LOADED reverse /src/files/test-receive.ts back.forEach((give) => give());
+LOADED reverse /src/files/test-receive.ts back.push(release);
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection
+checkout succeeded
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection
+release registered
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection
+checkout released
+registered at cleanup 1
+
+ ❯ src/files/receive.test.ts (66 tests | 1 failed | 65 skipped) 533ms
+   ❯ T-056 A6: the stage before the body (requires compose) (33)
+     × asks nothing further for a phone that left while the sign-in waited for a connection 75ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection
+Error: second checkout failed
+ ❯ src/files/receive.test.ts:249:96
+    249|     await gone.opened;
+    250|     first!();
+    251|     // The sign-in has begun: it runs to its end and gives the connect…
+       |                                                           ^
+    252|     await expect.poll(() => [preAuth.waitingCount, preAuth.idleCount])…
+    253|     await pause(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 skipped (66)
+   Start at  07:55:41
+   Duration  1.56s (transform 42%, tests 37%, import 20%)
+

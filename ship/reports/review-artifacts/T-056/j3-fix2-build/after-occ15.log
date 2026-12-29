@@ -1,0 +1,150 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+PLANTED occ15 /src/files/receive.test.ts
+PLANTED occ15 /src/files/test-receive.ts
+PLANTED secondFailsNaturally /src/files/test-receive.ts
+stdout | src/files/receive.test.ts > probe occupy > probe 0
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 1
+PROBE pool ended after 12
+
+stdout | src/files/receive.test.ts > probe occupy > probe 1
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 2
+PROBE pool ended after 7
+
+stdout | src/files/receive.test.ts > probe occupy > probe 2
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 3
+PROBE pool ended after 8
+
+stdout | src/files/receive.test.ts > probe occupy > probe 3
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 4
+PROBE pool ended after 9
+
+stdout | src/files/receive.test.ts > probe occupy > probe 4
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 5
+PROBE pool ended after 6
+
+stdout | src/files/receive.test.ts > probe occupy > probe 5
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 6
+PROBE pool ended after 7
+
+stdout | src/files/receive.test.ts > probe occupy > probe 6
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 7
+PROBE pool ended after 6
+
+stdout | src/files/receive.test.ts > probe occupy > probe 7
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 8
+PROBE pool ended after 7
+
+stdout | src/files/receive.test.ts > probe occupy > probe 8
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 9
+PROBE pool ended after 8
+
+stdout | src/files/receive.test.ts > probe occupy > probe 9
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 10
+PROBE pool ended after 5
+
+stdout | src/files/receive.test.ts > probe occupy > probe 10
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 11
+PROBE pool ended after 4
+
+stdout | src/files/receive.test.ts > probe occupy > probe 11
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 12
+PROBE pool ended after 5
+
+stdout | src/files/receive.test.ts > probe occupy > probe 12
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 13
+PROBE pool ended after 5
+
+stdout | src/files/receive.test.ts > probe occupy > probe 13
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy > probe 14
+PROBE pool ended after 5
+
+stdout | src/files/receive.test.ts > probe occupy > probe 14
+PROBE after giving back: known 1 still out 0
+
+stdout | src/files/receive.test.ts > probe occupy
+PROBE pool ended after 6
+
+ ❯ src/files/receive.test.ts (82 tests | 15 failed | 66 skipped) 832ms
+   ❯ probe occupy (16)
+     × probe 0 94ms
+     × probe 1 15ms
+     × probe 2 12ms
+     × probe 3 15ms
+     × probe 4 13ms
+     × probe 5 12ms
+     × probe 6 12ms
+     × probe 7 11ms
+     × probe 8 12ms
+     × probe 9 17ms
+     × probe 10 10ms
+     × probe 11 9ms
+     × probe 12 8ms
+     × probe 13 8ms
+     × probe 14 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > probe occupy > probe 0
+ FAIL  src/files/receive.test.ts > probe occupy > probe 1
+ FAIL  src/files/receive.test.ts > probe occupy > probe 2
+ FAIL  src/files/receive.test.ts > probe occupy > probe 3
+ FAIL  src/files/receive.test.ts > probe occupy > probe 4
+ FAIL  src/files/receive.test.ts > probe occupy > probe 5
+ FAIL  src/files/receive.test.ts > probe occupy > probe 6
+ FAIL  src/files/receive.test.ts > probe occupy > probe 7
+ FAIL  src/files/receive.test.ts > probe occupy > probe 8
+ FAIL  src/files/receive.test.ts > probe occupy > probe 9
+ FAIL  src/files/receive.test.ts > probe occupy > probe 10
+ FAIL  src/files/receive.test.ts > probe occupy > probe 11
+ FAIL  src/files/receive.test.ts > probe occupy > probe 12
+ FAIL  src/files/receive.test.ts > probe occupy > probe 13
+ FAIL  src/files/receive.test.ts > probe occupy > probe 14
+error: database "no_such_db" does not exist
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ occupy src/files/test-receive.ts:93:5
+     91|       return release;
+     92|     }));
+     93|     await Promise.allSettled(all);
+       |     ^
+     94|     return Promise.all(all);
+     95|   };
+ ❯ src/files/receive.test.ts:533:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 1 passed | 66 skipped (82)
+   Start at  07:55:38
+   Duration  1.84s (tests 47%, transform 40%, import 12%)
+

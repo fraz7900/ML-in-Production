@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "651702f5a89fe2661aa2eee442466be7f3f71256",
+  "base": "4a46a2707b799471a6394510edcd3fbbc0f29f50",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "341acd12-b7bd-4a7b-a229-1d4ca798fa8c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/barred.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+    "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+    "projects/yaarian/services/backend/src/auth/sign-in-line.ts"
+  ],
+  "written_at": "2026-12-29T13:15:05.181010+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-730",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 95,
+      "title": "One known key can keep the back of the line from ever being served",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-732",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 358,
+      "title": "Five faults pass the tests",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-740",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 77,
+      "title": "An overdue waiter can start a lookup after the one-second cap",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-741",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/barred.ts",
+      "line": 36,
+      "title": "A confirmed suspension at the second session read leaves the key in front",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-742",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.ts",
+      "line": 47,
+      "title": "A stale active result can restore priority after revocation",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-743",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 587,
+      "title": "Storm test does not exercise a queue timeout or verify teardown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-744",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 144,
+      "title": "Test B counts attempts even if a phone never joined the queue",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-745",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 198,
+      "title": "G accepts unconditional destruction of an established socket",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-800",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 202,
+      "title": "Four faults in the changed lines of the line leave all 37 tests green",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-801",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 521,
+      "title": "The second look is tested for gone, suspended and active only",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-825",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+      "line": 202,
+      "title": "Handover tests miss a grant exactly at expiry",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
