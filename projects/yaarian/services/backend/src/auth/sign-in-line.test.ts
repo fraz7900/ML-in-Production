@@ -168,6 +168,84 @@ describe("the sign-in line", () => {
     }
   });
 
+  it("gives the back its place after exactly 8 in a row to the front", async () => {
+    const { order, ask, hold } = lineOf(); // the numbers of the server
+    for (const key of ["a", "b"]) await ask(key);
+    order.length = 0;
+    const release = hold();
+    const all = [...Array.from({ length: 8 }, () => ask("a")), ask("b"), ask("new")];
+    await release();
+    await Promise.all(all);
+    expect(order.indexOf("new")).toBe(8);
+  });
+
+  it("ends a waiter at its request's own deadline, however late the clock is read again", async () => {
+    const { line, order, ask, hold } = lineOf({ waitMs: 1_000 });
+    for (const key of ["a", "b"]) await ask(key);
+    order.length = 0;
+    const release = hold(), signal = new AbortController().signal;
+    const first = ["1", "2", "3", "4", "5", "6", "7"].map((name) => ask(name, "a"));
+    const clock = vi.spyOn(performance, "now").mockReturnValueOnce(100).mockReturnValue(100.01);
+    try {
+      const late = line.run("a", signal, { expiresAt: 110 }, async () => { order.push("late"); return active(); })
+        .catch((error: HttpError) => error.status);
+      const rest = [ask("8", "b"), ask("back")];
+      clock.mockReturnValue(110.005);
+      await release();
+      await Promise.all([...first, ...rest]);
+      expect([await late, order]).toEqual([503, ["1", "2", "3", "4", "5", "6", "7", "8", "back"]]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("refuses at the handover by the request's own deadline, with the word its timer would use", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(100);
+    try {
+      const { line, order, hold } = lineOf();
+      const release = hold();
+      const mine = line.run("own", new AbortController().signal, deadlineAfter(300),
+        async () => { order.push("own"); return active(); }).catch((error: HttpError) => error.status);
+      clock.mockReturnValue(401);
+      await release();
+      expect([await mine, order, line.counts()]).toEqual([503, [], [0, 0, 0]]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("does not count an overdue waiter in front as one of the turns", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(100);
+    try {
+      const { order, ask, hold } = lineOf({ turns: 2, waitMs: 1_000 });
+      for (const key of ["f1", "f2", "f3"]) await ask(key);
+      order.length = 0;
+      const release = hold(), late = ask("f1");
+      clock.mockReturnValue(600);
+      const all = [late, ask("b"), ask("f2"), ask("f3")];
+      clock.mockReturnValue(1_200);
+      await release();
+      await Promise.all(all);
+      expect(order).toEqual(["f2", "f3", "b"]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("outdates every running lookup of a refused key", async () => {
+    const { line, order, ask, hold } = lineOf({}, 3);
+    const go = gate(), signal = new AbortController().signal;
+    const older = [1, 2].map(() => line.run("k", signal, undefined, async () => { await go.opened; return active(); }));
+    line.forget("k");
+    go.open();
+    await Promise.all(older);
+    const releases = [hold(), hold(), hold()];
+    const all = [ask("x"), ask("k")];
+    for (const release of releases) await release();
+    await Promise.all(all);
+    expect(order).toEqual(["x", "k"]);
+  });
+
   it("does not learn a key from an answer that was on its way when the key was refused", async () => {
     const { line, order, ask, hold } = lineOf({}, 3);
     const go = gate(), signal = new AbortController().signal;
@@ -443,7 +521,13 @@ describe.skipIf(skipDbTests)("the sign-in line in the server", () => {
   it("forgets a key that the second look refuses, and keeps it when the second look says 503", async () => {
     const s = await server();
     const signOut = (id: string) => suite.pool.query("DELETE FROM sessions WHERE account_id = $1", [id]);
-    const cases = [[503, async () => undefined, 1], [403, suspend, 2], [401, signOut, 2]] as const;
+    const set = (change: string) => (id: string) => suite.pool.query(`UPDATE accounts SET ${change} WHERE id = $1`, [id]);
+    const close = set("status = 'closed', closed_at = clock_timestamp(), line_id = gen_random_uuid(), install_hash = NULL");
+    const unreadable = async () => {
+      vi.spyOn(suite.pool, "connect").mockImplementationOnce((() => Promise.reject(new Error("broken"))) as never);
+    };
+    const cases = [[503, async () => undefined, 1], [403, suspend, 2], [401, signOut, 2], [401, close, 2],
+      [403, set("status = 'banned'"), 2], [503, unreadable, 1]] as const;
     for (const [status, act, place] of cases) {
       const p = await person();
       lapse = () => act(p.id);
