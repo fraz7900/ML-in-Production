@@ -7887,3 +7887,9 @@ Note (2026-12-29, 00:49 EST, orchestrator): T-056 A6 repair pass 1 is delivered:
   - a (recommended): the sign-in counts as ONE question that may settle once it was begun, as on every other route. One sentence in the code says so; the common sign-in is not changed. In the same narrow pass the three small test points of Astra (630 to 632) are repaired. Then a fresh Opus and a fresh Astra look at the difference. "The sign-in stops when the phone has left" goes on the list of later work, for all routes together.
   - b: the common sign-in is changed now, so that it stops between its steps. This touches the sign-in of every route (a critical path), needs its own slice with two reviews and a full run, and holds up the file parts.
 - Not concerned: money, deletion, packages, merges, and no rule of security, privacy or safety becomes weaker.
+
+## D-610 (answered, 2026-12-29): question 87 = a, the sign-in may finish once it has begun
+- Answer: a. Given by the operator session as its own recommendation under the user's standing instruction of 2026-12-27 (D-593), not a new word of the user. Seventh answer of this batch of ten.
+- Conditions of the operator: (1) both fresh reviewers are told the decision and judge the code against it; (2) the later work is written down so that it is checked BEFORE files are switched on: many phones that connect and leave cannot use up the database connections. If a reviewer finds that a written product or security rule requires the sign-in to stop, that goes to the user.
+- Changes: one narrow pass for T-056 A6 (one sentence in receive.ts, test points 630 to 632, small points of the Opus review if any), then a fresh Opus and a fresh Astra on the difference. The common sign-in is not changed.
+- Later work, a condition of the switch FILES=on: "the sign-in stops when the phone has left, for all routes together, or a measurement shows that many phones connecting and leaving do not use up the connections for sign-in".
