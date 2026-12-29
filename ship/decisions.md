@@ -7825,3 +7825,5 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Brief: data/mvp/t056-a3-last-brief.md, the same builder (claude3, Sonnet at medium).
 - A6 and A7 have answered with their read-backs and got the go on the present top of A3 (b93657d8ffc4041bf0e1aeedf30c4afc1000bd70): the correction changes tests only, and they merge it up later. Each is cut in two: A6 and A6b, A7 and A7b.
 - Given with the go of A6: `store.ts` exports its own constant for the 90 % limit, instead of a second copy. With the go of A7: the route joins the list of what an old app may still do.
+
+- Correction by the orchestrator (2026-12-28): the entry "T-056 A3 repairs, Astra" says "after 21:26 EST" but was published at 21:24, and D-607 says "after 21:26 EST" but was published at 21:25. Both times had been written ahead of the clock. Nothing else in the two entries changes.
