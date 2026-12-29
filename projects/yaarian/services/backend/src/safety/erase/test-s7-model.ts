@@ -311,7 +311,8 @@ export async function database(pool: Pool) {
 
   /** `seen` is awaited after every statement that leaves its connection idle, as the server says, and after a commit
    *  inside a chain; a function a SELECT calls can write too. With a word it says that something went by that cannot be
-   *  followed, and the test has to stop. Nothing is read from the text of the SQL. */
+   *  followed, and the test has to stop. Nothing is read from the text of the SQL.
+   *  A second query on a busy connection is such a thing: what `ask` reads of the status would be stale. */
   function watched(of: Pool, seen: (blind?: string) => Promise<void>): Pool {
     const blind = (what: string) => () => seen(`the watcher cannot follow: ${what}`);
     const quiet = async () => {};
@@ -353,17 +354,27 @@ export async function database(pool: Pool) {
       if (asked.failed) throw asked.error;
       return asked.result;
     };
+    const busy = new WeakSet<PoolClient>();   // real connections, from a call until its answer is given back
+    async function alone<T>(db: PoolClient, run: () => Promise<T>): Promise<T> {
+      const first = !busy.has(db);
+      if (!first) await blind("a second query on a connection while the first still runs")();
+      busy.add(db);
+      try { return await run(); } finally { if (first) busy.delete(db); }
+    }
     const wrap = (db: PoolClient): PoolClient => Object.create(db, {
       release: { value: (error?: Error) => db.release(error) },
-      query: { writable: true, value: async (...args: [string, unknown[]?]) => answer(await ask(db, args)) },
+      query: { writable: true, value: (...args: [string, unknown[]?]) =>
+        alone(db, async () => answer(await ask(db, args))) },
     });
     return Object.create(of, {
       connect: { value: async () => wrap(await of.connect()) },
       query: { value: async (...args: [string, unknown[]?]) => {
         const db = await of.connect();
-        const asked = await ask(db, args);
-        db.release(asked.failed ? asked.error : undefined);
-        return answer(asked);
+        return alone(db, async () => {
+          const asked = await ask(db, args);
+          db.release(asked.failed ? asked.error : undefined);
+          return answer(asked);
+        });
       } },
     }) as Pool;
   }
