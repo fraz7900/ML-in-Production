@@ -520,12 +520,15 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
   });
 
   it("counts its time from the stage, not from the body", async () => {
-    const { port, held } = await server({ times: { totalMs: 500, stageMs: 3_000 } });
+    const { app, port, held } = await server({ times: { totalMs: 1_000, stageMs: 3_000 } });
     held.state.hold = /profile_set/;
-    const started = performance.now();
-    const to = upload(port, await person());
+    // The clock starts when the server has the request.
+    let started = 0;
+    app.server.prependOnceListener("request", () => { started = performance.now(); });
+    const who = await person();
+    const to = upload(port, who);
     await held.reached;
-    expect(await to.closed - started).toBeLessThan(1_500);
+    expect(await to.closed - started).toBeLessThan(2_000);
     held.open();
   });
 

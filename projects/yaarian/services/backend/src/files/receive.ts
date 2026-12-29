@@ -137,8 +137,9 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
 
   async function stage(request: FastifyRequest, reply: FastifyReply, kind: Kind, types: readonly string[]) {
     const { socket } = request.raw;
-    // From the stage on the request has its end, whatever it waits for: the connection is cut. An answer that waits behind an
-    // unread one does not close, so it is cut too. Work that has begun settles by itself and keeps its place until then.
+    // From the stage on the request has its end, whatever it waits for: the connection is cut. An answer that waits
+    // behind an unread one does not close, so it is cut too. Work that has begun settles by itself and keeps its place
+    // until then.
     const end = setTimeout(() => socket.destroy(), times.totalMs);
     const over = () => {
       clearTimeout(end);
