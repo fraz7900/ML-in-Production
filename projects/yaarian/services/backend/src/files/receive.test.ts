@@ -319,7 +319,8 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
     const started = performance.now(); // the body is awaited from here on
     const reply = await to.answer();
     expect([reply.status, reply.head.includes("connection: close")]).toEqual([408, true]);
-    expect(reply.at - started).toBeGreaterThan(300);
+    // The server's 300 ms of grace run from a little before the clock here was started.
+    expect(reply.at - started).toBeGreaterThan(250);
     expect(reply.at - started).toBeLessThan(1_200);
     await to.closed;
     expect(places.taken).toBe(0);
@@ -395,10 +396,10 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
   });
 
   it("keeps the place of a phone that left during the save, until the save has settled", async () => {
-    const reached = gate(), go = gate();
-    const { port, places, reach } = await server({ kind: { ...picture,
+    const reached = gate();
+    const { port, places, reach, gated } = await server({ kind: { ...picture,
       use: async () => { reached.open(); await go.opened; } } });
-    onTestFinished(go.open);
+    const go = gated();
     const me = await person();
     const to = upload(port, me, { body: BODY });
     await reach(reached.opened);
@@ -482,7 +483,8 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     expect(Buffer.from(await mine.arrayBuffer()).equals(body)).toBe(true);
     const theirs = await get(other);
     expect(theirs.status).toBe(404);
-    expect(await theirs.json()).toEqual({ error: "not_found" });
+    // True or false, so that a wrong answer prints nothing of what it holds.
+    expect((await theirs.text()) === '{"error":"not_found"}').toBe(true);
   });
 
   it("frees the place once the body cannot be read, also when the answer cannot leave", async () => {
@@ -539,7 +541,7 @@ describe.skipIf(skipDbTests)("T-056 A6: smaller gaps (requires compose)", () => 
     onTestFinished(() => redis.disconnect());
     const key = (name: string) => `${redisPrefix}:limit:${name}:${createHash("sha256").update(me.id).digest("hex")}`;
     const ttl = await redis.ttl(key("uploads"));
-    expect(ttl > 0 && ttl <= 60).toBe(true);
+    expect(ttl > 50 && ttl <= 60).toBe(true);
     expect(await redis.exists(key("fileQuestions"), key("filesStranger"), key("filesFriend"))).toBe(0);
   });
 
@@ -588,10 +590,10 @@ describe.skipIf(skipDbTests)("T-056 A6b: the end of a request, and a phone that 
   };
 
   it("cuts a request whose work does not end in time, and keeps its place until the work has ended", async () => {
-    const reached = gate(), go = gate();
-    const { port, places, reach } = await server({ times: { totalMs: 4_000 }, kind: { ...picture,
+    const reached = gate();
+    const { port, places, reach, gated } = await server({ times: { totalMs: 4_000 }, kind: { ...picture,
       use: async () => { reached.open(); await go.opened; } } });
-    onTestFinished(go.open);
+    const go = gated();
     const started = performance.now();
     const to = upload(port, await person(), { body: BODY });
     await reach(reached.opened);

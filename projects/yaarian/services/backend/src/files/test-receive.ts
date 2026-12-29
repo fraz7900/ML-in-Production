@@ -75,19 +75,21 @@ export async function server({ kind = picture, times = {} as Partial<UploadTimes
   app.server.on("connection", (socket) => socket.once("close", cut.open));
   await app.listen({ host: "127.0.0.1", port: 0 });
   const { port } = app.server.address() as { port: number };
-  // A hold that is not reached is said at once, not at the test's time limit.
+  // A hold that is not reached is said at once, not at the test's time limit. It hears the whole server, so it is for
+  // the first request of a fresh one.
   const reach = (hold: PromiseLike<unknown> = held.reached) => Promise.race([hold,
     Promise.race([refused.opened, cut.opened]).then(() => { throw new Error("refused or closed before the hold"); })]);
   // What a test holds is given back before the server stops, also when the test has failed.
   const back: (() => void)[] = [];
   const gated = () => { const made = gate(); back.push(made.open); return made; };
   const occupy = async (pool: Pool, count: number) => {
-    const releases = (await Promise.all(Array.from({ length: count }, () => pool.connect()))).map((client) => {
+    // Each is noted as it is got: one that is not got leaves none behind.
+    return Promise.all(Array.from({ length: count }, () => pool.connect().then((client) => {
       let mine = true;
-      return () => { if (mine) client.release(); mine = false; };
-    });
-    back.push(...releases);
-    return releases;
+      const release = () => { if (mine) client.release(); mine = false; };
+      back.push(release);
+      return release;
+    })));
   };
   running.push(async () => {
     held.open();
