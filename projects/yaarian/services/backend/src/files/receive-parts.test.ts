@@ -63,7 +63,8 @@ describe("T-056 A6: the reading of a body", () => {
     if (rate) body.write(Buffer.alloc(rate, 1));
     await second();
     expect(state.now).toBe("408");
-    expect(vi.getTimerCount()).toBe(0);
+    // Nothing collects what still comes (F-T-056-524).
+    expect([vi.getTimerCount(), body.listenerCount("data")]).toEqual([0, 0]);
   });
 
   it.each(["during the reading", "before it began"])("ends for a phone that left %s", async (when) => {
