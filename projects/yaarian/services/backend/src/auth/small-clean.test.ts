@@ -291,7 +291,7 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
         },
       } as unknown as typeof suite.pool;
       await runSmallCleanOnce(stmtFailPool, (code) => warnings2.push(code));
-      expect(stmtCalls).toBe(2);
+      expect(stmtCalls).toBe(4);
       expect(warnings2).toEqual(["small_clean_failed"]);
       expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE code_hash = $1", [hashOf(codeExp)])).toBeUndefined();
       // Case C (523): pool.connect() throws synchronously -> counts as no connection too (1 call, 1 warning).
@@ -323,7 +323,7 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
         connect: async () => fakeClient,
       } as unknown as typeof suite.pool;
       let heldStarted = false;
-      // Wrap pool so pass 1 fails (connect throw), pass 2 succeeds (2 connects), pass 3 is held on step 1.
+      // Wrap pool so pass 1 fails (connect throw), pass 2 succeeds (4 connects), pass 3 is held on step 1.
       let connectCount = 0;
       const trackedPool = {
         connect: () => {
@@ -336,10 +336,10 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
             passes = 2;
             return pool.connect();
           }
-          if (connectCount === 3) {
+          if (connectCount >= 3 && connectCount <= 5) {
             return pool.connect();
           }
-          if (connectCount === 4) {
+          if (connectCount === 6) {
             passes = 3;
             heldStarted = true;
             return new Promise((resolve) => {
@@ -357,10 +357,10 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       expect(passes).toBe(1);
       expect(warnings).toEqual(["small_clean_failed"]);
 
-      // Pass 2 (+5 min): succeeds (uses 2 connects).
+      // Pass 2 (+5 min): succeeds (uses 4 connects).
       await vi.advanceTimersByTimeAsync(5 * 60_000);
       expect(passes).toBe(2);
-      expect(connectCount).toBe(3);
+      expect(connectCount).toBe(5);
 
       // Pass 3 (+5 min): starts and is HELD (does not finish yet).
       await vi.advanceTimersByTimeAsync(5 * 60_000);
@@ -370,7 +370,7 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       // Overlap check: advancing +10 min while pass 3 is held must NOT start another pass.
       await vi.advanceTimersByTimeAsync(10 * 60_000);
       expect(passes).toBe(3);
-      expect(connectCount).toBe(4);
+      expect(connectCount).toBe(6);
 
       // close() must stay pending across many microtask turns while pass 3 is held.
       let closed = false;

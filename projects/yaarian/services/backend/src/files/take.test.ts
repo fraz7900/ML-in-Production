@@ -125,7 +125,7 @@ describe("T-056 A3: take", () => {
       const found = (node: ts.Node): boolean => (ts.isCallExpression(node)
         && node.expression.kind === ts.SyntaxKind.ImportKeyword && !ts.isStringLiteralLike(node.arguments[0]!))
         // `createRequire` loads by a name that neither check reads, so no source has it.
-        || (ts.isIdentifier(node) && node.text === "createRequire")
+        || ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === "createRequire")
         || ts.forEachChild(node, found) === true;
       return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
     };
@@ -133,7 +133,15 @@ describe("T-056 A3: take", () => {
     // The controls: what is refused, what is allowed, and that the list holds the server's sources.
     expect(['void import(name)', 'void import("./a/" + "b.js")', 'void import(`./${a}.js`)'].map(computed))
       .toEqual([true, true, true]);
-    expect(computed('import { createRequire } from "node:module";')).toBe(true);
+    expect(['import { createRequire } from "node:module";', 'nodeModule["createRequire"](import.meta.url)',
+      'import { "createRequire" as load } from "node:module";'].map(computed)).toEqual([true, true, true]);
+    expect(['export { "createRequire" as load } from "node:module";', 'const { "createRequire": load } = nodeModule;',
+      'const { ["createRequire"]: load } = nodeModule;'].map(computed)).toEqual([true, true, true]);
+    expect(['nodeModule[("createRequire")]', 'nodeModule["createRequire" as const]',
+      'Reflect.get(nodeModule, "createRequire")', '({ "createRequire": load } = nodeModule);',
+      'const key = "createRequire"; nodeModule[key];'].map(computed)).toEqual([true, true, true, true, true]);
+    // On purpose: nothing needs the name as a plain string either, and a false alarm costs nothing.
+    expect(computed('export const label = "createRequire";')).toBe(true);
     expect(['void import("./a.js")', "type A = import('./a.js').B"].map(computed)).toEqual([false, false]);
     expect(sources).toContain("app.ts");
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);

@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
 import { Pool, type PoolClient } from "pg";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../app.js";
 import { lockAccountForStatus, lockMembership, transact } from "../db.js";
@@ -21,6 +21,7 @@ const key = (n: number) => `SECRETKEY_SECRETKEY_0${n}`;
 
 describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
   useStoreSuite();
+  afterEach(() => { vi.restoreAllMocks(); });
 
   // A store with a total of so many bytes, and the lines it writes to the log, as the server writes them.
   function sized(total: number, kind: Kind = trial, pool: Pool = suite.pool) {
@@ -91,6 +92,54 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await save(p, late(3_000))).toMatch(/^fil_/);
   }, 20_000);
 
+  // The clock of the save stands and only the test moves it, so the limit is exact on every computer.
+  it.each([["connection", 1_000, 1, ONE], ["connection", 500, 1, ONE], ["connection", 499, 1, NOTHING],
+    ["connection", 480, 1, NOTHING], ["second ask", 1_500, 2, NOTHING], ["second ask", 500, 2, NOTHING],
+    ["second ask", 499, 1, NOTHING], ["second ask", 480, 1, NOTHING]] as const)(
+    "judges the %s with %i ms left", async (what, left, asks, kept) => {
+    const p = await people(), clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const move = () => clock.mockReturnValue(5_000 - left);
+    const first = what === "connection" ? suite.pool : at([/INSERT INTO files/, async () => (move(), { rowCount: 0 })]);
+    let asked = 0, sent: unknown[] = [];
+    const connect = async () => {
+      if (what === "connection") move();
+      const client = await (asked++ ? suite.pool : first).connect();
+      if (what === "connection") sent = vi.spyOn(client, "query").mock.calls;
+      return client;
+    };
+    expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool))))
+      .toMatch(kept === ONE ? /^fil_/ : /^503 internal$/);
+    // Read now: the look at what is stored takes this connection from the pool again.
+    const ran = sent.length > 0;
+    expect([asked,await stored(), suite.pool.idleCount]).toEqual([asks, kept, suite.pool.totalCount]);
+    // A connection that is refused goes back with no statement run on it (F-T-056-461).
+    if (what === "connection") expect(ran).toBe(kept === ONE);
+  });
+
+  // The first attempt loses for real, at a key with other content: 409 says that the second connection was used.
+  it.each([[500, "409 conflict"], [499, "503 internal"]] as const)(
+    "judges the second connection that comes with %i ms left by the same limit", async (left, said) => {
+      const p = await people(), clock = vi.spyOn(performance, "now").mockReturnValue(0);
+      const losing = at([/INSERT INTO files/, async (run) => {
+        await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
+          INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, repeat('0', 64), $5)`,
+        [newOpaqueId("fil"), CONTENT, p.me, KEY, CONTENT.length]);
+        return run();
+      }]);
+      let asked = 0, sent: unknown[] = [];
+      const connect = async () => {
+        if (!asked++) return losing.connect();
+        clock.mockReturnValue(5_000 - left);
+        const client = await suite.pool.connect();
+        sent = vi.spyOn(client, "query").mock.calls;
+        return client;
+      };
+      expect(await outcome(() => save(p, storeOn({ connect } as unknown as Pool)))).toBe(said);
+      // A refused connection goes back with no statement run on it (F-T-056-554).
+      expect(sent.length > 0).toBe(left === 500);
+      expect([asked, suite.pool.idleCount]).toEqual([2, suite.pool.totalCount]);
+    });
+
   it("ends after 5 s in all", async () => {
     const p = await people();
     // Three short statements: each is within its own cap, and together they are longer than the whole save may take.
@@ -101,7 +150,7 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(await stored()).toEqual(NOTHING);
   }, 20_000);
 
-  it.each([["2.5 s", 2_500, 2], ["4.7 s", 4_700, 1]] as const)(
+  it.each([["2.5 s", 2_500, 2], ["4.55 s", 4_550, 1]] as const)(
     "holds the 5 s over both attempts: the first takes %s", async (_, first, asks) => {
       const p = await people();
       await save(p);
@@ -109,14 +158,14 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       await suite.pool.query(CLEAR);
       // The first attempt loses at the unique key, `first` ms after the save began, however long its connection took.
       // The second waits 4 s for its connection.
-      let began = 0, lost = false;
-      const losing = at([/INSERT INTO files/, async (run) => {
+      let began = 0, lost = false; const over = gate();
+      const losing = at([/^ROLLBACK/, (run) => run().finally(over.open)], [/INSERT INTO files/, async (run) => {
         await suite.pool.query(`WITH b AS (INSERT INTO file_bytes VALUES ($1, $2))
           INSERT INTO files (id, owner_id, kind, upload_key, digest, size) VALUES ($1, $3, 'trial', $4, $5, $6)`,
         [newOpaqueId("fil"), CONTENT, p.me, KEY, row.digest, CONTENT.length]);
         await delay(first - (performance.now() - began));
         const result = await run() as { rowCount: number };
-        lost = result.rowCount === 0;
+        lost = result.rowCount === 0; if (performance.now() - began > 5_000) over.open(); // too late for a ROLLBACK
         return result;
       }]);
       let asked = 0, used = 0;
@@ -126,7 +175,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
       began = performance.now();
       const answer = await outcome(() => save(p, storeOn(pool)));
       const ms = performance.now() - began;
-      // First that the case was reached, then what came of it.
+      // Judged when the lost attempt is rolled back and, a turn later, the second one is decided. First: reached.
+      await over.opened.then(() => delay(0));
       expect([lost, asked]).toEqual([true, asks]);
       expect(answer).toBe("503 internal");
       expect(ms).toBeLessThan(5_600);
@@ -350,6 +400,27 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     expect(lines).toEqual(['{"error":"files_nearly_full"}\n']);
   });
 
+  it("answers a saved file with its id also when the word about it cannot be said", async () => {
+    const p = await people(), said: string[] = [];
+    await filled(p.friend, 8_000);
+    const warn = (code: string) => { said.push(code); throw new Error("no log"); };
+    const store = createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb: 10_000 / 2 ** 20, warn });
+    const id = await outcome(() => save(p, store));
+    expect([said, await stored()]).toMatchObject([["files_nearly_full"], { files: 2, uses: 1 }]);
+    // A file's id, and the id of this person's row, and no other.
+    expect(id).toMatch(/^fil_/);
+    expect((await suite.pool.query("SELECT id FROM files WHERE owner_id = $1", [p.me])).rows).toEqual([{ id }]);
+  });
+
+  it("refuses with files_full also when the word about it cannot be said", async () => {
+    const p = await people(), said: string[] = [];
+    await filled(p.friend, 10_000);
+    const warn = (code: string) => { said.push(code); throw new Error("no log"); };
+    const store = createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb: 10_000 / 2 ** 20, warn });
+    expect(await outcome(() => save(p, store))).toBe("503 files_full");
+    expect([said, await stored()]).toMatchObject([["files_full"], { files: 1, uses: 0 }]);
+  });
+
   it("sums with the day that the counter gave, not with the clock's", async () => {
     // As if midnight had passed between the two: the counter's row is a day behind the clock.
     await suite.pool.query(`CREATE FUNCTION day_before() RETURNS trigger LANGUAGE plpgsql AS
@@ -403,27 +474,28 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
 
   it("judges the 72 hours when it has the row, not before it waited for it", async () => {
     const id = await filled((await people()).me, 5), held = gate(), go = gate();
-    await suite.pool.query("UPDATE files SET taken_down_at = clock_timestamp() - interval '71 hours 59 minutes 58 seconds'");
-    const ask = async (sql: string) => (await suite.pool.query<{ yes: boolean }>(sql)).rows[0]!.yes;
+    await suite.pool.query("UPDATE files SET taken_down_at = clock_timestamp() - interval '71 hours 59 minutes 56 seconds'");
+    const ask = async (sql: string, ...v: number[]) => (await suite.pool.query<{ yes: boolean }>(sql, v)).rows[0]!.yes;
+    let holder = 0, undo = 0; const pid = (db: PoolClient) => (db as unknown as { processID: number }).processID;
     const holding = transact(suite.pool, async (db) => {
-      await db.query("SELECT 1 FROM files FOR UPDATE");
+      holder = pid(db); await db.query("SELECT 1 FROM files FOR UPDATE");
       held.open();
       await go.opened;
     });
     await held.opened;
-    const restored = marked(id, { change: "restore" });
+    const restored = transact(suite.pool, (db) => (undo = pid(db), mark(db, id, { change: "restore" })));
     try {
-      await expect.poll(() => ask("SELECT count(*) > 0 AS yes FROM pg_stat_activity WHERE pg_blocking_pids(pid) <> '{}'"))
+      await expect.poll(() => ask("SELECT $1::int = ANY(pg_blocking_pids($2)) AS yes", holder, undo), { timeout: 3_500 })
         .toBe(true);
       const due = "SELECT taken_down_at <= clock_timestamp() - interval '72 hours' AS yes FROM files";
-      expect(await ask(due)).toBe(false); // it waits while its time is not over
-      await expect.poll(() => ask(due), { timeout: 4_000 }).toBe(true);
+      expect(await ask(due)).toBe(false);
+      await expect.poll(() => ask(due), { timeout: 5_000 }).toBe(true);
     } finally {
       go.open();
       await holding;
     }
-    expect(await restored).toBe("gone");
-  });
+    expect([await restored, await ask("SELECT taken_down_at IS NOT NULL AS yes FROM files")]).toEqual(["gone", true]);
+  }, 20_000);
 
   it("gives a save whose key is there when the sums are made that file's id, at any limit", async () => {
     const p = await people(), id = await save(p);
