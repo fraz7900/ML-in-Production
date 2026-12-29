@@ -12,11 +12,21 @@ During a flood of sign-ins with unknown keys, people the server has already seen
 
 `barred-routes.test.ts` now asks its routes one after another (same claim). No package, migration, contract or app change.
 
+## Flood, on a developer computer (one run, 30 s a cell, no network)
+| At 3,000 sign-ins a second | Without the line | With it |
+|---|---|---|
+| Person already known: refused, median reply | 7 of 299, 2.5 s | 0 of 299, 2 ms |
+| Same, the crowd being 20 real keys | 42 of 299, 2.5 s | 0 of 300, 76 ms |
+| Unknown keys refused (the crowd) | 7-8 % | 20-21 % |
+
+As the memo expected for a known person. **The line does not help a key the server has not seen** (a new account, or after a restart): it is refused more often than before, though at once instead of after 2.5 s. At 1,500 a second nobody is refused either way. This computer is about 2.4 times faster than the memo assumed, so the flood was mild; the real server has to be measured.
+
 ## Test plan
 - [x] The new tests are red against a pass-through line
 - [x] Eight faults each turn a named test red
 - [x] typecheck, lint, named test groups (395 tests)
 - [ ] Two fresh reviews (critical path `auth/**`) and the orchestrator's full run
-- [ ] Flood cells with and without the line
+- [x] Flood cells with and without the line
+- [ ] The same on the real server
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -44,11 +44,45 @@ The catalog read needs no sign-in. A call read is added only while a call is liv
 
 **Must land before the outside test:** the app slice `agent/T-056-names-few` (another agent): names are read at most 4 at a time. Without it, a person with many pending requests sees "Someone" for some, and the app asks again only after 60 s. The 8 places and D-616 stay (orchestrator's decision).
 
+## Flood cells, run once at `57fa6b923`, holding both test slots
+30 s a window; "without" skips the line in memory (slice 1 alone). The person asks every 100 ms. Load is the 1-minute figure at start and end, on 16 logical processors; it includes this run. No pair differed enough to repeat (largest gap 0.8). Other processes were not sampled during the run. Numbers: `flood-numbers.json`; scripts: `flood.test.as-run.ts`, `flood.config.mjs`, `phones.mjs`, `flood.sh`.
+
+| Cell | Line | Load | Person refused | Median / p95 / worst ms | Crowd refused (503) | Lookups a second | Longest line / pool queue |
+|---|---|---|---|---|---|---|---|
+| stay 1500, person seen | without | 1.8-1.6 | 0 of 299 | 2 / 5 / 204 | 0 | 1,500 | - / 310 |
+| | with | 1.6-2.0 | 0 of 299 | 2 / 3 / 10 | 0 | 1,500 | 38 / 0 |
+| stay 3000, person seen | without | 2.0-2.6 | 7 of 299 | 2,497 / 2,501 / 2,510 | 7,036 (8 %) | 2,553 | - / 7,539 |
+| | with | 2.6-2.6 | 0 of 299 | 2 / 3 / 8 | 18,717 (21 %) | 2,369 | 202 / 0 |
+| stay 1500, person not seen | without | 2.6-2.5 | 0 of 299 | 2 / 4 / 13 | 0 | 1,500 | - / 19 |
+| | with | 2.5-2.4 | 0 of 299 | 2 / 3 / 8 | 0 | 1,500 | 24 / 0 |
+| stay 3000, person not seen | without | 2.4-2.4 | 7 of 299 | 2,240 / 2,502 / 2,525 | 6,674 (7 %) | 2,564 | - / 7,555 |
+| | with | 2.4-3.2 | 1 of 299 | 2 / 3 / 162 | 17,926 (20 %) | 2,396 | 202 / 0 |
+| 20 real keys stay 3000 | without | 3.0-3.2 | 42 of 299 | 2,500 / 2,504 / 2,513 | 29,163 (32 %) | 1,872 | - / 7,723 |
+| | with | 3.2-3.2 | 0 of 300 | 76 / 105 / 140 | 28,946 (32 %) | 2,026 | 323 / 0 |
+| leave 3000 (control) | without | 3.2-2.7 | 0 of 299 | 3 / 5 / 25 | - | 956 | - / 10 |
+| | with | 2.7-2.5 | 0 of 299 | 3 / 5 / 10 | - | 998 | 24 / 0 |
+
+The person's first 200 was the first try in all 12 windows.
+
+**Against the memo's expectation for option E**
+- Person known: 0 refusals expected, **0 measured** at 1500 and 3000. At 3000 the reply fell from 2.5 s to 2 ms.
+- 20 real keys: the memo expected the crowd of real keys to be bounded (about 0.15 s of waiting for the person). Measured p95 105 ms, worst 140 ms, no refusal.
+- Leave control: no difference, as expected.
+- Person not seen: the memo expected about 1 in 3 tries to succeed. **This cell does not test that.** The person's first try succeeded, which made the key known, so each window holds one first request only. The 1 refusal with the line came from a later try; which one, and why, was not recorded.
+- This computer answered about 2,500 lookups a second without the line; the memo assumed 1,060. So 3,000 a second was only about 1.2 times what the server can do, far milder than the memo's case.
+
+**Where the line does not help**
+- **A key the server has not seen** (new account, or the first request after a restart) is worse off in the 3000 cells: the crowd, which is all unknown keys, was refused **20-21 % with the line and 7-8 % without**. That is the refusal an unknown key met, inferred from the crowd, not measured on a person. Without the line it waited up to 2.5 s instead; in a flood longer than 30 s its refusals would likely rise (not measured).
+- The line answered about 7 % fewer lookups a second in the two unknown-key cells at 3000.
+- With a flood below what the server can do (1500), nothing is gained in refusals: there were none either way.
+- A crowd of real keys is refused as often as before (32 %); only the other known person gains.
+- It saves no log lines: still about one a request.
+- The loop delay p99 (about 11-13 ms without, 6 ms with, at 3000) and all the figures above are from one run on this computer, with no network; the real server must be measured.
+
 ## Open
-- **Flood cells:** prepared, not run. `sh data/t056-signin-line/flood.sh` in the builder's worktree, about 7 minutes, slot b, database `yaarian_t056sl_test`. Waits for the orchestrator's word. Tried once at 2 % load, 1 s a window, to see that it runs; those numbers mean nothing.
 - **Not covered by the line** (memo section 5): a first request in a flood competes with the crowd; a flood beyond what Node answers.
 - **After a server restart** no key is known until it has signed in again.
 - **Requests already waiting in front** keep their place when their key is refused.
 
 ## Rules
-No dcg refusal, no deletion, nothing installed, no PR, no push to `main`. Own database only, on port 5433; kept for the flood cells.
+No dcg refusal, no deletion, nothing installed, no PR, no push to `main`. Own database only, on port 5433; `yaarian_t056sl_test` dropped after the flood cells.
