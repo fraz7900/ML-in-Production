@@ -111,7 +111,7 @@ describe("T-056 A3: take", () => {
   });
 
   // The server's sources among these files, for both checks below: what `tsc` compiles, without the tests.
-  const sourcesOf = (files: string[]) => files.filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+  const sourcesOf = (files: string[]) => files.filter((file) => /\.[mc]?ts$/.test(file) && !/\.test\.[mc]?ts$/.test(file));
 
   it("reads every kind of TypeScript source, and no test", () => {
     expect(sourcesOf(["a.ts", "next.mts", "b/next.cts", "a.test.ts", "a.test.mts", "a.test.cts", "a.sql"]))
@@ -124,6 +124,8 @@ describe("T-056 A3: take", () => {
     const computed = (code: string) => {
       const found = (node: ts.Node): boolean => (ts.isCallExpression(node)
         && node.expression.kind === ts.SyntaxKind.ImportKeyword && !ts.isStringLiteralLike(node.arguments[0]!))
+        // `createRequire` loads by a name that neither check reads, so no source has it.
+        || (ts.isIdentifier(node) && node.text === "createRequire")
         || ts.forEachChild(node, found) === true;
       return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
     };

@@ -297,13 +297,21 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const p = await people(), closed = await lineOf(p.me), theirs = await lineOf(p.friend);
     // 8 of 10 are used by the line. Yesterday's, another kind's and another line's do not count.
     await suite.pool.query(`INSERT INTO file_days (owner_id, kind, day, n)
-      SELECT owner, kind, (now() AT TIME ZONE 'UTC')::date - ago, n FROM (VALUES ($1, 'trial', 0, 8),
+      SELECT owner, kind, DATE '2026-01-02' - ago, n FROM (VALUES ($1, 'trial', 0, 8),
         ($1, 'trial', 1, 99), ($1, 'trial2', 0, 99), ($2, 'trial', 0, 99)) AS v (owner, kind, ago, n)`, [closed, theirs]);
-    const first = await save(p);
-    expect(await outcome(() => save(p, storeOn(), { key: key(2) }))).toMatch(/^fil_/);
-    expect(await outcome(() => save(p, storeOn(), { key: key(3) }))).toBe("429 rate_limited");
-    expect(await save(p)).toBe(first);
-    expect(await stored()).toMatchObject({ files: 2, bytes: 2, uses: 2, days: 8 + 99 + 99 + 99 + 2 });
+    // Every save is counted under that one day, so that midnight cannot fall between two of them.
+    await suite.pool.query(`CREATE FUNCTION one_day() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN NEW.day := DATE '2026-01-02'; RETURN NEW; END $$;
+      CREATE TRIGGER one_day BEFORE INSERT ON file_days FOR EACH ROW EXECUTE FUNCTION one_day()`);
+    try {
+      const first = await save(p);
+      expect(await outcome(() => save(p, storeOn(), { key: key(2) }))).toMatch(/^fil_/);
+      expect(await outcome(() => save(p, storeOn(), { key: key(3) }))).toBe("429 rate_limited");
+      expect(await save(p)).toBe(first);
+      expect(await stored()).toMatchObject({ files: 2, bytes: 2, uses: 2, days: 8 + 99 + 99 + 99 + 2 });
+    } finally {
+      await suite.pool.query("DROP TRIGGER one_day ON file_days; DROP FUNCTION one_day()");
+    }
   });
 
   it("gives a line 2 % of the total, closed accounts counted, another line not", async () => {
