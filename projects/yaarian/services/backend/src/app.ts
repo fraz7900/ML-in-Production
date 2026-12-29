@@ -15,7 +15,7 @@ import { startMustEnd } from "./calls/must-end.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
 import { markVersionDependent, refuseOldApps } from "./client-version.js";
-import { readConfig, type Config } from "./config.js";
+import { FILES_POOL_SIZE, readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
 import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
@@ -189,6 +189,8 @@ function createAppPools(config: Config): AppPools {
     maintenance: createAppPool(url, config.DB_MAINTENANCE_POOL_SIZE, "yaarian_maintenance"),
     delivery: createAppPool(url, config.DB_DELIVERY_POOL_SIZE, "yaarian_delivery"),
     preAuth: createAppPool(url, config.DB_PRE_AUTH_POOL_SIZE, "yaarian_pre_auth"),
+    // readConfig never returns `on` until the file store is built (T-056); until then only a test comes here.
+    ...(config.FILES === "on" ? { files: createAppPool(url, FILES_POOL_SIZE, "yaarian_files") } : {}),
   };
 }
 
@@ -462,9 +464,10 @@ export function buildApp(options: Options = {}) {
     await removals.close();
     redis.disconnect();
     await closeRevocations();
-    await readyPool.end();
-    if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
-    for (const job of closedJobs) {
+    // The ready pool and the pools that the app made: each is closed, also when another one fails to.
+    const made = options.pool || options.pools ? [] : distinctPools;
+    const closedPools = await Promise.allSettled([readyPool, ...made].map((partition) => partition.end()));
+    for (const job of [...closedJobs, ...closedPools]) {
       if (job.status === "rejected") throw job.reason;
     }
   });

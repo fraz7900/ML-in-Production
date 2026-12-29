@@ -123,6 +123,9 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
 | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
 | `ERASING` | staging | `off` in development | `off`, `chats` or `all` (see "Erasing loop and operator commands"; `all` only after the dry run); anything else: no start | `erasing_setting_required`, `startup_failed` |
+| `FILES` | optional | `off` | `off` or `on`. The file store is not built: leave it `off`, the server does not start with `on`. `on` needs three more database connections | `files_limit_setting_required`, `files_not_built`, `startup_failed` |
+| `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off` | `files_limit_setting_required`, `startup_failed` |
+| `FILES_MAX_EVIDENCE_MB` | with `FILES=on` | none | as `FILES_MAX_TOTAL_MB` | `files_limit_setting_required`, `startup_failed` |
 | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
 | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
 | `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
@@ -141,7 +144,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
 | `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
 | `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
-| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two must leave 10 of it free | `startup_failed` |
+| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two (with `FILES=on`, three more) must leave 10 of it free | `startup_failed` |
 | `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
 | `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
 | `DB_DELIVERY_POOL_SIZE` | optional | `6` | at least 1 | `startup_failed` |
@@ -519,7 +522,7 @@ A report about a chat message keeps a copy of that message's text and sent time 
 
 A report about a call also keeps the call's kind, time, whether it was answered and who called. Deleting a call writes those facts to its reports.
 
-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
 
 ### Consent v3 reply timing (W5)
 
