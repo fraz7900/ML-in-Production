@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "2683e9dc02fb17e2524c8c70fc2ee7bace172f94",
+  "base": "b99aafc0187bd9fbdaa4ddff35cb1e0b38e256d2",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a3b73f1e-d0a4-4431-9190-e490e87e08c3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T00:32:48.562728+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-415",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/take.test.ts",
+      "line": 98,
+      "title": "Computed imports in TypeScript .mts sources escape the new guard",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Use a shared source list covering .ts, .mts and .cts with corresponding test exclusions. Exercise a computed import in an .mts fixture."
+    },
+    {
+      "id": "F-T-056-416",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+      "line": 70,
+      "title": "The UTC test assumes both saves and its assertion share one UTC date",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Capture the UTC day at each debit in a test trigger and compare each stored day with its own reference."
+    },
+    {
+      "id": "F-T-056-417",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store-gaps.test.ts",
+      "line": 56,
+      "title": "The lock reset assertion can pass after a failed save",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Assert the save returned a file ID and compare the original timeout and backend PID before and after."
+    }
+  ]
+}

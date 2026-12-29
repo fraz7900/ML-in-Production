@@ -7732,3 +7732,11 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Options: a) one narrow pass that copies the kinds once and puts the time limit back, with the MINOR (recommended); b) call 380 MINOR, because kinds are constants in the code, and leave it; c) ask the user now.
 - Taken: a. Both repairs are small, and no reviewed rule changes. The pass begins only when the Opus review of round 2 and the first reviews of A3b and A3c have ended, so that each slice is touched once. Afterwards a fresh Opus and a fresh Astra read the difference; if a BLOCKER or MAJOR is then still open, it goes to the user as a numbered question.
 - Not used for a deletion, money, a package, a merge or anything that relaxes security, privacy or safety.
+
+### T-056 A3b and A3c, first review, Astra (2026-12-28, logged after 19:32 EST)
+
+- A3b (b99aafc0187bd9fbdaa4ddff35cb1e0b38e256d2) FAIL = T-056.25: MAJOR F-T-056-410 (undoing a takedown can still work after its 72 hours when it had to wait for the row) and F-T-056-411 (the same upload sent twice around midnight UTC can be refused by a limit instead of getting the winner's id); MINOR 412, 413, 414, 418, 419.
+- A3c (2683e9dc02fb17e2524c8c70fc2ee7bace172f94, tests only) FAIL = T-056.26: MAJOR F-T-056-415 (a source check does not see `.mts` and `.cts` files); MINOR 416, 417.
+- I read the code beside each finding: 410 and 411 are right. This is the first fix pass of A3b and A3c, an ordinary one; it runs together with the narrow pass of D-605, bottom slice first, after the Opus reviews. 413 goes to A6, 414 to A7.
+- S7 (T-052 E6): the three lower heads are green each alone (its builder), the top in my full run (4,047 passed, 10 skipped).
+- GitHub starts no checks at the moment, an account matter, the user's.

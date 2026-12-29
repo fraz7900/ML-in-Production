@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "b99aafc0187bd9fbdaa4ddff35cb1e0b38e256d2",
+  "base": "061fef4aab3cfea3af5db7883cabd656ce83b3b0",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a3b73f1e-d0a4-4431-9190-e490e87e08c3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T00:32:48.498478+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-410",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 172,
+      "title": "A blocked restore can clear a takedown after 72 hours",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Lock the row first, then evaluate the earliest deadline with database time in a new statement before clearing the mark."
+    },
+    {
+      "id": "F-T-056-411",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 149,
+      "title": "A same-key winner between the last lookup and quota sum can cause a 429",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Check the key in the same snapshot as the sums and take the Lost path before any limit or log. Keep the unique conflict fallback for later arrivals."
+    },
+    {
+      "id": "F-T-056-412",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 96,
+      "title": "A rolled-back write consumes the near-full warning",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Return a warning flag and emit it after a successful commit."
+    },
+    {
+      "id": "F-T-056-413",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 94,
+      "title": "The request log repeats files_full outside the notice throttle",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Decide whether to suppress files_full in request lines before mounting the route. Keep its response code and throttled notice."
+    },
+    {
+      "id": "F-T-056-414",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 87,
+      "title": "Floating-point sums can miss a byte at extreme totals",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Use integer comparisons in SQL or cap configuration to a range where byte comparisons stay exact."
+    },
+    {
+      "id": "F-T-056-418",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.ts",
+      "line": 119,
+      "title": "An excessive party list can wait on unrelated accounts before sign-in",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "When the first list is already too large, lock only the owner, recheck sign-in and refuse without touching unrelated accounts."
+    },
+    {
+      "id": "F-T-056-419",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/store.test.ts",
+      "line": 286,
+      "title": "The line-limit test never counts a marked file",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Add a marked file at the line limit and check the refusal and all four table counts."
+    }
+  ]
+}
