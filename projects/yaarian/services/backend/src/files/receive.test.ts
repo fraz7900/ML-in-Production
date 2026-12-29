@@ -359,3 +359,69 @@ describe.skipIf(skipDbTests)("T-056 A6: the places (requires compose)", () => {
     to.leave();
   });
 });
+
+describe.skipIf(skipDbTests)("T-056 A6: smaller gaps (requires compose)", () => {
+  useReceiveSuite();
+
+  it("refuses a type that is given twice", async () => {
+    const { port } = await server();
+    const to = upload(port, await person(), { body: BODY, headers: { "Content-Type": "image/jpeg" } });
+    expect(await answerOf(to)).toBe("415 bad_request");
+  });
+
+  it("asks for the sum again after one that failed", async () => {
+    const { port, held } = await server();
+    const real = held.pool.query.bind(held.pool) as (text: string, values?: unknown[]) => Promise<unknown>;
+    let fail = true;
+    Object.assign(held.pool, { query: async (text: string, values?: unknown[]) => {
+      if (fail && text.includes("sum(size)")) { fail = false; throw new Error("no"); }
+      return real(text, values);
+    } });
+    const me = await person();
+    expect(await answerOf(upload(port, me, { body: BODY }))).toBe("500 internal");
+    expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
+  });
+
+  it("counts a try for a known key too", async () => {
+    const tries = vi.spyOn(RateLimiter.prototype, "check");
+    const { port } = await server();
+    const me = await person();
+    for (let n = 0; n < 2; n++) expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200");
+    expect(tries.mock.calls.filter(([rule]) => rule === "uploads")).toHaveLength(2);
+    tries.mockRestore();
+  });
+
+  it("closes a request refused by the stage also when its whole body has come", async () => {
+    const { port } = await server();
+    const to = upload(port, await person({ profile: false }), { body: BODY });
+    const reply = await to.answer();
+    expect([reply.status, reply.head.includes("connection: close")]).toEqual([409, true]);
+    expect(await to.closed - reply.at).toBeLessThan(1_500);
+  });
+
+  it("leaves the connection to a phone whose whole body was refused by the store", async () => {
+    const { port } = await server();
+    const me = await person();
+    const to = upload(port, me, { body: BODY });
+    expect(await answerOf(to)).toBe("200");
+    upload(port, me, { body: Buffer.alloc(10, 2), on: to });
+    const reply = await to.answer();
+    expect([reply.status, reply.head.includes("connection: close")]).toEqual([409, false]);
+    upload(port, me, { body: BODY, on: to });
+    expect(await answerOf(to)).toBe("200");
+  });
+
+  it("leaves no listener behind on a connection that is used again", async () => {
+    const { app, port } = await server();
+    let line: Socket | undefined;
+    app.server.on("connection", (socket) => { line = socket; });
+    const me = await person(), to = phone(port), listeners: number[] = [];
+    for (let n = 0; n < 5; n++) {
+      expect(await answerOf(upload(port, me, { body: BODY, on: to }))).toBe("200");
+      await pause(50);
+      listeners.push(line!.listenerCount("close"));
+    }
+    expect(listeners).toEqual(Array(5).fill(listeners[0]));
+    to.leave();
+  });
+});
