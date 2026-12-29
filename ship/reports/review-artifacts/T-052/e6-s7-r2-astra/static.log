@@ -1,0 +1,43 @@
+?? projects/yaarian/services/backend/src/zz-s4b-head-privacy.test.ts
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+Previous HEAD position was d9279da8f test: the S7 cases ask an hour before and half an hour after hour 48 and hour 384 (T-052 S7e)
+HEAD is now at 0fbaadda5 test: the S7 model asks for the used mark, the opener with its stamp, a day for the small clean and every commit (T-052 S7a)
+0fbaadda55986f7ffafed059742d2fb3b4064bc9
+typecheck 0fbaadda55986f7ffafed059742d2fb3b4064bc9 exit 0
+Previous HEAD position was 0fbaadda5 test: the S7 model asks for the used mark, the opener with its stamp, a day for the small clean and every commit (T-052 S7a)
+HEAD is now at 0e13d8ee4 test: a call rung at a suspended person ends as declined (T-052 S7b)
+0e13d8ee4a3d5d794fb856388f426d85b1343df4
+typecheck 0e13d8ee4a3d5d794fb856388f426d85b1343df4 exit 0
+Previous HEAD position was 0e13d8ee4 test: a call rung at a suspended person ends as declined (T-052 S7b)
+HEAD is now at 1213978d1 test: merge S7b into the S7 model test slice (T-052 S7c)
+1213978d15319d744b4c55dfb2d2233692ca78df
+typecheck 1213978d15319d744b4c55dfb2d2233692ca78df exit 0
+Previous HEAD position was 1213978d1 test: merge S7b into the S7 model test slice (T-052 S7c)
+HEAD is now at 511b04306 test: drop a name that nothing reads in the two S7 worlds (T-052 S7d)
+511b043060264f9963b88902b8fa76ecfbfa825c
+typecheck 511b043060264f9963b88902b8fa76ecfbfa825c exit 0
+Previous HEAD position was 511b04306 test: drop a name that nothing reads in the two S7 worlds (T-052 S7d)
+HEAD is now at d9279da8f test: the S7 cases ask an hour before and half an hour after hour 48 and hour 384 (T-052 S7e)
+d9279da8fa50a9095dad4c6a2c1f0435376695c2
+typecheck d9279da8fa50a9095dad4c6a2c1f0435376695c2 exit 0
+
+> lint
+> eslint . --ignore-pattern services/backend/src/zz-s4b-head-privacy.test.ts
+
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend/data/t052-sp-o/never-connected.mjs
+  4:41  error  'setTimeout' is not defined  no-undef
+  5:1   error  'console' is not defined     no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend/data/t052-sp-o/plant.mjs
+  115:33  error  'URL' is not defined      no-undef
+  116:7   error  'process' is not defined  no-undef
+  138:1   error  'console' is not defined  no-undef
+
+✖ 5 problems (5 errors, 0 warnings)
+
+lint exit 1
+?? services/backend/src/zz-s4b-head-privacy.test.ts

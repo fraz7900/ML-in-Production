@@ -1,0 +1,445 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "FAIL",
+      "summary": "Watcher misses END and transport resets. Profile start can slip an hour.",
+      "findings": [
+        {
+          "id": "F-T-052-2080",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 172,
+          "title": "The model forbids the profile step to raise `used`, which design 5.1 asks for, and accepts a job that does not raise it",
+          "evidence": "[ordinary mistake] profileOnly passes. O5 fails inside judge, no vs reached. Under- and overpromotion of a decline fail against answered. Matrix includes held, suspended, closed, higher, two requests.",
+          "test": "data/t052-s7r2-a/code.log, suspended.log, check.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2083",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 74,
+          "title": "False red when a round falls exactly 48 h after an end (or 384 h after a request)",
+          "evidence": "[ordinary mistake] Exact 48 hours succeeds. Independent +/-1 hour chat and request mutations fail on early messages/requests or the half-hour postcondition. Tolerance 3.6 ms.",
+          "test": "data/t052-s7r2-a/base.log, opener.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2087",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 7,
+          "title": "The header's list of times that do not move is not complete",
+          "evidence": "[ordinary mistake] The new header names the unmoved bigint, date and receipt clock.",
+          "test": "delta.sh, detail.sh",
+          "decision": "Fixed by inspection."
+        },
+        {
+          "id": "F-T-052-2101",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 333,
+          "title": "The watcher skips commits made through SELECT",
+          "evidence": "[ordinary mistake] SELECT flip and WITH control fail at accounts.receive_calls. Batch alarm works. Other transaction gaps in 2160 and 2161.",
+          "test": "data/t052-s7r2-a/live.log, opener.log, marks.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2102",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 172,
+          "title": "A valid profile erasure fails the used rule",
+          "evidence": "[ordinary mistake] profileOnly passes. O5 fails inside judge, no vs reached. Under- and overpromotion of a decline fail against answered. Matrix includes held, suspended, closed, higher, two requests.",
+          "test": "data/t052-s7r2-a/code.log, suspended.log, check.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2103",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 230,
+          "title": "The model gives the small clean an extra day",
+          "evidence": "[ordinary mistake] A 12-hour delay fails seed 1 at age 30. Both 12-hour and 1-hour delays fail S7e at age 24.5. The invitation case alone steps from 23 to 46 and misses them. Code +/- one hour and hash one hour early fail directly.",
+          "test": "data/t052-s7r2-a/seedHash.log, receipt.log, code.log, backing.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2104",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 157,
+          "title": "The opener and chat stamp can be committed separately",
+          "evidence": "[ordinary mistake] Split fails on opener_asked_by, O20 on chat_erased_at. Fixed case verifies opener, ten messages and no stamp first.",
+          "test": "data/t052-s7r2-a/opener.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2112",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 7,
+          "title": "Clock exceptions extend beyond the two named tables",
+          "evidence": "[ordinary mistake] The new header names the unmoved bigint, date and receipt clock.",
+          "test": "delta.sh, detail.sh",
+          "decision": "Fixed by inspection."
+        },
+        {
+          "id": "F-T-052-2160",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 319,
+          "title": "A reset while committing bypasses the lost-answer alarm",
+          "evidence": "[ordinary mistake] Fix point 1 requires an explicit stop on an uncertain commit. A wrapped client rejects COMMIT with code ECONNRESET. The observer receives no alarm because only absent codes or 08* are handled. A retrying caller can swallow that error.",
+          "test": "data/t052-s7r2-a/clean.sh, checks.mjs and check.log (lost answer unreported, expected 1 flag, got 0).",
+          "decision": "Distinguish server-reported SQL errors from transport errors. Flag an uncertain outcome before passing the exception back."
+        },
+        {
+          "id": "F-T-052-2161",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 329,
+          "title": "END commits a forbidden write without a snapshot",
+          "evidence": "[ordinary mistake] Design §8 and fix point 1 require every commit. During chat erasure BEGIN, UPDATE, END, UPDATE on the wrapped client produced COMMIT affected 12 restored 12. The opener case passed. open stays true through END and the restoring autocommit. No independent watcher test found.",
+          "test": "data/t052-s7r2-a/small.sh, extra.mjs end, opener.log, marks.log",
+          "decision": "Use PostgreSQL completion tags or observe every successful query. Stop on unsupported transaction control."
+        },
+        {
+          "id": "F-T-052-2162",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 315,
+          "title": "A quoted SQL alias triggers the batch alarm",
+          "evidence": "[ordinary mistake] SELECT 1 AS \"batch; number\" is one valid read. The opener case stops with the same several-statements error as a real batch.",
+          "test": "data/t052-s7r2-a/small.sh, extra.mjs alias and batch, opener.log",
+          "decision": "Check driver results for multiple statements or use SQL-aware parsing."
+        },
+        {
+          "id": "F-T-052-2164",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 245,
+          "title": "A one-hour delay to the start of profile erasure passes S7e",
+          "evidence": "[ordinary mistake] Section 5 starts work at hour 672. Changing just this threshold to 673 passes the full-profile case. profileDue gates earliest change, but due only requires an erased profile past 720. The distinct 720-hour deadline still holds. Both older profile-step tests at +1 minute catch this.",
+          "test": "data/t052-s7r2-a/small.sh, extra.mjs profileLate, suspended.log, profile-step.test.ts:59 and backing.log",
+          "decision": "Check one eligible, unblocked profile after a completed round at 672.5 hours."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+      "base": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+      "verdict": "FAIL",
+      "summary": "Overlapping v3 requests can hide committed writes. go-on can move the line backward temporarily.",
+      "findings": [
+        {
+          "id": "F-T-052-2105",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 345,
+          "title": "A second route can undo a forbidden committed write before it is checked",
+          "evidence": "[ordinary mistake] The original v1 temporary fault fails after the first PUT. Fix point 6 still fails on v3. After only 100 ms the probe snapshots an unfinished request. A delayed GET inserted a consent and PUT removed it 113–120 ms later, four times. Seed 1 passed. Awaiting each reply instead failed on the first GET. F7 case 8 lacks this GET but caught an isolated delayed PUT.",
+          "test": "data/t052-s7r2-a/overlap.sh, overlap.config.mjs, overlap.log, marks.log, delay.log, seed.log",
+          "decision": "Await each v3 request and compare before starting the next, or use a transaction-level audit."
+        },
+        {
+          "id": "F-T-052-2106",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 262,
+          "title": "The stuck call has no participant mappings to protect",
+          "evidence": "[ordinary mistake] Both parties get tokens and participant count is positive. Deleting participants fails on call_participants in late-settling case.",
+          "test": "data/t052-s7r2-a/held.log, base.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2107",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 267,
+          "title": "The cancellation case can disappear while all call checks pass",
+          "evidence": "[ordinary mistake] Caller cancellation recorded as decline is caught by the outcome assertion. Fixed calls require 201. Accepted fixtures require two 200 tokens.",
+          "test": "data/t052-s7r2-a/seed.log, base.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2165",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 147,
+          "title": "go-on can commit a backward jump before setting the final line",
+          "evidence": "[ordinary mistake] Design §§3 and 8 require monotonicity at every commit. onlyTheLine discards all changes to erase_line. Inserting an autocommit that rewinds the line 48 hours immediately before goOnLine changed one row. The next commit restored the expected target. Seed 1 passed despite a window for reopened reports. Selected f6b and f7-clock go-on cases stayed green.",
+          "test": "data/t052-s7r2-a/extended.sh, extra.mjs goBack, seed.log, marks.log and backing.log",
+          "decision": "Check every intermediate line against its predecessor and the allowed target. Preserve the singleton row and key."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "1213978d15319d744b4c55dfb2d2233692ca78df",
+      "base": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+      "verdict": "FAIL",
+      "summary": "Earlier report evidence can be replaced.",
+      "findings": [
+        {
+          "id": "F-T-052-2081",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 90,
+          "title": "No bar ever stands while it matters: 'a suspension or ban alone erases nothing' and 'deletes while suspended' are not tested",
+          "evidence": "[ordinary mistake] S7e catches O1 on messages, O2 on missing erase_late, O3 on residual warmth, O6 on install_hash and O18 on profile_erased_at. See 2163.",
+          "test": "data/t052-s7r2-a/bar.log, suspended.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2082",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 48,
+          "title": "Content that the design promises to empty is never there: the opener, bio, interests and quiet hours are checked on empty rows",
+          "evidence": "[ordinary mistake] Checked full profile and question. O4,10,21 reach accounts_profile_erased_check (23514) then fail the erase_failed assertion. O20 fails at stamp.",
+          "test": "data/t052-s7r2-a/suspended.log, marks.log, opener.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2084",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 47,
+          "title": "Four more states are never reached or not told apart",
+          "evidence": "[missing context] Deferred by fix point 21. O7 call-step, O8 friend-request-end, O11 profile-step, O12 ended and O13 f7-clock each went red. The header instead points to loop-all for O8, ended alone for O11/12 and line for O13. These substitutes pass the respective faults.",
+          "test": "data/t052-s7r2-a/old.log, marks.log",
+          "decision": "Retain deferral and correct test names on test-s7-model.ts:10."
+        },
+        {
+          "id": "F-T-052-2088",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 176,
+          "title": "Wrong comment, and after a block only the blocker tries the routes",
+          "evidence": "[ordinary mistake] D is named as blocked. C/D before, C/F after in both directions, G/H after bare removal all appear in app.inject trace.",
+          "test": "data/t052-s7r2-a/marks.log, seeds.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2089",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 15,
+          "title": "One seed by default; the pull request text says seeds 1 and 2",
+          "evidence": "[ordinary mistake] The default is one seed in code and in the supplied PR text.",
+          "test": "delta.sh and e6-s7-fix1-build/pr-3-test.md",
+          "decision": "Fixed by inspection."
+        },
+        {
+          "id": "F-T-052-2090",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 88,
+          "title": "A held room that settles late is never followed to the end",
+          "evidence": "[missing context] S7e waits past 720 hours, settles room, verifies completion and absence of call and friendship. Early participant deletion fails.",
+          "test": "data/t052-s7r2-a/held.log, base.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2091",
+          "severity": "MINOR",
+          "class": "out-of-diff",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+          "line": 70,
+          "title": "I found no test that holds 'a suspension alone does not erase the profile'",
+          "evidence": "[ordinary mistake] O18 caught by S7e at profile_erased_at.",
+          "test": "data/t052-s7r2-a/bar.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2100",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 102,
+          "title": "Random deletions can invalidate both pairs reserved for the clock test",
+          "evidence": "[ordinary mistake] Seed 18004 completed, including the C/F clock pair. The wire trace shows a real request and call, and block is checked. Warming and a successful call indirectly require messages.",
+          "test": "data/t052-s7r2-a/seeds.log, marks.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2108",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 159,
+          "title": "go-on bypasses every-commit protection",
+          "evidence": "[ordinary mistake] The old go mutation removed seven evidence copies. The command fails more than the line changed. The ordinary evidence mutation fails on reports.evidence_text. See 2165 and 2166 for separate gaps.",
+          "test": "data/t052-s7r2-a/seed.log, marks.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2111",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 222,
+          "title": "The only post-erasure write probe skips both call routes",
+          "evidence": "[ordinary mistake] 18004 sent all 38 instrumented method/path/phase entries at app.inject with no mismatch. Both C/F directions used real old call and request IDs after chat erasure. G/H had a real old call after bare-row deletion, no request. Practice uses a dummy ID as scoped.",
+          "test": "data/t052-s7r2-a/checks.mjs, marks.log, seeds.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2166",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 205,
+          "title": "Earlier probe evidence can be overwritten by the next report",
+          "evidence": "[ordinary mistake] Design §4 and fix point 10 protect the original copy. The comparison retains only the initial two IDs. The report probe also excludes the entire reports table. A planted update during subsequent spam reports overwrote 1 to 5 previous copies. Seed 1 passed. Comparing old report rows after each POST failed on the second probe. No independent test found for this sequence.",
+          "test": "data/t052-s7r2-a/extended.sh, extra.mjs report and reportControl, seed.log, marks.log",
+          "decision": "Record each successful message report against its source and compare every pre-existing report after the next attempt. Allow only the intended insertion."
+        }
+      ]
+    },
+    {
+      "slice": "S7d",
+      "head": "511b043060264f9963b88902b8fa76ecfbfa825c",
+      "base": "1213978d15319d744b4c55dfb2d2233692ca78df",
+      "verdict": "FAIL",
+      "summary": "Accepted request duplicates and header leaks caught. Distinct profile bios normalize alike.",
+      "findings": [
+        {
+          "id": "F-T-052-2085",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 239,
+          "title": "A report window that differs between a block and a deletion is not seen, because no day lies between 24 h and 72 h",
+          "evidence": "[missing context] O14 differs once at 47 hours. Block gives 204, deletion gives 404.",
+          "test": "data/t052-s7r2-a/worlds.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2086",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 130,
+          "title": "Answer headers are not compared",
+          "evidence": "[missing context] O15 raises 70 differences containing x-account closed. Date, x-request-id and content-length are excluded.",
+          "test": "data/t052-s7r2-a/worlds.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2109",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 88,
+          "title": "Normalization erases a visible distinction between accepted request IDs",
+          "evidence": "[ordinary mistake] Actual accepted IDs are named by sender and recipient. Three distinct accepted IDs collapsed to one gave six differences. Ordinary text can still be renamed, see 2167.",
+          "test": "data/t052-s7r2-a/worlds.log, marks.log",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2110",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 203,
+          "title": "The talk creation probe compares validation errors",
+          "evidence": "[ordinary mistake] Creation includes practice and practice_short in both files. No invalid_request in baseline. Actions use a synthetic ID while practice is disabled.",
+          "test": "data/t052-s7r2-a/base.log, delta.sh",
+          "decision": "Fixed."
+        },
+        {
+          "id": "F-T-052-2167",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 45,
+          "title": "ID replacement hides a visible difference in profile text",
+          "evidence": "[ordinary mistake] The two-world criterion permits replacing random IDs and times. The injected GET profile returns bio weekend_100 with a closed account and weekend_200 otherwise. Both are ordinary profile text. CHANCE consumes end_100 and end_200 within each string, assigns the same ordinal across worlds and the full comparison passes. No separate cross-world profile text check found.",
+          "test": "data/t052-s7r2-a/extended.sh, extra.mjs bio, worlds.log, marks.log",
+          "decision": "Normalize by field and value type. Preserve user text and stable header values verbatim. Restrict substitutions to IDs in ID-bearing fields."
+        }
+      ]
+    },
+    {
+      "slice": "S7e",
+      "head": "d9279da8fa50a9095dad4c6a2c1f0435376695c2",
+      "base": "511b043060264f9963b88902b8fa76ecfbfa825c",
+      "verdict": "FAIL",
+      "summary": "The long suspension fixture lacks a saved profile.",
+      "findings": [
+        {
+          "id": "F-T-052-2163",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+          "line": 26,
+          "title": "The 29-day suspension story never saves a profile",
+          "evidence": "[ordinary mistake] Design §2 protects suspended people. The story passes when the job counts barred_at as a deletion only if profile_set. Neither suspended person saved a profile. With just w.profile(E) added, the same job fails forbidden: accounts.profile_erased_at. No other long bar with a saved profile found. The older barred-shell profile-step case passed the mutation.",
+          "test": "data/t052-s7r2-a/small.sh, extra.mjs savedBar and savedControl, bar.log, marks.log and backing.log",
+          "decision": "Save E's profile and verify its marker and content before suspending and again at 696 h."
+        }
+      ]
+    }
+  ]
+}

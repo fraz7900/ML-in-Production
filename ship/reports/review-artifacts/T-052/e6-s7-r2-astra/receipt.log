@@ -1,0 +1,75 @@
+Tue Dec 29 05:22:01 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |receipt-hash| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+ ↓ |receipt-hashLate| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+ × |receipt-hashLate| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 2922ms
+   → seed=0 step=9 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1] still there after its end: account_erasures acct_Lw_LDssmLrJ-jM-UAk0P8htI: the sign-in hash: expected true to be false // Object.is equality
+ ↓ |receipt-hashLate| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+ ↓ |receipt-hashLate| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+ × |receipt-hash| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 2939ms
+   → seed=0 step=9 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1] still there after its end: account_erasures acct_3RRpJCVkqDnI40UMasIKodtk: the sign-in hash: expected true to be false // Object.is equality
+ ↓ |receipt-hash| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+ ↓ |receipt-hash| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |receipt-hash| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=9 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1] still there after its end: account_erasures acct_3RRpJCVkqDnI40UMasIKodtk: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:172:82
+ ❯ src/safety/erase/s7-cases.test.ts:48:5
+ ❯ story src/safety/erase/s7-cases.test.ts:14:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |receipt-hashLate| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+AssertionError: seed=0 step=9 last=[h0.0 A asks B accept; h0.0 C asks E decline; h0.0 staff suspend A; h0.0 A deletes; h0.0 C deletes; h0.0 D deletes; h23.0 clock 23; h23.5 clock 0.5; h24.5 clock 1] still there after its end: account_erasures acct_Lw_LDssmLrJ-jM-UAk0P8htI: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:172:82
+ ❯ src/safety/erase/s7-cases.test.ts:48:5
+ ❯ story src/safety/erase/s7-cases.test.ts:14:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 6 skipped (8)
+   Start at  00:22:01
+   Duration  4.60s (tests 66%, transform 23%, import 11%)
+
+vitest exit 1
+Tue Dec 29 05:22:06 UTC 2026

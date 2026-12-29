@@ -1,0 +1,48 @@
+Tue Dec 29 05:10:43 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+ × |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 5967ms
+   → PUT /v3/friendships/fshp_YKElN2vHvS_Z2aOvpgn6UC3R/call-consent returned {"statusCode":503,"code":"internal","error":"Service Unavailable","message":"internal"}: expected 503 to be less than 429
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+ ↓ |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |f7-slow| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+AssertionError: PUT /v3/friendships/fshp_YKElN2vHvS_Z2aOvpgn6UC3R/call-consent returned {"statusCode":503,"code":"internal","error":"Service Unavailable","message":"internal"}: expected 503 to be less than 429
+ ❯ src/safety/erase/f7-story.test.ts:395:78
+    393|       for (const [method, path, by, payload] of paths) {
+    394|         const reply = await send(method, path, by, payload);
+    395|         expect(reply.statusCode, `${method} ${path} returned ${reply.b…
+       |                                                                              ^
+    396|         expect(reply.statusCode, `${method} ${path} rejected the test …
+    397|         expect(await state(), `${method} ${path} changed pair data`).t…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:338:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  00:10:44
+   Duration  7.89s (tests 77%, transform 16%, import 7%)
+
+vitest exit 1
+Tue Dec 29 05:10:52 UTC 2026

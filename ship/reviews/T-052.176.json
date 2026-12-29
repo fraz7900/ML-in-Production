@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7ec56cc-5a84-48c3-87ca-e1434ae103bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T05:26:59.683396+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2080",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 172,
+      "title": "The model forbids the profile step to raise `used`, which design 5.1 asks for, and accepts a job that does not raise it",
+      "evidence": "[ordinary mistake] profileOnly passes. O5 fails inside judge, no vs reached. Under- and overpromotion of a decline fail against answered. Matrix includes held, suspended, closed, higher, two requests.",
+      "test": "data/t052-s7r2-a/code.log, suspended.log, check.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2083",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 74,
+      "title": "False red when a round falls exactly 48 h after an end (or 384 h after a request)",
+      "evidence": "[ordinary mistake] Exact 48 hours succeeds. Independent +/-1 hour chat and request mutations fail on early messages/requests or the half-hour postcondition. Tolerance 3.6 ms.",
+      "test": "data/t052-s7r2-a/base.log, opener.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2087",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 7,
+      "title": "The header's list of times that do not move is not complete",
+      "evidence": "[ordinary mistake] The new header names the unmoved bigint, date and receipt clock.",
+      "test": "delta.sh, detail.sh",
+      "decision": "Fixed by inspection."
+    },
+    {
+      "id": "F-T-052-2101",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 333,
+      "title": "The watcher skips commits made through SELECT",
+      "evidence": "[ordinary mistake] SELECT flip and WITH control fail at accounts.receive_calls. Batch alarm works. Other transaction gaps in 2160 and 2161.",
+      "test": "data/t052-s7r2-a/live.log, opener.log, marks.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2102",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 172,
+      "title": "A valid profile erasure fails the used rule",
+      "evidence": "[ordinary mistake] profileOnly passes. O5 fails inside judge, no vs reached. Under- and overpromotion of a decline fail against answered. Matrix includes held, suspended, closed, higher, two requests.",
+      "test": "data/t052-s7r2-a/code.log, suspended.log, check.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2103",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 230,
+      "title": "The model gives the small clean an extra day",
+      "evidence": "[ordinary mistake] A 12-hour delay fails seed 1 at age 30. Both 12-hour and 1-hour delays fail S7e at age 24.5. The invitation case alone steps from 23 to 46 and misses them. Code +/- one hour and hash one hour early fail directly.",
+      "test": "data/t052-s7r2-a/seedHash.log, receipt.log, code.log, backing.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2104",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 157,
+      "title": "The opener and chat stamp can be committed separately",
+      "evidence": "[ordinary mistake] Split fails on opener_asked_by, O20 on chat_erased_at. Fixed case verifies opener, ten messages and no stamp first.",
+      "test": "data/t052-s7r2-a/opener.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2112",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 7,
+      "title": "Clock exceptions extend beyond the two named tables",
+      "evidence": "[ordinary mistake] The new header names the unmoved bigint, date and receipt clock.",
+      "test": "delta.sh, detail.sh",
+      "decision": "Fixed by inspection."
+    },
+    {
+      "id": "F-T-052-2160",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 319,
+      "title": "A reset while committing bypasses the lost-answer alarm",
+      "evidence": "[ordinary mistake] Fix point 1 requires an explicit stop on an uncertain commit. A wrapped client rejects COMMIT with code ECONNRESET. The observer receives no alarm because only absent codes or 08* are handled. A retrying caller can swallow that error.",
+      "test": "data/t052-s7r2-a/clean.sh, checks.mjs and check.log (lost answer unreported, expected 1 flag, got 0).",
+      "decision": "Distinguish server-reported SQL errors from transport errors. Flag an uncertain outcome before passing the exception back."
+    },
+    {
+      "id": "F-T-052-2161",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 329,
+      "title": "END commits a forbidden write without a snapshot",
+      "evidence": "[ordinary mistake] Design §8 and fix point 1 require every commit. During chat erasure BEGIN, UPDATE, END, UPDATE on the wrapped client produced COMMIT affected 12 restored 12. The opener case passed. open stays true through END and the restoring autocommit. No independent watcher test found.",
+      "test": "data/t052-s7r2-a/small.sh, extra.mjs end, opener.log, marks.log",
+      "decision": "Use PostgreSQL completion tags or observe every successful query. Stop on unsupported transaction control."
+    },
+    {
+      "id": "F-T-052-2162",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 315,
+      "title": "A quoted SQL alias triggers the batch alarm",
+      "evidence": "[ordinary mistake] SELECT 1 AS \"batch; number\" is one valid read. The opener case stops with the same several-statements error as a real batch.",
+      "test": "data/t052-s7r2-a/small.sh, extra.mjs alias and batch, opener.log",
+      "decision": "Check driver results for multiple statements or use SQL-aware parsing."
+    },
+    {
+      "id": "F-T-052-2164",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 245,
+      "title": "A one-hour delay to the start of profile erasure passes S7e",
+      "evidence": "[ordinary mistake] Section 5 starts work at hour 672. Changing just this threshold to 673 passes the full-profile case. profileDue gates earliest change, but due only requires an erased profile past 720. The distinct 720-hour deadline still holds. Both older profile-step tests at +1 minute catch this.",
+      "test": "data/t052-s7r2-a/small.sh, extra.mjs profileLate, suspended.log, profile-step.test.ts:59 and backing.log",
+      "decision": "Check one eligible, unblocked profile after a completed round at 672.5 hours."
+    }
+  ]
+}

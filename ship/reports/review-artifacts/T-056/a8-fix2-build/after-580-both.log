@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED v3_start_and_close_reject app.ts
+ × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 49ms
+   → V3 start
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > does not start with files on
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 50ms
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in files
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in file_days
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in report_copies
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the staff command of this build start on this database
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+Error: V3 start
+ ❯ Object.<anonymous> src/app.ts:320:79
+    319|   registerAuth(app, services);
+    320|   registerAccountStatus(app, services);
+    321|   registerAccountDeletion(app, services, pools.preAuth);
+       |                                       ^
+    322|   registerProfiles(app, services);
+    323|   registerFriends(app, services);
+ ❯ ../../node_modules/fastify/lib/hooks.js:173:24
+ ❯ _encapsulateThreeParam ../../node_modules/avvio/index.js:623:7
+ ❯ Boot.timeoutCall ../../node_modules/avvio/index.js:514:5
+ ❯ Boot.callWithCbOrNextTick ../../node_modules/avvio/index.js:496:19
+ ❯ Task.release ../../node_modules/fastq/queue.js:173:16
+ ❯ worked ../../node_modules/fastq/queue.js:264:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 6 skipped (8)
+   Start at  00:25:24
+   Duration  2.19s (transform 42%, tests 41%, import 17%)
+

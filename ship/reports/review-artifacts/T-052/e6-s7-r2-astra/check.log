@@ -1,0 +1,41 @@
+Tue Dec 29 05:02:24 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ✓ |check-unit| src/safety/erase/s7-cases.test.ts > mark matrix from independent histories 7ms
+ × |check-unit| src/safety/erase/s7-cases.test.ts > ECONNRESET during COMMIT must be reported 1465ms
+   → lost answer unreported: expected [] to have a length of 1 but got +0
+ ↓ |check-unit| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+ ↓ |check-unit| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+ ↓ |check-unit| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+ ↓ |check-unit| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |check-unit| src/safety/erase/s7-cases.test.ts > ECONNRESET during COMMIT must be reported
+AssertionError: lost answer unreported: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/s7-cases.test.ts:54:42
+     52|     expect(await one(w, SHELL, C), w.say()).toMatchObject({ bio: "", i…
+     53|       done: true });
+     54|     expect(await one(w, SHELL, D), w.say()).toMatchObject({ used: "rea…
+       |                                          ^
+     55|   }), 60_000);
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  00:02:25
+   Duration  3.35s (tests 46%, transform 37%, import 17%)
+
+vitest exit 1
+Tue Dec 29 05:02:28 UTC 2026

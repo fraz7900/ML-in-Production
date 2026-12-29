@@ -1,0 +1,145 @@
+Tue Dec 29 05:08:12 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |code-codeEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ↓ |code-codeLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ × |code-codeEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 8100ms
+   → seed=0 step=34 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5] gone too early or must stay: invitations 641da02aeb75399f5f97427b68ee8d249382dfc88a99f73752406c3996d218cd: expected false to be true // Object.is equality
+ ↓ |code-codeEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ↓ |code-expiry| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ × |code-codeLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 11323ms
+   → seed=0 step=51 last=[h813.0 clock 23; h836.0 clock 23; h859.0 clock 23; h882.0 clock 23; h905.0 clock 23; h928.0 clock 23; h951.0 clock 23; h974.0 clock 23; h983.5 clock 9.5; h984.5 clock 1] still there after its end: invitations 562440fbcf4c1ec99cb9146ccf3803ad37656ead04ef82c324d3a93d3b223a8b: expected true to be false // Object.is equality
+ ↓ |code-codeLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ↓ |code-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ × |code-expiry| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 5467ms
+   → seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 62126db685dc82469e6d8fd8a43122729cfc48835c236cba8ed3b4e5302ea4e5: expected false to be true // Object.is equality
+ ↓ |code-expiry| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ↓ |code-hashEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ × |code-hashEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 1096ms
+   → seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: account_erasures.sign_in_hash acct_N_iXhZKaZcNpagiISU4qsIL1 ["dac208b23bd3b05494c48f779962e2186b0a7e2c92c374a359ec61396dd6349c",null]: expected false to be true // Object.is equality
+ ↓ |code-hashEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ↓ |code-hashLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ✓ |code-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 8848ms
+ ↓ |code-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ↓ |code-profileOnly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ✓ |code-hashLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 8976ms
+ ↓ |code-hashLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ ✓ |code-profileOnly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 7755ms
+ ↓ |code-profileOnly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |code-expiry| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 62126db685dc82469e6d8fd8a43122729cfc48835c236cba8ed3b4e5302ea4e5: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |code-codeEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=34 last=[h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5] gone too early or must stay: invitations 641da02aeb75399f5f97427b68ee8d249382dfc88a99f73752406c3996d218cd: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |code-codeLate| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=51 last=[h813.0 clock 23; h836.0 clock 23; h859.0 clock 23; h882.0 clock 23; h905.0 clock 23; h928.0 clock 23; h951.0 clock 23; h974.0 clock 23; h983.5 clock 9.5; h984.5 clock 1] still there after its end: invitations 562440fbcf4c1ec99cb9146ccf3803ad37656ead04ef82c324d3a93d3b223a8b: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:226:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:172:82
+ ❯ src/safety/erase/s7-model.test.ts:253:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |code-hashEarly| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A deletes; h0.0 B deletes; h0.0 staff make a code after A (done); h0.0 staff make a code after B (done); h23.0 clock 23] forbidden: account_erasures.sign_in_hash acct_N_iXhZKaZcNpagiISU4qsIL1 ["dac208b23bd3b05494c48f779962e2186b0a7e2c92c374a359ec61396dd6349c",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:60:5
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 3 passed (7)
+      Tests  4 failed | 3 passed | 14 skipped (21)
+   Start at  00:08:12
+   Duration  31.69s (tests 87%, transform 9%, import 4%)
+
+vitest exit 1
+Tue Dec 29 05:08:44 UTC 2026

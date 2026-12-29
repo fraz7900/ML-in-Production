@@ -1,0 +1,25 @@
+Tue Dec 29 05:00:32 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 57650ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 6846ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1426ms
+ ✓ src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > finds no writer in the sources 82ms
+ ✓ src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > reads every script ending 0ms
+ ✓ src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > finds a planted writer, also in a template string and across line breaks 0ms
+ ✓ src/email-confirmed-at.test.ts > nothing under src/ names email_confirmed_at > passes the one combined read, once, and no other form of it 0ms
+ ✓ src/email-confirmed-at.test.ts > migration 028 upgrade > leaves old accounts and a newly registered one NULL, with no default 1241ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 5461ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 6473ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3909ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 6005ms
+ ✓ src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 110230ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  00:00:32
+   Duration  111.55s (tests 99%, import 1%, transform 1%)
+
+vitest exit 0
+Tue Dec 29 05:02:24 UTC 2026

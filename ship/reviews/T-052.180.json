@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "d9279da8fa50a9095dad4c6a2c1f0435376695c2",
+  "base": "511b043060264f9963b88902b8fa76ecfbfa825c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7ec56cc-5a84-48c3-87ca-e1434ae103bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts"
+  ],
+  "written_at": "2026-12-29T05:27:00.094197+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2163",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 26,
+      "title": "The 29-day suspension story never saves a profile",
+      "evidence": "[ordinary mistake] Design §2 protects suspended people. The story passes when the job counts barred_at as a deletion only if profile_set. Neither suspended person saved a profile. With just w.profile(E) added, the same job fails forbidden: accounts.profile_erased_at. No other long bar with a saved profile found. The older barred-shell profile-step case passed the mutation.",
+      "test": "data/t052-s7r2-a/small.sh, extra.mjs savedBar and savedControl, bar.log, marks.log and backing.log",
+      "decision": "Save E's profile and verify its marker and content before suspending and again at 696 h."
+    }
+  ]
+}

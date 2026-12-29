@@ -1,0 +1,108 @@
+Tue Dec 29 05:08:05 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |live-hidden| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ↓ |live-hidden| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ |live-line| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ↓ |live-line| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ × |live-line| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1595ms
+   → seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T06:08:08.492792+00:00","2026-12-27T05:38:09.225831+00:00"]: expected false to be true // Object.is equality
+ × |live-hidden| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2139ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_AFVZBfoH6AO-gJqXh4ofbUTY [true,false]: expected false to be true // Object.is equality
+ ↓ |live-visible| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+ ↓ |live-visible| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ × |live-visible| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1740ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_aMMlOz3JSRF1HMqMLefqRFsL [true,false]: expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |live-hidden| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_AFVZBfoH6AO-gJqXh4ofbUTY [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:67:15
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |live-visible| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_aMMlOz3JSRF1HMqMLefqRFsL [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:342:9
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |live-line| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T06:08:08.492792+00:00","2026-12-27T05:38:09.225831+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:188:14
+    186|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    187|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    188|             .toBe(true);
+       |              ^
+    189|         }
+    190|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 6 skipped (9)
+   Start at  00:08:06
+   Duration  5.82s (tests 60%, transform 30%, import 10%)
+
+vitest exit 1
+Tue Dec 29 05:08:12 UTC 2026

@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 4ms
+   → expected [ '/health', '/healthz', …(40) ] to not include '/v3/friendships/:id/call-consent'
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > does not start with files on
+ ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 41ms
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no field for a photo or a picture in the contracts
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in files
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in file_days
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the database refuse every kind in report_copies
+ ↓ src/files-off.test.ts > T-056: the file store is off (requires compose) > lets the staff command of this build start on this database
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture
+AssertionError: expected [ '/health', '/healthz', …(40) ] to not include '/v3/friendships/:id/call-consent'
+ ❯ src/files-off.test.ts:86:30
+     84|   it("has no route for a file and takes no picture", async () => {
+     85|     // The usual app, with consent V3 off (F-T-056-551), and one with …
+     86|     expect(usual.routes).not.toContain(CONSENT_V3);
+       |                              ^
+     87|     await takesNoPicture(app, usual);
+     88|     const pools = opened.length;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 6 skipped (8)
+   Start at  00:24:03
+   Duration  1.85s (transform 43%, tests 38%, import 18%)
+

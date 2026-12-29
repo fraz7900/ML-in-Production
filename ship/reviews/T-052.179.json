@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "511b043060264f9963b88902b8fa76ecfbfa825c",
+  "base": "1213978d15319d744b4c55dfb2d2233692ca78df",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7ec56cc-5a84-48c3-87ca-e1434ae103bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts"
+  ],
+  "written_at": "2026-12-29T05:26:59.996422+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2085",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 239,
+      "title": "A report window that differs between a block and a deletion is not seen, because no day lies between 24 h and 72 h",
+      "evidence": "[missing context] O14 differs once at 47 hours. Block gives 204, deletion gives 404.",
+      "test": "data/t052-s7r2-a/worlds.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2086",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 130,
+      "title": "Answer headers are not compared",
+      "evidence": "[missing context] O15 raises 70 differences containing x-account closed. Date, x-request-id and content-length are excluded.",
+      "test": "data/t052-s7r2-a/worlds.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2109",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 88,
+      "title": "Normalization erases a visible distinction between accepted request IDs",
+      "evidence": "[ordinary mistake] Actual accepted IDs are named by sender and recipient. Three distinct accepted IDs collapsed to one gave six differences. Ordinary text can still be renamed, see 2167.",
+      "test": "data/t052-s7r2-a/worlds.log, marks.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2110",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 203,
+      "title": "The talk creation probe compares validation errors",
+      "evidence": "[ordinary mistake] Creation includes practice and practice_short in both files. No invalid_request in baseline. Actions use a synthetic ID while practice is disabled.",
+      "test": "data/t052-s7r2-a/base.log, delta.sh",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2167",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 45,
+      "title": "ID replacement hides a visible difference in profile text",
+      "evidence": "[ordinary mistake] The two-world criterion permits replacing random IDs and times. The injected GET profile returns bio weekend_100 with a closed account and weekend_200 otherwise. Both are ordinary profile text. CHANCE consumes end_100 and end_200 within each string, assigns the same ordinal across worlds and the full comparison passes. No separate cross-world profile text check found.",
+      "test": "data/t052-s7r2-a/extended.sh, extra.mjs bio, worlds.log, marks.log",
+      "decision": "Normalize by field and value type. Preserve user text and stable header values verbatim. Restrict substitutions to IDs in ID-bearing fields."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+Tue Dec 29 05:22:06 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ × |seedHash-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 28078ms
+   → seed=1 step=43 last=[h4.1 staff lift H; h4.1 G tries everything towards H; h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004] still there after its end: account_erasures acct_QGnSQYbs5Ehc7086FL7nJXX9: the sign-in hash: expected true to be false // Object.is equality
+ ↓ |seedHash-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ |seedHash-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |seedHash-hash| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=43 last=[h4.1 staff lift H; h4.1 G tries everything towards H; h4.1 L calls K: delete (201); h4.1 K deletes; h4.1 L tries everything towards K; h4.1 staff make a code after A (done); h4.1 staff make a code after nobody (done); h24.1 clock 20; h24.1 staff suspend L; h34.1 clock 10.000000000000004] still there after its end: account_erasures acct_QGnSQYbs5Ehc7086FL7nJXX9: the sign-in hash: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:198:79
+    196|     const either: string[] = [];
+    197|     const must = (late: boolean, may: boolean, what: string) => {
+    198|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    199|       if (may) either.push(what);
+    200|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:137:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+ ❯ src/safety/erase/s7-model.test.ts:137:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  00:22:06
+   Duration  29.45s (tests 96%, transform 3%, import 1%)
+
+vitest exit 1
+Tue Dec 29 05:22:36 UTC 2026

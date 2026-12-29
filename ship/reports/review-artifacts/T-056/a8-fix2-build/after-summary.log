@@ -1,0 +1,38 @@
+== after 590-close exit 1
+      1       Tests  1 failed | 1 passed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 4049ms
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 54ms
+      1 Error: V3 end
+      1 LOADED v3_close_rejects app.ts
+== after 580-build exit 1
+      1       Tests  1 failed | 1 passed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 31ms
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 50ms
+      1 Error: V3 build
+      1 LOADED v3_build_throws app.ts
+== after 580-both exit 1
+      1       Tests  1 failed | 1 passed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 49ms
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 50ms
+      1 Error: V3 start
+      1 LOADED v3_start_and_close_reject app.ts
+== after 591-prefix exit 1
+      1       Tests  1 failed | 43 skipped (44)
+      1  × src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 68ms
+      1 AssertionError: expected 'msg_dYkdzt2AvMvLeZ-1tnp7kznD' to match /^fil_/
+      1 LOADED other_prefix store.ts
+== after 592-slow exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 545ms
+      1 AssertionError: POST /v1/accounts image/webp: expected 200 to be 415 // Object.is equality
+      1 CLOSING, requests still running: 0
+      1 LOADED one_wrong_one_slow app.ts
+== after 593-env exit 0
+      1       Tests  2 passed | 6 skipped (8)
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 4083ms
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 57ms
+== green exit 0
+ Test Files  6 passed (6)
+      Tests  103 passed (103)
+typecheck exit 0
+lint exit 0

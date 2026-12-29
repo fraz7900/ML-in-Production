@@ -1,0 +1,124 @@
+Tue Dec 29 05:22:48 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+ × |older| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 6493ms
+   → PUT /v3/friendships/fshp_qQ5QUiBZYmb7Wzit36rQ8Ztx/call-consent changed pair data: expected [ …(11) ] to deeply equal [ …(11) ]
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+ ↓ |older| src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+ × |latePut| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 12242ms
+   → seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+ ↓ |latePut| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ |latePut| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+ × |serial| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 13419ms
+   → seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v3/friendships/fshp_VqLlLT4R6rmvaNF-G6wQHTTh/call-consent: expected [ Array(1) ] to deeply equal []
+ ↓ |serial| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ |serial| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |latePut| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: POST /v1/friend-requests: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents undefined -> {\"account_id\":\"acct_WjzeIYCYvIL9j1tRuFceoHUU\",\"friendship_id\":\"fshp_FXfq5JIYjSOs5PmlcVXgr2Ob\"}",
++ ]
+
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:340:10
+    338|       await quiet();
+    339|       expect(changes(before, await db.snap()), `${say()} something new…
+    340|         .toEqual([]);
+       |          ^
+    341|     };
+    342|     const valid = (reply: { body: string }) => expect(reply.body, `${s…
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:351:7
+ ❯ src/safety/erase/s7-model.test.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |serial| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=25 last=[h2.1 L calls K: suspend (201); h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D] something new between two after their end: PUT /v3/friendships/fshp_VqLlLT4R6rmvaNF-G6wQHTTh/call-consent: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "consents undefined -> {\"account_id\":\"acct_zYX4ysdqiMT7IZnRu7VRcY0h\",\"friendship_id\":\"fshp_VqLlLT4R6rmvaNF-G6wQHTTh\"}",
++ ]
+
+ ❯ nothingNew src/safety/erase/test-s7-world.ts:340:10
+    338|       await quiet();
+    339|       expect(changes(before, await db.snap()), `${say()} something new…
+    340|         .toEqual([]);
+       |          ^
+    341|     };
+    342|     const valid = (reply: { body: string }) => expect(reply.body, `${s…
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:347:7
+ ❯ src/safety/erase/s7-model.test.ts:82:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |older| src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+AssertionError: PUT /v3/friendships/fshp_qQ5QUiBZYmb7Wzit36rQ8Ztx/call-consent changed pair data: expected [ …(11) ] to deeply equal [ …(11) ]
+
+- Expected
++ Received
+
+@@ -15,11 +15,15 @@
+    [
+      {
+        "row": "{\"id\":\"freq_luhiZ-MxPzSTNUDUIksgtvNy\",\"sender\":\"acct_4SnBd69l87KSGwWHor7cTrjO\",\"recipient\":\"acct_untj-2jkaNjtJ-ZJiA23-OBE\",\"intro_prompt_id\":\"ask_song\",\"intro_language\":null,\"intro_interest\":null,\"status\":\"accepted\",\"created_at\":\"2026-12-29T05:22:52.705+00:00\",\"expires_at\":\"2027-01-12T05:22:52.705+00:00\",\"held\":false}",
+      },
+    ],
+-   [],
++   [
++     {
++       "row": "{\"friendship_id\":\"fshp_qQ5QUiBZYmb7Wzit36rQ8Ztx\",\"account_id\":\"acct_4SnBd69l87KSGwWHor7cTrjO\"}",
++     },
++   ],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_qQ5QUiBZYmb7Wzit36rQ8Ztx\",\"announced_a\":1,\"announced_b\":1}",
+      },
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:397:70
+    395|         expect(reply.statusCode, `${method} ${path} returned ${reply.b…
+    396|         expect(reply.statusCode, `${method} ${path} rejected the test …
+    397|         expect(await state(), `${method} ${path} changed pair data`).t…
+       |                                                                      ^
+    398|       }
+    399|     }
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:338:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 21 skipped (24)
+   Start at  00:22:49
+   Duration  23.58s (tests 86%, transform 10%, import 4%)
+
+vitest exit 1
+Tue Dec 29 05:23:12 UTC 2026

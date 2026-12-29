@@ -1,0 +1,698 @@
+Tue Dec 29 05:09:50 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line 47ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock 25ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line 24ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago) 11ms
+   → expected false to be true // Object.is equality
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago) 9ms
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (-1 minutes off) 7ms
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off) 10ms
+   → expected false to be true // Object.is equality
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (-1 minutes off) 12ms
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off) 12ms
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value 12ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write 286ms
+   → expected false to be true // Object.is equality
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed 59ms
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched 18ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen 16ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request 16ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming 16ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing 14ms
+   → expected false to be true // Object.is equality
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred 35ms
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred 17ms
+ ✓ |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming 20ms
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only 13ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay 12ms
+   → expected false to be true // Object.is equality
+ × |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row 46ms
+   → expected false to be true // Object.is equality
+ ✓ |old-11| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 2047ms
+ ✓ |old-11| src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 88ms
+ × |old-12| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 1759ms
+   → expected null to be an instance of Date
+ ✓ |old-12| src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 62ms
+ × |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 1814ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing 1172ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 1619ms
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h 1102ms
+ × |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 1444ms
+   → expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it 1155ms
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 1119ms
+ × |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 1602ms
+   → expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits 1264ms
+ × |old-13| src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 1936ms
+   → expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard 1100ms
+ ✓ |old-13| src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward 1099ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 2271ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 1058ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > takes 50 at a time, keeps the four staff facts and refs, and resumes from each commit 544ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset -48) 167ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 2026ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -48) 205ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 47 hours ago, line offset 24) 180ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > uses both the line and DB clock (end 49 hours ago, line offset -50) 283ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > keeps a suspended pair until a deletion and accepts deletion of both people 411ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 1147ms
+ × |old-7| src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room 251ms
+   → expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+ ✓ |old-7| src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: true) 274ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > keeps call facts through overlap with report purge (erase first: false) 229ms
+ × |old-13| src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 1162ms
+   → expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+ ✓ |old-7| src/safety/erase/call-step.test.ts > takes only this pair's friend calls, with the pair key, even when two steps run 867ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > handles 40P01 after participant deletion atomically 256ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > handles 55P03 after participant deletion atomically 182ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > handles 23503 after participant deletion atomically 166ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 1147ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > handles line after participant deletion atomically 195ms
+ ✓ |old-13| src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 1216ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > takes one call when a batch of 50 does not fit in its time 1386ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > does not try a smaller batch after another error 241ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > stops after a lock failure, a time-out and a second lock failure 180ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > holds the pair's key in the second try too 140ms
+ × |old-7| src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice 141ms
+   → expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+ × |old-7| src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice 138ms
+   → expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > does every kind of work in order, each at least once however late it is; off and chats none of the new 673ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > gives an attempt one second in all, and throws what does not fit twice 2131ms
+ ✓ |old-7| src/safety/erase/call-step.test.ts > rechecks due before deleting any participant when the line changes during a lock wait 174ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line 372ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line 228ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line 181ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line 152ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line 137ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line 150ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line 174ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line 174ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line 156ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line 158ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false 56ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true 92ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows 48ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing 119ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing 42ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing 99ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing 37ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing 105ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing 28ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing 116ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing 37ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing 103ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing 35ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 47 with line age 46 36ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50 41ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48 42ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 61 with line age 62 29ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure 22ms
+   → expected 'nothing_due' to be 'erased' // Object.is equality
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false 54ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true 53ms
+ × |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step 31ms
+   → expected [ 'nothing_due', 'nothing_due' ] to include 'erased'
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account 93ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility 32ms
+ ✓ |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request 184ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line 291ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line 183ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line 150ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line 162ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line 191ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line 154ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line 132ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line 130ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line 139ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line 144ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false 63ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true 85ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows 57ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing 111ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing 104ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing 90ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing 99ms
+ × |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing 58ms
+   → expected [ 'reached', 'no' ] to deeply equal [ 'reached', 'answered' ]
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing 120ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing 91ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing 112ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing 108ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing 105ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 47 with line age 46 23ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50 24ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48 26ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 61 with line age 62 21ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure 137ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false 59ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true 39ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step 48ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account 107ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility 38ms
+ ✓ |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request 152ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held false, only up to the line 272ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on pending, held true, only up to the line 188ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held false, only up to the line 182ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on accepted, held true, only up to the line 173ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held false, only up to the line 151ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on declined, held true, only up to the line 145ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held false, only up to the line 156ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on cancelled, held true, only up to the line 171ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held false, only up to the line 161ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > lists and acts on expired, held true, only up to the line 168ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed false 75ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > answers 404 after the pair wait, row removed true 78ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > expires unknown rows silently and still tells for known rows 38ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held false, through closing 110ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing 105ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > finishes 200 pairs behind one that always fails and one that waits for a room 15964ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held false, through closing 136ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing 132ms
+ × |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing 77ms
+   → expected [ 'reached', 'reached' ] to deeply equal [ 'reached', 'answered' ]
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > pauses between two steps that did something, and not after an idle question 298ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing 103ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held false, through closing 141ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps each kind's place from minute to minute, so a head that waits does not keep the next one out 317ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing 142ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held false, through closing 125ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing 116ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 47 with line age 46 28ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 50 23ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 49 with line age 48 30ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > shares the time of a minute between the kinds 271ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > checks both clocks at 61 with line age 62 21ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > goes on behind an item that fails and behind a list that cannot be read 211ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure 138ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first false 43ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves usage across profile erasure in both orders, profile first true 36ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step 32ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > retries a concurrent deletion of a different due request sharing an unmarked account 101ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > rolls back the usage mark when the final delete loses eligibility 42ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_failed for a request and for a call that must be tried again, each by itself 291ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > gives the consent step its era: with another one nothing of consent goes, and it says so 137ms
+ ✓ |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > erases an accepted request without touching an opening question, chat, or a younger request 168ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes the consent step's not_due as nothing done and never as finished 266ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes a pair's further batches of consent in the same minute 216ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM consent, asks no further list; the next loop reaches the end 460ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at DELETE FROM call_participants, asks no further list; the next loop reaches the end 400ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > stopped in the middle, at profile_erased_at = statement_timestamp(), asks no further list; the next loop reaches the end 414ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > reaches the same end with two loops at once 488ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > takes exactly the request it is given, and only a due one 75ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a consent from its time on, and not before 232ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a call from its time on, and not before 238ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a friend request from its time on, and not before 276ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a closed account from its time on, and not before 155ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account asked to be deleted from its time on, and not before 163ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a chat from its time on, and not before 251ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for an account whose profile is erased from its time on, and not before 161ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair ended by a deletion from its time on, and not before 269ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_cleanup has held a call an hour 226ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once room_provisioning has held a call an hour 202ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_waits_for_room, not erase_late, once livekit_inbox has held a call an hour 203ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no room word for a pair that is not due 107ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says the room word for a call that is still live 178ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair's free call although a room holds another of its calls 206ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the reading of the line 64ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during the chats' question 83ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks no further question after a stop during a later question 78ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_cleanup stands (F-T-052-1820) 246ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while room_provisioning stands (F-T-052-1820) 246ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > keeps erase_late for a call that is still live while livekit_inbox stands (F-T-052-1820) 268ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ended says [] 148ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: expired says [] 151ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: cancelled says [] 148ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > asks the state of a call that young room work holds: ringing says ["erase_late"] 192ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says no erase_late for a late pair whose only call is over and held, beside a free call not yet late 206ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose finished held call stands beside a live held one 181ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says erase_late for a pair whose consent step answers not_due every minute 390ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > says them while the clock waits, in the mode all only, and one question that fails hides no other 190ms
+ ✓ |old-8| src/safety/erase/loop-all.test.ts > the erase loop, mode all (T-052 S6b1) > narrows to candidates without losing a pair or an account, however it ended and wherever the line stands 147ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 33 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |old-7| src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
++   "deleted": 2,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:142:28
+    140|   await line(-48);
+    141|   const before = await snapshot(ids);
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+       |                            ^
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    144|   expect(await snapshot(ids)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  |old-7| src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  |old-7| src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:49:30
+     47|       await query("UPDATE accounts SET closed_at = now() - interval '6…
+     48|       await line(0);
+     49|       expect(await step(id)).toBe(true);
+       |                              ^
+     50|     });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:55:28
+     53|     const id = await seed("closed", closed);
+     54|     await asked(id, requested);
+     55|     expect(await step(id)).toBe(true);
+       |                            ^
+     56|   });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:64:30
+     62|       const id = await seed(end === "closed_at" ? "closed" : "suspende…
+     63|       if (end === "asked_at") await asked(id, hours);
+     64|       expect(await step(id)).toBe(minutes > 0);
+       |                              ^
+     65|     });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:84:28
+     82|     // The row holds something in each of them, or the step could leav…
+     83|     for (const column of marked) if (column !== "install_id") expect(b…
+     84|     expect(await step(id)).toBe(true);
+       |                            ^
+     85|     const after = await accountRow(id);
+     86|     expect(Object.fromEntries(marked.map((column) => [column, after[co…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:96:28
+     94|     });
+     95|     expect((await accountRow(id)).bio).toBe("Profile to clear");
+     96|     expect(await step(id)).toBe(true);
+       |                            ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:148:28
+    146|     const answer = { used, recent: Number(used) };
+    147|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    148|     expect(await step(id)).toBe(true);
+       |                            ^
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    150|     expect((await accountRow(id)).used).toBe(saved);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:165:28
+    163|     const id = await seed();
+    164|     await query("UPDATE accounts SET used = 'reached' WHERE id = $1", …
+    165|     expect(await step(id)).toBe(true);
+       |                            ^
+    166|     const erased = await accountRow(id);
+    167|     expect(erased.used).toBe("reached");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  |old-11| src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:180:28
+    178|     await violates("terms_version = NULL", "accounts_profile_erased_ch…
+    179|     await violates("erased_at = now()", "accounts_erased_check");
+    180|     expect(await step(id)).toBe(true);
+       |                            ^
+    181|     for (const assignment of [
+    182|       "terms_version = '2026-12-16'", "client_version = '1.0.0'", "ema…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  |old-12| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/ended.test.ts:119:34
+    117|       const afterRep = await readEnded(suite.pool, l.accountId, dRep.a…
+    118|       expect(afterRep?.ended).toBeInstanceOf(Date);
+    119|       expect(afterRep?.for_good).toBeInstanceOf(Date);
+       |                                  ^
+    120|
+    121|       // 5. Suspend -> ended is barred_at, endedForGood is NULL.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+AssertionError: expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   204,
++   "",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:104:34
+    102|     const old = await chat(49);
+    103|     const before = await oldLine(23);
+    104|     expect(await young.report()).toEqual(missing);
+       |                                  ^
+    105|     expect(await round()).toContain("erase_waits_for_clock");
+    106|     expect(await line()).toBe(before);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:100:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ FAIL  |old-13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:129:32
+    127|     const due = await chat(49);
+    128|     const before = await oldLine(48 + hours);
+    129|     expect(await due.report()).toEqual(accepted);
+       |                                ^
+    130|     const words = await round();
+    131|     if (hours === 25) {
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:126:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  |old-13| src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:157:35
+    155|     for (const pair of due) {
+    156|       expect(await pair.kept()).toEqual(intact);
+    157|       expect(await pair.report()).toEqual(accepted);
+       |                                   ^
+    158|     }
+    159|     expect(await goOn(true)).toBe(0);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:149:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  |old-13| src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:327:21
+    325|       }
+    326|     }
+    327|     expect(outcome).toEqual(first === "report" ? accepted : []);
+       |                     ^
+    328|     if (first === "report") {
+    329|       const stored = await storedEvidence();
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  |old-decline| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing
+AssertionError: expected [ 'reached', 'no' ] to deeply equal [ 'reached', 'answered' ]
+
+- Expected
++ Received
+
+  [
+    "reached",
+-   "answered",
++   "no",
+  ]
+
+ ❯ src/friend-request-end.test.ts:112:32
+    110|       expect(await step()).toBe("erased");
+    111|       expect(await usage(ids)).toEqual(before);
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+       |                                ^
+    113|       await state(ids, "closed");
+    114|       expect(await usage(ids)).toEqual([before[0], { used: incoming ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  |old-promote| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held false, through closing
+AssertionError: expected [ 'reached', 'reached' ] to deeply equal [ 'reached', 'answered' ]
+
+- Expected
++ Received
+
+  [
+    "reached",
+-   "answered",
++   "reached",
+  ]
+
+ ❯ src/friend-request-end.test.ts:112:32
+    110|       expect(await step()).toBe("erased");
+    111|       expect(await usage(ids)).toEqual(before);
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+       |                                ^
+    113|       await state(ids, "closed");
+    114|       expect(await usage(ids)).toEqual([before[0], { used: incoming ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for pending, held true, through closing
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for accepted, held true, through closing
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for declined, held true, through closing
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for cancelled, held true, through closing
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > preserves both usage answers for expired, held true, through closing
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:110:28
+    108|         status === "declined" && accountStatus !== "closed" ? "answere…
+    109|       const before = await usage(ids);
+    110|       expect(await step()).toBe("erased");
+       |                            ^
+    111|       expect(await usage(ids)).toEqual(before);
+    112|       expect(await marks(ids)).toEqual(["reached", incoming]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > keeps the replacement question and all three used accounts after erasure
+AssertionError: expected 'nothing_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "nothing_due"
+
+ ❯ src/friend-request-end.test.ts:137:26
+    135|     await sql("UPDATE accounts SET install_hash = $2, line_id = gen_ra…
+    136|       [living.ids[0], createHash("sha256").update(installId).digest("h…
+    137|     expect(await step()).toBe("erased");
+       |                          ^
+    138|     expect((await register()).headers[EXISTING_ACCOUNT_HEADER.toLowerC…
+    139|     for (let at = 0; at < 2; at++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  |old-8| src/friend-request-end.test.ts > friend requests end by the stored line > skips already raised account rows and replays safely beside a second step
+AssertionError: expected [ 'nothing_due', 'nothing_due' ] to include 'erased'
+ ❯ src/friend-request-end.test.ts:165:51
+    163|     await transact(suite.pool, async (db) => {
+    164|       await db.query("SELECT id FROM accounts WHERE id = ANY($1) FOR N…
+    165|       expect(await Promise.all([step(), step()])).toContain("erased");
+       |                                                   ^
+    166|     });
+    167|     expect(await step()).toBe("nothing_due");
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/friend-request-end.test.ts:163:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  7 failed | 3 passed (10)
+      Tests  33 failed | 181 passed (214)
+   Start at  00:09:51
+   Duration  52.13s (tests 88%, transform 7%, import 4%)
+
+vitest exit 1
+Tue Dec 29 05:10:43 UTC 2026

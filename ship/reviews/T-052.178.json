@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "1213978d15319d744b4c55dfb2d2233692ca78df",
+  "base": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7ec56cc-5a84-48c3-87ca-e1434ae103bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts"
+  ],
+  "written_at": "2026-12-29T05:26:59.890788+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2081",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 90,
+      "title": "No bar ever stands while it matters: 'a suspension or ban alone erases nothing' and 'deletes while suspended' are not tested",
+      "evidence": "[ordinary mistake] S7e catches O1 on messages, O2 on missing erase_late, O3 on residual warmth, O6 on install_hash and O18 on profile_erased_at. See 2163.",
+      "test": "data/t052-s7r2-a/bar.log, suspended.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2082",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 48,
+      "title": "Content that the design promises to empty is never there: the opener, bio, interests and quiet hours are checked on empty rows",
+      "evidence": "[ordinary mistake] Checked full profile and question. O4,10,21 reach accounts_profile_erased_check (23514) then fail the erase_failed assertion. O20 fails at stamp.",
+      "test": "data/t052-s7r2-a/suspended.log, marks.log, opener.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2084",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 47,
+      "title": "Four more states are never reached or not told apart",
+      "evidence": "[missing context] Deferred by fix point 21. O7 call-step, O8 friend-request-end, O11 profile-step, O12 ended and O13 f7-clock each went red. The header instead points to loop-all for O8, ended alone for O11/12 and line for O13. These substitutes pass the respective faults.",
+      "test": "data/t052-s7r2-a/old.log, marks.log",
+      "decision": "Retain deferral and correct test names on test-s7-model.ts:10."
+    },
+    {
+      "id": "F-T-052-2088",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 176,
+      "title": "Wrong comment, and after a block only the blocker tries the routes",
+      "evidence": "[ordinary mistake] D is named as blocked. C/D before, C/F after in both directions, G/H after bare removal all appear in app.inject trace.",
+      "test": "data/t052-s7r2-a/marks.log, seeds.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2089",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 15,
+      "title": "One seed by default; the pull request text says seeds 1 and 2",
+      "evidence": "[ordinary mistake] The default is one seed in code and in the supplied PR text.",
+      "test": "delta.sh and e6-s7-fix1-build/pr-3-test.md",
+      "decision": "Fixed by inspection."
+    },
+    {
+      "id": "F-T-052-2090",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 88,
+      "title": "A held room that settles late is never followed to the end",
+      "evidence": "[missing context] S7e waits past 720 hours, settles room, verifies completion and absence of call and friendship. Early participant deletion fails.",
+      "test": "data/t052-s7r2-a/held.log, base.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2091",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+      "line": 70,
+      "title": "I found no test that holds 'a suspension alone does not erase the profile'",
+      "evidence": "[ordinary mistake] O18 caught by S7e at profile_erased_at.",
+      "test": "data/t052-s7r2-a/bar.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2100",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 102,
+      "title": "Random deletions can invalidate both pairs reserved for the clock test",
+      "evidence": "[ordinary mistake] Seed 18004 completed, including the C/F clock pair. The wire trace shows a real request and call, and block is checked. Warming and a successful call indirectly require messages.",
+      "test": "data/t052-s7r2-a/seeds.log, marks.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2108",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 159,
+      "title": "go-on bypasses every-commit protection",
+      "evidence": "[ordinary mistake] The old go mutation removed seven evidence copies. The command fails more than the line changed. The ordinary evidence mutation fails on reports.evidence_text. See 2165 and 2166 for separate gaps.",
+      "test": "data/t052-s7r2-a/seed.log, marks.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2111",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 222,
+      "title": "The only post-erasure write probe skips both call routes",
+      "evidence": "[ordinary mistake] 18004 sent all 38 instrumented method/path/phase entries at app.inject with no mismatch. Both C/F directions used real old call and request IDs after chat erasure. G/H had a real old call after bare-row deletion, no request. Practice uses a dummy ID as scoped.",
+      "test": "data/t052-s7r2-a/checks.mjs, marks.log, seeds.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2166",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 205,
+      "title": "Earlier probe evidence can be overwritten by the next report",
+      "evidence": "[ordinary mistake] Design §4 and fix point 10 protect the original copy. The comparison retains only the initial two IDs. The report probe also excludes the entire reports table. A planted update during subsequent spam reports overwrote 1 to 5 previous copies. Seed 1 passed. Comparing old report rows after each POST failed on the second probe. No independent test found for this sequence.",
+      "test": "data/t052-s7r2-a/extended.sh, extra.mjs report and reportControl, seed.log, marks.log",
+      "decision": "Record each successful message report against its source and compare every pre-existing report after the next attempt. Allow only the intended insertion."
+    }
+  ]
+}

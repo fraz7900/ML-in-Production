@@ -1,0 +1,47 @@
+Tue Dec 29 05:07:05 UTC 2026
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+ ↓ |held-room| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+ ↓ |held-room| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+ ↓ |held-room| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+ × |held-room| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 2216ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: stuck (201); h0.0 A deletes; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: call_participants call_tL-EXmMCFw24SbClxJ4H_F0E acct_d036PghKFtHVQ2W63wIV3CId: expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |held-room| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: stuck (201); h0.0 A deletes; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: call_participants call_tL-EXmMCFw24SbClxJ4H_F0E acct_d036PghKFtHVQ2W63wIV3CId: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:180:108
+    178|         const after = next.get(table)!.get(key);
+    179|         if (!after) {
+    180|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    181|           continue;
+    182|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:96:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:333:22
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  00:07:05
+   Duration  3.51s (tests 65%, transform 24%, import 11%)
+
+vitest exit 1
+Tue Dec 29 05:07:09 UTC 2026

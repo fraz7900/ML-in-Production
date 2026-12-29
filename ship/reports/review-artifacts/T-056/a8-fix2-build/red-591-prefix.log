@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+LOADED other_prefix store.ts
+ ↓ src/files/store.test.ts > T-056 A3: the file store > makes one file, one use and one count of one key sent eight times at once
+ ↓ src/files/store.test.ts > T-056 A3: the file store > answers a repeat and other content only after the sign-in and the rule
+ ↓ src/files/store.test.ts > T-056 A3: the file store > leaves nothing when the sign-out comes before the decision
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives back unused a connection that came after 4.8 s, and uses one that came after 3 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 1000 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 499 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 480 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 1500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 500 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 499 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 480 ms left
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 500 ms left by the same limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 499 ms left by the same limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > ends after 5 s in all
+ ↓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 2.5 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 4.55 s
+ ↓ src/files/store.test.ts > T-056 A3: the file store > is over at 5 s when a kind waits without a statement: the keys are free and nothing comes later
+ ↓ src/files/store.test.ts > T-056 A3: the file store > refuses a kind that names two others, and keeps the pair key when the owner is named too
+ ↓ src/files/store.test.ts > T-056 A3: the file store > takes no key of the others when a kind names two of them
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sees the people change also when a kind hands out one array that it changes
+ ↓ src/files/store.test.ts > T-056 A3: the file store > commits nothing for a refusal that asks for it
+ ↓ src/files/store.test.ts > T-056 A3: the file store > does not let a refusal of `parties` answer ahead of the sign-in
+ ↓ src/files/store.test.ts > T-056 A3: the file store > does not let too many people answer ahead of the sign-in
+ ↓ src/files/store.test.ts > T-056 A3: the file store > keeps the log's word for a full and for a silent pool of files
+ ↓ src/files/store.test.ts > T-056 A3: the file store > answers for the sign-in and the ban when a block already refuses `parties`
+ ↓ src/files/store.test.ts > T-056 A3: the file store > takes the kind's new files of a day, counted for the line with its closed accounts
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives a line 2 % of the total, closed accounts counted, another line not
+ ↓ src/files/store.test.ts > T-056 A3: the file store > fills the store for a kind of the last tenth to its limit and not one byte more
+ ↓ src/files/store.test.ts > T-056 A3: the file store > fills the store for any other kind to its limit and not one byte more
+ ↓ src/files/store.test.ts > T-056 A3: the file store > says nearly full from 80 % on, and not below
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 31ms
+ ↓ src/files/store.test.ts > T-056 A3: the file store > refuses with files_full also when the word about it cannot be said
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sums with the day that the counter gave, not with the clock's
+ ↓ src/files/store.test.ts > T-056 A3: the file store > sets a mark once, the person's only for the owner, and empties only the takedown
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 47 hours 59 minutes is set
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 71 hours 59 minutes is set
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 72 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at = now(), removed_at for 48 hours 1 minute is gone
+ ↓ src/files/store.test.ts > T-056 A3: the file store > judges the 72 hours when it has the row, not before it waited for it
+ ↓ src/files/store.test.ts > T-056 A3: the file store > gives a save whose key is there when the sums are made that file's id, at any limit
+ ↓ src/files/store.test.ts > T-056 A3: the file store > marks with the database's clock
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 43 skipped (44)
+   Start at  00:23:59
+   Duration  1.75s (transform 48%, tests 37%, import 15%)
+

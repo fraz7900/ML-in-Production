@@ -1,0 +1,36 @@
+== red 590-close exit 1
+      1       Tests  2 failed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 4132ms
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 47ms
+      1 AssertionError: expected [ 'yaarian_delivery', …(9) ] to deeply equal [ 'yaarian_delivery', …(4) ]
+      1 Error: V3 end
+      1 LOADED v3_close_rejects app.ts
+== red 580-build exit 1
+      1       Tests  2 failed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 31ms
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 44ms
+      1 AssertionError: expected [ 'yaarian_delivery', …(9) ] to deeply equal [ 'yaarian_delivery', …(4) ]
+      1 Error: V3 build
+      1 LOADED v3_build_throws app.ts
+== red 580-both exit 1
+      1       Tests  2 failed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 34ms
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 42ms
+      1 AssertionError: expected [ 'yaarian_delivery', …(9) ] to deeply equal [ 'yaarian_delivery', …(4) ]
+      1 Error: V3 end
+      1 LOADED v3_start_and_close_reject app.ts
+== red 591-prefix exit 0
+      1       Tests  1 passed | 43 skipped (44)
+      1  ✓ src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 31ms
+      1 LOADED other_prefix store.ts
+== red 592-slow exit 1
+      1       Tests  1 failed | 7 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 38ms
+      1 AssertionError: POST /v1/accounts image/webp: expected 200 to be 415 // Object.is equality
+      1 CLOSING, requests still running: 1
+      1 LOADED one_wrong_one_slow app.ts
+== red 593-env exit 1
+      1       Tests  1 failed | 1 passed | 6 skipped (8)
+      1  × src/files-off.test.ts > T-056: the file store is off (requires compose) > has no route for a file and takes no picture 4ms
+      1  ✓ src/files-off.test.ts > T-056: the file store is off (requires compose) > opens no connection for files 41ms
+      1 AssertionError: expected [ '/health', '/healthz', …(40) ] to not include '/v3/friendships/:id/call-consent'

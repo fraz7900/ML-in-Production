@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "0e13d8ee4a3d5d794fb856388f426d85b1343df4",
+  "base": "0fbaadda55986f7ffafed059742d2fb3b4064bc9",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a7ec56cc-5a84-48c3-87ca-e1434ae103bd"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T05:26:59.789006+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2105",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 345,
+      "title": "A second route can undo a forbidden committed write before it is checked",
+      "evidence": "[ordinary mistake] The original v1 temporary fault fails after the first PUT. Fix point 6 still fails on v3. After only 100 ms the probe snapshots an unfinished request. A delayed GET inserted a consent and PUT removed it 113–120 ms later, four times. Seed 1 passed. Awaiting each reply instead failed on the first GET. F7 case 8 lacks this GET but caught an isolated delayed PUT.",
+      "test": "data/t052-s7r2-a/overlap.sh, overlap.config.mjs, overlap.log, marks.log, delay.log, seed.log",
+      "decision": "Await each v3 request and compare before starting the next, or use a transaction-level audit."
+    },
+    {
+      "id": "F-T-052-2106",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 262,
+      "title": "The stuck call has no participant mappings to protect",
+      "evidence": "[ordinary mistake] Both parties get tokens and participant count is positive. Deleting participants fails on call_participants in late-settling case.",
+      "test": "data/t052-s7r2-a/held.log, base.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2107",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 267,
+      "title": "The cancellation case can disappear while all call checks pass",
+      "evidence": "[ordinary mistake] Caller cancellation recorded as decline is caught by the outcome assertion. Fixed calls require 201. Accepted fixtures require two 200 tokens.",
+      "test": "data/t052-s7r2-a/seed.log, base.log",
+      "decision": "Fixed."
+    },
+    {
+      "id": "F-T-052-2165",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 147,
+      "title": "go-on can commit a backward jump before setting the final line",
+      "evidence": "[ordinary mistake] Design §§3 and 8 require monotonicity at every commit. onlyTheLine discards all changes to erase_line. Inserting an autocommit that rewinds the line 48 hours immediately before goOnLine changed one row. The next commit restored the expected target. Seed 1 passed despite a window for reopened reports. Selected f6b and f7-clock go-on cases stayed green.",
+      "test": "data/t052-s7r2-a/extended.sh, extra.mjs goBack, seed.log, marks.log and backing.log",
+      "decision": "Check every intermediate line against its predecessor and the allowed target. Preserve the singleton row and key."
+    }
+  ]
+}
