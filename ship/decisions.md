@@ -7977,3 +7977,5 @@ Note (2026-12-29, orchestrator): T-056 sign-in waiting line, round 1 of Astra: a
 - Not used for a deletion, money, a package, a merge or anything that relaxes security, privacy or safety. Brief: data/mvp/t056-names-few-fix2-brief.md, the same builder (Sonnet at medium).
 
 Note (2026-12-29, 07:13 EST, orchestrator): T-056. Sign-in waiting line, fix pass 1: head f078256271dedf2379296ab5971b0fa38cae688d; with one person holding 16, 40 or 100 requests every newcomer was served (before: 2 of 6, 0 of 4, 0 of 4), and in one flood window of 30 s at 3,000 a second a known person was refused 0 of 299 times; round 2 has started. J3 at 5796c1b267aafa4c14940eb01e24e4f6dded9045: the orchestrator's full run passed 4,101 tests with 10 skipped, typecheck and lint clean. names-few, narrow pass of D-621: head 131b8f03da3a09a56dfa59078c231372b898ac87, the closing look has started.
+
+Correction (2026-12-29, 07:12 EST, orchestrator): the note just above is stamped 07:13; it was written at about 07:09. Its content stands.
