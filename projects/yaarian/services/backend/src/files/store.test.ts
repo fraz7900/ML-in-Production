@@ -410,27 +410,28 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
 
   it("judges the 72 hours when it has the row, not before it waited for it", async () => {
     const id = await filled((await people()).me, 5), held = gate(), go = gate();
-    await suite.pool.query("UPDATE files SET taken_down_at = clock_timestamp() - interval '71 hours 59 minutes 58 seconds'");
-    const ask = async (sql: string) => (await suite.pool.query<{ yes: boolean }>(sql)).rows[0]!.yes;
+    await suite.pool.query("UPDATE files SET taken_down_at = clock_timestamp() - interval '71 hours 59 minutes 56 seconds'");
+    const ask = async (sql: string, ...v: number[]) => (await suite.pool.query<{ yes: boolean }>(sql, v)).rows[0]!.yes;
+    let holder = 0, undo = 0; const pid = (db: PoolClient) => (db as unknown as { processID: number }).processID;
     const holding = transact(suite.pool, async (db) => {
-      await db.query("SELECT 1 FROM files FOR UPDATE");
+      holder = pid(db); await db.query("SELECT 1 FROM files FOR UPDATE");
       held.open();
       await go.opened;
     });
     await held.opened;
-    const restored = marked(id, { change: "restore" });
+    const restored = transact(suite.pool, (db) => (undo = pid(db), mark(db, id, { change: "restore" })));
     try {
-      await expect.poll(() => ask("SELECT count(*) > 0 AS yes FROM pg_stat_activity WHERE pg_blocking_pids(pid) <> '{}'"))
+      await expect.poll(() => ask("SELECT $1::int = ANY(pg_blocking_pids($2)) AS yes", holder, undo), { timeout: 3_500 })
         .toBe(true);
       const due = "SELECT taken_down_at <= clock_timestamp() - interval '72 hours' AS yes FROM files";
-      expect(await ask(due)).toBe(false); // it waits while its time is not over
-      await expect.poll(() => ask(due), { timeout: 4_000 }).toBe(true);
+      expect(await ask(due)).toBe(false);
+      await expect.poll(() => ask(due), { timeout: 5_000 }).toBe(true);
     } finally {
       go.open();
       await holding;
     }
-    expect(await restored).toBe("gone");
-  });
+    expect([await restored, await ask("SELECT taken_down_at IS NOT NULL AS yes FROM files")]).toEqual(["gone", true]);
+  }, 20_000);
 
   it("gives a save whose key is there when the sums are made that file's id, at any limit", async () => {
     const p = await people(), id = await save(p);
