@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "c6f7b337c8375be51db11d0be1e71750b555b710",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "96ab681c-1fb6-457a-829c-895cf73797d3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T10:49:13.451260+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2190",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 344,
+      "title": "A DO that raises after internal commits evades the watcher",
+      "evidence": "[ordinary mistake] A DO on a held connection that commits twice and then divides by zero, and a CALL that does the same: s7-cases green on the test files of 87863a844, five stories red on the new ones, each with 'the watcher cannot follow: an error outside a transaction, which can hide a commit'. Direct trials: also seen as the first statement of a new connection and with a value list. Inside a transaction a DO, a CALL, a DO that swallows the refused COMMIT, and a DO after COMMIT AND CHAIN committed nothing (invalid transaction termination).",
+      "test": "faults.config.mjs doHeld, callRaise (old.log, new.log); unit.test.ts 'the watcher' (unit-new.txt, unit-old.txt)",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-052-2200",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 330,
+      "title": "sentIn is the state when a statement is handed over, not when it runs: a DO sent together with a COMMIT that is refused hides its commits",
+      "evidence": "[ordinary mistake] BEGIN; two rows that break a deferred rule; then COMMIT and the DO handed to one client without waiting. The COMMIT is refused, no completion tag arrives, sentIn of the DO is T, the DO runs idle: 7 and 0 were committed and the watcher only looked, no stop. With a COMMIT that succeeds, or a ROLLBACK, it does stop. MINOR: it needs three things together that the job does nowhere (a DO, two statements at once on one client, a refused COMMIT). The same at 87863a844.",
+      "test": "unit.test.ts, trial 'at once: a COMMIT that is refused, and the DO' (unit-new.txt)",
+      "decision": "Does not gate. When the file is next open: stop when a statement is sent while another of the same client is under way; it closes F-T-052-2192 with a true word too."
+    }
+  ]
+}

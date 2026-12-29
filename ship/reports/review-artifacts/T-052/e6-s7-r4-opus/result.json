@@ -1,0 +1,119 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "c6f7b337c8375be51db11d0be1e71750b555b710",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "PASS",
+      "summary": "F-T-052-2190 is repaired. One MINOR rest: a refused COMMIT and a committing DO sent at once on one client.",
+      "findings": [
+        {
+          "id": "F-T-052-2190",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 344,
+          "title": "A DO that raises after internal commits evades the watcher",
+          "evidence": "[ordinary mistake] A DO on a held connection that commits twice and then divides by zero, and a CALL that does the same: s7-cases green on the test files of 87863a844, five stories red on the new ones, each with 'the watcher cannot follow: an error outside a transaction, which can hide a commit'. Direct trials: also seen as the first statement of a new connection and with a value list. Inside a transaction a DO, a CALL, a DO that swallows the refused COMMIT, and a DO after COMMIT AND CHAIN committed nothing (invalid transaction termination).",
+          "test": "faults.config.mjs doHeld, callRaise (old.log, new.log); unit.test.ts 'the watcher' (unit-new.txt, unit-old.txt)",
+          "decision": "Closed."
+        },
+        {
+          "id": "F-T-052-2200",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 330,
+          "title": "sentIn is the state when a statement is handed over, not when it runs: a DO sent together with a COMMIT that is refused hides its commits",
+          "evidence": "[ordinary mistake] BEGIN; two rows that break a deferred rule; then COMMIT and the DO handed to one client without waiting. The COMMIT is refused, no completion tag arrives, sentIn of the DO is T, the DO runs idle: 7 and 0 were committed and the watcher only looked, no stop. With a COMMIT that succeeds, or a ROLLBACK, it does stop. MINOR: it needs three things together that the job does nowhere (a DO, two statements at once on one client, a refused COMMIT). The same at 87863a844.",
+          "test": "unit.test.ts, trial 'at once: a COMMIT that is refused, and the DO' (unit-new.txt)",
+          "decision": "Does not gate. When the file is next open: stop when a statement is sent while another of the same client is under way; it closes F-T-052-2192 with a true word too."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "d1850bd4b3b8301950634f2251be2e312d004cf0",
+      "base": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+      "verdict": "PASS",
+      "summary": "F-T-052-2191 and 2165 are repaired. One MINOR: the clock no longer shows that the time is moved in replica mode. Base is the S7a head before this repair, as in the round before; the S7a head now is c6f7b337c.",
+      "findings": [
+        {
+          "id": "F-T-052-2191",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+          "line": 34,
+          "title": "The journal sleeps in replica mode",
+          "evidence": "[ordinary mistake] pg_trigger: s7_rows and s7_all are 'A' on all 33 tables ('O' before). Written and put back inside one replica transaction: during go-on (12 rows twice) and during a probe (a consent row in and out), both green on the old files, red on the new with 'more than the line changed, or the line went back' and 'something new between two after their end: PUT .../call-consent'. TRUNCATE in replica mode is written down. After a good and after a failed move no connection of the test's pool keeps s7.moving on, and the app's pool never has it. A write of the app beside a move is red ('moving the time wrote into the journal'), a write of the move itself to something that is no time is red ('moving time changed something that is not a time').",
+          "test": "faults.config.mjs replicaGoOn, replicaConsent, clockNeighbour, moveWrites (old.log, new.log); unit.test.ts 'the journal'",
+          "decision": "Closed."
+        },
+        {
+          "id": "F-T-052-2165",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+          "line": 42,
+          "title": "go-on accepts backward commits inside one millisecond",
+          "evidence": "[ordinary mistake] The line as it stands, one microsecond back before go-on: green on the old files, red on the new with 'more than the line changed, or the line went back'. Forward and 3 microseconds back in one transaction: red on the new. Direct trials: unchanged writes nothing down; 1 us and 501 us back false; empty, INSERT, DELETE, TRUNCATE null and so refused; two writes in one transaction judged one by one; the session's time zone does not matter. A line set to 'infinity' now counts as onward (Date.parse gave NaN before), but coming back is refused and staying there fails the check of s7-model.test.ts:164. test-s7-model.ts:162 is strict on whole milliseconds, so a step back can never pass there (by reading).",
+          "test": "faults.config.mjs microPlain (old.log, new.log), microPair (new.log only); unit.test.ts LINE",
+          "decision": "Closed."
+        },
+        {
+          "id": "F-T-052-2201",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+          "line": 21,
+          "title": "The clock no longer shows that the time is moved in replica mode",
+          "evidence": "[missing context] Before, the empty journal after a move proved replica mode. Now the exemption asks for s7.moving only. With the replica line taken out of move: all 8 fixed stories red on the old files ('moving the time wrote into the journal'), all 8 green on the new. Then the app's own triggers run in the move; by reading migration 042, set_account_barred_at puts barred_at of a suspended account back, so its time would stand still unseen. MINOR: it needs a change of the test's own move, the line is there today, and seed 1 of s7-model still fails then, by a crash ('preserved report retention cannot be reduced'). No wrong job passes because of it today.",
+          "test": "faults.config.mjs moveNoReplica (old.log, new.log, replica.log), exemptBoth, exemptBothFault (replica.log)",
+          "decision": "Does not gate. One line when the file is next open: exempt only if session_replication_role is 'replica' as well. Tried: the stories stay green (8 of 8) and the fault is red again (8 of 8) with the old message."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "7b76b31d35bedd229ec32ef1ccc442950cc9254f",
+      "base": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+      "verdict": "PASS",
+      "summary": "No line of its own changed. On the repaired files the model test is green and still red for goBack and undone, each with its own message. Base is the S7b head before this repair; the S7b head now is d1850bd4b.",
+      "findings": []
+    },
+    {
+      "slice": "S7d",
+      "head": "5a2a14b6f117b76dee2c20c58de3c2c0a263da79",
+      "base": "89982d7cc1e809a87c2059061a40fb07c6d9171c",
+      "verdict": "PASS",
+      "summary": "No line of its own changed. Green on the repaired files, and red for a changed bio; that fault takes the whole bio away, so the content check found it, not the comparison of the two worlds. Base is the S7c head before this repair; the S7c head now is 7b76b31d3.",
+      "findings": []
+    },
+    {
+      "slice": "S7e",
+      "head": "f6ddaec046fe1002442951395773ca0adb1993f9",
+      "base": "93841f2a0cb1f68fb0ae5f0f4e33cbe94301a029",
+      "verdict": "PASS",
+      "summary": "F-T-052-2194 is repaired. The earlier faults chain, profileLate, latestEnd and usedClosedDeclined are still red, each with its own message. Base is the S7d head before this repair; the S7d head now is 5a2a14b6f.",
+      "findings": [
+        {
+          "id": "F-T-052-2194",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+          "line": 97,
+          "title": "The declined-only story does not show that a request was declined",
+          "evidence": "[ordinary mistake] The request cancelled in place of declined, under a job that gets the mark wrong: green on the old file, red on the new with 'a request made and declined: expected 'cancelled' to be 'declined''.",
+          "test": "faults.config.mjs cancelled (old.log, new.log)",
+          "decision": "Closed."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d1850bd4b3b8301950634f2251be2e312d004cf0",
+  "base": "c6f7b337c8375be51db11d0be1e71750b555b710",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "96ab681c-1fb6-457a-829c-895cf73797d3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T10:49:13.569416+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2191",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+      "line": 34,
+      "title": "The journal sleeps in replica mode",
+      "evidence": "[ordinary mistake] pg_trigger: s7_rows and s7_all are 'A' on all 33 tables ('O' before). Written and put back inside one replica transaction: during go-on (12 rows twice) and during a probe (a consent row in and out), both green on the old files, red on the new with 'more than the line changed, or the line went back' and 'something new between two after their end: PUT .../call-consent'. TRUNCATE in replica mode is written down. After a good and after a failed move no connection of the test's pool keeps s7.moving on, and the app's pool never has it. A write of the app beside a move is red ('moving the time wrote into the journal'), a write of the move itself to something that is no time is red ('moving time changed something that is not a time').",
+      "test": "faults.config.mjs replicaGoOn, replicaConsent, clockNeighbour, moveWrites (old.log, new.log); unit.test.ts 'the journal'",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-052-2165",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+      "line": 42,
+      "title": "go-on accepts backward commits inside one millisecond",
+      "evidence": "[ordinary mistake] The line as it stands, one microsecond back before go-on: green on the old files, red on the new with 'more than the line changed, or the line went back'. Forward and 3 microseconds back in one transaction: red on the new. Direct trials: unchanged writes nothing down; 1 us and 501 us back false; empty, INSERT, DELETE, TRUNCATE null and so refused; two writes in one transaction judged one by one; the session's time zone does not matter. A line set to 'infinity' now counts as onward (Date.parse gave NaN before), but coming back is refused and staying there fails the check of s7-model.test.ts:164. test-s7-model.ts:162 is strict on whole milliseconds, so a step back can never pass there (by reading).",
+      "test": "faults.config.mjs microPlain (old.log, new.log), microPair (new.log only); unit.test.ts LINE",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-052-2201",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+      "line": 21,
+      "title": "The clock no longer shows that the time is moved in replica mode",
+      "evidence": "[missing context] Before, the empty journal after a move proved replica mode. Now the exemption asks for s7.moving only. With the replica line taken out of move: all 8 fixed stories red on the old files ('moving the time wrote into the journal'), all 8 green on the new. Then the app's own triggers run in the move; by reading migration 042, set_account_barred_at puts barred_at of a suspended account back, so its time would stand still unseen. MINOR: it needs a change of the test's own move, the line is there today, and seed 1 of s7-model still fails then, by a crash ('preserved report retention cannot be reduced'). No wrong job passes because of it today.",
+      "test": "faults.config.mjs moveNoReplica (old.log, new.log, replica.log), exemptBoth, exemptBothFault (replica.log)",
+      "decision": "Does not gate. One line when the file is next open: exempt only if session_replication_role is 'replica' as well. Tried: the stories stay green (8 of 8) and the fault is red again (8 of 8) with the old message."
+    }
+  ]
+}

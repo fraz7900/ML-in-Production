@@ -1,0 +1,289 @@
+WATCHER: {
+ "first statement of a new connection: DO that commits and raises": {
+  "saw": [
+   "BLIND an error outside a transaction, which can hide a commit",
+   "look"
+  ],
+  "errors": [
+   "after two"
+  ],
+  "committed": [
+   7,
+   0
+  ]
+ },
+ "CALL that commits and raises": {
+  "saw": [
+   "BLIND an error outside a transaction, which can hide a commit",
+   "look"
+  ],
+  "errors": [
+   "call after two"
+  ],
+  "committed": [
+   7,
+   0
+  ]
+ },
+ "extended protocol: the same DO with an empty value list": {
+  "saw": [
+   "BLIND an error outside a transaction, which can hide a commit",
+   "look"
+  ],
+  "errors": [
+   "after two"
+  ],
+  "committed": [
+   7,
+   0
+  ]
+ },
+ "inside a transaction: the DO": {
+  "saw": [
+   "look"
+  ],
+  "errors": [
+   "invalid transaction termination"
+  ],
+  "committed": []
+ },
+ "inside a transaction: the CALL": {
+  "saw": [
+   "look"
+  ],
+  "errors": [
+   "invalid transaction termination"
+  ],
+  "committed": []
+ },
+ "inside a transaction: DO with an own handler for the refused COMMIT": {
+  "saw": [
+   "look"
+  ],
+  "errors": [
+   "x"
+  ],
+  "committed": []
+ },
+ "after COMMIT AND CHAIN: the DO": {
+  "saw": [
+   "look",
+   "look"
+  ],
+  "errors": [
+   "invalid transaction termination"
+  ],
+  "committed": []
+ },
+ "in a failed transaction: the DO": {
+  "saw": [
+   "look"
+  ],
+  "errors": [
+   "division by zero",
+   "current transaction is aborted, commands ignored until end of transaction block"
+  ],
+  "committed": []
+ },
+ "multi: ROLLBACK, then the DO, in one text": {
+  "saw": [
+   "BLIND an error after a statement of the same query",
+   "look"
+  ],
+  "errors": [
+   "invalid transaction termination"
+  ],
+  "committed": []
+ },
+ "COMMIT refused by a deferred rule, alone": {
+  "saw": [
+   "look",
+   "look"
+  ],
+  "errors": [
+   "duplicate key value violates unique constraint \"late_n_key\""
+  ],
+  "committed": []
+ },
+ "at once: COMMIT and the DO": {
+  "saw": [
+   "look",
+   "BLIND an error after a statement of the same query",
+   "look"
+  ],
+  "errors": [
+   "after two"
+  ],
+  "committed": [
+   3,
+   7,
+   0
+  ]
+ },
+ "at once: ROLLBACK and the DO": {
+  "saw": [
+   "look",
+   "BLIND an error after a statement of the same query",
+   "look"
+  ],
+  "errors": [
+   "after two"
+  ],
+  "committed": [
+   7,
+   0
+  ]
+ },
+ "at once: a COMMIT that is refused, and the DO": {
+  "saw": [
+   "look",
+   "look",
+   "look"
+  ],
+  "errors": [
+   "duplicate key value violates unique constraint \"late_n_key\"",
+   "after two"
+  ],
+  "committed": [
+   7,
+   0
+  ]
+ },
+ "at once: BEGIN and an ordinary refused statement": {
+  "saw": [
+   "BLIND an error after a statement of the same query",
+   "look"
+  ],
+  "errors": [
+   "division by zero"
+  ],
+  "committed": []
+ },
+ "idle: an ordinary refused UPDATE": {
+  "saw": [
+   "BLIND an error outside a transaction, which can hide a commit",
+   "look"
+  ],
+  "errors": [
+   "division by zero"
+  ],
+  "committed": []
+ },
+ "transaction: an ordinary refused UPDATE, rolled back": {
+  "saw": [
+   "look",
+   "look"
+  ],
+  "errors": [
+   "division by zero"
+  ],
+  "committed": []
+ },
+ "transaction: refused to a savepoint, then committed": {
+  "saw": [
+   "look",
+   "look"
+  ],
+  "errors": [
+   "division by zero"
+  ],
+  "committed": [
+   5
+  ]
+ }
+}
+TRIGGERS: {
+ "kinds": [
+  {
+   "tgname": "s7_all",
+   "tgenabled": "A",
+   "n": 33
+  },
+  {
+   "tgname": "s7_rows",
+   "tgenabled": "A",
+   "n": 33
+  }
+ ],
+ "tables": 33
+}
+SETTING: {
+ "good": [
+  {
+   "moving": "",
+   "role": "origin"
+  },
+  {
+   "moving": null,
+   "role": "origin"
+  }
+ ],
+ "failed": "interval out of range",
+ "afterFailed": [
+  {
+   "moving": "",
+   "role": "origin"
+  },
+  {
+   "moving": "",
+   "role": "origin"
+  }
+ ],
+ "app": [
+  {
+   "moving": null,
+   "role": "origin"
+  },
+  {
+   "moving": null,
+   "role": "origin"
+  }
+ ],
+ "journalOfMoves": 0
+}
+LINE: {
+ "unchanged": [],
+ "1 us on": [
+  "UPDATE true"
+ ],
+ "1 us back, same millisecond": [
+  "UPDATE false"
+ ],
+ "501 us back, over the millisecond": [
+  "UPDATE false"
+ ],
+ "on and back in one transaction": [
+  "UPDATE true",
+  "UPDATE false"
+ ],
+ "DELETE and INSERT": [
+  "DELETE null",
+  "INSERT null"
+ ],
+ "TRUNCATE and INSERT": [
+  "TRUNCATE null",
+  "INSERT null"
+ ],
+ "infinity and back": [
+  "UPDATE true",
+  "UPDATE false"
+ ],
+ "-infinity": [
+  "UPDATE false"
+ ],
+ "another time zone, 1 us back": [
+  "UPDATE false"
+ ],
+ "another time zone, on": [
+  "UPDATE true"
+ ],
+ "emptied": [
+  "UPDATE null"
+ ],
+ "in replica mode, 1 us back": [
+  "UPDATE false"
+ ],
+ "TRUNCATE in replica mode": [
+  "TRUNCATE null"
+ ]
+}

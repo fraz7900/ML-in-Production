@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "f6ddaec046fe1002442951395773ca0adb1993f9",
+  "base": "5a2a14b6f117b76dee2c20c58de3c2c0a263da79",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "96ab681c-1fb6-457a-829c-895cf73797d3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts"
+  ],
+  "written_at": "2026-12-29T10:49:13.869484+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2194",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 97,
+      "title": "The declined-only story does not show that a request was declined",
+      "evidence": "[ordinary mistake] The request cancelled in place of declined, under a job that gets the mark wrong: green on the old file, red on the new with 'a request made and declined: expected 'cancelled' to be 'declined''.",
+      "test": "faults.config.mjs cancelled (old.log, new.log)",
+      "decision": "Closed."
+    }
+  ]
+}
