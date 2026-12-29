@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "131b8f03da3a09a56dfa59078c231372b898ac87",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b2f8681a-3bc2-4106-8391-8fa049a9031d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T12:16:40.435997+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-775",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 98,
+      "title": "Expiry observed when admitting a retry can be forgotten before dispatch",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-770",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 529,
+      "title": "A retry sent last escaped the queue-order test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
