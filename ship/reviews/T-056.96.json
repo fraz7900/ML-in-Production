@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "4a46a2707b799471a6394510edcd3fbbc0f29f50",
+  "base": "75a45038d19d03628591151d97e42e775076e737",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2551e27-1cf9-44ea-9429-0524aeca1644"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/session-gone.test.ts"
+  ],
+  "written_at": "2026-12-29T11:41:46.285387+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-731",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 147,
+      "title": "A phone that sent even one byte after its upgrade and then leaves is still looked up",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-733",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/session-gone.test.ts",
+      "line": 184,
+      "title": "No test notices when the `bytesWritten` condition is taken out",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}

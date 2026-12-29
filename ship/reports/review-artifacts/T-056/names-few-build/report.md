@@ -31,7 +31,25 @@ The diff adds 168 lines, over the brief's "about 150"; most of it is tests.
 | a late answer frees a place twice | 1 |
 | `close()` leaves the waiting ids | 1 |
 
-## Left open
+## Fix pass 1 (from `85e1ea9b5`; head `2ad50d7c60a9393b996846f380210ff126c4e945`)
+- F-T-056-760: a read on its way holds its place until the wall clock OR the elapsed clock (`performance.now()`, a
+  constructor parameter) says 60 s passed; a negative difference never counts. The same rule decides a re-read of an
+  unanswered id. After a passing failure nothing changed.
+- F-T-056-750: only a handle or a definite refusal takes a waiting id out of the queue. **One test expectation changed,
+  as the brief decides:** the "network failure" case of "does not send a waiting re-read after ..." is now its own test,
+  "sends a waiting re-read in its turn, once, ...".
+- F-T-056-751: tests with the clock set back 1 s and 1 h. F-T-056-761: the two Requests screen tests give each person a
+  name of their own and answer newest first. **761 is green on the unchanged code.**
+- F-T-056-752: class comment rewritten, same number of lines, shorter, no line over 120.
+- Tests first: 4 failed, 41 passed on `85e1ea9b5`'s code. After: typecheck and whole lint exit 0; all mobile tests 293 suites,
+  4276 passed, 10 todo.
+- Added lines in this pass: 86 (25 code, 61 tests), over the brief's "about 50".
+- Faults (handleBookSession + loaderStore, 56 tests), failed: negative wall time counts as passed 3; only the wall clock 3;
+  only the elapsed clock 14; passing failure drops the waiting id 1; every id gets the first name 2; no limit 12; place
+  not freed on failure 4; retry time from the asking 4; old reads count for ever 6; late answer frees twice 2; `close()`
+  leaves the waiting ids 1.
+
+## Left open (the sections above this pass describe head `85e1ea9b5`)
 - If 4 reads never answer and no screen asks again, the waiting ids stay "Someone" until a screen asks (as the brief
   rules: no timer).
 - Each re-ask after 60 s can put 4 more requests on the wire while the old ones are still open: the 4 limits what counts,
