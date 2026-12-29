@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { ChatMessage, newOpaqueId, ProfileCard } from "@yaarian/shared";
 import type { PoolConfig } from "pg";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
@@ -92,6 +92,8 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(usual.routes).not.toContain(CONSENT_V3);
     await takesNoPicture(app, usual);
     const pools = opened.length;
+    // Its pools are not the usual app's, which the test of the pools reads. Also when a request here never ends.
+    onTestFinished(() => { opened.length = pools; });
     let other: ReturnType<typeof buildApp> | undefined;
     try {
       other = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
@@ -103,9 +105,6 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
       // The first failure is the one that is shown.
       await other?.close().catch(() => {});
       throw error;
-    } finally {
-      // Its pools are not the usual app's, which the test of the pools reads.
-      opened.length = pools;
     }
     await other.close();
   }, 60_000);

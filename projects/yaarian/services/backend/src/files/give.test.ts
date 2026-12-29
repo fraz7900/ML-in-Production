@@ -9,6 +9,7 @@ import { Redis } from "ioredis";
 import type { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { Admission } from "../admission.js";
 import { buildApp, createAppPool } from "../app.js";
 import { RateLimiter } from "../limits.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -57,7 +58,15 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     await files?.end();
     await suite?.close();
   }, 20_000);
-  afterEach(() => { vi.restoreAllMocks(); });
+  // What a test that fails may leave behind: callers who have not left, and statements that are held.
+  const callers: { sent: ReturnType<typeof request>; answer: Promise<unknown> }[] = [];
+  const holds: (() => Promise<unknown>)[] = [];
+  afterEach(async () => {
+    const left = callers.splice(0);
+    for (const { sent } of left) sent.destroy();
+    await Promise.allSettled([...left.map((caller) => caller.answer), ...holds.splice(0).map((letGo) => letGo())]);
+    vi.restoreAllMocks();
+  });
 
   async function person(status = "active") {
     const id = newOpaqueId("acct"), token = `yr1_${randomBytes(32).toString("base64url")}`;
@@ -96,6 +105,7 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
       sent.on("error", reject).end();
     });
     answer.catch(() => {});
+    callers.push({ sent, answer });
     return { sent, answer };
   }
   const ask = (who: Person | undefined, id: string) => open(who, id).answer;
@@ -108,15 +118,45 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     const real = files.query.bind(files) as (...args: unknown[]) => Promise<unknown>;
     const go = gate(), each: (() => void)[] = [];
     const held = { asked: 0, go: go.open, one: () => each.shift()!() };
-    vi.spyOn(files, "query").mockImplementation((async (...args: unknown[]) => {
+    const runs: Promise<unknown>[] = [];
+    const statement = async (...args: unknown[]) => {
       const result = when === "after" ? await real(...args) : undefined;
       const own = gate();
       each.push(own.open);
       ++held.asked;
       await Promise.race([go.opened, own.opened]);
       return when === "after" ? result : real(...args);
+    };
+    vi.spyOn(files, "query").mockImplementation(((...args: unknown[]) => {
+      const run = statement(...args);
+      runs.push(run);
+      return run;
     }) as never);
+    holds.push(() => { go.open(); return Promise.allSettled(runs); });
     return held;
+  }
+  // The questions at the server's queue: whether each still waits, and whether its asker's own place is back.
+  function queue(who: Person) {
+    const real = Admission.prototype.acquire;
+    const waiting: { waits: boolean; own: { back: boolean } }[] = [];
+    let own = { back: false };
+    vi.spyOn(Admission.prototype, "acquire").mockImplementation(function (this: Admission, account, signal, deadline) {
+      const place = real.call(this, account, signal, deadline);
+      if (account === who.id) {
+        // The sign-in takes one of its own first; the last one before the server's is the person's for a file.
+        const seen: { back: boolean } = { back: false };
+        own = seen;
+        return place.then((release) => () => { seen.back = true; release(); });
+      }
+      if (account === "server") {
+        const entry = { waits: true, own };
+        waiting.push(entry);
+        const ended = () => { entry.waits = false; };
+        void place.then(ended, ended);
+      }
+      return place;
+    });
+    return waiting;
   }
   const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
   const questions = (asks: [Person, string][]) =>
@@ -129,9 +169,10 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     return socket;
   }
   // The answer of `discovery` never comes, so nothing behind it on its connection can go out.
-  function stuckDiscovery() {
+  function stuckDiscovery(seen: (limit: string) => void = () => {}) {
     const stuck = gate(), check = RateLimiter.prototype.check;
     vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, name, subject) {
+      seen(name);
       if (name === "discovery") await stuck.opened;
       return check.call(this, name, subject);
     });
@@ -200,7 +241,8 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
     const me = await person();
     const key = `${suite.redisPrefix}:limit:fileQuestions:${createHash("sha256").update(me.id).digest("hex")}`;
     const missing = shown(await ask(me, newOpaqueId("fil")));
-    const wrong = ["x".repeat(100), "x".repeat(101), "x".repeat(300), `${newOpaqueId("fil")}/x`, ""];
+    const wrong = ["x".repeat(100), "x".repeat(101), "x".repeat(300), `${newOpaqueId("fil")}/x`, "",
+      `${await file(me)}/x`]; // behind the id of a file that this person may see
     for (const [i, id] of wrong.entries()) {
       expect(shown(await ask(me, id)), id).toEqual(missing);
       expect(await redis.get(key), id).toBe(String(i + 2));
@@ -424,11 +466,15 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
 
   it("gives a person's own place back at once when, the server being full, their wait ends or they leave", async () => {
     const { held, sixteen, ninth, id } = await fullServer();
+    const waiting = queue(ninth);
+    // Both ends are seen while the 16 are still held.
     expect(await status(ninth, id)).toBe(503);
+    expect(waiting).toEqual([{ waits: false, own: { back: true } }]);
     const leaver = open(ninth, id);
-    await pause();
+    await expect.poll(() => waiting.length).toBe(2);
+    expect(waiting[1]).toEqual({ waits: true, own: { back: false } });
     leaver.sent.destroy();
-    await pause();
+    await expect.poll(() => waiting[1], { timeout: 500 }).toEqual({ waits: false, own: { back: true } });
     held.go();
     await Promise.all(sixteen);
     await pause();
@@ -456,15 +502,15 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   });
 
   it("gives no file and keeps no place when Redis is away at either limit", async () => {
-    const me = await person(), id = await file(me);
+    const [me, stranger] = [await person(), await person()], id = await file(me, [me, stranger]);
     const real = Redis.prototype.eval as (...args: unknown[]) => Promise<unknown>;
-    for (const limit of ["fileQuestions", "filesFriend"]) {
+    for (const [limit, who] of [["fileQuestions", me], ["filesFriend", me], ["filesStranger", stranger]] as const) {
       const away = vi.spyOn(Redis.prototype, "eval").mockImplementation((function (this: Redis, ...args: unknown[]) {
         return String(args[2]).includes(`:${limit}:`) ? Promise.reject(new Error("away")) : real.apply(this, args);
       }) as never);
-      expect(shown(await ask(me, id)), limit).toMatchObject({ status: 503, body: '{"error":"internal"}' });
+      expect(shown(await ask(who, id)), limit).toMatchObject({ status: 503, body: '{"error":"internal"}' });
       away.mockRestore();
-      await bothPlacesFree(me, id);
+      await bothPlacesFree(who, id);
     }
   });
 
@@ -540,18 +586,26 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
 
   it("gives an answer 3 s and the time of its size at 20 kB/s, from when its statement has settled", async () => {
     const [me, other] = [await person(), await person()], id = await file(me, [me], randomBytes(41_000)); // 5.05 s
-    const stuck = stuckDiscovery(), connected = nextConnection(), held = hold();
+    let timedAtLimit: boolean | undefined;
+    const stuck = stuckDiscovery((limit) => { if (limit === "filesFriend") timedAtLimit = timed(); });
+    const connected = nextConnection(), held = hold();
     const timers = vi.spyOn(globalThis, "setTimeout");
+    const timed = () => timers.mock.calls.some((call) => call[1] === 5_050);
     const socket = deaf([other, "discovery"], [me, `files/${id}`]);
     try {
       const server = await connected;
+      // The time of the cut is taken where it happens; the poll below only watches that it does.
+      let closed = 0;
+      server.prependOnceListener("close", () => { closed = performance.now(); });
       await expect.poll(() => held.asked).toBe(1);
       await pause(); // the statement's time is not taken from the answer's
-      const began = Date.now();
+      expect(timed()).toBe(false);
+      const began = performance.now();
       held.go();
-      await expect.poll(() => server.destroyed, { timeout: 9_000 }).toBe(true);
-      const took = Date.now() - began;
-      expect(timers.mock.calls.map((call) => call[1])).toContain(5_050);
+      await expect.poll(() => closed, { timeout: 9_000 }).toBeGreaterThan(0);
+      const took = closed - began;
+      // The answer's time runs already when the second limit is asked.
+      expect(timedAtLimit).toBe(true);
       expect(took).toBeGreaterThan(4_500);
       expect(took).toBeLessThan(6_500);
     } finally {
