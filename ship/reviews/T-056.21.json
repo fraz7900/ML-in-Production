@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "c0fa4199f5788d055be71587fb27b71dcc00fdee",
+  "base": "a3d7a0135d572a4fcb8d1831d74fc0d62236746d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d207a19b-cc0c-4471-a0b7-4fd4dba606c7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-29T00:01:04.666881+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-365",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/small-clean-files.test.ts",
+      "line": 309,
+      "title": "A one-second poll assumes fast cleanup of the disconnected transaction",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
