@@ -7756,3 +7756,8 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 ## Question 85 (2026-12-28, PENDING; sent to the operator session)
 - Question: may S6b2a2 have one more small correction after its narrow pass?
 - Options: a) one last correction, limited to these sentences of the guide and the small remarks 2042, 2071, 2072 (no product code), then a fresh Opus and a fresh Astra on the difference and one more full run (recommended); b) count it as MINOR and correct it later, which leaves the newest review at FAIL, so the merge would need the user's own yes; c) take the sentence out and say nothing about how much a turn does.
+
+## D-606 (2026-12-28, after 19:37 EST): question 85 = a, one last small correction of S6b2a2
+
+- Answered by the operator session, not by the user in person: "From the operator, question 85: a. I am answering under the user's standing instruction of 2026-12-27 [...] This is my recommendation, not new words from the user. Scope as you wrote it: only the guide sentences and remarks 2042, 2071 and 2072, no product code, then a fresh Opus and a fresh Astra and your full run. If a BLOCKER or MAJOR is still open after that, bring it back as a new numbered question rather than another pass." The standing instruction is D-593. This is the fifth answer of the batch.
+- Changes: F-T-052-2070 (with 2060), 2042 and 2071 are corrected in S6b2a2, the same sentence and 2072 in S6b2b, by the builder of S6b2 (Sonnet 5.6, medium). F-T-052-2061 stays for a later slice. Both parts get new heads, so both need both reviews of the difference again.

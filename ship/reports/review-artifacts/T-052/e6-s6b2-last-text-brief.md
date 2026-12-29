@@ -1,6 +1,6 @@
-# Last correction of S6b2 (question 85), after the narrow pass: the guide and two tests
+# Last correction of S6b2 (question 85, D-606), after the narrow pass: the guide and two tests
 
-**Do not start before the orchestrator says go.** No product code changes: `git diff` over `src` may show `report.test.ts` only.
+No product code changes: `git diff` over `src` may show `report.test.ts` only.
 
 | Slice | Branch | Head now | Newest reviews |
 |---|---|---|---|
@@ -19,7 +19,8 @@ Red first where there is a red: a pause of 2.3 s right after the hour is set (po
 ## In S6b2b, after merging S6b2a2 up
 4. The same sentence at its second place (README about line 506).
 5. **F-T-052-2072 (MINOR).** Step 3 of the restore: `status=erase_waits_for_clock reason=clock_ahead` comes only when step 2 said `waiting_for_clock=true`; with a younger backup the ordinary counts come. Say so in the sentence.
-6. **F-T-052-2061 (MINOR).** Where the guide offers the staff command for keeping a report: it shows open reports only, so one that was closed before the backup has to be secured by a copy.
+
+Nothing else: the answer to question 85 (D-606) covers these points only. F-T-052-2061 waits for a later slice.
 
 ## Then
 - Merge S6b2b up through the S7 stack (`agent/T-052-s7a-model`, `-s7b-world`, `-s7c-test`, `-s7-worlds`) **only when the orchestrator says so**: S7 is in review.
