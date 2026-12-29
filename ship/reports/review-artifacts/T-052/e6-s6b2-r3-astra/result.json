@@ -4,17 +4,127 @@
       "slice": "S6b2a2",
       "head": "c81e1dad3c8651953a1650fff163722338a6f5f9",
       "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
-      "verdict": "INCONCLUSIVE",
-      "summary": "36/36 baseline tests passed at c81e1dad. 2045 fixed by qualification and single-line response assertions. Probes pending.",
-      "findings": []
+      "verdict": "FAIL",
+      "summary": "36/36 at c81e1dad. The preview now describes a backlog. F-T-052-2070 gates because the new per-turn limit is false. 2042 still fails on a slow start between setup and sampling. Marked probes ran at fc9b9c7d with the same report, tests, queue and step logic. The loop differs only in comments and stop checks during trouble queries.",
+      "findings": [
+        {
+          "id": "F-T-052-2041",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "Preview totals describe the full eligible backlog",
+          "evidence": "[ordinary mistake] The guide and report.ts now distinguish all due work at the projected line from one tick. The 501-request test passed at both heads through go-on, the first residual and bounded drain. Capping the preview at 500 failed 500 vs 501. Adding one only when a single request remained failed 2 vs 1. See 2070 for the new limit sentence.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/a.log, b.log, probes.mjs cap and singleRemainder in probes.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2070",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "The new per-turn limit understates how much one tick can erase",
+          "evidence": "[ordinary mistake] S6b2 operator guide point 3 and narrow point 1. The new 500-of-a-kind promise also appears at README:506 on the upper head. After go-on, one default all tick erased all 601 messages, 601 calls and 601 consent operations for one pair in 927 ms. The preview listed 605 consent rows and none remained. loop.ts and all-queues.ts limit each list to 500 candidates. Chats, consents and calls list pairs and can take multiple batches per pair. Requests, profiles, bare friendships and account stamps each list individual items. A line lock also took a tick to 10.29 s. The shared ten-second work budget starts after checks and queue.ts allows first steps to overrun. Say the timer fires every minute, skips overlaps, and limits candidates rather than rows. Keep the totals and remove the per-kind deletion ceiling.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/bounds.ts, probes.mjs bounds and probes.log lines 40-81",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2042",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "not-fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 404,
+          "title": "The test can still misclassify a late report as early",
+          "evidence": "[ordinary mistake] A 2300 ms delay just before start correctly retried both tests. The same delay just after set(ahead) left correct product code red in both. The second query computes first from a later clock, so early=true despite check returning [1,0] and dry-run [1,1,1,1]. Return the actual thresholds from the UPDATEs or fix a single database timestamp before seeding. Persistent moving-clock faults still failed both assertions.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/probes.mjs gap, retry, movingCheck, movingDry and probes.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2071",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 429,
+          "title": "A late lock observation can discard an inconsistent preview",
+          "evidence": "[ordinary mistake] With a delayed observer and clock_timestamp only for the first preview's calls, one seeded pair gave zero chats, messages and consent pairs but one call. The helper discarded that result and passed on retry. Check invariants that must hold on either side of the boundary on every attempt. Use the actual waiting statement start to decide whether the absolute early counts apply.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/probes.mjs slowObserver and probes.log lines 270-315",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2043",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+          "line": 526,
+          "title": "Test 750 now checks the chat line",
+          "evidence": "[ordinary mistake] Changing only check to a 39-hour cutoff caused the new first-line assertion to fail with due=1 and oldest_hours=40.0. The unchanged test passed on both clean heads.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/probes.mjs guard39 and probes.log lines 485-493, a.log and b.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2045",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "The guide limits the mode promise to counted previews",
+          "evidence": "[ordinary mistake] The two clock tests, exact missing_line response and ordinary counted output passed at both heads. A clock ahead printed now=nothing followed by after_go_on and the mode. Behind and missing-line responses consist of the status alone.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/a.log, b.log, restore.ts and probes.log",
+          "decision": null
+        }
+      ]
     },
     {
       "slice": "S6b2b",
       "head": "fc9b9c7d445d7008181e3271a36ba603330179a2",
       "base": "c81e1dad3c8651953a1650fff163722338a6f5f9",
-      "verdict": "INCONCLUSIVE",
-      "summary": "Restore and startup probes pending.",
-      "findings": []
+      "verdict": "PASS",
+      "summary": "70/70 at fc9b9c7d including the three guide readers. Typecheck and lint passed. Simulated restore in development with compiled commands and an unmodified server passed. 2070 belongs to the lower slice and is inherited here. Both assigned database names absent after cleanup. Clean detached worktree.",
+      "findings": [
+        {
+          "id": "F-T-052-2040",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 444,
+          "title": "Reconcile preservation before any startup",
+          "evidence": "[ordinary mistake] With no server, restored an expired report's lost mark via the real staff terminal, ran ANALYZE, check, dry-run, compared clocks, ran go-on preview and --yes, then dry-run. A 96h line showed a 48h move, due=0 late=1 and a forecast of one chat. Both reports, the message, consent and era 1 survived offline. The compiled off server raised the era to 19, cleared consent and deleted only the ordinary report. The kept report and message remained. app.ts and the called jobs match the cleanup categories including work records, hashes and invitations. CLI settings still validate CONSENT_ERA, only startup applies the barrier. No physical backup or deployed restore tested.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/restore.ts, probes.mjs restore and probes.log, b.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2044",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+          "line": 120,
+          "title": "The real development server proves all reached the loop",
+          "evidence": "[ordinary mistake] Forcing all to off failed the mode assertion. Refusing all failed the startup assertion. Forcing off to chats lost the message and failed the off test. The hook forwards the current plain options with tickMs=100 and prints the mode, leaving the real steps, pool, budget and shutdown intact. The separate staging and production smoke tests still pass a deployed-only rejection after readConfig as the new comment acknowledges. They prove no successful deployed start.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/probes.mjs allOff, allReject, offChats, deployedReject and probes.log, b.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2072",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 448,
+          "title": "Before the move only an ahead clock produces after_go_on",
+          "evidence": "[ordinary mistake] In the preceding step the text refers to an old backup, but step 3 omits that condition. A healthy line from a 12-hour-old backup was 60 hours old. Before any move, check showed a 12h move and waiting_for_clock=false. Dry-run exited 0 with ordinary counts. Qualify the sentence with the clock_ahead condition, which requires a line older than 72 hours. This does not compromise the stop-before-preserve instruction.",
+          "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/bounds.ts, probes.mjs bounds and probes.log lines 20-39",
+          "decision": null
+        }
+      ]
     }
   ]
 }

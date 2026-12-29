@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "fc9b9c7d445d7008181e3271a36ba603330179a2",
+  "base": "c81e1dad3c8651953a1650fff163722338a6f5f9",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "efb87823-2fa2-4908-a7c2-b08d889fbab1"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-29T00:36:12.676638+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2040",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 444,
+      "title": "Reconcile preservation before any startup",
+      "evidence": "[ordinary mistake] With no server, restored an expired report's lost mark via the real staff terminal, ran ANALYZE, check, dry-run, compared clocks, ran go-on preview and --yes, then dry-run. A 96h line showed a 48h move, due=0 late=1 and a forecast of one chat. Both reports, the message, consent and era 1 survived offline. The compiled off server raised the era to 19, cleared consent and deleted only the ordinary report. The kept report and message remained. app.ts and the called jobs match the cleanup categories including work records, hashes and invitations. CLI settings still validate CONSENT_ERA, only startup applies the barrier. No physical backup or deployed restore tested.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/restore.ts, probes.mjs restore and probes.log, b.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2044",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+      "line": 120,
+      "title": "The real development server proves all reached the loop",
+      "evidence": "[ordinary mistake] Forcing all to off failed the mode assertion. Refusing all failed the startup assertion. Forcing off to chats lost the message and failed the off test. The hook forwards the current plain options with tickMs=100 and prints the mode, leaving the real steps, pool, budget and shutdown intact. The separate staging and production smoke tests still pass a deployed-only rejection after readConfig as the new comment acknowledges. They prove no successful deployed start.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/probes.mjs allOff, allReject, offChats, deployedReject and probes.log, b.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2072",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 448,
+      "title": "Before the move only an ahead clock produces after_go_on",
+      "evidence": "[ordinary mistake] In the preceding step the text refers to an old backup, but step 3 omits that condition. A healthy line from a 12-hour-old backup was 60 hours old. Before any move, check showed a 12h move and waiting_for_clock=false. Dry-run exited 0 with ordinary counts. Qualify the sentence with the clock_ahead condition, which requires a line older than 72 hours. This does not compromise the stop-before-preserve instruction.",
+      "test": "ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/bounds.ts, probes.mjs bounds and probes.log lines 20-39",
+      "decision": null
+    }
+  ]
+}

@@ -7745,3 +7745,14 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 
 - PASS for all three heads: take 6139bee3f5dab5cbcf1c3336435ef757fd005029 = T-056.27, store 9c7ba00813d72ebd22d41e9482434972e36db7af = T-056.28 (MINOR F-T-056-370, 371), store-tests 061fef4aab3cfea3af5db7883cabd656ce83b3b0 = T-056.29 (MINOR 372). All three MINOR are about tests.
 - The two reviewers differ on F-T-056-380. Opus saw the same thing (a kind changed in place after the check still lifts the limit) and raised no finding, because the type is read-only. The Astra finding stands and is repaired in the pass of D-605; nobody waives it.
+
+### T-052 E6, S6b2 after the narrow pass: Astra (2026-12-28, logged after 19:36 EST)
+
+- S6b2a2 (c81e1dad3c8651953a1650fff163722338a6f5f9) FAIL = T-052.162. The MAJOR 2041 is repaired; a new MAJOR, F-T-052-2070: the operator's guide says that one turn of the job takes at most 500 of a kind and ten seconds. The 500 count pairs, requests and accounts, not messages and calls (measured: 601 messages and 601 calls of one pair in one turn). The sentence came from my own brief. Opus had called the same thing MINOR (2060). MINOR 2042 (still open), 2071.
+- S6b2b (fc9b9c7d445d7008181e3271a36ba603330179a2) PASS = T-052.163; MINOR 2072. With Opus's PASS (T-052.161) it has both, but it will get a new head from the slice below it.
+- Evidence: ship/reports/review-artifacts/T-052/e6-s6b2-r3-astra/.
+- The narrow pass of S6b2a2 is used (D-604), so what is open goes out as a numbered question.
+
+## Question 85 (2026-12-28, PENDING; sent to the operator session)
+- Question: may S6b2a2 have one more small correction after its narrow pass?
+- Options: a) one last correction, limited to these sentences of the guide and the small remarks 2042, 2071, 2072 (no product code), then a fresh Opus and a fresh Astra on the difference and one more full run (recommended); b) count it as MINOR and correct it later, which leaves the newest review at FAIL, so the merge would need the user's own yes; c) take the sentence out and say nothing about how much a turn does.
