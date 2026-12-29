@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "85e1ea9b58398533d82e26c3403af4798517b85b",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d9e408fb-a812-4837-8dc6-4ccc2a4b40ec"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T11:14:19.153670+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-760",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 94,
+      "title": "A small backward clock correction releases all four places early",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-761",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 228,
+      "title": "Identical fixture handles hide names assigned to the wrong rows",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
