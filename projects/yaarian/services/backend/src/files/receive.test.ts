@@ -153,14 +153,22 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
   });
 
   it("keeps 300 strangers off the connections of chat", async () => {
-    const { app, port, foreground, lines } = await server();
+    const { app, port, foreground, lines, preAuth, occupy } = await server();
+    const entered = vi.spyOn(SignInLine.prototype, "run");
     let taken = 0;
     foreground.on("acquire", () => { taken++; });
     const nobody = { id: newOpaqueId("acct"), token: `yr1_${"A".repeat(43)}` };
     const me = await person();
-    const strangers = Array.from({ length: 300 }, () => upload(port, nobody)).map(answerOf);
-    await Promise.race(strangers); // they are at the server now, so the chat request comes while they wait
+    // The sign-in's connections are held until the chat request is in the line, beside all the strangers that may wait:
+    // one that looks up and eight behind it. So the other 291 are answered first, and nine lookups come before the chat.
+    const releases = await occupy(preAuth, 2);
+    let answered = 0;
+    const strangers = Array.from({ length: 300 }, () => upload(port, nobody))
+      .map((to) => answerOf(to).finally(() => { answered++; }));
+    await expect.poll(() => answered, SIGNED).toBeGreaterThanOrEqual(291);
     const chat = app.inject({ method: "GET", url: "/v1/friendships", headers: { authorization: `Bearer ${me.token}` } });
+    await expect.poll(() => entered.mock.calls.length, SIGNED).toBe(301);
+    releases.forEach((release) => release());
     const answers = await Promise.all(strangers);
     // One unknown key holds only a few places in the sign-in line (D-614): the others get the line's 503 at once.
     const asked = answers.filter((answer) => answer === "401 unauthorized").length;
@@ -255,7 +263,7 @@ describe.skipIf(skipDbTests)("T-056 A6: the stage before the body (requires comp
     to.leave();
     await gone.opened;
     first!();
-    // The sign-in has begun: it runs to its end and gives the connection back.
+    // The sign-in had begun: once it has its connection it ends unused, with no statement sent, and gives it back.
     await expect.poll(() => [preAuth.waitingCount, preAuth.idleCount]).toEqual([0, 1]);
     await pause(200);
     second!();

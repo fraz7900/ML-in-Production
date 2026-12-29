@@ -29,6 +29,9 @@ export function markSignedIn(request: FastifyRequest, session: Session): Session
  */
 export async function secondLook(pool: Pool, request: FastifyRequest, error: unknown): Promise<unknown> {
   const { tokenHash, line } = signedIn.get(request) ?? {};
+  // Our own 403 `suspended` after the sign-in ends the key's priority too, without another read (F-T-056-845).
+  // With 403 only: under 409 the same word may be about the other person.
+  if (error instanceof HttpError && error.status === 403 && error.code === "suspended" && tokenHash) line?.forget(tokenHash);
   if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined) return error;
   try {
     const session = await lookupSession(pool, tokenHash, deadlineAfter(SECOND_LOOK_MS));
