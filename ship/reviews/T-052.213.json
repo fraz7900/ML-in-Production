@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "df9c6261-c12a-4bed-bc30-7460bdc759a8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T17:45:04.580887+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2190",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 357,
+      "title": "A DO that raises after internal commits evades the watcher (also F-T-052-2200)",
+      "evidence": "[ordinary mistake] A DO queued behind a COMMIT refused with 23503, planted in the chat step: awaited (queued), awaited by nobody with every error swallowed and the client released at once (floating), and given back and taken again by pool.query (reused). All three are green with the S7 files of f6ddaec04 and red at the top with 'a second query on a connection while the first still runs'. The word is also heard when the fault sits in the small cleaning, in s7-worlds and in the go-on command (onlyTheLine). Direct trials: the same through connect, through pool.query and during the owed look of a COMMIT; at the old head only plain looks. Healthy: 60 transactions (30 committed, 30 rolled back) with 30 pool.query calls between them and slow looks, an error then ROLLBACK, and two transactions competing for one connection give no word; a killed connection and an expired query give only 'answer is lost'. A third query sent after the first ended while the second still runs comes after the word has already been said.",
+      "test": "faults.config.mjs (queued, floating, reused, queuedClean, queuedGoOn) and unit.test.ts in data/t052-s7r5-o/",
+      "decision": "Closed. F-T-052-2192 stays as decided; it now also covers a pool.query that gets the connection of another pool.query whose look is still under way (trial 'a read by pool.query while another one's look is under way'): green before, a loud false alarm now, for overlapping queries that the job does not send."
+    },
+    {
+      "id": "F-T-052-2220",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 361,
+      "title": "After an alarm a connection can stay marked busy, so later lone queries are reported too",
+      "evidence": "[ordinary mistake] If the first query ends while the word about the second is still being awaited, the first takes the mark out, then the second puts it in and never takes it out (it is not 'first'). Trial 'left marked: the first ends during the word': the two following single queries each say the overlap word. This happens only after a true alarm, and both listeners (round, onlyTheLine) keep the first word, so the verdict stays red and the first message stays right. No healthy run is touched.",
+      "test": "unit.test.ts, trial 'left marked: the first ends during the word'",
+      "decision": "Does not gate. Possible one-line repair if the file is opened again: 'if (first) busy.add(db);'. No further round for it."
+    }
+  ]
+}

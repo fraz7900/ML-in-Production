@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "84e4d0b422e1cbf2c6422ab4d689f40295ea2a55",
+  "base": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "df9c6261-c12a-4bed-bc30-7460bdc759a8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T17:45:04.694144+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+      "line": 21,
+      "title": "The journal is silent for a moving transaction that is not in replica mode",
+      "evidence": "[ordinary mistake] move without its replica line: green with the old files, red at the top with 'moving the time wrote into the journal'. Two go-on transactions that only set s7.moving and flip 12 accounts and back: green with the old files, red at the top with 'more than the line changed' (24 writes). Direct: neither, moving only, replica only and moving with role local are each written down (row and TRUNCATE); both together are not; a real move writes nothing, and the next write on the same connection is seen.",
+      "test": "faults.config.mjs (noReplica, sayMovingBoth) and unit.test.ts 'the journal' in data/t052-s7r5-o/",
+      "decision": "Closed."
+    }
+  ]
+}

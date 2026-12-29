@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f73ac48d-0c27-4fd1-84a4-f3a8e7f3d49c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T17:42:51.191630+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2190",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 360,
+      "title": "A DO queued behind a rejected COMMIT hid its commits",
+      "evidence": "[ordinary mistake] Both heads recorded T at enqueue, SQLSTATE 23503 then P0001, and 24 committed account edits. The earlier head passed. The repaired head failed with 'the watcher cannot follow: a second query on a connection while the first still runs'. A SELECT beside a caught COMMIT failure produced that alarm in model, worlds and cases. Early release and reacquisition via client or pool, and reuse during the pool snapshot, also alarmed.",
+      "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.sh and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.config.mjs (faults.log lines 103, 1326, 1343, 1360), /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh (barriers.log lines 5-9)",
+      "decision": "Fixed by checking the real client before dispatch. No open gate."
+    },
+    {
+      "id": "F-T-052-2200",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 360,
+      "title": "A DO queued behind a rejected COMMIT hid its commits",
+      "evidence": "[ordinary mistake] Both heads recorded T at enqueue, SQLSTATE 23503 then P0001, and 24 committed account edits. The earlier head passed. The repaired head failed with 'the watcher cannot follow: a second query on a connection while the first still runs'. A SELECT beside a caught COMMIT failure produced that alarm in model, worlds and cases. Early release and reacquisition via client or pool, and reuse during the pool snapshot, also alarmed.",
+      "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.sh and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.config.mjs (faults.log lines 103, 1326, 1343, 1360), /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh (barriers.log lines 5-9)",
+      "decision": "Same fault as F-T-052-2190. Fixed by the same change."
+    },
+    {
+      "id": "F-T-052-2225",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 362,
+      "title": "After an overlap, the busy flag can clear early or remain set after both answers",
+      "evidence": "[ordinary mistake] The first call alone deletes the flag. While the second call waited for its snapshot, the first returned and the third call raised no new alarm. When the first instead returned while the second waited for blind(), the second re-added the flag and never cleared it. A later sequential call then triggered a spurious alarm. Both schedules had already raised the required first alarm. No healthy run failed and no wrong job passed as a result.",
+      "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh with /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.config.mjs and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.txt. See /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.log lines 10-11 and the failed comparison. This isolated run replaces the timed-out diagnostic in faults.log.",
+      "decision": "Non-gating. Count outstanding calls per real client in a WeakMap. Increment before awaiting the alarm, decrement in finally around both the alarm and run, and delete at zero."
+    }
+  ]
+}

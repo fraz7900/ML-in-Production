@@ -1,0 +1,94 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "PASS",
+      "summary": "F-T-052-2190 and its duplicate 2200 fixed. All three suites retain the first overlap alarm even when the job catches the SQL error. One non-gating MINOR affects later diagnostics only. Typecheck and baseline 14/14 passed.",
+      "findings": [
+        {
+          "id": "F-T-052-2190",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 360,
+          "title": "A DO queued behind a rejected COMMIT hid its commits",
+          "evidence": "[ordinary mistake] Both heads recorded T at enqueue, SQLSTATE 23503 then P0001, and 24 committed account edits. The earlier head passed. The repaired head failed with 'the watcher cannot follow: a second query on a connection while the first still runs'. A SELECT beside a caught COMMIT failure produced that alarm in model, worlds and cases. Early release and reacquisition via client or pool, and reuse during the pool snapshot, also alarmed.",
+          "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.sh and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.config.mjs (faults.log lines 103, 1326, 1343, 1360), /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh (barriers.log lines 5-9)",
+          "decision": "Fixed by checking the real client before dispatch. No open gate."
+        },
+        {
+          "id": "F-T-052-2200",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 360,
+          "title": "A DO queued behind a rejected COMMIT hid its commits",
+          "evidence": "[ordinary mistake] Both heads recorded T at enqueue, SQLSTATE 23503 then P0001, and 24 committed account edits. The earlier head passed. The repaired head failed with 'the watcher cannot follow: a second query on a connection while the first still runs'. A SELECT beside a caught COMMIT failure produced that alarm in model, worlds and cases. Early release and reacquisition via client or pool, and reuse during the pool snapshot, also alarmed.",
+          "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.sh and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.config.mjs (faults.log lines 103, 1326, 1343, 1360), /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh (barriers.log lines 5-9)",
+          "decision": "Same fault as F-T-052-2190. Fixed by the same change."
+        },
+        {
+          "id": "F-T-052-2225",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 362,
+          "title": "After an overlap, the busy flag can clear early or remain set after both answers",
+          "evidence": "[ordinary mistake] The first call alone deletes the flag. While the second call waited for its snapshot, the first returned and the third call raised no new alarm. When the first instead returned while the second waited for blind(), the second re-added the flag and never cleared it. A later sequential call then triggered a spurious alarm. Both schedules had already raised the required first alarm. No healthy run failed and no wrong job passed as a result.",
+          "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh with /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.config.mjs and /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.txt. See /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.log lines 10-11 and the failed comparison. This isolated run replaces the timed-out diagnostic in faults.log.",
+          "decision": "Non-gating. Count outstanding calls per real client in a WeakMap. Increment before awaiting the alarm, decrement in finally around both the alarm and run, and delete at zero."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "84e4d0b422e1cbf2c6422ab4d689f40295ea2a55",
+      "base": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+      "verdict": "PASS",
+      "summary": "F-T-052-2201 fixed. Only replica mode together with moving=on bypasses the journal. No new finding.",
+      "findings": [
+        {
+          "id": "F-T-052-2201",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+          "line": 21,
+          "title": "The journal exempted a clock move outside replica mode",
+          "evidence": "[missing context] Removing the replica statement passed at the previous head. At this head the same story stopped at step 3 with 'moving the time wrote into the journal' and 29 entries. The six combinations of origin, local and replica with moving on or off journalled TRUNCATE in every case except replica with moving on.",
+          "test": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/faults.sh old-noReplica and new-noReplica (faults.log line 122), /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/t052-s7r5-a/barriers.sh (barriers.log lines 12-17)",
+          "decision": "Fixed by requiring both settings. No gate."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "e98a7b24d790a7b7bcf227957f594388acb56e90",
+      "base": "84e4d0b422e1cbf2c6422ab4d689f40295ea2a55",
+      "verdict": "PASS",
+      "summary": "No independent changes since the prior verdict. Top typecheck and all 14 unmodified tests passed. Inherited changes reviewed in S7a and S7b.",
+      "findings": []
+    },
+    {
+      "slice": "S7d",
+      "head": "7bf81a7c596f69ec20f9afeafc03a264543e8c27",
+      "base": "e98a7b24d790a7b7bcf227957f594388acb56e90",
+      "verdict": "PASS",
+      "summary": "No independent changes since the prior verdict. Top typecheck and all 14 unmodified tests passed. Inherited changes reviewed in S7a and S7b.",
+      "findings": []
+    },
+    {
+      "slice": "S7e",
+      "head": "5d2ed5dfabcf5c0085f847fd5925c36cef05d502",
+      "base": "7bf81a7c596f69ec20f9afeafc03a264543e8c27",
+      "verdict": "PASS",
+      "summary": "No independent changes since the prior verdict. Top typecheck and all 14 unmodified tests passed. Inherited changes reviewed in S7a and S7b.",
+      "findings": []
+    }
+  ]
+}

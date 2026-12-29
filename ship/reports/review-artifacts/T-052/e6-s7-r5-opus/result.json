@@ -1,0 +1,82 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+      "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "verdict": "PASS",
+      "summary": "F-T-052-2190 (= 2200) is fixed: a second query on a busy connection is reported before it is sent, per real connection, the owed look included. One new MINOR about the mark after an alarm; it cannot turn a red run green. Nothing gates.",
+      "findings": [
+        {
+          "id": "F-T-052-2190",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 357,
+          "title": "A DO that raises after internal commits evades the watcher (also F-T-052-2200)",
+          "evidence": "[ordinary mistake] A DO queued behind a COMMIT refused with 23503, planted in the chat step: awaited (queued), awaited by nobody with every error swallowed and the client released at once (floating), and given back and taken again by pool.query (reused). All three are green with the S7 files of f6ddaec04 and red at the top with 'a second query on a connection while the first still runs'. The word is also heard when the fault sits in the small cleaning, in s7-worlds and in the go-on command (onlyTheLine). Direct trials: the same through connect, through pool.query and during the owed look of a COMMIT; at the old head only plain looks. Healthy: 60 transactions (30 committed, 30 rolled back) with 30 pool.query calls between them and slow looks, an error then ROLLBACK, and two transactions competing for one connection give no word; a killed connection and an expired query give only 'answer is lost'. A third query sent after the first ended while the second still runs comes after the word has already been said.",
+          "test": "faults.config.mjs (queued, floating, reused, queuedClean, queuedGoOn) and unit.test.ts in data/t052-s7r5-o/",
+          "decision": "Closed. F-T-052-2192 stays as decided; it now also covers a pool.query that gets the connection of another pool.query whose look is still under way (trial 'a read by pool.query while another one's look is under way'): green before, a loud false alarm now, for overlapping queries that the job does not send."
+        },
+        {
+          "id": "F-T-052-2220",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 361,
+          "title": "After an alarm a connection can stay marked busy, so later lone queries are reported too",
+          "evidence": "[ordinary mistake] If the first query ends while the word about the second is still being awaited, the first takes the mark out, then the second puts it in and never takes it out (it is not 'first'). Trial 'left marked: the first ends during the word': the two following single queries each say the overlap word. This happens only after a true alarm, and both listeners (round, onlyTheLine) keep the first word, so the verdict stays red and the first message stays right. No healthy run is touched.",
+          "test": "unit.test.ts, trial 'left marked: the first ends during the word'",
+          "decision": "Does not gate. Possible one-line repair if the file is opened again: 'if (first) busy.add(db);'. No further round for it."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "84e4d0b422e1cbf2c6422ab4d689f40295ea2a55",
+      "base": "e43752615ffc1411fd49c67b6994efefbe4db4e8",
+      "verdict": "PASS",
+      "summary": "F-T-052-2201 is fixed: only s7.moving together with replica mode is exempt, for rows and for TRUNCATE. Nothing gates.",
+      "findings": [
+        {
+          "id": "F-T-052-2201",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+          "line": 21,
+          "title": "The journal is silent for a moving transaction that is not in replica mode",
+          "evidence": "[ordinary mistake] move without its replica line: green with the old files, red at the top with 'moving the time wrote into the journal'. Two go-on transactions that only set s7.moving and flip 12 accounts and back: green with the old files, red at the top with 'more than the line changed' (24 writes). Direct: neither, moving only, replica only and moving with role local are each written down (row and TRUNCATE); both together are not; a real move writes nothing, and the next write on the same connection is seen.",
+          "test": "faults.config.mjs (noReplica, sayMovingBoth) and unit.test.ts 'the journal' in data/t052-s7r5-o/",
+          "decision": "Closed."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "e98a7b24d790a7b7bcf227957f594388acb56e90",
+      "base": "84e4d0b422e1cbf2c6422ab4d689f40295ea2a55",
+      "verdict": "PASS",
+      "summary": "No line of its own changed. The model file is green at the top; replica go-on and the line one microsecond back are still red with their own words.",
+      "findings": []
+    },
+    {
+      "slice": "S7d",
+      "head": "7bf81a7c596f69ec20f9afeafc03a264543e8c27",
+      "base": "e98a7b24d790a7b7bcf227957f594388acb56e90",
+      "verdict": "PASS",
+      "summary": "No line of its own changed. The worlds file is green at the top and hears the new word (queued fault, red).",
+      "findings": []
+    },
+    {
+      "slice": "S7e",
+      "head": "5d2ed5dfabcf5c0085f847fd5925c36cef05d502",
+      "base": "7bf81a7c596f69ec20f9afeafc03a264543e8c27",
+      "verdict": "PASS",
+      "summary": "No line of its own changed. Typecheck 0, three files 14/14 in 136 s. END, COMMIT AND CHAIN, a DO that raises alone, and the latest instead of the earliest end are still red with their own words.",
+      "findings": []
+    }
+  ]
+}

@@ -1,0 +1,1486 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+LOADED new-alarm-cases s7-cases.test.ts
+LOADED new-alarm-model s7-model.test.ts
+LOADED new-alarm-model loop.ts
+LOADED new-alarm-cases loop.ts
+PROOF new-alarm-cases ["23503",{"?column?":42}]
+PROOF new-alarm-model ["23503",{"?column?":42}]
+ ❯ |new-alarm-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1541ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1540ms
+ ❯ |new-alarm-model| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 1637ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1636ms
+LOADED new-chain-cases s7-cases.test.ts
+LOADED new-alarm-worlds loop.ts
+LOADED new-chain-cases chat-step.ts
+PROOF new-chain-cases "two commits"
+ ❯ |new-chain-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 2022ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2021ms
+LOADED new-decline-cases s7-cases.test.ts
+LOADED new-decline-cases test-s7-world.ts
+PROOF new-decline-cases "pending"
+ ❯ |new-decline-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 771ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × keeps the mark no for a closed account that only declined 770ms
+LOADED new-doError-cases s7-cases.test.ts
+LOADED new-doError-cases chat-step.ts
+PROOF new-doError-cases "P0001"
+ ❯ |new-doError-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 2332ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2330ms
+LOADED new-latest-cases s7-cases.test.ts
+LOADED new-latest-cases ended.ts
+ ❯ |new-latest-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1640ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × does not put the chat off for a deletion 40 hours after the block 1639ms
+LOADED new-noReplica-cases s7-cases.test.ts
+LOADED new-noReplica-cases test-s7-model.ts
+PROOF new-alarm-worlds ["23503",{"?column?":42}]
+ ❯ |new-alarm-worlds| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 10196ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 10194ms
+LOADED new-probes-cases s7-cases.test.ts
+PROOF new-noReplica-cases "no replica"
+ ❯ |new-noReplica-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 961ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 960ms
+LOADED new-queued-cases s7-cases.test.ts
+PROOF new-probes-cases "transaction recovery and parallel clients clean"
+PROOF new-probes-cases ["Connection terminated unexpectedly",["the watcher cannot follow: a query's answer is lost"]]
+PROOF new-probes-cases {"method":"client","same":true,"words":["the watcher cannot follow: a second query on a connection while the first still runs","the watcher cannot follow: several statements in one query"]}
+PROOF new-probes-cases {"method":"pool","same":true,"words":["the watcher cannot follow: a second query on a connection while the first still runs","the watcher cannot follow: several statements in one query"]}
+PROOF new-probes-cases {"duringPoolLook":["the watcher cannot follow: a second query on a connection while the first still runs"]}
+LOADED new-queued-cases chat-step.ts
+PROOF new-queued-cases {"status":"T","result":["23503","P0001"],"edits":24}
+ ❯ |new-queued-cases| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1785ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1784ms
+LOADED old-noReplica-cases s7-cases.test.ts
+LOADED old-noReplica-cases test-s7-journal.ts
+LOADED old-noReplica-cases test-s7-model.ts
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+PROOF old-noReplica-cases "no replica"
+LOADED old-queued-cases s7-cases.test.ts
+LOADED old-queued-cases chat-step.ts
+LOADED old-queued-cases test-s7-journal.ts
+LOADED old-queued-cases test-s7-model.ts
+PROOF old-queued-cases {"status":"T","result":["23503","P0001"],"edits":24}
+PROOF new-probes-cases {"role":"origin","moving":"off","count":1}
+PROOF new-probes-cases {"role":"origin","moving":"on","count":1}
+PROOF new-probes-cases {"role":"local","moving":"off","count":1}
+PROOF new-probes-cases {"role":"local","moving":"on","count":1}
+PROOF new-probes-cases {"role":"replica","moving":"off","count":1}
+PROOF new-probes-cases {"role":"replica","moving":"on","count":0}
+ ❯ |new-probes-cases| src/safety/erase/s7-cases.test.ts (2 tests | 1 failed) 60652ms
+   × sequential recovery, lost connection, early return, owed look and alarm lifetime 60036ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |new-queued-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: a second query on a connection while the first still runs
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ alone src/safety/erase/test-s7-model.ts:360:19
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:72:16
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |new-noReplica-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=3 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B] moving the time wrote into the journal: expected [ { t: 'accounts', …(4) }, …(28) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.319538+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_1",
++       "id": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "install_hash": "4ebeb52928c15689ebbc3e35e69f0feca6ba4d0ad346b861f4a872c365c8d3ca",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000001,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.319538+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_1",
++       "id": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "install_hash": "4ebeb52928c15689ebbc3e35e69f0feca6ba4d0ad346b861f4a872c365c8d3ca",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000001,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.330769+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_2",
++       "id": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "install_hash": "a1bbf89c00dddad7b19acd367981b077f899856ed33e3d2f8c224920236fc5ff",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000002,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.330769+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_2",
++       "id": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "install_hash": "a1bbf89c00dddad7b19acd367981b077f899856ed33e3d2f8c224920236fc5ff",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000002,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.335026+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_3",
++       "id": "acct_ehzpqphPfAhMbm3NgVbp0hoH",
++       "install_hash": "3a1f8746193ff484c1b2f31ad9417c793577a852bc22574b6fdffe86966d91ab",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000003,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.335026+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_3",
++       "id": "acct_ehzpqphPfAhMbm3NgVbp0hoH",
++       "install_hash": "3a1f8746193ff484c1b2f31ad9417c793577a852bc22574b6fdffe86966d91ab",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000003,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.339751+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_4",
++       "id": "acct_8yn75Jzu4ih5w_RHCe6UaYoX",
++       "install_hash": "ae8348026f8ef88c8de2bc36f77f49735f4198be44ff19957244e4e63835fd4b",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000004,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.339751+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_4",
++       "id": "acct_8yn75Jzu4ih5w_RHCe6UaYoX",
++       "install_hash": "ae8348026f8ef88c8de2bc36f77f49735f4198be44ff19957244e4e63835fd4b",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000004,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.343115+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_5",
++       "id": "acct_xKMEgHWZMs8waEcLrT47WVHE",
++       "install_hash": "5f3ce1632d3593a5095d7878da00261abb0b300cc0a088bfe8d78d31be786550",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000005,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.343115+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_5",
++       "id": "acct_xKMEgHWZMs8waEcLrT47WVHE",
++       "install_hash": "5f3ce1632d3593a5095d7878da00261abb0b300cc0a088bfe8d78d31be786550",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000005,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.34811+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_6",
++       "id": "acct_7ZP9EABCW_yb4DalNzJIiAI7",
++       "install_hash": "5bb3650fc01f45cc36f6476435379052a117e50f0a6bdf4287dbf1adce53c6c4",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000006,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.34811+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_6",
++       "id": "acct_7ZP9EABCW_yb4DalNzJIiAI7",
++       "install_hash": "5bb3650fc01f45cc36f6476435379052a117e50f0a6bdf4287dbf1adce53c6c4",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000006,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.35203+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_7",
++       "id": "acct_jtemT5ASz-8w9vJv6x0Ym-D1",
++       "install_hash": "46673042cbc16089c1e9e2b53c7076d0393445782cc68b994e5cd31b0f5771e6",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000007,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.35203+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_7",
++       "id": "acct_jtemT5ASz-8w9vJv6x0Ym-D1",
++       "install_hash": "46673042cbc16089c1e9e2b53c7076d0393445782cc68b994e5cd31b0f5771e6",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000007,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.355863+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_8",
++       "id": "acct_HSL4V3lK8Ia0zkziWBKG3Sd2",
++       "install_hash": "52367a9228ccb2c60539332bc663ba6ef35d7ad3f7133dd5cf24a914168970d9",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000008,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.355863+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_8",
++       "id": "acct_HSL4V3lK8Ia0zkziWBKG3Sd2",
++       "install_hash": "52367a9228ccb2c60539332bc663ba6ef35d7ad3f7133dd5cf24a914168970d9",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000008,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.359813+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_9",
++       "id": "acct_SPYwADKvjS9qMrmMI-R---Se",
++       "install_hash": "08fe262acd0e5a09deb4e382b3c5556fce5da23b3d9680046447efe635b81402",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000009,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.359813+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_9",
++       "id": "acct_SPYwADKvjS9qMrmMI-R---Se",
++       "install_hash": "08fe262acd0e5a09deb4e382b3c5556fce5da23b3d9680046447efe635b81402",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000009,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.364084+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_10",
++       "id": "acct_HrQNrQlp3YlLZTxqKpdsF5qj",
++       "install_hash": "42cdb3a0764556af01381d7deb6824c10e9fe6ec70b09438168202c9e7ff6839",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000010,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.364084+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_10",
++       "id": "acct_HrQNrQlp3YlLZTxqKpdsF5qj",
++       "install_hash": "42cdb3a0764556af01381d7deb6824c10e9fe6ec70b09438168202c9e7ff6839",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000010,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.368362+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_11",
++       "id": "acct_7IsHmoAA02Rbtques20FDvms",
++       "install_hash": "6a9e67b5a5f403fe3057941706ada87e1f79fb803a830bce9a4b3f8acc4d0f22",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000011,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.368362+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_11",
++       "id": "acct_7IsHmoAA02Rbtques20FDvms",
++       "install_hash": "6a9e67b5a5f403fe3057941706ada87e1f79fb803a830bce9a4b3f8acc4d0f22",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000011,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-28T18:36:09.373261+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_12",
++       "id": "acct_8oVW2Cru3OzB--COAU54m0bl",
++       "install_hash": "a6ca71a76e4c192fc92173001cb0f2076b0284d6efba768246204c5d892be886",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000012,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "accounts",
++     "was": {
++       "age_assurance": "declared",
++       "barred_at": null,
++       "bio": "",
++       "call_settings_revision": 1,
++       "client_version": "1.0.0",
++       "closed_at": null,
++       "created_at": "2026-12-29T17:36:09.373261+00:00",
++       "declared_adult": true,
++       "email_confirmed_at": null,
++       "erased_at": null,
++       "handle": "end_12",
++       "id": "acct_8oVW2Cru3OzB--COAU54m0bl",
++       "install_hash": "a6ca71a76e4c192fc92173001cb0f2076b0284d6efba768246204c5d892be886",
++       "install_id": null,
++       "interests": [],
++       "languages": [
++         "en",
++       ],
++       "line_id": null,
++       "lock_seq": 25000012,
++       "practice_requests": true,
++       "profile_erased_at": null,
++       "profile_set": false,
++       "quiet_hours": null,
++       "receive_calls": true,
++       "status": "active",
++       "status_reason": null,
++       "suspended_until": null,
++       "terms_version": "2026-12-16",
++       "used": "no",
++     },
++   },
++   {
++     "became": {
++       "account_a": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "account_b": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "chat_erased_at": null,
++       "consent_confirmed_revision_a": null,
++       "consent_confirmed_revision_b": null,
++       "consent_confirmed_value_a": null,
++       "consent_confirmed_value_b": null,
++       "consent_generation_a": 0,
++       "consent_generation_b": 0,
++       "consent_write_stamp_a": 1,
++       "consent_write_stamp_b": 1,
++       "id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "opener_asked_by": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "opener_interest": null,
++       "opener_language": null,
++       "opener_prompt_id": "ask_song",
++       "removed_at": "2026-12-28T18:36:09.602208+00:00",
++       "since": "2026-12-28T18:36:09.403+00:00",
++       "warmed_up_at": "2026-12-28T18:36:09.531+00:00",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "friendships",
++     "was": {
++       "account_a": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "account_b": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "chat_erased_at": null,
++       "consent_confirmed_revision_a": null,
++       "consent_confirmed_revision_b": null,
++       "consent_confirmed_value_a": null,
++       "consent_confirmed_value_b": null,
++       "consent_generation_a": 0,
++       "consent_generation_b": 0,
++       "consent_write_stamp_a": 1,
++       "consent_write_stamp_b": 1,
++       "id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "opener_asked_by": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "opener_interest": null,
++       "opener_language": null,
++       "opener_prompt_id": "ask_song",
++       "removed_at": "2026-12-29T17:36:09.602208+00:00",
++       "since": "2026-12-29T17:36:09.403+00:00",
++       "warmed_up_at": "2026-12-29T17:36:09.531+00:00",
++     },
++   },
++   {
++     "became": {
++       "created_at": "2026-12-28T18:36:09.392+00:00",
++       "expires_at": "2027-01-11T18:36:09.392+00:00",
++       "held": false,
++       "id": "freq_n6fXaW3X2ESrYT8sSsDa9iwA",
++       "intro_interest": null,
++       "intro_language": null,
++       "intro_prompt_id": "ask_song",
++       "recipient": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "status": "accepted",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "friend_requests",
++     "was": {
++       "created_at": "2026-12-29T17:36:09.392+00:00",
++       "expires_at": "2027-01-12T17:36:09.392+00:00",
++       "held": false,
++       "id": "freq_n6fXaW3X2ESrYT8sSsDa9iwA",
++       "intro_interest": null,
++       "intro_language": null,
++       "intro_prompt_id": "ask_song",
++       "recipient": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "status": "accepted",
++     },
++   },
++   {
++     "became": {
++       "created_at": "2026-12-28T18:36:09.589+00:00",
++       "expires_at": "2027-01-11T18:36:09.589+00:00",
++       "held": false,
++       "id": "freq_FPKK6yRYpPMOO49MhrPoZg-5",
++       "intro_interest": null,
++       "intro_language": null,
++       "intro_prompt_id": "new_here",
++       "recipient": "acct_ehzpqphPfAhMbm3NgVbp0hoH",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "status": "pending",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "friend_requests",
++     "was": {
++       "created_at": "2026-12-29T17:36:09.589+00:00",
++       "expires_at": "2027-01-12T17:36:09.589+00:00",
++       "held": false,
++       "id": "freq_FPKK6yRYpPMOO49MhrPoZg-5",
++       "intro_interest": null,
++       "intro_language": null,
++       "intro_prompt_id": "new_here",
++       "recipient": "acct_ehzpqphPfAhMbm3NgVbp0hoH",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "status": "pending",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_t98Gpx4yHLhvSGAxN9mYxIpn",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-28T18:36:09.414+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_t98Gpx4yHLhvSGAxN9mYxIpn",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-29T17:36:09.414+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_bS4RBBV5Mj1K7etVkjMWpUot",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-28T18:36:09.43+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_bS4RBBV5Mj1K7etVkjMWpUot",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-29T17:36:09.43+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_ScXd5z8On8yzOllr9oPhLvyQ",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-28T18:36:09.442+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_ScXd5z8On8yzOllr9oPhLvyQ",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-29T17:36:09.442+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_Xin78Nrl5B6RfBUizRC7EbAJ",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-28T18:36:09.453+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_Xin78Nrl5B6RfBUizRC7EbAJ",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-29T17:36:09.453+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_dezBPmHobAmPYYiZZkd_Ckam",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-28T18:36:09.466+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_dezBPmHobAmPYYiZZkd_Ckam",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-29T17:36:09.466+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_zuMcbZ2oxy6ecU0UIJv_4-uL",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-28T18:36:09.478+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_zuMcbZ2oxy6ecU0UIJv_4-uL",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-29T17:36:09.478+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_s9kHKO1QypX4TCEii5JJaQXb",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-28T18:36:09.49+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_s9kHKO1QypX4TCEii5JJaQXb",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-29T17:36:09.49+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_hbMVJfQqteU6ZhgUVjkLEKBB",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-28T18:36:09.501+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_hbMVJfQqteU6ZhgUVjkLEKBB",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-29T17:36:09.501+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_W5uC1mN06OzBhvRM3eiS3EH6",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-28T18:36:09.513+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_W5uC1mN06OzBhvRM3eiS3EH6",
++       "sender": "acct_EPsVsh5TMHpO7nRNVIfzh0jk",
++       "sent_at": "2026-12-29T17:36:09.513+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_bAEkNA3JBYqWugu9_21lQL6Z",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-28T18:36:09.531+00:00",
++       "text": "hello",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "messages",
++     "was": {
++       "friendship_id": "fshp_ETJ_v5N_mUUF3klvUQlnpWeT",
++       "id": "msg_bAEkNA3JBYqWugu9_21lQL6Z",
++       "sender": "acct_rEjjlOx0ND8CyQZGjdq7r5Np",
++       "sent_at": "2026-12-29T17:36:09.531+00:00",
++       "text": "hello",
++     },
++   },
++   {
++     "became": {
++       "changed_at": "2026-12-28T18:36:09.036463+00:00",
++       "era": 1,
++       "singleton": true,
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "consent_era",
++     "was": {
++       "changed_at": "2026-12-29T17:36:09.036463+00:00",
++       "era": 1,
++       "singleton": true,
++     },
++   },
++   {
++     "became": {
++       "enabled": false,
++       "kind": "practice",
++       "updated_at": "2026-12-28T18:36:09.078118+00:00",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "call_kind_switches",
++     "was": {
++       "enabled": false,
++       "kind": "practice",
++       "updated_at": "2026-12-29T17:36:09.078118+00:00",
++     },
++   },
++   {
++     "became": {
++       "enabled": false,
++       "kind": "open",
++       "updated_at": "2026-12-28T18:36:09.078181+00:00",
++     },
++     "onward": null,
++     "op": "UPDATE",
++     "t": "call_kind_switches",
++     "was": {
++       "enabled": false,
++       "kind": "open",
++       "updated_at": "2026-12-29T17:36:09.078181+00:00",
++     },
++   },
++   {
++     "became": {
++       "id": 1,
++       "line": "2026-12-26T18:36:09.159756+00:00",
++     },
++     "onward": false,
++     "op": "UPDATE",
++     "t": "erase_line",
++     "was": {
++       "id": 1,
++       "line": "2026-12-27T17:36:09.159756+00:00",
++     },
++   },
++ ]
+
+ ❯ clock src/safety/erase/test-s7-world.ts:153:89
+    151|     const mark = await writes.mark();
+    152|     await db.move(hours);
+    153|     expect(await writes.since(mark), `${say()} moving the time wrote i…
+       |                                                                                         ^
+    154|     m.v += hours;
+    155|     note(`clock ${hours}`);
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:162:7
+ ❯ src/safety/erase/s7-cases.test.ts:152:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |new-alarm-model| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+Error: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] the watcher cannot follow: a second query on a connection while the first still runs
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ alone src/safety/erase/test-s7-model.ts:360:19
+ ❯ tick src/safety/erase/loop.ts:129:10
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-model.test.ts:283:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |new-alarm-worlds| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+Error: seed=1 step=10 last=[h0.0 A asks B accept; h0.0 B calls A: hangup (201); h0.0 A calls B: rang out (201); h0.0 clock 0.02; h0.0 A asks E accept; h0.0 A asks G accept; h0.0 G calls A: hangup (201); h0.0 C asks A ; h0.0 A asks D ; h0.0 A asks F ] the watcher cannot follow: a second query on a connection while the first still runs
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ alone src/safety/erase/test-s7-model.ts:360:19
+ ❯ tick src/safety/erase/loop.ts:129:10
+ ❯ Object.round src/safety/erase/test-s7-world.ts:107:7
+ ❯ story src/safety/erase/s7-worlds.test.ts:96:3
+ ❯ src/safety/erase/s7-worlds.test.ts:235:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |new-alarm-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23] the watcher cannot follow: a second query on a connection while the first still runs
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ alone src/safety/erase/test-s7-model.ts:360:19
+ ❯ tick src/safety/erase/loop.ts:129:10
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:152:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |new-chain-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] forbidden: accounts.receive_calls acct_j66kV3JvfOzSw7Z61Hvx_KqB [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:353:7
+ ❯ alone src/safety/erase/test-s7-model.ts:362:20
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:130
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |new-doError-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: an error outside a transaction, which can hide a commit
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:353:7
+ ❯ alone src/safety/erase/test-s7-model.ts:362:20
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:63:27
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |new-latest-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block
+AssertionError: seed=0 step=8 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h40.0 clock 17; h40.0 B deletes; h48.5 clock 8.5; h71.5 clock 23; h72.5 clock 1] not emptied by hour 72: friendships fshp_-6Sze2SgBpmuZi9Wl2jr_pqx: expected [ 'warmed_up_at', …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "warmed_up_at",
++   "consent_write_stamp_a",
++   "consent_write_stamp_b",
++ ]
+
+ ❯ Model.due src/safety/erase/test-s7-model.ts:238:70
+    236|             const kept = [...verdicts.get(table)!.columns].filter(([c,…
+    237|               (rule === "opener" || rule === "consent") && !empty(row[…
+    238|             expect(kept, `${say()} not emptied by hour 72: ${what}`).t…
+       |                                                                      ^
+    239|             expect(row.chat_erased_at, `${say()} no chat stamp by hour…
+    240|           }
+ ❯ round src/safety/erase/test-s7-world.ts:134:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:163:7
+ ❯ src/safety/erase/s7-cases.test.ts:72:5
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |new-decline-cases| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+AssertionError: seed=0 step=1 last=[h0.0 A asks B decline] a request made and declined: expected 'pending' to be 'declined' // Object.is equality
+
+Expected: "declined"
+Received: "pending"
+
+ ❯ src/safety/erase/s7-cases.test.ts:98:49
+     96|     const asked = await w.request(A, B, "decline");
+     97|     expect((await one(w, "SELECT status FROM friend_requests WHERE id …
+     98|       `${w.say()} a request made and declined`).toBe("declined");
+       |                                                 ^
+     99|     await w.remove(B);
+    100|     await w.runOut();
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |new-probes-cases| src/safety/erase/s7-cases.test.ts > sequential recovery, lost connection, early return, owed look and alarm lifetime
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/safety/erase/s7-cases.test.ts:7:1
+      5|
+      6| import type { Person } from "../../test-call-ends.js";
+      7| import { skipDbTests } from "../../test-db.js";
+       | ^
+      8| import { written } from "./test-s7-journal.js";
+      9| import { H } from "./test-s7-model.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  10 failed | 2 passed (12)
+      Tests  10 failed | 3 passed | 83 skipped (96)
+   Start at  12:35:54
+   Duration  75.34s (tests 90%, transform 7%, import 3%)
+

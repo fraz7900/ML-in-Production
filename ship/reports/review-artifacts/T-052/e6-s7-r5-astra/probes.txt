@@ -1,0 +1,113 @@
+import {it,expect} from "vitest"
+import {isolatedDatabase} from "../../test-db.js"
+import {database} from "./test-s7-model.js"
+import {journal} from "./test-s7-journal.js"
+const overlap="the watcher cannot follow: a second query on a connection while the first still runs"
+const gate=()=>Promise.withResolvers<void>()
+it("sequential recovery, lost connection, early return, owed look and alarm lifetime",async()=>{
+ const suite=await isolatedDatabase()
+ try{
+ const db=await database(suite.pool)
+ const words=[]
+ let pause
+ const w=db.watched(suite.pool,async reason=>{
+   if(reason)words.push(reason)
+   if(pause)await pause(reason)
+ })
+ const c=await w.connect()
+ try{
+  await c.query("BEGIN")
+  expect(await c.query("SELECT 1/0").catch(e=>e.code)).toBe("22012")
+  await c.query("ROLLBACK")
+  await c.query("BEGIN")
+  await c.query("INSERT INTO file_bytes(file_id,bytes) VALUES ('absent_parent','z')")
+  expect(await c.query("COMMIT").catch(e=>e.code)).toBe("23503")
+  await c.query("SELECT 42")
+  const d=await w.connect()
+  try{await Promise.all([c.query("SELECT pg_sleep(0.03)"),d.query("SELECT pg_sleep(0.03)")])}finally{d.release()}
+  expect(words).toEqual([])
+  proof("transaction recovery and parallel clients clean")
+  const lost=c.query("SELECT pg_sleep(0.1)").catch(e=>e.message)
+  c.connection.stream.destroy()
+  proof([await lost,words])
+  expect(words.splice(0)).toEqual(["the watcher cannot follow: a query's answer is lost"])
+ }finally{c.release(true)}
+ await w.query("SELECT 42")
+ expect(words).toEqual([])
+ for(const method of ["client","pool"]){
+   const a=await w.connect()
+   const slow=a.query("SELECT pg_sleep(0.05)")
+   a.release()
+   const next=method==="pool"?w:await w.connect()
+   try{
+    const [,answer]=await Promise.all([slow,next.query("SELECT pg_backend_pid() AS pid")])
+    proof({method,same:a.processID===answer.rows[0].pid,words})
+    expect(answer.rows[0].pid).toBe(a.processID)
+    expect(words[0]).toBe(overlap)
+   }finally{if(method==="client")next.release()}
+   words.length=0
+ }
+ const arrived=gate(),resume=gate()
+ pause=async reason=>{if(!reason){arrived.resolve();await resume.promise}}
+ const one=w.query("SELECT pg_backend_pid() AS pid")
+ await arrived.promise
+ pause=undefined
+ const two=await w.query("SELECT pg_backend_pid() AS pid")
+ resume.resolve()
+ expect((await one).rows[0].pid).toBe(two.rows[0].pid)
+ proof({duringPoolLook:words})
+ expect(words.splice(0)).toEqual([overlap])
+ const k=await w.connect()
+ try{
+   // Second is delayed at the owed look until the third is called.
+   const hold=gate(),atSecond=gate()
+   let looks=0
+   pause=async reason=>{if(!reason&&++looks===2){atSecond.resolve();await hold.promise}}
+   const first=k.query("SELECT pg_sleep(0.03)")
+   const second=k.query("SELECT pg_sleep(0.06)")
+   await first
+   await atSecond.promise
+   const before=words.length
+   await k.query("SELECT 3")
+   hold.resolve()
+   await second
+   proof({thirdDuringSecond:words.slice(before),all:words})
+   const third=words.slice(before)
+   expect(words[0]).toBe(overlap)
+   words.length=0
+   // First finishes while blind is waiting, before second can set busy again.
+   const unpause=gate()
+   pause=async reason=>{if(reason)await unpause.promise}
+   const x=k.query("SELECT 4")
+   const y=k.query("SELECT 5")
+   await x
+   unpause.resolve()
+   await y
+   pause=undefined
+   expect(words[0]).toBe(overlap)
+   const prior=words.length
+   await k.query("SELECT 6")
+   proof({afterBothDone:words.slice(prior),all:words})
+   expect({third,after:words.slice(prior)}).toEqual({third:[overlap],after:[]})
+ }finally{k.release()}
+ }finally{await suite.close()}
+})
+it("moving and replica must both hold",async()=>{
+ const suite=await isolatedDatabase()
+ try{
+  const j=await journal(suite.pool), c=await suite.pool.connect()
+  try{
+   for(const role of ["origin","local","replica"])for(const moving of ["off","on"]){
+    const mark=await j.mark()
+    await c.query("BEGIN")
+    await c.query("SET LOCAL session_replication_role="+role)
+    await c.query("SET LOCAL s7.moving='"+moving+"'")
+    await c.query("TRUNCATE file_bytes")
+    await c.query("COMMIT")
+    const rows=await j.since(mark)
+    proof({role,moving,count:rows.length})
+    expect(rows.length).toBe(role==="replica"&&moving==="on"?0:1)
+   }
+  }finally{c.release()}
+ }finally{await suite.close()}
+})

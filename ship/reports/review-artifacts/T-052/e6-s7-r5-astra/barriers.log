@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/projects/yaarian/services/backend
+
+LOADED controlled connection barriers
+PROOF barriers "transaction recovery and parallel clients clean"
+PROOF barriers ["Connection terminated unexpectedly",["the watcher cannot follow: a query's answer is lost"]]
+PROOF barriers {"method":"client","same":true,"words":["the watcher cannot follow: a second query on a connection while the first still runs","the watcher cannot follow: several statements in one query"]}
+PROOF barriers {"method":"pool","same":true,"words":["the watcher cannot follow: a second query on a connection while the first still runs","the watcher cannot follow: several statements in one query"]}
+PROOF barriers {"duringPoolLook":["the watcher cannot follow: a second query on a connection while the first still runs"]}
+PROOF barriers {"thirdDuringSecond":[],"all":["the watcher cannot follow: a second query on a connection while the first still runs"]}
+PROOF barriers {"afterBothDone":["the watcher cannot follow: a second query on a connection while the first still runs"],"all":["the watcher cannot follow: a second query on a connection while the first still runs","the watcher cannot follow: a second query on a connection while the first still runs"]}
+PROOF barriers {"role":"origin","moving":"off","count":1}
+PROOF barriers {"role":"origin","moving":"on","count":1}
+PROOF barriers {"role":"local","moving":"off","count":1}
+PROOF barriers {"role":"local","moving":"on","count":1}
+PROOF barriers {"role":"replica","moving":"off","count":1}
+PROOF barriers {"role":"replica","moving":"on","count":0}
+ ❯ src/safety/erase/s7-cases.test.ts (2 tests | 1 failed) 1269ms
+   × sequential recovery, lost connection, early return, owed look and alarm lifetime 735ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > sequential recovery, lost connection, early return, owed look and alarm lifetime
+AssertionError: expected { third: [], …(1) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "after": [],
+-   "third": [
++   "after": [
+      "the watcher cannot follow: a second query on a connection while the first still runs",
+    ],
++   "third": [],
+  }
+
+ ❯ src/safety/erase/s7-cases.test.ts:97:45
+     95|     const [A, B] = w.everyone as [Person, Person];
+     96|     const asked = await w.request(A, B, "decline");
+     97|     expect((await one(w, "SELECT status FROM friend_requests WHERE id …
+       |                                             ^
+     98|       `${w.say()} a request made and declined`).toBe("declined");
+     99|     await w.remove(B);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  12:37:40
+   Duration  2.14s (tests 62%, transform 26%, import 12%)
+
