@@ -407,7 +407,8 @@ describe.skipIf(skipDbTests)("T-056 A3: the file store", () => {
     const store = createFileStore({ pool: suite.pool, kinds: [trial], maxTotalMb: 10_000 / 2 ** 20, warn });
     const id = await outcome(() => save(p, store));
     expect([said, await stored()]).toMatchObject([["files_nearly_full"], { files: 2, uses: 1 }]);
-    // The id of this person's row, and no other.
+    // A file's id, and the id of this person's row, and no other.
+    expect(id).toMatch(/^fil_/);
     expect((await suite.pool.query("SELECT id FROM files WHERE owner_id = $1", [p.me])).rows).toEqual([{ id }]);
   });
 

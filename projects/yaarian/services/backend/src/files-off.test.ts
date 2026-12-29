@@ -56,7 +56,8 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     suite = await isolatedDatabase();
     opened.length = 0;
     // Without a pool of the suite's, so that the app opens its own connections under their names.
-    app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+    // Consent V3 off is written out: a setting on the computer must not change what the usual app is.
+    app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: false }, redisPrefix: suite.redisPrefix });
     usual = built.at(-1)!;
     await app.ready();
   }, 40_000);
@@ -73,11 +74,16 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(takingBody.length).toBeGreaterThan(10);
     for (const { method, url } of takingBody) {
       // The types of one route at once: the consent routes hold every answer for 2 s.
-      await Promise.all(PICTURE_TYPES.map(async (type) => {
+      const answers = await Promise.allSettled(PICTURE_TYPES.map(async (type) => {
         const answer = await judged.inject({ method: method as "POST", url: url.replaceAll(/:[A-Za-z]+/g, "x"),
           headers: { "content-type": type }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
-        expect(answer.statusCode, `${method} ${url} ${type}`).toBe(415);
+        return { type, status: answer.statusCode };
       }));
+      // Judged when all are in, so that no request runs on after a failure.
+      for (const answer of answers) {
+        if (answer.status === "rejected") throw answer.reason;
+        expect(answer.value.status, `${method} ${url} ${answer.value.type}`).toBe(415);
+      }
     }
   }
 
@@ -86,17 +92,22 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(usual.routes).not.toContain(CONSENT_V3);
     await takesNoPicture(app, usual);
     const pools = opened.length;
-    const other = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
-    const itsOwn = built.at(-1)!;
+    let other: ReturnType<typeof buildApp> | undefined;
     try {
+      other = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
+      const itsOwn = built.at(-1)!;
       await other.ready();
       expect(itsOwn.routes).toContain(CONSENT_V3);
       await takesNoPicture(other, itsOwn);
+    } catch (error) {
+      // The first failure is the one that is shown.
+      await other?.close().catch(() => {});
+      throw error;
     } finally {
-      await other.close();
       // Its pools are not the usual app's, which the test of the pools reads.
       opened.length = pools;
     }
+    await other.close();
   }, 60_000);
 
   it("does not start with files on", () => {
