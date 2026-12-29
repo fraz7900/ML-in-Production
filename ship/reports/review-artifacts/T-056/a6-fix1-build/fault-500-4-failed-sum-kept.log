@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (47 tests | 1 failed) 17300ms
+   ❯ T-056 A6: smaller gaps (requires compose) (6)
+     × asks for the sum again after one that failed 70ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 54 passed (55)
+   Start at  00:44:50
+   Duration  18.84s (tests 92%, transform 6%, import 3%)
+
+FAULT LOADED 500-4-failed-sum-kept in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > asks for the sum again after one that failed
+AssertionError: expected '500 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "500 internal"
+
+ ❯ src/files/receive.test.ts:382:62
+    380|     const me = await person();
+    381|     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("500…
+    382|     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200…
+       |                                                              ^
+    383|   });
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

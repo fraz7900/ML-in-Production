@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (23 tests | 1 failed) 6068ms
+   ❯ T-056 A6: the stage before the body (requires compose) (23)
+     × judges the age of the sum when it is used: one grown old while waited for is asked anew 3465ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 30 passed (31)
+   Start at  00:41:05
+   Duration  7.14s (tests 84%, transform 12%, import 4%)
+
+FAULT LOADED 520-age-not-judged in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > judges the age of the sum when it is used: one grown old while waited for is asked anew
+AssertionError: expected '408 bad_request' to be '503 files_full' // Object.is equality
+
+Expected: "503 files_full"
+Received: "408 bad_request"
+
+ ❯ src/files/receive.test.ts:105:32
+    103|     await pause(400);
+    104|     held.open();
+    105|     expect(await answerOf(to)).toBe("503 files_full");
+       |                                ^
+    106|   });
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

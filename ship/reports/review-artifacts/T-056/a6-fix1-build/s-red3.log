@@ -1,0 +1,99 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (23 tests | 5 failed) 7604ms
+   ❯ T-056 A6: the stage before the body (requires compose) (23)
+     × judges the age of the sum when it is used: one grown old while waited for is asked anew 3464ms
+     × asks nothing further once its time is over, and counts no try 531ms
+     × asks nothing further once the phone has left, and counts no try 244ms
+     × says files_full once for several refusals, and not on their request lines 115ms
+     × frees the place once the body cannot be read, also when the answer cannot leave 1678ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > judges the age of the sum when it is used: one grown old while waited for is asked anew
+AssertionError: expected '408 bad_request' to be '503 files_full' // Object.is equality
+
+Expected: "503 files_full"
+Received: "408 bad_request"
+
+ ❯ src/files/receive.test.ts:105:32
+    103|     await pause(400);
+    104|     held.open();
+    105|     expect(await answerOf(to)).toBe("503 files_full");
+       |                                ^
+    106|   });
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further once its time is over, and counts no try
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further once the phone has left, and counts no try
+AssertionError: expected [ 3, 1 ] to deeply equal [ 1, +0 ]
+
+- Expected
++ Received
+
+  [
++   3,
+    1,
+-   0,
+  ]
+
+ ❯ src/files/receive.test.ts:125:58
+    123|     held.open();
+    124|     await pause(200);
+    125|     expect([held.asked.length, tries.mock.calls.length]).toEqual([1, 0…
+       |                                                          ^
+    126|     tries.mockRestore();
+    127|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > says files_full once for several refusals, and not on their request lines
+AssertionError: expected [ '{"error":"files_full"}\n', …(2) ] to have a length of 1 but got 3
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ src/files/receive.test.ts:135:65
+    133|     await expect.poll(() => lines.filter((line) => line.includes('"met…
+    134|     expect(lines.filter((line) => !line.includes('"method"'))).toEqual…
+    135|     expect(lines.filter((line) => line.includes("files_full"))).toHave…
+       |                                                                 ^
+    136|   });
+    137|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > frees the place once the body cannot be read, also when the answer cannot leave
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/files/receive.test.ts:149:63
+    147|     to.socket.uncork();
+    148|     await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
+    149|     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
+       |                                                               ^
+    150|     to.leave();
+    151|   });
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:149:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 18 passed (23)
+   Start at  00:25:06
+   Duration  8.73s (tests 88%, transform 8%, import 4%)
+

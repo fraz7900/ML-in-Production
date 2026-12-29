@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive-parts.test.ts (8 tests | 3 failed) 14ms
+   ❯ T-056 A6: the reading of a body (6)
+     × refuses a body at half the speed, not earlier 5ms
+     × refuses a body that stops at once, not earlier 1ms
+     × refuses what had come before the reading, counted, not earlier 1ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  00:43:54
+   Duration  220ms (import 43%, transform 42%, tests 12%, worker 3%)
+
+FAULT LOADED 524-goes-on-collecting in src/files/receive-parts.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses a body at half the speed, not earlier
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses a body that stops at once, not earlier
+ FAIL  src/files/receive-parts.test.ts > T-056 A6: the reading of a body > refuses what had come before the reading, counted, not earlier
+AssertionError: expected [ +0, 1 ] to deeply equal [ +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
+-   0,
++   1,
+  ]
+
+ ❯ src/files/receive-parts.test.ts:67:62
+     65|     expect(state.now).toBe("408");
+     66|     // Nothing collects what still comes (F-T-056-524).
+     67|     expect([vi.getTimerCount(), body.listenerCount("data")]).toEqual([…
+       |                                                              ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (47 tests | 1 failed) 33569ms
+   ❯ T-056 A6: the places (requires compose) (10)
+     × asks nothing further once its time is over, and counts no try 15017ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 54 passed (55)
+   Start at  00:43:55
+   Duration  34.92s (tests 96%, transform 3%, import 1%)
+
+FAULT LOADED 500-1-no-limit-for-stage in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > asks nothing further once its time is over, and counts no try
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/files/receive.test.ts:317:54
+    315|   });
+    316|
+    317|   it.each(["its time is over", "the phone has left"])("asks nothing fu…
+       |                                                      ^
+    318|     const late = why === "its time is over";
+    319|     const { app, port, held } = await server({ times: late ? { stageMs…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

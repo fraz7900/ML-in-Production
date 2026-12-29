@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (47 tests | 1 failed) 17188ms
+   ❯ T-056 A6: smaller gaps (requires compose) (6)
+     × leaves the connection to a phone whose whole body was refused by the store 115ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 54 passed (55)
+   Start at  00:45:51
+   Duration  18.77s (tests 91%, transform 6%, import 3%)
+
+FAULT LOADED 501-every-refusal-closes in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves the connection to a phone whose whole body was refused by the store
+AssertionError: expected [ 409, true ] to deeply equal [ 409, false ]
+
+- Expected
++ Received
+
+  [
+    409,
+-   false,
++   true,
+  ]
+
+ ❯ src/files/receive.test.ts:409:70
+    407|     upload(port, me, { body: Buffer.alloc(10, 2), on: to });
+    408|     const reply = await to.answer();
+    409|     expect([reply.status, reply.head.includes("connection: close")]).t…
+       |                                                                      ^
+    410|     upload(port, me, { body: BODY, on: to });
+    411|     expect(await answerOf(to)).toBe("200");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

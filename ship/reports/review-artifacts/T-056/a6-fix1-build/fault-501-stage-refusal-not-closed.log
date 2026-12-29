@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (47 tests | 1 failed) 19045ms
+   ❯ T-056 A6: smaller gaps (requires compose) (6)
+     × closes a request refused by the stage also when its whole body has come 79ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 54 passed (55)
+   Start at  00:45:30
+   Duration  20.50s (tests 92%, transform 5%, import 2%)
+
+FAULT LOADED 501-stage-refusal-not-closed in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > closes a request refused by the stage also when its whole body has come
+AssertionError: expected [ 409, false ] to deeply equal [ 409, true ]
+
+- Expected
++ Received
+
+  [
+    409,
+-   true,
++   false,
+  ]
+
+ ❯ src/files/receive.test.ts:398:70
+    396|     const to = upload(port, await person({ profile: false }), { body: …
+    397|     const reply = await to.answer();
+    398|     expect([reply.status, reply.head.includes("connection: close")]).t…
+       |                                                                      ^
+    399|     expect(await to.closed - reply.at).toBeLessThan(1_500);
+    400|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

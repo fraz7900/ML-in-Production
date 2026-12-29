@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (23 tests | 1 failed) 3350ms
+   ❯ T-056 A6: the stage before the body (requires compose) (23)
+     × says files_full once for several refusals, and not on their request lines 78ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 30 passed (31)
+   Start at  00:41:22
+   Duration  4.44s (tests 76%, transform 16%, import 8%)
+
+FAULT LOADED 522-no-notice in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > says files_full once for several refusals, and not on their request lines
+AssertionError: expected [] to deeply equal [ '{"error":"files_full"}\n' ]
+
+- Expected
++ Received
+
+- [
+-   "{\"error\":\"files_full\"}
+- ",
+- ]
++ []
+
+ ❯ src/files/receive.test.ts:134:64
+    132|     for (let n = 0; n < 2; n++) expect(await answerOf(upload(port, awa…
+    133|     await expect.poll(() => lines.filter((line) => line.includes('"met…
+    134|     expect(lines.filter((line) => !line.includes('"method"'))).toEqual…
+       |                                                                ^
+    135|     expect(lines.filter((line) => line.includes("files_full"))).toHave…
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

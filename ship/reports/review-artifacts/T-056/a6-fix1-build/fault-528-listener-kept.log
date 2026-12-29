@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (47 tests | 1 failed) 15131ms
+   ❯ T-056 A6: smaller gaps (requires compose) (6)
+     × leaves no listener behind on a connection that is used again 358ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 54 passed (55)
+   Start at  00:46:27
+   Duration  16.04s (tests 94%, transform 4%, import 2%)
+
+FAULT LOADED 528-listener-kept in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves no listener behind on a connection that is used again
+AssertionError: expected [ 2, 3, 4, 5, 6 ] to deeply equal [ 2, 2, 2, 2, 2 ]
+
+- Expected
++ Received
+
+  [
+    2,
+-   2,
+-   2,
+-   2,
+-   2,
++   3,
++   4,
++   5,
++   6,
+  ]
+
+ ❯ src/files/receive.test.ts:424:23
+    422|       listeners.push(line!.listenerCount("close"));
+    423|     }
+    424|     expect(listeners).toEqual(Array(5).fill(listeners[0]));
+       |                       ^
+    425|     to.leave();
+    426|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (55 tests | 1 failed) 24667ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (8)
+     × counts its time from the stage, not from the body 3015ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 62 passed (63)
+   Start at  00:40:20
+   Duration  26.44s (tests 93%, transform 4%, import 3%)
+
+FAULT LOADED 527-end-after-stage in src/files/receive.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > counts its time from the stage, not from the body
+AssertionError: expected 3004.159846999999 to be less than 1500
+ ❯ src/files/receive.test.ts:460:39
+    458|     const to = upload(port, await person());
+    459|     await held.reached;
+    460|     expect(await to.closed - started).toBeLessThan(1_500);
+       |                                       ^
+    461|     held.open();
+    462|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
