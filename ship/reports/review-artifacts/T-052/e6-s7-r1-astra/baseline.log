@@ -1,0 +1,62 @@
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> lint
+> eslint .
+
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/01-array-no-descent/src/serverData.ts
+  56:15  error  'element' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/04-union-no-descent/src/serverData.ts
+  65:13  error  'option' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/08-no-size-limit/src/serverData.ts
+  17:45  error  'maxChars' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/11-replies-not-dropped/src/api/client.ts
+  33:42  error  'parseServerData' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/12-frames-not-dropped/src/events/serverEvents.ts
+  4:42  error  'parseServerData' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/r2/11-replies-not-dropped/src/api/client.ts
+  33:42  error  'parseServerData' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/mutants/r2/12-frames-not-dropped/src/events/serverEvents.ts
+  4:42  error  'parseServerData' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/review/makeMutants.mjs
+  49:1  error  'console' is not defined  no-undef
+
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/apps/mobile/data/review/makeRound2.mjs
+  24:1  error  'console' is not defined  no-undef
+
+✖ 9 problems (9 errors, 0 warnings)
+

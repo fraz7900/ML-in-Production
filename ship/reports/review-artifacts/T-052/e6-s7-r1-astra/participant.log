@@ -1,0 +1,139 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/call-step.test.ts (22 tests | 1 failed | 21 skipped) 1255ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 356ms
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 20697ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 20697ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected [ [ …(4) ], [], [ { …(2) }, …(3) ] ] to deeply equal [ [ …(4) ], [ …(8) ], …(1) ]
+
+- Expected
++ Received
+
+@@ -103,76 +103,11 @@
+          "talk_request_id": null,
+        },
+        "xmin": "4039457",
+      },
+    ],
+-   [
+-     {
+-       "row": {
+-         "account_id": "acct_lFA248fGCeV5MHjMjBm49Fmv",
+-         "call_id": "call_92WCIHGG6uxuQuHjlDFr2xx0",
+-         "identity": "1664b8b8064daf0ce36d315db8e64c05",
+-       },
+-       "xmin": "4039455",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_vu0VC6DgvcPZjsBwi_QCHcyr",
+-         "call_id": "call_92WCIHGG6uxuQuHjlDFr2xx0",
+-         "identity": "40eb6f421cc8c91875037f7b13b9b4cf",
+-       },
+-       "xmin": "4039455",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_vu0VC6DgvcPZjsBwi_QCHcyr",
+-         "call_id": "call_Pb7FfI4xv3W0-v7I7Y-yP24N",
+-         "identity": "7735ab5be5f0a8e0450765a185b491d5",
+-       },
+-       "xmin": "4039458",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_lFA248fGCeV5MHjMjBm49Fmv",
+-         "call_id": "call_Pb7FfI4xv3W0-v7I7Y-yP24N",
+-         "identity": "e41fc6bd64837cc49d5c936757fbbc58",
+-       },
+-       "xmin": "4039458",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_vu0VC6DgvcPZjsBwi_QCHcyr",
+-         "call_id": "call_hfKGq1Eh9DpkURoH1ZKQL_HL",
+-         "identity": "6f1442e74c1e5daab367016ecc0efc1a",
+-       },
+-       "xmin": "4039458",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_lFA248fGCeV5MHjMjBm49Fmv",
+-         "call_id": "call_hfKGq1Eh9DpkURoH1ZKQL_HL",
+-         "identity": "c3429d9baa3fd3ff273838aa48c1f009",
+-       },
+-       "xmin": "4039458",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_vu0VC6DgvcPZjsBwi_QCHcyr",
+-         "call_id": "call_itAqid6oLc140QUmtNUbjoAd",
+-         "identity": "2ccef42b7afbaaaa51e13bdde9f02075",
+-       },
+-       "xmin": "4039458",
+-     },
+-     {
+-       "row": {
+-         "account_id": "acct_lFA248fGCeV5MHjMjBm49Fmv",
+-         "call_id": "call_itAqid6oLc140QUmtNUbjoAd",
+-         "identity": "8e64def4af05c310e2deae45806c916d",
+-       },
+-       "xmin": "4039458",
+-     },
+-   ],
++   [],
+    [
+      {
+        "row": {
+          "id": "call_92WCIHGG6uxuQuHjlDFr2xx0",
+        },
+
+ ❯ src/safety/erase/call-step.test.ts:144:31
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    144|   expect(await snapshot(ids)).toEqual(before);
+       |                               ^
+    145|   await sql("UPDATE calls SET state = 'ringing', accepted_at = NULL WH…
+    146|   expect((await step(p.id)).status).toBe("waits_for_room");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=51 last=[h34.1 clock 10.000000000000004; h39.1 clock 5; h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15] gone too early or must stay: call_participants call_V8QaBXN_2PLZORJwJE_Ow_V4 acct_EkYtGuDMMmzyydnI3fVbCOHW: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseCallStep src/safety/erase/call-step.ts:67:14
+ ❯ Object.step src/safety/erase/all-queues.ts:76:28
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 23 skipped (25)
+   Start at  19:39:45
+   Duration  21.99s (tests 90%, transform 7%, import 3%)
+

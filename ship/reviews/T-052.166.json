@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "8f317125dacd22212631e2e9d3ecb394515c41e1",
+  "base": "ca1491123b0bf147a3dab4b7209977e3bdd6072b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2c53f384-371f-4fb3-9044-b9d40c7b6331"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts"
+  ],
+  "written_at": "2026-12-29T00:41:24.350720+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2100",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 128,
+      "title": "Random deletions can invalidate both pairs reserved for the clock test",
+      "evidence": "[ordinary mistake] The first two draws of seed 18004 remove F and C. At h226.1 B cannot befriend C and F cannot request J. The fallback dereferences undefined at test-s7-world.ts:180. A supported seed cannot complete the required clock cases on correct production code.",
+      "test": "data/t052-s7-a/checks.sh, S7_SEED=18004 in checks.log, step 73. This is a clean-run TypeError, not a mutant kill.",
+      "decision": "Reserve one unused pair from random operations for the clock case. Assert its request, message and block succeeded and add 18004 as a regression."
+    },
+    {
+      "id": "F-T-052-2108",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 144,
+      "title": "go-on bypasses every-commit protection",
+      "evidence": "[ordinary mistake] go-on --yes runs outside the watched round on w.suite.pool. A planted update cleared six message evidence copies. Seed 1 accepted that as the next round's baseline. Design §§3–4 only authorize advancing the line and protect the report copy. No other test found checking message evidence through this command.",
+      "test": "data/t052-s7-a/faults.sh (go), fault.config.mjs, marks.txt and faults.log",
+      "decision": "Run the command inside an active watch scope and permit only the expected line change. Compare preserved evidence with the original messages."
+    },
+    {
+      "id": "F-T-052-2111",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 152,
+      "title": "The only post-erasure write probe skips both call routes",
+      "evidence": "[ordinary mistake] The brief requires every pair write route before and after erasure. Seed 1 runs five probes before erasure. The sole erased probe is the late pair at h224.62 with zero calls. test-s7-world.ts:273 expands zero token and action requests, while TRIED lists both. The worlds test compares replies and does not assert no writes.",
+      "test": "data/t052-s7-a/question.sh first invocation, question.config.mjs and question.txt. F7 case 8 separately probes post-erasure calls.",
+      "decision": "Save a real call ID on the clock pair or re-probe a previously called pair. Track actual method and path per phase, and check that action and token attempts leave state unchanged."
+    }
+  ]
+}

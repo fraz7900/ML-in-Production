@@ -1,0 +1,196 @@
+{
+  "slices": [
+    {
+      "slice": "S7a",
+      "head": "0e9d0248a9fdacdbf2e4fc8d9f4d84db9b7071af",
+      "base": "fc9b9c7d445d7008181e3271a36ba603330179a2",
+      "verdict": "FAIL",
+      "summary": "The inventory and narrow email guard check out. The model misses committed changes, allows an extra day for hashes and detached opener clearing, and rejects a legitimate profile-only used transition.",
+      "findings": [
+        {
+          "id": "F-T-052-2101",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 290,
+          "title": "The watcher skips commits made through SELECT",
+          "evidence": "[ordinary mistake] The brief requires checking every committed write. Two standalone SELECT pg_temp.flip() calls on the wrapped client each committed changes to 12 accounts. The second restored the first. S7 passed because reads() skips both snapshots. The direct WITH control failed with forbidden: accounts.receive_calls. Current job transactions use COMMIT. No existing test found for this path.",
+          "test": "data/t052-s7-a/faults.sh (hidden and visible), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Observe every statement outside transactions, including SELECT. Fail closed on an uncertain commit and reject unsupported batches or use a transaction audit trail."
+        },
+        {
+          "id": "F-T-052-2102",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 129,
+          "title": "A valid profile erasure fails the used rule",
+          "evidence": "[ordinary mistake] Design §5.1 includes setting used during profile erasure. Saving a profile for A before deletion in the invitation case produces forbidden: accounts.used [no,reached] at h673.5 on the unmodified job. The model requires a request to disappear. profile-step.test.ts separately requires reached for a seen profile.",
+          "test": "data/t052-s7-a/faults.sh (profileOnly, a fixture change only), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Compute the expected mark from the previous profile, request evidence, status and mark. Include a profile-only account and verify the required increase."
+        },
+        {
+          "id": "F-T-052-2103",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 21,
+          "title": "The model gives the small clean an extra day",
+          "evidence": "[ordinary mistake] Design §§4 and 6 specify 24 hours for receipt hashes and a day after code expiry. The extra 24 hours in §1 applies to chat. H.smallLate allows a clean that deliberately keeps expired hashes another 12 hours to pass both seed 1 and the invitation case. auth/small-clean.test.ts rejected the same mutation at expiry.",
+          "test": "data/t052-s7-a/question.sh third run and question.log (hash), faults.sh hash control in faults.log, marks.txt.",
+          "decision": "For this isolated, unblocked batch, require due hashes and codes gone after the first successful clean past the 24-hour boundary. Keep the separate linked-code completion rule."
+        },
+        {
+          "id": "F-T-052-2104",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 135,
+          "title": "The opener and chat stamp can be committed separately",
+          "evidence": "[ordinary mistake] Design §4.2 requires clearing opener fields and stamping chat_erased_at together. The default helper only uses new_here, which creates no opener. With a real ask_song opener S7 accepted a commit clearing it while chat_erased_at was still null. The older 1,200-message chat-step test failed on this fault.",
+          "test": "data/t052-s7-a/question.sh second invocation (split), question.txt, question.log, marks.txt and faults.log.",
+          "decision": "Use a question in at least one fixed friendship and verify the nonempty precondition. Require every opener change to accompany the null-to-set stamp transition with no messages and every opener field null."
+        },
+        {
+          "id": "F-T-052-2112",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 266,
+          "title": "Clock exceptions extend beyond the two named tables",
+          "evidence": "[ordinary mistake] The time shift only moves timestamp types. livekit_inbox.event_created_at is bigint (014), file_days.day is date (045), and issued consent receipts use Date.now. The job uses received_at for inbox age and no file is made, so these do not invalidate the current erasure deadlines.",
+          "test": "Compare migrations 014 and 045 with database.move and src/consent/receipts.ts.",
+          "decision": "Document these exceptions before using them in age-sensitive probes."
+        }
+      ]
+    },
+    {
+      "slice": "S7b",
+      "head": "ca1491123b0bf147a3dab4b7209977e3bdd6072b",
+      "base": "0e9d0248a9fdacdbf2e4fc8d9f4d84db9b7071af",
+      "verdict": "FAIL",
+      "summary": "The end-of-pair probe hides writes that cancel out. The fixtures do not verify each terminal state or create the held participant mapping.",
+      "findings": [
+        {
+          "id": "F-T-052-2105",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 296,
+          "title": "A second route can undo a forbidden committed write before it is checked",
+          "evidence": "[ordinary mistake] The brief requires every route to refuse or write nothing after the end. In seed 1 a v1 ON inserted a consent for a removed pair and OFF deleted it. Both returned 404. The marks show one affected row for each request on the same pair. S7 passed. F7 case 8 failed on the first PUT with changed pair data.",
+          "test": "data/t052-s7-a/faults.sh (temporary), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Compare state after each attempted write, as F7 does, or keep a per-transaction record across concurrent requests."
+        },
+        {
+          "id": "F-T-052-2106",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 231,
+          "title": "The stuck call has no participant mappings to protect",
+          "evidence": "[ordinary mistake] Design §5 says the unresolved room holds its participants. The room mutation deletes them and passes seed 1. Before the stuck flag the count is zero. One successful caller token request makes it one and the same mutation fails at h54.1 with gone too early or must stay: call_participants. call-step.test.ts independently caught it.",
+          "test": "data/t052-s7-a/faults.sh room in faults.log, then participant.sh with participant.config.mjs, participants.txt, participant.log and marks.txt.",
+          "decision": "Mint tokens before ending held and ordinary accepted calls. Check participant rows exist, then verify exact retention for the stuck room and eventual removal for the settled one."
+        },
+        {
+          "id": "F-T-052-2107",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 234,
+          "title": "The cancellation case can disappear while all call checks pass",
+          "evidence": "[ordinary mistake] The brief requires a friend call ending each way. Even with every caller cancellation recorded as a decline, seed 1 passes. The helper accepts any terminal state and even returns undefined on failed creation. calls-end-twin.test.ts failed both caller cancellation cases.",
+          "test": "data/t052-s7-a/faults.sh (endings), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Require successful creation for fixed calls and compare each stored outcome with its expected state. Explicitly check the stuck-room state."
+        }
+      ]
+    },
+    {
+      "slice": "S7c",
+      "head": "8f317125dacd22212631e2e9d3ecb394515c41e1",
+      "base": "ca1491123b0bf147a3dab4b7209977e3bdd6072b",
+      "verdict": "FAIL",
+      "summary": "Seed 18004 fails on a valid job. Seed 1 overlooks lost evidence during go-on and skips both call write routes in the post-erasure probe.",
+      "findings": [
+        {
+          "id": "F-T-052-2100",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 128,
+          "title": "Random deletions can invalidate both pairs reserved for the clock test",
+          "evidence": "[ordinary mistake] The first two draws of seed 18004 remove F and C. At h226.1 B cannot befriend C and F cannot request J. The fallback dereferences undefined at test-s7-world.ts:180. A supported seed cannot complete the required clock cases on correct production code.",
+          "test": "data/t052-s7-a/checks.sh, S7_SEED=18004 in checks.log, step 73. This is a clean-run TypeError, not a mutant kill.",
+          "decision": "Reserve one unused pair from random operations for the clock case. Assert its request, message and block succeeded and add 18004 as a regression."
+        },
+        {
+          "id": "F-T-052-2108",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 144,
+          "title": "go-on bypasses every-commit protection",
+          "evidence": "[ordinary mistake] go-on --yes runs outside the watched round on w.suite.pool. A planted update cleared six message evidence copies. Seed 1 accepted that as the next round's baseline. Design §§3–4 only authorize advancing the line and protect the report copy. No other test found checking message evidence through this command.",
+          "test": "data/t052-s7-a/faults.sh (go), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Run the command inside an active watch scope and permit only the expected line change. Compare preserved evidence with the original messages."
+        },
+        {
+          "id": "F-T-052-2111",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+          "line": 152,
+          "title": "The only post-erasure write probe skips both call routes",
+          "evidence": "[ordinary mistake] The brief requires every pair write route before and after erasure. Seed 1 runs five probes before erasure. The sole erased probe is the late pair at h224.62 with zero calls. test-s7-world.ts:273 expands zero token and action requests, while TRIED lists both. The worlds test compares replies and does not assert no writes.",
+          "test": "data/t052-s7-a/question.sh first invocation, question.config.mjs and question.txt. F7 case 8 separately probes post-erasure calls.",
+          "decision": "Save a real call ID on the clock pair or re-probe a previously called pair. Track actual method and path per phase, and check that action and token attempts leave state unchanged."
+        }
+      ]
+    },
+    {
+      "slice": "S7d",
+      "head": "d61365fb717f7b038d357f8622817972185dd462",
+      "base": "8f317125dacd22212631e2e9d3ecb394515c41e1",
+      "verdict": "FAIL",
+      "summary": "The running route inventory is present. The comparison erased a deletion-only change from three unique accepted request IDs to one repeated ID.",
+      "findings": [
+        {
+          "id": "F-T-052-2109",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 41,
+          "title": "Normalization erases a visible distinction between accepted request IDs",
+          "evidence": "[ordinary mistake] The three accepted requests created by friends() are missing from names. In the deletion world only, GET /v1/friend-requests returned one repeated ID for those three requests. A user can distinguish three unique IDs from one. The comparison replaced all three with <new id> in both worlds. The worlds test and friend-request-end.test.ts passed. No other test found for this cross-world difference.",
+          "test": "data/t052-s7-a/faults.sh (ids), fault.config.mjs, marks.txt and faults.log",
+          "decision": "Name each accepted request by pair before the end. Use a one-to-one stable mapping for other opaque IDs that preserves equality, uniqueness and repeated references."
+        },
+        {
+          "id": "F-T-052-2110",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 178,
+          "title": "The talk creation probe compares validation errors",
+          "evidence": "[ordinary mistake] Both this request and test-s7-world.ts:277 omit kind and send new_here. packages/shared/src/talk.ts:41-58 requires kind practice and one of three practice prompts. src/talk/routes.ts:98 rejects this before checking the target. Practice is out of scope, so this is a coverage note.",
+          "test": "Compare both payloads with TalkRequestCreate. The supplied e6-s7-build/lines-after.txt also records 400 invalid_request.",
+          "decision": "Use a valid practice payload in both places and assert no validation error, or mark the route explicitly excluded."
+        }
+      ]
+    }
+  ]
+}

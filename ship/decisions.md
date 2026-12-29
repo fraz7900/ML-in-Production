@@ -7761,3 +7761,11 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 
 - Answered by the operator session, not by the user in person: "From the operator, question 85: a. I am answering under the user's standing instruction of 2026-12-27 [...] This is my recommendation, not new words from the user. Scope as you wrote it: only the guide sentences and remarks 2042, 2071 and 2072, no product code, then a fresh Opus and a fresh Astra and your full run. If a BLOCKER or MAJOR is still open after that, bring it back as a new numbered question rather than another pass." The standing instruction is D-593. This is the fifth answer of the batch.
 - Changes: F-T-052-2070 (with 2060), 2042 and 2071 are corrected in S6b2a2, the same sentence and 2072 in S6b2b, by the builder of S6b2 (Sonnet 5.6, medium). F-T-052-2061 stays for a later slice. Both parts get new heads, so both need both reviews of the difference again.
+
+### T-052 E6 S7 (the model test), first review, Astra (2026-12-28, logged after 19:41 EST)
+
+- FAIL for all four heads: S7a 0e9d0248a9fdacdbf2e4fc8d9f4d84db9b7071af = T-052.164, S7b ca1491123b0bf147a3dab4b7209977e3bdd6072b = T-052.165, S7c 8f317125dacd22212631e2e9d3ecb394515c41e1 = T-052.166, S7d d61365fb717f7b038d357f8622817972185dd462 = T-052.167.
+- Eleven MAJOR (F-T-052-2100 to 2109, 2111) and two MINOR (2110, 2112), all about the test, none about the erasing job itself. Of twelve faults planted in the job, S7 noticed four; two findings are the other way round: correct behaviour that S7 calls wrong (2100 with one seed, 2102).
+- Other tests of the repository did notice several of the missed faults (2103, 2104, 2105, 2106, 2107); for 2101, 2108 and 2109 the reviewer found none.
+- Ordinary fix pass 1 follows when the Opus review is in (brief data/s7-fix1-brief.md). The mode that erases everything stays switched on nowhere until S7 is green and merged.
+- Evidence: ship/reports/review-artifacts/T-052/e6-s7-r1-astra/.

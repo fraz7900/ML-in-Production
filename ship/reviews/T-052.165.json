@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "ca1491123b0bf147a3dab4b7209977e3bdd6072b",
+  "base": "0e9d0248a9fdacdbf2e4fc8d9f4d84db9b7071af",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2c53f384-371f-4fb3-9044-b9d40c7b6331"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T00:41:24.283806+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2105",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 296,
+      "title": "A second route can undo a forbidden committed write before it is checked",
+      "evidence": "[ordinary mistake] The brief requires every route to refuse or write nothing after the end. In seed 1 a v1 ON inserted a consent for a removed pair and OFF deleted it. Both returned 404. The marks show one affected row for each request on the same pair. S7 passed. F7 case 8 failed on the first PUT with changed pair data.",
+      "test": "data/t052-s7-a/faults.sh (temporary), fault.config.mjs, marks.txt and faults.log",
+      "decision": "Compare state after each attempted write, as F7 does, or keep a per-transaction record across concurrent requests."
+    },
+    {
+      "id": "F-T-052-2106",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 231,
+      "title": "The stuck call has no participant mappings to protect",
+      "evidence": "[ordinary mistake] Design §5 says the unresolved room holds its participants. The room mutation deletes them and passes seed 1. Before the stuck flag the count is zero. One successful caller token request makes it one and the same mutation fails at h54.1 with gone too early or must stay: call_participants. call-step.test.ts independently caught it.",
+      "test": "data/t052-s7-a/faults.sh room in faults.log, then participant.sh with participant.config.mjs, participants.txt, participant.log and marks.txt.",
+      "decision": "Mint tokens before ending held and ordinary accepted calls. Check participant rows exist, then verify exact retention for the stuck room and eventual removal for the settled one."
+    },
+    {
+      "id": "F-T-052-2107",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 234,
+      "title": "The cancellation case can disappear while all call checks pass",
+      "evidence": "[ordinary mistake] The brief requires a friend call ending each way. Even with every caller cancellation recorded as a decline, seed 1 passes. The helper accepts any terminal state and even returns undefined on failed creation. calls-end-twin.test.ts failed both caller cancellation cases.",
+      "test": "data/t052-s7-a/faults.sh (endings), fault.config.mjs, marks.txt and faults.log",
+      "decision": "Require successful creation for fixed calls and compare each stored outcome with its expected state. Explicitly check the stuck-room state."
+    }
+  ]
+}

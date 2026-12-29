@@ -1,0 +1,458 @@
+FAULT visible
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 1283ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1282ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h61.0 clock 15] forbidden: accounts.receive_calls acct_jfik6e_e1MJ_snkqItACiewH [true,false]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:310:38
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:32:41
+   Duration  2.09s (tests 64%, transform 25%, import 11%)
+
+FAULT visible exit 1
+FAULT hidden
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  19:32:44
+   Duration  2.33s (tests 57%, transform 31%, import 12%)
+
+FAULT hidden exit 0
+FAULT split
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/chat-step.test.ts (5 tests | 1 failed | 4 skipped) 1003ms
+   ❯ eraseChatStep (T-052 F3) (4)
+     × erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1002ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats
+AssertionError: expected null to be 'learn_together' // Object.is equality
+
+- Expected:
+"learn_together"
+
++ Received:
+null
+
+ ❯ src/safety/erase/chat-step.test.ts:152:40
+    150|       );
+    151|       expect(midRow?.chat_erased_at).toBeNull();
+    152|       expect(midRow?.opener_prompt_id).toBe("learn_together");
+       |                                        ^
+    153|
+    154|       const s2 = await eraseChatStep(suite.pool, frDue);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 6 skipped (8)
+   Start at  19:32:46
+   Duration  2.23s (tests 65%, transform 22%, import 13%)
+
+FAULT split exit 1
+FAULT profileOnly
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 4853ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 4852ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=35 last=[h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23; h671.5 clock 4.5; h673.5 clock 2] forbidden: accounts.used acct_DV6mJYhZALRYNC2bnHsKoPrr ["no","reached"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:32:49
+   Duration  5.68s (tests 87%, transform 9%, import 5%)
+
+FAULT profileOnly exit 1
+FAULT line
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 1893ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1891ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+AssertionError: seed=0 step=4 last=[h0.0 A asks B accept; h0.0 A calls B: hangup (201); h0.0 A blocks B; h23.0 clock 23] forbidden: erase_line.line 1 ["2026-12-26T01:32:57.486675+00:00","2026-12-27T01:02:58.542417+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ tick src/safety/erase/loop.ts:121:21
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:32:55
+   Duration  3.52s (tests 56%, transform 30%, import 14%)
+
+FAULT line exit 1
+FAULT expiry
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 5020ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 5017ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+AssertionError: seed=0 step=33 last=[h460.0 clock 23; h483.0 clock 23; h506.0 clock 23; h529.0 clock 23; h552.0 clock 23; h575.0 clock 23; h598.0 clock 23; h621.0 clock 23; h644.0 clock 23; h667.0 clock 23] gone too early or must stay: invitations 4faecccaee43e2b435c7fee59ae9dddf9d32f9f5c7c9ee47c97a96cd739e3334: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ runSmallCleanOnce src/auth/small-clean.ts:66:5
+ ❯ round src/safety/erase/test-s7-world.ts:115:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:32:59
+   Duration  6.54s (tests 79%, transform 14%, import 7%)
+
+FAULT expiry exit 1
+FAULT hash
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 1 failed | 6 skipped) 1414ms
+   ❯ small cleaning (T-052 F4) (7)
+     × keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row 1411ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/auth/small-clean.test.ts:62:59
+     60|         [d.accountId],
+     61|       );
+     62|       expect(await cleanExpiredErasureHashes(suite.pool)).toBe(1);
+       |                                                           ^
+     63|       const afterRow = await one<{
+     64|         account_id: string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 8 skipped (10)
+   Start at  19:33:06
+   Duration  10.43s (tests 79%, transform 13%, import 8%)
+
+FAULT hash exit 1
+FAULT evidence
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 24600ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 24597ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=51 last=[h34.1 clock 10.000000000000004; h39.1 clock 5; h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15] forbidden: reports.evidence_text rpt_JJPf7h3_7YDasRoN0oVXNyG_ ["hello","gone"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:310:38
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:5
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:109:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:33:18
+   Duration  26.59s (tests 93%, transform 4%, import 3%)
+
+FAULT evidence exit 1
+FAULT room
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  19:33:45
+   Duration  46.97s (tests 98%, transform 2%, import 1%)
+
+FAULT room exit 0
+FAULT go
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  19:34:32
+   Duration  34.66s (tests 97%, transform 2%, import 1%)
+
+FAULT go exit 0
+FAULT temporary
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 1 failed | 17 skipped) 3039ms
+   × F7 case 8: no pair writes before or after erasure 3039ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+AssertionError: PUT /v1/friendships/fshp_-xe7P8pLaP23Uu_WauoS1CwI/call-consent changed pair data: expected [ …(11) ] to deeply equal [ …(11) ]
+
+- Expected
++ Received
+
+@@ -15,11 +15,15 @@
+    [
+      {
+        "row": "{\"id\":\"freq_MY6aRQpvcq9m-vjDdoinCYNR\",\"sender\":\"acct_xUu0kQqrDzCkv1tZf2q8oa_6\",\"recipient\":\"acct_wIlIJsO7imCnXf8hY54yCgHJ\",\"intro_prompt_id\":\"ask_song\",\"intro_language\":null,\"intro_interest\":null,\"status\":\"accepted\",\"created_at\":\"2026-12-29T00:35:08.502+00:00\",\"expires_at\":\"2027-01-12T00:35:08.502+00:00\",\"held\":false}",
+      },
+    ],
+-   [],
++   [
++     {
++       "row": "{\"friendship_id\":\"fshp_-xe7P8pLaP23Uu_WauoS1CwI\",\"account_id\":\"acct_xUu0kQqrDzCkv1tZf2q8oa_6\"}",
++     },
++   ],
+    [
+      {
+        "row": "{\"friendship_id\":\"fshp_-xe7P8pLaP23Uu_WauoS1CwI\",\"announced_a\":1,\"announced_b\":1}",
+      },
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:397:70
+    395|         expect(reply.statusCode, `${method} ${path} returned ${reply.b…
+    396|         expect(reply.statusCode, `${method} ${path} rejected the test …
+    397|         expect(await state(), `${method} ${path} changed pair data`).t…
+       |                                                                      ^
+    398|       }
+    399|     }
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:338:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 19 skipped (21)
+   Start at  19:35:07
+   Duration  33.76s (tests 97%, transform 2%, import 1%)
+
+FAULT temporary exit 1
+FAULT endings
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/calls-end-twin.test.ts (17 tests | 2 failed | 15 skipped) 1794ms
+   ❯ T-041 S5a twin: a block reads like an ordinary end (requires compose) (17)
+     × friend ringing, the caller cancels or blocks: the other person gets the same 412ms
+     × friend ringing, the caller cancels or closes the account: the other person gets the same 420ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or blocks: the other person gets the same
+AssertionError: expected [ 'call.declined' ] to deeply equal [ 'call.cancelled' ]
+
+- Expected
++ Received
+
+  [
+-   "call.cancelled",
++   "call.declined",
+  ]
+
+ ❯ src/calls-end-twin.test.ts:112:56
+    110|     const setup = () => kind === "practice" ? app.people.practiceCall(…
+    111|     const ordinary = await record(app, setup, byCaller, does(app, name…
+    112|     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
+       |                                                        ^
+    113|     expect(ordinary.looks[0]!.body.state).toBe(state);
+    114|     expect(await record(app, setup, byCaller, blocks(app))).toStrictEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/calls-end-twin.test.ts > T-041 S5a twin: a block reads like an ordinary end (requires compose) > friend ringing, the caller cancels or closes the account: the other person gets the same
+AssertionError: expected [ 'call.declined' ] to deeply equal [ 'call.cancelled' ]
+
+- Expected
++ Received
+
+  [
+-   "call.cancelled",
++   "call.declined",
+  ]
+
+ ❯ src/calls-end-twin.test.ts:136:56
+    134|     const setup = () => kind === "practice" ? app.people.practiceCall(…
+    135|     const ordinary = await record(app, setup, byCaller, does(app, name…
+    136|     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
+       |                                                        ^
+    137|     expect(await record(app, setup, byCaller, closes(app))).toStrictEq…
+    138|     expect(await record(app, setup, byCaller, deletes(app))).toStrictE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 1 passed | 17 skipped (20)
+   Start at  19:35:41
+   Duration  32.60s (tests 97%, transform 2%, import 1%)
+
+FAULT endings exit 1
+FAULT ids
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  19:36:14
+   Duration  108.33s (tests 99%, transform 1%)
+
+FAULT ids exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  10 passed (10)
+      Tests  114 passed (114)
+   Start at  19:38:02
+   Duration  26.02s (tests 93%, import 5%, transform 2%)
+
+other guards exit 0

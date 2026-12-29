@@ -1,0 +1,68 @@
+tracked lint exit 0
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+S4 longest step: 15 ms
+
+[T-029 S0 scan] 81 lock sites, 0 S0 violations (enforced)
+
+
+ Test Files  44 passed (44)
+      Tests  932 passed (932)
+   Start at  19:24:16
+   Duration  184.18s (tests 98%, import 2%, transform 1%)
+
+baseline exit 0
+seed 18004
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-model.test.ts (3 tests | 1 failed) 30787ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 18004 keeps what must stay and erases what is due, and no earlier 25428ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 18004 keeps what must stay and erases what is due, and no earlier
+TypeError: seed=18004 step=73 last=[h217.1 clock 18; h221.1 clock 4; h221.1 B calls I: rang out (201); h221.1 clock 0.02; h221.1 B calls I: decline (201); h226.1 clock 5; h226.1 staff suspend D; h226.1 staff lift D; h226.1 B asks C accept; h226.1 F asks J accept]
+Cannot read properties of undefined (reading 'friendship')
+ ❯ Object.friends src/safety/erase/test-s7-world.ts:180:48
+    178|     send("PUT", `/v1/friendships/${f}/call-consent`, by, { friendshipI…
+    179|   async function friends(a: Person, b: Person) {
+    180|     const f = (await request(a, b, "accept"))!.friendship!;
+       |                                                ^
+    181|     for (let i = 0; i < 5; i++) for (const by of [a, b]) await message…
+    182|     for (const by of [a, b]) expect((await consent(by, f, true)).statu…
+ ❯ src/safety/erase/s7-model.test.ts:128:70
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 3 passed (4)
+   Start at  19:27:20
+   Duration  108.10s (tests 98%, transform 2%, import 1%)
+
+exit 1
+seed 73
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  19:29:09
+   Duration  105.35s (tests 99%, transform 1%)
+
+exit 0
+seed 2119
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  19:30:54
+   Duration  106.70s (tests 99%, transform 1%)
+
+exit 0
