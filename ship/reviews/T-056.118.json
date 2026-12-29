@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "eb122b0137e88699c2e2b33c3790f67e40c90f44",
+  "base": "2b7b8619e2a358cff134fc9e16e7ee282a9f9318",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3e244a2e-1032-4077-bed3-96eeaeefc184"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/sign-in-line.test.ts",
+    "projects/yaarian/services/backend/src/files/receive.test.ts"
+  ],
+  "written_at": "2026-12-29T14:54:54.643762+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-865",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 173,
+      "title": "Failed queue assertions leave upload rejections unhandled",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    }
+  ]
+}
