@@ -189,7 +189,11 @@ describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () =
     }) as never);
     try {
       const app = buildApp({ config: { ...suite.config, FILES }, redisPrefix: suite.redisPrefix, maintenance });
-      await app.ready();
+      // A start that fails leaves no pool open, and its error is the one that comes out.
+      await app.ready().then(undefined, async (error: unknown) => {
+        await app.close().catch(() => {});
+        throw error;
+      });
       const failure = await app.close().then(() => undefined, (error: Error) => error.message);
       return { ended: ended.sort(), sizes, failure };
     } finally {

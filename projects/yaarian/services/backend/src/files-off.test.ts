@@ -11,14 +11,19 @@ import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
-const routes: string[] = [];
 // Every method for which Fastify reads a body.
 const BODY_METHODS = ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "QUERY"] as const;
-const takingBody: { method: typeof BODY_METHODS[number]; url: string }[] = [];
+const PICTURE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/octet-stream",
+  "multipart/form-data"];
+const CONSENT_V3 = "/v3/friendships/:id/call-consent";
+// The routes of each app, in the order in which the apps are made.
+type Seen = { routes: string[]; takingBody: { method: typeof BODY_METHODS[number]; url: string }[] };
+const built: Seen[] = [];
 vi.mock("fastify", async (original) => {
   const real = await original<typeof import("fastify")>();
   return { ...real, default: (options: object) => {
     const app = real.default(options);
+    const { routes, takingBody }: Seen = built[built.push({ routes: [], takingBody: [] }) - 1]!;
     app.addHook("onRoute", (route) => {
       routes.push(route.url);
       for (const method of [route.method].flat()) {
@@ -46,32 +51,51 @@ vi.mock("pg", async (original) => {
 describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let usual: Seen;
   beforeAll(async () => {
     suite = await isolatedDatabase();
     opened.length = 0;
     // Without a pool of the suite's, so that the app opens its own connections under their names.
-    // With the routes that are mounted only behind a setting (F-T-056-262).
-    app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
+    app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+    usual = built.at(-1)!;
     await app.ready();
   }, 40_000);
   afterAll(async () => { await app?.close(); await suite?.close(); }, 20_000);
 
-  it("has no route for a file and takes no picture", async () => {
+  async function takesNoPicture(judged: ReturnType<typeof buildApp>, { routes, takingBody }: Seen) {
     expect(routes).toContain("/v1/profiles/:accountId");
     // "profiles" holds the letters of "files", so whole parts of the path are asked for.
     expect(routes.filter((url) => /\/files?(\/|$)|upload/i.test(url))).toEqual([]);
-    const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
+    const sent = await judged.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
       payload: Buffer.from([0xff, 0xd8, 0xff]) });
     expect(sent.statusCode).toBe(415);
     // No route takes a picture, whatever it is called.
     expect(takingBody.length).toBeGreaterThan(10);
-    expect(routes).toContain("/v3/friendships/:id/call-consent");
     for (const { method, url } of takingBody) {
-      for (const type of ["image/jpeg", "image/png", "image/webp", "application/octet-stream"]) {
-        const answer = await app.inject({ method: method as "POST", url: url.replaceAll(/:[A-Za-z]+/g, "x"),
+      // The types of one route at once: the consent routes hold every answer for 2 s.
+      await Promise.all(PICTURE_TYPES.map(async (type) => {
+        const answer = await judged.inject({ method: method as "POST", url: url.replaceAll(/:[A-Za-z]+/g, "x"),
           headers: { "content-type": type }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
         expect(answer.statusCode, `${method} ${url} ${type}`).toBe(415);
-      }
+      }));
+    }
+  }
+
+  it("has no route for a file and takes no picture", async () => {
+    // The usual app, with consent V3 off (F-T-056-551), and one with the routes that are mounted only with it on.
+    expect(usual.routes).not.toContain(CONSENT_V3);
+    await takesNoPicture(app, usual);
+    const pools = opened.length;
+    const other = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
+    const itsOwn = built.at(-1)!;
+    try {
+      await other.ready();
+      expect(itsOwn.routes).toContain(CONSENT_V3);
+      await takesNoPicture(other, itsOwn);
+    } finally {
+      await other.close();
+      // Its pools are not the usual app's, which the test of the pools reads.
+      opened.length = pools;
     }
   }, 60_000);
 

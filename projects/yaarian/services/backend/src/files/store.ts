@@ -20,6 +20,11 @@ const OTHERS_END_PERCENT = 90; // for a kind that may not use the last tenth
 
 type Room = { total: number; warn: (code: "files_full" | "files_nearly_full") => void };
 
+// A word that cannot be said changes no answer: a saved file stays saved, and a full store stays `files_full`.
+function say(warn: Room["warn"], code: Parameters<Room["warn"]>[0]) {
+  try { warn(code); } catch { /* the log is what failed, so nothing can say it */ }
+}
+
 declare const TAKEN: unique symbol;
 /** A file that `take` has checked. It shows nothing of itself, and only the store that made it knows it. */
 export interface Held { readonly [TAKEN]: true }
@@ -103,7 +108,7 @@ async function withinLimits(db: PoolClient, { kind, key, bytes }: Taken, owner: 
   }
   const used = (stored + bytes.length) * 100;
   if (used > total * (kind.lastTenth ? 100 : OTHERS_END_PERCENT)) {
-    warn("files_full");
+    say(warn, "files_full");
     throw new HttpError(503, "files_full");
   }
   return used >= total * NEARLY_FULL_PERCENT;
@@ -242,10 +247,7 @@ export function createFileStore({ pool, kinds: given = KINDS, maxTotalMb, warn }
         const { id, nearlyFull } = await transact({ connect: async () => loan.lent } as unknown as Pool,
           (db) => save(db, taken, session, again, room).catch(plain), { transactionTimeoutMs: ms });
         // Only now: a save that is rolled back says nothing.
-        if (nearlyFull) {
-          // The file is saved: a word that cannot be said must not turn that into a failure.
-          try { room.warn("files_nearly_full"); } catch { /* the log is what failed, so nothing can say it */ }
-        }
+        if (nearlyFull) say(room.warn, "files_nearly_full");
         return id;
       };
       // One end for all of it, also for what no statement's time limit sees: a wait for a connection or in a kind.

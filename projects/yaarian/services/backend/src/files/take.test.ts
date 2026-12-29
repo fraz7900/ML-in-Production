@@ -121,17 +121,13 @@ describe("T-056 A3: take", () => {
   // The check below reads names that are written out. So no import may make its name at run time.
   it("has no import whose name is not written out, anywhere in the server", () => {
     const src = fileURLToPath(new URL("../", import.meta.url));
-    // Where a written-out string reaches or names something: brackets, an import or export, a taken-apart object.
-    const names = (node: ts.Node) => ts.isElementAccessExpression(node) || ts.isComputedPropertyName(node)
-      || ts.isImportSpecifier(node) || ts.isExportSpecifier(node) || ts.isBindingElement(node);
     const computed = (code: string) => {
       const found = (node: ts.Node): boolean => (ts.isCallExpression(node)
         && node.expression.kind === ts.SyntaxKind.ImportKeyword && !ts.isStringLiteralLike(node.arguments[0]!))
         // `createRequire` loads by a name that neither check reads, so no source has it.
-        || (ts.isIdentifier(node) && node.text === "createRequire")
-        || (ts.isStringLiteralLike(node) && node.text === "createRequire" && names(node.parent))
+        || ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === "createRequire")
         || ts.forEachChild(node, found) === true;
-      return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest, true));
+      return found(ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest));
     };
     const sources = sourcesOf(readdirSync(src, { recursive: true, encoding: "utf8" }));
     // The controls: what is refused, what is allowed, and that the list holds the server's sources.
