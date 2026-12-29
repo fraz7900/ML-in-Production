@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "1f205d0a702fbfa3d3eea144bdd305b6fced9cfd",
+  "base": "1a6b51139c54013e5b8ea887b08f8b39ea50cc1d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d44fb2da-d1f6-4bcc-8c9a-bdd519503bb7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T05:09:29.163363+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-527",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 315,
+      "title": "Whole-request tests miss a timer started after the stage",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-528",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 346,
+      "title": "Keep-alive test misses accumulated close listeners",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "71b3ec14a978634564faaca8d0d3fe8e892698ce",
+  "base": "2296fbf5fb1d17eff65f2d3380a6183b3f3db4ad",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d44fb2da-d1f6-4bcc-8c9a-bdd519503bb7"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T05:09:28.906704+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-520",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 106,
+      "title": "A pending store sum can be too old when used",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-521",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 115,
+      "title": "Expired stages start more work after their 503",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-522",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 108,
+      "title": "Repeated refusals log files_full on every request",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-523",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 141,
+      "title": "A6s alone holds a place after a failed read",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
