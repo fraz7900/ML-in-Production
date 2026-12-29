@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "30fa07eedb6ae9ce9f07f4e55ec1f884d13ab245",
+  "base": "615dd74bed5e626b77400559e57947710dbc1fdf",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8ed0003c-1f24-4b77-af42-bc0e39ec9748"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T06:04:54.500794+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-501",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 394,
+      "title": "Which refusals close, and that nothing is collected after a 408, is held by no test",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-502",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 147,
+      "title": "Since the failed read frees the place, the listeners `gone` and the check `held` do nothing that a test or I could see",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-525",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 338,
+      "title": "Full-store test passes without a notice",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-526",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 142,
+      "title": "Disconnect checks miss transient grants",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

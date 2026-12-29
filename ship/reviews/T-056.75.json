@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "6b34fb6b4eef8ea4baea8aec03d39ae9ff83dd89",
+  "base": "30fa07eedb6ae9ce9f07f4e55ec1f884d13ab245",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8ed0003c-1f24-4b77-af42-bc0e39ec9748"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-29T06:04:54.577547+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-503",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 126,
+      "title": "The 45 s count from the stage, so after a late head the connection can last up to 75 s from the first byte",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-527",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 454,
+      "title": "Whole-request tests miss a timer started after the stage",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-528",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 415,
+      "title": "Keep-alive test misses accumulated close listeners",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-631",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 457,
+      "title": "The timer assertion counts database fixture setup",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

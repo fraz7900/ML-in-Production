@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "55226b1c8eab9a0b0c9485d6195bdae81b442c46",
+  "base": "b93657d8ffc4041bf0e1aeedf30c4afc1000bd70",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8ed0003c-1f24-4b77-af42-bc0e39ec9748"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T06:04:54.355099+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-507",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive-parts.ts",
+      "line": 1,
+      "title": "The file's comment says that the receiver uses these parts; at this head there is no receiver",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": ""
+    },
+    {
+      "id": "F-T-056-524",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive-parts.test.ts",
+      "line": 67,
+      "title": "Timeout tests miss a collector left on the stream",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
