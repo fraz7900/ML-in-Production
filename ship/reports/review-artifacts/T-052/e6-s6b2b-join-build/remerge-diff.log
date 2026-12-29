@@ -1,0 +1,82 @@
+commit 3674449a0e32747914c418ca357ed958632c32a8
+Merge: 30e92209d 7cf228585
+Author: fraz7900 <frazahmed79@gmail.com>
+Date:   Tue Dec 29 08:34:58 2026 -0500
+
+    merge: the file store's settings into the erasing switch (T-052 S6b2b, T-056 A5)
+    
+    Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/README.md
+index aac93f431..b2ee9593b 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -122,14 +122,10 @@ Every setting the server reads, all from the environment. "Staging" means stagin
+ | `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup"); higher: every consent goes off, for good, so raise it only after a restore | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
+ | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
+ | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
+-<<<<<<< 30e92209d (Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch)
+ | `ERASING` | staging | `off` in development | `off`, `chats` or `all` (see "Erasing loop and operator commands"; `all` only after the dry run); anything else: no start | `erasing_setting_required`, `startup_failed` |
+-=======
+-| `ERASING` | staging | `off` in development | `off`, `chats` or `all` (`all` is refused until part 2 exists) | `erasing_setting_required`, `erasing_all_not_built`, `startup_failed` |
+ | `FILES` | optional | `off` | `off` or `on`. The file store is not built: leave it `off`, the server does not start with `on`. `on` needs three more database connections | `files_limit_setting_required`, `files_not_built`, `startup_failed` |
+ | `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off` | `files_limit_setting_required`, `startup_failed` |
+ | `FILES_MAX_EVIDENCE_MB` | with `FILES=on` | none | as `FILES_MAX_TOTAL_MB` | `files_limit_setting_required`, `startup_failed` |
+->>>>>>> 7cf228585 (fix(yaarian): the limit helper converts the digits itself, so the types hold (F-T-056-260))
+ | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
+ | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
+ | `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
+@@ -526,11 +522,7 @@ A report about a chat message keeps a copy of that message's text and sent time
+ 
+ A report about a call also keeps the call's kind, time, whether it was answered and who called. Deleting a call writes those facts to its reports.
+ 
+-<<<<<<< 30e92209d (Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch)
+-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+-=======
+-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `erasing_all_not_built`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+->>>>>>> 7cf228585 (fix(yaarian): the limit helper converts the digits itself, so the types hold (F-T-056-260))
++Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+ 
+ ### Consent v3 reply timing (W5)
+ 
+diff --git a/projects/yaarian/services/backend/src/config.ts b/projects/yaarian/services/backend/src/config.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/config.ts
+index 2e19f2811..dad750ffe 100644
+--- a/projects/yaarian/services/backend/src/config.ts
++++ b/projects/yaarian/services/backend/src/config.ts
+@@ -157,16 +157,12 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+   const calls = values.FRIEND_CALLS_ENABLED;
+   // Unsaid, erasing stays off.
+   const erasing = values.ERASING;
+-<<<<<<< 30e92209d (Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch)
+-=======
+-  if (erasing === "all") throw Object.assign(new Error("erasing_all_not_built"), { startupCode: "erasing_all_not_built" });
+   // A missing limit is said first; with both there, the store itself is still missing.
+   if (values.FILES === "on") {
+     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined
+       ? "files_limit_setting_required" : "files_not_built";
+     throw Object.assign(new Error(code), { startupCode: code });
+   }
+->>>>>>> 7cf228585 (fix(yaarian): the limit helper converts the digits itself, so the types hold (F-T-056-260))
+   return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
+     ERASING: (erasing ?? "off") as "off" | "chats" | "all",
+diff --git a/projects/yaarian/services/backend/src/index.ts b/projects/yaarian/services/backend/src/index.ts
+remerge CONFLICT (content): Merge conflict in projects/yaarian/services/backend/src/index.ts
+index fa8d621d6..c9793dc05 100644
+--- a/projects/yaarian/services/backend/src/index.ts
++++ b/projects/yaarian/services/backend/src/index.ts
+@@ -27,11 +27,7 @@ process.on("SIGTERM", endStart);
+ // does not answer (app.ts) fail startup with one of these fixed codes; the README names them.
+ const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required",
+   "friend_calls_setting_required", "friend_calls_need_livekit", "erasing_setting_required",
+-<<<<<<< 30e92209d (Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch)
+-  "redis_unreachable"];
+-=======
+-  "erasing_all_not_built", "files_limit_setting_required", "files_not_built", "redis_unreachable"];
+->>>>>>> 7cf228585 (fix(yaarian): the limit helper converts the digits itself, so the types hold (F-T-056-260))
++  "files_limit_setting_required", "files_not_built", "redis_unreachable"];
+ function startupCode(error: unknown): string {
+   const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
+   return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
