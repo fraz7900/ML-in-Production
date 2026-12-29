@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED cutByOneSized store.ts
+ ❯ src/files/receive.test.ts (64 tests | 1 failed) 33663ms
+   ❯ T-056 A6: the places (requires compose) (12)
+     × gives a file that was sent in out again, to its owner and to nobody else 127ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > gives a file that was sent in out again, to its owner and to nobody else
+AssertionError: expected Buffer[ 168, 72, 40, 133, 107, …(876) ] to deeply equal Buffer[ 60, 168, 72, 40, 133, …(894) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,7 @@
+  {
+    "data": [
+-     60,
+      168,
+      72,
+      40,
+      133,
+      107,
+
+ ❯ src/files/receive.test.ts:450:51
+    448|     const mine = await get(me);
+    449|     expect([mine.status, mine.headers.get("content-type")]).toEqual([2…
+    450|     expect(Buffer.from(await mine.arrayBuffer())).toEqual(body);
+       |                                                   ^
+    451|     const theirs = await get(other);
+    452|     expect([theirs.status, await theirs.json()]).toEqual([404, { error…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 63 passed (64)
+   Start at  02:14:27
+   Duration  35.32s (tests 96%, transform 3%, import 1%)
+

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "68d8cd96b132f68ee8ade939253da4e0f15e1e5b",
+  "base": "55226b1c8eab9a0b0c9485d6195bdae81b442c46",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "9bafbcc4-b200-4661-8353-7fbc1cf8076f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T07:30:39.579239+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-521",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.ts",
+      "line": 108,
+      "title": "Expired stages started more work after their 503",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-610"
+    },
+    {
+      "id": "F-T-056-623",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 110,
+      "title": "A timed test hangs where a sign-in takes longer than 300 ms",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-630",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 125,
+      "title": "The no-work check counted tries of others",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-632",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/test-receive.ts",
+      "line": 24,
+      "title": "A failing test left the rate limiter prototype spied on",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED storeInApp take.test.ts
+ ❯ src/files/take.test.ts (12 tests | 1 failed) 355ms
+   ❯ T-056 A3: take (12)
+     × is imported by nothing but tests and the named files 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/take.test.ts > T-056 A3: take > is imported by nothing but tests and the named files
+AssertionError: expected [ 'app.ts files/give.js', …(4) ] to deeply equal [ 'app.ts files/give.js', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "app.ts files/give.js",
+    "app.ts files/kinds.js",
+    "app.ts files/receive-parts.js",
+    "app.ts files/receive.js",
++   "app.ts files/store.js",
+  ]
+
+ ❯ src/files/take.test.ts:161:96
+    159|     expect([outside.includes("app.ts"), fromFiles("files/take.test.ts"…
+    160|     // The route that gives a file out (A7) and the receiver that take…
+    161|     expect(outside.flatMap((file) => fromFiles(file).map((path) => `${…
+       |                                                                                                ^
+    162|       ["give", "kinds", "receive-parts", "receive"].map((name) => `app…
+    163|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  02:11:02
+   Duration  1.41s (transform 39%, import 32%, tests 28%, worker 1%)
+

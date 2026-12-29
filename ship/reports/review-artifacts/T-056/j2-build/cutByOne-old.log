@@ -1,0 +1,332 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED cutByOne receive.test.ts (tests of the merge)
+LOADED cutByOne store.ts
+ ❯ src/files/receive.test.ts (62 tests | 18 failed) 32408ms
+   ❯ T-056 A6: the stage before the body (requires compose) (32)
+     × takes a file of exactly the kind's size, and holds the common limit whatever the kind says 85ms
+     × is full for a new key from the byte that does not fit (last tenth: false) 117ms
+     × is full for a new key from the byte that does not fit (last tenth: true) 83ms
+     × lets a known key pass a full store, and answers with its id 140ms
+   ❯ T-056 A6: refusals and speed (requires compose) (6)
+     × judges a body just above the speed 1370ms
+     × counts what came with the head 643ms
+     × counts this body and not the connection: a body that stops is cut after the first seconds 73ms
+   ❯ T-056 A6: the places (requires compose) (10)
+     × keeps the place of a phone that left during the save, until the save has settled 237ms
+     × frees the place after a throw 124ms
+   ❯ T-056 A6: smaller gaps (requires compose) (6)
+     × asks for the sum again after one that failed 85ms
+     × counts a try for a known key too 77ms
+     × leaves the connection to a phone whose whole body was refused by the store 64ms
+     × leaves no listener behind on a connection that is used again 60ms
+   ❯ T-056 A6b: the end of a request, and a phone that leaves (requires compose) (8)
+     × cuts a request whose work does not end in time, and keeps its place until the work has ended 679ms
+     × cuts a request whose answer waits behind an answer that is not read 1023ms
+     × leaves a connection alone once its request is answered 79ms
+     × takes a head that comes late: the speed is counted on the body 771ms
+     × holds no place for a phone that left after its answer 99ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > takes a file of exactly the kind's size, and holds the common limit whatever the kind says
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:63:88
+     61|     // Two faults: the earlier row answers.
+     62|     ["a wrong type and no sign-in", { headers: { "content-type": "a/b"…
+     63|     ["no length and no sign-in", { headers: { ...NO_LENGTH, authorizat…
+       |                                                                                        ^
+     64|     ["too long and no sign-in", { length: 100_001, headers: { authoriz…
+     65|     ["a wrong key and no sign-in", { headers: { "yaarian-upload-key": …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > is full for a new key from the byte that does not fit (last tenth: false)
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > is full for a new key from the byte that does not fit (last tenth: true)
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:92:104
+     91|     expect(await answerOf(upload(port, me))).toBe("429 rate_limited");
+     92|     for (const who of ["a", "b", "c", "d"]) places.take(who);
+     93|     expect(await answerOf(upload(port, await person()))).toBe("503 fil…
+       |                                          ^
+     94|   });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > lets a known key pass a full store, and answers with its id
+AssertionError: expected [ 503, { error: 'files_full' } ] to deeply equal [ 200, { error: 'internal' } ]
+
+- Expected
++ Received
+
+  [
+-   200,
++   503,
+    {
+-     "error": "internal",
++     "error": "files_full",
+    },
+  ]
+
+ ❯ src/files/receive.test.ts:107:40
+    105|       const me = await person();
+    106|       expect(await answerOf(upload((await server({ kind, config: SMALL…
+    107|       await suite.pool.query("DELETE FROM files");
+       |                                        ^
+    108|       await fill(limit - BODY.length + 1);
+    109|       const second = await server({ kind, config: SMALL });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > judges a body just above the speed
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:258:34
+    256|     app.server.on("connection", (socket) => socket.once("close", () =>…
+    257|     const to = upload(port, undefined, { length: 100_000, headers: { "…
+    258|     const sending = trickle(to, 100_000, 20_000);
+       |                                  ^
+    259|     const reply = await to.answer();
+    260|     expect([reply.status, reply.head.includes("connection: close")]).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts what came with the head
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:267:32
+    265|   });
+    266|
+    267|   it.each([["just above the speed", 23_000, "200"], ["at half the spee…
+       |                                ^
+    268|     "judges a body %s", async (_name, perSecond, expected) => {
+    269|       const { port, places } = await server({ times: FAST });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:273:32
+    271|       void trickle(to, 30_000, perSecond);
+    272|       expect(await answerOf(to)).toBe(expected);
+    273|       await expect.poll(() => places.taken).toBe(0);
+       |                                ^
+    274|     });
+    275|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > keeps the place of a phone that left during the save, until the save has settled
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/receive.test.ts:364:36
+    364|   });
+    365|
+    366|   it("keeps the place of a phone that left during the save, until the …
+       |                             ^
+    367|     const reached = gate(), go = gate();
+    368|     const { port, places } = await server({ kind: { ...picture,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > frees the place after a throw
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:374:62
+    372|     await reached.opened;
+    373|     to.leave();
+    374|     await new Promise((resolve) => setTimeout(resolve, 100));
+       |                                                              ^
+    375|     expect([places.taken, await answerOf(upload(port, me))]).toEqual([…
+    376|     go.open();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > asks for the sum again after one that failed
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:453:62
+    453|   });
+    454|
+    455|   it("frees the place once the body cannot be read, also when the answ…
+       |                                                       ^
+    456|     const { port, places } = await server({ times: { graceMs: 300, tic…
+    457|     const to = phone(port);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > counts a try for a known key too
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:460:90
+    458|     to.socket.pause();
+    459|     const who = await person();
+    460|     // One write: a request whose large answer is not read, then the h…
+       |                                                                                          ^
+    461|     to.socket.cork();
+    462|     to.write("GET /test/big HTTP/1.1\r\nhost: x\r\n\r\n");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves the connection to a phone whose whole body was refused by the store
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:476:32
+    474|   it("refuses a type that is given twice", async () => {
+    475|     const { port } = await server();
+    476|     const to = upload(port, await person(), { body: BODY, headers: { "…
+       |                                ^
+    477|     expect(await answerOf(to)).toBe("415 bad_request");
+    478|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves no listener behind on a connection that is used again
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:490:72
+    488|     const me = await person();
+    489|     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("500…
+    490|     expect(await answerOf(upload(port, me, { body: BODY }))).toBe("200…
+       |                                                                        ^
+    491|   });
+    492|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose work does not end in time, and keeps its place until the work has ended
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/receive.test.ts:520:36
+    519|   });
+    520|
+    521|   it("leaves no listener behind on a connection that is used again", a…
+       |                                   ^
+    522|     const { app, port } = await server();
+    523|     let line: Socket | undefined;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose answer waits behind an answer that is not read
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/files/receive.test.ts:546:59
+    545|   it("cuts a request whose work does not end in time, and keeps its pl…
+    546|     const reached = gate(), go = gate();
+    547|     const { port, places } = await server({ times: { totalMs: 500 }, k…
+       |                  ^
+    548|       use: async () => { reached.open(); await go.opened; } } });
+    549|     const started = performance.now();
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/files/receive.test.ts:546:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > leaves a connection alone once its request is answered
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:555:32
+    554|     expect(places.taken).toBe(1);
+    555|     go.open();
+    556|     await expect.poll(() => places.taken).toBe(0);
+       |                 ^
+    557|     expect((await stored()).files).toBe(1);
+    558|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes a head that comes late: the speed is counted on the body
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:568:32
+    567|     const to = upload(port, who);
+    568|     await held.reached;
+    569|     expect(await to.closed - started).toBeLessThan(2_000);
+       |        ^
+    570|     held.open();
+    571|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > holds no place for a phone that left after its answer
+AssertionError: expected '503 internal' to be '200' // Object.is equality
+
+Expected: "200"
+Received: "503 internal"
+
+ ❯ src/files/receive.test.ts:589:32
+    587|   });
+    588|
+    589|   it("leaves a connection alone once its request is answered", async (…
+       |                                ^
+    590|     const { port } = await server({ times: { totalMs: 300 } });
+    591|     const to = upload(port, await person(), { body: BODY });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  18 failed | 44 passed (62)
+   Start at  02:12:30
+   Duration  34.05s (tests 96%, transform 3%, import 1%)
+

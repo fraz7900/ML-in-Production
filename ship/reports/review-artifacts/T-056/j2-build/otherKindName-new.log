@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+LOADED otherKindName give.ts
+ ❯ src/files/receive.test.ts (64 tests | 1 failed) 33250ms
+   ❯ T-056 A6: the places (requires compose) (12)
+     × gives a file that was sent in out again, to its owner and to nobody else 87ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > gives a file that was sent in out again, to its owner and to nobody else
+AssertionError: expected [ 404, …(1) ] to deeply equal [ 200, 'image/jpeg' ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   "image/jpeg",
++   404,
++   "application/json; charset=utf-8",
+  ]
+
+ ❯ src/files/receive.test.ts:449:61
+    447|       { headers: { authorization: `Bearer ${who.token}` } });
+    448|     const mine = await get(me);
+    449|     expect([mine.status, mine.headers.get("content-type")]).toEqual([2…
+       |                                                             ^
+    450|     expect(Buffer.from(await mine.arrayBuffer())).toEqual(body);
+    451|     const theirs = await get(other);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 63 passed (64)
+   Start at  02:11:49
+   Duration  34.83s (tests 96%, transform 3%, import 1%)
+

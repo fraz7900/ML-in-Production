@@ -1,0 +1,34 @@
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/files/receive.test.ts(163,29): error TS2322: Type '{ types: string[]; type: string; read(viewer: string, file: string): string; name: string; maxBytes: number; perDay: number; lastTenth: boolean; parties(db: PoolClient, owner: string, target: string): Promise<...>; rule(db: PoolClient, owner: string, target: string): Promise<...>; use(db: PoolClient, owner: string, ...' is not assignable to type 'ServedKind | undefined'.
+  Type '{ name: string; maxBytes: number; perDay: number; lastTenth: boolean; types?: readonly string[]; parties(db: PoolClient, owner: string, target: string): Promise<readonly string[]>; rule(db: PoolClient, owner: string, target: string): Promise<...>; use(db: PoolClient, owner: string, target: string, fileId: string): P...' is missing the following properties from type 'ServedKind': type, read
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "8dc3b090d185bb117848deae39216e0b53b1b9aa",
+  "base": "68d8cd96b132f68ee8ade939253da4e0f15e1e5b",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "9bafbcc4-b200-4661-8353-7fbc1cf8076f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T07:30:39.691899+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-620",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 168,
+      "title": "Of the five looks of the stage a test held only the one after the profile",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-621",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 220,
+      "title": "No test held that an old sum is asked anew once for all who wait",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-622",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 324,
+      "title": "An older test no longer saw a phone that left while the stage asked",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-650",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 170,
+      "title": "Four of the 620 cases turn red when the server needs about 0.85 s to reach the hold",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-651",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 179,
+      "title": "A test that fails while it holds the sign-in connections blocks its clean-up for 15 s",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

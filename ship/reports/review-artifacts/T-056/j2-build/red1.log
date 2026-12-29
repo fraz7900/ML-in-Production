@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/files/receive.test.ts (64 tests | 1 failed) 33519ms
+   ❯ T-056 A6: the places (requires compose) (12)
+     × still answers files_full when the word cannot be said, and keeps no place 93ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the places (requires compose) > still answers files_full when the word cannot be said, and keeps no place
+AssertionError: expected '500 internal' to be '503 files_full' // Object.is equality
+
+Expected: "503 files_full"
+Received: "500 internal"
+
+ ❯ src/files/receive.test.ts:437:58
+    435|     words.fail = true;
+    436|     onTestFinished(() => { words.fail = false; });
+    437|     expect(await answerOf(upload(port, await person()))).toBe("503 fil…
+       |                                                          ^
+    438|     expect(places.taken).toBe(0);
+    439|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 75 passed (76)
+   Start at  02:06:36
+   Duration  35.10s (tests 94%, transform 4%, import 2%)
+
