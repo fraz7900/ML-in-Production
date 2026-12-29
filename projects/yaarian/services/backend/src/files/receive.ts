@@ -70,6 +70,15 @@ function checkHead(request: FastifyRequest, kind: Kind, types: readonly string[]
   return { size, key: key.data };
 }
 
+// The answer says that this connection ends; a phone that goes on sending is cut a moment later. Counted from the
+// sending: a refusal that waits behind an unread answer of the same connection does not finish.
+function closeAfter(request: FastifyRequest, reply: FastifyReply, ms: number) {
+  const { socket } = request.raw;
+  reply.header("connection", "close");
+  const cut = setTimeout(() => socket.destroy(), ms);
+  socket.once("close", () => clearTimeout(cut));
+}
+
 export function createReceiver(app: FastifyInstance, options: Options): Receiver {
   const { kinds, pool, preAuth, rate, admit, warn } = options;
   const times: UploadTimes = { ...UPLOAD_TIMES, ...options.times };
@@ -137,12 +146,23 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
     void app.register(async (scope) => {
       // This scope reads the kind's types and no other; the rest of the app does not read them.
       scope.removeAllContentTypeParsers();
+      // A body that cannot be read ends the work, and so frees the place: the answer may never finish.
       for (const type of types) scope.addContentTypeParser(type,
-        (_request: FastifyRequest, payload: IncomingMessage) => readBody(payload, times));
+        (request: FastifyRequest, payload: IncomingMessage) => readBody(payload, times).catch((error: unknown) => {
+          uploads.get(request)?.lease.release();
+          throw error;
+        }));
       scope.route({
         method: upload.method,
         url: upload.url,
         onRequest: (request, reply) => stage(request, reply, kind, types),
+        // A refusal closes when it comes from the stage, or while the body still comes.
+        onSend: async (request, reply, payload) => {
+          if (reply.statusCode >= 400 && (!uploads.has(request) || !request.raw.complete)) {
+            closeAfter(request, reply, times.cutMs);
+          }
+          return payload;
+        },
         handler: async (request, reply) => {
           const taken = uploads.get(request)!;
           // A phone that left before this has given its place back already.
