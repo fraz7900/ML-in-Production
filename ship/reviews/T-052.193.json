@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "89982d7cc1e809a87c2059061a40fb07c6d9171c",
+  "base": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4fbfe802-7819-4a96-9063-2b9d65846b50"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts"
+  ],
+  "written_at": "2026-12-29T09:22:56.773139+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2166",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 212,
+      "title": "Earlier probe evidence can be overwritten by the next report",
+      "evidence": "[ordinary mistake] The previous copy overwrite fails the reports insert-only check at test-s7-world.ts:377. The final comparison also includes all journalled INSERT values.",
+      "test": "replay.sh seedfaults.log report",
+      "decision": "The previous copy overwrite fails the reports insert-only check at test-s7-world.ts:377. The final comparison also includes all journalled INSERT values."
+    },
+    {
+      "id": "F-T-052-2084",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 10,
+      "title": "Four more states are never reached or not told apart",
+      "evidence": "[missing context] Header corrected in S7a. O7, O8, O11, O12 and O13 fail respectively in call-step, friend-request-end, profile-step, ended and f7-clock.",
+      "test": "limits.sh anchors.log",
+      "decision": "Header corrected in S7a. O7, O8, O11, O12 and O13 fail respectively in call-step, friend-request-end, profile-step, ended and f7-clock."
+    }
+  ]
+}

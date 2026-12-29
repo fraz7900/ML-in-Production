@@ -1,0 +1,589 @@
+diff --git a/projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts b/projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts
+index f4162e4ed..cf93c2f42 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts
+@@ -1,9 +1,11 @@
+ // T-052 S7: fixed stories for states that the seeded run of s7-model.test.ts does not reach (round 1 of review). The
+ // model watches every commit of each, as there; what is asserted here is the sentence of the design that the story is for.
++import { randomUUID } from "node:crypto";
+ import { describe, expect, it } from "vitest";
+ 
+ import type { Person } from "../../test-call-ends.js";
+ import { skipDbTests } from "../../test-db.js";
++import { written } from "./test-s7-journal.js";
+ import { H } from "./test-s7-model.js";
+ import { world } from "./test-s7-world.js";
+ 
+@@ -11,7 +13,8 @@ type World = Awaited<ReturnType<typeof world>>;
+ 
+ async function story(what: (w: World) => Promise<void>) {
+   const w = await world(0);
+-  try { await what(w); } finally { await w.close(); }
++  let first: unknown;
++  try { await what(w); } catch (error) { first = error; throw error; } finally { await w.close(first); }
+ }
+ const one = async (w: World, sql: string, who: Person | string) =>
+   (await w.eyes.query(sql, [typeof who === "string" ? who : who.accountId])).rows[0];
+@@ -24,11 +27,88 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", ()
+   it("erases nothing of somebody who is only suspended, for 29 days", () => story(async (w) => {
+     const [A, B, E] = w.everyone as [Person, Person, Person];
+     const ab = await w.friends(A, B);
++    for (const who of [A, E]) {
++      await w.profile(who);
++      expect(await one(w, SHELL, who), `${w.say()} there to be kept`).toMatchObject({ bio: "I like chess",
++        interests: ["chess"], languages: ["en"] });
++    }
+     for (const who of [A, E]) expect(await w.suspended(who), w.say()).toBe("done");
++    // `used` is not of the profile: §5 raises it for A when A's accepted request is erased at hour 384.
++    const profiles = async () => [await one(w, SHELL, A), await one(w, SHELL, E)].map((row) => ({ ...row, used: "not compared" }));
++    const saved = await profiles();
+     await w.advance(w.m.v + 80);
+     expect(await one(w, MESSAGES, ab), w.say()).toEqual({ n: 10 });
+     await w.advance(w.m.v + H.accountLate - 80);
+-    expect([await one(w, MESSAGES, ab), (await one(w, SHELL, E)).profile], w.say()).toEqual([{ n: 10 }, false]);
++    expect(await one(w, MESSAGES, ab), w.say()).toEqual({ n: 10 });
++    expect(await profiles(), `${w.say()} a profile changed`).toEqual(saved);
++  }), 60_000);
++
++  // §5: due from the EARLIER of the request to delete and the closing. Deleted while suspended, lifted (and so closed)
++  // five days later: the days count from the deletion.
++  it("counts from the deletion when a suspension is lifted five days after it", () => story(async (w) => {
++    const [A, B] = w.everyone as [Person, Person];
++    await w.friends(A, B);
++    expect(await w.suspended(A), w.say()).toBe("done");
++    await w.remove(A);
++    await w.advance(w.m.v + 120);
++    const state = "SELECT closed_at IS NOT NULL AS closed FROM accounts WHERE id = $1";
++    expect(await one(w, state, A), w.say()).toEqual({ closed: false });
++    expect(await w.lifted(A), w.say()).toBe("done");
++    expect(await one(w, state, A), w.say()).toEqual({ closed: true });
++    await w.runOut();
++    expect(await one(w, SHELL, A), w.say()).toMatchObject({ profile: true, done: true });
++  }), 60_000);
++
++  // §2: the EARLIEST of the times ends a chat for good. A block, and 40 hours later the other one deletes.
++  it("does not put the chat off for a deletion 40 hours after the block", () => story(async (w) => {
++    const [A, B] = w.everyone as [Person, Person];
++    const ab = await w.friends(A, B);
++    await w.block(A, B);
++    const end = w.m.v;
++    await w.advance(end + 40);
++    expect(await one(w, MESSAGES, ab), w.say()).toEqual({ n: 10 });
++    await w.remove(B);
++    await w.advance(end + H.erase + 0.5);
++    await w.advance(end + H.erase + 24.5);
++    expect(await one(w, MESSAGES, ab), w.say()).toEqual({ n: 0 });
++  }), 60_000);
++
++  // Line 433: after the end a confirm is 404, with a receipt that is really good at that moment (they live for 60 s).
++  it.each(["v2", "v3"])("confirms nothing after the end with a fresh receipt of %s", (version) => story(async (w) => {
++    const [A, B] = w.everyone as [Person, Person];
++    const ab = await w.friends(A, B);
++    const path = `/${version}/friendships/${ab}/call-consent`;
++    const got = (await w.send("GET", path, A, undefined,
++      version === "v3" ? { "consent-writer": randomUUID() } : {})).json<{ receipt?: string; offer?: { receipt: string } }>();
++    const receipt = version === "v3" ? got.offer?.receipt : got.receipt;
++    expect(receipt, `${w.say()} no receipt`).toMatch(/^cr1_/);
++    await w.block(B, A);
++    await w.quiet();
++    const mark = await w.writes.mark();
++    const reply = await w.send("POST", `${path}/confirm`, A, { receipt });
++    await w.quiet();
++    expect([reply.statusCode, written(await w.writes.since(mark))], w.say()).toEqual([404, []]);
++  }), 60_000);
++
++  // README, "Used": a closed account that only declined reached nobody.
++  it("keeps the mark no for a closed account that only declined", () => story(async (w) => {
++    const [A, B] = w.everyone as [Person, Person];
++    await w.request(A, B, "decline");
++    await w.remove(B);
++    await w.runOut();
++    expect(await one(w, SHELL, B), w.say()).toMatchObject({ used: "no", done: true });
++  }), 60_000);
++
++  // §5: the profile goes 672 hours after the deletion: not half an hour before, and it has gone half an hour after.
++  it("empties a profile at hour 672, not earlier", () => story(async (w) => {
++    const [A] = w.everyone as [Person];
++    await w.profile(A);
++    await w.remove(A);
++    const at = w.m.v;
++    await w.advance(at + H.profile - 0.5);
++    expect(await one(w, SHELL, A), `${w.say()} gone too early`).toMatchObject({ bio: "I like chess", profile: false });
++    await w.advance(at + H.profile + 0.5);
++    expect(await one(w, SHELL, A), `${w.say()} still there`).toMatchObject({ bio: "", profile: true });
+   }), 60_000);
+ 
+   // §2, §5 and §6: deleted while suspended is due and stays barred; a full profile is emptied; `used` is set by the
+diff --git a/projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts b/projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts
+index 09bc2d4bf..966366b38 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts
+@@ -1,6 +1,7 @@
+ // T-052 S7: twelve people, fixed cases and a seeded random run, over the real routes and the server's own erasing loop
+ // with ERASING=all. The model, the clock and the commit watcher are in test-s7-model.ts (its header says how time moves);
+-// the running app and the acts are in test-s7-world.ts. It runs seed 1. By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
++// the running app and the acts are in test-s7-world.ts, the journal of writes in test-s7-journal.ts. It runs seed 1.
++// By hand: S7_SEED=7. Many seeds: S7_SEEDS=40.
+ // Seed 18004 once lost both people of the clock case to the random deletions; C and F are now kept for it (F-T-052-2100).
+ import { describe, expect, it } from "vitest";
+ 
+@@ -42,6 +43,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+     const [A, B, C, D, E, F, G, HH, I, J, K, L] = everyone as [Person, Person, Person, Person, Person, Person, Person,
+       Person, Person, Person, Person, Person];
+     const rows = async (query: string, values: unknown[] = []) => (await eyes.query(query, values)).rows;
++    let first: unknown;
+     try {
+       // ---- the fixed cases. Everybody saves a profile and one chat opens with a question: there is something to empty.
+       for (const who of everyone) await w.profile(who);
+@@ -202,7 +204,12 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+       expect([end.get("calls")!.get(heldCall)?.state, end.get("friendships")!.has(ef),
+         [...end.get("call_participants")!.values()].some((r) => r.call_id === heldCall)], `${say()} held`)
+         .toEqual(["ended", true, true]);
+-      expect((await evidence()).filter((r) => copied.some((c) => c.id === r.id)), `${say()} the copy changed`).toEqual(copied);
++      // Every copy of the run, those of the probes too, is at the end what it was when its report was made.
++      const made = (await w.writes.since(0)).filter((r) => r.t === "reports" && r.op === "INSERT")
++        .map((r) => ({ id: r.became.id, evidence_text: r.became.evidence_text }));
++      expect(made.length, `${say()} no report of a probe`).toBeGreaterThan(copied.length);
++      const now = await evidence();
++      expect(made.map((c) => now.find((r) => r.id === c.id)), `${say()} a copy changed`).toEqual(made);
+       expect([...w.heard], say()).toContain("erase_waits_for_room");
+       expect(end.get("calls")!.has(reportedCall), say()).toBe(false);
+       const [facts] = await rows("SELECT call_kind, call_answered, call_caller, call_at, preserved FROM reports WHERE id = $1",
+@@ -224,9 +231,10 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+       expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
+     } catch (error) {
+       if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;
++      first = error;
+       throw error;
+     } finally {
+-      await w.close();
++      await w.close(first);
+     }
+   }, 600_000);
+ 
+@@ -234,6 +242,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+   // the erasing; one whose end is more than 25 hours ago does. A code itself goes a day after its end, never before (§6).
+   it("finishes an account beside a code in its time, and not beside one that ended over 25 hours ago", async () => {
+     const w = await world(0);
++    let first: unknown;
+     try {
+       const [A, B] = w.everyone as [Person, Person];
+       const stored = async (who: Person) => (await w.eyes.query(`SELECT a.erased_at IS NOT NULL AS done,
+@@ -252,13 +261,17 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+       expect([await stored(A), await stored(B)], w.say()).toEqual([{ done: true, codes: 1 }, { done: true, codes: 0 }]);
+       await w.runOut();
+       expect(await stored(A), w.say()).toEqual({ done: true, codes: 0 });
++    } catch (error) {
++      first = error;
++      throw error;
+     } finally {
+-      await w.close();
++      await w.close(first);
+     }
+   }, 60_000);
+ 
+   it("says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables", async () => {
+     const w = await world(0);
++    let first: unknown;
+     try {
+       const [A, B] = w.everyone as [Person, Person];
+       const ab = await w.friends(A, B);
+@@ -273,8 +286,11 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
+         VALUES ('s7-fresh', 'room_started', extract(epoch FROM now())::bigint, $1, 'RM_s7')`, [id]);
+       w.note("a fresh room event for the live call");
+       await w.round();
++    } catch (error) {
++      first = error;
++      throw error;
+     } finally {
+-      await w.close();
++      await w.close(first);
+     }
+   }, 60_000);
+ });
+diff --git a/projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts b/projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts
+index 1552d5395..f5093ab37 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts
+@@ -33,13 +33,16 @@ function routes(tree: string): string[] {
+   });
+ }
+ 
++// A word counts only when it stands alone, so that no part of a longer one (`weekend_100`) is taken for an id.
+ const CHANCE =
+-  /\b(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
++  /(?<![A-Za-z0-9_-])(?:(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![A-Za-z0-9_-])/g;
++const BIO = "my weekend_100 plan";               // C's, in both worlds: it must reach L's answers unchanged
+ 
+ // THE ONE FUNCTION that takes out what differs by chance: ids and handles become the story's names, one to one (an id,
+ // receipt or UUID that the story did not make gets the next number where it is first seen, so equal stays equal and
+-// different stays different), a time becomes its age in whole hours, and the discovery list, which the server orders by
+-// random account ids, is ordered by name. Nothing else is touched. `blank` numbers nothing: it is for ordering events.
++// different stays different), a time becomes its age in whole hours (finer would make the comparison red by chance on a
++// slow computer), and the discovery list, which the server orders by random account ids, is ordered by name. Nothing else
++// is touched. `blank` numbers nothing: it is for ordering events.
+ function named(body: string, names: Map<string, string>, discovery: boolean, blank = false): string {
+   const text = body
+     .replace(CHANCE, (word) => {
+@@ -66,7 +69,9 @@ async function story(how: "blocks" | "deletes") {
+     names.set(who.accountId, letter).set(row.handle, `@${letter}`);
+   }
+   // Saved profiles, or nobody is in the list of people and every profile is "not found" in both worlds.
+-  for (const who of [L, D, E, F, G, H, C]) await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"] });
++  for (const who of [L, D, E, F, G, H, C]) {
++    await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], ...(who === C && { bio: BIO }) });
++  }
+   const d = await w.friends(L, D);
+   await w.v3(L, d, true);
+   await w.v3(D, d, true);
+@@ -228,6 +233,7 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", ()
+     vi.spyOn(Delivery.prototype, "voip");
+     // Side by side: each has its own schema and app, and what the shared spies saw is counted for its own L only.
+     const [blocks, deletes] = await Promise.all([story("blocks"), story("deletes")]);
++    let first: unknown;
+     try {
+       const differ: string[] = [];
+       const compare = (a: string[], b: string[], day: number) => {
+@@ -243,7 +249,8 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", ()
+         const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
+           && line.includes(part));
+         expect([has("GET /v1/friendships", "f(L,C)"), has("GET /v1/friendships/f(L,C)/messages", "other-msg"),
+-          has("GET /v1/profiles/C", "@C"), has("GET /v1/discovery?languages=en&interests=chess", "@C"),
++          has("GET /v1/profiles/C", "@C") && has("GET /v1/profiles/C", BIO),
++          has("GET /v1/discovery?languages=en&interests=chess", "@C"),
+           day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
+           day === 1 ? a.some((line) => line.includes('event {') && line.includes('"friend.request.updated"')) : true],
+         `day ${day}: the answers have content`).toEqual([true, true, true, true, true, true]);
+@@ -259,9 +266,11 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", ()
+       const all = routes(blocks.w.app.printRoutes({ commonPrefix: false }));
+       expect(all, "the route tree was not read").toContain("GET /v1/discovery");
+       expect(all.filter((route) => !blocks.asked.has(route) && !NOT_ASKED.includes(route)), "a route nobody asks").toEqual([]);
++    } catch (error) {
++      first = error;
++      throw error;
+     } finally {
+-      await blocks.w.close();
+-      await deletes.w.close();
++      await Promise.all([blocks.w.close(first), deletes.w.close(first)]);
+     }
+   }, 600_000);
+ });
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts
+new file mode 100644
+index 000000000..389bf196d
+--- /dev/null
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts
+@@ -0,0 +1,38 @@
++// T-052 S7: a journal of every committed write to the tables of the test's own schema, kept by the database itself, so
++// that what is written and put back between two looks is seen too. A rolled-back write leaves nothing. Moving the time
++// runs in replica mode, in which these triggers do not fire (world.clock asserts it).
++import type { Pool } from "pg";
++
++type Row = Record<string, unknown>;
++export type Write = { t: string; op: "INSERT" | "UPDATE" | "DELETE" | "TRUNCATE"; was: Row; became: Row };
++
++export const written = (writes: Write[]) =>
++  writes.map((w) => `${w.t} ${w.op} ${JSON.stringify(w.was)} -> ${JSON.stringify(w.became)}`);
++
++export async function journal(pool: Pool) {
++  const s = (await pool.query<{ s: string }>("SELECT current_schema() AS s")).rows[0]!.s;
++  // An UPDATE that changes nothing is not written down; a TRUNCATE has no rows and is written down as one line.
++  await pool.query(`CREATE TABLE ${s}.s7_journal (n bigserial PRIMARY KEY, t text NOT NULL, op text NOT NULL,
++      was jsonb, became jsonb);
++    CREATE FUNCTION ${s}.s7_note() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
++      IF TG_OP <> 'UPDATE' OR to_jsonb(OLD) IS DISTINCT FROM to_jsonb(NEW) THEN
++        INSERT INTO ${s}.s7_journal (t, op, was, became) VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD), to_jsonb(NEW));
++      END IF;
++      RETURN NULL;
++    END $$;
++    DO $$ DECLARE name text; BEGIN
++      FOR name IN SELECT table_name FROM information_schema.tables
++        WHERE table_schema = '${s}' AND table_type = 'BASE TABLE' AND table_name <> 's7_journal' LOOP
++        EXECUTE format('CREATE TRIGGER s7_rows AFTER INSERT OR UPDATE OR DELETE ON ${s}.%I
++          FOR EACH ROW EXECUTE FUNCTION ${s}.s7_note()', name);
++        EXECUTE format('CREATE TRIGGER s7_all AFTER TRUNCATE ON ${s}.%I
++          FOR EACH STATEMENT EXECUTE FUNCTION ${s}.s7_note()', name);
++      END LOOP;
++    END $$`);
++  return {
++    // Taken at rest: a write still under way could get a lower number than this and be missed.
++    mark: async () => Number((await pool.query("SELECT coalesce(max(n), 0) AS n FROM s7_journal")).rows[0].n),
++    since: async (mark: number) =>
++      (await pool.query<Write>("SELECT t, op, was, became FROM s7_journal WHERE n > $1 ORDER BY n", [mark])).rows,
++  };
++}
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+index 21748354f..356a9d9a3 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+@@ -7,9 +7,11 @@
+ // Times that are no stored timestamp do not move either: `livekit_inbox.event_created_at` (a number), `file_days.day` (a
+ // date) and the `Date.now` in the consent receipts. No erasing rule that is asked here reads them.
+ // NOT COVERED: practice calls, which stay switched off (no practice row is made, and any that appeared would be red).
+-// Held by older tests only: a waiting webhook (call-step), a held request (loop-all), closed unasked (ended), line (line).
++// Held by older tests only: a waiting webhook (call-step), a held request (friend-request-end), an account closed with no
++// deletion asked (profile-step), its chats (ended), the clock instead of the line (f7-clock, call-, consent-, chat-step).
++import type { EventEmitter } from "node:events";
+ import { readFileSync } from "node:fs";
+-import type { Pool, PoolClient } from "pg";
++import { DatabaseError, type Pool, type PoolClient } from "pg";
+ import { expect } from "vitest";
+ 
+ // Hours, each a number of the design.
+@@ -262,7 +264,7 @@ export async function database(pool: Pool) {
+   const columns = (await pool.query<{ t: string; c: string; time: boolean }>(`SELECT c.table_name AS t, c.column_name AS c,
+     c.data_type LIKE 'timestamp%' AS time FROM information_schema.columns c JOIN information_schema.tables b
+     ON b.table_schema = c.table_schema AND b.table_name = c.table_name AND b.table_type = 'BASE TABLE'
+-    WHERE c.table_schema = current_schema()`)).rows;
++    WHERE c.table_schema = current_schema() AND c.table_name <> 's7_journal'`)).rows;
+   const listed = [...verdicts].flatMap(([t, v]) => [...v.columns.keys()].map((c) => `${t}.${c}`)).sort();
+   expect(columns.map(({ t, c }) => `${t}.${c}`).sort(), "a table or column without a verdict (or a verdict without one)")
+     .toEqual(listed);
+@@ -306,41 +308,58 @@ export async function database(pool: Pool) {
+     }
+   }
+ 
+-  /** `seen` is awaited after every COMMIT and every statement outside a transaction, a SELECT too: a function it calls
+-   *  can write. With a word it says that something went by that cannot be followed, and the test has to stop. */
++  /** `seen` is awaited after every statement that leaves its connection idle, as the server says, and after a commit
++   *  inside a chain; a function a SELECT calls can write too. With a word it says that something went by that cannot be
++   *  followed, and the test has to stop. Nothing is read from the text of the SQL. */
+   function watched(of: Pool, seen: (blind?: string) => Promise<void>): Pool {
+-    const textOf = (q: unknown) => typeof q === "string" ? q : (q as { text: string }).text;
+-    async function run<T>(text: string, query: () => Promise<T>, commits: boolean): Promise<T> {
+-      const bare = text.replace(/'[^']*'|\$\$[\s\S]*?\$\$|--[^\n]*|\/\*[\s\S]*?\*\//g, "");
+-      if (/;\s*\S/.test(bare)) await seen("the watcher cannot follow: several statements in one query");
+-      try { return await query(); } catch (error) {
+-        // An answer of the database has a code and means nothing was stored; a lost connection says nothing.
+-        const code = (error as { code?: string }).code;
+-        if (commits && (!code || code.startsWith("08"))) await seen("the watcher cannot follow: a commit's answer is lost");
+-        throw error;
++    const blind = (what: string) => () => seen(`the watcher cannot follow: ${what}`);
++    const quiet = async () => {};
++    /** One query of a client: its answer or its error, and the look that is then owed. */
++    async function ask(db: PoolClient, args: [string, unknown[]?]) {
++      const wire = (db as unknown as { connection: EventEmitter }).connection;
++      const status = () => (db as unknown as { getTransactionStatus(): string }).getTransactionStatus();
++      const tags: string[] = [];
++      const tag = (done: { text: string }) => void tags.push(done.text.split(" ")[0]!);
++      wire.on("commandComplete", tag);
++      // Listened for before the query: the server's "ready" can arrive in the same packet as its error.
++      let ready: (alive: boolean) => void = () => {};
++      const settled = new Promise<boolean>((resolve) => { ready = resolve; });
++      const yes = () => ready(true), no = () => ready(false);
++      wire.once("readyForQuery", yes).once("end", no).once("error", no);
++      try {
++        const result = await db.query(...args);
++        const owed = tags.length > 1 ? blind("several statements in one query")
++          : tags[0] === "DO" || tags[0] === "CALL" ? blind("a DO or CALL, which can commit inside")
++          : status() === "I" || tags[0] === "COMMIT" ? () => seen() : quiet;
++        return { result, owed, failed: false as const };
++      } catch (error) {
++        let lost: string | undefined;
++        if (!(error instanceof DatabaseError) || error.severity === "FATAL" || error.severity === "PANIC") {
++          lost = "a query's answer is lost";
++        } else if (tags.length > 0) lost = "an error after a statement of the same query";
++        else if (!await settled) lost = "the connection ended after an error";
++        const owed = lost ? blind(lost) : status() === "I" ? () => seen() : quiet;
++        return { error: error as Error, owed, failed: true as const };
++      } finally {
++        wire.off("commandComplete", tag).off("readyForQuery", yes).off("end", no).off("error", no);
+       }
+     }
+-    const wrap = (db: PoolClient): PoolClient => {
+-      let open = false;
+-      return Object.create(db, {
+-        release: { value: (error?: Error) => db.release(error) },
+-        query: { writable: true, value: async (...args: [unknown, unknown[]?]) => {
+-          const text = textOf(args[0]);
+-          const ends = /^\s*(COMMIT|ROLLBACK)\b/i.test(text);
+-          const result = await run(text, () => db.query(...args as [string]), ends ? /^\s*COMMIT/i.test(text) : !open);
+-          if (/^\s*BEGIN\b/i.test(text)) open = true;
+-          else if (ends) open = false;
+-          if (!open) await seen();
+-          return result;
+-        } },
+-      });
++    const answer = async (asked: Awaited<ReturnType<typeof ask>>) => {
++      await asked.owed();
++      if (asked.failed) throw asked.error;
++      return asked.result;
+     };
++    const wrap = (db: PoolClient): PoolClient => Object.create(db, {
++      release: { value: (error?: Error) => db.release(error) },
++      query: { writable: true, value: async (...args: [string, unknown[]?]) => answer(await ask(db, args)) },
++    });
+     return Object.create(of, {
+       connect: { value: async () => wrap(await of.connect()) },
+-      query: { value: async (...args: [unknown, unknown[]?]) => {
+-        const result = await run(textOf(args[0]), () => of.query(...args as [string]), true);
+-        await seen();
+-        return result;
++      query: { value: async (...args: [string, unknown[]?]) => {
++        const db = await of.connect();
++        const asked = await ask(db, args);
++        db.release(asked.failed ? asked.error : undefined);
++        return answer(asked);
+       } },
+     }) as Pool;
+   }
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
+index b27d638db..c3d5f1d61 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
+@@ -19,14 +19,10 @@ import { callPeople, type Person } from "../../test-call-ends.js";
+ import { isolatedDatabase } from "../../test-db.js";
+ import { roomStub } from "../../test-room-media.js";
+ import { createEraseLoop } from "./loop.js";
++import { journal, written, type Write } from "./test-s7-journal.js";
+ import { H, Model, database, type Snap } from "./test-s7-model.js";
+ 
+ const text = (snap: Snap) => JSON.stringify([...snap].map(([table, rows]) => [table, [...rows].sort()]));
+-// The rows that are in one of the two and not the same in the other, by name: what a failed comparison shows.
+-const changes = (was: Snap, is: Snap) => [...was].flatMap(([table, rows]) =>
+-  [...new Set([...rows.keys(), ...is.get(table)!.keys()])].filter((key) =>
+-    JSON.stringify(rows.get(key)) !== JSON.stringify(is.get(table)!.get(key)))
+-    .map((key) => `${table} ${JSON.stringify(rows.get(key))} -> ${JSON.stringify(is.get(table)!.get(key))}`));
+ 
+ export async function world(seed: number) {
+   vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+@@ -41,6 +37,7 @@ export async function world(seed: number) {
+   const app = buildApp({ ...suite, pool: suite.pool, media, config });
+   const eyes = new Pool({ connectionString: suite.config.DATABASE_URL, max: 2 });
+   const db = await database(eyes);
++  const writes = await journal(eyes);           // after the app has started
+   const nobody = new Proxy({}, { get: () => async () => undefined });
+   const services = { pool: suite.pool, config, media, delivery: nobody, rate: nobody, warnRoomCleanup: () => undefined } as
+     unknown as Services;
+@@ -137,21 +134,27 @@ export async function world(seed: number) {
+     if (going) m.due(end, say);
+     return end;
+   }
+-  // A command run by hand, under the same watch: every commit of it may move the line and change nothing else.
++  // A command run by hand, under the same watch: every write of it may move the line on and change nothing else.
+   async function onlyTheLine(run: (pool: Pool) => Promise<unknown>) {
+     await quiet();
+-    const before = await db.snap();
++    const mark = await writes.mark();
+     const wrong: string[] = [];
+-    seen = async (blind) => {
+-      if (blind) wrong.push(blind);
+-      wrong.push(...changes(before, await db.snap()).filter((change) => !change.startsWith("erase_line ")));
+-    };
++    seen = async (blind) => { if (blind) wrong.push(blind); };
+     await run(job);
+-    await seen();
+     seen = async () => {};
+-    expect(wrong, `${say()} more than the line changed`).toEqual([]);
++    const onward = (w: Write) => w.t === "erase_line" && w.op === "UPDATE"
++      && Date.parse(w.became.line as string) >= Date.parse(w.was.line as string);
++    wrong.push(...written((await writes.since(mark)).filter((w) => !onward(w))));
++    expect(wrong, `${say()} more than the line changed, or the line went back`).toEqual([]);
++  }
++  async function clock(hours: number) {
++    await quiet();
++    const mark = await writes.mark();
++    await db.move(hours);
++    expect(await writes.since(mark), `${say()} moving the time wrote into the journal`).toEqual([]);
++    m.v += hours;
++    note(`clock ${hours}`);
+   }
+-  async function clock(hours: number) { await quiet(); await db.move(hours); m.v += hours; note(`clock ${hours}`); }
+   // A server that runs: never more than 23 h between two rounds. A fresh loop after a big step, else the same one.
+   async function advance(to: number) {
+     while (to - m.v > 0.01) {
+@@ -332,40 +335,46 @@ export async function world(seed: number) {
+     const slow = tries.filter((of) => String(of[1]).startsWith("/v3/"));
+     const unclosable = calls.filter((id) => m.calls.get(id)!.held);
+     const later: ReturnType<typeof send>[] = [];
+-    // Compared after EACH attempt: a later one could put right what an earlier one wrote.
++    // The journal stays empty from the first try to the last answer. Looked at after each attempt, to name it; a write
++    // may still come late, so the look after every answer is the one that decides.
++    const mark = await writes.mark();
++    const nothing = async (at: string) => {
++      await quiet();
++      expect(written(await writes.since(mark)), `${say()} something new between two after their end${at}`).toEqual([]);
++    };
+     const nothingNew = async (of: Parameters<typeof raw>) => {
+       tried(of[0], String(of[1]));
+-      await quiet();
+-      expect(changes(before, await db.snap()), `${say()} something new between two after their end: ${of[0]} ${of[1]}`)
+-        .toEqual([]);
++      await nothing(`: ${of[0]} ${of[1]}`);
+     };
+     const valid = (reply: { body: string }) => expect(reply.body, `${say()} a try that is no valid request`)
+       .not.toContain("invalid_request");
+-    for (const of of slow) {
+-      later.push(send(...of));
+-      await new Promise((resolve) => setTimeout(resolve, 100));
+-      await nothingNew(of);
+-    }
+-    for (const of of tries.filter((of) => !slow.includes(of))) {
+-      valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
+-      await nothingNew(of);
++    try {
++      for (const of of slow) {
++        later.push(send(...of));
++        await new Promise((resolve) => setTimeout(resolve, 100));
++        await nothingNew(of);
++      }
++      for (const of of tries.filter((of) => !slow.includes(of))) {
++        valid(unclosable.some((id) => String(of[1]).includes(id)) ? await raw(...of) : await send(...of));
++        await nothingNew(of);
++      }
++    } finally {
++      await Promise.allSettled(later);        // none is left to fail by itself when a look above has thrown
+     }
+     (await Promise.all(later)).forEach(valid);
+-    await quiet();
+-    const after = await db.snap();
+-    expect(changes(before, after), `${say()} something new between two after their end`).toEqual([]);
+-    // The two that §5 lets through. A report writes its own table and no other, and a message only within the 48 h; a block
+-    // writes its row, and what a block removes of the two: the friendship is marked removed and their consent rows go.
+-    const reported = [...after.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
+-    const only = async (table: string, what: () => Promise<unknown>) => {
+-      const was = await db.snap();
++    await nothing("");
++    // The two that §5 lets through. A report adds rows to its own table and writes nothing else, and takes a message only
++    // within the 48 h; a block writes its own table and what a block removes of the two: the friendship is marked removed
++    // and their consent rows go.
++    const reported = [...before.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
++    const removal = (w: Write) => w.t === "consents" ? w.op === "DELETE" && w.was.friendship_id === f
++      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null;
++    const only = async (table: "reports" | "blocks", what: () => Promise<unknown>) => {
++      const from = await writes.mark();
+       await what();
+       await quiet();
+-      const is = await db.snap();
+-      is.set(table, was.get(table)!);
+-      const removal = (change: string) => table === "blocks" && change.includes(f)
+-        && (/^consents .* -> undefined$/.test(change) || /^friendships .*"removed_at":null.* -> (?!.*"removed_at":null)/.test(change));
+-      expect(changes(was, is).filter((change) => !removal(change)), `${say()} wrote outside ${table}`).toEqual([]);
++      const allowed = (w: Write) => table === "reports" ? w.t === table && w.op === "INSERT" : w.t === table || removal(w);
++      expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
+     };
+     if (reported) {
+       await only("reports", async () => {
+@@ -378,10 +387,19 @@ export async function world(seed: number) {
+     tried("POST", "/v1/blocks");
+     await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
+   }
+-  const close = async () => {
+-    try { await app.close(); await eyes.end(); } finally { await suite.close(); vi.restoreAllMocks(); }
++  // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
++  const close = async (first?: unknown) => {
++    let later: unknown;
++    try {
++      try { await app.close(); await eyes.end(); } finally { await suite.close(); vi.restoreAllMocks(); }
++    } catch (error) {
++      later = error;
++    }
++    if (later === undefined) return;
++    if (first === undefined) throw later;
++    throw new AggregateError([first, later], `the clean-up failed too, after: ${String(first)}`, { cause: first });
+   };
+   return { suite, app, eyes, db, m, say, note, everyone, name, send, quiet, round, clock, advance, runOut, count, words,
+     heard, newLoop: () => { loop = freshLoop(); }, request, message, consent, friends, v3, block, remove, suspended,
+-    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, close };
++    lifted, call, settle, profile, code, probe, sent, onlyTheLine, staff, writes, close };
+ }

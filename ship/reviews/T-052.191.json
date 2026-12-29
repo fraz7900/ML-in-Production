@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4fbfe802-7819-4a96-9063-2b9d65846b50"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-verdicts.json",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts"
+  ],
+  "written_at": "2026-12-29T09:22:56.590230+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2160",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 337,
+      "title": "A reset while committing bypasses the lost-answer alarm",
+      "evidence": "[ordinary mistake] A simulated ECONNRESET after a real COMMIT and an actual terminated connection both trigger the lost-answer alarm.",
+      "test": "limits.sh audit.log watcher",
+      "decision": "A simulated ECONNRESET after a real COMMIT and an actual terminated connection both trigger the lost-answer alarm."
+    },
+    {
+      "id": "F-T-052-2161",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 333,
+      "title": "END commits a forbidden write without a snapshot",
+      "evidence": "[ordinary mistake] END and COMMIT AND CHAIN both expose the forbidden accounts.receive_calls update. The watcher sees 7 then 0 across END.",
+      "test": "replay.sh stories.log end, chain and limits.sh audit.log watcher",
+      "decision": "END and COMMIT AND CHAIN both expose the forbidden accounts.receive_calls update. The watcher sees 7 then 0 across END."
+    },
+    {
+      "id": "F-T-052-2162",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 331,
+      "title": "A quoted SQL alias triggers the batch alarm",
+      "evidence": "[ordinary mistake] The alias with an embedded semicolon is a single observation. A real two-statement batch stops.",
+      "test": "replay.sh stories.log alias, batch and limits.sh audit.log watcher",
+      "decision": "The alias with an embedded semicolon is a single observation. A real two-statement batch stops."
+    },
+    {
+      "id": "F-T-052-2145",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 333,
+      "title": "The watcher does not see a commit written as END or behind a comment",
+      "evidence": "[ordinary mistake] The server completion events expose END and a comment before COMMIT. See the separate finding for a DO that ends in error.",
+      "test": "limits.sh audit.log watcher",
+      "decision": "The server completion events expose END and a comment before COMMIT. See the separate finding for a DO that ends in error."
+    },
+    {
+      "id": "F-T-052-2144",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 10,
+      "title": "The header names the wrong older test for two of the four states",
+      "evidence": "[ordinary mistake] The header names the actual tests. The held-request fault fails friend-request-end and clock substitution fails f7-clock.",
+      "test": "limits.sh anchors.log",
+      "decision": "The header names the actual tests. The held-request fault fails friend-request-end and clock substitution fails f7-clock."
+    },
+    {
+      "id": "F-T-052-2190",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 341,
+      "title": "A DO that raises after internal commits evades the watcher",
+      "evidence": "[ordinary mistake] Design §8 requires each commit to be checked. Fix brief §1 requires stopping on DO or CALL. A DO in chat-step changes receive_calls on 12 accounts, commits, restores them, commits and raises. The caller catches the SQL error. PostgreSQL sends no DO completion tag. The watcher sees only the restored idle state. The opener story passes. doProof counts 24 journal changes. With $job$ quoting d9279da8f stopped on the batch guard while 87863a844 passes. With plain $$ quoting both pass.",
+      "test": "limits.sh own.log doError and doProof, last.sh verify.log old_tagged and tagged, marks.log",
+      "decision": "Treat an unclassified server error outside a known transaction as potentially hiding commits. Stop or verify the committed journal history before accepting it. Retain the savepoint recovery control."
+    },
+    {
+      "id": "F-T-052-2192",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+      "line": 323,
+      "title": "Two pending reads on one client trigger the batch alarm",
+      "evidence": "[ordinary mistake] Two separately submitted SELECT queries awaited together in chat-step pass at d9279da8f. At 87863a844 the second wire listener also receives the first completion and the story fails with several statements in one query. This is a false alarm on a pattern the current job does not use.",
+      "test": "limits.sh own.log parallel, last.sh verify.log old_parallel",
+      "decision": "Serialize each client's query plus observation, or explicitly reject concurrent client use before installing listeners."
+    }
+  ]
+}

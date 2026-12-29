@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+WATCHER {
+ "plain": "7",
+ "END": "7, 0",
+ "comment before COMMIT": "7",
+ "COMMIT AND CHAIN": "7, 7",
+ "DO with commits": "BLIND a DO or CALL, which can commit inside",
+ "batch": "BLIND several statements in one query",
+ "alias with a semicolon": "0",
+ "savepoint and rolled back": "0",
+ "server error, idle": "0, threw division by zero",
+ "server error inside a transaction": "threw division by zero",
+ "error after a statement": "BLIND an error after a statement of the same query, threw division by zero",
+ "connection killed": "BLIND a query's answer is lost, threw terminating connection due to ",
+ "recovered": "7",
+ "queued reads": "0, BLIND several statements in one query",
+ "erroring DO": "0, threw after two",
+ "pool query": "7",
+ "reset during COMMIT": "BLIND a query's answer is lost, threw read ECONNRESET"
+}
+ ❯ |old_tagged| src/safety/erase/s7-cases.test.ts (4 tests | 1 failed | 3 skipped) 2536ms
+   ❯ T-052 S7: fixed stories beside the model run (4)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2534ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |old_tagged| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:95:28
+     94|       last = now;
+     95|       count.commits++;
+     96|     };
+       |     ^
+     97|     const failed = () => {
+     98|       if (wrong) throw wrong;
+ ❯ run src/safety/erase/test-s7-model.ts:315:32
+ ❯ BoundPool.value src/safety/erase/test-s7-model.ts:341:24
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:65:2
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:110:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 7 passed | 29 skipped (37)
+   Start at  04:11:58
+   Duration  29.70s (tests 84%, transform 11%, import 5%)
+

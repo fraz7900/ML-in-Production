@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "dcc258ad92ab610e90deb6b6eeeaa0f202105b2d",
+  "base": "6bfc64440aa3ea25d57c889e697ddb063c62e0f1",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4fbfe802-7819-4a96-9063-2b9d65846b50"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-journal.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-29T09:22:56.679368+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2105",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 343,
+      "title": "A second route can undo a forbidden committed write before it is checked",
+      "evidence": "[ordinary mistake] All three committed-write faults failed in nothing at test-s7-world.ts:343. Rolled back writes passed.",
+      "test": "replay.sh seedfaults.log delay, overlap, undone, rolledBack",
+      "decision": "All three committed-write faults failed in nothing at test-s7-world.ts:343. Rolled back writes passed."
+    },
+    {
+      "id": "F-T-052-2165",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 146,
+      "title": "go-on still accepts backward commits inside one millisecond",
+      "evidence": "[ordinary mistake] The 48-hour replay now fails for the right reason. Fix §2 requires each new erase_line value to be no earlier than its predecessor. Date.parse rounds both .908900 and .908100 down to .908 seconds. The journal shows an 800 microsecond retreat, but onlyTheLine passes. Seed 1 passes both before and after this repair with the same retreat before normal go-on. This is the original monotonicity requirement, incompletely fixed.",
+      "test": "replay.sh seedfaults.log goBack, limits.sh audit.log journal limits, last.sh micro.log old_micro and micro, marks.log",
+      "decision": "Compare both timestamptz values in PostgreSQL at native precision. Keep the 48-hour and sub-millisecond examples."
+    },
+    {
+      "id": "F-T-052-2147",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 400,
+      "title": "A failing clean-up hides the error that stopped the run",
+      "evidence": "[ordinary mistake] The first error remains the cause of the aggregate with both errors. The delayed and overlapping requests settled without unhandled errors in these runs.",
+      "test": "limits.sh audit.log cleanup and replay.sh seedfaults.log",
+      "decision": "The first error remains the cause of the aggregate with both errors. The delayed and overlapping requests settled without unhandled errors in these runs."
+    },
+    {
+      "id": "F-T-052-2191",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 147,
+      "title": "Replica-mode commits outside erase_line now pass go-on",
+      "evidence": "[ordinary mistake] Design §8 protects every commit. Fix brief §2 permits dropping snapshots only if the same faults stay red. In main.ts a transaction sets the local replication role to replica, flips receive_calls on every unerased profile, commits, then runs the normal go-on. Seed 1 failed on d9279da8f with more than the line changed. At 87863a844 it passes. Ordinary row triggers do not fire under replica and the next round takes the changed rows as its baseline.",
+      "test": "limits.sh compare.log old_replica and replica, checks.config.mjs, marks.log",
+      "decision": "Restore the per-commit snapshot invariant and keep the journal. Alternatively enable the triggers ALWAYS and exempt just the test clock with an explicit test-only marker."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ❯ |doProof| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 2252ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 2251ms
+ ❯ |loseBlock| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1638ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1637ms
+ ❯ |olderChat| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1823ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1822ms
+ ❯ |parallel| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 1945ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 1943ms
+ ❯ |reqCheck| src/safety/erase/s7-cases.test.ts (10 tests | 1 failed | 9 skipped) 4050ms
+   ❯ T-052 S7: fixed stories beside the model run (10)
+     × empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 4049ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |parallel| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+Error: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] the watcher cannot follow: several statements in one query
+ ❯ seen src/safety/erase/test-s7-world.ts:92:28
+     90|     seen = async (blind) => {
+     91|       const now = await db.snap();
+     92|       if (blind) wrong ??= new Error(`${say()} ${blind}`);
+       |                            ^
+     93|       try { m.judge(last, now, say); } catch (error) { wrong ??= error…
+     94|       last = now;
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:36
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |doProof| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: hidden changes: expected 24 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 24
+
+ ❯ src/safety/erase/s7-cases.test.ts:157:39
+    155|     expect([await one(w, opener, ab), await one(w, MESSAGES, ab)], `${…
+    156|       .toEqual([{ by: null, erased: true }, { n: 0 }]);
+    157|     await w.advance(made + H.request - 1);
+       |                                       ^
+    158|     expect(await one(w, request, asked), `${w.say()} gone too early`).…
+    159|     await w.advance(made + H.request + 0.5);
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |olderChat| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] forbidden: friendships.since fshp_CBCPgegzwPlVQtFvotUestYu ["2026-12-27T09:06:59.459+00:00","2026-12-26T09:06:59.459+00:00"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:190:14
+    188|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    189|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    190|             .toBe(true);
+       |              ^
+    191|         }
+    192|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:9
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |loseBlock| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 A asks C ; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h47.0 clock 1; h48.0 clock 1] gone too early or must stay: blocks acct_VBlAH7cCeLsBedpe-WW2to20 acct_EaCU2twxMLot1LdLgzS457tq: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:348:7
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:64:9
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+ ❯ round src/safety/erase/test-s7-world.ts:107:7
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:164:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |reqCheck| src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+AssertionError: seed=0 step=24 last=[h209.5 clock 23; h232.5 clock 23; h255.5 clock 23; h278.5 clock 23; h301.5 clock 23; h324.5 clock 23; h347.5 clock 23; h370.5 clock 23; h383.0 clock 12.5; h384.5 clock 1.5] still there: expected { n: 1 } to deeply equal { n: +0 }
+
+- Expected
++ Received
+
+  {
+-   "n": 0,
++   "n": 1,
+  }
+
+ ❯ src/safety/erase/s7-cases.test.ts:160:68
+    158|     expect(await one(w, request, asked), `${w.say()} gone too early`).…
+    159|     await w.advance(made + H.request + 0.5);
+    160|     expect(await one(w, request, asked), `${w.say()} still there`).toE…
+       |                                                                    ^
+    161|   }), 60_000);
+    162|
+ ❯ story src/safety/erase/s7-cases.test.ts:17:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed | 1 passed (6)
+      Tests  5 failed | 1 passed | 54 skipped (60)
+   Start at  04:06:52
+   Duration  13.24s (tests 75%, transform 17%, import 8%)
+

@@ -1,0 +1,13 @@
+EXCERPT of terminal output, copied by hand (not a redirected log). Run: vitest, src/auth/session-gone.test.ts,
+database yaarian_t056sg_test, test file as committed, with "|| signal?.aborted" taken out of session-lookup.ts.
+
+     × A: sends nothing on the connection that comes free, and hands it back as it was 130ms
+     × B: a person behind many phones that left is answered, and only that sign-in is read 130ms
+     × E: the upgrade of the events socket lets go of it in the same way 21ms
+AssertionError: expected [ 'BEGIN', 'SELECT', 'ROLLBACK' ] to deeply equal []
+ ❯ src/auth/session-gone.test.ts:95:26
+AssertionError: expected [ 'SELECT', 'SELECT', 'SELECT', …(48) ] to have a length of 1 but got 51
+ ❯ src/auth/session-gone.test.ts:112:62
+AssertionError: expected [ 'BEGIN', 'SELECT', 'ROLLBACK' ] to deeply equal []
+ ❯ src/auth/session-gone.test.ts:149:26
+      Tests  3 failed | 2 passed (5)

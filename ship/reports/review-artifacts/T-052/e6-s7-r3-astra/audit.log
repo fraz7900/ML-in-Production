@@ -1,0 +1,46 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+WATCHER {
+ "plain": "7",
+ "END": "7, 0",
+ "comment before COMMIT": "7",
+ "COMMIT AND CHAIN": "7, 7",
+ "DO with commits": "BLIND a DO or CALL, which can commit inside",
+ "batch": "BLIND several statements in one query",
+ "alias with a semicolon": "0",
+ "savepoint and rolled back": "0",
+ "server error, idle": "0, threw division by zero",
+ "server error inside a transaction": "threw division by zero",
+ "error after a statement": "BLIND an error after a statement of the same query, threw division by zero",
+ "connection killed": "BLIND a query's answer is lost, threw terminating connection due to ",
+ "recovered": "7",
+ "queued reads": "BLIND several statements in one query, 0",
+ "erroring DO": "0, threw syntax error at or near \"$\"",
+ "pool query": "7",
+ "reset during COMMIT": "BLIND a query's answer is lost, threw read ECONNRESET"
+}
+CLEANUP the clean-up failed too, after: Error: the first error | Error: Called end on pool more than once
+ ❯ |audit| src/safety/erase/s7-cases.test.ts (5 tests | 1 failed) 3226ms
+   × journal limits 557ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |audit| src/safety/erase/s7-cases.test.ts > journal limits
+AssertionError: line retreated 800 microseconds
+ ❯ src/safety/erase/s7-cases.test.ts:125:10
+    123|     expect(await w.suspended(A), w.say()).toBe("done");
+    124|     expect(await one(w, SHELL, C), `${w.say()} there to be emptied`).t…
+    125|       interests: ["chess"], languages: ["en"], quiet_hours: { startUtc…
+       |          ^
+    126|     expect((await one(w, SHELL, D)).used, w.say()).toBe("no");
+    127|     for (const who of [A, C, D]) await w.remove(who);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  04:06:47
+   Duration  4.33s (tests 76%, transform 17%, import 7%)
+

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "93841f2a0cb1f68fb0ae5f0f4e33cbe94301a029",
+  "base": "89982d7cc1e809a87c2059061a40fb07c6d9171c",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4fbfe802-7819-4a96-9063-2b9d65846b50"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts"
+  ],
+  "written_at": "2026-12-29T09:22:56.856523+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2167",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 38,
+      "title": "ID replacement hides a visible difference in profile text",
+      "evidence": "[ordinary mistake] The original bio replacement fails the content assertion. Retaining the bio and appending differing weekend_100 and weekend_200 strings fails with 14 different answers.",
+      "test": "replay.sh bios.log",
+      "decision": "The original bio replacement fails the content assertion. Retaining the bio and appending differing weekend_100 and weekend_200 strings fails with 14 different answers."
+    },
+    {
+      "id": "F-T-052-2143",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 53,
+      "title": "Times are compared in whole hours, so a small difference that gives a deletion away is not seen",
+      "evidence": "[ordinary mistake] The documented 20-minute expiry difference still passes the complete worlds test. Whole-hour rounding was explicitly retained. Non-gating.",
+      "test": "last.sh times.log twentyMinutes",
+      "decision": "The documented 20-minute expiry difference still passes the complete worlds test. Whole-hour rounding was explicitly retained. Non-gating."
+    }
+  ]
+}
