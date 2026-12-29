@@ -1,7 +1,8 @@
 // T-056 A7: the one route that gives a file out. Its kind `trial` exists only in this file's own schema.
 import { createHash, randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { request, type IncomingHttpHeaders } from "node:http";
-import { connect, type AddressInfo } from "node:net";
+import { connect, type AddressInfo, type Socket } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import { Redis } from "ioredis";
@@ -31,10 +32,12 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
   let files: Pool, redis: Redis, port: number;
+  const logs: string[] = [];
   const db = (sql: string, values: unknown[] = []) => suite.pool.query(sql, values);
 
   const build = (fileKinds: ServedKind[]) => buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, fileKinds,
-    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files } });
+    pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth: suite.pool, files },
+    log: (line) => logs.push(line) });
 
   beforeAll(async () => {
     suite = await isolatedDatabase();
@@ -99,26 +102,42 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
   // What a refusal shows. Only the time and the connection's own headers may differ.
   const shown = ({ status, headers, body }: Answer) => ({ status, body: body.toString(),
     headers: Object.entries(headers).filter(([name]) => !["date", "connection", "keep-alive"].includes(name)) });
-  // Stops every statement of the route, before or after the database has run it.
+  // Stops every statement of the route, before or after the database has run it. `one` lets the oldest go.
   function hold(when: "before" | "after" = "after") {
     const real = files.query.bind(files) as (...args: unknown[]) => Promise<unknown>;
-    const go = gate(), held = { asked: 0, go: go.open };
+    const go = gate(), each: (() => void)[] = [];
+    const held = { asked: 0, go: go.open, one: () => each.shift()!() };
     vi.spyOn(files, "query").mockImplementation((async (...args: unknown[]) => {
       const result = when === "after" ? await real(...args) : undefined;
+      const own = gate();
+      each.push(own.open);
       ++held.asked;
-      await go.opened;
+      await Promise.race([go.opened, own.opened]);
       return when === "after" ? result : real(...args);
     }) as never);
     return held;
   }
   const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
+  const questions = (asks: [Person, string][]) =>
+    asks.map(([who, path]) => `GET /v1/${path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${who.token}\r\n\r\n`).join("");
   // A connection that asks and reads nothing.
   function deaf(...asks: [Person, string][]) {
     const socket = connect(port, "127.0.0.1").on("error", () => {});
     socket.pause();
-    socket.write(asks.map(([who, path]) => `GET /v1/${path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ${who.token}\r\n\r\n`).join(""));
+    socket.write(questions(asks));
     return socket;
   }
+  // The answer of `discovery` never comes, so nothing behind it on its connection can go out.
+  function stuckDiscovery() {
+    const stuck = gate(), check = RateLimiter.prototype.check;
+    vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, name, subject) {
+      if (name === "discovery") await stuck.opened;
+      return check.call(this, name, subject);
+    });
+    return stuck;
+  }
+  // The server's end of the next connection.
+  const nextConnection = async () => (await once(app.server, "connection"))[0] as Socket;
   // Both of a person's places are free: two new questions reach the database together.
   async function bothPlacesFree(who: Person, id: string) {
     const held = hold(), two = [ask(who, id), ask(who, id)];
@@ -246,12 +265,7 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
 
   it("ends an answer without a file too, also one that waits behind another route's", async () => {
     const [me, other] = [await person(), await person()], id = await file(me);
-    // The answer in front never comes, so nothing behind it can go out.
-    const stuck = gate(), check = RateLimiter.prototype.check;
-    vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, name, subject) {
-      if (name === "discovery") await stuck.opened;
-      return check.call(this, name, subject);
-    });
+    const stuck = stuckDiscovery();
     const statements = vi.spyOn(files, "query"), missing = `files/${newOpaqueId("fil")}`;
     const socket = deaf([other, "discovery"], [me, missing], [me, missing]);
     try {
@@ -261,6 +275,137 @@ describe.skipIf(skipDbTests)("T-056 A7: giving a file out (requires compose)", {
       await expect.poll(() => socket.destroyed, { timeout: 3_000 }).toBe(true);
       statements.mockRestore();
       await bothPlacesFree(me, id);
+    } finally {
+      socket.destroy();
+      stuck.open();
+    }
+  });
+
+  it("reads no byte of a refused file", async () => {
+    const [me, viewer] = [await person(), await person()];
+    const bytes = randomBytes(LARGEST);
+    const allowed = await file(me, [viewer], bytes), refused = await file(me, [], bytes);
+    const unknown = await file(me, [viewer], bytes, "other");
+    const sent = vi.spyOn(files, "query");
+    expect(await status(viewer, allowed)).toBe(200);
+    expect(sent).toHaveBeenCalledTimes(1); // one statement decides and reads
+    const statement = (sent.mock.calls[0] as unknown[])[0] as string;
+    expect(statement).toContain("ELSE false");
+    // The blocks of the large values that this transaction alone has asked for.
+    const touched = async (id: string) => {
+      const client = await suite.pool.connect();
+      try {
+        await client.query("BEGIN");
+        const fetched = async () => Number((await client.query<{ n: string }>(`SELECT pg_stat_get_xact_blocks_fetched(
+          reltoastrelid) AS n FROM pg_class WHERE oid = 'file_bytes'::regclass`)).rows[0]!.n);
+        const before = await fetched();
+        await client.query(statement, [viewer.id, id]);
+        return await fetched() - before;
+      } finally {
+        await client.query("ROLLBACK");
+        client.release();
+      }
+    };
+    expect(await touched(allowed)).toBeGreaterThan(10);
+    expect([await touched(refused), await touched(unknown)]).toEqual([0, 0]);
+  });
+
+  it("says nothing of the database's error", async () => {
+    const me = await person(), id = await file(me);
+    vi.spyOn(files, "query").mockRejectedValue(new Error(`PRIVATE ${id} ${me.id}`) as never);
+    logs.length = 0;
+    expect(shown(await ask(me, id))).toMatchObject({ status: 503, body: '{"error":"internal"}' });
+    await expect.poll(() => logs.join("")).toContain("/v1/files/:fileId");
+    expect(logs.join("")).not.toMatch(new RegExp(`PRIVATE|${id}|${me.id}`));
+  });
+
+  it("does not start with a wrong name or type of a kind, without a rule, or with a name twice", () => {
+    for (const wrong of [{ name: "a' THEN true --" }, { type: undefined }, { type: "text html" },
+      { read: undefined }, { read: () => "" }]) {
+      expect(() => build([{ ...trial, ...wrong } as ServedKind])).toThrow("a kind of file is wrong");
+    }
+    expect(() => build([trial, trial])).toThrow("a kind of file is wrong");
+  });
+
+  it("lets a person's third question wait and go; one that leaves while it waits frees and leaves nothing", async () => {
+    const me = await person(), id = await file(me);
+    const held = hold(), two = [ask(me, id), ask(me, id)];
+    await expect.poll(() => held.asked).toBe(2);
+    const third = ask(me, id), leaver = open(me, id);
+    await pause();
+    leaver.sent.destroy();
+    await pause();
+    expect(held.asked).toBe(2);
+    held.one();
+    await expect.poll(() => held.asked, { timeout: 1_000 }).toBe(3);
+    // One place became free, and the third has it.
+    const fourth = ask(me, id);
+    await pause();
+    expect(held.asked).toBe(3);
+    held.go();
+    expect((await Promise.all([...two, third, fourth])).map((answer) => answer.status)).toEqual([200, 200, 200, 200]);
+    expect(held.asked).toBe(4); // the one that left never reached the database
+  });
+
+  it("tells a person's third question 503 after 2 s", async () => {
+    const me = await person(), id = await file(me);
+    const held = hold(), two = [ask(me, id), ask(me, id)];
+    await expect.poll(() => held.asked).toBe(2);
+    const began = Date.now();
+    expect(await status(me, id)).toBe(503);
+    expect(Date.now() - began).toBeGreaterThan(1_900);
+    expect(held.asked).toBe(2);
+    held.go();
+    await Promise.all(two);
+  });
+
+  it("has 16 places on the server: the 17th waits, and none is left taken", async () => {
+    const people = await Promise.all(Array.from({ length: 9 }, () => person()));
+    const ids = await Promise.all(people.map((who) => file(who)));
+    for (const round of [1, 2]) {
+      const held = hold();
+      const sixteen = people.slice(0, 8).flatMap((who, i) => [ask(who, ids[i]!), ask(who, ids[i]!)]);
+      await expect.poll(() => held.asked, { timeout: 5_000, message: `round ${round}` }).toBe(16);
+      const next = ask(people[8]!, ids[8]!);
+      await pause();
+      expect(held.asked).toBe(16);
+      held.go();
+      expect([...await Promise.all(sixteen), await next].map((answer) => answer.status)).toEqual(Array(17).fill(200));
+      vi.mocked(files.query).mockRestore();
+    }
+  });
+
+  it("frees the places of answers queued on a connection that goes, with one listener on it", async () => {
+    const [me, other] = [await person(), await person()], id = await file(me);
+    const stuck = stuckDiscovery(), connected = nextConnection();
+    const socket = deaf([other, "discovery"]);
+    try {
+      const server = await connected;
+      await pause();
+      const before = server.listenerCount("close");
+      const statements = vi.spyOn(files, "query");
+      socket.write(questions(Array<[Person, string]>(6).fill([me, `files/${id}`])));
+      await expect.poll(() => statements.mock.calls.length).toBe(2);
+      await pause();
+      expect(server.listenerCount("close")).toBe(before + 1);
+      statements.mockRestore();
+      socket.destroy();
+      await pause();
+      await bothPlacesFree(me, id);
+    } finally {
+      socket.destroy();
+      stuck.open();
+    }
+  });
+
+  it("gives an answer 3 s and the time of its size at 20 kB/s", async () => {
+    const [me, other] = [await person(), await person()], id = await file(me, [me], randomBytes(40_000)); // 5 s in all
+    const stuck = stuckDiscovery(), connected = nextConnection(), began = Date.now();
+    const socket = deaf([other, "discovery"], [me, `files/${id}`]);
+    try {
+      const server = await connected;
+      await expect.poll(() => server.destroyed, { timeout: 9_000 }).toBe(true);
+      expect(Date.now() - began).toBeGreaterThan(4_500);
     } finally {
       socket.destroy();
       stuck.open();
