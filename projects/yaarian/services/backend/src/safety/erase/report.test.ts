@@ -374,7 +374,7 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
   });
 
   // F-T-052-2041: dry-run counts all that is due once the line has moved, which the loop may take in several turns.
-  it("counts in dry-run all that is due, though one turn takes no more than 500", async () => {
+  it("counts in dry-run all that is due, though one turn takes up no more than 500 requests", async () => {
     await sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult)
       SELECT 'acct_many_' || g, 'acct_many_' || g, current_date, true FROM generate_series(0, 501) g`);
     await sql(`INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, status, created_at, expires_at)
@@ -395,16 +395,17 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
   });
 
   /**
-   * Runs a report that has to wait for friend_requests until the hours that `set` chose, `ahead` seconds from now and
-   * later, have struck. F-T-052-2042: only a run whose statement was seen waiting before the first hour counts; after a
-   * late start the hour is set anew, with more room.
+   * Runs a report that has to wait for friend_requests until the hour that `set` chose has struck. Every run's counts
+   * have to agree with each other (F-T-052-2071). The counts of a run whose statement began before the hour are returned;
+   * after a late start the hour is set anew, with more room.
    */
-  async function acrossTheHour(set: (ahead: number) => Promise<unknown>, last: number, start: () => ReturnType<typeof erase>) {
+  async function acrossTheHour(set: (hour: Date) => Promise<unknown>, start: () => ReturnType<typeof erase>,
+    counts: (report: { lines: string[] }) => unknown[]) {
     for (const ahead of [2, 4, 6]) {
-      await set(ahead);
-      const [{ first, after }] = await sql<{ first: Date; after: Date }>(`SELECT
-        clock_timestamp() + make_interval(secs => $1) - interval '100 milliseconds' AS first,
-        clock_timestamp() + make_interval(secs => $2) AS after`, [ahead, ahead + last + 1]) as [{ first: Date; after: Date }];
+      // F-T-052-2042: one time from the database, and both the rows and the limits come from it.
+      const [{ hour, after }] = await sql<{ hour: Date; after: Date }>(`SELECT t + make_interval(secs => $1) AS hour,
+        t + make_interval(secs => $1 + 1) AS after FROM (SELECT clock_timestamp() AS t) c`, [ahead]) as [{ hour: Date; after: Date }];
+      await set(hour);
       const holder = await world.pool.connect();
       let running: ReturnType<typeof erase> | undefined;
       let early = false;
@@ -413,10 +414,11 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
         await holder.query("LOCK TABLE friend_requests IN ACCESS EXCLUSIVE MODE");
         running = start();
         await vi.waitFor(async () => {
-          // By the lock and not by the statement's text, which the server cuts short long before the table's name.
-          const [seen] = await sql<{ early: boolean }>(`SELECT clock_timestamp() < $1 AS early FROM pg_locks
-            WHERE relation = 'friend_requests'::regclass AND NOT granted
-              AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`, [first]);
+          // By the lock and not by the statement's text, which the server cuts short long before the table's name. Its
+          // start is the time it judges by, however late it is looked at.
+          const [seen] = await sql<{ early: boolean }>(`SELECT a.query_start < $1 AS early FROM pg_locks l
+            JOIN pg_stat_activity a ON a.pid = l.pid WHERE l.relation = 'friend_requests'::regclass AND NOT l.granted
+              AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())`, [hour]);
           expect(seen).toBeDefined();
           early = seen!.early;
         }, { timeout: 10_000 });
@@ -425,26 +427,27 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
         await holder.query("ROLLBACK");
         holder.release();
       }
-      const report = await running;
-      if (early) return report;
+      const seen = counts(await running);
+      expect(new Set(seen).size, `one report, two times: ${seen}`).toBe(1);
+      if (early) return seen;
     }
     throw new Error("the report never began to wait before its hour");
   }
 
-  // F-T-052-1924: a chat and a request come to their late hour while the report waits for a lock.
+  // F-T-052-1924: a pair and a request come to their late hour while the report waits for a lock.
   it("judges every count of one report at one time", async () => {
     await seed("edge", 1, 1);
     await request("edge", "edge", 1);
-    const late = (lines: string[]) => [lines[0], lines[2]].map((line) => / late=(\d+)/.exec(line!)?.[1]);
+    // The chats, requests, consents and calls of the pair, which all come to their late hour together.
+    const late = ({ lines }: { lines: string[] }) => [0, 2, 3, 4].map((at) => / late=(\d+)/.exec(lines[at]!)?.[1]);
     const texts: string[] = [];
     const pool = tapped((text, run) => { texts.push(text); return run(); });
-    const across = await acrossTheHour(async (ahead) => {
-      await sql("UPDATE friendships SET removed_at = now() - interval '60 hours' + make_interval(secs => $1)", [ahead]);
-      await sql("UPDATE friend_requests SET expires_at = now() - interval '60 hours' + make_interval(secs => $1)",
-        [ahead + 1]);
-    }, 1, () => { texts.length = 0; return erase("check", {}, pool); });
-    expect(late(across.lines)).toEqual(["0", "0"]);
-    expect(late((await erase("check")).lines)).toEqual(["1", "1"]); // both hours have passed by now
+    const across = await acrossTheHour(async (hour) => {
+      await sql("UPDATE friendships SET removed_at = $1::timestamptz - interval '60 hours'", [hour]);
+      await sql("UPDATE friend_requests SET expires_at = $1::timestamptz - interval '60 hours'", [hour]);
+    }, () => { texts.length = 0; return erase("check", {}, pool); }, late);
+    expect(across).toEqual(["0", "0", "0", "0"]);
+    expect(late(await erase("check"))).toEqual(["1", "1", "1", "1"]); // the hour has passed by now
     // F-T-052-2000: nor now(), which is the start of the transaction and not of the statement.
     expect(texts.filter((text) => /(clock_timestamp|\bnow)\(\)/.test(text))).toEqual([]);
     expect(texts.filter((text) => text.includes("statement_timestamp()"))).toHaveLength(1);
@@ -457,10 +460,10 @@ describe.skipIf(skipDbTests)("erase check and dry-run (T-052 S6b2a)", { timeout:
       const n = numbers(lines);
       return [n.due_chats, n.due_messages, n["consents.pairs"], n["calls.calls"]];
     };
-    const across = await acrossTheHour((ahead) => sql(
-      "UPDATE friendships SET removed_at = now() - interval '48 hours' + make_interval(secs => $1)", [ahead]),
-    0, () => erase("dry-run"));
-    expect(counts(across)).toEqual([0, 0, 0, 0]);
+    const across = await acrossTheHour((hour) => sql(
+      "UPDATE friendships SET removed_at = $1::timestamptz - interval '48 hours'", [hour]),
+    () => erase("dry-run"), counts);
+    expect(across).toEqual([0, 0, 0, 0]);
     expect(counts(await erase("dry-run"))).toEqual([1, 1, 1, 1]); // the hour has passed by now
   });
 
