@@ -1,7 +1,7 @@
 // T-056, D-614 and D-616: one waiting line in front of the sign-in. Keys this process has seen sign in go first.
 // The order decides only who goes first: every request still asks the database.
 import { HttpError } from "../http.js";
-import { budgetExpired, remainingMs, type Deadline } from "./deadline.js";
+import { budgetExpired, type Deadline } from "./deadline.js";
 import type { Session } from "./session-lookup.js";
 
 // turns: how many places in a row the front is given while someone waits at the back.
@@ -61,8 +61,8 @@ export class SignInLine {
     const queue = this.#known.has(keyHash) && room(this.#front, front) ? this.#front
       : room(this.#back, back) ? this.#back : undefined;
     if (!queue) throw full();
-    const left = deadline ? remainingMs(deadline) : Infinity;
-    const end = performance.now() + Math.min(left, waitMs);
+    // One reading of the clock: the end is never later than the request's own deadline.
+    const now = performance.now(), end = Math.min(deadline?.expiresAt ?? Infinity, now + waitMs);
     return new Promise((resolve, reject) => {
       const done = () => {
         clearTimeout(timer);
@@ -70,7 +70,7 @@ export class SignInLine {
         queue.delete(waiter);
         if (!this.#back.size) this.#inFront = 0;
       };
-      const expire = () => { done(); reject(left < waitMs ? budgetExpired() : full()); };
+      const expire = () => { done(); reject(end < now + waitMs ? budgetExpired() : full()); };
       const gone = () => { done(); reject(budgetExpired()); };
       // A late event loop can free a place before the overdue timer has run.
       const go = () => {
@@ -81,7 +81,7 @@ export class SignInLine {
         return true;
       };
       const waiter = { keyHash, go };
-      const timer = setTimeout(expire, Math.min(left, waitMs));
+      const timer = setTimeout(expire, end - now);
       queue.add(waiter);
       signal.addEventListener("abort", gone, { once: true });
     });
