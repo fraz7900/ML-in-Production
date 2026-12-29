@@ -211,7 +211,8 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
   });
 
   it("frees the place and cuts when the refusal waits behind an answer that is not read", async () => {
-    const { app, port, places } = await server({ times: FAST });
+    // A long wait before the cut: within it only the failed read can have freed the place.
+    const { app, port, places } = await server({ times: { ...FAST, cutMs: 2_500 } });
     let line: Socket | undefined;
     app.server.on("connection", (socket) => { line = socket; });
     const to = phone(port);
@@ -224,7 +225,7 @@ describe.skipIf(skipDbTests)("T-056 A6: refusals and speed (requires compose)", 
     to.socket.uncork();
     await expect.poll(() => places.taken, { interval: 10 }).toBe(1);
     await expect.poll(() => places.taken, { timeout: 1_500 }).toBe(0);
-    await expect.poll(() => line!.destroyed, { timeout: 1_500 }).toBe(true);
+    await expect.poll(() => line!.destroyed, { timeout: 4_000 }).toBe(true);
     to.leave();
   });
 });
