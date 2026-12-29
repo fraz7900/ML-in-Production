@@ -7791,3 +7791,11 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Ordinary fix pass 1 for all four slices by the same builder (brief data/s7-fix1-brief.md, 21 points), with the fixed cases in a fifth slice on top. First the final head of S6b2b is merged up. Then my full run and round 2 (a fresh Opus and a fresh Astra).
 - dcg code 154871 (the Opus reviewer): an inline script whose only effect was an edit of its own scratch file; the same edit was made with the Edit tool (D-583).
 - Evidence: ship/reports/review-artifacts/T-052/e6-s7-r1-opus/.
+
+### T-056 A3, A3b, A3c repaired; the reviews of the repairs start (2026-12-28, logged after 20:51 EST)
+
+- New heads, all pushed: take d2cf2a6a4af23148692ca581b7cb2b8e6c7357e1 (206 added in all), store dde73dcde184725b60458a428a38a55ad98325cd (393), store-tests f7861f4fdcb83052b0d705e850386ce94918dee3 (324), A3b fe61c66cfd3a868427eed89c5e932828f3776646 (400), A3c b93657d8ffc4041bf0e1aeedf30c4afc1000bd70 (255). Read line by line by the orchestrator, no fault found. The builder's own wide run at the top: 3,948 passed, 10 skipped.
+- 16 of 17 points repaired; F-T-056-413 and 414 go to A6 and A7, as planned.
+- Slices take, store and store-tests have used the one narrow pass of D-605. A MAJOR that is still open there becomes question 86.
+- Fresh reviewers on the difference: Opus (claude4) and Astra (codex-academic), brief data/mvp/t056-a3-r3-review-brief.md. My own full run at the top is going on.
+- dcg code 922264 (the builder): a loop with a redirect to a variable path; nothing ran. It then ran each step as its own command with the file name written out, which is the safe form that dcg itself names. No git command had been the reason of the block. dcg code 309368 (the orchestrator, earlier today): also a redirect to a variable path, not run again.
