@@ -1,0 +1,754 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+FAULT allGetsNoLoop loaded in app.ts
+ ❯ |allGetsNoLoop| src/safety/erase/app-wiring.test.ts (3 tests | 2 failed) 4358ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 372ms
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 814ms
+FAULT allRefusedAgain loaded in config.ts
+ ❯ |allRefusedAgain| src/safety/erase/loop.test.ts (10 tests | 1 failed) 2585ms
+   ❯ ERASING config switch (T-052 F6) (7)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 18ms
+ ❯ |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts (17 tests | 5 failed) 4517ms
+   ❯ ERASING and FILES together, as settings (16)
+     × development ERASING=all 5ms
+     × test ERASING=all 2ms
+     × staging ERASING=all 2ms
+     × production ERASING=all 1ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 4327ms
+ ❯ |allRefusedAgain| src/safety/erase/app-wiring.test.ts (3 tests | 2 failed) 23451ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 316ms
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 20020ms
+ ❯ |allRefusedByProgram| ../../../../data/t052-j-o/join.probe.ts (17 tests | 1 failed) 4966ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 4749ms
+FAULT filesCodesSwapped loaded in config.ts
+ ❯ |filesCodesSwapped| src/files-switch.test.ts (36 tests | 6 failed) 1362ms
+   ❯ T-056 A5: the settings for files (25)
+     × never starts `on` in development 6ms
+     × never starts `on` in test 3ms
+     × never starts `on` in staging 4ms
+     × never starts `on` in production 2ms
+   ❯ T-056 A5: the sum of the connections (2)
+     × is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on` 7ms
+   ❯ T-056 A5: the start of the real program (1)
+     × says one word for `on` and has opened no connection 546ms
+ ❯ |allRefusedByProgram| src/safety/erase/app-wiring.test.ts (3 tests | 1 failed) 24096ms
+   ❯ app.ts wires createEraseLoop (behavioral, 589/606) (3)
+     × the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2) 20024ms
+ ❯ |filesCodesUnlisted| src/files-switch.test.ts (36 tests | 1 failed) 1634ms
+   ❯ T-056 A5: the start of the real program (1)
+     × says one word for `on` and has opened no connection 559ms
+ ❯ |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts (17 tests | 13 failed) 5191ms
+   ❯ ERASING and FILES together, as settings (16)
+     × development ERASING=off 21ms
+     × development ERASING=chats 6ms
+     × development ERASING=all 7ms
+     × test ERASING=off 4ms
+     × test ERASING=chats 4ms
+     × test ERASING=all 3ms
+     × staging ERASING=off 10ms
+     × staging ERASING=chats 4ms
+     × staging ERASING=all 3ms
+     × production ERASING=off 3ms
+     × production ERASING=chats 4ms
+     × production ERASING=all 3ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 5035ms
+FAULT filesStart loaded in config.ts
+ ❯ |filesStart| src/files-switch.test.ts (36 tests | 6 failed) 1590ms
+   ❯ T-056 A5: the settings for files (25)
+     × never starts `on` in development 8ms
+     × never starts `on` in test 3ms
+     × never starts `on` in staging 5ms
+     × never starts `on` in production 3ms
+   ❯ T-056 A5: the sum of the connections (2)
+     × is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on` 11ms
+   ❯ T-056 A5: the start of the real program (1)
+     × says one word for `on` and has opened no connection 708ms
+ ❯ |filesCodesUnlisted| ../../../../data/t052-j-o/join.probe.ts (17 tests | 1 failed) 5518ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 5273ms
+FAULT filesStartWithAll loaded in config.ts
+ ❯ |filesStart| ../../../../data/t052-j-o/join.probe.ts (17 tests | 13 failed) 5598ms
+   ❯ ERASING and FILES together, as settings (16)
+     × development ERASING=off 15ms
+     × development ERASING=chats 8ms
+     × development ERASING=all 3ms
+     × test ERASING=off 5ms
+     × test ERASING=chats 4ms
+     × test ERASING=all 9ms
+     × staging ERASING=off 5ms
+     × staging ERASING=chats 8ms
+     × staging ERASING=all 4ms
+     × production ERASING=off 6ms
+     × production ERASING=chats 5ms
+     × production ERASING=all 4ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 5448ms
+ ❯ |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts (17 tests | 5 failed) 4998ms
+   ❯ ERASING and FILES together, as settings (16)
+     × development ERASING=all 13ms
+     × test ERASING=all 4ms
+     × staging ERASING=all 8ms
+     × production ERASING=all 3ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 4794ms
+FAULT wrongWordIsAll loaded in config.ts
+ ❯ |wrongWordIsAll| src/safety/erase/loop.test.ts (10 tests | 7 failed) 2092ms
+   ❯ ERASING config switch (T-052 F6) (7)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 24ms
+     × refuses the start for "ALL": only the exact word switches erasing on (F-T-052-1902) 2ms
+     × refuses the start for "All": only the exact word switches erasing on (F-T-052-1902) 2ms
+     × refuses the start for " all": only the exact word switches erasing on (F-T-052-1902) 1ms
+     × refuses the start for "all ": only the exact word switches erasing on (F-T-052-1902) 1ms
+     × refuses the start for "all,chats": only the exact word switches erasing on (F-T-052-1902) 2ms
+     × refuses the start for "": only the exact word switches erasing on (F-T-052-1902) 2ms
+ ❯ |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts (17 tests | 5 failed) 5156ms
+   ❯ ERASING and FILES together, as settings (16)
+     × development refuses a wrong word, with files on or off 7ms
+     × test refuses a wrong word, with files on or off 2ms
+     × staging refuses a wrong word, with files on or off 2ms
+     × production refuses a wrong word, with files on or off 2ms
+   × the real program says these words, in this order of refusals, and reaches no database before them 4964ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 69 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=off
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=off
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=off
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=off
+AssertionError: expected 'starts off' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "starts off"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:29:48
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+       |                                                ^
+     30|         expect(word({ ...base, FILES: "on", FILES_MAX_TOTAL_MB: "1" })…
+     31|         expect(word({ ...base, FILES: "on", ...LIMITS })).toBe("files_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=chats
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=chats
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=chats
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=chats
+AssertionError: expected 'starts chats' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "starts chats"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:29:48
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+       |                                                ^
+     30|         expect(word({ ...base, FILES: "on", FILES_MAX_TOTAL_MB: "1" })…
+     31|         expect(word({ ...base, FILES: "on", ...LIMITS })).toBe("files_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=all
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=all
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=all
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=all
+AssertionError: expected 'starts all' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "starts all"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:29:48
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+       |                                                ^
+     30|         expect(word({ ...base, FILES: "on", FILES_MAX_TOTAL_MB: "1" })…
+     31|         expect(word({ ...base, FILES: "on", ...LIMITS })).toBe("files_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  |filesStart| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+  {
+    "all": "1 |startup_failed reached",
+    "allFilesOffLimits": "1 |startup_failed reached",
+-   "allFilesOn": "1 |files_limit_setting_required untouched",
+-   "allFilesOnLimits": "1 |files_not_built untouched",
+-   "offFilesOnLimits": "1 |files_not_built untouched",
++   "allFilesOn": "1 |startup_failed reached",
++   "allFilesOnLimits": "1 |startup_failed reached",
++   "offFilesOnLimits": "1 |startup_failed reached",
+    "unsaid": "1 |erasing_setting_required untouched",
+-   "unsaidFilesOnLimits": "1 |files_not_built untouched",
++   "unsaidFilesOnLimits": "1 |erasing_setting_required untouched",
+    "wrong": "1 |startup_failed untouched",
+    "wrongFilesOnLimits": "1 |startup_failed untouched",
+  }
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+AssertionError: expected 'starts' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:47:22
+     45|     const on = { ...DEPLOYED, DEPLOY_ENV, FILES: "on" };
+     46|     expect(word({ ...on, FILES: "off" })).toBe("starts");
+     47|     expect(word(on)).toBe("files_limit_setting_required");
+       |                      ^
+     48|     for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }…
+     49|     expect(word({ ...on, ...LIMITS })).toBe("files_not_built");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+AssertionError: expected 'starts' to be 'files_not_built' // Object.is equality
+
+Expected: "files_not_built"
+Received: "starts"
+
+ ❯ src/files-switch.test.ts:86:55
+     84|     const on = { FILES: "on", ...LIMITS };
+     85|     for (const DB_MAX_CONNECTIONS of ["35", "37"]) expect(() => read({…
+     86|     expect(word({ ...on, DB_MAX_CONNECTIONS: "38" })).toBe("files_not_…
+       |                                                       ^
+     87|   });
+     88| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  |filesStart| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+AssertionError: expected { status: 1, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "files_limit_setting_required
++   "stderr": "startup_failed
+  ",
+    "stdout": "",
+  }
+
+ ❯ src/files-switch.test.ts:113:44
+    111|     });
+    112|     try {
+    113|       expect(await start({ FILES: "on" })).toEqual({ status: 1, stdout…
+       |                                            ^
+    114|       expect(await start({ FILES: "on", ...LIMITS })).toEqual({ status…
+    115|       expect(connections).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  |filesCodesUnlisted| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+  {
+    "all": "1 |startup_failed reached",
+    "allFilesOffLimits": "1 |startup_failed reached",
+-   "allFilesOn": "1 |files_limit_setting_required untouched",
+-   "allFilesOnLimits": "1 |files_not_built untouched",
+-   "offFilesOnLimits": "1 |files_not_built untouched",
++   "allFilesOn": "1 |startup_failed untouched",
++   "allFilesOnLimits": "1 |startup_failed untouched",
++   "offFilesOnLimits": "1 |startup_failed untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+-   "unsaidFilesOnLimits": "1 |files_not_built untouched",
++   "unsaidFilesOnLimits": "1 |startup_failed untouched",
+    "wrong": "1 |startup_failed untouched",
+    "wrongFilesOnLimits": "1 |startup_failed untouched",
+  }
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  |filesCodesUnlisted| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+AssertionError: expected { status: 1, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "files_limit_setting_required
++   "stderr": "startup_failed
+  ",
+    "stdout": "",
+  }
+
+ ❯ src/files-switch.test.ts:113:44
+    111|     });
+    112|     try {
+    113|       expect(await start({ FILES: "on" })).toEqual({ status: 1, stdout…
+       |                                            ^
+    114|       expect(await start({ FILES: "on", ...LIMITS })).toEqual({ status…
+    115|       expect(connections).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=off
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=chats
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=all
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=off
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=chats
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=all
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=off
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=chats
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=all
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=off
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=chats
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=all
+AssertionError: expected 'files_not_built' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "files_not_built"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:29:48
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+       |                                                ^
+     30|         expect(word({ ...base, FILES: "on", FILES_MAX_TOTAL_MB: "1" })…
+     31|         expect(word({ ...base, FILES: "on", ...LIMITS })).toBe("files_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  |filesCodesSwapped| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+  {
+    "all": "1 |startup_failed reached",
+    "allFilesOffLimits": "1 |startup_failed reached",
+-   "allFilesOn": "1 |files_limit_setting_required untouched",
+-   "allFilesOnLimits": "1 |files_not_built untouched",
+-   "offFilesOnLimits": "1 |files_not_built untouched",
++   "allFilesOn": "1 |files_not_built untouched",
++   "allFilesOnLimits": "1 |files_limit_setting_required untouched",
++   "offFilesOnLimits": "1 |files_limit_setting_required untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+-   "unsaidFilesOnLimits": "1 |files_not_built untouched",
++   "unsaidFilesOnLimits": "1 |files_limit_setting_required untouched",
+    "wrong": "1 |startup_failed untouched",
+    "wrongFilesOnLimits": "1 |startup_failed untouched",
+  }
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+AssertionError: expected 'files_not_built' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "files_not_built"
+
+ ❯ src/files-switch.test.ts:47:22
+     45|     const on = { ...DEPLOYED, DEPLOY_ENV, FILES: "on" };
+     46|     expect(word({ ...on, FILES: "off" })).toBe("starts");
+     47|     expect(word(on)).toBe("files_limit_setting_required");
+       |                      ^
+     48|     for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }…
+     49|     expect(word({ ...on, ...LIMITS })).toBe("files_not_built");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+AssertionError: expected 'files_limit_setting_required' to be 'files_not_built' // Object.is equality
+
+Expected: "files_not_built"
+Received: "files_limit_setting_required"
+
+ ❯ src/files-switch.test.ts:86:55
+     84|     const on = { FILES: "on", ...LIMITS };
+     85|     for (const DB_MAX_CONNECTIONS of ["35", "37"]) expect(() => read({…
+     86|     expect(word({ ...on, DB_MAX_CONNECTIONS: "38" })).toBe("files_not_…
+       |                                                       ^
+     87|   });
+     88| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  |filesCodesSwapped| src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+AssertionError: expected { status: 1, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "files_limit_setting_required
++   "stderr": "files_not_built
+  ",
+    "stdout": "",
+  }
+
+ ❯ src/files-switch.test.ts:113:44
+    111|     });
+    112|     try {
+    113|       expect(await start({ FILES: "on" })).toEqual({ status: 1, stdout…
+       |                                            ^
+    114|       expect(await start({ FILES: "on", ...LIMITS })).toEqual({ status…
+    115|       expect(connections).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=all
+ FAIL  |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=all
+ FAIL  |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=all
+ FAIL  |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=all
+AssertionError: expected 'erasing_all_not_built' to be 'starts all' // Object.is equality
+
+Expected: "starts all"
+Received: "erasing_all_not_built"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:27:28
+     25|       it(`${DEPLOY_ENV} ERASING=${ERASING}`, () => {
+     26|         const base = { DEPLOY_ENV, ERASING };
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+       |                            ^
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  |allRefusedAgain| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+-   "all": "1 |startup_failed reached",
+-   "allFilesOffLimits": "1 |startup_failed reached",
+-   "allFilesOn": "1 |files_limit_setting_required untouched",
+-   "allFilesOnLimits": "1 |files_not_built untouched",
++   "all": "1 |startup_failed untouched",
++   "allFilesOffLimits": "1 |startup_failed untouched",
++   "allFilesOn": "1 |startup_failed untouched",
++   "allFilesOnLimits": "1 |startup_failed untouched",
+    "offFilesOnLimits": "1 |files_not_built untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+    "unsaidFilesOnLimits": "1 |files_not_built untouched",
+    "wrong": "1 |startup_failed untouched",
+    "wrongFilesOnLimits": "1 |startup_failed untouched",
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  |allRefusedAgain| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+Error: erasing_all_not_built
+ ❯ Module.readConfig src/config.ts:161:46
+    160|   // A missing limit is said first; with both there, the store itself …
+    161|   if (values.FILES === "on") {
+    162|     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FIL…
+       |               ^
+    163|       ? "files_limit_setting_required" : "files_not_built";
+    164|     throw Object.assign(new Error(code), { startupCode: code });
+ ❯ settings src/safety/erase/app-wiring.test.ts:35:5
+ ❯ src/safety/erase/app-wiring.test.ts:57:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  |allRefusedAgain| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'startup_failed\n' to contain '{"commit":'
+
+- Expected
++ Received
+
+- {"commit":
++ startup_failed
++
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:107:42
+    105|     const exited = new Promise<number | null>((resolve) => { child.onc…
+    106|     try {
+    107|       await vi.waitFor(() => expect(out).toContain('{"commit":'), { ti…
+       |                                          ^
+    108|       await use(() => out);
+    109|       child.kill("SIGTERM");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  |allRefusedAgain| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+Error: erasing_all_not_built
+ ❯ readConfig src/config.ts:161:46
+    160|   // A missing limit is said first; with both there, the store itself …
+    161|   if (values.FILES === "on") {
+    162|     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FIL…
+       |               ^
+    163|       ? "files_limit_setting_required" : "files_not_built";
+    164|     throw Object.assign(new Error(code), { startupCode: code });
+ ❯ src/safety/erase/loop.test.ts:30:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  |allRefusedByProgram| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  {
+-   "all": "1 |startup_failed reached",
+-   "allFilesOffLimits": "1 |startup_failed reached",
++   "all": "1 |startup_failed untouched",
++   "allFilesOffLimits": "1 |startup_failed untouched",
+    "allFilesOn": "1 |files_limit_setting_required untouched",
+    "allFilesOnLimits": "1 |files_not_built untouched",
+    "offFilesOnLimits": "1 |files_not_built untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+    "unsaidFilesOnLimits": "1 |files_not_built untouched",
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  |allRefusedByProgram| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected 'startup_failed\n' to contain '{"commit":'
+
+- Expected
++ Received
+
+- {"commit":
++ startup_failed
++
+
+ ❯ vi.waitFor.timeout src/safety/erase/app-wiring.test.ts:107:42
+    105|     const exited = new Promise<number | null>((resolve) => { child.onc…
+    106|     try {
+    107|       await vi.waitFor(() => expect(out).toContain('{"commit":'), { ti…
+       |                                          ^
+    108|       await use(() => out);
+    109|       child.kill("SIGTERM");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  |allGetsNoLoop| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/app-wiring.test.ts:61:23
+     59|         media: idleMedia,
+     60|       });
+     61|       expect(created).toHaveLength(1);
+       |                       ^
+     62|       expect(created[0]!.mode).toBe(mode);
+     63|       expect(created[0]!.consentEra).toBe(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  |allGetsNoLoop| src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > the real server starts with ERASING=all on a database and stops on SIGTERM (S6b2)
+AssertionError: expected '{"commit":"unknown"}\n{"error":"frien…' to contain 'erase mode all\n'
+
+- Expected
++ Received
+
+- erase mode all
++ {"commit":"unknown"}
++ {"error":"friend_calls_without_webhook"}
+
+
+ ❯ src/safety/erase/app-wiring.test.ts:125:21
+    123|       VALUES ('due', 'acct_all_a', 'acct_all_b', 'new_here', 'declined…
+    124|     await withServer("all", async (out) => {
+    125|       expect(out()).toContain("erase mode all\n");
+       |                     ^
+    126|       await vi.waitFor(async () => expect(await count("friend_requests…
+    127|     });
+ ❯ withServer src/safety/erase/app-wiring.test.ts:108:13
+ ❯ src/safety/erase/app-wiring.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development refuses a wrong word, with files on or off
+ FAIL  |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test refuses a wrong word, with files on or off
+ FAIL  |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging refuses a wrong word, with files on or off
+ FAIL  |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production refuses a wrong word, with files on or off
+AssertionError: expected 'starts all' to be 'startup_failed' // Object.is equality
+
+Expected: "startup_failed"
+Received: "starts all"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:40:58
+     38|       for (const ERASING of ["every", "ALL", " all", ""]) {
+     39|         for (const more of [{}, { FILES: "on" }, { FILES: "on", ...LIM…
+     40|           expect(word({ DEPLOY_ENV, ERASING, ...more })).toBe("startup…
+       |                                                          ^
+     41|         }
+     42|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  |wrongWordIsAll| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+@@ -4,8 +4,8 @@
+    "allFilesOn": "1 |files_limit_setting_required untouched",
+    "allFilesOnLimits": "1 |files_not_built untouched",
+    "offFilesOnLimits": "1 |files_not_built untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+    "unsaidFilesOnLimits": "1 |files_not_built untouched",
+-   "wrong": "1 |startup_failed untouched",
+-   "wrongFilesOnLimits": "1 |startup_failed untouched",
++   "wrong": "1 |startup_failed reached",
++   "wrongFilesOnLimits": "1 |files_not_built untouched",
+  }
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+AssertionError: expected [Function] to throw an error
+ ❯ src/safety/erase/loop.test.ts:32:72
+     30|     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).…
+     31|     expect(readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toMatch…
+     32|     expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "every" }))…
+       |                                                                        ^
+     33|
+     34|     const baseStaging = {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯
+
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "ALL": only the exact word switches erasing on (F-T-052-1902)
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "All": only the exact word switches erasing on (F-T-052-1902)
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for " all": only the exact word switches erasing on (F-T-052-1902)
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "all ": only the exact word switches erasing on (F-T-052-1902)
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "all,chats": only the exact word switches erasing on (F-T-052-1902)
+ FAIL  |wrongWordIsAll| src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "": only the exact word switches erasing on (F-T-052-1902)
+AssertionError: expected [Function] to throw an error
+ ❯ src/safety/erase/loop.test.ts:58:71
+     56|   it.each(["ALL", "All", " all", "all ", "all,chats", ""])(
+     57|     "refuses the start for %j: only the exact word switches erasing on…
+     58|       expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: word })).…
+       |                                                                       ^
+     59|     });
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯
+
+ FAIL  |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > development ERASING=all
+ FAIL  |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > test ERASING=all
+ FAIL  |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > staging ERASING=all
+ FAIL  |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts > ERASING and FILES together, as settings > production ERASING=all
+AssertionError: expected 'starts all' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "starts all"
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:29:48
+     27|         expect(word(base)).toBe(`starts ${ERASING}`);
+     28|         expect(word({ ...base, FILES: "off", ...LIMITS })).toBe(`start…
+     29|         expect(word({ ...base, FILES: "on" })).toBe("files_limit_setti…
+       |                                                ^
+     30|         expect(word({ ...base, FILES: "on", FILES_MAX_TOTAL_MB: "1" })…
+     31|         expect(word({ ...base, FILES: "on", ...LIMITS })).toBe("files_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯
+
+ FAIL  |filesStartWithAll| ../../../../data/t052-j-o/join.probe.ts > the real program says these words, in this order of refusals, and reaches no database before them
+AssertionError: expected { …(9) } to deeply equal { …(9) }
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "all": "1 |startup_failed reached",
+    "allFilesOffLimits": "1 |startup_failed reached",
+-   "allFilesOn": "1 |files_limit_setting_required untouched",
+-   "allFilesOnLimits": "1 |files_not_built untouched",
++   "allFilesOn": "1 |startup_failed reached",
++   "allFilesOnLimits": "1 |startup_failed reached",
+    "offFilesOnLimits": "1 |files_not_built untouched",
+    "unsaid": "1 |erasing_setting_required untouched",
+    "unsaidFilesOnLimits": "1 |files_not_built untouched",
+    "wrong": "1 |startup_failed untouched",
+    "wrongFilesOnLimits": "1 |startup_failed untouched",
+
+ ❯ ../../../../data/t052-j-o/join.probe.ts:77:16
+     75|     server.close();
+     76|   }
+     77|   expect(seen).toEqual({
+       |                ^
+     78|     all: "1 |startup_failed reached",
+     79|     allFilesOffLimits: "1 |startup_failed reached",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯
+
+
+ Test Files  15 failed | 8 passed (23)
+      Tests  69 failed | 319 passed (388)
+   Start at  08:42:00
+   Duration  71.23s (tests 93%, transform 4%, import 3%)
+

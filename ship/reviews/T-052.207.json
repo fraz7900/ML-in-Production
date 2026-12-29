@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "3674449a0e32747914c418ca357ed958632c32a8",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "87453905-f65d-48c0-a279-0144ab8f4219"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts"
+  ],
+  "written_at": "2026-12-29T13:49:10.142810+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2215",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+      "line": 44,
+      "title": "No committed test checks the file refusal codes with ERASING=all",
+      "evidence": "[ordinary mistake] The deployed fixture sets ERASING=off at line 20. Both the config checks and the executable checks at lines 113–114 inherit it. files-off.test.ts omits ERASING. Only the two added scratch assertions caught the swap of the file codes specific to all in faults.log. This combination first becomes possible at the join.",
+      "test": "data/t052-j-a/faults.mjs and faults.log (join all missing limits and join all complete limits), data/t052-j-a/matrix.mjs",
+      "decision": "Non-gating. Parameterize the two FILES=on refusal assertions over ERASING=off and all, with missing and complete limits."
+    }
+  ]
+}

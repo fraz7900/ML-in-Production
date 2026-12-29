@@ -1,0 +1,205 @@
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+index 07162a2be..b2ee9593b 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -61,6 +61,8 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
+ 
+ **For a rollback past migration 032**, follow "Before a rollback" under "Practice calls: switching them on and off" below, with all its steps. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
+ 
++A friend request leaves the lists and answers 404 about 16 days after it was sent: 14 days until it expires, then 48 hours. Its stored row is deleted then only with `ERASING=all`.
++
+ ## Invitation codes
+ 
+ With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. A code linked to a closed account (which brings its blocks and restrictions along) works only while `INVITATION_REQUIRED` is on; with it off the header is not read, the code stays, and the new account starts with none of them. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
+@@ -83,9 +85,9 @@ While off, `POST /v1/calls` answers 409 `conflict` for valid requests. For a liv
+ 
+ **What is cleaned automatically (T-052 F4).** The running server cleans two things by itself (`src/auth/small-clean.ts`, every 5 minutes after a 60-second initial delay): (1) it empties `sign_in_hash` and `sign_in_kept_until` on `account_erasures` rows once their 24-hour window has passed (keeping the row), and (2) it deletes expired invitation codes a full day after `expires_at` (including linked codes). If a pass logs `{"error":"small_clean_failed"}`, either a step failed (for example a transient DB error or lock timeout) or no connection was free and neither ran; if it repeats, check database health, locks, and pool saturation. The next pass retries automatically. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
+ 
+-**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats`, chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. The remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand until part 2 runs.
++**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats`, chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end, and the remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand. With `ERASING=all` the server erases those too (see "Erasing loop and operator commands").
+ 
+-For whoever builds that job or erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles must be found by the line. Their chats ended for good when they were closed, and `ERASING=chats` erases them like any other such chat.
++For whoever erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles must be found by the line. Their chats ended for good when they were closed, and `ERASING=chats` erases them like any other such chat.
+ 
+ **For a rollback past migration 038:** an older server knows no `account_erasures`. Its lift would make a suspended account that was deleted active again, so while it runs, lift no account that has a row there.
+ 
+@@ -120,7 +122,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
+ | `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup"); higher: every consent goes off, for good, so raise it only after a restore | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
+ | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
+ | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
+-| `ERASING` | staging | `off` in development | `off`, `chats` or `all` (`all` is refused until part 2 exists) | `erasing_setting_required`, `erasing_all_not_built`, `startup_failed` |
++| `ERASING` | staging | `off` in development | `off`, `chats` or `all` (see "Erasing loop and operator commands"; `all` only after the dry run); anything else: no start | `erasing_setting_required`, `startup_failed` |
+ | `FILES` | optional | `off` | `off` or `on`. The file store is not built: leave it `off`, the server does not start with `on`. `on` needs three more database connections | `files_limit_setting_required`, `files_not_built`, `startup_failed` |
+ | `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off` | `files_limit_setting_required`, `startup_failed` |
+ | `FILES_MAX_EVIDENCE_MB` | with `FILES=on` | none | as `FILES_MAX_TOTAL_MB` | `files_limit_setting_required`, `startup_failed` |
+@@ -424,7 +426,7 @@ Only then stop the newer server and start the older one. A request that is still
+ The server serves an ordered-consent **era** (design #106 section 11, W4). The durable authority is `CONSENT_ERA` in the deployment configuration, which lives outside the database backup. It is required in staging and production and defaults to 1 in development and test. The database keeps the era it last served in the one-row table `consent_era`. At startup, after the migrations:
+ 
+ - `CONSENT_ERA` equal to the stored era: the server starts and serves at once. It takes no row lock, so consent writes in flight do not delay it. (It does read the era table, so a lock on the whole table, such as another process's `ALTER` or `LOCK TABLE`, is waited for inside the same 5 s budget and ends in `consent_era_blocked`.)
+-- `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
++- `CONSENT_ERA` higher: the restore barrier runs in one transaction, then the server starts. Every friendship's consent goes OFF on both sides, writer fences, decided ops and confirmations are cleared, counters restart, receipt generations move forward (so every outstanding receipt is refused; a pair whose consents have been erased has no generations to move, and needs none, because an ended friendship accepts no receipt and a new one is a new row), and the era is stored. Call eligibility is gone with the consent rows: mint, join and ring need mutual consent.
+ - `CONSENT_ERA` lower: startup fails, prints the fixed line `consent_era_behind` and nothing else, and changes nothing (a stale configuration or a stale primary).
+ - Another process still holds consent locks (a consent write in flight, or a deadlock) for longer than the barrier's one 5 s lock budget (the era row and every consent table together, counted from the start of the barrier, not per lock): startup fails, prints the fixed line `consent_era_blocked` and nothing else, and the barrier is rolled back with nothing stored.
+ 
+@@ -435,13 +437,24 @@ To restore a backup:
+ 1. Stop every backend process and confirm none is running (the health endpoint no longer answers).
+ 2. Restore the database from the backup.
+ 3. Set `CONSENT_ERA` to a number **greater than every era this deployment has ever used**. Take the number from your own deployment history, never from the backup (the backup holds an older value).
+-4. Start the backend. The executable prints one fixed line on stderr and exits with code 1 when it cannot start:
++4. **First read "A restore brings erased things back" below.** Then start the backend. The executable prints one fixed line on stderr and exits with code 1 when it cannot start:
+    - `consent_era_behind`: the number was too low. Raise it; do not edit `consent_era`. Nothing was changed.
+    - `consent_era_blocked`: an old process is still writing consent. Repeat step 1 (stop it), then start again. Nothing was changed.
+    - `startup_failed`: any other failure (for example the database is unreachable). The line carries no cause and no era value; look at the database and the configuration. Nothing is stored unless the barrier committed.
+ 
+ Eras are never reused: reusing one makes writes from that era valid again. A restore into the same era is undetectable by the software, because nothing in a backup shows that it is one: the bump in step 3 is a deliberate operator step, and a restore that skips it serves the restored consent state. Keep a written list of the eras used.
+ 
++**A restore brings erased things back.** The steps above settle the consent state and nothing else. A backup from before brings back what was erased since it was made, and it loses every deletion, block, ban and keeping of a report made since. Nothing outside the database records them, so this version cannot repeat them. The first outside test therefore has no backups and supports no restore (D-541, D-544): if the server is lost, the test begins anew. If a backup is restored all the same, let no app reach the server until a person has settled what to do about what was lost (notes: `e6-restore-notes.md` of T-052). And do not go on to step 4 above yet: **the server stays stopped until a person has put back what was lost** (first of all: which reports have to be kept) **or has secured a copy of them.** A start deletes things in every mode (see "What `off` does not stop"), and a report that was marked as kept after the backup was made has lost that mark. If nobody can say what was lost, do not start from that backup. The staff command (below) can preserve a report while the server is stopped. Then, with the server still stopped:
++
++1. Run `ANALYZE` on the database.
++2. Run `erase check`. While the line has not moved since the backup it says `waiting_for_clock=true` if the backup is more than 24 hours old, `would_move_hours=` says how far `go-on` would move the line, and `due=` counts only what had ended before the line. Compare the clocks. `erase go-on` shows the move and `erase go-on --yes` makes it.
++3. Run `erase dry-run`. If step 2 said `waiting_for_clock=true` because the line is old, and the line has not been moved, it says `status=erase_waits_for_clock reason=clock_ahead`, with the counts below `after_go_on:`; otherwise, as with a younger backup, it gives the ordinary counts.
++4. Only now go on to step 4 above, with `ERASING=off` or what it was. With `chats` or `all`, what was due is erased again; what had not yet been closed in the backup stays.
++
++These commands need no server that has run. They neither use nor apply `CONSENT_ERA`: that happens at the start. They run no migration, so on a backup from an older build they can answer `erase_failed`, and the staff command refuses an older database. Then only a start of this build's server brings the tables up to date, and it deletes as said, so start only once the copy is secured.
++
++Tried: `ANALYZE`, `check`, `dry-run`, `go-on`, `go-on --yes` and the staff command's preserve, on a filled database made to look restored (line 34 days old, old consent era, no server started since), with development settings; a database two migrations behind answered as usual, one six behind with `erase_failed`. Not tried: a restore from a real backup, staging or production settings, a large database, and the start after these commands.
++
+ ## 401 and 403: a suspended person keeps the sign-in
+ 
+ The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew`, `DELETE /v1/session`, `DELETE /v1/account` and `GET /v1/account/status`, which says until when and why. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). That second look has a second of its own, so a v3 answer may come that much after its held time. The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
+@@ -458,6 +471,8 @@ Run the staff command in a real terminal beside the running server with the same
+ 
+ **It can** list the open reports, show one, and show the suspensions and bans in force; preserve a report; suspend (only until lifted: nothing ends a suspension at a time yet), ban and lift; empty a bio; close a report with a result and one sentence; make a plain invitation code; and close a living account for a lost phone and issue a linked invitation code (while `INVITATION_REQUIRED` is on). Each decision shows what it does and is taken only when the word shown is typed. **It cannot** search, run a query, reopen a closed report, or read a report about the reader. The running server ends the calls and tells the others, so it must be running; a lift is refused while a call of the person is still being ended. If closing an account for a lost phone returns unknown and the account turns out to be closed, no code was made: use "Somebody lost their phone" with the same handle to make a linked code.
+ 
++Somebody who deleted their account and comes back gets a linked code, not a plain one ("Somebody lost their phone" with the old handle, which stays theirs after the profile is erased). With a plain code the old and the new account are not known as one person's, and blocks do not carry over. An account deleted while suspended or banned gets no linked code until that is lifted; do not give a plain one instead.
++
+ **Bios.** A report shows the bio kept with it (a report from a profile) and the one the person has now, and says whether they differ. **Empty the bio** when the text on the screen breaks the rules and taking it away is enough: a phone number or a link, a rude or misleading line. Only the text shown is emptied; a text written meanwhile stays and is answered with "It changed meanwhile". The person is not told and can write a new one. **Suspend** (or ban) when they do it again (the report lists "empty bio" under earlier decisions), or at once when the text is grave: a child, a threat, self-harm. Then empty the bio as well, because a suspension leaves it stored. The log line names the account and the reader, never the text or who reported. The bio of a person who deleted the account is not shown, only the copy in a report.
+ 
+ **After "It is not known whether it was done"** the database gave no answer in time. The command reads again and says what is true at that moment. A write may still arrive later, so look once more, after a little, before doing it again; doing the same decision again changes nothing and says that it is already so.
+@@ -470,17 +485,28 @@ Migration 042 (`042_erase_ground.sql`, T-052 F1) adds `accounts.barred_at` with
+ 
+ ### Erasing loop and operator commands (T-052 F6)
+ 
+-`ERASING=off|chats|all` must be set in staging and production (`off` in development and test). `erase_line` advances once a minute in all modes so that report cutoffs match for every reason even while erasing is off. Set `ERASING=chats` before the first outside tester joins: it erases messages (500 per transaction, 1 s budget, 250 ms lock timeout, 20 ms pause) and clears `opener_*` + sets `chat_erased_at` for pairs that ended for good before `erase_line`. `ERASING=all` is refused (`erasing_all_not_built`) until part 2 exists.
++`ERASING=off|chats|all` must be set in staging and production (`off` in development and test); a change takes a restart. `erase_line` advances about once a minute in all modes so that report cutoffs match for every reason even while erasing is off. What the erasing loop erases:
++
++- `off`: none of what follows. The server's other clean-ups go on (see "What `off` does not stop").
++- `chats`: the messages and `opener_*` of pairs that ended for good before `erase_line`, about 48 hours after the end (500 messages per transaction, 1 s budget, 250 ms lock timeout, 20 ms pause). Set it before the first outside tester joins.
++- `all`: the chats, and also friend requests of every outcome 48 hours after their expiry (about 16 days after they were made); the consents and friend calls of pairs that ended for good; the profiles of accounts closed for good (deleted, replaced or closed by staff) 28 days after the closing; a friendship row once a profile of the two is erased and nothing hangs on it. Last, an account of which nothing is left to erase is marked `erased_at`. The account row with its handle and dates, its `account_erasures` row, the installation hash of a suspended or banned person who deleted, blocks, reports with their copies, and what staff decided stay.
++
++**A person chooses `all`,** after reading `erase dry-run` on that server; the program does not check that anybody did. What it erases is gone for good. Once `all` has run on a database, run only the build that brought it or a newer one on that database, also beside it (staff and operator commands). Set back to `chats`, the loop goes on erasing ended chats and nothing else; set to `off`, the loop erases nothing more. The other clean-ups go on either way. Neither brings anything back. Nothing erases practice calls or their attendance yet (a practice request that led to no call is deleted 24 hours after it ended): keep practice off until something does, or an account that has a practice call is never finished and is late.
++
++**What `off` does not stop.** In every mode the running server deletes reports whose time is over and that are not marked as kept, practice requests that led to no call, 24 to 48 hours after they ended, invitation codes a day after their end, and its own finished work records; and it empties sign-in hashes after their time. A start with a higher `CONSENT_ERA` deletes every consent.
++
++After a restore or a big load, run `ANALYZE` on the database before `ERASING` is `chats` or `all`: without fresh statistics, on a very large database, the last count of an account can run out of its one second, and the account is never finished.
+ 
+ The machine clock must come from a time service (NTP): a jump ahead of less than 24 hours moves the line immediately and shortens the 48-hour report window by that amount (F-T-052-478).
+ 
+ Fixed log words (at most once a minute each, no id, no count):
+ - `erase_waits_for_clock`: the clock moved back past 24 hours, or jumped ahead / the server was down for more than 24 hours. Check the host clock and time service; for a forward jump or long downtime, run `erase go-on`.
+-- `erase_late`: at least one due chat is more than 60 hours past its permanent end. Run `erase check` and inspect logs/database load.
+-- `erase_failed`: a step failed and that pair moved to the end of the queue, or the job could not read or advance the erase line, or check for late or due chats. If the warning persists, check the database.
++- `erase_late`: something is still there that should be gone: a chat 60 hours after its permanent end; with `all` also a friend request 60 hours after its expiry, consents or calls of a pair 60 hours after its end (not calls that only room work holds), or an account without `erased_at` 24 hours before its day (30 days after the closing). `erase check` says which (`late=`); look for `erase_failed` and at database load. With `off` it is never said.
++- `erase_waits_for_room` (`all` only): a call that is due to be erased has been held for an hour or more by open room work (a room cleanup, a room being provisioned, a webhook not yet worked off). The hour counts from when that work was made or received, not from when the call became due. The call stays until the work is done: see "Operator recovery".
++- `erase_failed`: a step failed and that pair, request or account moved to the end of its queue, or the job could not read or advance the erase line, or ask for what is due or late. If the warning persists, check the database.
+ 
+-Run the operator command from `projects/yaarian/services/backend` beside the server with the same environment. It prints counts and timestamps only, never names, text or ids.
+-`node dist/safety/erase/main.js check` (prints database clock, line, how far `go-on` would move it, due, late, sign-in hashes older than 25 h, and oldest age; exits 1 if any chat is late, any old hash remains, or the line row is missing), `dry-run` (counts due chats and messages, changes nothing), `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **compare `clock=` with a second clock first** — if the database clock is wrong and too far ahead, moving the line makes every chat that ended for good, even an hour ago, due at once, so `ERASING=chats` erases it for good within minutes and reports about it are refused; afterwards the line **never moves back**, so erasing stalls and ended-chat reports are refused until the real clock catches up).
++Run the operator command from `projects/yaarian/services/backend` beside the server with the same environment. It prints counts and timestamps only, never names, text or ids. With the image, run `docker run --rm --network host --read-only --env-file server.env yaarian-backend:<tag> node dist/safety/erase/main.js check` (`dry-run` and `go-on` in the same way), using the same image as the running server.
++`node dist/safety/erase/main.js check` (its first line has the database clock, the line, how far `go-on` would move it, due and late chats, sign-in hashes older than 25 h and the oldest age; then, for each kind of work, what is due, what is late as for the log word, the calls a room has held for an hour or more and the oldest age in hours, the accounts by the day on which they are due to be finished, and `result=ok|late`; exits 1 if a chat or an account is late, an old hash remains or the line row is missing, and with `ERASING=all` also if a friend request, a consent or a call is late), `dry-run` (all that the mode `all` would find due now, kind by kind, counted to where its next turn puts the line; a turn takes up at most 500 pairs, requests or accounts of each kind, each pair with all its messages, consents and calls as far as the time goes; it works for about ten seconds and finishes the step it has begun; a turn starts each minute unless the one before is still running, so a big backlog can take several turns; `held=` are the due calls that are left for now, because they are not over or their room still holds them; `after_the_others` are friendship rows and accounts that wait for an earlier step, and whether each can then go is not asked; nor does it count what becomes due later, or the sign-in hashes and invitation codes of the small clean; while the loop waits for the clock it erases nothing, and `dry-run` says `status=erase_waits_for_clock` with `now=nothing` and exits 1: for `clock_behind` without counts, for `clock_ahead` with counts below `after_go_on:`, which are all that is due once `go-on --yes` has moved the line and can take the loop several turns; without the line row it says `reason=missing_line` and exits 1). Both read one read-only snapshot, print counts, fixed words and times only, show the `ERASING` of their own environment (not a `dry-run` that answers without counts), and end in `erase_timed_out` (exit 1) if they cannot read in 60 s. Then `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **compare `clock=` with a second clock first** — if the database clock is wrong and too far ahead, moving the line makes every chat that ended for good, even an hour ago, due at once, so `ERASING=chats` erases it for good within minutes and reports about it are refused; afterwards the line **never moves back**, so erasing stalls and ended-chat reports are refused until the real clock catches up). With `ERASING=all` the same holds for the rest: friend requests, the consents and calls of ended pairs and the profiles of closed accounts are due early and gone for good.
+ 
+ ## Safety and privacy
+ 
+@@ -496,7 +522,7 @@ A report about a chat message keeps a copy of that message's text and sent time
+ 
+ A report about a call also keeps the call's kind, time, whether it was answered and who called. Deleting a call writes those facts to its reports.
+ 
+-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `erasing_all_not_built`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
++Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+ 
+ ### Consent v3 reply timing (W5)
+ 
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index dd5f6cf4b..f26d81c6e 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -396,9 +396,8 @@ export function buildApp(options: Options = {}) {
+   let ringTimer: NodeJS.Timeout | undefined;
+   let ringSweep: Promise<void> | undefined;
+   let smallClean: ReturnType<typeof startSmallClean> | undefined;
+-  const eraseLoop = options.maintenance && config.ERASING !== "all"
+-    ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING, warn: logging.warnNotice })
+-    : undefined;
++  const eraseLoop = options.maintenance ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING,
++    consentEra: config.CONSENT_ERA, warn: logging.warnNotice }) : undefined;
+   if (options.maintenance) {
+     app.addHook("onReady", async () => {
+       await redis.ping().catch(() => {
+diff --git a/projects/yaarian/services/backend/src/config.ts b/projects/yaarian/services/backend/src/config.ts
+index 5988ff716..dad750ffe 100644
+--- a/projects/yaarian/services/backend/src/config.ts
++++ b/projects/yaarian/services/backend/src/config.ts
+@@ -112,7 +112,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+     // Whether friends can call (T-051 J2a). Off: no new call, no accept, no room, no token, and the loop ends what still
+     // runs. Staging and production must say it (see below).
+     FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
+-    // T-052 F6: whether the erasing loop deletes ended chats. Staging and production must say it; `all` is not built yet.
++    // T-052 F6: what the erasing loop deletes: nothing, ended chats, or all that is due (S6b2). Staging and production must say it.
+     ERASING: z.enum(["off", "chats", "all"]).optional(),
+     // T-056: the file store and its two limits. Not built yet, so `on` never starts (below).
+     FILES: z.enum(["off", "on"]).default("off"),
+@@ -155,9 +155,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+   const said = values.INVITATION_REQUIRED;
+   // Unsaid, friends can call in development and test only.
+   const calls = values.FRIEND_CALLS_ENABLED;
+-  // Unsaid, erasing stays off; `all` is not built yet and is refused everywhere.
++  // Unsaid, erasing stays off.
+   const erasing = values.ERASING;
+-  if (erasing === "all") throw Object.assign(new Error("erasing_all_not_built"), { startupCode: "erasing_all_not_built" });
+   // A missing limit is said first; with both there, the store itself is still missing.
+   if (values.FILES === "on") {
+     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined
+diff --git a/projects/yaarian/services/backend/src/db.ts b/projects/yaarian/services/backend/src/db.ts
+index bff5ea15a..70dee9a35 100644
+--- a/projects/yaarian/services/backend/src/db.ts
++++ b/projects/yaarian/services/backend/src/db.ts
+@@ -278,6 +278,13 @@ export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyM
+   await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_advisory_xact_lock($1, $2)", seqs);
+ }
+ 
++// T-052 S5 only needs P exclusive: account closure can only make a pair eligible for erasure.
++export async function lockErasePair(db: PoolClient, friendshipId: string): Promise<boolean> {
++  const { rowCount } = await db.query(`SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))
++    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1`, [friendshipId]);
++  return rowCount === 1;
++}
++
+ // The call key C(x, y) = (lo, -hi) of section 3, level 4 of the lock order: shared by a consent OFF, exclusive for call
+ // creation (S2). The second int is negated, so C never meets A(x) = (0, seq) or P(x, y) = (lo, hi) (both second ints are
+ // positive) or the notice key R = (-lo, hi) (negative first int). Take it after lockPairKeys, in this one function (S0-6).
+diff --git a/projects/yaarian/services/backend/src/index.ts b/projects/yaarian/services/backend/src/index.ts
+index 6e13cb62f..c9793dc05 100644
+--- a/projects/yaarian/services/backend/src/index.ts
++++ b/projects/yaarian/services/backend/src/index.ts
+@@ -27,7 +27,7 @@ process.on("SIGTERM", endStart);
+ // does not answer (app.ts) fail startup with one of these fixed codes; the README names them.
+ const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required",
+   "friend_calls_setting_required", "friend_calls_need_livekit", "erasing_setting_required",
+-  "erasing_all_not_built", "files_limit_setting_required", "files_not_built", "redis_unreachable"];
++  "files_limit_setting_required", "files_not_built", "redis_unreachable"];
+ function startupCode(error: unknown): string {
+   const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
+   return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+index ebb6ee2cf..5d08c5394 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -6,7 +6,7 @@ import pino from "pino";
+ import { ERROR_CODES } from "./http.js";
+ 
+ // Single source of truth for erasing loop words (T-052 F6b, F-T-052-586/599).
+-export const ERASE_LOG_WORDS = ["erase_failed", "erase_waits_for_clock", "erase_late"] as const;
++export const ERASE_LOG_WORDS = ["erase_failed", "erase_waits_for_clock", "erase_late", "erase_waits_for_room"] as const;
+ export type EraseLogWord = (typeof ERASE_LOG_WORDS)[number];
+ 
+ // `call_must_end_failed` is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.

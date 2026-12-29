@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+FAULT APPLIED noline
+ ❯ src/files/receive.test.ts (66 tests | 1 failed | 65 skipped) 801ms
+   ❯ T-056 A6: the stage before the body (requires compose) (33)
+     × keeps 300 strangers off the connections of chat 380ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+AssertionError: expected [ 300, true, false ] to deeply equal [ 300, true, true ]
+
+- Expected
++ Received
+
+  [
+    300,
+    true,
+-   true,
++   false,
+  ]
+
+ ❯ src/files/receive.test.ts:167:55
+    165|     const asked = answers.filter((answer) => answer === "401 unauthori…
+    166|     const refused = answers.filter((answer) => answer === "503 interna…
+    167|     expect([asked + refused, asked > 0, refused > 0]).toEqual([300, tr…
+       |                                                       ^
+    168|     // The reply does not say why: the log has the word of a full line…
+    169|     await vi.waitFor(() => expect(lines.filter((line) => line.includes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 skipped (66)
+   Start at  08:49:30
+   Duration  1.61s (tests 52%, transform 32%, import 15%)
+

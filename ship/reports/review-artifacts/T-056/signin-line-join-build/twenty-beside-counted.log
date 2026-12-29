@@ -1,0 +1,210 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+FAULT APPLIED repeat
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses another type without its body 85ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > makes one file, one use and one count of one key sent eight times at once 55ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a type with a parameter without its body 16ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no type without its body 16ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no length without its body 16ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses chunks without its body 15ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses one byte too many without its body 17ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no byte without its body 16ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no key without its body 17ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a repeat and other content only after the sign-in and the rule 65ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > leaves nothing when the sign-out comes before the decision 9ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a wrong key without its body 16ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a wrong type and no sign-in without its body 17ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no length and no sign-in without its body 19ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses too long and no sign-in without its body 17ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses a wrong key and no sign-in without its body 15ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > refuses no sign-in without its body 14ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > takes a file of exactly the kind's size, and holds the common limit whatever the kind says 59ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks after the sign-in: suspended, profile, tries, store, place, in this order 268ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > answers 503 when the tries cannot be counted 1040ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > is full for a new key from the byte that does not fit (last tenth: false) 148ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > is full for a new key from the byte that does not fit (last tenth: true) 141ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > lets a known key pass a full store, and answers with its id 117ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks for the sum once for all who wait, and again when it is old 720ms
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > ends the stage with 503 when no connection for files is free in its time 326ms
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+stdout | src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+RUN300
+
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat 3241ms (repeat x19)
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > reads pictures in its own scope only 5ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > does not start without a total, or with a kind that names no type 6ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives back unused a connection that came after 4.8 s, and uses one that came after 3 s 7827ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 1000 ms left 17ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 500 ms left 16ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 499 ms left 4ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the connection with 480 ms left 4ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 1500 ms left 18ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 500 ms left 16ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 499 ms left 12ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second ask with 480 ms left 12ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 500 ms left by the same limit 28ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the second connection that comes with 499 ms left by the same limit 13ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sign-in 4494ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > ends after 5 s in all 5009ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after profile_set 4502ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 2.5 s 6540ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after tries 4491ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > holds the 5 s over both attempts: the first takes 4.55 s 4602ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after upload_key 4495ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > goes no further when its time is over after sum\(size\) 4494ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks nothing further for a phone that left while the sign-in waited for a connection 280ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > is over at 5 s when a kind waits without a statement: the keys are free and nothing comes later 5040ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > refuses a kind that names two others, and keeps the pair key when the owner is named too 258ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > takes no key of the others when a kind names two of them 22ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sees the people change also when a kind hands out one array that it changes 17ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > commits nothing for a refusal that asks for it 17ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > does not let a refusal of `parties` answer ahead of the sign-in 39ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > does not let too many people answer ahead of the sign-in 13ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > keeps the log's word for a full and for a silent pool of files 1209ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers for the sign-in and the ban when a block already refuses `parties` 32ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > takes the kind's new files of a day, counted for the line with its closed accounts 74ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives a line 2 % of the total, closed accounts counted, another line not 50ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > fills the store for a kind of the last tenth to its limit and not one byte more 64ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > fills the store for any other kind to its limit and not one byte more 59ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > says nearly full from 80 % on, and not below 39ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > answers a saved file with its id also when the word about it cannot be said 24ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > refuses with files_full also when the word about it cannot be said 28ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sums with the day that the counter gave, not with the clock's 66ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > asks an old sum anew once for all who wait 2189ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > sets a mark once, the person's only for the owner, and empties only the takedown 92ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 47 hours 59 minutes is set 11ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: removed_at for 48 hours 1 minute is gone 5ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at for 48 hours 1 minute is gone 5ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 71 hours 59 minutes is set 5ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: taken_down_at for 72 hours 1 minute is gone 5ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > undoes a takedown only before the earliest deadline: replaced_at = now(), removed_at for 48 hours 1 minute is gone 5ms
+ ✓ src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > tells all who wait when the sum asked anew fails 2168ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > closes a refused request while its body still comes, and keeps none of it 27ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > judges a body just above the speed 1399ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > judges the 72 hours when it has the row, not before it waited for it 4034ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > gives a save whose key is there when the sums are made that file's id, at any limit 75ms
+ ✓ src/files/store.test.ts > T-056 A3: the file store > marks with the database's clock 11ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > judges a body at half the speed 648ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > asks a key it has seen before the others, each side in the order of arrival 2ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place 5ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > sends a seen key to the back when the front is full 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th 1ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > gives a key it has not seen 8 places, all at the back 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > does not let one known key that keeps asking shut out a newcomer 1ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > gives the back the next place after its turns in front, and counts them again each time 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > starts the count of places in front again once nobody waits at the back 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > refuses a waiter whose time is over when a place comes free, and gives the place to the next 1ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > refuses at the handover by the request's own deadline, with the word its timer would use 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > does not count an overdue waiter in front as one of the turns 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > outdates every running lookup of a refused key 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from an answer that was on its way when the key was refused 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > forgets the least recently used key when it holds as many as it may 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > frees the place of one whose phone leaves, without asking the database 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > lets nobody wait longer than a second, or than its own deadline 2ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > keeps the place of a lookup whose phone has left until the lookup settles, and gives it back once 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > leaves nothing behind after grants, phones that left and waits that ran out 1ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line > shows no key and no hash of one to whoever looks at it 0ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > answers a person the server has seen before the strangers who came first 135ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts what came with the head 632ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > refuses the 201st stranger at once, with no database work, and the pool's own log word 208ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 56ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 64ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > counts this body and not the connection: a body that stops is cut after the first seconds 349ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > gives the line the deadline of the request 2021ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > asks the database for a seen key every time 24ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > leaves the listener its connection: one lookup fewer than the pool can hold 29ms
+ ✓ src/auth/sign-in-line.test.ts > the sign-in line in the server > is empty again after a storm, and says nothing of a key 124ms
+ ✓ src/files/receive.test.ts > T-056 A6: refusals and speed (requires compose) > frees the place and cuts when the refusal waits behind an answer that is not read 2968ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > holds one for a person and four for all, from the head until the work has ended 218ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > takes none for a phone that left while the stage still asked 130ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > frees none for a phone that left just after the last question 476ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > keeps the place of a phone that left during the save, until the save has settled 200ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > frees the place after a throw 56ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > judges the age of the sum when it is used: one grown old while waited for is asked anew 453ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > asks nothing further once its time is over, and counts no try 4225ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > asks nothing further once the phone has left, and counts no try 235ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > says files_full once for several refusals, and not on their request lines 63ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > still answers files_full when the word cannot be said, and keeps no place 39ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > gives a file that was sent in out again, to its owner and to nobody else 72ms
+ ✓ src/files/receive.test.ts > T-056 A6: the places (requires compose) > frees the place once the body cannot be read, also when the answer cannot leave 400ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > refuses a type that is given twice 18ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > asks for the sum again after one that failed 47ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > counts a try for a known key too 46ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > counts an upload in the minute, and as no question and no download 38ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > closes a request refused by the stage also when its whole body has come 26ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves the connection to a phone whose whole body was refused by the store 57ms
+ ✓ src/files/receive.test.ts > T-056 A6: smaller gaps (requires compose) > leaves no listener behind on a connection that is used again 373ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose work does not end in time, and keeps its place until the work has ended 4165ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > counts its time from the stage, not from the body 4011ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > cuts a request whose answer waits behind an answer that is not read 4060ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > leaves a connection alone once its request is answered 4375ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes a head that comes late: the speed is counted on the body 752ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left before the sign-in 566ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > takes no place for a phone that left while the stage waits for a connection 565ms
+ ✓ src/files/receive.test.ts > T-056 A6b: the end of a request, and a phone that leaves (requires compose) > holds no place for a phone that left after its answer 161ms
+
+ Test Files  3 passed (3)
+      Tests  140 passed (140)
+   Start at  08:48:18
+   Duration  68.79s (tests 98%, transform 1%, import 1%)
+

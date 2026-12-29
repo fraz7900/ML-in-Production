@@ -1,0 +1,27 @@
+{ ERASING: 'off' } { status: 1, stdout: '', stderr: 'files_limit_setting_required\n' }
+{
+  ERASING: 'off',
+  FILES_MAX_TOTAL_MB: '10',
+  FILES_MAX_EVIDENCE_MB: '5'
+} { status: 1, stdout: '', stderr: 'files_not_built\n' }
+{ ERASING: 'all' } { status: 1, stdout: '', stderr: 'files_limit_setting_required\n' }
+{ ERASING: 'all', FILES_MAX_TOTAL_MB: '10' } { status: 1, stdout: '', stderr: 'files_limit_setting_required\n' }
+{ ERASING: 'all', FILES_MAX_EVIDENCE_MB: '5' } { status: 1, stdout: '', stderr: 'files_limit_setting_required\n' }
+{
+  ERASING: 'all',
+  FILES_MAX_TOTAL_MB: '10',
+  FILES_MAX_EVIDENCE_MB: '5',
+  DB_MAX_CONNECTIONS: '38'
+} { status: 1, stdout: '', stderr: 'files_not_built\n' }
+{
+  ERASING: 'all',
+  FILES_MAX_TOTAL_MB: '10',
+  FILES_MAX_EVIDENCE_MB: '5',
+  DB_MAX_CONNECTIONS: '37'
+} { status: 1, stdout: '', stderr: 'startup_failed\n' }
+{ ERASING: 'all', FILES_MAX_TOTAL_MB: '0' } { status: 1, stdout: '', stderr: 'startup_failed\n' }
+{ ERASING: 'ALL', FILES: 'off' } { status: 1, stdout: '', stderr: 'startup_failed\n' }
+{ ERASING: 'ALL' } { status: 1, stdout: '', stderr: 'startup_failed\n' }
+{} { status: 1, stdout: '', stderr: 'files_limit_setting_required\n' }
+{ FILES_MAX_TOTAL_MB: '10', FILES_MAX_EVIDENCE_MB: '5' } { status: 1, stdout: '', stderr: 'files_not_built\n' }
+{ FILES: 'off' } { status: 1, stdout: '', stderr: 'erasing_setting_required\n' }

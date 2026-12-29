@@ -1,0 +1,20 @@
+{"slices": [{
+  "slice": "s6b2b-join",
+  "head": "3674449a0e32747914c418ca357ed958632c32a8",
+  "base": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "verdict": "PASS",
+  "summary": "All four conflict places hold both sides; the merge changed nothing outside them. Against A5 config.ts loses only the refusal of ERASING=all (and two comments change), index.ts only its code; against S6b2b both gain only A5's lines. FILES=on is now refused with its own code also under ERASING=all, where A5 said erasing_all_not_built first; that follows from the rule in the brief. Clean-merged places are true together: the erasing loop uses the maintenance pool in every mode, so 35 connections (38 with files) stay right; the README's settings table and code list match the source. Named tests 66 files, 1207 passed, 0 skipped. Lint passes. Typecheck exits 2 with 94 errors, all in ignored leftovers under services/backend/src/data/dressfix3-o, none in a tracked file. Eight planted faults: the repository's tests I ran against them notice seven; the eighth is F-T-052-2210. The full suite was not run.",
+  "findings": [{
+    "id": "F-T-052-2210",
+    "severity": "MINOR",
+    "class": "new",
+    "cause": "[ordinary mistake]",
+    "status": "open",
+    "file": "projects/yaarian/services/backend/src/files-switch.test.ts",
+    "line": 45,
+    "title": "No repository test sets FILES=on together with ERASING=all, a pair that only this merge makes reachable",
+    "evidence": "Fault filesStartWithAll (config.ts: refuse FILES=on only when erasing is not all) was loaded in vitest and in the started processes. files-switch, loop and app-wiring tests stayed green; my probe failed 5 tests. A search of the tests finds no other file that names both settings. The behaviour itself is right today: the real program says files_limit_setting_required and files_not_built with ERASING=all and opens no connection. See faults.log, child-loaded.txt, join.probe.ts.",
+    "test": "In 'never starts `on` in %s' run the same expectations also with ERASING: 'all' (the DEPLOYED block says off). join.probe.ts in this folder has the full matrix.",
+    "decision": "Does not hold the merge; can go to the backlog or into the next T-056 slice that touches this file."
+  }]
+}]}

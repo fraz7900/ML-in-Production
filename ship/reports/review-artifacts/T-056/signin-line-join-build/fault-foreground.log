@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+FAULT APPLIED foreground
+ ❯ src/files/receive.test.ts (66 tests | 1 failed | 65 skipped) 713ms
+   ❯ T-056 A6: the stage before the body (requires compose) (33)
+     × keeps 300 strangers off the connections of chat 297ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+AssertionError: expected 88 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 88
+
+ ❯ src/files/receive.test.ts:174:20
+    172|     const ofChat = taken;
+    173|     await app.inject({ method: "GET", url: "/v1/friendships", headers:…
+    174|     expect(ofChat).toBe(taken - ofChat);
+       |                    ^
+    175|   });
+    176|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 skipped (66)
+   Start at  08:49:32
+   Duration  1.62s (tests 46%, transform 39%, import 15%)
+

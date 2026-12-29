@@ -1,0 +1,569 @@
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+index 15d44d706..b2ee9593b 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -123,6 +123,9 @@ Every setting the server reads, all from the environment. "Staging" means stagin
+ | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
+ | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
+ | `ERASING` | staging | `off` in development | `off`, `chats` or `all` (see "Erasing loop and operator commands"; `all` only after the dry run); anything else: no start | `erasing_setting_required`, `startup_failed` |
++| `FILES` | optional | `off` | `off` or `on`. The file store is not built: leave it `off`, the server does not start with `on`. `on` needs three more database connections | `files_limit_setting_required`, `files_not_built`, `startup_failed` |
++| `FILES_MAX_TOTAL_MB` | with `FILES=on` | none | a whole number from 1; a wrong one stops the start also when `FILES` is `off` | `files_limit_setting_required`, `startup_failed` |
++| `FILES_MAX_EVIDENCE_MB` | with `FILES=on` | none | as `FILES_MAX_TOTAL_MB` | `files_limit_setting_required`, `startup_failed` |
+ | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
+ | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
+ | `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
+@@ -141,7 +144,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
+ | `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
+ | `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
+ | `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
+-| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two must leave 10 of it free | `startup_failed` |
++| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two (with `FILES=on`, three more) must leave 10 of it free | `startup_failed` |
+ | `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
+ | `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
+ | `DB_DELIVERY_POOL_SIZE` | optional | `6` | at least 1 | `startup_failed` |
+@@ -519,7 +522,7 @@ A report about a chat message keeps a copy of that message's text and sent time
+ 
+ A report about a call also keeps the call's kind, time, whether it was answered and who called. Deleting a call writes those facts to its reports.
+ 
+-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
++Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+ 
+ ### Consent v3 reply timing (W5)
+ 
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index 73c72229b..f26d81c6e 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -15,7 +15,7 @@ import { startMustEnd } from "./calls/must-end.js";
+ import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
+ import { registerChat } from "./chat.js";
+ import { markVersionDependent, refuseOldApps } from "./client-version.js";
+-import { readConfig, type Config } from "./config.js";
++import { FILES_POOL_SIZE, readConfig, type Config } from "./config.js";
+ import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
+ import { enforceEraBarrier } from "./consent/era.js";
+ import { findNoticePairs, NOTICE_SWEEP_INTERVAL_MS, NoticeQueue, runNoticeJob } from "./consent/notice.js";
+@@ -189,6 +189,8 @@ function createAppPools(config: Config): AppPools {
+     maintenance: createAppPool(url, config.DB_MAINTENANCE_POOL_SIZE, "yaarian_maintenance"),
+     delivery: createAppPool(url, config.DB_DELIVERY_POOL_SIZE, "yaarian_delivery"),
+     preAuth: createAppPool(url, config.DB_PRE_AUTH_POOL_SIZE, "yaarian_pre_auth"),
++    // readConfig never returns `on` until the file store is built (T-056); until then only a test comes here.
++    ...(config.FILES === "on" ? { files: createAppPool(url, FILES_POOL_SIZE, "yaarian_files") } : {}),
+   };
+ }
+ 
+@@ -462,9 +464,10 @@ export function buildApp(options: Options = {}) {
+     await removals.close();
+     redis.disconnect();
+     await closeRevocations();
+-    await readyPool.end();
+-    if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
+-    for (const job of closedJobs) {
++    // The ready pool and the pools that the app made: each is closed, also when another one fails to.
++    const made = options.pool || options.pools ? [] : distinctPools;
++    const closedPools = await Promise.allSettled([readyPool, ...made].map((partition) => partition.end()));
++    for (const job of [...closedJobs, ...closedPools]) {
+       if (job.status === "rejected") throw job.reason;
+     }
+   });
+diff --git a/projects/yaarian/services/backend/src/config.ts b/projects/yaarian/services/backend/src/config.ts
+index 6f3ba1fad..dad750ffe 100644
+--- a/projects/yaarian/services/backend/src/config.ts
++++ b/projects/yaarian/services/backend/src/config.ts
+@@ -14,13 +14,25 @@ const DB_CONNECTION_RESERVE = 10;
+ export const READY_POOL_SIZE = 1;
+ // And so has the staff command (staff/main.ts), a second process beside the server; one of it at a time is counted.
+ export const STAFF_POOL_SIZE = 2;
++// The pool of the file store (T-056), which the server has only while FILES is on (app.ts).
++export const FILES_POOL_SIZE = 3;
+ export const DEFAULT_WEBHOOK_PORT = 3001;
++
++type PoolSettings = Record<"DB_FOREGROUND_POOL_SIZE" | "DB_MAINTENANCE_POOL_SIZE" | "DB_DELIVERY_POOL_SIZE"
++  | "DB_PRE_AUTH_POOL_SIZE", number> & { FILES: "off" | "on" };
++
++// The least DB_MAX_CONNECTIONS that fits: the server's pools, the staff command's and the reserve.
++export const connectionsNeeded = (config: PoolSettings): number => config.DB_FOREGROUND_POOL_SIZE +
++  config.DB_MAINTENANCE_POOL_SIZE + config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE +
++  STAFF_POOL_SIZE + (config.FILES === "on" ? FILES_POOL_SIZE : 0) + DB_CONNECTION_RESERVE;
+ export class DeployEnvRequired extends Error {
+   constructor() { super("deploy_env_required"); }
+ }
+ 
+ const urlWithProtocol = (protocols: string[]) => z.url().refine((url) => protocols.includes(new URL(url).protocol));
+ const integer = (min: number, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().int().min(min).max(max);
++// The text itself is digits from 1: as a number, 0.99999999999999999 is 1 (F-T-056-260).
++const wholeFromOne = () => z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int());
+ const flag = () => z.enum(["true", "false"]).default("false").transform((value) => value === "true");
+ 
+ // T-041 S4d (design section 7): becomes true, in this one line, when the logged test with a real LiveKit has passed
+@@ -102,6 +114,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+     FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
+     // T-052 F6: what the erasing loop deletes: nothing, ended chats, or all that is due (S6b2). Staging and production must say it.
+     ERASING: z.enum(["off", "chats", "all"]).optional(),
++    // T-056: the file store and its two limits. Not built yet, so `on` never starts (below).
++    FILES: z.enum(["off", "on"]).default("off"),
++    FILES_MAX_TOTAL_MB: wholeFromOne().optional(),
++    FILES_MAX_EVIDENCE_MB: wholeFromOne().optional(),
+     // An app older than this gets 403 `client_too_old` (client-version.ts, T-051). Absent: no app is refused.
+     MIN_CLIENT_VERSION: ClientVersion.optional(),
+     PORT: integer(0, 65535).default(3000),
+@@ -128,9 +144,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+       context.addIssue({ code: "custom", path: ["CALL_OCCUPANCY_ENABLED"],
+         message: occupancyProven ? "call_occupancy_required" : "call_occupancy_unproven" });
+     }
+-  }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
+-    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE + STAFF_POOL_SIZE
+-    <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
++  }).refine((config) => connectionsNeeded(config) <= config.DB_MAX_CONNECTIONS,
+   { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
+     .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
+       FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,
+@@ -143,6 +157,12 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+   const calls = values.FRIEND_CALLS_ENABLED;
+   // Unsaid, erasing stays off.
+   const erasing = values.ERASING;
++  // A missing limit is said first; with both there, the store itself is still missing.
++  if (values.FILES === "on") {
++    const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined
++      ? "files_limit_setting_required" : "files_not_built";
++    throw Object.assign(new Error(code), { startupCode: code });
++  }
+   return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+     FRIEND_CALLS_ENABLED: calls === undefined ? allowLocalDev : calls === "true",
+     ERASING: (erasing ?? "off") as "off" | "chats" | "all",
+diff --git a/projects/yaarian/services/backend/src/db.ts b/projects/yaarian/services/backend/src/db.ts
+index b7b1d434c..70dee9a35 100644
+--- a/projects/yaarian/services/backend/src/db.ts
++++ b/projects/yaarian/services/backend/src/db.ts
+@@ -9,6 +9,7 @@ export interface AppPools {
+   maintenance: Pool;
+   delivery: Pool;
+   preAuth: Pool;
++  files?: Pool; // only while the file store is on (T-056); the key is left out otherwise
+ }
+ 
+ // Must exceed the longest legitimate row-lock hold in the backend: T-016 cleanRoom holds a call row across up to five
+diff --git a/projects/yaarian/services/backend/src/files-off.test.ts b/projects/yaarian/services/backend/src/files-off.test.ts
+index b2658776e..7b524d19d 100644
+--- a/projects/yaarian/services/backend/src/files-off.test.ts
++++ b/projects/yaarian/services/backend/src/files-off.test.ts
+@@ -1,30 +1,53 @@
+ // T-056: nothing is there while the file store is off. Later slices may add to this test and may not weaken it.
+-// Not asked yet: that FILES=on does not start, because the setting comes with A5.
+ import { execFile } from "node:child_process";
+ import { randomUUID } from "node:crypto";
+ import { fileURLToPath } from "node:url";
+ 
+ import { ChatMessage, newOpaqueId, ProfileCard } from "@yaarian/shared";
++import type { PoolConfig } from "pg";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ 
+ import { buildApp } from "./app.js";
++import { readConfig } from "./config.js";
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+ 
+ const routes: string[] = [];
++const takingBody: { method: "POST" | "PUT" | "PATCH" | "DELETE"; url: string }[] = [];
+ vi.mock("fastify", async (original) => {
+   const real = await original<typeof import("fastify")>();
+   return { ...real, default: (options: object) => {
+     const app = real.default(options);
+-    app.addHook("onRoute", (route) => { routes.push(route.url); });
++    app.addHook("onRoute", (route) => {
++      routes.push(route.url);
++      for (const method of [route.method].flat()) {
++        if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
++          takingBody.push({ method: method as "POST" | "PUT" | "PATCH" | "DELETE", url: route.url });
++        }
++      }
++    });
+     return app;
+   } };
+ });
+ 
++// Every pool that is made, by name, whoever makes it and whether it is ever used.
++const opened: (string | undefined)[] = [];
++vi.mock("pg", async (original) => {
++  const real = await original<typeof import("pg")>();
++  class Pool extends real.Pool {
++    constructor(config?: PoolConfig) {
++      super(config);
++      opened.push(config?.application_name);
++    }
++  }
++  return { ...real, Pool, default: { ...(real as unknown as { default: object }).default, Pool } };
++});
++
+ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", () => {
+   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+   let app: ReturnType<typeof buildApp>;
+   beforeAll(async () => {
+     suite = await isolatedDatabase();
++    opened.length = 0;
+     // Without a pool of the suite's, so that the app opens its own connections under their names.
+     app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+     await app.ready();
+@@ -38,6 +61,18 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)",
+     const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
+       payload: Buffer.from([0xff, 0xd8, 0xff]) });
+     expect(sent.statusCode).toBe(415);
++    // No route takes a picture, whatever it is called.
++    expect(takingBody.length).toBeGreaterThan(10);
++    for (const { method, url } of takingBody) {
++      const answer = await app.inject({ method, url: url.replaceAll(/:[A-Za-z]+/g, "x"),
++        headers: { "content-type": "image/jpeg" }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
++      expect(answer.statusCode, `${method} ${url}`).toBe(415);
++    }
++  });
++
++  it("does not start with files on", () => {
++    const on = { DEPLOY_ENV: "test", FILES: "on", FILES_MAX_TOTAL_MB: "1", FILES_MAX_EVIDENCE_MB: "1" };
++    expect(() => readConfig(on)).toThrow("files_not_built");
+   });
+ 
+   it("opens no connection for files", async () => {
+@@ -49,6 +84,9 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)",
+       "SELECT application_name AS name FROM pg_stat_activity WHERE datname = current_database()")).rows.map((r) => r.name);
+     expect(names.some((name) => name.startsWith("yaarian_"))).toBe(true);
+     expect(names).not.toContain("yaarian_files");
++    // A pool that nothing has used shows in no database, so the pools themselves are named.
++    expect([...opened].sort()).toEqual(["yaarian_delivery", "yaarian_foreground", "yaarian_maintenance",
++      "yaarian_pre_auth", "yaarian_ready"]);
+   });
+ 
+   it("has no field for a photo or a picture in the contracts", () => {
+@@ -56,6 +94,9 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)",
+     const message = { id: newOpaqueId("msg"), friendshipId: newOpaqueId("fshp"), from: card.accountId,
+       text: "hello", sentAt: new Date().toISOString() };
+     expect([ProfileCard.safeParse(card).success, ChatMessage.safeParse(message).success]).toEqual([true, true]);
++    // The exact keys: a new field is noticed whatever its name and whatever it holds.
++    expect(Object.keys(ProfileCard.shape).sort()).toEqual(["accountId", "bio", "handle", "interests", "languages"]);
++    expect(Object.keys(ChatMessage.shape).sort()).toEqual(["friendshipId", "from", "id", "sentAt", "text"]);
+     for (const field of ["photo", "picture"]) {
+       expect(ProfileCard.safeParse({ ...card, [field]: "x" }).success).toBe(false);
+       expect(ChatMessage.safeParse({ ...message, [field]: "x" }).success).toBe(false);
+diff --git a/projects/yaarian/services/backend/src/files-switch.test.ts b/projects/yaarian/services/backend/src/files-switch.test.ts
+new file mode 100644
+index 000000000..1ba23e5e7
+--- /dev/null
++++ b/projects/yaarian/services/backend/src/files-switch.test.ts
+@@ -0,0 +1,199 @@
++// T-056 A5: the switch for files, its two limits, the sum of the connections and the files pool. `on` never starts yet.
++import { execFile } from "node:child_process";
++import { randomUUID } from "node:crypto";
++import { createServer } from "node:net";
++import { fileURLToPath } from "node:url";
++
++import { Pool } from "pg";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++
++import { buildApp, createAppPool } from "./app.js";
++import { connectionsNeeded, readConfig } from "./config.js";
++import { createLogging } from "./logging.js";
++import { isolatedDatabase, skipDbTests } from "./test-db.js";
++
++const LIMITS = { FILES_MAX_TOTAL_MB: "5000", FILES_MAX_EVIDENCE_MB: "1000" };
++const LIMIT_NAMES = Object.keys(LIMITS) as (keyof typeof LIMITS)[];
++const DEPLOYED = { DATABASE_URL: "postgresql://127.0.0.1:1/x", REDIS_URL: "redis://127.0.0.1:1",
++  LIVEKIT_URL: "wss://voice.example.com", LIVEKIT_API_KEY: "example", LIVEKIT_API_SECRET: "x".repeat(32), // pragma: allowlist secret
++  DISCOVERY_CURSOR_SECRET: "x".repeat(32), LIVEKIT_WEBHOOK_ENABLED: "true", LIVEKIT_ROOM_SCOPE: "exclusive", CONSENT_ERA: "1",
++  INVITATION_REQUIRED: "true", FRIEND_CALLS_ENABLED: "false", ERASING: "off" };
++const read = (settings: Record<string, string>) => readConfig({ DEPLOY_ENV: "test", ...settings });
++// "starts", the fixed word of the refusal, or startup_failed as index.ts would say it.
++const word = (settings: Record<string, string>) => {
++  try {
++    read(settings);
++    return "starts";
++  } catch (error) {
++    return (error as { startupCode?: string }).startupCode ?? "startup_failed";
++  }
++};
++
++describe("T-056 A5: the settings for files", () => {
++  it("is off and has no limits when nothing is said", () => {
++    expect(read({})).toMatchObject({ FILES: "off" });
++    expect([read({}).FILES_MAX_TOTAL_MB, read({}).FILES_MAX_EVIDENCE_MB]).toEqual([undefined, undefined]);
++    expect(read({ FILES: "off" }).FILES).toBe("off");
++  });
++
++  it("starts while off with one limit or both", () => {
++    for (const name of LIMIT_NAMES) expect(read({ [name]: "1" })[name]).toBe(1);
++    expect(read({ FILES: "off", ...LIMITS })).toMatchObject({ FILES_MAX_TOTAL_MB: 5000, FILES_MAX_EVIDENCE_MB: 1000 });
++  });
++
++  it.each(["development", "test", "staging", "production"])("never starts `on` in %s", (DEPLOY_ENV) => {
++    const on = { ...DEPLOYED, DEPLOY_ENV, FILES: "on" };
++    expect(word({ ...on, FILES: "off" })).toBe("starts");
++    expect(word(on)).toBe("files_limit_setting_required");
++    for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }), name).toBe("files_limit_setting_required");
++    expect(word({ ...on, ...LIMITS })).toBe("files_not_built");
++  });
++
++  it.each(["", "ON", "true", "yes", "all"])("refuses the word %j for FILES", (FILES) => {
++    expect(word({ FILES, ...LIMITS })).toBe("startup_failed");
++  });
++
++  it("takes the largest safe integer as a limit", () => {
++    for (const name of LIMIT_NAMES) expect(read({ [name]: "9007199254740991" })[name]).toBe(Number.MAX_SAFE_INTEGER);
++  });
++
++  // F-T-056-260: the text itself is held, because 0.99999999999999999 becomes the number 1.
++  it.each(["0", "-1", "1.5", "", "many", "0.99999999999999999", "1.0", "1e3", "0x10", " 5", "05", "+5",
++    "9007199254740993"])("refuses a limit of %j, also while off", (value) => {
++    for (const name of LIMIT_NAMES) {
++      for (const FILES of ["off", "on"]) expect(word({ FILES, ...LIMITS, [name]: value }), name).toBe("startup_failed");
++    }
++  });
++});
++
++describe("T-056 A5: the sum of the connections", () => {
++  it("counts three more when files are on", () => {
++    const config = read({});
++    expect(connectionsNeeded(config)).toBe(35);
++    expect(connectionsNeeded({ ...config, FILES: "on" })).toBe(38);
++    for (const size of ["DB_FOREGROUND_POOL_SIZE", "DB_MAINTENANCE_POOL_SIZE", "DB_DELIVERY_POOL_SIZE",
++      "DB_PRE_AUTH_POOL_SIZE"] as const) {
++      expect(connectionsNeeded({ ...config, [size]: config[size] + 1 }), size).toBe(36);
++    }
++  });
++
++  it("is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`", () => {
++    const tooFew = /Pool sizes must leave 10 Postgres connections in reserve/;
++    expect(word({ DB_MAX_CONNECTIONS: "35" })).toBe("starts");
++    expect(() => read({ DB_MAX_CONNECTIONS: "34" })).toThrow(tooFew);
++    const on = { FILES: "on", ...LIMITS };
++    for (const DB_MAX_CONNECTIONS of ["35", "37"]) expect(() => read({ ...on, DB_MAX_CONNECTIONS })).toThrow(tooFew);
++    expect(word({ ...on, DB_MAX_CONNECTIONS: "38" })).toBe("files_not_built");
++  });
++});
++
++describe("T-056 A5: the two words for the log", () => {
++  it.each(["files_full", "files_nearly_full"] as const)("writes %s as it stands", (code) => {
++    const lines: string[] = [];
++    createLogging((line) => lines.push(line)).warnNotice(code);
++    expect(lines).toEqual([`{"error":"${code}"}\n`]);
++  });
++});
++
++describe("T-056 A5: the start of the real program", () => {
++  it("says one word for `on` and has opened no connection", async () => {
++    let connections = 0;
++    const server = createServer((socket) => { connections++; socket.destroy(); });
++    await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
++    const { port } = server.address() as { port: number };
++    const settings = { ...DEPLOYED, DEPLOY_ENV: "production", PORT: "0",
++      DATABASE_URL: `postgresql://yaarian@127.0.0.1:${port}/x`, REDIS_URL: `redis://127.0.0.1:${port}` };
++    const start = (extra: Record<string, string>) => new Promise((ended) => {
++      const child = execFile(process.execPath, ["--import", "tsx", "src/index.ts"], {
++        cwd: fileURLToPath(new URL("..", import.meta.url)), timeout: 20_000,
++        env: { PATH: process.env.PATH, ...settings, ...extra },
++      }, (_error, stdout, stderr) => ended({ status: child.exitCode, stdout, stderr }));
++    });
++    try {
++      expect(await start({ FILES: "on" })).toEqual({ status: 1, stdout: "", stderr: "files_limit_setting_required\n" });
++      expect(await start({ FILES: "on", ...LIMITS })).toEqual({ status: 1, stdout: "", stderr: "files_not_built\n" });
++      expect(connections).toBe(0);
++      // The same start with files off does reach for the database, so a connection would have been counted.
++      expect(await start({})).toEqual({ status: 1, stdout: "", stderr: "startup_failed\n" });
++      expect(connections).toBeGreaterThan(0);
++    } finally {
++      server.close();
++    }
++  }, 90_000);
++});
++
++describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () => {
++  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
++  beforeAll(async () => { suite = await isolatedDatabase(); }, 40_000);
++  afterAll(async () => { await suite?.close(); });
++
++  it("is used by nobody, reports an idle connection that breaks, and stays its owner's to close", async () => {
++    // Not the production name: files-off.test.ts looks for that one in the whole database (F-T-056-261).
++    const files = createAppPool(suite.config.DATABASE_URL, 3, "yaarian_test_handed_in");
++    const lines: string[] = [];
++    const shared = suite.pool;
++    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, log: (line) => lines.push(line),
++      pools: { foreground: shared, maintenance: shared, delivery: shared, preAuth: shared, files } });
++    try {
++      await app.ready();
++      const signUp = { installId: randomUUID(), handle: "files_pool", clientVersion: "1.0.0",
++        acceptedTermsVersion: "2026-12-16", declaredAdult: true };
++      expect((await app.inject({ method: "POST", url: "/v1/accounts", payload: signUp })).statusCode).toBe(201);
++      expect(files.totalCount).toBe(0);
++      const { rows: [own] } = await files.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
++      expect(files.idleCount).toBe(1);
++      await shared.query("SELECT pg_terminate_backend($1)", [own!.pid]);
++      await expect.poll(() => files.totalCount, { timeout: 10_000 }).toBe(0);
++      expect(lines.filter((line) => line.includes('"error"'))).toEqual(['{"error":"internal"}\n']);
++      await app.close();
++      expect(files.ended).toBe(false);
++    } finally {
++      await app.close();
++      if (!files.ended) await files.end();
++    }
++  }, 40_000);
++
++  // The pools that an app made itself and ended at its stop, by name. `fail` names one whose close fails.
++  async function stop(FILES: "off" | "on", fail?: string) {
++    const ended: string[] = [];
++    const sizes: Record<string, number | undefined> = {};
++    const end = Pool.prototype.end as (this: Pool) => Promise<void>;
++    const spy = vi.spyOn(Pool.prototype, "end").mockImplementation((async function (this: Pool) {
++      const name = this.options.application_name!;
++      sizes[name] = this.options.max;
++      if (name === fail) {
++        void end.call(this);
++        throw new Error(`${name} did not close`);
++      }
++      await end.call(this);
++      ended.push(name);
++    }) as never);
++    try {
++      const app = buildApp({ config: { ...suite.config, FILES }, redisPrefix: suite.redisPrefix });
++      await app.ready();
++      const failure = await app.close().then(() => undefined, (error: Error) => error.message);
++      return { ended: ended.sort(), sizes, failure };
++    } finally {
++      spy.mockRestore();
++    }
++  }
++  const NAMES = ["yaarian_delivery", "yaarian_foreground", "yaarian_maintenance", "yaarian_pre_auth", "yaarian_ready"];
++  const WITH_FILES = ["yaarian_delivery", "yaarian_files", ...NAMES.slice(1)];
++
++  it("is made with three connections when files are on, and closed at a stop", async () => {
++    const { ended, sizes, failure } = await stop("on");
++    expect({ ended, failure }).toEqual({ ended: WITH_FILES, failure: undefined });
++    expect(sizes.yaarian_files).toBe(3);
++  }, 40_000);
++
++  it("is not made while files are off", async () => {
++    expect((await stop("off")).ended).toEqual(NAMES);
++  }, 40_000);
++
++  it.each(["yaarian_ready", "yaarian_foreground", "yaarian_files"])(
++    "closes every other pool when %s fails to close, and the stop fails", async (fail) => {
++      const { ended, failure } = await stop("on", fail);
++      expect(failure).toBe(`${fail} did not close`);
++      expect(ended).toEqual(WITH_FILES.filter((name) => name !== fail));
++    }, 40_000);
++});
+diff --git a/projects/yaarian/services/backend/src/index.ts b/projects/yaarian/services/backend/src/index.ts
+index cc8a014f4..c9793dc05 100644
+--- a/projects/yaarian/services/backend/src/index.ts
++++ b/projects/yaarian/services/backend/src/index.ts
+@@ -23,11 +23,11 @@ const endStart = () => process.exit(0);
+ process.on("SIGINT", endStart);
+ process.on("SIGTERM", endStart);
+ 
+-// The consent era barrier (consent/era.ts), the invitation setting, the friend-calls setting and a Redis that does not
+-// answer (app.ts) fail startup with one of these fixed codes; the README names them.
++// The consent era barrier (consent/era.ts), the invitation, friend-calls, erasing and files settings and a Redis that
++// does not answer (app.ts) fail startup with one of these fixed codes; the README names them.
+ const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required",
+   "friend_calls_setting_required", "friend_calls_need_livekit", "erasing_setting_required",
+-  "redis_unreachable"];
++  "files_limit_setting_required", "files_not_built", "redis_unreachable"];
+ function startupCode(error: unknown): string {
+   const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
+   return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+index 4df3c1f48..5d08c5394 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -23,6 +23,8 @@ export const NOTICE_CODES = [
+   "small_clean_failed",
+   // Erasing loop fixed words (T-052 F6/F6b).
+   ...ERASE_LOG_WORDS,
++  // The file store's total limit is reached, or nearly (T-056). Nothing says them yet.
++  "files_full", "files_nearly_full",
+ ] as const;
+ export type NoticeCode = (typeof NOTICE_CODES)[number];
+ 
+diff --git a/projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts b/projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts
+index 1b26ea643..9b0636afb 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/files-ground.test.ts
+@@ -1,5 +1,6 @@
+ // T-056 A2: the database itself refuses every change of a stored file. Only these tests open a kind, in their own schema.
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import type { PoolClient } from "pg";
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+ 
+ import { isolatedDatabase, skipDbTests } from "../../test-db.js";
+ 
+@@ -43,10 +44,15 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
+       VALUES ('a', 'a', '2026-12-16', true), ('b', 'b', '2026-12-16', true)`);
+   }, 40_000);
+   afterAll(async () => { await suite?.close(); });
++  // Each case starts with no rows, also after one that failed half way (F-T-056-191).
++  afterEach(async () => { await suite.pool.query("DELETE FROM files; DELETE FROM report_copies; DELETE FROM file_days"); });
+ 
+   // All statements in one transaction with COMMIT, as a caller would. The answer is "ok" or the reason of the refusal.
+   async function attempt(...statements: string[]): Promise<string> {
+-    const db = await suite.pool.connect();
++    return attemptOn(await suite.pool.connect(), statements);
++  }
++  // The same on a connection of the caller's choice, which is released at the end.
++  async function attemptOn(db: PoolClient, statements: string[]): Promise<string> {
+     try {
+       await db.query("BEGIN");
+       for (const statement of statements) await db.query(statement);
+@@ -93,6 +99,19 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
+       expect(await attempt("DELETE FROM files")).toBe("ok");
+     });
+ 
++    it("takes the largest size and not one byte more, no count of 0, and one key once for each kind", async () => {
++      const content = (size: number) => `decode(repeat('61', ${size}), 'hex')`;
++      const big = (size: number) => [`INSERT INTO file_bytes VALUES ('big', ${content(size)})`, fileOf("big", size)];
++      const bigCopy = (size: number) => `INSERT INTO report_copies VALUES ('big', 'trial', ${size}, ${content(size)})`;
++      expect(await attempt(...big(409_600))).toBe("ok");
++      expect(await attempt("DELETE FROM files", ...big(409_601))).toMatch(/^23514 .*files_size_check/);
++      expect(await attempt(bigCopy(409_600))).toBe("ok");
++      expect(await attempt("DELETE FROM report_copies", bigCopy(409_601))).toMatch(/^23514 .*report_copies_size_check/);
++      expect(await attempt("INSERT INTO file_days VALUES ('a', 'trial', current_date, 0)")).toMatch(/^23514 .*file_days_n_check/);
++      expect(await attempt(bytesOf("k1"), fileOf("k1", 3, "NULL", "same"), bytesOf("k2"),
++        fileOf("k2", 3, "NULL", "same").replace("'trial'", "'trial2'"))).toBe("ok");
++    });
++
+     it.each(STATES)("refuses every change of a file with %s, and takes the bytes along when it goes", async (_state, marks) => {
+       expect(await attempt(bytesOf("f"), fileOf("f"), ...marks ? [mark(marks)] : [])).toBe("ok");
+       const before = await stored();
+@@ -110,15 +129,22 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
+       try {
+         await first.query("BEGIN");
+         await first.query(DROP_FILE);
+-        const second = attempt(DROP_BYTES, bytesOf("f", "626262"));
+-        expect(await Promise.race([second, new Promise((done) => setTimeout(done, 300, "waits"))])).toBe("waits");
++        const { rows: [holder] } = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
++        const other = await suite.pool.connect();
++        const { rows: [waiter] } = await other.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
++        const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626262")]);
++        // The second has really met the first: that very connection waits for it (F-T-056-173, 264).
++        await expect.poll(async () => (await suite.pool.query<{ waits: boolean }>(
++          "SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS waits", [holder!.pid, waiter!.pid])).rows[0]!.waits,
++        { timeout: 10_000 }).toBe(true);
+         await first.query(end);
+         expect(await second).toMatch(end === "COMMIT" ? /^23503 / : BYTES_STAY);
+         expect(await byteRows()).toEqual(end === "COMMIT" ? [] : [{ hex: "616161" }]);
+       } finally {
++        // Nothing to undo after the end above; after a failure it frees the rows for the next case.
++        await first.query("ROLLBACK");
+         first.release();
+       }
+-      await attempt(DROP_FILE);
+     });
+ 
+     it("lets staff empty their mark, and nobody a mark of the person", async () => {
+diff --git a/projects/yaarian/services/backend/src/staff/read-shape.test.ts b/projects/yaarian/services/backend/src/staff/read-shape.test.ts
+index fa012857e..f13e1dcf3 100644
+--- a/projects/yaarian/services/backend/src/staff/read-shape.test.ts
++++ b/projects/yaarian/services/backend/src/staff/read-shape.test.ts
+@@ -116,7 +116,7 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
+     const out = JSON.stringify(answers);
+     expect(out.match(MARKER)?.[0]).toBeUndefined();
+     // Stored bytes are in no answer: not as a Buffer, and not as the hex or base64 of a marker.
+-    expect(out).not.toMatch(/"type":"Buffer"|7a7a6d|enpt/);
++    expect(out).not.toMatch(/"type":"Buffer"|7[aA]7[aA]6[dD]|enpt/);
+     expect(out).not.toContain("bbbbbbbb-0000");
+     expect(out).toContain("the words");
+     expect(out).toContain("the message");

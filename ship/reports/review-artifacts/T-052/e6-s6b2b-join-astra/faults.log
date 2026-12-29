@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+[join] added two combined cases to /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend/src/files-switch.test.ts
+[join] loaded reject all with files off /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend/src/config.ts
+[join] loaded accept ALL /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend/src/config.ts
+[join] loaded wrong code for files on without all /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend/src/config.ts
+[join] loaded swap file codes only with all /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend/src/config.ts
+ ❯ src/files-switch.test.ts (38 tests | 6 failed | 32 skipped) 33ms
+   ❯ T-056 A5: the settings for files (25)
+     × never starts `on` in development 12ms
+     × never starts `on` in test 4ms
+     × never starts `on` in staging 6ms
+     × never starts `on` in production 8ms
+   × join all missing limits 2ms
+   × join all complete limits 1ms
+ ❯ src/safety/erase/loop.test.ts (10 tests | 2 failed | 3 skipped) 27ms
+   ❯ ERASING config switch (T-052 F6) (7)
+     × defaults to off in development and test, requires explicit value in staging/production, accepts all 13ms
+     × refuses the start for "ALL": only the exact word switches erasing on (F-T-052-1902) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production
+AssertionError: expected 'startup_failed' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "startup_failed"
+
+ ❯ src/files-switch.test.ts:47:22
+     45|     const on = { ...DEPLOYED, DEPLOY_ENV, FILES: "on" };
+     46|     expect(word({ ...on, FILES: "off" })).toBe("starts");
+     47|     expect(word(on)).toBe("files_limit_setting_required");
+       |                      ^
+     48|     for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }…
+     49|     expect(word({ ...on, ...LIMITS })).toBe("files_not_built");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/files-switch.test.ts > join all missing limits
+AssertionError: expected 'files_not_built' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "files_not_built"
+
+ ❯ src/files-switch.test.ts:202:55
+    197|       expect(ended).toEqual(WITH_FILES.filter((name) => name !== fail)…
+    198|     }, 40_000);
+    199| });
+       |    ^
+    200|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/files-switch.test.ts > join all complete limits
+AssertionError: expected 'files_limit_setting_required' to be 'files_not_built' // Object.is equality
+
+Expected: "files_not_built"
+Received: "files_limit_setting_required"
+
+ ❯ src/files-switch.test.ts:205:66
+    197|       expect(ended).toEqual(WITH_FILES.filter((name) => name !== fail)…
+    198|     }, 40_000);
+    199| });
+       |    ^
+    200|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, accepts all
+Error: erasing_all_not_built
+ ❯ readConfig src/config.ts:159:90
+    158|   // Unsaid, erasing stays off.
+    159|   const erasing = values.ERASING;
+    160|   // A missing limit is said first; with both there, the store itself …
+       |                                                        ^
+    161|   if (values.FILES === "on") {
+    162|     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FIL…
+ ❯ src/safety/erase/loop.test.ts:30:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > refuses the start for "ALL": only the exact word switches erasing on (F-T-052-1902)
+AssertionError: expected [Function] to throw an error
+ ❯ src/safety/erase/loop.test.ts:58:71
+     56|   it.each(["ALL", "All", " all", "all ", "all,chats", ""])(
+     57|     "refuses the start for %j: only the exact word switches erasing on…
+     58|       expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: word })).…
+       |                                                                       ^
+     59|     });
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 5 passed | 35 skipped (48)
+   Start at  08:46:30
+   Duration  877ms (transform 70%, import 26%, tests 4%)
+

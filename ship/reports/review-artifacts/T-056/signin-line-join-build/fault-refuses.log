@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+FAULT APPLIED refuses
+ ❯ src/files/receive.test.ts (66 tests | 1 failed | 65 skipped) 1781ms
+   ❯ T-056 A6: the stage before the body (requires compose) (33)
+     × keeps 300 strangers off the connections of chat 1284ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files/receive.test.ts > T-056 A6: the stage before the body (requires compose) > keeps 300 strangers off the connections of chat
+AssertionError: expected [ …(205) ] to have a length of 204 but got 205
+
+- Expected
++ Received
+
+- 204
++ 205
+
+ ❯ src/files/receive.test.ts:169:96
+    167|     expect([asked + refused, asked > 0, refused > 0]).toEqual([300, tr…
+    168|     // The reply does not say why: the log has the word of a full line…
+    169|     await vi.waitFor(() => expect(lines.filter((line) => line.includes…
+       |                                                                                                ^
+    170|     expect((await chat).statusCode).toBe(200);
+    171|     // The connections that were taken are the chat request's own.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 65 skipped (66)
+   Start at  08:49:34
+   Duration  2.64s (tests 70%, transform 22%, import 9%)
+
