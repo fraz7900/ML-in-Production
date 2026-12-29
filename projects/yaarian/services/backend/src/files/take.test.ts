@@ -51,7 +51,7 @@ describe("T-056 A3: take", () => {
   it("is not made with a kind that is wrong, so nothing starts with one", () => {
     const made = (...kinds: Kind[]) => word((() => {
       try {
-        return createFileStore({ pool, kinds });
+        return createFileStore({ ...settings, kinds });
       } catch (error) {
         return error;
       }
