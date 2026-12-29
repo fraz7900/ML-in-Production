@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "87991ed88eb4e984e5cadd554e58fc5c7fdf3e0d",
+  "base": "85cea6f358149458dff56fade7ea42a711f295c5",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "714bff2c-cf54-4b58-83c3-6defe98b5196"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T05:24:28.501698+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-570",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 429,
+      "title": "The server queue test can pass without a waiter or with a late return",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating. Synchronize on actual entry into the server queue and assert personal release before unblocking the 16 requests. Use a test spy on Admission.acquire and its release callback."
+    },
+    {
+      "id": "F-T-056-571",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 554,
+      "title": "The response timer can start after the download limit",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating. Observe the timer when the second check begins and assert it was absent while the query was held. Keep the real close test."
+    },
+    {
+      "id": "F-T-056-572",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 461,
+      "title": "The Redis outage test covers only the owner download counter",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating. Add a stranger allowed by the test rule and exercise filesStranger, including bothPlacesFree for that viewer."
+    },
+    {
+      "id": "F-T-056-573",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 432,
+      "title": "A failed full-server assertion can break later tests",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating. Release the gate in finally and await all 16 outcomes, including when fullServer itself fails to reach 16. Destroy any outstanding leaver."
+    },
+    {
+      "id": "F-T-056-574",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/give.test.ts",
+      "line": 553,
+      "title": "A delayed poll can report a late cut after an on-time close",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating. Capture elapsed time in the socket close listener, use a monotonic clock and keep polling only as a watchdog. Keep exact delay checks independent of scheduling."
+    }
+  ]
+}
