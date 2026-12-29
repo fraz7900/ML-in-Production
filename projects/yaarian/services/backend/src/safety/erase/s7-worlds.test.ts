@@ -33,15 +33,24 @@ function routes(tree: string): string[] {
   });
 }
 
-// THE ONE FUNCTION that takes out what differs by chance: ids and handles become the story's names (an id that the story
-// did not make becomes "<new id>"), a time becomes its age in whole hours, a receipt and a UUID become one word each, and
-// the discovery list, which the server orders by random account ids, is ordered by name. Nothing else is touched.
-function named(body: string, names: ReadonlyMap<string, string>, discovery: boolean): string {
+const CHANCE =
+  /\b(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
+
+// THE ONE FUNCTION that takes out what differs by chance: ids and handles become the story's names, one to one (an id,
+// receipt or UUID that the story did not make gets the next number where it is first seen, so equal stays equal and
+// different stays different), a time becomes its age in whole hours, and the discovery list, which the server orders by
+// random account ids, is ordered by name. Nothing else is touched. `blank` numbers nothing: it is for ordering events.
+function named(body: string, names: Map<string, string>, discovery: boolean, blank = false): string {
   const text = body
-    .replace(/\b(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+/g, (id) => names.get(id) ?? "<new id>")
-    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, (at) => `h${Math.round((Date.now() - Date.parse(at)) / 3_600_000)}`)
-    .replace(/cr1_[A-Za-z0-9_-]+/g, "<receipt>")
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<uuid>");
+    .replace(CHANCE, (word) => {
+      const known = names.get(word);
+      if (known !== undefined) return known;
+      if (blank) return "*";
+      const kind = word.startsWith("cr1_") ? "receipt" : /^[0-9a-f]{8}-/.test(word) ? "uuid" : "new";
+      names.set(word, `<${kind}#${names.size}>`);
+      return names.get(word)!;
+    })
+    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, (at) => `h${Math.round((Date.now() - Date.parse(at)) / 3_600_000)}`);
   if (!discovery) return text;
   const page = JSON.parse(text) as { items: unknown[] };
   return JSON.stringify({ ...page, items: page.items.map((item) => JSON.stringify(item)).sort() });
@@ -75,7 +84,10 @@ async function story(how: "blocks" | "deletes") {
   (await w.eyes.query("SELECT id FROM messages WHERE friendship_id <> $1 ORDER BY sent_at, id", [d])).rows
     .forEach(({ id }, i) => names.set(id, `other-msg${i}`));
   for (const [id, label] of [[d, "f(L,D)"], [g, "f(L,G)"], [c, "f(L,C)"], [hungUp, "call1"], [rang, "call2"],
-    [withC, "callC"], [fromE, "r(E>L)"], [toF, "r(L>F)"], [toH, "r(L>H)"]]) names.set(id!, label!);
+    [withC, "callC"]]) names.set(id!, label!);
+  for (const r of (await w.eyes.query("SELECT id, sender, recipient FROM friend_requests")).rows) {
+    names.set(r.id, `r(${names.get(r.sender)}>${names.get(r.recipient)})`);
+  }
   await w.round();
   const start = w.m.v;
   // What the server says to L unasked: the events of an old and of a new app, and the pushes.
@@ -98,7 +110,10 @@ async function story(how: "blocks" | "deletes") {
     const fresh = toL.slice(pushed).map(([, payload]) => `push ${JSON.stringify(payload)}`);
     pushed = toL.length;
     const more = rings.mock.calls.filter(([to]) => to === L.accountId).length - rung;
-    return [...told.splice(0), ...fresh, `rings ${more}`].map((line) => named(line, names, false)).sort();
+    // Ordered with the new ids blanked before they are numbered, so that their chance values order nothing.
+    const order = (line: string) => named(line, names, false, true);
+    return [...told.splice(0), ...fresh, `rings ${more}`].sort((a, b) => order(a).localeCompare(order(b)))
+      .map((line) => named(line, names, false)).sort();
   }
   for (const other of [D, E, F, G, H]) await (how === "blocks" ? w.block(other, L) : w.remove(other));
   await w.round();
@@ -106,17 +121,30 @@ async function story(how: "blocks" | "deletes") {
   const asked = new Set<string>(["GET /v1/events"]);
   const writer = randomUUID();
   const theirs = messages.find(({ sender }) => sender === D.accountId)!.id;
+  // A line is named when the whole look is done, in the order of its place: the order the replies came in names nothing.
+  async function line(day: number, route: string, url: string, payload?: object, headers?: object) {
+    const method = route.split(" ")[0] as HTTPMethods;
+    asked.add(route);
+    const reply = await w.send(method, url, L, payload, headers);
+    const what = `${method} ${url}${payload ? ` ${JSON.stringify(payload)}` : ""}`;
+    const head = JSON.stringify(Object.entries(reply.headers)
+      .filter(([key]) => !["date", "x-request-id", "content-length"].includes(key)).sort());
+    return () => `day ${day} ${named(what, names, false).replace(/"op":"<uuid#\d+>",?/, "")} -> ${reply.statusCode} ${
+      named(reply.body, names, route === "GET /v1/discovery" && reply.statusCode === 200)} ${named(head, names, false)}`;
+  }
+  const theirReport = (day: number, more: object) => line(day, "POST /v1/reports", "/v1/reports",
+    { targetAccountId: D.accountId, category: "harassment", ...more });
+  // One more look before 48 hours, at the reports only.
+  async function reports(day: number): Promise<string[]> {
+    await w.advance(start + day * 24);
+    await w.round();
+    const lines = [await theirReport(day, { context: "chat", messageId: theirs }),
+      await theirReport(day, { context: "call", callId: hungUp })];
+    return lines.map((of) => of());
+  }
   async function answers(day: number): Promise<string[]> {
-    const lines: string[] = [];
-    async function line(route: string, url: string, payload?: object, headers?: object): Promise<string> {
-      const method = route.split(" ")[0] as HTTPMethods;
-      asked.add(route);
-      const reply = await w.send(method, url, L, payload, headers);
-      const what = `${method} ${url}${payload ? ` ${JSON.stringify(payload)}` : ""}`;
-      return `day ${day} ${named(what, names, false).replace(/"op":"<uuid>",?/, "")} -> ${reply.statusCode} ${
-        named(reply.body, names, route === "GET /v1/discovery" && reply.statusCode === 200)}`;
-    }
-    const ask = async (...of: Parameters<typeof line>) => { lines.push(await line(...of)); };
+    const lines: (() => string)[] = [];
+    const ask = async (...of: [string, string, object?, object?]) => { lines.push(await line(day, ...of)); };
     // The version 3 consent GET only reads and answers after a fixed 2 s, so these go after the other reads, two at a
     // time, and their lines are put back in their places. Two, because the app gives one account two database slots
     // (DB_VIEWER_SLOTS) and this GET keeps its slot for the 2 s: a third would end as 503. The other reads go one by
@@ -133,22 +161,19 @@ async function story(how: "blocks" | "deletes") {
         for (const version of ["v1", "v2"]) {
           await ask(`GET /${version}/friendships/:id/call-consent`, `/${version}/friendships/${f}/call-consent`);
         }
-        held.push({ at: lines.push("") - 1, url: `/v3/friendships/${f}/call-consent` });
+        held.push({ at: lines.push(() => "") - 1, url: `/v3/friendships/${f}/call-consent` });
       }
       for (const id of [hungUp, rang, withC]) await ask("GET /v1/calls/:callId", `/v1/calls/${id}`);
       for (const two of [held.slice(0, 2), held.slice(2)]) {
         await Promise.all(two.map(async ({ at, url }) => {
-          lines[at] = await line("GET /v3/friendships/:id/call-consent", url, undefined, { "consent-writer": writer });
+          lines[at] = await line(day, "GET /v3/friendships/:id/call-consent", url, undefined, { "consent-writer": writer });
         }));
       }
     }
     // What L can still try towards the others. The same is tried in both worlds, so what one of them writes is in both.
     async function writes() {
-      const report = (more: object) => ask("POST /v1/reports", "/v1/reports",
-        { targetAccountId: D.accountId, category: "harassment", ...more });
-      await report({ context: "chat", messageId: theirs });
-      await report({ context: "call", callId: hungUp });
-      await report({ context: "profile" });
+      for (const more of [{ context: "chat", messageId: theirs }, { context: "call", callId: hungUp },
+        { context: "profile" }]) lines.push(await theirReport(day, more));
       await ask("POST /v1/friendships/:id/messages", `/v1/friendships/${d}/messages`, { friendshipId: d, text: "late" });
       for (const version of ["v1", "v2"]) {
         await ask(`PUT /${version}/friendships/:id/call-consent`, `/${version}/friendships/${d}/call-consent`,
@@ -175,7 +200,8 @@ async function story(how: "blocks" | "deletes") {
       await act(fromE, "accept");
       if (day === 3) { await act(fromE, "decline"); await act(toF, "cancel"); }   // H's request stays untouched
       await ask("POST /v1/talk-requests", "/v1/talk-requests",
-        { to: D.accountId, language: "en", promptId: "new_here", idempotencyKey: "0".repeat(8) + "-0000-4000-8000-" + "0".repeat(12) });
+        { to: D.accountId, kind: "practice", language: "en", promptId: "practice_short",
+          idempotencyKey: "0".repeat(8) + "-0000-4000-8000-" + "0".repeat(12) });
       await ask("POST /v1/talk-requests/:id/actions", `/v1/talk-requests/treq_${"a".repeat(22)}/actions`,
         { requestId: `treq_${"a".repeat(22)}`, action: "cancel" });
       // A block hides what lies behind it: G early, so that its effect is seen on every later day, the rest at the end.
@@ -185,15 +211,15 @@ async function story(how: "blocks" | "deletes") {
     }
     await w.advance(start + day * 24);
     await w.round();
-    const hear = async () => lines.push(...(await unasked()).map((line) => `day ${day} ${line}`));
+    const hear = async () => lines.push(...(await unasked()).map((heard) => () => `day ${day} ${heard}`));
     await hear();
     await reads();
     await writes();
     await hear();
     await reads();
-    return lines;
+    return lines.map((of) => of());
   }
-  return { w, answers, asked, D, d, start };
+  return { w, answers, reports, asked, D, d, start };
 }
 
 describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () => {
@@ -204,10 +230,15 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
     const [blocks, deletes] = await Promise.all([story("blocks"), story("deletes")]);
     try {
       const differ: string[] = [];
-      for (const day of DAYS) {
-        const [a, b] = await Promise.all([blocks.answers(day), deletes.answers(day)]);
+      const compare = (a: string[], b: string[], day: number) => {
         expect(b.length, `day ${day}: as many answers`).toBe(a.length);
         a.forEach((line, i) => { if (line !== b[i]) differ.push(`blocks:  ${line}\ndeletes: ${b[i]}`); });
+        expect(a.filter((line) => line.includes("invalid_request")), "a probe the server cannot read").toEqual([]);
+      };
+      for (const day of DAYS) {
+        if (day === 3) compare(...await Promise.all([blocks.reports(47 / 24), deletes.reports(47 / 24)]), 47 / 24);
+        const [a, b] = await Promise.all([blocks.answers(day), deletes.answers(day)]);
+        compare(a, b, day);
         // Not the same because both are empty: what stays is there to be seen.
         const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
           && line.includes(part));
