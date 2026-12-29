@@ -22,7 +22,7 @@ export const OTHERS_END_PERCENT = 90; // for a kind that may not use the last te
 type Room = { total: number; warn: (code: "files_full" | "files_nearly_full") => void };
 
 // A word that cannot be said changes no answer: a saved file stays saved, and a full store stays `files_full`.
-function say(warn: Room["warn"], code: Parameters<Room["warn"]>[0]) {
+export function say(warn: Room["warn"], code: Parameters<Room["warn"]>[0]) {
   try { warn(code); } catch { /* the log is what failed, so nothing can say it */ }
 }
 

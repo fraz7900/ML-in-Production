@@ -13,7 +13,7 @@ import { HttpError } from "../http.js";
 import type { RateLimiter } from "../limits.js";
 import type { Kind } from "./kinds.js";
 import { createPlaces, readBody, UPLOAD_TIMES, type Lease, type UploadTimes } from "./receive-parts.js";
-import { createFileStore, OTHERS_END_PERCENT } from "./store.js";
+import { createFileStore, OTHERS_END_PERCENT, say } from "./store.js";
 
 const MB = 1_048_576;
 const MEDIA_TYPE = /^[a-z]+\/[a-z0-9.+-]+$/;
@@ -129,7 +129,7 @@ export function createReceiver(app: FastifyInstance, options: Options): Receiver
       total = await still(hint.value);
     } while (performance.now() - hint.at >= times.sumMs);
     if ((total + size) * 100 > maxTotalMb * MB * (kind.lastTenth ? 100 : OTHERS_END_PERCENT)) {
-      warn("files_full");
+      say(warn, "files_full");
       throw new HttpError(503, "files_full");
     }
     return session;
