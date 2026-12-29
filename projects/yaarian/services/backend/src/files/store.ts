@@ -1,4 +1,5 @@
-// T-056: the file store. Nothing uses it yet: no route imports it, and the server's list of kinds is empty.
+// T-056: the file store. Only the receiver of uploads uses it, and the server's list of kinds is empty, so no file is
+// stored.
 import { createHash } from "node:crypto";
 
 import { MAX_FILE_BYTES, newOpaqueId, UploadKey } from "@yaarian/shared";

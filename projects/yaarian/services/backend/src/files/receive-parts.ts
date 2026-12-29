@@ -1,5 +1,5 @@
-// T-056: the parts of taking a file in that need no server: the places, and the body read at the least speed. The
-// receiver uses them.
+// T-056: the parts of taking a file in that need no server, for the receiver of uploads: the places, and the body read
+// at the least speed.
 import type { Readable } from "node:stream";
 import { finished } from "node:stream";
 
