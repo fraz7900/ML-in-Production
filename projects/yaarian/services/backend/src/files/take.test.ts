@@ -141,8 +141,12 @@ describe("T-056 A3: take", () => {
       'import { "createRequire" as load } from "node:module";'].map(computed)).toEqual([true, true, true]);
     expect(['export { "createRequire" as load } from "node:module";', 'const { "createRequire": load } = nodeModule;',
       'const { ["createRequire"]: load } = nodeModule;'].map(computed)).toEqual([true, true, true]);
-    expect(['void import("./a.js")', "type A = import('./a.js').B", 'export const label = "createRequire";'].map(computed))
-      .toEqual([false, false, false]);
+    expect(['nodeModule[("createRequire")]', 'nodeModule["createRequire" as const]',
+      'Reflect.get(nodeModule, "createRequire")', '({ "createRequire": load } = nodeModule);',
+      'const key = "createRequire"; nodeModule[key];'].map(computed)).toEqual([true, true, true, true, true]);
+    // On purpose: nothing needs the name as a plain string either, and a false alarm costs nothing.
+    expect(computed('export const label = "createRequire";')).toBe(true);
+    expect(['void import("./a.js")', "type A = import('./a.js').B"].map(computed)).toEqual([false, false]);
     expect(sources).toContain("app.ts");
     expect(sources.filter((file) => computed(readFileSync(join(src, file), "utf8")))).toEqual([]);
   });
