@@ -1,0 +1,200 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault21| src/safety/erase/profile-step.test.ts (23 tests | 21 failed) 1267ms
+   ❯ profile erasure step (23)
+     × waits for the line 27ms
+     × waits for the database clock 15ms
+     × waits for a missing line 12ms
+     × uses the earlier end (673, 2 hours ago) 7ms
+     × uses the earlier end (2, 673 hours ago) 6ms
+     × starts at 672 hours by closed_at (1 minutes off) 6ms
+     × starts at 672 hours by asked_at (1 minutes off) 7ms
+     × leaves each column that the map calls emptied or reset with its erased value 9ms
+     × holds the account key before attempting the write 280ms
+     × keeps a barred account's shell and allows staff to lift it into closed 23ms
+     × keeps the registration answer and recent count for untouched 11ms
+     × keeps the registration answer and recent count for profile seen 8ms
+     × keeps the registration answer and recent count for sent held request 9ms
+     × keeps the registration answer and recent count for accepted incoming 9ms
+     × keeps the registration answer and recent count for declined before closing 8ms
+     × keeps the registration answer and recent count for declined while barred 9ms
+     × keeps the registration answer and recent count for held declined while barred 9ms
+     × keeps the registration answer and recent count for pending incoming 10ms
+     × keeps the registration answer and recent count for report only 10ms
+     × keeps an existing usage mark and does nothing on replay 6ms
+     × requires terms before erasure, and refuses completion or nonempty fields on the wrong row 28ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the line
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > waits for the database clock
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > waits for a missing line
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:49:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (673, 2 hours ago)
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago)
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:55:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by closed_at (1 minutes off)
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off)
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:64:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > leaves each column that the map calls emptied or reset with its erased value
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:84:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > holds the account key before attempting the write
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:96:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:104:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for untouched
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined before closing
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for report only
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:148:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > keeps an existing usage mark and does nothing on replay
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:165:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |fault21| src/safety/erase/profile-step.test.ts > profile erasure step > requires terms before erasure, and refuses completion or nonempty fields on the wrong row
+error: new row for relation "accounts" violates check constraint "accounts_profile_erased_check"
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:145:13
+    143|     try {
+    144|       // The verbatim schedule reproductions inject SQL-string-only cl…
+    145|       res = await runRaw(config, queryTimeout);
+       |             ^
+    146|     } catch (error) {
+    147|       // pg reports read expiry without cancelling the server statemen…
+ ❯ statementTimeoutMs src/safety/erase/profile-step.ts:14:21
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/profile-step.test.ts:180:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 2 passed (23)
+   Start at  20:28:07
+   Duration  2.01s (tests 66%, transform 22%, import 12%)
+

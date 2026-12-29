@@ -1,0 +1,164 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ × |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G1 an end exactly 48 hours ago 1341ms
+   → seed=0 step=5 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h48.0 clock 2] gone too early or must stay: messages msg_0FVsm_TlkAl4pD53n2I2E48O: expected false to be true // Object.is equality
+ × |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G1 an end exactly 48 hours ago 1352ms
+   → seed=0 step=5 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h48.0 clock 2] gone too early or must stay: messages msg_wvZ1NZOcD3_4Z7HJgtPEOc5f: expected false to be true // Object.is equality
+ × |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G2 a saved profile and no request: the profile step raises used 3246ms
+   → seed=0 step=35 last=[h508.5 clock 23; h531.5 clock 23; h554.5 clock 23; h577.5 clock 23; h600.5 clock 23; h623.5 clock 23; h646.5 clock 23; h669.5 clock 23; h671.5 clock 2; h672.5 clock 1] forbidden: accounts.used acct_XBMmuRwsvmAut6VTDdfotX2i ["no","reached"]: expected false to be true // Object.is equality
+ × |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G2 a saved profile and no request: the profile step raises used 3905ms
+   → expected { used: 'no', bio: '', …(2) } to deeply equal { used: 'reached', bio: '', …(2) }
+ ✓ |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G3 a full profile is emptied 6211ms
+ ✓ |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G3 a full profile is emptied 6345ms
+ ✓ |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G4 an accepted question opens the chat, and the opener goes with it 1779ms
+ ✓ |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G4 an accepted question opens the chat, and the opener goes with it 1695ms
+ ✓ |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G5 suspended for 80 hours with an open chat 1935ms
+ ✓ |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G5 suspended for 80 hours with an open chat 1912ms
+ × |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G6 deletes while suspended and stays suspended 6912ms
+   → seed=0 step=40 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1] forbidden: accounts.install_hash acct_zPXUw-UwSOZDCPYc_R9DdQ63 ["0d3aa2f668e76a0d48e07437ea9c1c0e1cb3fd1ba177577a84c3865b427245f8",null]: expected false to be true // Object.is equality
+ ✓ |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G6 deletes while suspended and stays suspended 7646ms
+ ✓ |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G7 a held room settles after day 30 7802ms
+ ✓ |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G7 a held room settles after day 30 7689ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G1 an end exactly 48 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h48.0 clock 2] gone too early or must stay: messages msg_wvZ1NZOcD3_4Z7HJgtPEOc5f: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G2 a saved profile and no request: the profile step raises used
+AssertionError: seed=0 step=35 last=[h508.5 clock 23; h531.5 clock 23; h554.5 clock 23; h577.5 clock 23; h600.5 clock 23; h623.5 clock 23; h646.5 clock 23; h669.5 clock 23; h671.5 clock 2; h672.5 clock 1] forbidden: accounts.used acct_XBMmuRwsvmAut6VTDdfotX2i ["no","reached"]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |fault6| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G6 deletes while suspended and stays suspended
+AssertionError: seed=0 step=40 last=[h500.5 clock 23; h523.5 clock 23; h546.5 clock 23; h569.5 clock 23; h592.5 clock 23; h615.5 clock 23; h638.5 clock 23; h661.5 clock 23; h671.5 clock 10; h672.5 clock 1] forbidden: accounts.install_hash acct_zPXUw-UwSOZDCPYc_R9DdQ63 ["0d3aa2f668e76a0d48e07437ea9c1c0e1cb3fd1ba177577a84c3865b427245f8",null]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:172:14
+    170|             `${say()} forbidden: ${table}.${column} ${key} ${JSON.stri…
+    171|             + (column === "erased_at" ? ` asked at h${this.deleted.get…
+    172|             .toBe(true);
+       |              ^
+    173|         }
+    174|       }
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ Object.step src/safety/erase/all-queues.ts:83:27
+ ❯ src/safety/erase/queue.ts:63:26
+ ❯ tick src/safety/erase/loop.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G1 an end exactly 48 hours ago
+AssertionError: seed=0 step=5 last=[h0.0 A asks B accept; h0.0 A blocks B; h23.0 clock 23; h46.0 clock 23; h48.0 clock 2] gone too early or must stay: messages msg_0FVsm_TlkAl4pD53n2I2E48O: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:153:108
+    151|         const after = next.get(table)!.get(key);
+    152|         if (!after) {
+    153|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    154|           // §5.4 and the README, "Used": a request counts for its sen…
+    155|           // held) and accepted, or declined by an account that is not…
+ ❯ seen src/safety/erase/test-s7-world.ts:95:15
+ ❯ Client.value src/safety/erase/test-s7-model.ts:300:75
+ ❯ query src/db.ts:145:13
+ ❯ commit src/db.ts:188:5
+ ❯ transact src/db.ts:211:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+ ❯ src/safety/erase/queue.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |fault5| ../../../../data/t052-s7-o/gaps.test.ts > S7 gaps > G2 a saved profile and no request: the profile step raises used
+AssertionError: expected { used: 'no', bio: '', …(2) } to deeply equal { used: 'reached', bio: '', …(2) }
+
+- Expected
++ Received
+
+  {
+    "bio": "",
+    "done": true,
+    "interests": [],
+-   "used": "reached",
++   "used": "no",
+  }
+
+ ❯ ../../../../data/t052-s7-o/gaps.test.ts:27:8
+     25|     await w.runOut();
+     26|     expect(await one(w, "SELECT used, bio, interests, erased_at IS NOT…
+     27|       .toEqual({ used: "reached", bio: "", interests: [], done: true }…
+       |        ^
+     28|   }), 120_000);
+     29|
+ ❯ story ../../../../data/t052-s7-o/gaps.test.ts:7:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 9 passed (14)
+   Start at  20:13:35
+   Duration  31.51s (tests 97%, transform 2%, import 1%)
+

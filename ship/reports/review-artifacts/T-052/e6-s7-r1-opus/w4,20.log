@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault4| src/safety/erase/s7-worlds.test.ts (1 test | 1 failed) 82533ms
+   ❯ T-052 S7: two worlds, a block and a deletion (1)
+     × answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 82531ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault4| src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts
+AssertionError: seed=1 step=49 last=[h500.0 clock 23; h523.0 clock 23; h546.0 clock 23; h569.0 clock 23; h592.0 clock 23; h615.0 clock 23; h638.0 clock 23; h648.0 clock 10; h671.0 clock 23; h672.0 clock 1]: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ failed src/safety/erase/test-s7-world.ts:101:91
+     99|     const failed = () => {
+    100|       if (wrong) throw wrong;
+    101|       for (const word of ["erase_failed", "small_clean_failed"]) expec…
+       |                                                                                           ^
+    102|     };
+    103|     words.length = 0;
+ ❯ round src/safety/erase/test-s7-world.ts:116:5
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+ ❯ Object.answers src/safety/erase/s7-worlds.test.ts:186:5
+ ❯ src/safety/erase/s7-worlds.test.ts:208:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed (2)
+   Start at  20:21:30
+   Duration  110.88s (tests 98%, transform 1%)
+

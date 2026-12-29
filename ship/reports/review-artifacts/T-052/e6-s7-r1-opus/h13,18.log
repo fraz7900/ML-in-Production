@@ -1,0 +1,120 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault13| src/safety/erase/f7-clock.test.ts (12 tests | 5 failed) 10147ms
+   × F7 case 6: a 25-hour rollback keeps refusals and erases nothing 914ms
+   × F7 case 6: forward jump of 23 hours 792ms
+   × F7 case 6: forward jump of 25 hours 607ms
+   × F7 case 7: after three days idle, go-on erases only the due chats 1113ms
+   × F7 case 5: report wins the race with complete evidence or refusal 590ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault13| src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+AssertionError: expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   204,
++   "",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:104:34
+    102|     const old = await chat(49);
+    103|     const before = await oldLine(23);
+    104|     expect(await young.report()).toEqual(missing);
+       |                                  ^
+    105|     expect(await round()).toContain("erase_waits_for_clock");
+    106|     expect(await line()).toBe(before);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:100:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |fault13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ FAIL  |fault13| src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:129:32
+    127|     const due = await chat(49);
+    128|     const before = await oldLine(48 + hours);
+    129|     expect(await due.report()).toEqual(accepted);
+       |                                ^
+    130|     const words = await round();
+    131|     if (hours === 25) {
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:126:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |fault13| src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:157:35
+    155|     for (const pair of due) {
+    156|       expect(await pair.kept()).toEqual(intact);
+    157|       expect(await pair.report()).toEqual(accepted);
+       |                                   ^
+    158|     }
+    159|     expect(await goOn(true)).toBe(0);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:149:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |fault13| src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:327:21
+    325|       }
+    326|     }
+    327|     expect(outcome).toEqual(first === "report" ? accepted : []);
+       |                     ^
+    328|     if (first === "report") {
+    329|       const stored = await storedEvidence();
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  5 failed | 93 passed (98)
+   Start at  20:27:43
+   Duration  24.24s (tests 93%, import 4%, transform 3%)
+

@@ -7783,3 +7783,11 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - A3b b99aafc0187bd9fbdaa4ddff35cb1e0b38e256d2 and A3c 2683e9dc02fb17e2524c8c70fc2ee7bace172f94: Opus PASS, six MINOR (F-T-056-390 to 395). F-T-056-391 is the same matter as Astra's MAJOR 411, 395 the same as 417. Astra's FAIL for both (T-056.25, T-056.26) stands, so the repair pass is needed.
 - All reviews of the five slices are in. One pass by the same builder: slices 1, 2 and 2t under D-605 (narrow), A3b and A3c as their ordinary fix pass 1. Afterwards my full run, a fresh Opus and a fresh Astra on the difference.
 - For the slice that connects the store (A6): a total limit below 20 MB makes a file of 400 KB always answer 429.
+
+### T-052 E6 S7, first Opus review: FAIL for S7a and S7c, PASS for S7b and S7d; the fix pass starts (2026-12-28, logged after 20:33 EST)
+
+- Three MAJOR, all about the test and none about the job: F-T-052-2080 (the model forbids the profile step to raise the mark `used`; the same matter as Astra's 2102), 2081 (nobody is suspended while it matters), 2082 (what is to be emptied was never there). Eight MINOR (2083 to 2090) and one outside the difference (2091: no older test was found that holds "a suspension alone does not erase the profile"; the product does it right; a fixed case of this pass will hold it).
+- Of the faults that the model test let through, older tests caught every one but fault 18 (that same sentence).
+- Ordinary fix pass 1 for all four slices by the same builder (brief data/s7-fix1-brief.md, 21 points), with the fixed cases in a fifth slice on top. First the final head of S6b2b is merged up. Then my full run and round 2 (a fresh Opus and a fresh Astra).
+- dcg code 154871 (the Opus reviewer): an inline script whose only effect was an edit of its own scratch file; the same edit was made with the Edit tool (D-583).
+- Evidence: ship/reports/review-artifacts/T-052/e6-s7-r1-opus/.

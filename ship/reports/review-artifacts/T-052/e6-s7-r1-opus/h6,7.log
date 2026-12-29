@@ -1,0 +1,130 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault6| src/safety/erase/profile-step.test.ts (23 tests | 1 failed) 1537ms
+   ❯ profile erasure step (23)
+     × keeps a barred account's shell and allows staff to lift it into closed 24ms
+ ❯ |fault7| src/safety/erase/call-step.test.ts (22 tests | 3 failed) 7251ms
+   × waits for live calls and every outstanding room row, then T3 closes a listed erased room 70ms
+   × takes nothing when room work for the only call arrives after the choice 108ms
+   × takes nothing when room work for one of two calls arrives after the choice 102ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault6| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+AssertionError: expected { …(28) } to match object { status: 'suspended', …(24) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -7,21 +7,21 @@
+    "created_at": 2026-11-29T21:26:26.088Z,
+    "declared_adult": false,
+    "email_confirmed_at": null,
+    "erased_at": null,
+    "handle": "acct_Kga4OZ0Y-wk_wDjv-i6klWPZ",
+-   "install_hash": "acct_Kga4OZ0Y-wk_wDjv-i6klWPZ",
++   "install_hash": null,
+    "interests": [],
+    "languages": [],
+    "line_id": "507ae8ce-6024-4338-8339-5b495d303703",
+    "lock_seq": 202000012,
+    "practice_requests": false,
+    "profile_erased_at": 2026-12-29T01:26:26.097Z,
+    "profile_set": false,
+    "quiet_hours": null,
+    "receive_calls": false,
+    "status": "suspended",
+-   "status_reason": "rules",
+-   "suspended_until": 2026-12-30T01:26:26.088Z,
++   "status_reason": null,
++   "suspended_until": null,
+    "terms_version": null,
+    "used": "reached",
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:106:19
+    104|     expect(await step(id)).toBe(true);
+    105|     const after = await accountRow(id);
+    106|     expect(after).toMatchObject({
+       |                   ^
+    107|       status: before.status, status_reason: before.status_reason, susp…
+    108|       install_hash: before.install_hash, barred_at: before.barred_at, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |fault7| src/safety/erase/call-step.test.ts > waits for live calls and every outstanding room row, then T3 closes a listed erased room
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'deleted_batch', deleted: 1 }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 1,
++   "deleted": 2,
+    "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:142:28
+    140|   await line(-48);
+    141|   const before = await snapshot(ids);
+    142|   expect(await step(p.id)).toEqual({ status: "deleted_batch", deleted:…
+       |                            ^
+    143|   expect(await step(p.id)).toEqual({ status: "waits_for_room", deleted…
+    144|   expect(await snapshot(ids)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |fault7| src/safety/erase/call-step.test.ts > takes nothing when room work for the only call arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 1 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 1,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |fault7| src/safety/erase/call-step.test.ts > takes nothing when room work for one of two calls arrives after the choice
+AssertionError: expected { status: 'deleted_batch', deleted: 2 } to deeply equal { status: 'waits_for_room', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "deleted": 0,
+-   "status": "waits_for_room",
++   "deleted": 2,
++   "status": "deleted_batch",
+  }
+
+ ❯ src/safety/erase/call-step.test.ts:302:18
+    300|       () => sql(`INSERT INTO livekit_inbox (event_id, kind, event_crea…
+    301|         VALUES ('s6c-' || $1, 'participant_joined', 0, $1, 'RM_s6c', '…
+    302|     expect(held).toEqual({ status: "waits_for_room", deleted: 0 });
+       |                  ^
+    303|     expect((await snapshot(ids)).map((rows) => rows.length)).toEqual([…
+    304|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 41 passed (45)
+   Start at  20:26:24
+   Duration  8.01s (tests 87%, transform 9%, import 4%)
+

@@ -1,0 +1,146 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault20| src/safety/erase/chat-step.test.ts (5 tests | 1 failed) 3470ms
+   ❯ eraseChatStep (T-052 F3) (4)
+     × erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1062ms
+ ❯ |fault14| src/safety/erase/f7-story.test.ts (18 tests | 6 failed) 25466ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 970ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 583ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 867ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 931ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 746ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 838ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+AssertionError: 47 hours after D deletes: expected [ …(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -6,12 +6,12 @@
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+    [
+-     204,
+-     "",
++     404,
++     "{\"error\":\"not_found\"}",
+    ],
+    [
+      204,
+      "",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:239:43
+    237|       const reportAnswer = hours < 48 ? accepted : missing;
+    238|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    239|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+       |                                           ^
+    240|       expect(wire(await chat.report("call", chat.l, chat.d, reverseCal…
+    241|       if (bothReport) {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+AssertionError: 47 hours after staff close: expected [ …(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -6,12 +6,12 @@
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+    [
+-     204,
+-     "",
++     404,
++     "{\"error\":\"not_found\"}",
+    ],
+    [
+      204,
+      "",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:239:43
+    237|       const reportAnswer = hours < 48 ? accepted : missing;
+    238|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    239|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+       |                                           ^
+    240|       expect(wire(await chat.report("call", chat.l, chat.d, reverseCal…
+    241|       if (bothReport) {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ FAIL  |fault14| src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+AssertionError: 47 hours after same phone: expected [ …(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -6,12 +6,12 @@
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+    [
+-     204,
+-     "",
++     404,
++     "{\"error\":\"not_found\"}",
+    ],
+    [
+      204,
+      "",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:239:43
+    237|       const reportAnswer = hours < 48 ? accepted : missing;
+    238|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    239|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+       |                                           ^
+    240|       expect(wire(await chat.report("call", chat.l, chat.d, reverseCal…
+    241|       if (bothReport) {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |fault20| src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats
+AssertionError: expected 'acct_K3KVOAzG02UTiVTM-6FdJ0bJ' to be null
+
+- Expected:
+null
+
++ Received:
+"acct_K3KVOAzG02UTiVTM-6FdJ0bJ"
+
+ ❯ src/safety/erase/chat-step.test.ts:172:40
+    170|         [frDue],
+    171|       );
+    172|       expect(doneRow?.opener_asked_by).toBeNull();
+       |                                        ^
+    173|       expect(doneRow?.opener_prompt_id).toBeNull();
+    174|       expect(doneRow?.opener_language).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  7 failed | 19 passed (26)
+   Start at  20:27:16
+   Duration  26.10s (tests 95%, transform 3%, import 2%)
+

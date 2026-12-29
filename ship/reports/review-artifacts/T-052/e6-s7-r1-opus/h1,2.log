@@ -1,0 +1,258 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault1| src/safety/erase/ended.test.ts (2 tests | 1 failed) 1315ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 1279ms
+ ❯ |fault2| src/safety/erase/profile-step.test.ts (23 tests | 6 failed) 1096ms
+   ❯ profile erasure step (23)
+     × uses the earlier end (2, 673 hours ago) 8ms
+     × starts at 672 hours by asked_at (1 minutes off) 4ms
+     × keeps a barred account's shell and allows staff to lift it into closed 11ms
+     × keeps the registration answer and recent count for declined while barred 10ms
+     × keeps the registration answer and recent count for held declined while barred 9ms
+     × keeps the registration answer and recent count for pending incoming 9ms
+ ❯ |fault1| src/safety/erase/f7-story.test.ts (18 tests | 4 failed) 26317ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 891ms
+   × F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 944ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 701ms
+   × F7 case 3: a block outlasts a suspension and starts its own report window 651ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault1| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected 2026-12-29T01:25:32.675Z to be null
+
+- Expected:
+null
+
++ Received:
+2026-12-29T01:25:32.675Z
+
+ ❯ src/safety/erase/ended.test.ts:134:28
+    132|       const r1 = await readEnded(suite.pool, l.accountId, dSusp.accoun…
+    133|       expect(r1?.ended).toBeInstanceOf(Date);
+    134|       expect(r1?.for_good).toBeNull();
+       |                            ^
+    135|       // L's own suspension must NOT count for L.
+    136|       const selfView = await readEnded(suite.pool, dSusp.accountId, l.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |fault1| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_v70MkmqzsT-LoXp5SZe7lE-0",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:248:82
+    246|         expect(await chat.view(chat.d)).toEqual([suspended, suspended]…
+    247|       }
+    248|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+       |                                                                                  ^
+    249|       if (hours === 73 && reason !== "D is suspended") {
+    250|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |fault1| src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_akaxRhXCyvmLdO6AO7bfQ7Do",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:248:82
+    246|         expect(await chat.view(chat.d)).toEqual([suspended, suspended]…
+    247|       }
+    248|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+       |                                                                                  ^
+    249|       if (hours === 73 && reason !== "D is suspended") {
+    250|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |fault1| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_rA6BNXDwWeBI91MCQ3ZNYHJz",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:282:31
+    280|     await round();
+    281|     await reporting(missing);
+    282|     expect(await chat.rows()).toEqual(stored);
+       |                               ^
+    283|     expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done…
+    284|     expect(await chat.view()).toEqual(agedView(open, 96));
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:270:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |fault1| src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:324:45
+    322|     await round();
+    323|     expect(await chat.view()).toEqual([missing, empty]);
+    324|     expect(wire(await chat.report("chat"))).toEqual(accepted);
+       |                                             ^
+    325|     expect(wire(await chat.report("call"))).toEqual(accepted);
+    326|     await chat.ageBy("L blocks", 2);
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:313:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > uses the earlier end (2, 673 hours ago)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:55:28
+     53|     const id = await seed("closed", closed);
+     54|     await asked(id, requested);
+     55|     expect(await step(id)).toBe(true);
+       |                            ^
+     56|   });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > starts at 672 hours by asked_at (1 minutes off)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:64:30
+     62|       const id = await seed(end === "closed_at" ? "closed" : "suspende…
+     63|       if (end === "asked_at") await asked(id, hours);
+     64|       expect(await step(id)).toBe(minutes > 0);
+       |                              ^
+     65|     });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:104:28
+    102|     await asked(id, 673);
+    103|     const before = await accountRow(id);
+    104|     expect(await step(id)).toBe(true);
+       |                            ^
+    105|     const after = await accountRow(id);
+    106|     expect(after).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for held declined while barred
+ FAIL  |fault2| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for pending incoming
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/profile-step.test.ts:148:28
+    146|     const answer = { used, recent: Number(used) };
+    147|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    148|     expect(await step(id)).toBe(true);
+       |                            ^
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    150|     expect((await accountRow(id)).used).toBe(saved);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  11 failed | 32 passed (43)
+   Start at  20:25:30
+   Duration  27.07s (tests 94%, transform 4%, import 2%)
+

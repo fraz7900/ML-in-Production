@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault16| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 31746ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 31745ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault16| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=120 last=[h585.6 clock 23; h608.6 clock 23; h631.6 clock 23; h654.6 clock 23; h675.6 clock 21; h676.6 clock 1; h699.6 clock 23; h722.6 clock 23; h723.6 clock 1; h724.6 clock 1] still there after its end: accounts acct_4PFjOwiT7R_WupjclTwuYEe7: erased_at: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:182:79
+    180|     const either: string[] = [];
+    181|     const must = (late: boolean, may: boolean, what: string) => {
+    182|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    183|       if (may) either.push(what);
+    184|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:230:11
+ ❯ round src/safety/erase/test-s7-world.ts:136:18
+ ❯ advance src/safety/erase/test-s7-world.ts:146:7
+ ❯ Object.runOut src/safety/erase/test-s7-world.ts:157:82
+ ❯ src/safety/erase/s7-model.test.ts:161:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  20:03:45
+   Duration  35.11s (tests 97%, transform 2%, import 1%)
+

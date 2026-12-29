@@ -1,0 +1,229 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault3| src/safety/erase/ended.test.ts (2 tests | 1 failed) 908ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 882ms
+ ❯ |fault5| src/safety/erase/profile-step.test.ts (23 tests | 5 failed) 1154ms
+   ❯ profile erasure step (23)
+     × keeps a barred account's shell and allows staff to lift it into closed 33ms
+     × keeps the registration answer and recent count for profile seen 12ms
+     × keeps the registration answer and recent count for sent held request 13ms
+     × keeps the registration answer and recent count for accepted incoming 10ms
+     × keeps the registration answer and recent count for declined while barred 10ms
+ ❯ |fault3| src/safety/erase/f7-story.test.ts (18 tests | 3 failed) 25191ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 950ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1066ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 802ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault3| src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected undefined to be 1798507559565 // Object.is equality
+
+- Expected:
+1798507559565
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/ended.test.ts:180:39
+    178|       expect(r6?.asked_at).toBeInstanceOf(Date);
+    179|       expect(r6?.closed_at).toBeNull();
+    180|       expect(r6?.for_good?.getTime()).toBe(r6?.asked_at?.getTime());
+       |                                       ^
+    181|       expect(r6?.barred_at?.getTime()).toBe(r5?.barred_at?.getTime());
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |fault3| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected { erased: false, …(2) } to deeply equal { erased: true, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": true,
++   "erased": false,
+    "opener": [
++     "acct_ftOvp2uc7UP96L337BO32HF5",
++     "ask_song",
+      null,
+      null,
+-     null,
+-     null,
++   ],
++   "texts": [
++     "Can I ask a question?",
++     "A message worth keeping with a report",
+    ],
+-   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:250:35
+    248|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+    249|       if (hours === 73 && reason !== "D is suspended") {
+    250|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+       |                                   ^
+    251|       }
+    252|       if (hours === 47) {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |fault3| src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected { erased: false, …(2) } to deeply equal { erased: true, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": true,
++   "erased": false,
+    "opener": [
++     "acct_R7mljQohTNzGTkxDtMdGks_Z",
++     "ask_song",
+      null,
+      null,
+-     null,
+-     null,
++   ],
++   "texts": [
++     "Can I ask a question?",
++     "A message worth keeping with a report",
+    ],
+-   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:250:35
+    248|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+    249|       if (hours === 73 && reason !== "D is suspended") {
+    250|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+       |                                   ^
+    251|       }
+    252|       if (hours === 47) {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |fault3| src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erased": true,
+-   "texts": [],
++   "erased": false,
++   "texts": [
++     "Can I ask a question?",
++     "A message worth keeping with a report",
++   ],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:300:31
+    298|     await chat.ageBy("D deletes while suspended", 2);
+    299|     await round();
+    300|     expect(await chat.rows()).toMatchObject({ erased: true, texts: [] …
+       |                               ^
+    301|     const banned = await pair();
+    302|     await banned.end("D is suspended");
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:270:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |fault5| src/safety/erase/profile-step.test.ts > profile erasure step > keeps a barred account's shell and allows staff to lift it into closed
+AssertionError: expected { …(28) } to match object { status: 'suspended', …(24) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -21,7 +21,7 @@
+    "receive_calls": false,
+    "status": "suspended",
+    "status_reason": "rules",
+    "suspended_until": 2026-12-30T01:26:01.121Z,
+    "terms_version": null,
+-   "used": "reached",
++   "used": "no",
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:106:19
+    104|     expect(await step(id)).toBe(true);
+    105|     const after = await accountRow(id);
+    106|     expect(after).toMatchObject({
+       |                   ^
+    107|       status: before.status, status_reason: before.status_reason, susp…
+    108|       install_hash: before.install_hash, barred_at: before.barred_at, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |fault5| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for profile seen
+AssertionError: expected { used: false, recent: +0 } to deeply equal { used: true, recent: 1 }
+
+- Expected
++ Received
+
+  {
+-   "recent": 1,
+-   "used": true,
++   "recent": 0,
++   "used": false,
+  }
+
+ ❯ src/safety/erase/profile-step.test.ts:149:48
+    147|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    148|     expect(await step(id)).toBe(true);
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+       |                                                ^
+    150|     expect((await accountRow(id)).used).toBe(saved);
+    151|     if (activity === "report") {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |fault5| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for sent held request
+ FAIL  |fault5| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for accepted incoming
+AssertionError: expected 'no' to be 'reached' // Object.is equality
+
+Expected: "reached"
+Received: "no"
+
+ ❯ src/safety/erase/profile-step.test.ts:150:41
+    148|     expect(await step(id)).toBe(true);
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    150|     expect((await accountRow(id)).used).toBe(saved);
+       |                                         ^
+    151|     if (activity === "report") {
+    152|       await query("DELETE FROM reports WHERE reporter = $1", [id]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |fault5| src/safety/erase/profile-step.test.ts > profile erasure step > keeps the registration answer and recent count for declined while barred
+AssertionError: expected 'no' to be 'answered' // Object.is equality
+
+Expected: "answered"
+Received: "no"
+
+ ❯ src/safety/erase/profile-step.test.ts:150:41
+    148|     expect(await step(id)).toBe(true);
+    149|     expect(await accountUsage(suite.pool, id)).toEqual(answer);
+    150|     expect((await accountRow(id)).used).toBe(saved);
+       |                                         ^
+    151|     if (activity === "report") {
+    152|       await query("DELETE FROM reports WHERE reporter = $1", [id]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  9 failed | 34 passed (43)
+   Start at  20:25:58
+   Duration  25.92s (tests 94%, transform 4%, import 2%)
+

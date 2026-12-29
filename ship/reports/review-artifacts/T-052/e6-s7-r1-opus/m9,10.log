@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend
+
+ ❯ |fault9| src/safety/erase/s7-model.test.ts (3 tests | 1 failed | 2 skipped) 19944ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 19943ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault9| src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=53 last=[h39.1 C asks F accept; h39.1 J asks D decline; h39.1 C switches consent; h39.1 staff lift L; h39.1 C switches consent; h39.1 C switches consent; h39.1 C switches consent; h54.1 clock 15; h73.1 clock 19; h76.1 clock 3] still there after its end: pair_notice fshp_1-2u5s0o8z7-EE5TUtbOm63O: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ must src/safety/erase/test-s7-model.ts:182:79
+    180|     const either: string[] = [];
+    181|     const must = (late: boolean, may: boolean, what: string) => {
+    182|       if (strict) expect(late, `${say()} still there after its end: ${…
+       |                                                                               ^
+    183|       if (may) either.push(what);
+    184|     };
+ ❯ Model.due src/safety/erase/test-s7-model.ts:194:11
+ ❯ round src/safety/erase/test-s7-world.ts:136:18
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:146:7
+ ❯ src/safety/erase/s7-model.test.ts:122:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  20:02:34
+   Duration  37.22s (tests 97%, transform 2%, import 1%)
+
