@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a active person, until null, why null 65ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until 2027-01-02T03:04:05.000Z, why review 9ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why adults_only 8ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why harassment 7ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why null 7ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says for a server with nothing to do exactly these lines 82ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why null 6ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > answers 401 without a sign-in and to a closed account, also one closed while it was asking 10ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > limits how often it is asked, each account for itself 56ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 2020-01-01T00:00:00.000Z, the edge of what is stored 5ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 9999-12-31T23:59:59.999Z, the edge of what is stored 5ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241) 1ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status 83ms
+ ✓ src/talk/readme.test.ts > names the legal and age work, and last the user's own yes, before practice calls go on (D-276) 1ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 623ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup 139ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning 134ms
+ ✓ src/talk/readme.test.ts > the SQL of the README (requires compose) > switches the kind on and off, bars a person also over an old bar, lifts it, and counts running calls 9ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook 122ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live 124ms
+ ✓ src/settings-list.test.ts > the README's list of settings > names every setting the server reads, once, and no other 2ms
+ ✓ src/settings-list.test.ts > the README's list of settings > gives the defaults that development has 6ms
+ ✓ src/settings-list.test.ts > the README's list of settings > knows every word the start can say, and no other 1ms
+ ✓ src/settings-list.test.ts > the README's list of settings > has a block for the first outside test that starts with no missing setting and no warning 3ms
+ ✓ src/settings-list.test.ts > the README's list of settings > refuses a placeholder where a secret or a key goes, however long it is 31ms
+ ✓ src/settings-list.test.ts > the README's list of settings > accepts good secrets that contain angle brackets 5ms
+ ✓ src/settings-list.test.ts > the README's list of settings > warns of a tester's app that can never be too old, and of calls without the webhook 4ms
+ ✓ src/settings-list.test.ts > the README's list of settings > prints a full commit id and nothing else that is in the variable 0ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet 129ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead 109ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind 67ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a chat late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 190ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 139ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 181ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 163ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 204ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late 151ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a accepted call that young room work holds in late=1 85ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a declined call that young room work holds in late=0 77ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many 78ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is 98ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 156ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing 79ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing 106ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes up no more than 500 requests 2598ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3125ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3147ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads with JIT off 65ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time 582ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time 549ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads 460ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in erase_failed alone when its connection is cut as it reads 546ms
+
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  19:52:49
+   Duration  16.18s (tests 91%, transform 5%, import 4%)
+

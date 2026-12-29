@@ -1,0 +1,130 @@
+{
+  "slices": [
+    {
+      "slice": "S6b2a2",
+      "head": "7f1b906194012d1873944ff05f37270638202ff1",
+      "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3",
+      "verdict": "PASS",
+      "summary": "30/30 on the lower head. Both deltas touch only the guide and report.test.ts. Marked probes ran on the upper head with identical report and test code. No open gating finding.",
+      "findings": [
+        {
+          "id": "F-T-052-2070",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "The limit counts candidates in each queue",
+          "evidence": "[ordinary mistake] One default all tick in 602 ms took one pair with 1051 messages, 726 calls and 3 consent rows, leaving none of these. loop.ts and all-queues.ts list up to 500 candidates per kind. queue.ts can repeat batches and guarantees first steps in all even if the budget has elapsed. The 10 s work budget begins after line and trouble checks. The 60 s interval skips overlap. No per-turn row ceiling or hard stop remains in the corrected sentence.",
+          "test": "probe.sh, measure.ts, probes.log:365-407, a.log, b.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2060",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "Same candidate limit as 2070",
+          "evidence": "[missing context] The paired batch measurement exceeds 500 for messages and calls in one turn. The stated 500 messages per transaction is a separate limit in chat-step.ts.",
+          "test": "measure.ts, probes.log:365-407",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2042",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 406,
+          "title": "Fixture and limits share one database sample",
+          "evidence": "[ordinary mistake] The same hour seeds both rows and the SQL comparison. After is one second later. A first 2300 ms pause before or after seeding or before locking retried successfully. A late look kept an early start. Forcing all three starts late failed explicitly after 15.1 seconds, as a bounded test must when no early run was obtained.",
+          "test": "probes.mjs preSeed, postSeed, preLock, preLook, allLate and probes.log",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2071",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 431,
+          "title": "Inconsistent counts are checked before retry",
+          "evidence": "[ordinary mistake] The actual blocked query_start matched statement_timestamp() to microseconds in both instrumented reports. A moving message count failed [0,1,0,0] on a delayed look. A missing late consent failed [1,1,0,1] before retry. Both old and new tests assert before and after, neither sampled between staggered hours. A chat threshold delayed 1.6 s escaped the old test but failed the new one. See 2130 and 2131 for separate limitations.",
+          "test": "probes.mjs movingMessages, missingLateConsent, delayedChat, oldDelayedChat and probes.log:599-659,766,1016-1035,1094-1137",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2130",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 431,
+          "title": "A valid check exactly at the cutoff fails equality",
+          "evidence": "[ordinary mistake] Freezing the first check's SQL time at the seeded instant with the actual predicates gave [0,1,1,1]. ended.ts:67 uses strict < for chats, request-step.ts:12 and all-queues.ts use <= for the others. Equality takes the non-early branch and fails before retry. Compare the full vector to the expected result for before, equal or after using PostgreSQL precision.",
+          "test": "probe.sh, probes.mjs exact, probes.log:306-356,429",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2131",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts",
+          "line": 432,
+          "title": "A uniformly wrong late run can still pass",
+          "evidence": "[ordinary mistake] A first check started after the cutoff but all four late counts were forced to zero. The Set had size one and retry passed. This meets the requested agreement check but misses a common error. Assert the expected vector on every attempt before retry.",
+          "test": "probe.sh, probes.mjs equalWrong, probes.log:152-231",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2133",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 484,
+          "title": "The old go-on warning still says within minutes",
+          "evidence": "[ordinary mistake] The same phrase exists at the whole-slice base and on the upper head at 506. No completion time follows from a candidate cap, a busy tick or retries. Say erasure can begin within minutes. This is separate from the corrected turn sentence.",
+          "test": "compare.sh, loop.ts, queue.ts",
+          "decision": null
+        }
+      ]
+    },
+    {
+      "slice": "S6b2b",
+      "head": "30e92209deaf946618467f1f2de5459d41da76e3",
+      "base": "7f1b906194012d1873944ff05f37270638202ff1",
+      "verdict": "PASS",
+      "summary": "52/52 in report and the three guide readers. Typecheck passed. npm run lint failed only on nine git-ignored mobile data files confirmed by verify-clean.sh. The second turn description at line 506 also matches the measured tick. Restore cases simulated by setting the line offline. No open gating finding.",
+      "findings": [
+        {
+          "id": "F-T-052-2072",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 448,
+          "title": "Young and moved backups now get the right description",
+          "evidence": "[ordinary mistake] With a normal 48 h line at backup, 12 h gave ordinary counts. At 30 h and 5 days the old line produced clock_ahead and after_go_on, then ordinary counts after go-on --yes. The new otherwise clause overreaches in a different clock state, see 2132.",
+          "test": "probe.sh, measure.ts, probes.log:411-526",
+          "decision": null
+        },
+        {
+          "id": "F-T-052-2132",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 448,
+          "title": "Restore step 3 promises counts when the clock is behind",
+          "evidence": "[ordinary mistake] With line one hour ahead of the database clock, check gave waiting_for_clock=true and would_move_hours=0.0. The line is not old. Dry-run exited 1 with only status=erase_waits_for_clock reason=clock_behind now=nothing. State this exception and limit ordinary counts to a valid line with no wait at dry-run time.",
+          "test": "probe.sh, measure.ts, probes.log:528-536",
+          "decision": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/safety/erase/report.test.ts
+LOADED check-pause-after-seeding
+
+stdout | src/safety/erase/report.test.ts
+LOADED check-pause-before-lock
+
+ ✓ |check-pause-after-seeding| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 8157ms
+ ✓ |check-pause-before-lock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 8157ms
+stdout | src/safety/erase/report.test.ts
+LOADED check-pause-before-look
+
+stdout | src/safety/erase/report.test.ts
+LOADED check-pause-before-seeding
+
+ ✓ |check-pause-before-look| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3119ms
+stdout | src/safety/erase/report.test.ts
+LOADED check-pause-before-start
+
+ ✓ |check-pause-before-seeding| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 8176ms
+stdout | src/safety/erase/report.test.ts
+LOADED dry-pause-after-seeding
+
+ ✓ |check-pause-before-start| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 8129ms
+stdout | src/safety/erase/report.test.ts
+LOADED dry-pause-before-lock
+
+ ✓ |dry-pause-after-seeding| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8209ms
+stdout | src/safety/erase/report.test.ts
+LOADED dry-pause-before-look
+
+ ✓ |dry-pause-before-lock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8155ms
+ ✓ |dry-pause-before-look| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3104ms
+stdout | src/safety/erase/report.test.ts
+LOADED dry-pause-before-seeding
+
+stdout | src/safety/erase/report.test.ts
+LOADED dry-pause-before-start
+
+ ✓ |dry-pause-before-seeding| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8207ms
+ ✓ |dry-pause-before-start| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8175ms
+stdout | src/safety/erase/report.test.ts
+LOADED fault-2071-calls-by-clock-late-look
+
+stdout | src/safety/erase/report.test.ts
+LOADED fault-calls-by-clock-late-start
+
+ × |fault-2071-calls-by-clock-late-look| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3110ms
+   → one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+stdout | src/safety/erase/report.test.ts
+LOADED fault-check-all-by-clock
+
+ × |fault-check-all-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3103ms
+   → expected [ '1', '1', '1', '1' ] to deeply equal [ '0', '0', '0', '0' ]
+ × |fault-calls-by-clock-late-start| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 8124ms
+   → one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+stdout | src/safety/erase/report.test.ts
+LOADED fault-check-calls-in-second-statement
+
+stdout | src/safety/erase/report.test.ts
+LOADED fault-check-consents-by-clock
+
+ × |fault-check-calls-in-second-statement| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3139ms
+   → one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+ × |fault-check-consents-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3105ms
+   → one report, two times: 0,0,1,0: expected 2 to be 1 // Object.is equality
+stdout | src/safety/erase/report.test.ts
+LOADED fault-check-requests-by-clock
+
+stdout | src/safety/erase/report.test.ts
+LOADED gap-dry-requests-by-clock
+
+ × |fault-check-requests-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3072ms
+   → one report, two times: 0,1,0,0: expected 2 to be 1 // Object.is equality
+stdout | src/safety/erase/report.test.ts
+LOADED three-late-starts
+
+ ✓ |gap-dry-requests-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3102ms
+ × |three-late-starts| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 15223ms
+   → the report never began to wait before its hour
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |three-late-starts| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+Error: the report never began to wait before its hour
+ ❯ acrossTheHour src/safety/erase/report.test.ts:435:11
+    435|   }
+    436|
+    437|   // F-T-052-1924: a pair and a request come to their late hour while …
+       |      ^
+    438|   it("judges every count of one report at one time", async () => {
+    439|     await seed("edge", 1, 1);
+ ❯ src/safety/erase/report.test.ts:464:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  |fault-2071-calls-by-clock-late-look| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ acrossTheHour src/safety/erase/report.test.ts:432:68
+    432|       if (early) return seen;
+    433|     }
+    434|     throw new Error("the report never began to wait before its hour");
+       |                                ^
+    435|   }
+    436|
+ ❯ src/safety/erase/report.test.ts:464:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  |fault-calls-by-clock-late-start| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time
+AssertionError: one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ acrossTheHour src/safety/erase/report.test.ts:432:68
+    432|       if (early) return seen;
+    433|     }
+    434|     throw new Error("the report never began to wait before its hour");
+       |                                ^
+    435|   }
+    436|
+ ❯ src/safety/erase/report.test.ts:464:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  |fault-check-requests-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: one report, two times: 0,1,0,0: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ acrossTheHour src/safety/erase/report.test.ts:431:68
+    429|       }
+    430|       const seen = counts(await running);
+    431|       expect(new Set(seen).size, `one report, two times: ${seen}`).toB…
+       |                                                                    ^
+    432|       if (early) return seen;
+    433|     }
+ ❯ src/safety/erase/report.test.ts:445:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  |fault-check-consents-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: one report, two times: 0,0,1,0: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ acrossTheHour src/safety/erase/report.test.ts:431:68
+    429|       }
+    430|       const seen = counts(await running);
+    431|       expect(new Set(seen).size, `one report, two times: ${seen}`).toB…
+       |                                                                    ^
+    432|       if (early) return seen;
+    433|     }
+ ❯ src/safety/erase/report.test.ts:445:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  |fault-check-all-by-clock| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: expected [ '1', '1', '1', '1' ] to deeply equal [ '0', '0', '0', '0' ]
+
+- Expected
++ Received
+
+  [
+-   "0",
+-   "0",
+-   "0",
+-   "0",
++   "1",
++   "1",
++   "1",
++   "1",
+  ]
+
+ ❯ src/safety/erase/report.test.ts:449:20
+    447|       await sql("UPDATE friend_requests SET expires_at = $1::timestamp…
+    448|     }, () => { texts.length = 0; return erase("check", {}, pool); }, l…
+    449|     expect(across).toEqual(["0", "0", "0", "0"]);
+       |                    ^
+    450|     expect(late(await erase("check"))).toEqual(["1", "1", "1", "1"]); …
+    451|     // F-T-052-2000: nor now(), which is the start of the transaction …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  |fault-check-calls-in-second-statement| src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time
+AssertionError: one report, two times: 0,0,0,1: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ acrossTheHour src/safety/erase/report.test.ts:431:68
+    429|       }
+    430|       const seen = counts(await running);
+    431|       expect(new Set(seen).size, `one report, two times: ${seen}`).toB…
+       |                                                                    ^
+    432|       if (early) return seen;
+    433|     }
+ ❯ src/safety/erase/report.test.ts:445:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  7 failed | 11 passed (18)
+      Tests  7 failed | 11 passed | 522 skipped (540)
+   Start at  19:55:49
+   Duration  77.31s (tests 91%, transform 5%, import 3%)
+

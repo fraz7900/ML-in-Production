@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says for a server with nothing to do exactly these lines 74ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run what the loop in the mode all then erases, kind by kind, and changes nothing 607ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: cleanup, a young room cleanup 120ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: provision, a young room provisioning 118ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: inbox, a young pending webhook 119ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: live, a call that is still live 122ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: what the line has not passed yet 185ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock ahead 121ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > says in dry-run what a turn then erases: the clock behind 73ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a chat late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 188ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds an account late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 120ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a friend request late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 189ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a consent late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 164ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > finds a call late from the hour of the log word on, and exits 1 for it by mode (off, chats, all) 190ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a call as waiting for a room once a room has held it an hour, and never as late 128ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a accepted call that young room work holds in late=1 70ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts a declined call that young room work holds in late=0 75ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > names the day on which each deleted account is due to be finished, with how many 83ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts each kind from its own rows, and says how old the oldest of each is 113ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run to where the next turn puts the line, and says if the loop waits for the clock 187ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads check in one snapshot that can write nothing 66ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads dry-run in one snapshot that can write nothing 83ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts in dry-run all that is due, though one turn takes up no more than 500 requests 2555ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > judges every count of one report at one time 3115ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > counts all of dry-run at one time 3158ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > reads with JIT off 93ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in a fixed word when it cannot be read in its time 576ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in a fixed word when it cannot be read in its time 592ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends check in erase_failed alone when its connection is cut as it reads 722ms
+ ✓ src/safety/erase/report.test.ts > erase check and dry-run (T-052 S6b2a) > ends dry-run in erase_failed alone when its connection is cut as it reads 452ms
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  19:52:33
+   Duration  16.13s (tests 94%, transform 3%, import 3%)
+

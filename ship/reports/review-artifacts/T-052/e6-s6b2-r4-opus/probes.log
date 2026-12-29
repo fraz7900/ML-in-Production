@@ -1,0 +1,54 @@
+
+== one_pair
+due_chats=1 due_messages=1200
+line=2026-12-27T00:53:59.159Z counted_to=2026-12-27T00:54:59.234Z waiting_for_clock=false
+erasing=off
+kind=requests rows=0
+kind=consents pairs=1 rows=1104
+kind=calls calls=700 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+one turn: { ms: 723, words: [ 'erase_late' ] } left: messages 0 calls 0 consent_ops 0
+
+== many_pairs
+mode chats, 1200 pairs of 2 messages, one turn: { ms: 10010, words: [ 'erase_late' ] } pairs done 333 messages gone 666
+
+== many_all
+mode all, 700 pairs and 700 requests, one turn: { ms: 10009, words: [ 'erase_late' ] } chats done 80 requests gone 106
+
+== locked_table
+a table that somebody locks for the whole turn: { ms: 24335, words: [ 'erase_late', 'erase_failed' ] }
+
+== restore
+
+-- backup of 12 hours
+check 1: clock=2026-12-29T00:55:46.387Z line=2026-12-26T12:55:46.383Z would_move_hours=12.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=100.0
+dry-run 0: due_chats=1 due_messages=1 | line=2026-12-26T12:55:46.383Z counted_to=2026-12-27T00:55:46.411Z waiting_for_clock=false | erasing=off | kind=requests rows=0 (9 lines)
+
+-- backup of 30 hours
+check 1: clock=2026-12-29T00:55:46.451Z line=2026-12-25T18:55:46.448Z would_move_hours=30.0 due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=100.0
+dry-run 1: status=erase_waits_for_clock reason=clock_ahead now=nothing | after_go_on: | due_chats=1 due_messages=1 | line=2026-12-25T18:55:46.448Z counted_to=2026-12-27T00:55:46.468Z waiting_for_clock=true (11 lines)
+
+-- backup of 5 days
+check 1: clock=2026-12-29T00:55:46.498Z line=2026-12-22T00:55:46.494Z would_move_hours=120.0 due=0 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=100.0
+dry-run 1: status=erase_waits_for_clock reason=clock_ahead now=nothing | after_go_on: | due_chats=1 due_messages=1 | line=2026-12-22T00:55:46.494Z counted_to=2026-12-27T00:55:46.515Z waiting_for_clock=true (11 lines)
+
+-- the same, after go-on --yes
+check 1: clock=2026-12-29T00:55:46.547Z line=2026-12-27T00:55:46.544Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=100.0
+dry-run 0: due_chats=1 due_messages=1 | line=2026-12-27T00:55:46.544Z counted_to=2026-12-27T00:55:46.564Z waiting_for_clock=false | erasing=off | kind=requests rows=0 (9 lines)
+
+-- a clock 36 hours behind the one that wrote the line
+check 1: clock=2026-12-29T00:55:46.594Z line=2026-12-28T12:55:46.591Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=100.0
+dry-run 1: status=erase_waits_for_clock reason=clock_behind now=nothing (1 lines)
+go-on --yes then: {"code":1,"lines":["status=erase_waits_for_clock reason=clock_behind before=2026-12-28T12:55:46.591Z after=2026-12-28T12:55:46.591Z would_move_hours=0.0"]}
+
+== edge
+check 09.999999Z 0,0,0,0
+check 10.000000Z 0,1,1,1
+check 10.000001Z 1,1,1,1
+dry-run 09.999999Z due_chats=0 due_messages=0 | kind=consents pairs=0 rows=0 | kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+dry-run 10.000000Z due_chats=0 due_messages=0 | kind=consents pairs=0 rows=0 | kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+dry-run 10.000001Z due_chats=1 due_messages=1 | kind=consents pairs=1 rows=3 | kind=calls calls=1 participants=0 held=0 waiting_for_room=0
+check query_start 2026-12-29T00:55:47.300Z judged at 2026-12-29T00:55:47.300Z same: true
+dry-run query_start 2026-12-29T00:55:48.336Z judged at 2026-12-29T00:55:48.336Z same: true

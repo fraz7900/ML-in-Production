@@ -1,0 +1,40 @@
+{"slices": [
+  {"slice": "S6b2a2", "head": "7f1b906194012d1873944ff05f37270638202ff1", "base": "45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3", "verdict": "PASS",
+   "summary": "Delta from c81e1dad3 (guide and report.test.ts only). 2070/2060, 2042 and 2071 are repaired. report.test.ts 30 of 30 at this head. Ten pauses without a fault stayed green, six seeded faults went red. Two new MINOR remarks on the test.",
+   "findings": [
+    {"id": "F-T-052-2070", "severity": "MAJOR", "class": "new", "status": "fixed", "file": "projects/yaarian/services/backend/README.md", "line": 506,
+     "title": "The sentence about what a turn takes up is true now",
+     "evidence": "[missing context] Real loop, clock and pauses: one pair with 1200 messages, 700 calls and 1100 consent operations was gone after ONE turn of 723 ms, which is what 'each pair with all its messages, consents and calls as far as the time goes' says. 1200 pairs of 2 messages (mode chats): 333 pairs in 10.0 s. 700 pairs and 700 requests (mode all): 80 chats and 106 requests in 10.0 s, so 'about ten seconds' and 'can take several turns' hold. The limit of 500 is by reading of loop.ts and all-queues.ts; my turns ended by time before it. No number of rows and no fixed end is promised any more. Limit of the words: with a table locked by somebody for the whole turn it lasted 24.3 s; 'about' and 'unless the one before is still running' allow for it.",
+     "test": "data/t052-s6r4-o/probes.mjs, probes.log", "decision": "D-606"},
+    {"id": "F-T-052-2060", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/services/backend/README.md", "line": 506,
+     "title": "Same as 2070", "evidence": "[missing context] See F-T-052-2070.", "test": "data/t052-s6r4-o/probes.mjs", "decision": "D-606"},
+    {"id": "F-T-052-2042", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts", "line": 402,
+     "title": "One time from the database for the rows and the limits",
+     "evidence": "[ordinary mistake] A pause of 2.3 s in the first try before the seeding, after it, before the lock, before the start and before the look: all ten runs (both tests) green. Three late starts in a row end in 'the report never began to wait before its hour', so red in its own words and never a false green.",
+     "test": "data/t052-s6r4-o/faults.config.mjs, faults.log", "decision": "D-606"},
+    {"id": "F-T-052-2071", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts", "line": 431,
+     "title": "Every run's counts have to agree",
+     "evidence": "[ordinary mistake] The old case (calls of dry-run by clock_timestamp, observer 2.3 s late) is red now: 'one report, two times: 0,0,0,1'. Also red: the same with a late start, requests alone, consents alone, all four by the moving clock, and the calls of check in a second statement. query_start equals the time the report says it judged by, to the millisecond, for both commands. Nothing is held less by the common hour: a clock read after the wait gives 1 for each count as before, and two more counts are compared.",
+     "test": "data/t052-s6r4-o/faults.config.mjs, probes.mjs (edge)", "decision": "D-606"},
+    {"id": "F-T-052-2121", "severity": "MINOR", "class": "new", "status": "open", "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts", "line": 431,
+     "title": "A correct check that begins exactly on the hour fails the agreement",
+     "evidence": "[ordinary mistake] lateChatSql asks '<', the requests, consents and calls ask '<='. With the statement's time put exactly on the hour, check says late=0,1,1,1; one microsecond before 0,0,0,0 and one after 1,1,1,1. The hour is a whole millisecond, so a run hits it only in one microsecond, and only after a start about two seconds late: no practical risk. dry-run agrees in all three cases. Leave it, or give the chats '<=' when product code is next touched there.",
+     "test": "data/t052-s6r4-o/probes.mjs (edge)", "decision": ""},
+    {"id": "F-T-052-2122", "severity": "MINOR", "class": "new", "status": "open", "file": "projects/yaarian/services/backend/src/safety/erase/report.test.ts", "line": 459,
+     "title": "The one-time test of dry-run does not compare the requests",
+     "evidence": "[ordinary mistake] The test compares chats, messages, consent pairs and calls. With only the requests of dry-run counted by clock_timestamp() 'counts all of dry-run at one time' stays green, and the look at the statement's text for a moving clock is made for check only. It was so before this delta too. Fix: let a request come to its 48 hours with the pair and add requests.rows to counts, or look at the text in dry-run as well.",
+     "test": "data/t052-s6r4-o/faults.config.mjs, project gap-dry-requests-by-clock", "decision": ""}
+   ]},
+  {"slice": "S6b2b", "head": "30e92209deaf946618467f1f2de5459d41da76e3", "base": "7f1b906194012d1873944ff05f37270638202ff1", "verdict": "PASS",
+   "summary": "Delta from fc9b9c7d4. The guide's sentence of 2070 stands here too, and 2072 is repaired for old, young and moved lines. One new MINOR: 'otherwise' also covers a clock that is behind the line, where no counts come. report.test.ts and the three tests that read the guide 52 of 52, typecheck and lint exit 0.",
+   "findings": [
+    {"id": "F-T-052-2072", "severity": "MINOR", "class": "new", "status": "fixed", "file": "projects/yaarian/services/backend/README.md", "line": 448,
+     "title": "Step 3 says when clock_ahead comes",
+     "evidence": "[ordinary mistake] Run with the line where a backup leaves it: 12 hours gives waiting_for_clock=false and the ordinary counts, exit 0; 30 hours and 5 days give waiting_for_clock=true, clock_ahead and the counts below after_go_on:, exit 1; after go-on --yes the ordinary counts. All as the sentence says. The clock behind the line is F-T-052-2120.",
+     "test": "data/t052-s6r4-o/probes.mjs (restore)", "decision": "D-606"},
+    {"id": "F-T-052-2120", "severity": "MINOR", "class": "new", "status": "open", "file": "projects/yaarian/services/backend/README.md", "line": 448,
+     "title": "'Otherwise it gives the ordinary counts' is not true for a clock behind the line",
+     "evidence": "[ordinary mistake] With the line 12 hours old, as when the machine's clock is 36 hours behind, check says waiting_for_clock=true would_move_hours=0.0, and dry-run says only 'status=erase_waits_for_clock reason=clock_behind now=nothing', without counts, exit 1. The new 'otherwise' promises ordinary counts there. MINOR: the command itself says what is wrong, line 506 of the guide describes the case rightly, step 2 says to compare the clocks, and go-on --yes refuses; nothing is erased. Proposed words: '...; if the clock is behind the line it says reason=clock_behind and gives no counts: put the clock right first; otherwise, as with a younger backup, it gives the ordinary counts.'",
+     "test": "data/t052-s6r4-o/probes.mjs (restore)", "decision": ""}
+   ]}
+]}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "base": "7f1b906194012d1873944ff05f37270638202ff1",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "cfd32063-7190-4290-9ea3-2c0f920614ed"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-29T00:58:22.420985+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2072",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 448,
+      "title": "Step 3 says when clock_ahead comes",
+      "evidence": "[ordinary mistake] Run with the line where a backup leaves it: 12 hours gives waiting_for_clock=false and the ordinary counts, exit 0; 30 hours and 5 days give waiting_for_clock=true, clock_ahead and the counts below after_go_on:, exit 1; after go-on --yes the ordinary counts. All as the sentence says. The clock behind the line is F-T-052-2120.",
+      "test": "data/t052-s6r4-o/probes.mjs (restore)",
+      "decision": "D-606"
+    },
+    {
+      "id": "F-T-052-2120",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 448,
+      "title": "'Otherwise it gives the ordinary counts' is not true for a clock behind the line",
+      "evidence": "[ordinary mistake] With the line 12 hours old, as when the machine's clock is 36 hours behind, check says waiting_for_clock=true would_move_hours=0.0, and dry-run says only 'status=erase_waits_for_clock reason=clock_behind now=nothing', without counts, exit 1. The new 'otherwise' promises ordinary counts there. MINOR: the command itself says what is wrong, line 506 of the guide describes the case rightly, step 2 says to compare the clocks, and go-on --yes refuses; nothing is erased. Proposed words: '...; if the clock is behind the line it says reason=clock_behind and gives no counts: put the clock right first; otherwise, as with a younger backup, it gives the ordinary counts.'",
+      "test": "data/t052-s6r4-o/probes.mjs (restore)",
+      "decision": ""
+    }
+  ]
+}

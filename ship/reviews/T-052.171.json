@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "30e92209deaf946618467f1f2de5459d41da76e3",
+  "base": "7f1b906194012d1873944ff05f37270638202ff1",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bc72d0f7-77e2-427b-8e5c-54893d2b73a9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/call-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/consent-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop-all.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts",
+    "projects/yaarian/services/backend/src/safety/erase/profile-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/request-step.ts"
+  ],
+  "written_at": "2026-12-29T01:05:42.928316+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2072",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 448,
+      "title": "Young and moved backups now get the right description",
+      "evidence": "[ordinary mistake] With a normal 48 h line at backup, 12 h gave ordinary counts. At 30 h and 5 days the old line produced clock_ahead and after_go_on, then ordinary counts after go-on --yes. The new otherwise clause overreaches in a different clock state, see 2132.",
+      "test": "probe.sh, measure.ts, probes.log:411-526",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-2132",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 448,
+      "title": "Restore step 3 promises counts when the clock is behind",
+      "evidence": "[ordinary mistake] With line one hour ahead of the database clock, check gave waiting_for_clock=true and would_move_hours=0.0. The line is not old. Dry-run exited 1 with only status=erase_waits_for_clock reason=clock_behind now=nothing. State this exception and limit ordinary counts to a valid line with no wait at dry-run time.",
+      "test": "probe.sh, measure.ts, probes.log:528-536",
+      "decision": null
+    }
+  ]
+}

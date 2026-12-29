@@ -7769,3 +7769,11 @@ Note (orchestrator, 2026-12-28, after 19:20): T-052 S7 at the top d61365fb717f7b
 - Other tests of the repository did notice several of the missed faults (2103, 2104, 2105, 2106, 2107); for 2101, 2108 and 2109 the reviewer found none.
 - Ordinary fix pass 1 follows when the Opus review is in (brief data/s7-fix1-brief.md). The mode that erases everything stays switched on nowhere until S7 is green and merged.
 - Evidence: ship/reports/review-artifacts/T-052/e6-s7-r1-astra/.
+
+### T-052 E6, S6b2a2 and S6b2b finished (2026-12-28, logged after 19:59 EST)
+
+- After the last text correction (D-606): S6b2a2 = 7f1b906194012d1873944ff05f37270638202ff1, S6b2b = 30e92209deaf946618467f1f2de5459d41da76e3. No product code changed in it.
+- Opus PASS = T-052.168 and T-052.169, Astra PASS = T-052.170 and T-052.171, both on the difference. My full run at the upper head: 4,043 passed, 10 skipped, typecheck and lint ok. (The run before it counted 4 tests more because files of S7 were lying in its copy; no test was lost.)
+- MINOR for a later slice that touches the guide or this test: F-T-052-2120 = 2132 (step 3 of the restore: a clock behind the line gives no counts), 2121 = 2130 (the test at the exact cutoff), 2122, 2131, 2133 (older: "within minutes" at `go-on`), and 2061.
+- Both parts wait for GitHub's checks with the twelve others. GitHub starts no checks at the moment, an account matter, the user's.
+- Evidence: ship/reports/review-artifacts/T-052/e6-s6b2-r4-opus/ and e6-s6b2-r4-astra/.
