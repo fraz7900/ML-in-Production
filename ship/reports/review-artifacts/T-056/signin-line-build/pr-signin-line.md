@@ -1,6 +1,8 @@
 fix(yaarian): one waiting line in front of the sign-in, keys seen before go first (T-056, D-614, D-616)
 
-Branch `agent/T-056-signin-line`, head `f078256271de`, on `agent/T-056-signin-end`.
+Branch `agent/T-056-signin-line`, head `651702f5a89f`, on `agent/T-056-signin-end`.
+
+**After round 2** (D-626): a waiter's end is taken from one reading of the clock; tests added for F-T-056-800, 801 and the number 8. Still open for the measurement on the real server (F-T-056-802): several known people with many requests each can delay or shut out newcomers.
 
 **Fix pass 1** (F-T-056-730, 740, 741, 742): after 8 places in a row to the front the next goes to someone waiting at the back; an overdue waiter is refused at the handover; a refusal at the second look ends the priority; an answer older than a refusal does not restore it. With one person holding 16 to 100 requests in the air, every newcomer was served (in 32 to 472 ms). One flood window after the fix: 0 of 299 refused for the known person at 3,000 a second. The figures in the flood table below are from before the fix.
 
@@ -26,7 +28,7 @@ As the memo expected for a known person. **The line does not help a key the serv
 ## Test plan
 - [x] The new tests are red against a pass-through line
 - [x] Planted faults each turn a named test red
-- [x] typecheck, lint, named test groups (403 tests), the two new test files 20 times in a row
+- [x] typecheck, lint, named test groups (408 tests), `sign-in-line.test.ts` 20 times in a row
 - [ ] Two fresh reviews (critical path `auth/**`) and the orchestrator's full run
 - [x] Flood cells with and without the line
 - [ ] The same on the real server

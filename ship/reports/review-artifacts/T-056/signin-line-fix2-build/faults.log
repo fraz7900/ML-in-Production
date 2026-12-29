@@ -1,0 +1,220 @@
+
+## 740: the clock is read twice (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 5ms
+      Tests  1 failed | 41 passed (42)
+
+## 800: the handover ignores the own deadline (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses at the handover by the request's own deadline, with the word its timer would use 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > lets nobody wait longer than a second, or than its own deadline 2ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > gives the line the deadline of the request 6021ms
+      Tests  4 failed | 38 passed (42)
+
+## 800: the handover always says the pool word (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses at the handover by the request's own deadline, with the word its timer would use 1ms
+      Tests  2 failed | 40 passed (42)
+
+## 800: an overdue waiter counts as a turn (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not count an overdue waiter in front as one of the turns 1ms
+      Tests  2 failed | 40 passed (42)
+
+## 800: a refusal marks only the first running lookup (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > outdates every running lookup of a refused key 4ms
+      Tests  1 failed | 41 passed (42)
+
+## 801: not forgotten at closed (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 42ms
+      Tests  1 failed | 41 passed (42)
+
+## 801: not forgotten at banned (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 61ms
+      Tests  1 failed | 41 passed (42)
+
+## 801: forgotten when the second look cannot read (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 57ms
+      Tests  1 failed | 41 passed (42)
+
+## number: 7 in front (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th 4ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 1ms
+      Tests  3 failed | 39 passed (42)
+
+## number: 9 in front (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 4ms
+      Tests  1 failed | 41 passed (42)
+
+## 730: the back never served in between (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not let one known key that keeps asking shut out a newcomer 13ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back the next place after its turns in front, and counts them again each time 3ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 1ms
+      Tests  3 failed | 39 passed (42)
+
+## 730: the back served first every time (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > asks a key it has seen before the others, each side in the order of arrival 6ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > sends a seen key to the back when the front is full 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back the next place after its turns in front, and counts them again each time 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > starts the count of places in front again once nobody waits at the back 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not count an overdue waiter in front as one of the turns 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from an answer that was on its way when the key was refused 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > forgets the least recently used key when it holds as many as it may 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > answers a person the server has seen before the strangers who came first 140ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 26ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 29ms
+      Tests  15 failed | 27 passed (42)
+
+## 730: count not started again after a place to the back (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back the next place after its turns in front, and counts them again each time 5ms
+      Tests  1 failed | 41 passed (42)
+
+## 730: count not started again when nobody waits at the back (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > starts the count of places in front again once nobody waits at the back 4ms
+      Tests  1 failed | 41 passed (42)
+
+## 740: an overdue waiter is served (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses a waiter whose time is over when a place comes free, and gives the place to the next 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses at the handover by the request's own deadline, with the word its timer would use 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not count an overdue waiter in front as one of the turns 1ms
+      Tests  4 failed | 38 passed (42)
+
+## 740: the place is lost when all waiters are overdue (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses a waiter whose time is over when a place comes free, and gives the place to the next 1010ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > refuses at the handover by the request's own deadline, with the word its timer would use 6ms
+      Tests  2 failed | 40 passed (42)
+
+## 741: the second look does not forget (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 38ms
+      Tests  1 failed | 41 passed (42)
+
+## 741: the second look forgets on 503 too (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 27ms
+      Tests  1 failed | 41 passed (42)
+
+## 742: an older answer brings priority back (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > outdates every running lookup of a refused key 4ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from an answer that was on its way when the key was refused 1ms
+      Tests  2 failed | 40 passed (42)
+
+## 742: a refusal of one key stops another (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from an answer that was on its way when the key was refused 4ms
+      Tests  1 failed | 41 passed (42)
+
+## 732a: the signal is not handed over (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > is empty again after a storm, and says nothing of a key 1068ms
+      Tests  1 failed | 41 passed (42)
+
+## 732b: the deadline is not handed over (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > gives the line the deadline of the request 6015ms
+      Tests  1 failed | 41 passed (42)
+
+## 732c: running emptied when nobody waits (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > leaves nothing behind after grants, phones that left and waits that ran out 7ms
+      Tests  1 failed | 41 passed (42)
+
+## 732d: the timer is left (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > leaves nothing behind after grants, phones that left and waits that ran out 5ms
+      Tests  1 failed | 41 passed (42)
+
+## 732e: the listener is left (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > leaves nothing behind after grants, phones that left and waits that ran out 5ms
+      Tests  1 failed | 41 passed (42)
+
+## 744: the fiftieth phone never waits (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place 7ms
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > B: a person behind many phones that left is answered, and only that sign-in is read 70ms
+      Tests  2 failed | 40 passed (42)
+
+## no cap (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place 6010ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > sends a seen key to the back when the front is full 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > refuses the 201st stranger at once, with no database work, and the pool's own log word 6023ms
+      Tests  3 failed | 39 passed (42)
+
+## no limit per key at the back (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th 6009ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives a key it has not seen 8 places, all at the back 6005ms
+      Tests  2 failed | 40 passed (42)
+
+## priority kept after a 403 (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 44ms
+      Tests  2 failed | 40 passed (42)
+
+## priority kept for a suspended person on an open route (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 5ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 69ms
+      Tests  2 failed | 40 passed (42)
+
+## database skipped for a known key (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line > asks a key it has seen before the others, each side in the order of arrival 6ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > holds 200 at the back and refuses the next at once, while a seen key still gets a place 4ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > sends a seen key to the back when the front is full 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives one key 8 places in front and 8 at the back, and no 17th 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back the next place after its turns in front, and counts them again each time 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > starts the count of places in front again once nobody waits at the back 3ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > gives the back its place after exactly 8 in a row to the front 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > ends a waiter at its request's own deadline, however late the clock is read again 1ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not count an overdue waiter in front as one of the turns 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from an answer that was on its way when the key was refused 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 0ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > answers a person the server has seen before the strangers who came first 125ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 16ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 17ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > asks the database for a seen key every time 44ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > is empty again after a storm, and says nothing of a key 1050ms
+      Tests  16 failed | 26 passed (42)
+
+## place not given back after an error (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > B: a person behind many phones that left is answered, and only that sign-in is read 1061ms
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > G: an upgrade that stays is answered, and an open socket still ends when its phone ends it 1024ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > does not learn a key from a 401 or a 503, and forgets it at a 401 or a 403 6005ms
+ × src/auth/sign-in-line.test.ts > the sign-in line > keeps the place of a lookup whose phone has left until the lookup settles, and gives it back once 6000ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > answers a person the server has seen before the strangers who came first 6003ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > refuses the 201st stranger at once, with no database work, and the pool's own log word 6004ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key at once when its person signs out or is suspended, also on the routes still open to them 6005ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > forgets a key that the second look refuses, and keeps it when the second look says 503 6004ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > leaves the listener its connection: one lookup fewer than the pool can hold 6005ms
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > is empty again after a storm, and says nothing of a key 6003ms
+      Tests  10 failed | 32 passed (42)
+
+## running places are all the connections (exit 1)
+ × src/auth/sign-in-line.test.ts > the sign-in line in the server > leaves the listener its connection: one lookup fewer than the pool can hold 2030ms
+      Tests  1 failed | 41 passed (42)
+
+## 690: no rule for end (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > F: the upgrade also lets go when its phone leaves in the ordinary way 6021ms
+      Tests  1 failed | 11 passed (12)
+
+## 745: the socket is destroyed at every end (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > G: an upgrade that stays is answered, and an open socket still ends when its phone ends it 24ms
+      Tests  1 failed | 11 passed (12)
+
+## 691a: no signal on a route with a deadline (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > H: a route with a deadline lets go of a phone that left 18ms
+      Tests  1 failed | 11 passed (12)
+
+## 691b: no signal for whileSuspended (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > I: a route open to a suspended person lets go in the same way 17ms
+      Tests  1 failed | 11 passed (12)
+
+## 691c: a gone phone ends as 401 (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > J: a phone that left is not told that its sign-in is wrong 15ms
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > L: with a deadline, a phone gone as the connection comes free sends nothing and the connection is used again 11ms
+      Tests  2 failed | 10 passed (12)
+
+## 691d: the aborted signal of a finished request is handed on (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > K: a sign-in begun after its handler has ended is not given the request's aborted signal 62ms
+      Tests  1 failed | 11 passed (12)
+
+## 701: with a deadline the signal is not looked at (exit 1)
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > H: a route with a deadline lets go of a phone that left 27ms
+ × src/auth/session-gone.test.ts > a sign-in whose phone has left > L: with a deadline, a phone gone as the connection comes free sends nothing and the connection is used again 29ms
+      Tests  2 failed | 10 passed (12)

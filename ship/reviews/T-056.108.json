@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "5028b58ba70a4b5abbb81a1b0fa778517c97f1ae",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "fee988ed-83f7-4983-86ee-c33218ae2d42"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T13:01:47.054085+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-775",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 108,
+      "title": "Expiry observed during a request could be forgotten before dispatch",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-623"
+    },
+    {
+      "id": "F-T-056-790",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 605,
+      "title": "Missing test for expiry on completion",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-623"
+    },
+    {
+      "id": "F-T-056-815",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 134,
+      "title": "The focused tests miss a skipped expiry scan on rejection alone",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "5028b58ba70a4b5abbb81a1b0fa778517c97f1ae",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "447dfc15-d9b4-428b-9a11-5492f421632f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T13:01:27.604192+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-775",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 108,
+      "title": "A read that gave up its place takes it back, or its id is sent again beside it",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-623"
+    },
+    {
+      "id": "F-T-056-790",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/handleBookSession.test.ts",
+      "line": 605,
+      "title": "No official test saw that old reads are also let go when a read ends",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "D-623"
+    },
+    {
+      "id": "F-T-056-810",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 134,
+      "title": "No official test sees that old reads are let go when a read ends by a failure",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-811",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 145,
+      "title": "No official test sees a clock that jumps forward after the one look of a request",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    },
+    {
+      "id": "F-T-056-812",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/handleBook.ts",
+      "line": 162,
+      "title": "No official test sees that the minute after a failure counts from the failure, not from the sending",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": null
+    }
+  ]
+}
