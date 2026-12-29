@@ -33,13 +33,16 @@ function routes(tree: string): string[] {
   });
 }
 
+// A word counts only when it stands alone, so that no part of a longer one (`weekend_100`) is taken for an id.
 const CHANCE =
-  /\b(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
+  /(?<![A-Za-z0-9_-])(?:(?:acct|fshp|call|freq|msg|rpt|treq|fr|evt)_[A-Za-z0-9_-]{16,}|end_\d+|cr1_[A-Za-z0-9_-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![A-Za-z0-9_-])/g;
+const BIO = "my weekend_100 plan";               // C's, in both worlds: it must reach L's answers unchanged
 
 // THE ONE FUNCTION that takes out what differs by chance: ids and handles become the story's names, one to one (an id,
 // receipt or UUID that the story did not make gets the next number where it is first seen, so equal stays equal and
-// different stays different), a time becomes its age in whole hours, and the discovery list, which the server orders by
-// random account ids, is ordered by name. Nothing else is touched. `blank` numbers nothing: it is for ordering events.
+// different stays different), a time becomes its age in whole hours (finer would make the comparison red by chance on a
+// slow computer), and the discovery list, which the server orders by random account ids, is ordered by name. Nothing else
+// is touched. `blank` numbers nothing: it is for ordering events.
 function named(body: string, names: Map<string, string>, discovery: boolean, blank = false): string {
   const text = body
     .replace(CHANCE, (word) => {
@@ -66,7 +69,9 @@ async function story(how: "blocks" | "deletes") {
     names.set(who.accountId, letter).set(row.handle, `@${letter}`);
   }
   // Saved profiles, or nobody is in the list of people and every profile is "not found" in both worlds.
-  for (const who of [L, D, E, F, G, H, C]) await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"] });
+  for (const who of [L, D, E, F, G, H, C]) {
+    await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], ...(who === C && { bio: BIO }) });
+  }
   const d = await w.friends(L, D);
   await w.v3(L, d, true);
   await w.v3(D, d, true);
@@ -228,6 +233,7 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
     vi.spyOn(Delivery.prototype, "voip");
     // Side by side: each has its own schema and app, and what the shared spies saw is counted for its own L only.
     const [blocks, deletes] = await Promise.all([story("blocks"), story("deletes")]);
+    let first: unknown;
     try {
       const differ: string[] = [];
       const compare = (a: string[], b: string[], day: number) => {
@@ -243,7 +249,8 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
         const has = (start: string, part: string) => a.some((line) => line.startsWith(`day ${day} ${start} -> 200`)
           && line.includes(part));
         expect([has("GET /v1/friendships", "f(L,C)"), has("GET /v1/friendships/f(L,C)/messages", "other-msg"),
-          has("GET /v1/profiles/C", "@C"), has("GET /v1/discovery?languages=en&interests=chess", "@C"),
+          has("GET /v1/profiles/C", "@C") && has("GET /v1/profiles/C", BIO),
+          has("GET /v1/discovery?languages=en&interests=chess", "@C"),
           day < 16 ? has("GET /v1/friend-requests", "r(L>H)") : true,
           day === 1 ? a.some((line) => line.includes('event {') && line.includes('"friend.request.updated"')) : true],
         `day ${day}: the answers have content`).toEqual([true, true, true, true, true, true]);
@@ -259,9 +266,11 @@ describe.skipIf(skipDbTests)("T-052 S7: two worlds, a block and a deletion", () 
       const all = routes(blocks.w.app.printRoutes({ commonPrefix: false }));
       expect(all, "the route tree was not read").toContain("GET /v1/discovery");
       expect(all.filter((route) => !blocks.asked.has(route) && !NOT_ASKED.includes(route)), "a route nobody asks").toEqual([]);
+    } catch (error) {
+      first = error;
+      throw error;
     } finally {
-      await blocks.w.close();
-      await deletes.w.close();
+      await Promise.all([blocks.w.close(first), deletes.w.close(first)]);
     }
   }, 600_000);
 });
