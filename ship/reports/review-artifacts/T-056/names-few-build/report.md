@@ -64,6 +64,23 @@ The diff adds 168 lines, over the brief's "about 150"; most of it is tests.
   time from the asking 2; old reads count for ever 8; late answer frees twice 4; old read gets its place back 2; no place
   back but cannot be asked again 2; re-read goes last 1; `close()` leaves the waiting ids 1.
 
+## Last repair (D-623, from `131b8f03d`; head `5028b58ba70a4b5abbb81a1b0fa778517c97f1ae`)
+- F-T-056-775, the rest: one loop (`letOldReadsGo`) is now the only place that looks at the clocks for reads on their way.
+  It runs once at the start of `request()` and once when a read ends, before `send()`. A read on its way may be asked for
+  again exactly when it has left the set that holds places. The rule for failed reads is unchanged. The note in the pass
+  above about a jump with no look in between still holds.
+- F-T-056-790 (test only): old reads are let go also when a read ends. **Green on the old code.**
+- Class comment unchanged (still true). The comments on the two methods are new.
+- This pass: 26 added / 10 removed in the product file (with the `SentRead` type and comments, over "about 5"), 31 test
+  lines.
+- Tests first: the 2 cases for 775 failed, 48 passed. After: typecheck and whole lint exit 0; all mobile tests 293 suites,
+  4281 passed, 10 todo.
+- Faults (61 tests), failed: lets go only in `request()` 1; only when a read ends 21; `mayReadAgain` asks the clock for a
+  read on its way 4; old read gets its place back 5; no place back but cannot be asked again 16; re-read goes last 1;
+  negative wall time counts as passed 7; only the wall clock 3; only the elapsed clock 19; passing failure drops the
+  waiting id 1; every id gets the first name 2; no limit 15; place not freed on failure 4; retry time from the asking 2;
+  old reads count for ever 22; late answer frees twice 4; `close()` leaves the waiting ids 1.
+
 ## Left open (the first sections describe head `85e1ea9b5`)
 - If 4 reads never answer and no screen asks again, the waiting ids stay "Someone" until a screen asks (as the brief
   rules: no timer).

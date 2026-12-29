@@ -6,6 +6,6 @@ The Requests tab read one profile per person, all at once (up to 200). The serve
 - A read sent 60 s ago or longer (wall or elapsed clock) no longer holds a place, so unanswered reads cannot block the book; a clock set back frees none, and a place once given up is not taken back. No timer.
 - Closing the book drops what waits.
 
-Tests: typecheck and lint pass, all mobile tests pass (4278, 10 todo). Fourteen planted faults each turn a test red. No package, contract or server change.
+Tests: typecheck and lint pass, all mobile tests pass (4281, 10 todo). Seventeen planted faults each turn a test red. No package, contract or server change.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

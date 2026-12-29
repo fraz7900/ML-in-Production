@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "FAIL",
+  "reviewed_head": "5796c1b267aafa4c14940eb01e24e4f6dded9045",
+  "base": "5a202b0824e603265054e8d1353e1a7cdbbca4d6",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "af9f5cef-2ba6-409f-862f-b5cdd5dcfd2d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-29T12:49:16.031416+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-712",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 323,
+      "title": "A healthy server turns 'counts this body and not the connection' red now and then: its lower limit is measured from too late",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "The requested >250 lower bound relaxes literal timing while preserving the body versus connection check, excluding sign-in, and enforcing <1200."
+    },
+    {
+      "id": "F-T-056-711",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 544,
+      "title": "The window of `uploads` is held from above only: ten uploads in ten seconds stays green",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "The 50 < TTL <= 60 range meets the repair brief and strengthens the old bound. It does not establish an exact 60-second setting."
+    },
+    {
+      "id": "F-T-056-710",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 402,
+      "title": "Two tests give their gate back only after the clean-up that needs it (also line 594)",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Fixed with gated() for both holds."
+    },
+    {
+      "id": "F-T-056-720",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 266,
+      "title": "Two key answers are an indirect check that both callers joined the held sum",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Open as hardening. No product defect or unmet current behavioral criterion demonstrated. Preserve the aging test and consider the reject companion. Round-one severity differed, refer under §4."
+    },
+    {
+      "id": "F-T-056-721",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 544,
+      "title": "A half-minute upload window satisfies the minute assertion",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "The 50 < TTL <= 60 range meets the repair brief and strengthens the old bound. It does not establish an exact 60-second setting."
+    },
+    {
+      "id": "F-T-056-722",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 487,
+      "title": "A 404 carrying file bytes still prints them on JSON failure",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Exact serialized text is stricter than parsed equality. Diagnostics contain no bytes."
+    },
+    {
+      "id": "F-T-056-723",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/files/test-receive.ts",
+      "line": 87,
+      "title": "Early rejection still leaks a later successful checkout during teardown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Not fixed. Use sequential checkout with immediate registration, or wait for all attempts to settle before propagating failure. Keep one-shot release. Refer to human under review protocol §4."
+    },
+    {
+      "id": "F-T-056-724",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/test-receive.ts",
+      "line": 79,
+      "title": "An earlier refusal poisons later reach calls on the same server",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Fixed via the documentation option in the fix brief."
+    },
+    {
+      "id": "F-T-056-725",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/files/receive.test.ts",
+      "line": 402,
+      "title": "Save gates stay closed during pool shutdown",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Fixed with gated() for both holds."
+    }
+  ]
+}
