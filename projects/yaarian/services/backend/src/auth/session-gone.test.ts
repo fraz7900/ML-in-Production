@@ -1,6 +1,7 @@
 // T-056, the condition of D-610: a sign-in whose phone has left while it waited for a connection gives it back unused.
 import { randomBytes } from "node:crypto";
-import { connect } from "node:net";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { connect, type Socket } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { PoolClient } from "pg";
@@ -40,6 +41,7 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
       pools: { foreground: suite.pool, maintenance: suite.pool, delivery: suite.pool, preAuth } });
     app.get("/test/me", async (request) => ({ id: await viewer(suite.pool, request) }));
     await app.listen({ host: "127.0.0.1", port: 0 });
+    app.server.setMaxListeners(0); // one for each phone below
     const held: PoolClient = await preAuth.connect();
     const pid = (await held.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
     const statements: string[] = [], released: unknown[] = [], back = gate();
@@ -53,9 +55,9 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     }) as never;
     preAuth.on("release", (error) => { if (released.push(error) === 2) back.open(); });
     const waiting = (count: number) => new Promise<void>((resolve) => {
-      const real = preAuth.connect.bind(preAuth) as () => Promise<PoolClient>;
-      preAuth.connect = (() => {
-        const pending = real();
+      const real = preAuth.connect.bind(preAuth) as (...args: unknown[]) => unknown;
+      preAuth.connect = ((...args: unknown[]) => {
+        const pending = real(...args); // the pool's own `query` hands in a callback
         if (preAuth.waitingCount === count) resolve();
         return pending;
       }) as never;
@@ -63,8 +65,10 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     // A bare socket: `leave` ends when the server has seen it close.
     const phone = (head: string[], event: "request" | "upgrade" = "request") => {
       const seen = gate();
-      app.server.prependOnceListener(event, (_request, other) => { other.once("close", seen.open); });
       const socket = connect((app.server.address() as { port: number }).port, "127.0.0.1");
+      app.server.prependListener(event, (request: IncomingMessage, other: ServerResponse | Socket) => {
+        if (request.socket.remotePort === socket.localPort) other.once("close", seen.open);
+      });
       socket.on("error", () => undefined);
       socket.write([...head, "host: 127.0.0.1", "", ""].join("\r\n"));
       // An upgrade's phone leaves by a reset: Node reads an orderly end there but closes nothing, so nothing hears it
