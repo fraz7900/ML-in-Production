@@ -295,6 +295,7 @@ export async function database(pool: Pool) {
     try {
       await db.query("BEGIN");
       await db.query("SET LOCAL session_replication_role = replica");
+      await db.query("SET LOCAL s7.moving = 'on'");   // the journal's one exemption
       const before = await snap(db);
       for (const [table, names] of timed) {
         await db.query(`UPDATE ${table} SET ${names.map((c) => `${c} = ${c} - make_interval(secs => $1)`).join(", ")}`,
@@ -326,6 +327,7 @@ export async function database(pool: Pool) {
       const settled = new Promise<boolean>((resolve) => { ready = resolve; });
       const yes = () => ready(true), no = () => ready(false);
       wire.once("readyForQuery", yes).once("end", no).once("error", no);
+      const sentIn = status();
       try {
         const result = await db.query(...args);
         const owed = tags.length > 1 ? blind("several statements in one query")
@@ -338,6 +340,8 @@ export async function database(pool: Pool) {
           lost = "a query's answer is lost";
         } else if (tags.length > 0) lost = "an error after a statement of the same query";
         else if (!await settled) lost = "the connection ended after an error";
+        // Sent while idle, it may have committed before it failed (a DO); inside a transaction nothing can.
+        else if (sentIn === "I") lost = "an error outside a transaction, which can hide a commit";
         const owed = lost ? blind(lost) : status() === "I" ? () => seen() : quiet;
         return { error: error as Error, owed, failed: true as const };
       } finally {
