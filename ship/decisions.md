@@ -7916,3 +7916,12 @@ Note (2026-12-29, 01:21 EST, orchestrator): T-056 A6 round 2, Opus: PASS for A6p
 - Question 88, asked by the orchestrator: when do we build a limit on how many sign-ins may wait at once? Options: a) its own small part, two reviews, before the February outside test opens, after the parts waiting now (recommended); b) right after the running repair; c) after the outside test.
 - Answered by the operator session under the human's standing instruction of 2026-12-27 (D-593), not a new word of the human: "Question 88 = a: build the limit as its own small part with two reviews, after the parts waiting now, and before the February outside test opens."
 - Changes: the limit is a CONDITION for opening the outside test, not only backlog. The measurement of D-612 is repeated on the real server once hosting exists, because it was taken on one computer.
+
+## D-614 (2026-12-29): orchestrator: the design of the limit on waiting sign-ins (D-613)
+- Memo: `T-056/signin-limit-design/memo.md` (Opus 5.6, read only, nothing run). Taken: its option E, one waiting line before the sign-in pool; keys this server process has seen sign in go first; 400 places in front (8 per key), 200 behind, at most 1 s in the line, one connection kept free for LISTEN. The memory decides only the order: every request still asks the database. No internet address, package, setting, contract or app change.
+- Reason: a plain cap makes refusals faster but not fewer (computed: about 1,060 lookups a second, so about two in three refused at 3,000 a second).
+- Built after `agent/T-056-signin-gone` (D-612), as its own slice, Sonnet 5.6 medium, critical path, both reviews and a full run; its numbers are checked again on the real server.
+
+## D-615 (PENDING, 2026-12-29): question 90, for the human (privacy and hosting)
+- May the rented machine's firewall count new connections per internet address, in memory only and never logged? a) yes, in the firewall only, set generously, the app's server never sees an address (recommended); b) no; c) in our own server (not recommended: it would have to receive people's addresses).
+- To be asked together with the choice of hosting. Nothing waits for it now. No agent sets this up before the human's yes.
