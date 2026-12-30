@@ -8303,3 +8303,6 @@ Opus PASS at 48d94e47b (T-051.110), all nine findings of round 2 closed, one new
 
 ### Note 15:31, 2026-12-30: log proof, the one-line repair is done, the one fresh Astra run has started (T-051 H4a)
 Head 4cf975efe, 6 lines added and 2 removed since 48d94e47b (F-T-051-1170), read by the orchestrator. A fresh Opus checks these lines. The one fresh Astra run that D-240 allows after the filter stop runs with a plainly worded, truthful brief on codex-personal. If it is stopped again: no more runs, question to the human.
+
+### Note 15:43, 2026-12-30: log proof passed both last reviews (T-051 H4a)
+At 4cf975efe: Opus PASS (T-051.113), Astra PASS (T-051.114; the one fresh run of D-240, ended with a verdict, so no question to the human). Two new MINOR for the backlog: 1180 (a failed removal of the test's own trigger is not reported), 1181 (a fixed wait of one second can be too short on a very slow computer: false red, never false green). It waits for the merge of #276, then is joined with main and checked again at the joined head.

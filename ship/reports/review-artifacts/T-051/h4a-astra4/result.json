@@ -1,0 +1,157 @@
+{
+  "slices": [
+    {
+      "slice": "log-proof",
+      "head": "4cf975efea599bb5f877075213a9dc1a5283e382",
+      "base": "6ed81b5defeca0a7a77dce94c51b0525721f7d2f",
+      "verdict": "PASS",
+      "summary": "Delta 76e8e6b7c to 4cf975efe. No private mark found in four stopped container logs. Stock yaarian-backend:t051-h9a project yaarian-set-try-6a6140a6 exited 0, each service found its control once, no matching container, network or settings directory remained. Search 6/6, typecheck, lint and malformed.mjs passed. All ten specified IDs closed. Two new non-gating MINOR findings from simulated trigger commands in checks.mjs (2 passing, 2 failing). Failure and SIGINT cleanup reviewed by inspection, not exercised on Docker. No full suite or additional images.",
+      "findings": [
+        {
+          "id": "F-T-051-964",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 249,
+          "title": "Cancelled statement held no private value",
+          "evidence": "[ordinary mistake] The BEFORE INSERT row trigger sleeps during execution with values bound. Other holds retain their table lock. The cancellation requires pg_cancel_backend to return t and a server error. The live run returned 500 for cancellation. Setup and teardown risks are separate findings 1180 and 1181.",
+          "test": "cancelled and held, compared with chat.ts:57",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-965",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 373,
+          "title": "Checks passed for situations that never occurred",
+          "evidence": "[ordinary mistake] Wrong query still requires 200. Stop now waits for a successful filtered Docker kill event before checking health and rechecking the open reply. Stock query 200, backend stop 201 after signal, backend kill no answer.",
+          "test": "wrongRequests and backendStopped, reviewed against timing.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-980",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 278,
+          "title": "Stale hold passed as concurrent stop",
+          "evidence": "[ordinary mistake] The former 12 s timeout case exceeds the new 10 s send-to-reply bound. A lost health reply before signal delivery cannot release the lock. Both conditions are rechecked before a successful stop claim. Isolated checks passed for 9999, 10000 and 12000 ms, a failed command, a late command return and a previously completed reply.",
+          "test": "cutShort and backendStopped against timing.mjs and delay.mjs and data/h4a-review4/checks.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1070",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 370,
+          "title": "Interrupted stop bypassed cleanup",
+          "evidence": "[ordinary mistake] The stop promise now has an immediate rejection handler before any polling await. The original is still awaited. The signal handler starts shared cleanup even if polling rejects.",
+          "test": "backendStopped and server-set.ts signal path against probe.mjs stopstop",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1071",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 59,
+          "title": "Malformed reply escaped the event handler",
+          "evidence": "[ordinary mistake] Parsing is caught inside the end callback, which resolves the original status and an empty object without printing the text. Rerun exited 0, syntaxError false, printed false, cleanup true.",
+          "test": "h4a-opus3/malformed.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1072",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 259,
+          "title": "Timeout mistaken for interruption",
+          "evidence": "[ordinary mistake] Timing begins before say and finishes in its finally. Delayed command completion does not add to reply duration. Chat POST uses the default 12 s statement timeout on the INSERT. Isolated checks passed for 9999, 10000 and 12000 ms, a failed command, a late command return and a previously completed reply.",
+          "test": "chat.ts:57, app.ts:166, db.ts:17, held and cutShort and data/h4a-review4/checks.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1073",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-logs-search.ts",
+          "line": 27,
+          "title": "Spaced byte dumps were missed",
+          "evidence": "[missing context] Both space-separated hex pairs and comma-space decimal bytes now have direct search forms and assertions. All six search tests passed.",
+          "test": "scripts/server-logs-search.test.ts",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1085",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 59,
+          "title": "Parser exposed text and skipped cleanup",
+          "evidence": "[ordinary mistake] The synchronous parse exception stays inside the callback and cannot escape to Node diagnostics or interrupt run's finally. Rerun exited 0, syntaxError false, printed false, cleanup true.",
+          "test": "h4a-opus3/malformed.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1086",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 30,
+          "title": "Address marks collided",
+          "evidence": "[ordinary mistake] Each header address uses a separate documentation range and a three-digit suffix, eliminating the old shared prefixes and partial base64 collision.",
+          "test": "Address generation and forms against overlap3.test.ts",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1170",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 286,
+          "title": "Docker events error counted as signal",
+          "evidence": "[ordinary mistake] An error exit now fails even if output contains the kill phrase. Empty successful output fails too. The filter uses the backend container ID and stop interval. The isolated check rejected exit 1 even with kill text and rejected exit 0 with empty output or a warning.",
+          "test": "signalled and backendStopped against probe3.mjs eventsfail and data/h4a-review4/checks.mjs",
+          "decision": "Closed by delta inspection."
+        },
+        {
+          "id": "F-T-051-1180",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 306,
+          "title": "Failed trigger removal still reports successful cancellation",
+          "evidence": "[ordinary mistake] The new DROP result is discarded. server-set.ts exec resolves nonzero exits. With a successful cancellation and DROP exit 1, cancelled returned true with 'under way, got 500'. If held throws after CREATE the DROP is skipped entirely. The cancellation itself happened and the temporary database is discarded on stop, so this can affect subsequent checks but does not demonstrate a leak or persistent residue.",
+          "test": "From projects/yaarian: flock -w 7000 /tmp/yaarian-tests-b.lock node --test ../../data/h4a-review4/checks.mjs (line 69, simulated psql)",
+          "decision": "Run the two drops in a finally block after setup, use IF EXISTS for partial setup, and fail the check on nonzero exit without printing SQL diagnostics."
+        },
+        {
+          "id": "F-T-051-1181",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 257,
+          "title": "Cancellation can race trigger creation on a slow machine",
+          "evidence": "[ordinary mistake] The new trigger path starts CREATE asynchronously and reuses a fixed one-second wait. In a simulated 1200 ms setup the INSERT ran at 1010 ms without the trigger. Polling failed with 'no message was seen being written'. The live run passed. This is a timing risk in the new trigger path, with no written setup latency guarantee.",
+          "test": "From projects/yaarian: flock -w 7000 /tmp/yaarian-tests-b.lock node --test ../../data/h4a-review4/checks.mjs (line 78, simulated psql)",
+          "decision": "Await and check CREATE before sending the cancellation request. Keep the long-running lock command asynchronous for the other cases."
+        }
+      ]
+    }
+  ]
+}
