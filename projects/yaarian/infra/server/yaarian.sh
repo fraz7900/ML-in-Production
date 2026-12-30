@@ -48,7 +48,8 @@ id_of() { dk image ls -q --no-trunc "$1" || unanswered; }
 tag() { dk tag "$1" "$project:$2" >/dev/null || fail "tag_not_set: $2"; }
 untag() {
   local found
-  found=$(id_of "$project:$1")
+  # `set -e` does not act in a function called as a condition, as `change` is.
+  found=$(id_of "$project:$1") || exit 1
   [[ -z $found ]] || dk rmi "$project:$1" >/dev/null || fail "tag_not_removed: $1"
 }
 read_tags() {
@@ -388,7 +389,7 @@ status() {
     ready=$live pending_deploy="" pending_back=""
   fi
   choose
-  if [[ -z $choice || (-n $was && $was == "$ready") ]]; then
+  if [[ -z $choice ]] || { [[ -n $was && $was == "$ready" ]] && serves "$was"; }; then
     say "back would start: nothing"
   elif serves "$choice"; then
     say "back would start: nothing new, $(name "$choice") is in service"

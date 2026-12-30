@@ -25,7 +25,7 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 
 ## A new version, back, status
 
-`bash infra/server/yaarian.sh <file> deploy <tag>`, `back` or `status`, with the settings file, which only you may read. The tag is that of a `yaarian-backend` image already on this machine; nothing is downloaded and no backup is made. It asks for `YAARIAN_BACKEND_IMAGE=yaarian-server:live` in the file and moves that tag, so `server up -d` starts the version chosen last. On a new machine, first `server up -d --wait postgres redis`, then `deploy`. Exit 0 done, 1 not done, 2 wrong use.
+`bash infra/server/yaarian.sh <file> deploy <tag>`, `back` or `status`, with the settings file, which only you may read. The tag is that of a `yaarian-backend` image already on this machine; nothing is downloaded and no backup is made. It asks for `YAARIAN_BACKEND_IMAGE=yaarian-server:live` in the file and moves that tag, so `server up -d` starts the version chosen last. On a new machine, first `server up -d --wait postgres redis`, then `deploy`. Exit 0 done, 1 not done, 2 wrong use. The first user who runs it owns its lock file in `/run/lock`; another user gets `lock_not_opened`, also for `status`.
 
 - The database never goes back. `deploy` asks for an image that has every migration of the database, the same file as in every image that is kept. `back` goes past a migration only if its first line is `-- back: yes` in every kept image that has it. With `yes` its author promises that **every** version since the last `no` runs with it, not only the one before.
 - A start has to fit in ten seconds today, migrations included. A version is failed after 3 restarts or 60 s, also when an abandoned statement of a cut-off start still holds the migration lock.
