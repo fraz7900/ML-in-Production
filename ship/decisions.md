@@ -8056,3 +8056,11 @@ Note (2026-12-29, orchestrator): T-052 S7 at the same five heads: Opus PASS for 
 Note (2026-12-29, orchestrator): T-052 S7 is finished at S7e 5d2ed5dfabcf5c0085f847fd5925c36cef05d502 and the four heads below it: both newest reviews PASS and the orchestrator's full run green (4,057 passed, 10 skipped, typecheck and lint clean). It goes in last, after the join of S6b2b, and waits for GitHub's checks like the other finished parts. ERASING stays off until S6b2b and S7 are merged.
 
 Note (2026-12-29, orchestrator): all finished parts together with T-052 S7 in the merge order (local commit 165e23dff0dd53d0682387245ae7fc020ad50880, the expected end state of main): 4,379 passed, 10 skipped, typecheck and lint clean.
+
+## D-628 (2026-12-30): going public and starting the merges, with a Codex check for breakage
+
+- Asked by: the user, relayed by the operator session on 2026-12-30. The user's words: "Lets go public and start our merges. A codex agents needs to checks any breakage."
+- State: the repository is still private. The operator session is getting the user's confirmation of the visibility first. Until it reports that, no visibility change, no rerun of checks and no merge.
+- Started at once: one Codex agent merges all 25 finished heads onto main 0fbbc538ace0f8721cf27b990d222759bb4b16e6 in a throwaway copy, in the merge order, and runs every step of the GitHub workflows there (brief data/breakage-check-brief.md). It changes no branch and pushes nothing.
+- Once merging starts: Codex checks main again after each batch and reports breakage before the next batch.
+- Merge rules are unchanged: D-261 applies to every PR.
