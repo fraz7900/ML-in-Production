@@ -45,7 +45,7 @@ const judge = (x) => {
   const changed = Object.entries(files(x)).some(([f, text]) => counting.some((c) => (files(c)[f] ?? text) !== text));
   const lacks = s.db.filter((m) => !(m in files(x)));
   const no = lacks.some((m) => !counting.some((c) => m in files(c)) ||
-    counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0].trim() !== "-- back: yes"));
+    counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0].replace(/\\r$/, "") !== "-- back: yes"));
   if (changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
 };
 if (step === "image-ls") {
@@ -120,6 +120,7 @@ const IMAGES: Record<string, Image> = Object.fromEntries(Object.entries({
   d: { broken: true },
   f: { broken: true, fails: "049_fails.sql", migrations: { ...YES, "049_fails.sql": "-- back: yes" } },
   r: { migrations: { "048_new.sql": "-- back: yes\r" } },
+  t: { migrations: { "048_new.sql": "-- back: yes " } },
   e: { broken: true, fails: "049_fails.sql", migrations: { ...NO, "049_fails.sql": "-- back: no" } },
   u: { unreadable: "fails" }, h: { unreadable: "bad" },
 }).map(([name, one]) => [name, { ...one, migrations: { ...BASE, ...(one as Partial<Image>).migrations } } as Image]));
@@ -255,6 +256,7 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
   ["back by name to what has every migration", Y, "back y", 0, /running already/, "y y a,y"],
   ["both files that say `no` are named", with48("e", "a e"), "back a", 1, /048_new.sql of e .*049_fails.sql of e /, "e e a,e"],
   ["a first line that ends like a Windows line", with48("r"), "back a", 0, /ready: a/, "a a a,r"],
+  ["a blank after `yes` is not `yes`", with48("t"), "back a", 1, /fault: migration_no_back/, "t t a,t"],
   ["the running container is not the first one", { has: "a b d", live: "b", started: "a b", more: { containers:
     [container("a", { state: "exited" }), container("b")] } }, "deploy d", 1, /Back in service: b/, "b b a,b,d"],
   ["a paused server that does not stop", { ...B, more: { stubborn: true, containers: [container("b", { state: "paused" })] } },

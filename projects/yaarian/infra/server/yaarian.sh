@@ -173,12 +173,15 @@ for f in *.sql; do
   printf "%s %s %s\n" "$f" "${s%% *}" "$l"
 done'
 load() {
-  local rows one hash first all=""
+  local rows row one hash first all=""
   [[ -z ${names[$1]+read} ]] || return 0
   [[ -z ${unread[$1]+read} ]] || return 1
   unread[$1]=yes
   rows=$(limit=60 dk run --rm --pull never --network none --read-only --entrypoint sh "$1" -c "$list") || return 1
-  while read -r one hash first; do
+  # Cut by hand: `read` into three names would drop a blank at the end of the first line.
+  while IFS= read -r row; do
+    one=${row%% *} row=${row#* }
+    hash=${row%% *} first=${row#* }
     [[ $one =~ ^[0-9]{3}_[a-z_]+\.sql$ && $hash =~ ^[0-9a-f]{64}$ ]] || return 1
     sum["$1 $one"]=$hash line["$1 $one"]=${first%$'\r'} all+=" $one"
   done <<<"$rows"
