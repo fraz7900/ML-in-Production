@@ -184,7 +184,9 @@ function staff(): Promise<Result> {
 async function check(name: string, run: () => Promise<[boolean, string]>): Promise<void> {
   if (stopping) return;
   try {
-    line(...(await run().then(([ok, seen]) => [ok, name, seen] as const)));
+    const [ok, seen] = await run();
+    // What a check saw while it was being stopped says nothing.
+    if (!stopping) line(ok, name, seen);
   } catch (error) {
     if (!stopping) line(false, name, error instanceof Error ? error.message : "failed");
   }
@@ -202,6 +204,14 @@ async function refusals(): Promise<void> {
     const said = logs.includes("settings_placeholder_left");
     return [up.code !== 0 && said, `exit ${up.code}, ${said ? "settings_placeholder_left" : lastWords(up)}`];
   });
+  await check("refuses one password for both database logins", async () => {
+    // The shell wins over the file here too.
+    const env = { YAARIAN_DB_PASSWORD: values.YAARIAN_DB_ADMIN_PASSWORD! };
+    const up = await set(["up", "-d", "--wait", "--pull", "never"], { env });
+    const said = (await set(["logs", "--no-color", "postgres"], { env })).out.includes("settings_passwords_equal");
+    await set(["down", "--remove-orphans"], { env });
+    return [up.code !== 0 && said, `exit ${up.code}, ${said ? "settings_passwords_equal" : lastWords(up)}`];
+  });
   await check("refuses to start without an image tag", async () => {
     const result = await set(["config", "--quiet"], { env: { YAARIAN_BACKEND_IMAGE: "" } });
     return [result.code !== 0 && result.out.includes("YAARIAN_BACKEND_IMAGE"), `exit ${result.code} ${lastWords(result)}`];
@@ -214,6 +224,7 @@ async function checks(): Promise<void> {
     const { State } = await inspect(service).catch(() => ({ State: undefined }));
     return [service, State?.Health?.Status ?? State?.Status ?? "no container"] as const;
   }));
+  if (stopping) return;
   const healthy = up.code === 0 && states.every(([, state]) => state === "healthy");
   line(healthy, "all three healthy in time", states.map((pair) => pair.join("=")).join(" "));
   if (!healthy) {
