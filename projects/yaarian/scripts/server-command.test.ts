@@ -451,6 +451,23 @@ describe("yaarian.sh, review round 1", { concurrency: 4 }, () => {
     assert.doesNotMatch(seen.out, /not healthy/);
     assert.equal(seen.code, 1, seen.out);
   });
+  it("status says the version of a cut `back` that is not in service now", async () => {
+    const at = world({ live: "a", ready: "a", previous: "b", "pending-back": "a", down: true });
+    assert.match((await at.run("status")).out, /back would start: a /);
+  });
+  it("a failed `image ls` while the other mark is taken away stops it before the server is touched", async () => {
+    const clean = world(B_AFTER_A);
+    await clean.run("deploy", "c");
+    const steps: string[] = clean.state().log;
+    // Calls are counted from 1.
+    const n = steps.indexOf("image-ls", steps.indexOf("tag:pending-deploy")) + 1;
+    const at = world({ ...B_AFTER_A, fault: { n, how: "fail" } });
+    const result = await at.run("deploy", "c");
+    assert.equal(result.code, 1, result.out);
+    assert.match(result.out, /docker_does_not_answer/);
+    assert.ok(!at.state().log.includes("stop"), result.out);
+    assert.equal(at.tagsNow(), "b b a c -");
+  });
 });
 
 describe("yaarian.sh, what a fault in the script would show", { concurrency: 4 }, () => {
