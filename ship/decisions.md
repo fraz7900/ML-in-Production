@@ -8130,3 +8130,9 @@ dcg refused one command of the Opus reviewer (code 946581, a variable in a redir
 
 ### Note 07:23, 2026-12-30: order-by-chance passed round 2 (T-053)
 Head 2c7f455db: Codex PASS (T-053.79), Opus PASS (T-053.80), no findings; F-T-053-975 = 970 closed. Its pull request is open as a draft and is released after the S7 parts, before Codex checks main.
+
+### Note 07:27, 2026-12-30: S7 parts released (T-052)
+GitHub is green on main 8fb1fbada. The orchestrator's full run of main, S7a to S7e and the first version of order-by-chance joined: 4,380 backend tests passed, 10 skipped, 4,282 app tests, typecheck, lint and build clean. #268 and #269 are marked ready; #270 to #272 follow when the last check of #270 is green, then #273.
+
+### Note 07:37, 2026-12-30: the big test of the erasing job is in main (D-627, D-628)
+#268 to #272 are merged; #269 went in with #270, which contains it. Main is 7b0a07660fedce3c9960579ff33a7ce5ffe8d109, tree 74bbe9c75, exactly the rehearsed and fully tested one. The switch stays off. Next: #273, then the Codex check of main.
