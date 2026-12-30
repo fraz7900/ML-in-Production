@@ -8240,3 +8240,8 @@ Merged by the operator's service under D-261 at head 6158b85e6, main is now 5f95
 
 ### Note 10:56, 2026-12-30: T-051 H3a passed
 At 7ff40494e: Opus PASS (T-051.98), Astra PASS (the record after it). MINOR to the backlog: 911 (rest), 918, 943 with 952, 951 (older), 953.
+
+**D-632 (PENDING), 12:00 EST 2026-12-30, question 96, asked by the orchestrator, for the user only.** Pull request #276 (T-051 H3a, the server set for one machine) at 7ff40494edd3424e8e780b5ed592c0de3ba48f3d has both reviews (T-051.98, T-051.99) and green checks. The operator's merge service leaves it alone, because it touches projects/yaarian/package.json: one line, the start command try:server-set. No package is added or changed. Question: will you merge #276 on GitHub? a) yes (recommended), b) not yet. What waits on it: nothing at once; the three next parts start from its reviewed head and are joined with main afterwards.
+
+### Note 12:00, 2026-12-30: three parts of T-051 under way
+Log proof (H4a), alarm job (H9b), version command deploy/back/status (H6), each built by a Sonnet medium agent (D-602) from 7ff40494e joined with main 5f95646e5. None of them changes package.json. New in the backlog: F-T-051-959 (MINOR, older: a start with its migrations has to fit in ten seconds). The orchestrator's full run of #276 joined with main was green (4,282 app tests, 4,410 server tests).
