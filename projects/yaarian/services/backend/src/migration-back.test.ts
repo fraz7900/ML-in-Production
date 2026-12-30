@@ -1,5 +1,6 @@
 // T-051 H6: every migration after 047 says in its first line whether the version in service before it runs with it
-// (infra/server/yaarian.sh reads that line before it goes back).
+// (infra/server/yaarian.sh reads that line before it goes back). `yes` is a promise for every version since the last
+// `no`, not only for the one before.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -16,7 +17,7 @@ const SCRATCH = new URL("../../../../../data/h6/", import.meta.url);
 async function withoutLine(directory: URL): Promise<string[]> {
   const later = (await migrationFiles(directory)).filter((file) => Number(file.slice(0, 3)) > LAST_WITHOUT_LINE);
   const lines = await Promise.all(later.map(async (file) =>
-    (await readFile(new URL(file, directory), "utf8")).split("\n")[0]!.trimEnd()));
+    (await readFile(new URL(file, directory), "utf8")).split("\n")[0]!.replace(/\r$/, "")));
   return later.filter((_file, index) => !BACK_LINE.test(lines[index]!));
 }
 
