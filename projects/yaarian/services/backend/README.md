@@ -196,6 +196,8 @@ LIVEKIT_ROOM_SCOPE=exclusive
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
 5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
 
+`node --env-file=<file> dist/staff/waiting.js`, beside the running server, prints one line: how many urgent reports (minor safety, threats or violence, self-harm) nobody has opened, the age in whole hours of the oldest, and how many are about `STAFF_ACCOUNT`, which the first number leaves out. Exit 0: none waits; 1: some wait; 2: it could not look (one fixed word on stderr). It only reads, takes no argument, and needs no terminal and no `STAFF_NAME`.
+
 ## Build and image
 
 `npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
