@@ -1,0 +1,73 @@
+{
+  "slices": [
+    {
+      "slice": "front-door",
+      "head": "b39992a7eb794a4ee1c458e3dab830e8a420c4ff",
+      "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+      "verdict": "FAIL",
+      "summary": "FAIL on two new MAJOR gaps in required tests. The local run passed 27 door checks plus image preflight, typecheck and lint. No actual disclosure observed. Reviewed all 23 fault rows and repeated two. Both caused failures, but lb_retries 2 repeated GET only. No external certificate or deployment tested.",
+      "findings": [
+        {
+          "id": "F-T-051-1265",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 110,
+          "title": "One successful log read masks failure to collect the other container's logs",
+          "evidence": "[ordinary mistake] The try-out must search logs after all checks, including failed requests while the backend is down. keepLog ignores the exit code. Lines 511–521 accept one startup marker across both containers. Returning code 1 from either logs call left both log checks green, including when the entire outage log was missing.",
+          "test": "data/h3b-review/evidence.mjs",
+          "decision": "Require a successful container lookup and log read with a startup marker for each phase separately. Fail on missing evidence before scanning for private values."
+        },
+        {
+          "id": "F-T-051-1266",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 417,
+          "title": "A WebSocket ping passes the required event check",
+          "evidence": "[ordinary mistake] The acceptance test requires an event after silence. The code counts socket data chunks. Injecting just one empty ping after the POST with no application message printed ok and reported one frame.",
+          "test": "data/h3b-review/evidence.mjs",
+          "decision": "Decode complete WebSocket messages, ignore control frames, and wait with a deadline for friend.request.received matching the POST response. Close the socket in finally."
+        },
+        {
+          "id": "F-T-051-1267",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 24,
+          "title": "The 16 KiB header test covers only HTTP/1.1",
+          "evidence": "[ordinary mistake] The local door advertised a 12,608-byte HTTP/2 header list limit. A 15,000-byte X-Own value returned 200 over HTTP/1.1 but ended the HTTP/2 session. The 4 KiB adjustment described here is protocol-specific. No affected app request was identified.",
+          "test": "data/h3b-review/compatibility.mjs",
+          "decision": "Document the smaller HTTP/2 budget and check both protocols at the intended boundaries. Preserve the backend ceiling."
+        },
+        {
+          "id": "F-T-051-1268",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 478,
+          "title": "The redirect check cannot see whether the backend received a request",
+          "evidence": "[ordinary mistake] The port 80 check requires a redirect and no upstream traffic. machine runs after closing the stand-in and checks only the two client responses. Simulating one upstream arrival alongside the correct 308 still prints ok. The checked-in redirect itself does not use reverse_proxy.",
+          "test": "data/h3b-review/evidence.mjs",
+          "decision": "Run the HTTP requests while the stand-in is active and require no change in its request count in addition to the current response checks."
+        },
+        {
+          "id": "F-T-051-1269",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 282,
+          "title": "The reported retry fault leaves the POST check green",
+          "evidence": "[ordinary mistake] The acceptance brief asks for a fault that turns each check red. Row 7 of front-door-faults.md attributes three POST and GET arrivals to lb_retries 2. Replaying that setting with the same pinned Caddy, sender, stand-in and assertions gave one POST (ok) and three GETs (FAIL). The separate connection reuse fault did produce three arrivals. This concerns the report, not a replay in the shipped configuration.",
+          "test": "data/h3b-review/retries.mjs",
+          "decision": "Correct the table and demonstrate the POST assertion with a controlled duplicate arrival. Include every additional setting if the original run used more than the listed change."
+        }
+      ]
+    }
+  ]
+}
