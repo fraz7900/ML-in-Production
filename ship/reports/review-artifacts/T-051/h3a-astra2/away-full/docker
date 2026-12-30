@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+import os,sys
+from pathlib import Path
+here=Path(__file__).resolve().parent
+args=sys.argv[1:]
+if args[0]=='compose' and '-p' in args:
+    (here/'project').write_text(args[args.index('-p')+1])
+if here.name.startswith('away'):
+    if 'down' in args and '--timeout' in args:
+        (here/'unavailable').touch()
+    if (here/'unavailable').exists():
+        with (here/'refused').open('a') as log: print(args[0],file=log)
+        sys.exit(1)
+os.execv('/usr/bin/docker',['docker',*args])

@@ -1,0 +1,15 @@
+== clean: exit 0
+   all checks ok
+== grant-postgres: exit 0
+   all checks ok
+== role-logs-all: exit 1
+   FAIL no value of a statement reaches any log: two refused, one committed, markers in 2 log lines
+   1 check(s) FAILED
+== owner-admin: exit 1
+   FAIL the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, connected and owner yaarian_server postgres; ERROR: permission denied to create role; ERROR: permission denied to create database
+   1 check(s) FAILED
+== password-in-log: exit 0
+   all checks ok
+== aof-on: exit 1
+   FAIL Redis keeps nothing on disk: save "", appendonly yes, files "appendonlydir"
+   1 check(s) FAILED

@@ -1,0 +1,8 @@
+# Only for `npm run try:server-set`: the database lies in memory, so no volume is made and none has to be removed.
+services:
+  postgres:
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+
+volumes: !reset {}

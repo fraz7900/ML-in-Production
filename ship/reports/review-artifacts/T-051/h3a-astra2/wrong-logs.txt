@@ -1,0 +1,13 @@
+postgres-1  | 2026-12-30 15:04:27.815 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-1  | 2026-12-30 15:04:27.815 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-1  | 2026-12-30 15:04:27.818 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-12-30 15:04:27.824 UTC [29] LOG:  database system was shut down at 2026-12-30 15:04:27 UTC
+postgres-1  | 2026-12-30 15:04:27.829 UTC [1] LOG:  database system is ready to accept connections
+postgres-1  | 2026-12-30 15:04:33.780 UTC [40] FATAL:  password authentication failed for user "yaarian_server"
+postgres-1  | 2026-12-30 15:04:34.468 UTC [41] FATAL:  password authentication failed for user "yaarian_server"
+postgres-1  | 2026-12-30 15:04:35.317 UTC [42] FATAL:  password authentication failed for user "yaarian_server"
+backend-1   | startup_failed
+backend-1   | startup_failed
+backend-1   | startup_failed
+
+exit 0

@@ -1,0 +1,16 @@
+away
+yaarian-set-try-5a9ad98a
+exit 1
+stdout tail one committed, markers in 0 log lines
+ok   Redis keeps nothing on disk: save "", appendonly no, files ""
+ok   /readyz follows Redis: stopped 503, started again 200
+ok   staff command in the container: exit 0, menu shown and left
+ok   erase check in the container: exit 0, kind=friendships due=0 kind=accounts due=0 late=0 oldest_hours=none result=ok
+ok   stopping the server: exited, exit 0
+FAIL cleanup: something may be left: docker compose -p yaarian-set-try-5a9ad98a down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/h3a-astra2/away/data/server-set-try-S6UyxA
+1 check(s) FAILED
+
+stderr b''
+left ['4cf3bda4f34d\n28c7c9b01029\n2a26bbefdea8', '2cbea355cbb4', '']
+settings [('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/h3a-astra2/away/data/server-set-try-S6UyxA/server.env', '0o600')]
+after printed command ['', '', '']

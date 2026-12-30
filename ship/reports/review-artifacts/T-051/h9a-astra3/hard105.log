@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra3
+
+ ❯ src/staff/waiting-process.test.ts (10 tests | 1 failed | 9 skipped) 11160ms
+   ❯ T-051 H9a: what the caller sees when something goes wrong (10)
+     × ends within the hard limit when something hangs that no other limit covers 10650ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting-process.test.ts > T-051 H9a: what the caller sees when something goes wrong > ends within the hard limit when something hangs that no other limit covers
+AssertionError: expected 10600 to be less than 10000
+ ❯ src/staff/waiting-process.test.ts:173:18
+    171|     const took = Date.now() - started;
+    172|     expect(took).toBeGreaterThanOrEqual(8_000);
+    173|     expect(took).toBeLessThan(10_000);
+       |                  ^
+    174|   }, 30_000);
+    175|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 18 skipped (20)
+   Start at  10:21:59
+   Duration  11.67s (tests 94%, transform 3%, import 2%)
+

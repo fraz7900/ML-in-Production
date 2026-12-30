@@ -1,0 +1,29 @@
+process killed with -9 in the database: True 0
+told to the client: mkbound mkcheck mkcolumn mknotnull mkother mkraise mksyntax mksyntaxtoken mktypedate mktypeint mktypeuuid mkunique mkwarning
+markers in any log: ['mklog']
+last database log lines:
+   2026-12-30 15:21:47.251 UTC [1335] FATAL:  terminating connection due to administrator command
+   2026-12-30 15:21:47.445 UTC [1] LOG:  server process (PID 1334) was terminated by signal 9: Killed
+   2026-12-30 15:21:47.445 UTC [1] LOG:  terminating any other active server processes
+   2026-12-30 15:21:47.447 UTC [1] LOG:  all server processes terminated; reinitializing
+   2026-12-30 15:21:47.464 UTC [1363] LOG:  database system was interrupted; last known up at 2026-12-30 15:21:38 UTC
+   2026-12-30 15:21:47.580 UTC [1366] FATAL:  the database system is in recovery mode
+   2026-12-30 15:21:47.853 UTC [1367] FATAL:  the database system is in recovery mode
+   2026-12-30 15:21:47.889 UTC [1363] LOG:  database system was not properly shut down; automatic recovery in progress
+   2026-12-30 15:21:47.891 UTC [1363] LOG:  redo starts at 0/20A9CA8
+   2026-12-30 15:21:47.893 UTC [1363] LOG:  invalid record length at 0/20DFDE8: expected at least 24, got 0
+   2026-12-30 15:21:47.893 UTC [1363] LOG:  redo done at 0/20DFDC0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+   2026-12-30 15:21:47.896 UTC [1364] LOG:  checkpoint starting: end-of-recovery immediate wait
+   2026-12-30 15:21:47.918 UTC [1364] LOG:  checkpoint complete: wrote 56 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.014 s, total=0.02
+   2026-12-30 15:21:47.922 UTC [1] LOG:  database system is ready to accept connections
+
+== the file's password differs from the database's (file changed first)
+up exit 1 after 8 s: container yaarian-set-rev2-o-backend-1 is unhealthy
+backend Restarting (1) Less than a second ago
+postgres Up 7 seconds (healthy)
+redis Up 15 minutes (healthy)
+postgres says: 2026-12-30 15:21:58.143 UTC [41] FATAL:  password authentication failed for user "yaarian_server"
+2026-12-30 15:21:58.895 UTC [42] FATAL:  password authentication failed for user "yaarian_server"
+backend says: startup_failed
+startup_failed
+back: exit 0

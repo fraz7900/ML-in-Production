@@ -1,0 +1,6 @@
+== words
+timeout, none: exit=0 390ms out="urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n" err=""
+timeout, some: exit=1 239ms out="urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n" err=""
+timeout, no database: exit=2 315ms out="" err="look_failed\n"
+timeout, an argument: exit=2 52ms out="" err="usage\n"
+timeout, a certificate file that never ends: exit=124 12015ms out="" err=""

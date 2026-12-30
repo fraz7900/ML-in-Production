@@ -1,0 +1,11 @@
+postgres-1  | 
+postgres-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+postgres-1  | 
+postgres-1  | 2026-12-30 15:00:50.382 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+postgres-1  | 2026-12-30 15:00:50.382 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-1  | 2026-12-30 15:00:50.382 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-1  | 2026-12-30 15:00:50.386 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-12-30 15:00:50.392 UTC [28] LOG:  database system was shut down at 2026-12-30 15:00:49 UTC
+postgres-1  | 2026-12-30 15:00:50.398 UTC [1] LOG:  database system is ready to accept connections
+
+exit 0

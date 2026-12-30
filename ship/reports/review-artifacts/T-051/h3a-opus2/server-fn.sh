@@ -1,0 +1,2 @@
+# The README's function, word for word; only the project name and <file> are filled in. Used from projects/yaarian.
+server() { env -i PATH="$PATH" HOME="$HOME" YAARIAN_SERVER_ENV=/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/server.env docker compose -p yaarian-set-rev2-o --env-file /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/server.env -f infra/server/docker-compose.yml "$@"; }

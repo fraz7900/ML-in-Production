@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra3
+
+ ❯ src/staff/waiting-process.test.ts (10 tests | 1 failed | 9 skipped) 14076ms
+   ❯ T-051 H9a: what the caller sees when something goes wrong (10)
+     × F-T-051-877: a full pipe that nobody reads does not hold the process 13377ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting-process.test.ts > T-051 H9a: what the caller sees when something goes wrong > F-T-051-877: a full pipe that nobody reads does not hold the process
+AssertionError: expected { code: null, out: '', err: '', …(1) } to deeply equal { code: 2, out: '', err: '', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": 2,
++   "code": null,
+    "err": "",
+-   "hung": false,
++   "hung": true,
+    "out": "",
+  }
+
+ ❯ src/staff/waiting-process.test.ts:110:10
+    108|       expect(await command(t.url, { stdout: pipe.writer })).toEqual(UN…
+    109|       expect(await command(t.url, { stdout: pipe.writer, stderr: pipe.…
+    110|         .toEqual({ ...UNWRITTEN, err: "" });
+       |          ^
+    111|     } finally {
+    112|       await pipe.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 1 passed | 18 skipped (20)
+   Start at  10:22:11
+   Duration  14.54s (tests 96%, import 2%, transform 2%)
+

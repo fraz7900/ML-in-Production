@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import sys,time,subprocess
+from pathlib import Path
+assert sys.argv[1:]==['compose','version']
+subprocess.run(['/usr/bin/docker','compose','version'],check=True)
+Path(__file__).with_suffix('.ok').touch()
+time.sleep(8)

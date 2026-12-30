@@ -1,0 +1,49 @@
+== out
+file [none]: exit=0 err=b'' 0.18s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+file append [none]: exit=0 err=b'' 0.17s tail=b'earlier\nurgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+file rdwr nonblock [none]: exit=0 err=b'' 0.19s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+file at an offset [none]: exit=0 err=b'' 0.19s tail=b'12345678urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+room exactly the line [none]: exit=0 err=b'' 0.16s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+room one byte short [none]: exit=2 err=b'line_not_written\n' 0.18s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok' -> ok (2, no whole line)
+room one byte short append [none]: exit=2 err=b'line_not_written\n' 0.17s tail=b'yyyyyyyyyyurgent_unopened=0 oldest_hours=none about_reader=0 result=ok' -> ok (2, no whole line)
+room 22 [none]: exit=2 err=b'line_not_written\n' 0.17s tail=b'urgent_unopened=0 olde' -> ok (2, no whole line)
+no room [none]: exit=2 err=b'line_not_written\n' 0.17s tail=b'' -> ok (2, no whole line)
+no room append [none]: exit=2 err=b'line_not_written\n' 0.27s tail=b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy' -> ok (2, no whole line)
+file [some]: exit=1 err=b'' 0.31s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+file append [some]: exit=1 err=b'' 0.2s tail=b'arlier\nurgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+file rdwr nonblock [some]: exit=1 err=b'' 0.25s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+file at an offset [some]: exit=1 err=b'' 0.2s tail=b'2345678urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+room exactly the line [some]: exit=1 err=b'' 0.17s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+room one byte short [some]: exit=2 err=b'line_not_written\n' 0.19s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting' -> ok (2, no whole line)
+room one byte short append [some]: exit=2 err=b'line_not_written\n' 0.17s tail=b'yyyyyyyyurgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting' -> ok (2, no whole line)
+room 22 [some]: exit=2 err=b'line_not_written\n' 0.2s tail=b'urgent_unopened=1 olde' -> ok (2, no whole line)
+no room [some]: exit=2 err=b'line_not_written\n' 0.24s tail=b'' -> ok (2, no whole line)
+no room append [some]: exit=2 err=b'line_not_written\n' 0.2s tail=b'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy' -> ok (2, no whole line)
+read-only descriptor [none]: exit=2 err=b'line_not_written\n' 0.24s tail=b'' -> ok (2, no whole line)
+both streams one file [none]: exit=0 err=None 0.22s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+both streams one file, room 22 [none]: exit=2 err=None 0.22s tail=b'urgent_unopened=0 olde' -> ok (2, no whole line)
+socket [none]: exit=0 err=b'' 0.18s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+pipe [none]: exit=0 err=b'' 0.19s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+terminal [none]: exit=0 err=b'' 0.17s tail=b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' -> ok
+socket [some]: exit=1 err=b'' 0.16s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+pipe [some]: exit=1 err=b'' 0.17s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+terminal [some]: exit=1 err=b'' 0.17s tail=b'urgent_unopened=1 oldest_hours=1 about_reader=0 result=waiting\n' -> ok
+socket, other end gone [none]: exit=2 err=b'line_not_written\n' 0.18s tail=b'' -> ok (2, no whole line)
+/dev/null [none]: exit=0 err=b'' 0.22s tail=b'' -> 0/1 WITHOUT THE WHOLE LINE
+/dev/full [none]: exit=2 err=b'line_not_written\n' 0.23s tail=b'' -> ok (2, no whole line)
+stdout closed [none]: exit=0 err=b'' 0.18s tail=b'' -> 0/1 WITHOUT THE WHOLE LINE
+stdout and stderr closed [none]: exit=0 err=None 0.22s tail=b'' -> 0/1 WITHOUT THE WHOLE LINE
+full disk, room for 26 bytes: b'exit=2 size=4096 tail=zzzzzzzzzzzzzzurgent_unopened=0 oldest_h\n' b'line_not_written\n'
+ 
+== pipes
+NO_CHILD with ordinary pipes: exit=0 253ms out="urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n" err=""
+tsx, both: hung 0 of 5
+  exit 2  1857ms | exit 2  1885ms | exit 2  1891ms | exit 2  1888ms | exit 2  1877ms
+NO_CHILD, stdout alone: hung 0 of 10
+  exit 2 line_not_written 1454ms | exit 2 line_not_written 1437ms | exit 2 line_not_written 1430ms | exit 2 line_not_written 1432ms | exit 2 line_not_written 1429ms | exit 2 line_not_written 1413ms | exit 2 line_not_written 1396ms | exit 2 line_not_written 1379ms | exit 2 line_not_written 1390ms | exit 2 line_not_written 1376ms
+NO_CHILD, both: hung 0 of 10
+  exit 2  1897ms | exit 2  1911ms | exit 2  1905ms | exit 2  1885ms | exit 2  1890ms | exit 2  1940ms | exit 2  1936ms | exit 2  1926ms | exit 2  1920ms | exit 2  1936ms
+built, stdout alone: hung 0 of 20
+  exit 2 line_not_written 1304ms | exit 2 line_not_written 1299ms | exit 2 line_not_written 1295ms | exit 2 line_not_written 1288ms | exit 2 line_not_written 1286ms | exit 2 line_not_written 1292ms | exit 2 line_not_written 1293ms | exit 2 line_not_written 1286ms | exit 2 line_not_written 1280ms | exit 2 line_not_written 1275ms | exit 2 line_not_written 1287ms | exit 2 line_not_written 1303ms | exit 2 line_not_written 1275ms | exit 2 line_not_written 1269ms | exit 2 line_not_written 1275ms | exit 2 line_not_written 1253ms | exit 2 line_not_written 1325ms | exit 2 line_not_written 1299ms | exit 2 line_not_written 1311ms | exit 2 line_not_written 1307ms
+built, both: hung 0 of 20
+  exit 2  1786ms | exit 2  1777ms | exit 2  1773ms | exit 2  1765ms | exit 2  1759ms | exit 2  1790ms | exit 2  1784ms | exit 2  1789ms | exit 2  1784ms | exit 2  1780ms | exit 2  1770ms | exit 2  1773ms | exit 2  1767ms | exit 2  1759ms | exit 2  1747ms | exit 2  1734ms | exit 2  1736ms | exit 2  1728ms | exit 2  1723ms | exit 2  1725ms

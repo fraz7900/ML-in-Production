@@ -1,0 +1,49 @@
+--- up
+ Container yaarian-set-rev2-a-postgres-1 Started 
+ Container yaarian-set-rev2-a-postgres-1 Waiting 
+ Container yaarian-set-rev2-a-redis-1 Started 
+ Container yaarian-set-rev2-a-redis-1 Waiting 
+ Container yaarian-set-rev2-a-redis-1 Healthy 
+
+
+real	0m22.011s
+user	0m0.119s
+sys	0m0.053s
+--- ps
+backend Created
+postgres Up 20 seconds (health: starting)
+redis Up 21 seconds (healthy)
+--- postgres log
+2026-12-30 15:00:05.193 UTC [44] LOG:  database system was shut down at 2026-12-30 15:00:04 UTC
+2026-12-30 15:00:05.198 UTC [41] LOG:  database system is ready to accept connections
+ done
+server started
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init-role.sql
+psql: error: /docker-entrypoint-initdb.d/init-role.sql: Permission denied
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-30 15:00:05.785 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-30 15:00:05.786 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-30 15:00:05.786 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-30 15:00:05.791 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-30 15:00:05.796 UTC [30] LOG:  database system was interrupted; last known up at 2026-12-30 15:00:05 UTC
+2026-12-30 15:00:06.148 UTC [30] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-30 15:00:06.151 UTC [30] LOG:  invalid record length at 0/1508EF0: expected at least 24, got 0
+2026-12-30 15:00:06.151 UTC [30] LOG:  redo is not required
+2026-12-30 15:00:06.158 UTC [28] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-30 15:00:06.171 UTC [28] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1508EF0, redo lsn=0/1508EF0
+2026-12-30 15:00:06.175 UTC [1] LOG:  database system is ready to accept connections
+2026-12-30 15:00:10.790 UTC [40] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:15.826 UTC [47] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:20.882 UTC [54] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:25.934 UTC [61] FATAL:  role "yaarian_server" does not exist
+--- backend log
+--- roles and databases
+postgres
+postgres
+template1
+template0
+
+exit 0

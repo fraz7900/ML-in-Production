@@ -1,0 +1,20 @@
+== r1-healthz: exit 1
+   FAIL the health checks ask what matters: backend not /readyz, postgres as the server's role
+   1 check(s) FAILED
+== r1-pg-norestart: exit 1
+   FAIL all three restart unless stopped: postgres=no redis=unless-stopped backend=unless-stopped
+   1 check(s) FAILED
+== r1-trust: exit 1
+   FAIL a wrong password for the server's role is refused: own password, then a wrong one: connected connected
+   FAIL no value of a statement reaches any log: the statements did not run as meant, markers in 0 log lines
+   2 check(s) FAILED
+== r1-logs-10g: exit 1
+   FAIL container logs are limited in size: postgres=json-file 10gx5 redis=json-file 10gx5 backend=json-file 10gx5
+   1 check(s) FAILED
+== r1-logs-20m-7: exit 1
+   FAIL container logs are limited in size: postgres=json-file 20mx7 redis=json-file 20mx7 backend=json-file 20mx7
+   1 check(s) FAILED
+== r1-sample: exit 1
+   FAIL Postgres log settings: log_transaction_sample_rate=1
+   FAIL no value of a statement reaches any log: two refused, one committed, markers in 1 log lines
+   2 check(s) FAILED

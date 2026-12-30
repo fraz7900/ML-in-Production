@@ -1,0 +1,23 @@
+=== mistyped image, without --pull never
+ Container yaarian-set-rev2-o-redis-1 Running 
+ Container yaarian-set-rev2-o-postgres-1 Running 
+ Container yaarian-set-rev2-o-backend-1 Recreate 
+ Container yaarian-set-rev2-o-backend-1 Error response from daemon: No such image: yaarian-backend:mistyped 
+Error response from daemon: No such image: yaarian-backend:mistyped
+
+real	0m0.106s
+user	0m0.060s
+sys	0m0.015s
+exit 1
+backend Up 4 minutes (healthy)
+postgres Up 4 minutes (healthy)
+redis Up 19 minutes (healthy)
+=== down
+ Container yaarian-set-rev2-o-redis-1 Removed 
+ Network yaarian-set-rev2-o_default Removing 
+ Network yaarian-set-rev2-o_default Removed 
+ Network yaarian-set-try-c61a77a9_default Removing 
+ Network yaarian-set-try-c61a77a9_default Removed 
+ Network yaarian-set-try-8a386485_default Removing 
+ Network yaarian-set-try-8a386485_default Removed 
+yaarian-set-rev2-o_postgres_data

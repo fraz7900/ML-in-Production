@@ -1,0 +1,26 @@
+--- up again
+ Container yaarian-set-rev2-a-postgres-1 Waiting 
+ Container yaarian-set-rev2-a-redis-1 Waiting 
+ Container yaarian-set-rev2-a-redis-1 Healthy 
+
+
+real	0m22.008s
+user	0m0.119s
+sys	0m0.057s
+--- ps
+backend Created
+postgres Up 43 seconds (health: starting)
+redis Up 44 seconds (healthy)
+--- backend log
+--- postgres log
+2026-12-30 15:00:30.972 UTC [75] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:36.030 UTC [82] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:41.082 UTC [89] FATAL:  role "yaarian_server" does not exist
+2026-12-30 15:00:46.131 UTC [96] FATAL:  role "yaarian_server" does not exist
+--- roles and databases
+postgres
+postgres
+template1
+template0
+
+exit 0

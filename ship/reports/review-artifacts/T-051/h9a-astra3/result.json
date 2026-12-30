@@ -1,0 +1,157 @@
+{
+  "slices": [
+    {
+      "slice": "urgent-check",
+      "head": "6158b85e6499e483e779a2f8dde31e8b16e8d92e",
+      "base": "085d363a5a3d370db61b115254d86c8c6762c21b",
+      "verdict": "PASS",
+      "summary": "Delta from 26c7aa0f5. Nine round 2 IDs closed under the revised caller and timeout rules. 902 remains pre-existing. Two new MINOR findings. Build and 580 staff tests passed. Five isolated full-pipe passes. Separate cold starts reproduced five old hangs and zero new hangs. All three production mutations plus the 10.5 s and last-word mutations failed their intended tests. Wrapped exits 0, 1, 2 and 124 verified. No full suite or remote CI.",
+      "findings": [
+        {
+          "id": "F-T-051-891",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting-process.test.ts",
+          "line": 109,
+          "title": "The branch's own full-pipe test is red every time; the test is wrong, not the command",
+          "evidence": "[ordinary mistake] The prior five.ts passed 5/5 in isolation. With warm caches the previous launch also worked. With separate empty TMPDIRs, esbuild started, the shared FIFO became blocking again and all five tsx children needed the six-second kill. All five NO_CHILD runs stayed nonblocking and exited 2 in 1.824–2.023 s. The built command also passed 5/5 with both streams full.",
+          "test": "data/h9a-astra3/cold.py (cold.log), starts.ts (starts.log), baseline.sh (five.log, staff.log)",
+          "decision": "Closed. The real loader and build agree. See 935 for a separate test weakness."
+        },
+        {
+          "id": "F-T-051-892",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+          "line": 7,
+          "title": "With a host name in DATABASE_URL and silent name servers the process outlives its 8 s limit",
+          "evidence": "[missing context] The fix explicitly assigns blocking calls to timeout -k 2 12. The documented wrapper ended a blocked certificate read with 124 in 12.053 s. This verifies the outer deadline independently of the cause. No resolver changes or silent DNS simulation.",
+          "test": "data/h9a-astra3/matrix.py (checked.log)",
+          "decision": "Closed under the outer-limit decision. An unwrapped lookup can still overrun."
+        },
+        {
+          "id": "F-T-051-893",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+          "line": 36,
+          "title": "When only part of the line fits into a file, half a line stands there with exit 0",
+          "evidence": "[missing context] 24-byte room in both append and non-append files produced exactly the prefix, line_not_written and 2 for both empty and waiting results. A cold tsx start reached exactly 4,000,000 bytes with the expected 24-byte suffix. Its largest cache file was 44,233 bytes.",
+          "test": "data/h9a-astra3/matrix.py (checked.log), cold.py (cold.log), staff.log",
+          "decision": "Closed. Same short-write issue as 899."
+        },
+        {
+          "id": "F-T-051-899",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+          "line": 43,
+          "title": "A short file write returns exit 0 with a truncated result",
+          "evidence": "[ordinary mistake] A 22-byte write and every tested truncation including a missing final newline returned 2 with line_not_written. Exactly enough room preserved the full line and matching code. Ignoring the count or bypassing the file branch each failed the new test.",
+          "test": "data/h9a-astra3/matrix.py (checked.log), mutate.py (ignore-count.log, skip-file.log)",
+          "decision": "Closed. The single synchronous write checks the full byte count."
+        },
+        {
+          "id": "F-T-051-900",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+          "line": 38,
+          "title": "The fallback can deliver both the counts and line_not_written",
+          "evidence": "[ordinary mistake] Draining stdout at 1.36 and 1.46 s, then stderr 70 ms later, delivered the ok line and line_not_written with exit 2 both times. README line 200 rejects both results.",
+          "test": "data/h9a-astra3/matrix.py (checked.log)",
+          "decision": "Closed under the accepted caller rule. The late line remains possible."
+        },
+        {
+          "id": "F-T-051-901",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+          "line": 8,
+          "title": "A blocking certificate read defeats the whole-process deadline",
+          "evidence": "[ordinary mistake] Holding stdin open as the certificate source with the built command under timeout -k 2 12 resulted in 124 after 12.053 s and no output.",
+          "test": "data/h9a-astra3/matrix.py (checked.log)",
+          "decision": "Closed under the accepted outer deadline. The caller rejects any timeout status."
+        },
+        {
+          "id": "F-T-051-902",
+          "severity": "MAJOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/budget.ts",
+          "line": 62,
+          "title": "A delayed timeout acknowledgement lets a read transaction outlive two seconds",
+          "evidence": "[ordinary mistake] git diff 085d363a5..HEAD shows no change to budget.ts. The previous review measured the transaction outliving two seconds after a delayed set_config acknowledgement. Per brief this shared backlog item was not replayed.",
+          "test": "ship/reports/review-artifacts/T-051/h9a-astra2/database.mjs (database.log)",
+          "decision": "Pre-existing and open in the shared helper backlog."
+        },
+        {
+          "id": "F-T-051-903",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting-process.test.ts",
+          "line": 173,
+          "title": "The hard-limit test accepts more than ten seconds",
+          "evidence": "[ordinary mistake] Raising HARD_LIMIT_MS to 10500 failed at 10600 ms against the 10000 ms bound. The normal start took 8.102 s idle and 8.129 s with a competing worker on one CPU. A runner pause of about 1.87 s can exhaust the remaining allowance.",
+          "test": "data/h9a-astra3/mutate.py (hard105.log), matrix.py (checked.log), staff.log",
+          "decision": "Closed. The new upper bound caught the original mutation."
+        },
+        {
+          "id": "F-T-051-904",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/staff/waiting-process.test.ts",
+          "line": 77,
+          "title": "The goodbye test does not exercise the 500 ms pool-close limit",
+          "evidence": "[ordinary mistake] Silent or cut handshake, report query and COMMIT returned look_failed and 2 within 3.269 s. Suppressing or cutting the exact goodbye returned the complete ok line and 0 in 0.302 s. Hanging after pool.end made 879/863 fail with look_failed and 2.",
+          "test": "data/h9a-astra3/matrix.py (checked.log), mutate.py (hang-close.log), staff.log",
+          "decision": "Closed. The redundant close race is gone and the hard timer remains."
+        },
+        {
+          "id": "F-T-051-905",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 199,
+          "title": "The exit 2 description omits failed output and silent fallback",
+          "evidence": "[ordinary mistake] The documented invocation yielded 0 and ok, 1 and waiting, 2 and settings_invalid, and 124 after real expiry. The full stdout case produced line_not_written and 2. Both full streams produced silent 2. The caller rule rejects all mismatches including an absent line on closed stdout.",
+          "test": "data/h9a-astra3/matrix.py (checked.log), starts.ts (starts.log)",
+          "decision": "Closed as specified. See 936 for partial stderr wording."
+        },
+        {
+          "id": "F-T-051-935",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/staff/waiting-process.test.ts",
+          "line": 109,
+          "title": "The shared-pipe test also passes when the new loader cannot resolve the modules",
+          "evidence": "[ordinary mistake] The current hook loads the real modules. In a separate copy, rewriting relative .js imports to .missing made an unblocked launch return look_failed and 2 instead of the real waiting result. The shared-pipe test still passed because an import failure also exits 2 silently there. This is a future test coverage gap only.",
+          "test": "data/h9a-astra3/loader-check.py (hook-fault.log)",
+          "decision": "Add a successful launch with NO_CHILD and writable streams that asserts the complete expected line and exit code."
+        },
+        {
+          "id": "F-T-051-936",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 199,
+          "title": "The stderr caveat omits a partial diagnostic",
+          "evidence": "[missing context] With four bytes of regular-file capacity on stderr the wrapped usage case returned 2, empty stdout and usag. The new wording follows the brief but names only a descriptor accepting nothing. This is a wording edge case. The caller correctly rejects the result.",
+          "test": "data/h9a-astra3/partial-word.py (short-word.err), checked.log",
+          "decision": "Describe the diagnostic as one fixed word if stderr accepts it in full. Keep the caller rule unchanged."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+tsx, stdout alone: hung 0 of 5
+  exit 2 "line_not_written\n" 1.3s | exit 2 "line_not_written\n" 1.3s | exit 2 "line_not_written\n" 1.4s | exit 2 "line_not_written\n" 1.3s | exit 2 "line_not_written\n" 1.5s
+tsx, both on one pipe: hung 0 of 5
+  exit 2 1.9s | exit 2 1.9s | exit 2 1.9s | exit 2 1.9s | exit 2 1.9s
+NO_CHILD, stdout alone: hung 0 of 5
+  exit 2 "line_not_written\n" 1.4s | exit 2 "line_not_written\n" 1.4s | exit 2 "line_not_written\n" 1.4s | exit 2 "line_not_written\n" 1.4s | exit 2 "line_not_written\n" 1.4s
+NO_CHILD, both on one pipe: hung 0 of 5
+  exit 2 1.8s | exit 2 1.8s | exit 2 1.8s | exit 2 1.8s | exit 2 1.9s
+built, stdout alone: hung 0 of 5
+  exit 2 "line_not_written\n" 1.2s | exit 2 "line_not_written\n" 1.2s | exit 2 "line_not_written\n" 1.3s | exit 2 "line_not_written\n" 1.3s | exit 2 "line_not_written\n" 1.2s
+built, both on one pipe: hung 0 of 5
+  exit 2 1.7s | exit 2 1.7s | exit 2 1.8s | exit 2 1.8s | exit 2 1.8s

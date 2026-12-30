@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra3
+
+ ❯ src/staff/waiting-process.test.ts (10 tests | 1 failed | 9 skipped) 8674ms
+   ❯ T-051 H9a: what the caller sees when something goes wrong (10)
+     × F-T-051-879/863: a goodbye that is never answered does not keep the process 8187ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting-process.test.ts > T-051 H9a: what the caller sees when something goes wrong > F-T-051-879/863: a goodbye that is never answered does not keep the process
+AssertionError: expected { code: 2, out: '', …(2) } to deeply equal { code: +0, …(3) }
+
+- Expected
++ Received
+
+  {
+-   "code": 0,
+-   "err": "",
+-   "hung": false,
+-   "out": "urgent_unopened=0 oldest_hours=none about_reader=0 result=ok
++   "code": 2,
++   "err": "look_failed
+  ",
++   "hung": false,
++   "out": "",
+  }
+
+ ❯ src/staff/waiting-process.test.ts:159:19
+    157|       const run = await command(way.url);
+    158|       expect(way.reached()).toBe(true);
+    159|       expect(run).toEqual({ code: 0, out: NONE, err: "", hung: false }…
+       |                   ^
+    160|     } finally {
+    161|       way.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  10:19:43
+   Duration  9.05s (tests 97%, import 2%, transform 1%)
+

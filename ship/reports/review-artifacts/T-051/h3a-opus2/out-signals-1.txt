@@ -1,0 +1,21 @@
+== c-main-up: yaarian-set-try-8d501dac, npm ended after 60.8 s
+   left when npm ended: nothing
+   left 30 s later: nothing
+   scratch: nothing
+   last words: ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   the backend image is never fetched: pull_policy never / ok   the server's addresses follow the ports and the password: one value each / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ^Cstopped by SIGINT, removing yaarian-set-try-8d501dac; this can take up to a minute
+== c-redis: yaarian-set-try-38b15f78, npm ended after 2.1 s
+   left when npm ended: nothing
+   left 30 s later: nothing
+   scratch: nothing
+   last words: ok   the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, connected and owner yaarian_server yaarian_server; ERROR: permission denied to create role; ERROR: permission denied to create database / ok   Postgres log settings: all 12 as wanted / ok   a wrong password for the server's role is refused: own password, then a wrong one: connected 28P01 / ok   no value of a statement reaches any log: two refused, one committed, markers in 0 log lines / ok   Redis keeps nothing on disk: save "", appendonly no, files "" / ^Cstopped by SIGINT, removing yaarian-set-try-38b15f78; this can take up to a minute / ^C
+== hup: yaarian-set-try-cc6d1ffe, npm ended after 7.4 s
+   left when npm ended: nothing
+   left 30 s later: nothing
+   scratch: nothing
+   last words: ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   the backend image is never fetched: pull_policy never / ok   the server's addresses follow the ports and the password: one value each / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200
+== hup-err: yaarian-set-try-eb74b8c8, npm ended after 7.4 s
+   left when npm ended: nothing
+   left 30 s later: nothing
+   scratch: nothing
+   last words: ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   the backend image is never fetched: pull_policy never / ok   the server's addresses follow the ports and the password: one value each / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+LEFT SOMETHING BEHIND: none

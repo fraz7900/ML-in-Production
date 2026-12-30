@@ -1,0 +1,61 @@
+README function, hostile shell:
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+comment on line 2 of the compose file (no function), hostile shell:
+   project yaarian, published ['127.0.0.1:5432', '127.0.0.1:6379']
+   DATABASE_URL postgresql://yaarian_server:shell@127.0.0.1:5432/yaarian  REDIS_URL redis://127.0.0.1:6379  pg password 'shell'
+DATABASE_URL and REDIS_URL still in the file:
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+COMPOSE_PROJECT_NAME and COMPOSE_FILE in the file:
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='':
+   project yaarian-server, published ['127.0.0.1:5432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:5432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='0':
+   project yaarian-server, published ['127.0.0.1:0', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:0/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='15432-15440':
+   project yaarian-server, published ['127.0.0.1:15432-15440', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432-15440/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='0.0.0.0:15432': REFUSED invalid IP address: 127.0.0.1:0.0.0.0
+YAARIAN_PG_PORT='015432':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:015432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='15432 ':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_PG_PORT='99999': REFUSED invalid hostPort: 99999
+YAARIAN_PG_PORT="'15432'":
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:rolepw@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'rolepw'
+YAARIAN_DB_PASSWORD='ab/cd+ef=':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:ab/cd+ef=@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'ab/cd+ef='
+YAARIAN_DB_PASSWORD='p@127.0.0.1:5432/other?x=':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:p@127.0.0.1:5432/other?x=@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'p@127.0.0.1:5432/other?x='
+YAARIAN_DB_PASSWORD='p@[::1]:5432/other':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:p@[::1]:5432/other@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'p@[::1]:5432/other'
+YAARIAN_DB_PASSWORD='ab%41':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:ab%41@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'ab%41'
+YAARIAN_DB_PASSWORD='ab$cd':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:ab@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'ab'
+   says time="2026-12-30T10:06:47-05:00" level=warning msg="The \"cd\" variable is not set. Defaulting to a blank string."
+time="2026-12-30T10:06:47-05:00" level=warning msg="The \"cd\" variable is not set. D
+YAARIAN_DB_PASSWORD='ab#cd':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:ab#cd@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'ab#cd'
+YAARIAN_DB_PASSWORD='ab #cd':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:ab@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'ab'
+YAARIAN_DB_PASSWORD='12/34':
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:12/34@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password '12/34'
+YAARIAN_DB_PASSWORD="'a b'":
+   project yaarian-server, published ['127.0.0.1:15432', '127.0.0.1:16379']
+   DATABASE_URL postgresql://yaarian_server:a b@127.0.0.1:15432/yaarian  REDIS_URL redis://127.0.0.1:16379  pg password 'a b'

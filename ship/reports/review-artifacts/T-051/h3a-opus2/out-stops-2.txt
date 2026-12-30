@@ -1,0 +1,54 @@
+== cleanup-late: exit 0, ended after 0.0 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   stopping the server: exited, exit 0
+   all checks ok
+   ⠙[1G[0K^C
+== quit: exit -3, ended after 0.1 s, script still alive []
+   left: yaarian-set-try-6a71f94b-backend-1=running yaarian-set-try-6a71f94b-redis-1=running yaarian-set-try-6a71f94b-postgres-1=running net:yaarian-set-try-6a71f94b_default
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/quit/data/server-set-try-0sAZwe/server.env']
+   after the printed command: nothing
+   	runtime/mgc.go:1695 +0x17 fp=0x368d591247e0 sp=0x368d591247c8 pc=0x42d0b7
+   runtime.goexit({})
+   	runtime/asm_amd64.s:1771 +0x1 fp=
+== full: exit 0, ended after 36.7 s, script still alive []
+   left: nothing
+   settings files: none
+   
+== closed: exit 0, ended after 36.0 s, script still alive []
+   left: nothing
+   settings files: none
+   
+== head: exit 0, ended after 36.9 s, script still alive []
+   left: nothing
+   settings files: none
+   project yaarian-set-try-9b5c6915, image yaarian-backend:t051-h3a
+   settings file in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/head/data/server-set-try-qqEx7b; after a kill -9: docker compose -p yaarian-set-try-9b5c6915 down --remove-orphans; then remove that folder
+   ok   all images are on this computer: 3 found
+== away-end: exit 1, ended after 35.7 s, script still alive []
+   left: yaarian-set-try-5931aace-backend-1=exited yaarian-set-try-5931aace-redis-1=running yaarian-set-try-5931aace-postgres-1=running net:yaarian-set-try-5931aace_default
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/away-end/data/server-set-try-vtbLQ5/server.env']
+   after the printed command: nothing
+   FAIL cleanup: something may be left: docker compose -p yaarian-set-try-5931aace down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/away-end/data/server-set-try-vtbLQ5
+   1 check(s) FAILED
+   ⠙[1G[0K
+== away-stop: exit -2, ended after 0.1 s, script still alive []
+   left: yaarian-set-try-3c31c758-backend-1=running yaarian-set-try-3c31c758-postgres-1=running yaarian-set-try-3c31c758-redis-1=running net:yaarian-set-try-3c31c758_default
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/away-stop/data/server-set-try-iI5O1X/server.env']
+   after the printed command: nothing
+   ok   /readyz: status 200
+   ^Cstopped by SIGINT, removing yaarian-set-try-3c31c758; this can take up to a minute
+   FAIL cleanup: something may be left: docker compose -p yaarian-set-try-3c31c758 down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/away-stop/data/server-set-try-iI5O1X
+== hang: exit -2, ended after 45.2 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   the server's addresses follow the ports and the password: one value each
+   ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag
+   ^Cstopped by SIGINT, removing yaarian-set-try-64c0767a; this can take up to a minute
+== no-daemon: exit 1, ended after 1.0 s, script still alive []
+   left: nothing
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/no-daemon/data/server-set-try-K42RFZ/server.env']
+   FAIL cleanup: something may be left: docker compose -p yaarian-set-try-30e54358 down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus2/stops/no-daemon/data/server-set-try-K42RFZ
+   2 check(s) FAILED
+   ⠙[1G[0K
+LEFT WITHOUT A WORD: none

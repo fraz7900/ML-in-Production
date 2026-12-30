@@ -1,0 +1,8 @@
+== hup-err@1: yaarian-set-try-7a1929d6, npm ended after 0.0 s
+   left when npm ended: yaarian-set-try-7a1929d6-backend-1=running yaarian-set-try-7a1929d6-postgres-1=running yaarian-set-try-7a1929d6-redis-1=running net:yaarian-set-try-7a1929d6_default
+   left 30 s later: nothing
+   scratch: nothing
+   last words: ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   the backend image is never fetched: pull_policy never / ok   the server's addresses follow the ports and the password: one value each / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+LEFT SOMETHING BEHIND: none
+
+exit 0
