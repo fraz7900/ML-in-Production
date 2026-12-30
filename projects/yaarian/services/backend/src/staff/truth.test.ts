@@ -48,11 +48,16 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
     if (reply.statusCode >= 300) throw new Error(`register again as ${handle}: ${reply.statusCode} ${reply.body}`);
     return RegisterResponse.parse(reply.json());
   }
+  const reportIds = async () => (await sql("SELECT id FROM reports")).map((row) => row.id as string);
   async function report(by: Person, about: Person, body: object = {}): Promise<string> {
+    const before = new Set(await reportIds());
     const reply = await people.send("POST", "/v1/reports", by,
       { targetAccountId: about.accountId, context: "profile", category: "other", ...body });
     expect(reply.statusCode).toBe(204);
-    return (await sql("SELECT id FROM reports ORDER BY created_at DESC, id LIMIT 1"))[0].id as string;
+    // The id this request added: the newest time is not certain to be its row.
+    const added = (await reportIds()).filter((id) => !before.has(id));
+    expect(added).toHaveLength(1);
+    return added[0]!;
   }
   const remove = async (who: Person) => expect((await people.send("DELETE", "/v1/account", who)).statusCode).toBe(200);
   const decisions = () => ({ pool: suite.pool, delivery: new Delivery(undefined) });

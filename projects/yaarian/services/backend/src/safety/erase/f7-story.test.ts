@@ -94,6 +94,9 @@ async function startStory() {
     const received = await send("POST", messages, d, { friendshipId: id, text: chatText });
     expect(sent.statusCode).toBe(201);
     expect(received.statusCode).toBe(201);
+    // Two messages can share a millisecond: the first is set before the second so that their order is certain.
+    await pool.query("UPDATE messages SET sent_at = (SELECT sent_at FROM messages WHERE id = $2) - interval '1 second' WHERE id = $1",
+      [sent.json<{ id: string }>().id, received.json<{ id: string }>().id]);
     for (const by of [l, d]) {
       expect((await send("PUT", consent, by, { friendshipId: id, enabled: true })).statusCode).toBe(200);
     }

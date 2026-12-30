@@ -134,6 +134,8 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
     const [a, b] = await two();
     await write(b, "What I said then.");
     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    // Two reports can share a millisecond: the first is moved back so that their order is certain.
+    await sql("UPDATE reports SET created_at = created_at - interval '1 second'");
     await write(b, "What I say now.");
     await put(b, { bio: null });
     expect((await report(a, b, "profile")).statusCode).toBe(204);
