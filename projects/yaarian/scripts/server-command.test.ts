@@ -25,7 +25,7 @@ const step = a[0] === "tag" || a[0] === "rmi" ? a[0] + last.slice(last.indexOf("
   : a[0] === "compose" ? (a[1] === "exec" ? (a.includes("psql") ? "psql" : "readyz") : a[1])
   : a[0] === "image" ? "image-" + a[1] : a[0];
 s.log.push(step);
-const save = () => fs.writeFileSync(path, JSON.stringify(s));
+const save = () => { fs.writeFileSync(path + process.pid, JSON.stringify(s)); fs.renameSync(path + process.pid, path); };
 const fault = s.fault && s.fault.step === step && !(s.fault.skip-- > 0) ? s.fault : undefined;
 save();
 if (fault?.how === "fail") { console.error("${MARK}"); process.exit(1); }
@@ -203,8 +203,10 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
         const marked = at.state().tags["yaarian-server:pending"] !== undefined;
         assert.equal(seen.out.includes("was cut off"), marked, seen.out);
         const again = await at.run(...command.split(" "));
-        // A `back` that was cut after :ready moved is in service already: it says so and changes nothing more.
-        const expected = command === "back" && step === "tag:ready" ? "a a a -" : end;
+        // A `back` cut after :ready moved is in service: it only clears the mark. One cut after the mark went was done,
+        // so the same command again is a second `back`.
+        const after: Record<string, string> = { "tag:ready": "a a a -", "rmi:pending": "b b a -" };
+        const expected = (command === "back" && after[step]) || end;
         assert.equal(at.tagsNow(), expected, again.out);
         assert.equal(at.state().container.image, id(expected[0]!), again.out);
         assert.equal(at.state().container.state, "running");
