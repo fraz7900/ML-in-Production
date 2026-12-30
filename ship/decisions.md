@@ -8432,3 +8432,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Channel: relayed by the operator session, which quotes the user word for word: "A". Asked there as: a) the server erases deleted accounts by itself from the first day ("all"), after a dry run on that server that deletes nothing; b) "chats" plus deleted accounts by hand with the SQL; c) "chats" first, "all" before the first deleted account is 28 days old.
 - What it changes: the running guide (T-051 H14) says: first start with ERASING=off, check, dry run, then a person sets ERASING=all before the first person joins; the SQL leaves the guide; the part "For the first outside test" of the backend README agrees with it. The file server.env.example keeps `off`.
 - What it does not change: nothing is switched on now, there is no server; every server stays at off until that dry run has been read there.
+
+### Log entry, 2026-12-30 19:00: version command, second version read (T-051 H6, D-636)
+- Built at 049e2e3592c59358952c93f842671ecb3cb6942f. The orchestrator read all of it. Size accepted as it is: script 389 lines (aim 300), table 459 (aim 450), 917 added lines in all, more than half of them tests; it stays one slice, because the command and its table cannot be reviewed apart.
+- Before the two full reviews one small touch (data/deploy-back-last-touch.md): join with main 376914760; the README says what to do with a started image that can no longer be read (remove its mark; going back past a migration that only it had is then refused); `status` gives no promise when Postgres, Redis, the settings or /readyz could not be asked; one fault text.
+- Review brief: data/deploy-back-review3-brief.md. Reserved ids: Opus F-T-051-1275 to 1299, Astra F-T-051-1300 to 1324.
