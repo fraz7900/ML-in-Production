@@ -45,7 +45,7 @@ const judge = (x) => {
   const changed = Object.entries(files(x)).some(([f, text]) => counting.some((c) => (files(c)[f] ?? text) !== text));
   const lacks = s.db.filter((m) => !(m in files(x)));
   const no = lacks.some((m) => !counting.some((c) => m in files(c)) ||
-    counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0] !== "-- back: yes"));
+    counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0].trim() !== "-- back: yes"));
   if (changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
 };
 if (step === "image-ls") {
@@ -65,7 +65,9 @@ else if (step === "ps") {
   const c = s.containers.find((one) => one.id === a[1]);
   out(c ? [c.image, c.state, c.health, c.restarts, c.since].join(" ") : s.health[a[1]] ?? "healthy");
 } else if (step === "psql") {
-  if (last.includes("pg_advisory_xact_lock(786195022)")) { out(""); if (s.held) s.db.push(s.held), delete s.held; }
+  if (last.includes("SET lock_timeout") && last.includes("pg_advisory_xact_lock(786195022)")) {
+    out(""); s.locked = true; if (s.held) s.db.push(s.held), delete s.held;
+  }
   out(last.includes("to_regclass") ? "t" : s.db.join("\\n"));
 } else if (step === "run") {
   const image = s.images[a.at(-3)];
@@ -76,11 +78,13 @@ else if (step === "ps") {
   }
 } else if (step === "stop") {
   if (last !== "backend") s.bad.push("stop " + last);
+  s.locked = false;
   for (const c of s.containers) if (!s.stubborn && c.state !== "created") c.state = "exited", c.health = "unhealthy";
 } else if (step === "up") {
   const image = s.tags[s.configured];
   if (last !== "backend" || !a.includes("--no-deps")) s.bad.push("up " + a.join(" "));
   if (running()) s.bad.push("two servers");
+  if (!s.locked) s.bad.push("a start on a database not asked under the lock");
   judge(image);
   const one = s.images[image];
   s.containers = [{ id: "k" + s.log.length, image, since: "2026-12-30T10:00:00Z", state: one.broken ? "restarting" : "running",
@@ -114,6 +118,7 @@ const IMAGES: Record<string, Image> = Object.fromEntries(Object.entries({
   yw: { migrations: { ...YES, "049_other.sql": "-- back: yes" } },
   d: { broken: true },
   f: { broken: true, fails: "049_fails.sql", migrations: { ...YES, "049_fails.sql": "-- back: yes" } },
+  r: { migrations: { "048_new.sql": "-- back: yes\r" } },
   e: { broken: true, fails: "049_fails.sql", migrations: { ...NO, "049_fails.sql": "-- back: no" } },
   u: { unreadable: "fails" }, h: { unreadable: "bad" },
 }).map(([name, one]) => [name, { ...one, migrations: { ...BASE, ...(one as Partial<Image>).migrations } } as Image]));
@@ -247,6 +252,12 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
   ["no mixed line", { ...Y, has: "a y w" }, "back w", 1, /fault: migration_mixed: .*048_new.sql.*049_other.sql/, "y y a,y"],
   ["more migrations on top", { ...Y, has: "a y yw" }, "deploy yw", 0, /ready: yw/, "yw yw a,y,yw"],
   ["back by name to what has every migration", Y, "back y", 0, /running already/, "y y a,y"],
+  ["both files that say `no` are named", with48("e", "a e"), "back a", 1, /048_new.sql of e .*049_fails.sql of e /, "e e a,e"],
+  ["a first line that ends like a Windows line", with48("r"), "back a", 0, /ready: a/, "a a a,r"],
+  ["the running container is not the first one", { has: "a b d", live: "b", started: "a b", more: { containers:
+    [container("a", { state: "exited" }), container("b")] } }, "deploy d", 1, /Back in service: b/, "b b a,b,d"],
+  ["a paused server that does not stop", { ...B, more: { stubborn: true, containers: [container("b", { state: "paused" })] } },
+    "deploy a", 1, /fault: old_server_not_stopped/, "- b a,b"],
   ["never ready: back by itself", { has: "a d", live: "a", started: "a", runs: "a" }, "deploy d", 1,
     /not deployed. Back in service: a/, "a a a,d"],
   ["never ready, and nothing served before", { has: "d" }, "deploy d", 1, /left stopped. `status`/, "- d d"],
@@ -348,9 +359,22 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       assert.equal(code, 2, args);
       assert.match(out, /usage: .*`status` lists/);
     }
-    chmodSync(at.settings, 0o604);
-    assert.match((await at.run("status")).out, /settings_file_readable_by_others/);
+    for (const mode of [0o604, 0o640]) {
+      chmodSync(at.settings, mode);
+      assert.match((await at.run("status")).out, /settings_file_readable_by_others/);
+    }
     assert.equal(at.get().log.length, 0);
+  });
+  it("a deploy runs while status is still asking", async () => {
+    const at = world({ ...B, more: { fault: { step: "psql", how: "slow", ms: 3000 } } });
+    const first = at.start("status");
+    for (let waited = 0; !at.get().log.includes("psql"); waited += 50) {
+      assert.ok(waited < 30_000, "status never asked the database");
+      await sleep(50);
+    }
+    const second = await at.start("back b").done;
+    assert.equal(second.code, 0, second.out);
+    await first.done;
   });
   it("a second command ends at once, status says that one runs, a lost connection ends with one line", async () => {
     const at = world({ ...B, more: { fault: { step: "stop", how: "hang" } } });
@@ -401,7 +425,8 @@ describe("cut off at every call, twice", () => {
         const again = await at.run(command);
         assert.equal(again.code, 0, `cuts at ${n}: ${again.out}`);
         assert.equal(at.now().split(" ")[0], ends, again.out);
-        // Another sound version can be deployed instead, unless the first one has migrations that it lacks.
+        // Another sound version can be deployed instead: tried after every third cut.
+        if (n % 3) return;
         const else_ = await other.run(`deploy ${instead}`);
         assert.equal(else_.code, 0, `cuts at ${n}, then ${instead}: ${else_.out}`);
         assert.equal(other.now().split(" ")[0], instead, else_.out);

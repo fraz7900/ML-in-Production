@@ -341,7 +341,7 @@ status() {
   elif [[ -n $live ]]; then
     shown=$(name "$live") || unknown=1
     say "chosen: $shown"
-    [[ $c_state == running && $c_image == "$live" ]] || say "\`server up -d\` would start the chosen one"
+    [[ $asked == no || ($c_state == running && $c_image == "$live") ]] || say "\`server up -d\` would start the chosen one"
   fi
   if [[ -n $refused ]]; then
     say "deploy and back are refused now: $refused"
