@@ -54,6 +54,7 @@ else if (step === "inspect") {
   else out([c.image, c.state, c.health, c.restarts, "2026-12-30T10:00:00Z"].join(" "));
 } else if (step === "psql") {
   if (last.includes("pg_advisory_xact_lock")) out("");
+  if (s.held && last.includes("pg_advisory_xact_lock(786195022)")) s.db.push(s.held);
   if (last.includes("to_regclass")) out(s.db ? "t" : "f"); else out(s.db.join("\\n"));
 } else if (step === "run") {
   for (const [file, line] of Object.entries(s.images[a.at(-3)].migrations)) out(file + " " + sum(line) + " " + line);
@@ -69,7 +70,7 @@ else if (step === "up") {
   if (!s.stale) s.container = { image, state: good ? "running" : "restarting", health: good ? "healthy" : "starting", restarts: good ? 0 : 3,
     ...s.images[image].left };
   s.db = [...new Set([...(s.db || []), ...Object.keys(s.images[image].migrations)])];
-} else if (step === "readyz") process.exitCode = !s.offline && c.health === "healthy" ? 0 : 1;
+} else if (step === "readyz") process.exitCode = !s.offline && (c.health === "healthy" || s.images[c.image].answers) ? 0 : 1;
 save();
 if (fault?.how === "cut") {
   const group = Number(fs.readFileSync("/proc/self/stat", "utf8").split(") ")[1].split(" ")[2]);
@@ -477,11 +478,14 @@ describe("yaarian.sh, what a fault in the script would show", { concurrency: 4 }
     ["healthy after three restarts", { state: "running", health: "healthy", restarts: 3 }]] as const) {
     it(`a start that is ${title} is not ready, and the server is left stopped`, async () => {
       const at = world({ live: "b", ready: "b" });
-      images(at, "c", { left });
+      images(at, "c", { left, answers: true });
       const result = await at.run("deploy", "c");
       assert.equal(result.code, 1, result.out);
       assert.match(result.out, /not deployed. Back in service: b/);
       assert.equal(at.container().image, id("b"), result.out);
+      // It goes back at once, it does not wait out the 60 s.
+      const log: string[] = at.state().log;
+      assert.ok(left.restarts < 3 || log.indexOf("stop", log.indexOf("up")) - log.indexOf("up") < 10, log.join(" "));
     });
   }
   it("an old container that stays is not the new version", async () => {
@@ -496,7 +500,36 @@ describe("yaarian.sh, what a fault in the script would show", { concurrency: 4 }
     assert.ok(calls.some((call) => /^90 docker compose .* stop backend$/.test(call)), calls.join("\n"));
     assert.ok(calls.some((call) => /^60 docker compose .* up -d --no-deps --force-recreate --pull never backend$/.test(call)));
     assert.ok(!at.state().leaked);
+    const log: string[] = at.state().log;
+    assert.ok(log.indexOf("stop") < log.indexOf("rm") && log.indexOf("rm") < log.indexOf("up"), log.join(" "));
+    assert.ok(calls.includes("30 docker rm backend"), calls.join("\n"));
     assert.equal(at.tagsNow(), "c c b - -");
+  });
+  for (const [title, setup, args] of [["a first deploy that fails", {}, ["deploy", "d"]],
+    ["a `back` that fails", { live: "b", ready: "b", previous: "d" }, ["back"]],
+    ["a deploy with the way back shut", { live: "b", ready: "b" }, ["deploy", "e"]]] as const) {
+    it(`${title} leaves the server stopped`, async () => {
+      const at = world(setup);
+      assert.equal((await at.run(...args)).code, 1);
+      assert.equal(at.container().state, "exited");
+    });
+  }
+  it("a settings file that only others may read is refused", async () => {
+    const at = world(B_AFTER_A);
+    chmodSync(at.settings, 0o604);
+    assert.match((await at.run("status")).out, /settings_file_readable_by_others/);
+  });
+  it("a statement that commits while the lock is waited for is seen", async () => {
+    const at = world(B_AFTER_A);
+    at.change({ held: "048_new.sql" });
+    const result = await at.run("deploy", "c");
+    assert.match(result.out, /migration_missing_in_image: the database has 048_new.sql/);
+  });
+  it("a `back` cut before :ready moved is finished, not turned round", async () => {
+    const at = world({ live: "a", ready: "b", previous: "c", "pending-back": "a" });
+    assert.equal((await at.run("back")).code, 0);
+    assert.equal(at.container().image, id("a"));
+    assert.equal(at.tagsNow(), "a a b - -");
   });
   it("a lost connection ends it with one line", async () => {
     const at = world(deploy("stop", "hang"));
