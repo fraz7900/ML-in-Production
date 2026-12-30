@@ -8259,3 +8259,8 @@ Log proof db6c1071d: Astra FAIL (T-051.100), Opus FAIL (T-051.101). Alarm job 92
 After the first reviews both slices grew. Alarm job: 444 added lines. Version command: about 990, of which about 500 are its test table and 421 the script. The orchestrator accepts both as one slice each: the added lines are the refusals, status words and cases that the reviews asked for, and a split would leave a half command that nobody could use safely.
 
 Note 2026-12-30 14:05 (orchestrator): alarm job H9b, round 2, Astra record T-051.106 = FAIL at 1da102c60. 15 of 18 earlier findings closed; open: one BLOCKER (three test checks were weakened in the fix pass), six MAJOR, two MINOR. The Opus round 2 is still running; its result comes first, then one narrow repair. A guard (dcg, code 506740) refused the removal of one leftover link in the copied evidence (h9b-astra2/alias); the code was not used and the link stays.
+
+Note 2026-12-30 14:23 (orchestrator): log proof H4a, round 2, Astra record T-051.107 = FAIL at 76e8e6b7c. 16 of 19 earlier findings closed; open: two MAJOR (980, 1085), three MINOR (965, 984 unchanged by instruction, 1086). No private value was found in a log of the unchanged server. The Opus round 2 is still running; its result comes first, then one narrow repair.
+
+### Note 14:26, 2026-12-30: log proof, round 2 complete, one last narrow pass (T-051 H4a, D-269)
+At 76e8e6b7c: Astra FAIL (T-051.107), Opus PASS (T-051.108). Used here: D-269 (go with the recommendations), for one narrow pass after round 2, as before; no review rule is waived, two fresh reviewers check the result. It takes 980, 1085 and the small points 964 (second half), 965, 1070, 1071, 1072, 1073, 1086. 984 stays as decided before.
