@@ -8404,3 +8404,7 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 - Answers D-637. Asked by the operator session; the user's answer, relayed by the operator session: "a" (merge as it is).
 - Done: #279 merged by the operator session (squash, main f7b4271b1; its tree equals the reviewed head 608845a38, checked by the orchestrator).
 - F-T-051-1235, 1236, 1245 and 1246 stay in the backlog for the next change of that file.
+
+### Log entry, 2026-12-30 17:48: #277 and #278 merged by the standing merge rule
+- #277 (log check, H4a) at 2b1e75687 and #278 (alarm job, H9b) at caccf081c, squash. main = 376914760. Checked by the orchestrator: its tree is the tested trial join of both (full run green) plus only the workflow file of #279.
+- The check of f7b4271b1 (#279) on main was cancelled because #277 followed at once; the check of the newest main stands for all three.
