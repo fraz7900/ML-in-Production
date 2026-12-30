@@ -2,6 +2,8 @@
 
 Postgres, Redis and the backend on one machine (T-051 H3a). All three answer on this machine only; phones come in through [the front door](#the-front-door), a set of its own.
 
+Something is wrong, or you have to act on the running test server: [the running guide](RUNBOOK.md).
+
 ## Start
 
 From `projects/yaarian`, make the settings file **outside the repository** and private before anything is in it: `install -m 600 infra/server/server.env.example <file>`. Then fill in every `<...>`; `openssl rand -hex 32` makes each password and secret. Build the image as [the backend README](../../services/backend/README.md#build-and-image) says.
@@ -48,6 +50,7 @@ The door adds no header that names the caller, takes away those a caller sends, 
 `bash infra/server/look.sh <settings file>` looks once, prints `ok` or `not ok` for each thing, and calls three private addresses, each only while its part is well, so a "dead man's switch" service that misses a call can write to you. The file holds lines `NAME=value`, is never run, is under 10,000 bytes, and only you may read it (`chmod 600`): the addresses `YAARIAN_LOOK_WELL_URL`, `YAARIAN_LOOK_URGENT_URL` and `YAARIAN_LOOK_ERASING_URL`, without a name or password in them. What starts it every minute (a systemd timer) comes with the rented machine.
 
 - No first call: the machine or the server is not well. No second: an urgent report waits unopened, or that could not be seen.
+- A missed second or third call can also mean only that the call itself failed. Then the look prints `urgent ok` or `erasing ok`, and `not ok` only on `call_urgent` or `call_erasing`.
 - The first call can stay away for up to ten minutes after trouble that is over (Docker restarted a part, words in the log), so give the service a longer grace time than that.
 - `lock not ok`: another look is still running on this settings file or set, or the lock file `/run/lock/<project>-look.lock` cannot be opened; nothing was looked at or called.
 - No third: `erase check` did not say `result=ok`: with `ERASING=off` or `chats` a chat or a deleted account can be overdue until you switch erasing on or erase the rest by hand, with `all` something is overdue.
