@@ -112,7 +112,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     // Whether friends can call (T-051 J2a). Off: no new call, no accept, no room, no token, and the loop ends what still
     // runs. Staging and production must say it (see below).
     FRIEND_CALLS_ENABLED: z.enum(["true", "false"]).optional(),
-    // T-052 F6: whether the erasing loop deletes ended chats. Staging and production must say it; `all` is not built yet.
+    // T-052 F6: what the erasing loop deletes: nothing, ended chats, or all that is due (S6b2). Staging and production must say it.
     ERASING: z.enum(["off", "chats", "all"]).optional(),
     // T-056: the file store and its two limits. Not built yet, so `on` never starts (below).
     FILES: z.enum(["off", "on"]).default("off"),
@@ -155,9 +155,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   const said = values.INVITATION_REQUIRED;
   // Unsaid, friends can call in development and test only.
   const calls = values.FRIEND_CALLS_ENABLED;
-  // Unsaid, erasing stays off; `all` is not built yet and is refused everywhere.
+  // Unsaid, erasing stays off.
   const erasing = values.ERASING;
-  if (erasing === "all") throw Object.assign(new Error("erasing_all_not_built"), { startupCode: "erasing_all_not_built" });
   // A missing limit is said first; with both there, the store itself is still missing.
   if (values.FILES === "on") {
     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined

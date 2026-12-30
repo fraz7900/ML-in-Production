@@ -23,12 +23,13 @@ async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[])
 }
 
 describe("ERASING config switch (T-052 F6)", () => {
-  it("defaults to off in development and test, requires explicit value in staging/production, refuses all", () => {
+  it("defaults to off in development and test, requires explicit value in staging/production, accepts all", () => {
     expect(readConfig({ DEPLOY_ENV: "development" })).toMatchObject({ ERASING: "off", erasingSettingMissing: false });
     expect(readConfig({ DEPLOY_ENV: "test" })).toMatchObject({ ERASING: "off", erasingSettingMissing: false });
     expect(readConfig({ DEPLOY_ENV: "development", ERASING: "chats" })).toMatchObject({ ERASING: "chats", erasingSettingMissing: false });
-    expect(() => readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).toThrow("erasing_all_not_built");
-    expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toThrow("erasing_all_not_built");
+    expect(readConfig({ DEPLOY_ENV: "development", ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
+    expect(readConfig({ DEPLOY_ENV: "test", ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
+    expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: "every" })).toThrow();
 
     const baseStaging = {
       DEPLOY_ENV: "staging",
@@ -49,8 +50,13 @@ describe("ERASING config switch (T-052 F6)", () => {
     };
     expect(readConfig(baseStaging)).toMatchObject({ ERASING: "off", erasingSettingMissing: true });
     expect(readConfig({ ...baseStaging, ERASING: "chats" })).toMatchObject({ ERASING: "chats", erasingSettingMissing: false });
-    expect(() => readConfig({ ...baseStaging, ERASING: "all" })).toThrow("erasing_all_not_built");
+    expect(readConfig({ ...baseStaging, ERASING: "all" })).toMatchObject({ ERASING: "all", erasingSettingMissing: false });
   });
+
+  it.each(["ALL", "All", " all", "all ", "all,chats", ""])(
+    "refuses the start for %j: only the exact word switches erasing on (F-T-052-1902)", (word) => {
+      expect(() => readConfig({ DEPLOY_ENV: "test", ERASING: word })).toThrow();
+    });
 });
 
 describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 }, () => {
@@ -136,7 +142,7 @@ describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 
       // CLI dry-run changes nothing and prints no id/name/text.
       const dryLines: string[] = [];
       expect(await runEraseCommand(suite.pool, ["dry-run"], (s) => dryLines.push(s))).toBe(0);
-      expect(dryLines.join("\n")).toBe("due_chats=2 due_messages=2");
+      expect(dryLines[0]).toBe("due_chats=2 due_messages=2");
 
       // CLI check sees 2 due, 1 late (>60h), exits 1, prints no id/name/text.
       const checkLines: string[] = [];

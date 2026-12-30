@@ -1,4 +1,4 @@
-// S2b: called by the loop in the mode `all`; check and dry-run do not cover it yet (S6b2).
+// S2b: called by the loop in the mode `all`.
 import type { Pool } from "pg";
 
 import { lockAccountForStatus, transact } from "../../db.js";

@@ -1,5 +1,5 @@
 // T-052 F6: the background loop that advances `erase_line` (in all modes), erases due chats when ERASING=chats, and does
-// every erasing step when ERASING=all (S6b1; the start still refuses `all`).
+// every erasing step when ERASING=all.
 // Emits only fixed words (`erase_failed`, `erase_waits_for_clock`, `erase_late`, `erase_waits_for_room`), each at most
 // once a minute, with no id and no number.
 import type { Pool } from "pg";
@@ -8,7 +8,7 @@ import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
 import { allQueues, allTroubles } from "./all-queues.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
-import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
+import { dueForChatEraseSql, endedForGoodAtSql, lateChatSql } from "./ended.js";
 import { advanceLine } from "./line.js";
 import { createMinute, type EraseQueue, type Mark } from "./queue.js";
 
@@ -73,22 +73,17 @@ export function createEraseLoop(options: EraseLoopOptions) {
     turnMs: budgetMs / queues.length, everyKind: options.mode === "all" });
 
   async function hasLateChat(): Promise<boolean> {
-    const ended = endedForGoodAtSql("f");
-    const row = await one(
-      options.pool,
-      `SELECT 1 FROM friendships f
-       WHERE f.chat_erased_at IS NULL
-         AND ${ended} < clock_timestamp() - interval '${ERASE_LATE_HOURS} hours'
-       LIMIT 1`,
-    );
+    const row = await one(options.pool, `SELECT 1 FROM friendships f WHERE ${lateChatSql("f", ERASE_LATE_HOURS)} LIMIT 1`);
     return Boolean(row);
   }
 
   const troubles = options.mode === "all" ? allTroubles(ERASE_LATE_HOURS) : [];
   // Each question on its own: one that fails does not hide the others.
   async function lookForTroubles(): Promise<void> {
+    if (stopped) return; // before each question, so that a stop waits for one of them at most (F-T-052-1800)
     try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
     for (const [word, sql] of troubles) {
+      if (stopped) return;
       try { if (await one(options.pool, `SELECT 1 WHERE ${sql}`)) emit(word); } catch { emit("erase_failed"); }
     }
   }

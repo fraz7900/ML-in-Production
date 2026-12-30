@@ -51,7 +51,7 @@ async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[])
 }
 
 describe("F6b start settings and logger clock (588, 594)", () => {
-  it.each(["staging", "production"])("refuses to start %s without ERASING and with ERASING=all (588)", (env) => {
+  it.each(["staging", "production"])("refuses to start %s without ERASING, and takes off and all (588)", (env) => {
     const start = (extra: Record<string, string>) => spawnSync(process.execPath, ["--import", "tsx", "src/index.ts"], {
       cwd: BACKEND_DIR,
       encoding: "utf8",
@@ -59,7 +59,10 @@ describe("F6b start settings and logger clock (588, 594)", () => {
       env: { PATH: process.env.PATH, ...deployed(env), ...extra },
     });
     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "erasing_setting_required\n" });
-    expect(start({ ERASING: "all" })).toMatchObject({ status: 1, stdout: "", stderr: "erasing_all_not_built\n" });
+    // "startup_failed" here is the database that is not there: the configuration took the setting. It does not show
+    // that the program goes on with it: one that refused `all` after reading it would print the same (F-T-052-2044).
+    // app-wiring.test.ts, "the real server starts with ERASING=all on a database", shows that.
+    expect(start({ ERASING: "all" }).stderr).toBe("startup_failed\n");
     expect(start({ ERASING: "off" }).stderr).toBe("startup_failed\n");
   }, 60_000);
 
@@ -202,13 +205,13 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
 
     // Invalid settings: fixed word, no stack trace.
     const badCfg = spawnSync(process.execPath, ["--import", "tsx", CLI_PATH, "check"], {
-      env: { PATH: process.env.PATH, DEPLOY_ENV: "test", ERASING: "all" },
+      env: { PATH: process.env.PATH, DEPLOY_ENV: "test", ERASING: "every" },
       encoding: "utf8",
       timeout: 10_000,
     });
     expect(badCfg.status).toBe(1);
     expect(badCfg.stderr).not.toContain("at ");
-    expect(badCfg.stderr.trim()).toBe("erasing_all_not_built");
+    expect(badCfg.stderr.trim()).toBe("settings_invalid");
 
     // Through a symlink: must NOT silently exit 0!
     const dir = mkdtempSync(join(tmpdir(), "yaarian-erase-link-"));
