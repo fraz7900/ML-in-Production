@@ -134,10 +134,14 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
     const [a, b] = await two();
     await write(b, "What I said then.");
     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    // The first report is named by its id: two can share a millisecond and a clock can step back, so no time is used.
+    const first = await sql("SELECT id FROM reports");
+    expect(first).toHaveLength(1);
     await write(b, "What I say now.");
     await put(b, { bio: null });
     expect((await report(a, b, "profile")).statusCode).toBe(204);
-    expect(await reports()).toEqual([{ context: "profile", bio: "What I said then." }, { context: "profile", bio: null }]);
+    expect(await sql("SELECT context, bio FROM reports ORDER BY id = $1 DESC", [first[0].id]))
+      .toEqual([{ context: "profile", bio: "What I said then." }, { context: "profile", bio: null }]);
     await write(b, "Third.");
     await sql("DELETE FROM reports");
     await people.enabled(a, b);
