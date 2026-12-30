@@ -19,17 +19,17 @@ type Address = (typeof ADDRESSES)[number];
 const PROJECT = `look-test-${process.pid}`;
 const LOCK = `/run/lock/${PROJECT}-look.lock`;
 
-// One stand-in for docker, df and free: it answers from the files <key>, <key>.err, .code and .gate beside it.
+// One stand-in for docker, df and free: it answers from the files <key>, <key>.err, .code and .gate in is/ beside it.
 const FAKE = `#!/usr/bin/env bash
-dir=\${0%/*} key=\${0##*/}
+dir=\${0%/*}/is key=\${0##*/}
 if [ "$key" = docker ]; then
   key=$1
   [ "$key" = inspect ] && key=\${!#} && key=\${key%-1} && key=\${key##*-}
   [ "$key" = exec ] && case "$*" in *waiting.js*) key=urgent ;; *) key=erase ;; esac
 fi
 [ "$key" = df ] && [[ "$*" != *--output=pcent* ]] && key=dfP
-echo "\${0##*/} $*" >> "$dir/argv"
-env | grep -q secret && echo "$key" >> "$dir/leaks"
+echo "\${0##*/} $*" >> "$dir/../argv"
+env | grep -q secret && echo "$key" >> "$dir/../leaks"
 while [ -f "$dir/$key.gate" ]; do sleep 0.05; done
 [ -f "$dir/$key.err" ] && cat "$dir/$key.err" >&2
 cat "$dir/$key"
@@ -80,7 +80,8 @@ async function look(world: World = {}) {
   server.unref(); // a case that fails must not keep the run open
   const { port } = server.address() as AddressInfo;
   const now = (text: string) => text.replace(/@(\d+)@/g, (_, age) => new Date(Date.now() - Number(age) * 1000).toISOString());
-  for (const [name, text] of Object.entries({ ...allWell(), ...world.files })) writeFileSync(path.join(dir, name), now(text));
+  mkdirSync(path.join(dir, "is"));
+  for (const [name, text] of Object.entries({ ...allWell(), ...world.files })) writeFileSync(path.join(dir, "is", name), now(text));
   const tools = { docker: FAKE, df: FAKE, free: FAKE, curl: CURL, ...world.tools };
   for (const [name, text] of Object.entries(tools)) writeFileSync(path.join(dir, name), text, { mode: 0o755 });
   writeFileSync(path.join(dir, ".curlrc"), 'header = "X-Marked: 1"\n');
@@ -254,7 +255,7 @@ test("a second look ends at once and calls nothing, also after the script was re
   renameSync(next, script);
   const second = await set.start().done;
   assert.deepEqual([second.code, second.out, second.err], [1, "lock not ok\n", ""]);
-  rmSync(path.join(set.dir, "urgent.gate"));
+  rmSync(path.join(set.dir, "is", "urgent.gate"));
   assert.equal((await first.done).code, 0);
   assert.deepEqual(set.called(), ["erasing", "urgent", "well"]);
 });
@@ -272,7 +273,7 @@ test("a TERM ends the whole look: nothing is called after it, and the next look 
   const first = set.start();
   await set.reached("waiting.js");
   first.child.kill("SIGTERM");
-  setTimeout(() => rmSync(path.join(set.dir, "urgent.gate")), 1000);
+  setTimeout(() => rmSync(path.join(set.dir, "is", "urgent.gate"), { force: true }), 1000);
   await first.done;
   assert.ok(!set.called().includes("urgent") && !set.called().includes("erasing"), set.called().join());
   assert.equal((await once_({})).code, 0);

@@ -34,11 +34,12 @@ With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>
 
 ## The alarm job
 
-`bash infra/server/look.sh` looks once, prints `ok` or `not ok` for each thing, and calls three private addresses, each only while its part is well, so a "dead man's switch" service that misses a call can write to you. Give the addresses in `YAARIAN_LOOK_WELL_URL`, `YAARIAN_LOOK_URGENT_URL` and `YAARIAN_LOOK_ERASING_URL`, from a file only you can read, never on a command line. What starts it every minute (a systemd timer) comes with the rented machine.
+`bash infra/server/look.sh <settings file>` looks once, prints `ok` or `not ok` for each thing, and calls three private addresses, each only while its part is well, so a "dead man's switch" service that misses a call can write to you. The file holds lines `NAME=value`, is never run, and only you may read it (`chmod 600`): the addresses `YAARIAN_LOOK_WELL_URL`, `YAARIAN_LOOK_URGENT_URL` and `YAARIAN_LOOK_ERASING_URL`, without a name or password in them. What starts it every minute (a systemd timer) comes with the rented machine.
 
 - No first call: the machine or the server is not well. No second: an urgent report waits unopened, or that could not be seen.
+- The first call can stay away for up to ten minutes after trouble that is over (Docker restarted a part, words in the log), so give the service a longer grace time than that.
 - No third: `erase check` did not say `result=ok`: with `ERASING=off` or `chats` a chat or a deleted account can be overdue until you switch erasing on or erase the rest by hand, with `all` something is overdue.
-- Other settings: `YAARIAN_LOOK_PORT` (the file's `PORT`, 3000), `YAARIAN_LOOK_PROJECT` (`yaarian-server`), `YAARIAN_LOOK_MIN_MEMORY_MB` (256, an estimate). Its test is `npx tsx scripts/look.test.ts`; GitHub does not run it.
+- Other lines it may hold: `YAARIAN_LOOK_PORT` (the file's `PORT`, 3000), `YAARIAN_LOOK_PROJECT` (`yaarian-server`), `YAARIAN_LOOK_MIN_MEMORY_MB` (256, an estimate). Its test is `npx tsx scripts/look.test.ts`; GitHub does not run it.
 
 ## What holds everywhere
 
