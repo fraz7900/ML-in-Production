@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "926e6d63b6ca3e37fb7c06a047b3858ed731f89e",
+  "base": "17d6e5075c3097993eec3d9af7f8538182dbed6a",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "3fdce4c7-45f0-4522-bc4b-1603f068b2ea"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T18:11:33.014563+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-990",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 33,
+      "title": "A proxy in the environment gets the private addresses and also answers the loopback /readyz question",
+      "evidence": "[missing context] With http_proxy set, the proxy saw GET /readyz, /secret-urgent, /secret-erasing and /secret-well; its own 200 made `ready ok`, exit 0, and the pretended service was never called. The three containers are still looked at by themselves, so a call for a dead server would need more than this. curl -q keeps ~/.curlrc out but not the proxy variables. Proposal: --noproxy '*' in status_of, or unset the proxy variables beside the addresses.",
+      "test": "data/h9b-review/probe.mjs 'a proxy in the environment'; output in probe-2.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-991",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 167,
+      "title": "Ten of 27 planted faults are not seen by the test, among them two about what leaves the machine",
+      "evidence": "[ordinary mistake] Green with each of these planted alone: the addresses stay in the environment of child processes; ~/.curlrc is read; redirects are followed (the 302 of the test has no Location); the log is read without --since, or only for 1 minute; erase check's exit code does not count; any line of erase check may say result=ok; YAARIAN_LOOK_PROJECT is ignored; df's path unquoted; curl's limit 40 s instead of 4. look.sh itself does all of these right today. Proposal: let the stand-ins note whether a secret stands in their environment, set HOME with a .curlrc, give the 302 a Location, assert `logs --since 10m` in argv, and add rows for `result=ok` with exit 1, `result=ok` followed by another line, another project name, a Docker root with a space, and both services of the server part hanging.",
+      "test": "data/h9b-review/mutate.mjs; output in mutate.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-992",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 35,
+      "title": "The README does not say how long the first call stays away after an ordinary restart or a short trouble that is over",
+      "evidence": "[ordinary mistake] Measured: after `compose restart backend` the first call was away until 9 s after the restart, with an idle server (the stop alone may take 60 s). After Docker itself started the server again, or after a fixed word or a fourth `internal` in the log, it stays away for up to ten minutes although all is well by then. That is decided, but the person has to choose the grace time of the service by it and reads neither this nor the limits (80 %, ten minutes, three `internal`). Proposal: one line in `The alarm job`.",
+      "test": "data/h9b-review/real.mjs, parts 3 and 6; output in real.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-993",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 33,
+      "title": "curl, awk, date and flock have no limit from outside, so the 45 seconds rest on each ending by itself",
+      "evidence": "[ordinary mistake] With a stand-in that hangs in place of curl, awk, date or flock the look had not ended after 70 s, and until it does every later look says `lock not ok`. (A hanging `timeout` does the same and cannot be helped from here.) No wrong call follows: the addresses not yet decided stay away, so the person is told. curl has --max-time 4 of its own, and I know of no ordinary way for the other three to hang. Proposal: `timeout -k 1 6` before curl.",
+      "test": "data/h9b-review/probe.mjs '^(curl|timeout|awk|date|flock): hangs'; output in probe-2.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-994",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 74,
+      "title": "Three answers that are not whole still count as well",
+      "evidence": "[ordinary mistake] (a) YAARIAN_LOOK_MIN_MEMORY_MB of 2^63 or 2^64 runs over in the shell's arithmetic and gives `memory ok`. (b) docker inspect answering `running healthy 5` without a start time gives `restarts ok`, because `date -d ''` is midnight today; Docker always prints the time, so this was seen only with a stand-in. (c) /readyz that sends 200 and never ends its body gives `ready ok`, because curl's exit code is not asked. Proposal: at most 7 digits for the limit, a start time that is not empty, and curl's exit code in ready().",
+      "test": "data/h9b-review/probe.mjs 'memory limit 2|half a line|never ends'; output in probe-1.txt",
+      "decision": null
+    }
+  ]
+}

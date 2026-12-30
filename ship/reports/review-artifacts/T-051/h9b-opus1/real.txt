@@ -1,0 +1,79 @@
+  12 s  up: exit 0
+== 1. all well
+        server's container: now 46 MB, highest 64 MB, oom_kill 0
+  13 s  all well: exit 0 in 0.9 s, called /erasing /urgent /well, not ok: -
+        server's container: now 47 MB, highest 80 MB, oom_kill 0
+        inside the server's container, after a look:
+          PID                 STAT                COMMAND
+          1537114             Ssl                 node dist/index.js
+== 2. the job killed outright in the middle, then the next minute's job
+  13 s  at once after the kill: exit 1 in 0.0 s, called -, not ok: lock
+  17 s  3 s later: exit 0 in 0.9 s, called /erasing /urgent /well, not ok: -
+        inside the server's container, after a killed job:
+          PID                 STAT                COMMAND
+          1537114             Ssl                 node dist/index.js
+== 3. an ordinary restart of the server (compose restart backend)
+  18 s  during the restart: exit 1 in 1.0 s, called /erasing /urgent, not ok: ready backend call_well
+  19 s  after the restart: exit 1 in 0.9 s, called /erasing /urgent, not ok: backend call_well
+  23 s  after the restart: exit 1 in 0.9 s, called /erasing /urgent, not ok: backend call_well
+  27 s  after the restart: exit 0 in 0.9 s, called /erasing /urgent /well, not ok: -
+        reached after 9 s
+        postgres: running healthy restarts=0
+        redis: running healthy restarts=0
+        backend: running healthy restarts=0
+        the server's words so far: {}
+== 4. Postgres stopped, then started
+  28 s  Postgres stopped, at once: exit 1 in 0.7 s, called -, not ok: ready postgres call_well urgent call_urgent erasing call_erasing
+  49 s  Postgres stopped, 20 s later: exit 1 in 0.8 s, called -, not ok: ready postgres log call_well urgent call_urgent erasing call_erasing
+  50 s  Postgres started: exit 1 in 0.5 s, called -, not ok: ready postgres log call_well urgent call_urgent erasing call_erasing
+  56 s  Postgres started: exit 1 in 0.8 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  61 s  Postgres started: exit 1 in 0.5 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  67 s  Postgres started: exit 1 in 0.5 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  72 s  Postgres started: exit 1 in 0.6 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  78 s  Postgres started: exit 1 in 0.8 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  84 s  Postgres started: exit 1 in 0.6 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  89 s  Postgres started: exit 1 in 0.6 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+  95 s  Postgres started: exit 1 in 0.6 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 100 s  Postgres started: exit 1 in 0.4 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 106 s  Postgres started: exit 1 in 0.7 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 112 s  Postgres started: exit 1 in 0.7 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 117 s  Postgres started: exit 1 in 0.8 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 123 s  Postgres started: exit 1 in 0.5 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 128 s  Postgres started: exit 1 in 0.5 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 134 s  Postgres started: exit 1 in 0.5 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+ 140 s  Postgres started: exit 1 in 0.6 s, called -, not ok: log call_well urgent call_urgent erasing call_erasing
+        NOT reached in 90 s
+        postgres: running healthy restarts=0
+        redis: running healthy restarts=0
+        backend: running healthy restarts=0
+        the server's words so far: {"internal":227,"not_ready":1,"ring_sweep_failed":2,"talk_sweep_failed":2,"talk_delete_failed":2,"call_must_end_failed":2,"ready_again":1,"notice_sweep_failed":2,"erase_failed":1,"small_clean_failed":1,"file_clean_failed":1}
+== 5. ERASING=all, then the line of the erasing loop is missing
+ 146 s  up: exit 0
+ 146 s  ERASING=all: exit 0 in 0.5 s, called /erasing /urgent /well, not ok: -
+ 147 s  no erase line: exit 1 in 0.5 s, called /urgent /well, not ok: erasing call_erasing
+ 152 s  up: exit 0
+ 153 s  ERASING=chats, still no line: exit 1 in 0.7 s, called /urgent /well, not ok: erasing call_erasing
+ 154 s  ERASING=chats, the line is back: exit 0 in 0.8 s, called /erasing /urgent /well, not ok: -
+== 6. the server killed, Docker starts it again
+        killed from the host
+ 154 s  at once after the kill: exit 1 in 0.3 s, called -, not ok: ready urgent call_urgent erasing call_erasing backend restarts call_well
+ 155 s  after the kill: exit 1 in 0.5 s, called /erasing /urgent, not ok: ready backend restarts call_well
+ 158 s  after the kill: exit 1 in 0.6 s, called /erasing /urgent, not ok: backend restarts call_well
+ 162 s  after the kill: exit 1 in 0.9 s, called /erasing /urgent, not ok: restarts call_well
+        reached after 8 s
+        postgres: running healthy restarts=0
+        redis: running healthy restarts=0
+        backend: running healthy restarts=1
+        server's container: now 53 MB, highest 86 MB, oom_kill 0
+== 7. the server paused (it answers nothing)
+ 167 s  server paused: exit 1 in 4.2 s, called -, not ok: urgent call_urgent erasing call_erasing ready backend restarts call_well
+        inside the server's container, after the pause:
+          PID                 STAT                COMMAND
+          1578560             Ssl                 node dist/index.js
+== 8. how long docker logs takes with full log files (5 files of 10 MB), all within ten minutes
+        docker logs: 272963 lines, 18 MB in 0.67 s
+        docker logs: 272963 lines, 18 MB in 0.53 s
+        docker logs: 272963 lines, 18 MB in 0.52 s
+ 188 s  down: exit 0
+
+[exited with code 0]

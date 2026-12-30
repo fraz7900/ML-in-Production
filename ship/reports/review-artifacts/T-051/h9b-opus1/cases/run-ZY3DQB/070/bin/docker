@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+echo "docker $*" >> "$CASE_DIR/argv"
+case "$1" in
+  inspect) case "${!#}" in *-postgres-1) trap '' TERM; while :; do /usr/bin/sleep 1; done ;; *-redis-1) trap '' TERM; while :; do /usr/bin/sleep 1; done ;; *-backend-1) trap '' TERM; while :; do /usr/bin/sleep 1; done ;; esac ;;
+  info) trap '' TERM; while :; do /usr/bin/sleep 1; done ;;
+  logs) trap '' TERM; while :; do /usr/bin/sleep 1; done ;;
+  exec) case "$*" in *waiting.js*) trap '' TERM; while :; do /usr/bin/sleep 1; done ;; *) trap '' TERM; while :; do /usr/bin/sleep 1; done ;; esac ;;
+esac

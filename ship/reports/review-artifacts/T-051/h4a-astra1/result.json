@@ -1,0 +1,157 @@
+{
+  "slices": [
+    {
+      "slice": "log-proof",
+      "head": "db6c1071d5f49b667dab9c2436b0969d30680994",
+      "base": "6ed81b5defeca0a7a77dce94c51b0525721f7d2f",
+      "verdict": "FAIL",
+      "summary": "FAIL. One new TB1 blocker in the proof client, seven new majors and four new minors. No confirmed stock server log leak. Stock proof, try-out, 5 search tests, typecheck and lint passed. The peer, JSON-escaped User-Agent and final-shutdown plants were observed independently while the command returned 0. The client probe also passed with an unsent query, a closed socket and a completed request before stop. SIGINT and SIGTERM probes each exited 1. Four image cases run per updated brief. Parsed address had no leak warning but unrelated recovery failures. Reproductions in data/h4a-review/.",
+      "findings": [
+        {
+          "id": "F-T-051-983",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 170,
+          "title": "The proof sends a live session token in a URL",
+          "evidence": "[ordinary mistake] PROJECT.md LiveKit room-token exception and docs/threat-model.md TB1 forbid session tokens in URLs. wrongRequests uses pair.a.key from successful signup both in Authorization and verbatim in the query. This is a live temporary session on loopback, not a fake key. Stock query returned 200. The saved test exercises the actual URL builder with a synthetic session. No stock log disclosure observed.",
+          "test": "data/h4a-review/README.md — session-url.mjs",
+          "decision": "Keep the real key only in Authorization and use an unrelated marked sentinel in the query."
+        },
+        {
+          "id": "F-T-051-975",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 31,
+          "title": "The proof misses both the request IP and a parsed Forwarded address",
+          "evidence": "[ordinary mistake] Acceptance 2, 4 and PROJECT.md Privacy. The TCP peer is never searched. The for and by addresses are searched only as a combined string. In cf6331ec the peer-only backend wrote 84 lines from req.socket.remoteAddress and the proof exited 0. In 18642f77 the parsed-only backend wrote 44 lines with the for address without a leak warning (that run failed on Postgres recovery). X-Forwarded-For is independent, with accidental collisions possible.",
+          "test": "data/h4a-review/README.md — image/observe.mjs and verify.mjs, cases peer and parsed",
+          "decision": "Mark independent addresses separately and check the actual peer on backend requests. Distinguish infrastructure addresses if necessary."
+        },
+        {
+          "id": "F-T-051-976",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 414,
+          "title": "Private-value search ends before the last container output",
+          "evidence": "[ordinary mistake] Acceptance 4 requires the first through last lines. The only search of private marks runs while all three services are alive. The second snapshot checks just the plant, and down stops the services after both reads. Project 8d38a0c7 logged the marked User-Agent once on final SIGTERM. The independent follower counted one late line and the CLI reported all checks ok, exit 0.",
+          "test": "data/h4a-review/README.md — image/observe.mjs and verify.mjs, case late",
+          "decision": "Plant first, stop and retain the containers, then scan stable logs for both private marks and controls before removal."
+        },
+        {
+          "id": "F-T-051-977",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/server-logs-search.ts",
+          "line": 24,
+          "title": "Valid JSON and URL encodings evade the search",
+          "evidence": "[ordinary mistake] Acceptance 4. A JSON string with an ASCII letter escaped as a Unicode code point and a string with every octet percent-encoded both decode to the entire marked agent. Both give zero matches. The existing tests only cover selected encoders. In project 3e8685e2 the stderr follower counted 84 json lines carrying the complete escaped User-Agent. No warning, exit 0.",
+          "test": "data/h4a-review/README.md — forms.mjs, jsonEscaped and urlOctets",
+          "decision": "Search decoded representations as well as originals, including valid JSON escapes of ASCII and percent-encoded unreserved bytes."
+        },
+        {
+          "id": "F-T-051-978",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 183,
+          "title": "The marked query can fail to leave the client",
+          "evidence": "[ordinary mistake] Acceptance 3 and 5. Run 3d7a4b8e threw before fetch sent the only query. The line said ok wrong requests with query 0 and the proof exited 0. seen.query is printed but omitted from ok.",
+          "test": "data/h4a-review/README.md — probe.mjs situations",
+          "decision": "Require the expected response to the marked query (200 here) and fail on missing transport evidence."
+        },
+        {
+          "id": "F-T-051-979",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 404,
+          "title": "Both outage tests pass without an open WebSocket",
+          "evidence": "[ordinary mistake] Acceptance 3 and 5. Run 3d7a4b8e closed the second pair’s socket on open. Its readyState was CLOSED before both stop calls. Both outages passed and the command exited 0. busy tries a new upgrade which fails, so it cannot demonstrate an existing connection.",
+          "test": "data/h4a-review/README.md — probe.mjs situations",
+          "decision": "Verify a live socket immediately before each outage and observe its state during the outage. Open a fresh one if needed before the next stop."
+        },
+        {
+          "id": "F-T-051-980",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 220,
+          "title": "A stale lock observation passes as a concurrent stop",
+          "evidence": "[ordinary mistake] Acceptance 3 and 5. Run 3d7a4b8e delayed delivery of the waiter result by 9 seconds. The HTTP response was already complete before compose stop started. The backend stopped check still passed with 201 and exit 0 overall. The 8 second sleep elapsed. The Postgres kills also accept a prior transaction timeout as failure and do not establish overlap at signal time.",
+          "test": "data/h4a-review/README.md — probe.mjs situations",
+          "decision": "Keep the barrier until the stop is observed, confirm the blocker is ready before sending and reject a reply that settled before the operation. Tie process crash evidence to the observed PID."
+        },
+        {
+          "id": "F-T-051-981",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 313,
+          "title": "An exec diagnostic can print the newly generated database password probe",
+          "evidence": "[ordinary mistake] Acceptance 4 and README promise never to print a marked value. The failing command contains the wrong password in its node -e source. When a simulated exec error includes argv, refusedLogin prints it via seen, or check via error.message. The password is added to secrets only at line 413.",
+          "test": "data/h4a-review/README.md — output.mjs in return and throw modes",
+          "decision": "Print fixed failure codes, whitelist expected status values and register marks for redaction immediately."
+        },
+        {
+          "id": "F-T-051-982",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/server-logs-search.ts",
+          "line": 35,
+          "title": "Logger byte dumps, wrapping and truncation are outside the current search",
+          "evidence": "[ordinary mistake] The extended tests return zero for a Node Buffer JSON byte array, hex dump, a mark split across two lines, an intact 15-character prefix and base64 of uppercased input. Plain case changes and all three original base64 offsets work. Acceptance 4 does not explicitly require all these transformations.",
+          "test": "data/h4a-review/README.md — forms.mjs",
+          "decision": "Consider decoding common byte dumps, checking adjacent lines and distinctive long fragments, or state those limits in the README."
+        },
+        {
+          "id": "F-T-051-984",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 354,
+          "title": "The byte check alone does not establish complete retention",
+          "evidence": "[ordinary mistake] The size is decoded payload retained by docker logs, not on-disk driver bytes before rotation. The start counts provide a separate check for the three long-lived services. A one-off only needs startup_failed somewhere, so earlier output could be lost with no independent prefix check. No actual rotation observed.",
+          "test": "data/h4a-review/README.md — Inspect STARTS, LINES and allLogs in try-server-logs.ts and json-file configuration in compose.",
+          "decision": "Check a start marker for every log or stream from creation and verify full retention."
+        },
+        {
+          "id": "F-T-051-985",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 37,
+          "title": "The README implies Redis is killed too",
+          "evidence": "[ordinary mistake] The README says the proof stops and kills each part. Line 230 only stops Redis and line 233 starts it. Stock output also reports only Redis stopped. A kill is not required for Redis.",
+          "test": "data/h4a-review/README.md — Compare stock 7819f561 with redisStopped and postgresKilled.",
+          "decision": "Say which parts are killed and describe the scope of the search."
+        },
+        {
+          "id": "F-T-051-986",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-logs.ts",
+          "line": 390,
+          "title": "A failed initial start returns before any log inspection",
+          "evidence": "[ordinary mistake] A failed up prints its status and immediately returns. This fails closed, but a startup leak in the initial backend or database would receive no kind or count. An interruption of up also printed a misleading health failure after the stop notice in 821ec445.",
+          "test": "data/h4a-review/README.md — probe.mjs start and inspection of situations lines 389–391.",
+          "decision": "When not interrupted, search available logs for known configuration secrets on early startup failure. Suppress the health verdict while stopping."
+        }
+      ]
+    }
+  ]
+}

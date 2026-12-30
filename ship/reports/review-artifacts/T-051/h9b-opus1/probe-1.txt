@@ -1,0 +1,182 @@
+docker: missing
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk log call_well
+docker: ends 0 and says nothing
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk call_well
+docker: fails
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk log call_well
+docker: nonsense, ends 0
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk call_well
+all well (mawk, GNU timeout and date)
+    exit 0 in 0.1 s | called: erasing urgent well | not ok: -
+    GET /secret-urgent headers Host,Accept body ""
+    GET /secret-erasing headers Host,Accept body ""
+    GET /secret-well headers Host,Accept body ""
+curl: missing
+    exit 1 in 0.0 s | called: - | not ok: ready call_urgent call_erasing call_well
+curl: ends 0 and says nothing
+    exit 1 in 0.0 s | called: - | not ok: ready call_urgent call_erasing call_well
+curl: fails
+    exit 1 in 0.0 s | called: - | not ok: ready call_urgent call_erasing call_well
+curl: nonsense, ends 0
+    exit 1 in 0.0 s | called: - | not ok: ready call_urgent call_erasing call_well
+timeout: missing
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk memory log call_well
+timeout: ends 0 and says nothing
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk memory call_well
+timeout: fails
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk memory log call_well
+timeout: nonsense, ends 0
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk memory call_well
+awk: missing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk memory log call_well
+awk: ends 0 and says nothing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk memory log call_well
+awk: fails
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk memory log call_well
+awk: nonsense, ends 0
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk memory log call_well | ODD ["zzz"]
+date: missing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: restarts call_well
+date: fails
+    exit 1 in 0.0 s | called: erasing urgent | not ok: restarts call_well
+date: ends 0 and says nothing
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+date: nonsense, ends 0
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+free: missing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+free: ends 0 and says nothing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+free: fails
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+free: nonsense, ends 0
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+free: hangs
+    exit 1 in 2.0 s | called: erasing urgent | not ok: memory call_well
+df: missing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk call_well
+df: ends 0 and says nothing
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk call_well
+df: fails
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk call_well
+df: nonsense, ends 0
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk call_well
+df: hangs
+    exit 1 in 2.0 s | called: erasing urgent | not ok: disk call_well
+flock: missing
+    exit 1 in 0.0 s | called: - | not ok: lock
+flock: ends 0 and says nothing
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+flock: fails
+    exit 1 in 0.0 s | called: - | not ok: lock
+flock: nonsense, ends 0
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: - | ODD ["zzz"]
+docker: hangs
+    exit 1 in 28.0 s | called: - | not ok: postgres redis backend restarts disk log call_well urgent call_urgent erasing call_erasing
+daemon away: docker as it answers then
+    exit 1 in 0.0 s | called: - | not ok: urgent call_urgent erasing call_erasing postgres redis backend restarts disk log call_well
+daemon away: info prints an empty line, 0
+    exit 1 in 0.0 s | called: erasing urgent | not ok: disk call_well
+inspect without a health state
+    exit 1 in 0.0 s | called: erasing urgent | not ok: redis restarts call_well
+inspect: paused
+    exit 1 in 0.0 s | called: erasing urgent | not ok: redis call_well
+inspect: starting
+    exit 1 in 0.0 s | called: erasing urgent | not ok: backend call_well
+inspect: restarting
+    exit 1 in 0.0 s | called: erasing urgent | not ok: backend restarts call_well
+inspect: half a line (no start time, 5 restarts)
+    exit 0 in 0.1 s | called: erasing urgent well | not ok: -
+inspect: half a line (no restarts)
+    exit 1 in 0.1 s | called: erasing urgent | not ok: restarts call_well
+inspect: started in the future (clock went back), 1 restart
+    exit 1 in 0.0 s | called: erasing urgent | not ok: restarts call_well
+inspect: 1 restart 30 s ago
+    exit 1 in 0.0 s | called: erasing urgent | not ok: restarts call_well
+logs: empty
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+logs: half then the client is killed
+    exit 1 in 0.0 s | called: erasing urgent | not ok: log call_well
+logs: word in a request line
+    exit 1 in 0.0 s | called: erasing urgent | not ok: log call_well
+logs: word with carriage return
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+logs: 60 000 lines
+    exit 0 in 0.1 s | called: erasing urgent well | not ok: -
+logs: 60 000 lines, the word first
+    exit 1 in 0.1 s | called: erasing urgent | not ok: log call_well
+logs: 700 000 lines (50 MB)
+    exit 0 in 0.2 s | called: erasing urgent well | not ok: -
+logs: other start words only
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+info: a path with a space
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+    df[-P]df[--]df[/mnt/my docker/lib]
+urgent: about_reader=1 waits 0
+    exit 1 in 0.0 s | called: erasing well | not ok: urgent call_urgent
+urgent: good line but exit 137
+    exit 1 in 0.0 s | called: erasing well | not ok: urgent call_urgent
+urgent: good line twice
+    exit 1 in 0.0 s | called: erasing well | not ok: urgent call_urgent
+urgent: good line after another
+    exit 1 in 0.0 s | called: erasing well | not ok: urgent call_urgent
+urgent: another program's result=ok
+    exit 1 in 0.0 s | called: erasing well | not ok: urgent call_urgent
+erase: result=ok but exit 1
+    exit 1 in 0.0 s | called: urgent well | not ok: erasing call_erasing
+erase: ok line then another line
+    exit 1 in 0.0 s | called: urgent well | not ok: erasing call_erasing
+erase: timed out
+    exit 1 in 0.0 s | called: urgent well | not ok: erasing call_erasing
+erase: usage line, 0
+    exit 1 in 0.0 s | called: urgent well | not ok: erasing call_erasing
+erase: xresult=ok
+    exit 1 in 0.0 s | called: urgent well | not ok: erasing call_erasing
+everything of docker hangs and TERM is ignored
+    exit 1 in 30.0 s | called: - | not ok: ready postgres redis backend restarts urgent call_urgent disk memory log call_well erasing call_erasing
+commands of the server hang until the outer limit, services hang
+    exit 1 in 28.0 s | called: well | not ok: call_well urgent call_urgent erasing call_erasing
+ready: 200 and then the body never ends
+    exit 0 in 4.0 s | called: erasing urgent well | not ok: -
+ready: 204
+    exit 1 in 0.0 s | called: erasing urgent | not ok: ready call_well
+services redirect
+    exit 1 in 0.0 s | called: erasing urgent well | not ok: call_urgent call_erasing call_well
+services answer 200 without an end
+    exit 0 in 8.0 s | called: erasing urgent well | not ok: -
+setting: port nonsense
+    exit 1 in 0.0 s | called: erasing urgent | not ok: ready call_well
+setting: port with a path
+    exit 1 in 0.1 s | called: erasing urgent | not ok: ready call_well
+setting: port 99999
+    exit 1 in 0.0 s | called: erasing urgent | not ok: ready call_well
+setting: project --help
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+setting: project with a command
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+setting: memory limit words
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+setting: memory limit -1
+    exit 1 in 0.0 s | called: erasing urgent | not ok: memory call_well
+setting: memory limit 2^64
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+setting: memory limit 2^63
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+node:internal/process/per_thread:277
+      throw new ErrnoException(err, 'kill');
+            ^
+
+Error: kill ESRCH
+    at process.kill (node:internal/process/per_thread:277:13)
+    at run (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/data/h9b-review/probe.mjs:173:23)
+    at async file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/data/h9b-review/probe.mjs:188:95
+    at async Promise.all (index 4)
+    at async file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/data/h9b-review/probe.mjs:189:1 {
+  errno: -3,
+  code: 'ESRCH',
+  syscall: 'kill'
+}
+
+Node.js v24.21.0
+
+[exited with code 1]

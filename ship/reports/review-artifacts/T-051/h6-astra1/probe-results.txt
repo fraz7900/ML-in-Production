@@ -1,0 +1,163 @@
+{
+  code: 0,
+  out: 'image c (commit cccccccccccc) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting c (commit cccccccccccc)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'ready: c (commit cccccccccccc)\n'
+} c c b - [ '001_core.sql', '047_old.sql', '048_new.sql' ]
+✖ 1050: a migration finishes during the next deploy (879.875688ms)
+{
+  code: 1,
+  out: 'image y (commit 111111111111) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting y (commit 111111111111)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'it did not become ready; see `server logs backend`\n' +
+    'going back\n' +
+    'starting b (commit bbbbbbbbbbbb)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'not deployed. Back in service: b (commit bbbbbbbbbbbb)\n'
+} b b b -
+✖ 1051: two tries disagree on 048 (2712.889825ms)
+{
+  code: 1,
+  out: 'image a (commit aaaaaaaaaaaa) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'fault: old_server_not_stopped: nothing new was started; see `server logs backend`\n'
+} b b b -
+✖ 1052: a save by rename does not let the second through (3752.681833ms)
+{
+  code: 0,
+  out: 'image c (commit cccccccccccc) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting c (commit cccccccccccc)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'ready: c (commit cccccccccccc)\n'
+} {
+  code: 0,
+  out: 'server: c (commit cccccccccccc), since 2026-12-30T10:00:00Z, restarts 0, healthy yes, ready no\n' +
+    'postgres: healthy\n' +
+    'redis: healthy\n' +
+    'chosen: c (commit cccccccccccc)\n' +
+    'back would start: b (commit bbbbbbbbbbbb)\n'
+}
+✖ 1053: current readyz fails with cached healthy (2163.000312ms)
+{
+  code: 0,
+  out: 'a deploy or back was cut off on the way to a (commit aaaaaaaaaaaa): run it again\n' +
+    'server: a (commit aaaaaaaaaaaa), since 2026-12-30T10:00:00Z, restarts 0, healthy yes, ready yes\n' +
+    'postgres: healthy\n' +
+    'redis: healthy\n' +
+    'chosen: a (commit aaaaaaaaaaaa)\n' +
+    'back would start: nothing\n'
+} {
+  code: 0,
+  out: 'a (commit aaaaaaaaaaaa) is running and ready already\n'
+} a a a -
+✖ 1054: a cut after ready retains the return target (2230.639347ms)
+{
+  code: 0,
+  out: 'server: not running\n' +
+    'postgres: healthy\n' +
+    'redis: healthy\n' +
+    'chosen: e (commit eeeeeeeeeeee)\n' +
+    'the chosen version failed: `server up -d` would start it again\n' +
+    'back would start: b (commit bbbbbbbbbbbb)\n'
+} {
+  code: 1,
+  out: 'fault: back_refused: 048_new.sql: -- back: no: run the steps. Nothing was changed; README.md says how to do it by hand\n'
+}
+✖ 1055: status distinguishes a refused rollback (2928.034679ms)
+{
+  code: 1,
+  out: 'fault: back_refused: 048_new.sql: -- back: yes . Nothing was changed; README.md says how to do it by hand\n'
+}
+✖ 1056: whitespace accepted by migration-back (472.20431ms)
+{
+  code: 1,
+  out: 'fault: another_is_running: a deploy or back is under way\n'
+}
+✖ 1057: caller's exported function cannot defeat exclusion (37.220997ms)
+{
+  code: 0,
+  out: 'server: b (commit bbbbbbbbbbbb), since 2026-12-30T10:00:00Z, restarts 0, healthy yes, ready yes\n' +
+    'postgres: healthy\n' +
+    'redis: healthy\n' +
+    'chosen: b (commit bbbbbbbbbbbb)\n' +
+    'back would start: nothing\n'
+} b b b -
+✖ 1058: interruption before pending does not silently destroy history (941.042002ms)
+{
+  code: 1,
+  out: 'image d (commit dddddddddddd) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting d (commit dddddddddddd)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'it did not become ready; see `server logs backend`\n' +
+    'going back\n' +
+    'starting b (commit bbbbbbbbbbbb)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'not deployed. Back in service: b (commit bbbbbbbbbbbb)\n'
+} b b b -
+✖ 1059: pending with a new healthy server still means the last running version is the new one (2007.359894ms)
+{
+  code: 0,
+  out: 'a deploy or back was cut off on the way to d (commit dddddddddddd): run it again\n' +
+    'server: b (commit bbbbbbbbbbbb), since 2026-12-30T10:00:00Z, restarts 0, healthy yes, ready yes\n' +
+    'postgres: healthy\n' +
+    'redis: healthy\n' +
+    'chosen: b (commit bbbbbbbbbbbb)\n' +
+    'back would start: nothing\n'
+} {
+  code: 1,
+  out: 'image d (commit dddddddddddd) is here\n' +
+    'the image has every migration of the database\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting d (commit dddddddddddd)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'it did not become ready; see `server logs backend`\n' +
+    'going back\n' +
+    'starting b (commit bbbbbbbbbbbb)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'not deployed. Back in service: b (commit bbbbbbbbbbbb)\n'
+} b b b -
+✔ 1060: cut during automatic rollback can be finished by repeating deploy (4364.636938ms)
+{
+  code: 0,
+  out: 'going back to b (commit bbbbbbbbbbbb)\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting b (commit bbbbbbbbbbbb)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'ready: b (commit bbbbbbbbbbbb)\n'
+} b b a -
+✖ 1061: a cut after a completed tag swap cannot undo itself when health briefly goes bad (2173.391867ms)
+{
+  code: 1,
+  out: 'fault: back_refused: 048_new.sql: no image here has this file. Nothing was changed; README.md says how to do it by hand\n'
+} a y a a
+✖ 1062: retry back while the replacement is starting can still find the yes in ready (1833.233626ms)
+{
+  code: 0,
+  out: 'server: b (commit bbbbbbbbbbbb), since 2026-12-30T10:00:00Z, restarts 0, healthy yes, ready yes\n' +
+    'postgres: not healthy\n' +
+    'redis: not healthy\n' +
+    'chosen: b (commit bbbbbbbbbbbb)\n' +
+    'back would start: a (commit aaaaaaaaaaaa)\n'
+}
+✖ 1063: a failed Docker read is not proof of unhealthy dependencies (731.623612ms)
+{
+  code: 0,
+  out: 'going back to b (commit bbbbbbbbbbbb)\n' +
+    'stopping the server (at most 60 s)\n' +
+    'starting b (commit bbbbbbbbbbbb)\n' +
+    'waiting until it is ready, at most 60 s\n' +
+    'ready: b (commit bbbbbbbbbbbb)\n'
+} b b b - [ '001_core.sql', '047_old.sql', '048_new.sql' ]
+✖ 1064: back while the current server is applying a no (1308.008642ms)
+

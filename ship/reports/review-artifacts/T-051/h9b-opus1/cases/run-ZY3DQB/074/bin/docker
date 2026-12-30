@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+echo "docker $*" >> "$CASE_DIR/argv"
+case "$1" in
+  inspect) case "${!#}" in *-postgres-1) echo 'running healthy 0 2026-12-30T16:48:08.094123456Z' ;; *-redis-1) echo 'running healthy 0 2026-12-30T16:48:08.094123456Z' ;; *-backend-1) echo 'running healthy 0 2026-12-30T16:48:08.094123456Z' ;; esac ;;
+  info) echo /var/lib/docker ;;
+  logs) echo '{"commit":"abc"}' ;;
+  exec) case "$*" in *waiting.js*) echo 'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok' ;; *) echo erasing=off; echo result=ok ;; esac ;;
+esac

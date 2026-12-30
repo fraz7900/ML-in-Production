@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+echo "docker $*" >> "$CASE_DIR/argv"
+case "$1" in
+  inspect) case "${!#}" in *-postgres-1) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;; *-redis-1) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;; *-backend-1) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;; esac ;;
+  info) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;;
+  logs) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;;
+  exec) case "$*" in *waiting.js*) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;; *) echo 'Cannot connect to the Docker daemon' >&2; exit 1 ;; esac ;;
+esac

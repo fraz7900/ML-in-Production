@@ -1,0 +1,7 @@
+docker exec yaarian-server-backend-1 timeout -k 2 12 node dist/staff/waiting.js
+docker exec yaarian-server-backend-1 timeout -k 2 10 node dist/safety/erase/main.js check
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} yaarian-server-postgres-1
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} yaarian-server-redis-1
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} yaarian-server-backend-1
+docker info -f {{.DockerRootDir}}
+docker logs --since 10m yaarian-server-backend-1

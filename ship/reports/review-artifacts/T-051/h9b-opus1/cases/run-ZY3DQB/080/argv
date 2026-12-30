@@ -1,0 +1,8 @@
+docker exec $(touch MARKED)-backend-1 timeout -k 2 12 node dist/staff/waiting.js
+docker exec $(touch MARKED)-backend-1 timeout -k 2 10 node dist/safety/erase/main.js check
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} $(touch MARKED)-postgres-1
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} $(touch MARKED)-redis-1
+docker inspect -f {{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}} $(touch MARKED)-backend-1
+docker info -f {{.DockerRootDir}}
+df[-P]df[--]df[/var/lib/docker]
+docker logs --since 10m $(touch MARKED)-backend-1

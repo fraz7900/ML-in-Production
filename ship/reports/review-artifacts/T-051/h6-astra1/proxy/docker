@@ -1,0 +1,3 @@
+#!/bin/bash
+if [[ $1 == run ]]; then sleep 7; fi
+exec /usr/bin/docker "$@"

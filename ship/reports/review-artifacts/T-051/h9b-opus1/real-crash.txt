@@ -1,0 +1,21 @@
+  11 s  up: exit 0
+  12 s  before: exit 0 in 0.6 s, called /erasing /urgent /well, not ok: -
+== Postgres: one of its processes is killed, it ends every connection and recovers by itself
+  13 s  at once: exit 1 in 0.5 s, called /erasing /urgent, not ok: ready call_well
+  23 s  10 s later: exit 0 in 0.6 s, called /erasing /urgent /well, not ok: -
+        postgres: running healthy restarts=0
+        redis: running healthy restarts=0
+        backend: running healthy restarts=0
+        the server's words so far: {"internal":3,"not_ready":1,"ready_again":1}
+  24 s  after the crash: exit 0 in 0.6 s, called /erasing /urgent /well, not ok: -
+        reached after 1 s
+        the server's words so far: {"internal":3,"not_ready":1,"ready_again":1}
+== Postgres hangs (paused)
+  29 s  Postgres paused, at once: exit 1 in 5.4 s, called -, not ok: ready postgres call_well urgent call_urgent erasing call_erasing
+  55 s  Postgres paused, 20 s later: exit 1 in 5.7 s, called -, not ok: ready postgres log call_well urgent call_urgent erasing call_erasing
+        inside the server's container, while Postgres hangs:
+          PID                 STAT                COMMAND
+          1945458             Ssl                 node dist/index.js
+  56 s  down: exit 0
+
+[exited with code 0]

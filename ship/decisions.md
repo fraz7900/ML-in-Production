@@ -8251,3 +8251,6 @@ Builder of T-051 H4a, rule core.filesystem:redirect-truncate-root-home, code not
 
 ### Note 12:40, 2026-12-30: the three parts of T-051 are built
 Log proof (H4a) at db6c1071d, about 550 added lines; version command (H6) at 5387add71, about 630; alarm job (H9b) about 350, a last small change under way. The first two are above the 400 line guide: accepted by the orchestrator, because most of it is the test and splitting would separate a script from its own proof. Round 1 reviews of H4a and H6 are running, H9b follows. #276 waits for the user (D-632).
+
+### Note, 2026-12-30 13:18: first reviews of the three server parts (T-051 H4a, H9b, H6)
+Log proof db6c1071d: Astra FAIL (T-051.100), Opus FAIL (T-051.101). Alarm job 926e6d63b: Opus PASS (T-051.103), Astra FAIL (T-051.104). Version command 5387add71: Astra FAIL (T-051.102), Opus FAIL (T-051.105). No finding shows a fault in the server itself. One fix pass each has started, followed by a fresh delta review by both reviewers. Evidence under ship/reports/review-artifacts/T-051/.

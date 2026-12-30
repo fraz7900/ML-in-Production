@@ -1,0 +1,62 @@
+logs: half then the client is killed
+    exit 1 in 0.0 s | called: erasing urgent | not ok: log call_well
+setting: memory limit 0900
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+setting: well address file://
+    exit 1 in 0.0 s | called: erasing urgent | not ok: call_well
+setting: well address with a quote
+    exit 1 in 0.0 s | called: erasing urgent | not ok: call_well
+setting: well address with a second line
+    exit 1 in 0.0 s | called: erasing urgent | not ok: call_well
+setting: all addresses unset
+    exit 1 in 0.0 s | called: - | not ok: call_urgent call_erasing call_well
+a proxy in the environment
+    exit 0 in 0.0 s | called: - | not ok: -
+    the proxy saw: GET /readyz, GET /secret-urgent, GET /secret-erasing, GET /secret-well
+~/.curlrc with a user agent and an output
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+    GET /secret-urgent headers Host,Accept body ""
+    GET /secret-erasing headers Host,Accept body ""
+    GET /secret-well headers Host,Accept body ""
+children: addresses in argv or environment
+    exit 0 in 0.1 s | called: erasing urgent well | not ok: -
+    flock environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    curl environ=0 cmdline=0
+    curl environ=0 cmdline=0
+    date environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    date environ=0 cmdline=0
+    curl environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    date environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    date environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    awk environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    awk environ=0 cmdline=0
+    awk environ=0 cmdline=0
+    timeout environ=0 cmdline=0
+    curl environ=0 cmdline=0
+    
+the script file is read-only
+    exit 0 in 0.0 s | called: erasing urgent well | not ok: -
+job killed with KILL while docker hangs
+    exit SIGKILL in 1.0 s | called: - | not ok: urgent call_urgent erasing call_erasing | left at exit: 5 processes, none after 28.2 s
+job killed with TERM while docker hangs
+    exit SIGTERM in 1.0 s | called: - | not ok: urgent call_urgent erasing call_erasing | left at exit: 5 processes, none after 28.2 s
+flock: hangs
+    exit NONE in 70 s in 70.0 s | called: erasing urgent well | not ok: - | left at exit: 2 processes, none after 100.2 s
+curl: hangs
+    exit NONE in 70 s in 70.0 s | called: - | not ok: ready call_urgent call_well | left at exit: 6 processes, none after MORE THAN 60 s more
+timeout: hangs
+    exit NONE in 70 s in 70.0 s | called: - | not ok: urgent call_urgent postgres | left at exit: 4 processes, none after MORE THAN 60 s more
+awk: hangs
+    exit NONE in 70 s in 70.0 s | called: erasing urgent | not ok: disk | left at exit: 3 processes, none after MORE THAN 60 s more
+date: hangs
+    exit NONE in 70 s in 70.0 s | called: erasing urgent | not ok: - | left at exit: 2 processes, none after MORE THAN 60 s more
+
+[exited with code 0]

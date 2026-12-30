@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+c=$(/usr/bin/grep -c secret /proc/$$/environ); a=$(/usr/bin/tr '\0' ' ' < /proc/$$/cmdline | /usr/bin/grep -c secret); echo "timeout environ=$c cmdline=$a" >> "$CASE_DIR/spy"
+exec /usr/bin/gnutimeout "$@"

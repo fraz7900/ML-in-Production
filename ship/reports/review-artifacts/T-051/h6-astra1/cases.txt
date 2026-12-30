@@ -1,0 +1,122 @@
+
+let extra: Record<string,string> = {};
+const ready = {live:"b",ready:"b",previous:"a"};
+function change(at: ReturnType<typeof world>, mutate: (s:any)=>void) {
+  const s=at.state(); mutate(s);
+  writeFileSync(join(at.dir,"state.json"),JSON.stringify(s));
+}
+it("1050: a migration finishes during the next deploy",async()=>{
+  const at=world({...ready,live:"n",pending:"n",previous:"b"});
+  change(at,s=>{s.commitLate=true;s.container.health="starting"});
+  const r=await at.run("deploy","c");
+  console.log(r,at.tagsNow(),at.state().db);
+  assert.notEqual(at.state().container.image,id("c"));
+});
+it("1051: two tries disagree on 048",async()=>{
+  const at=world(ready);
+  await at.run("deploy","e");
+  assert.equal(at.tagsNow(),"e b b -");
+  change(at,s=>{s.images[id("y")].broken=true});
+  const r=await at.run("deploy","y");
+  console.log(r,at.tagsNow());
+  assert.notEqual(at.state().container.image,id("b"));
+});
+it("1052: a save by rename does not let the second through",async()=>{
+  const at=world({...ready,fault:{step:"stop",how:"hang"}});
+  const first=at.start(["deploy","c"]);
+  for(let i=0;!at.state().log.includes("stop");i++) {assert.ok(i<500);await sleep(20)}
+  writeFileSync(at.settings+".new",readFileSync(at.settings),{mode:0o600});
+  renameSync(at.settings+".new",at.settings);
+  const second=await at.run("deploy","a");
+  console.log(second,at.tagsNow());
+  await first.done;
+  assert.match(second.out,/another_is_running/);
+});
+it("1053: current readyz fails with cached healthy",async()=>{
+  const at=world(ready);
+  change(at,s=>{s.offline=true});
+  const r=await at.run("deploy","c");
+  console.log(r,await at.run("status"));
+  assert.notEqual(r.code,0);
+});
+it("1054: a cut after ready retains the return target",async()=>{
+  const at=world({...ready,fault:{step:"tag:ready",how:"cut"}});
+  await at.run("back");at.clearFault();
+  console.log(await at.run("status"),await at.run("back"),at.tagsNow());
+  assert.equal(at.tagsNow(),"a a b -");
+});
+it("1055: status distinguishes a refused rollback",async()=>{
+  const at=world(ready);
+  await at.run("deploy","e");
+  const r=await at.run("status");
+  console.log(r,await at.run("back"));
+  assert.doesNotMatch(r.out,/back would start: b/);
+});
+it("1056: whitespace accepted by migration-back",async()=>{
+  const at=world({...ready,live:"y",ready:"y",db:PLUS("")});
+  const line="-- back: yes ";
+  const source=readFileSync(join(process.cwd(),"services/backend/src/migration-back.test.ts"),"utf8");
+  const regex = new RegExp(source.match(/const BACK_LINE = \/(.*)\/;/)![1]!);
+  assert.ok(source.includes(".trimEnd()") && regex.test(line.trimEnd()));
+  change(at,s=>{s.images[id("y")].migrations=PLUS(line)});
+  const r=await at.run("back");console.log(r);
+  assert.equal(r.code,0);
+});
+it("1057: caller's exported function cannot defeat exclusion",async()=>{
+  const at=world(ready);
+  extra={"BASH_FUNC_flock%%":"() { return 1; }"};
+  try {
+    const r=await at.run("deploy","c");console.log(r);
+    assert.equal(r.code,0);
+  }finally{extra={}}
+});
+it("1058: interruption before pending does not silently destroy history",async()=>{
+  const at=world({...ready,fault:{step:"tag:previous",how:"cut"}});
+  await at.run("deploy","c");at.clearFault();
+  const r=await at.run("status");console.log(r,at.tagsNow());
+  assert.ok(at.tagsNow()==="b b a -" || r.out.includes("cut off"));
+});
+it("1059: pending with a new healthy server still means the last running version is the new one",async()=>{
+  const at=world({...ready,fault:{step:"tag:ready",how:"fail"}});
+  await at.run("deploy","c");at.clearFault();
+  assert.equal(at.state().container.image,id("c"));
+  assert.equal(at.state().container.health,"healthy");
+  const r=await at.run("deploy","d");console.log(r,at.tagsNow());
+  assert.equal(at.state().container.image,id("c"));
+});
+it("1060: cut during automatic rollback can be finished by repeating deploy",async()=>{
+  const at=world({...ready,fault:{step:"up",how:"cut",skip:1}});
+  change(at,s=>{s.images[id("d")].migrations=PLUS("-- back: yes")});
+  await at.run("deploy","d");at.clearFault();
+  console.log(await at.run("status"),await at.run("deploy","d"),at.tagsNow());
+  assert.ok(!at.state().tags["yaarian-server:pending"]);
+});
+it("1061: a cut after a completed tag swap cannot undo itself when health briefly goes bad",async()=>{
+  const at=world({...ready,fault:{step:"tag:previous",how:"cut"}});
+  await at.run("back");at.clearFault();
+  assert.equal(at.tagsNow(),"a a b a");
+  change(at,s=>{s.container.health="starting";});
+  const r=await at.run("back");console.log(r,at.tagsNow());
+  assert.equal(at.state().container.image,id("a"));
+});
+it("1062: retry back while the replacement is starting can still find the yes in ready",async()=>{
+  const at=world({...ready,ready:"y",live:"y",db:PLUS(""),fault:{step:"up",how:"cut"}});
+  await at.run("back");at.clearFault();
+  assert.equal(at.tagsNow(),"a y a a");
+  change(at,s=>{s.container.health="starting"});
+  const r=await at.run("back");console.log(r,at.tagsNow());
+  assert.equal(r.code,0);
+});
+it("1063: a failed Docker read is not proof of unhealthy dependencies",async()=>{
+  const at=world({...ready,fault:{step:"inspect",how:"fail",skip:1}});
+  const r=await at.run("status");console.log(r);
+  assert.doesNotMatch(r.out,/postgres: not healthy/);
+});
+it("1064: back while the current server is applying a no",async()=>{
+  const at=world({...ready,live:"n",pending:"n",previous:"b"});
+  change(at,s=>{s.commitLate=true;s.container.health="starting"});
+  const r=await at.run("back");
+  console.log(r,at.tagsNow(),at.state().db);
+  assert.notEqual(at.state().container.image,id("b"));
+});
+

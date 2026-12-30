@@ -1,0 +1,58 @@
+none (control)
+    exit 0 in 43 s: NOT SEEN
+~/.curlrc is read
+    exit 0 in 43 s: NOT SEEN
+redirects are followed
+    exit 0 in 43 s: NOT SEEN
+addresses stay in the environment
+    exit 0 in 43 s: NOT SEEN
+the log of all time, not ten minutes
+    exit 0 in 44 s: NOT SEEN
+address on the command line
+    exit 1 in 44 s: all well: each address is called once, with nothing but the call
+the user agent is sent
+    exit 1 in 44 s: all well: each address is called once, with nothing but the call
+the log of one minute
+    exit 0 in 44 s: NOT SEEN
+the log's stderr is dropped
+    exit 1 in 43 s: each thing not well keeps its own address away, and no other
+urgent: only the end of the line counts
+    exit 1 in 43 s: each thing not well keeps its own address away, and no other
+erase check's exit code does not count
+    exit 0 in 44 s: NOT SEEN
+erase check: any line may say ok
+    exit 0 in 44 s: NOT SEEN
+redis is not looked at
+    exit 1 in 37 s: all well: each address is called once, with nothing but the call | each thing not well keeps its own address away, and no other | docker that hangs and /readyz that hangs: the look ends in time and calls only what it could see
+memory limit wrong way round
+    exit 1 in 41 s: each thing not well keeps its own address away, and no other
+health is not asked
+    exit 1 in 41 s: each thing not well keeps its own address away, and no other
+urgent: exit code does not count
+    exit 1 in 43 s: each thing not well keeps its own address away, and no other
+the project setting is ignored
+    exit 0 in 43 s: NOT SEEN
+no lock
+    exit 1 in 44 s: a second look started meanwhile ends at once and calls nothing
+exit 0 although the server part is not well
+    exit 1 in 43 s: each thing not well keeps its own address away, and no other | a service that hangs, fails or is away, and an unset address: the others are still called
+the lock waits
+    exit 1 in 47 s: a second look started meanwhile ends at once and calls nothing
+df's path unquoted
+    exit 0 in 46 s: NOT SEEN
+no outer limit on docker logs
+    exit 1 in 82 s: docker that hangs and /readyz that hangs: the look ends in time and calls only what it could see
+no outer limit on erase check
+    exit 1 in 89 s: docker that hangs and /readyz that hangs: the look ends in time and calls only what it could see
+the log words match anywhere
+    exit 1 in 44 s: what still counts as well
+a service that hangs: 40 s
+    exit 0 in 117 s: NOT SEEN
+pipefail off
+    exit 1 in 37 s: each thing not well keeps its own address away, and no other | docker that hangs and /readyz that hangs: the look ends in time and calls only what it could see
+the well call before the log is read
+    exit 1 in 42 s: each thing not well keeps its own address away, and no other
+any answer of a service counts
+    exit 1 in 43 s: a service that hangs, fails or is away, and an unset address: the others are still called
+
+[exited with code 0]

@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "926e6d63b6ca3e37fb7c06a047b3858ed731f89e",
+  "base": "17d6e5075c3097993eec3d9af7f8538182dbed6a",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "880a1ca0-ff4b-4041-9fec-c1ba353ad07e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T18:12:15.565259+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1010",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 33,
+      "title": "An inherited proxy can answer for readiness and all three private destinations",
+      "evidence": "[ordinary mistake] The brief requires a local /readyz check and calls only to the three private addresses. With http_proxy pointing at a second loopback receiver, that receiver got four absolute URLs including every private path and returned 200. The intended receiver saw nothing. The job exited 0. Disable proxy use for every curl with --noproxy '*'.",
+      "test": "data/h9b-review/regression.py Alarm.test_1010_proxy",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1011",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 37,
+      "title": "Failed HTTP transfers still count as successful",
+      "evidence": "[ordinary mistake] The brief requires a hung /readyz or service to fail. Both lines 37–38 and 43 keep the HTTP code while discarding curl's exit. A server that sent 200 and stalled past four seconds still caused /well and exit 0. A short Content-Length transfer on readiness or well also gave exit 0. Require successful curl completion before accepting 200 or a numeric 2xx.",
+      "test": "data/h9b-review/regression.py Alarm.test_1011_partial",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1012",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 48,
+      "title": "A stalled helper can outlive the 45-second limit and retain the lock",
+      "evidence": "[ordinary mistake] The brief bounds the entire look at 45 seconds. A date substitute sleeping for 65 seconds left the job running at 46 seconds. The timeouts on docker, df and free do not cover date, flock or downstream awk. Bound each part independently and enforce a final deadline over the process tree, including lock acquisition and curl.",
+      "test": "data/h9b-review/regression.py Alarm.test_1012_deadline",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1013",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 55,
+      "title": "A missing start time can clear the restart check",
+      "evidence": "[ordinary mistake] The brief counts an unavailable check as unhealthy. With inspect returning just running healthy 1, GNU date -d with an empty argument parsed midnight. Outside the first ten minutes of the day this produced restarts ok, /well and exit 0. Require one complete inspect record with a valid Docker timestamp and successful numeric clock readings.",
+      "test": "data/h9b-review/regression.py Alarm.test_1013_restart",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1014",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 10,
+      "title": "Private addresses remain visible in child process environments",
+      "evidence": "[ordinary mistake] look.sh line 9 promises to keep addresses from commands it starts. The review requires no address in any child's environment. duration.py observed a private URL in /proc for a forked bash even in the baseline because unset does not erase the initial environment block. Curl was clean by default. With exported well_url, urgent_url and erasing_url set to old values, Bash retained the export attributes and the real curl also inherited private URLs. Read the addresses from a protected file or descriptor in a clean process and explicitly keep the variables unexported.",
+      "test": "data/h9b-review/regression.py Alarm.test_1014_child",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1015",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 67,
+      "title": "A filesystem source with spaces can hide an overfull disk",
+      "evidence": "[ordinary mistake] The brief requires usage below 80%. A spaced Docker root was handled correctly, but a df -P row of /dev/disk name 100 85 15 85% /docker root made field 5 the available count, 15. The script accepted that as a percentage and called well at 85%. Request just pcent on GNU df and require an explicit percentage.",
+      "test": "data/h9b-review/regression.py Alarm.test_1015_space",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1016",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 74,
+      "title": "Memory at the limit or below an overflowing limit passes",
+      "evidence": "[ordinary mistake] The brief says available memory must be over the limit. The implementation and its positive fixture accept exactly 256 MiB at the default 256. A decimal limit of 18446744073709551616 also wrapped to zero and allowed 1 MiB. Both runs called well. Bound the decimal input before arithmetic, use strict greater-than and move the healthy fixture above the boundary.",
+      "test": "data/h9b-review/regression.py Alarm.test_1016_memory",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1017",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 88,
+      "title": "Bash normalizes malformed urgent output into the success line",
+      "evidence": "[ordinary mistake] The caller rule in the backend README and brief requires the whole urgent line. An embedded NUL between o and k in result=ok or an extra blank line was discarded by command substitution. Both exit-0 cases sent urgent. Check the byte stream against exactly one expected line before shell substitution, retaining the command status.",
+      "test": "data/h9b-review/regression.py Alarm.test_1017_urgent",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1018",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 32,
+      "title": "URL user information adds a credential header",
+      "evidence": "[ordinary mistake] The brief requires calls carrying no detail in their headers. A local HTTP URL with synthetic user information produced an extra Authorization header and exit 0. Reject credentials in the URL, for example with curl --disallow-username-in-url.",
+      "test": "data/h9b-review/regression.py Alarm.test_1018_userinfo",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1019",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 21,
+      "title": "Replacing the script allows concurrent jobs",
+      "evidence": "[ordinary mistake] The brief requires an overlapping invocation to exit immediately without calls. The read-only script rejected the second invocation on the same inode. Replacing it atomically at the same path while urgent was delayed let the next job exit 0 and every private call arrived twice. Use a stable lock in a private local runtime directory independent of script releases.",
+      "test": "data/h9b-review/duration.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1020",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 123,
+      "title": "The background job sends calls after the parent exits",
+      "evidence": "[ordinary mistake] With urgent delayed, SIGTERM and SIGKILL to the main Bash left the server branch and its children running. Both urgent and erasing were sent after parent exit. The inherited lock did reject a second job until they finished. Handle catchable signals and have the launcher supervise the entire process group. The brief does not specify cancellation on parent death.",
+      "test": "data/h9b-review/duration.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1021",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 25,
+      "title": "The log fixture ignores how far back Docker reads",
+      "evidence": "[ordinary mistake] Changing --since 10m to --since 10s passed all seven tests. The fake selects logs by subcommand alone. Assert the backend name and window or filter timestamped fixtures by the supplied duration.",
+      "test": "data/h9b-review/mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1022",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 206,
+      "title": "The overlap test can race a slow scheduler",
+      "evidence": "[ordinary mistake] The test waits for either first output or completion and relies on a three-second sleep still being active when the second child runs. A sufficiently delayed test runner can miss the overlap. Use a gate released after the second process exits. The fixed 590-second age fixture is also created before earlier test cases run and can exceed 600 seconds under load.",
+      "test": "data/h9b-review/notes.md (timing analysis)",
+      "decision": null
+    }
+  ]
+}
