@@ -8195,3 +8195,9 @@ Head e024fd074995191d11d28ede23cf8bb7515c8a8f, base 085d363a5a3d370db61b115254d8
 
 ### Note 09:16, 2026-12-30: server set, round 1, Opus: FAIL too; fix pass 1 (T-051 H3a)
 Head 9d08c19e4. MAJOR F-T-051-831 (the same as 847 and 848: the try-out can leave its containers behind), MINOR 832 to 839. The set itself held on a real volume: data survived killed containers, no marker of a person in the logs for refused rows, a deadlock, a time limit or a lost connection. One fix brief for both reviews went to the builder (Sonnet 717a47a0). Decisions of the orchestrator in it: Postgres writes no line for a failed statement at all; the server's database and Redis addresses are put together from one place, so that no value of a shell can split them; the health check opens the server's own database; the slice may grow to about 640 added lines, because the try-out script is one tool and its missing checks were the finding.
+
+### Note 09:18, 2026-12-30: a command of the builder refused by dcg (T-051 H3a, fix pass 1)
+Rule windows.filesystem:windows-filesystem-semantic-unverified (a shell variable the guard could not resolve), code 896994, not used. Nothing had run. Answer: plain single commands with every path written out, no wrapper script, the scratch helper made with the Write tool; a command refused again stays undone. The refused command deleted nothing and wrote only into the builder's own scratch folder.
+
+### Note 09:25, 2026-12-30: urgent report check, round 1, Codex: FAIL (T-051 H9a)
+Head e024fd074 (T-051.90). MAJOR F-T-051-876 to 879: the count is right, but a rare failure can print more than one fixed word, end with the exit code of "a report waits", or not end at all. MINOR 880, 881: two gaps in the tests. The fix pass starts when the Opus review is in.

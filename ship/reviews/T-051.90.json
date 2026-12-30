@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "e024fd074995191d11d28ede23cf8bb7515c8a8f",
+  "base": "085d363a5a3d370db61b115254d86c8c6762c21b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "baec9146-7bf2-49ff-8a08-b880187f9cb8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/staff/read.ts",
+    "projects/yaarian/services/backend/src/staff/waiting.test.ts",
+    "projects/yaarian/services/backend/src/staff/waiting.ts"
+  ],
+  "written_at": "2026-12-30T14:24:47.076324+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-876",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+      "line": 51,
+      "title": "SSL mode warnings break the single-word failure response",
+      "evidence": "[ordinary mistake] With sslmode=require and an unavailable role, pg-connection-string writes a multiline warning with the SSL setting before look_failed (exit 2). This breaks the H9a failure table and rule 3. Keep driver diagnostics off both command streams while retaining TLS verification.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/waiting-output.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-877",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+      "line": 57,
+      "title": "A closed output pipe turns an empty queue into exit 1",
+      "evidence": "[ordinary mistake] Destroying the child stdout reader before the empty result makes the asynchronous write emit unhandled EPIPE. Node prints a stack and exits 1, reserved for a waiting report by the H9a result table. Handle stream errors, bound output draining and commit the exit code only on successful delivery. A full pipe also held the process for five seconds until the reader drained it. See ship/reports/review-artifacts/T-051/h9a-astra/full-pipe.py.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/waiting-output.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-878",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+      "line": 51,
+      "title": "Malformed direct TLS settings leak to stderr and signal waiting before any query",
+      "evidence": "[ordinary mistake] With sslnegotiation=direct and ssl=MARKED_SETTING, pg throws in upgradeToSSL on the socket callback. The main promise catch misses it. Node prints the setting and stack, exits 1 and never queries reports. This violates H9a rule 3 and the failure table. Validate connection options before connecting and fail closed on asynchronous driver exceptions.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/waiting-output.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-879",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts",
+      "line": 62,
+      "title": "The process can hang after reporting success",
+      "evidence": "[ordinary mistake] A loopback proxy passes through the real query and COMMIT then withholds the server FIN. The command prints ok, sends its own FIN and remains alive until killed. H9a requires one line and termination even when the database is slow. Bound teardown after COMMIT and ensure a lingering socket cannot keep the process alive after the output is flushed.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/waiting-output.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-880",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.test.ts",
+      "line": 99,
+      "title": "The process test misses lost reader exclusions and preserved reports",
+      "evidence": "[ordinary mistake] Each of two individual mutations passed all 12 waiting tests. One validated the reader then printed unfiltered counts. The other excluded preserved reports. Include a preserved urgent report and a report targeting the reader in the same process case, checking both counts and the age.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/mutations.md",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-881",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.test.ts",
+      "line": 141,
+      "title": "The lock test accepts double the transaction budget",
+      "evidence": "[ordinary mistake] Changing LOOK_BUDGET_MS alone from 2000 to 4000 left the held-lock test green. The ten-second ceiling includes startup. Check statement_timeout from a database view or time urgentWaiting on an already connected pool.",
+      "test": "ship/reports/review-artifacts/T-051/h9a-astra/mutations.md",
+      "decision": ""
+    }
+  ]
+}
