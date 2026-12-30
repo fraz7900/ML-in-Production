@@ -1,0 +1,21 @@
+== hup-err: yaarian-set-try-d7019cd4, npm ended after 5.5 s
+   left when npm ended: yaarian-set-try-d7019cd4-backend-1=exited yaarian-set-try-d7019cd4-postgres-1=running yaarian-set-try-d7019cd4-redis-1=running net:yaarian-set-try-d7019cd4_default
+   left 5 s later: nothing
+   scratch: ['data/server-set-try-bYBZVS/server.env']
+   last words: project yaarian-set-try-d7019cd4, image yaarian-backend:t051-h3a / ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+== no-script: yaarian-set-try-6353de74, npm ended after 21.9 s
+   left when npm ended: yaarian-set-try-6353de74-backend-1=running yaarian-set-try-6353de74-postgres-1=running yaarian-set-try-6353de74-redis-1=running net:yaarian-set-try-6353de74_default
+   left 5 s later: yaarian-set-try-6353de74-backend-1=running yaarian-set-try-6353de74-postgres-1=running yaarian-set-try-6353de74-redis-1=running net:yaarian-set-try-6353de74_default
+   scratch: ['data/server-set-try-fww06V/server.env', 'data/server-set-try-iET3IA/server.env']
+   last words:     "docker compose -p yaarian-set-try-6353de74 --env-file '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus/sig/no-script/data/server-set-try-iET3IA/server.env' -f '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus/sig/no-script/projects/yaarian/infra/server/docker-compose.yml' -f '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus/sig/no-script/projects/yaarian/infra/server/docker-compose.try.yml' exec -e STAFF_NAME=s1 backend node dist/staff/main.js", /     '/dev/null' /   ] / } / Node.js v24.21.0 / ⠙[1G[0K
+== hup-err-fixed: yaarian-set-try-76a521b8, npm ended after 6.3 s
+   left when npm ended: yaarian-set-try-76a521b8-postgres-1=running yaarian-set-try-76a521b8-redis-1=running net:yaarian-set-try-76a521b8_default
+   left 5 s later: yaarian-set-try-76a521b8-postgres-1=exited yaarian-set-try-76a521b8-redis-1=exited net:yaarian-set-try-76a521b8_default
+   scratch: nothing
+   last words: project yaarian-set-try-76a521b8, image yaarian-backend:t051-h3a / ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+== no-script-fixed: yaarian-set-try-085c4f07, npm ended after 23.2 s
+   left when npm ended: nothing
+   left 5 s later: nothing
+   scratch: nothing
+   last words: ok   Redis keeps nothing on disk: save "", appendonly no, files "" / ok   /readyz follows Redis: stopped 503, started again 200 / FAIL staff command in the container: exit -1, spawn script ENOENT / ok   erase check in the container: exit 0, kind=friendships due=0 kind=accounts due=0 late=0 oldest_hours=none result=ok / ok   stopping the server: exited, exit 0 / 1 check(s) FAILED / ⠙[1G[0K
+LEFT SOMETHING BEHIND: no-script hup-err-fixed

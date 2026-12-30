@@ -1,0 +1,16 @@
+== pg-norestart: exit 0
+project yaarian-set-try-024b8a47, image yaarian-backend:t051-h3a
+all checks ok
+== trust: exit 0
+project yaarian-set-try-1f90f8c0, image yaarian-backend:t051-h3a
+all checks ok
+== logs-10g: exit 0
+project yaarian-set-try-8366af1f, image yaarian-backend:t051-h3a
+all checks ok
+== role-logs-all: exit 1
+project yaarian-set-try-00a5a43d, image yaarian-backend:t051-h3a
+FAIL a refused insert leaves its row in no log: refused and logged, marker in 1 log lines
+1 check(s) FAILED
+== healthz: exit 0
+project yaarian-set-try-22844838, image yaarian-backend:t051-h3a
+all checks ok

@@ -1,0 +1,73 @@
+== hup-err@1: yaarian-set-try-445494e9, npm ended after 0.9 s
+   left when npm ended: yaarian-set-try-445494e9-backend-1=running yaarian-set-try-445494e9-postgres-1=running yaarian-set-try-445494e9-redis-1=running net:yaarian-set-try-445494e9_default
+   left 30 s later: yaarian-set-try-445494e9-backend-1=running yaarian-set-try-445494e9-postgres-1=running yaarian-set-try-445494e9-redis-1=running net:yaarian-set-try-445494e9_default
+   scratch: ['data/server-set-try-kpdEOJ/server.env']
+   last words: END_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: write EIO
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1262:11)
+    at Socket._write (node:net:1274:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at [kWriteToConsole] (node:internal/console/constructor:314:16)
+    at console.log (node:internal/console/constructor:417:26)
+    at process.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opu
+== hup-err@2: yaarian-set-try-c92f8f45, npm ended after 0.0 s
+   left when npm ended: yaarian-set-try-c92f8f45-backend-1=running yaarian-set-try-c92f8f45-postgres-1=running yaarian-set-try-c92f8f45-redis-1=running net:yaarian-set-try-c92f8f45_default
+   left 30 s later: yaarian-set-try-c92f8f45-backend-1=running yaarian-set-try-c92f8f45-postgres-1=running yaarian-set-try-c92f8f45-redis-1=running net:yaarian-set-try-c92f8f45_default
+   scratch: ['data/server-set-try-C2aGwZ/server.env']
+   last words: END_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: write EIO
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1262:11)
+    at Socket._write (node:net:1274:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at [kWriteToConsole] (node:internal/console/constructor:314:16)
+    at console.log (node:internal/console/constructor:417:26)
+    at process.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opu
+== hup-err@3: yaarian-set-try-09cd1680, npm ended after 0.0 s
+   left when npm ended: yaarian-set-try-09cd1680-backend-1=running yaarian-set-try-09cd1680-postgres-1=running yaarian-set-try-09cd1680-redis-1=running net:yaarian-set-try-09cd1680_default
+   left 30 s later: yaarian-set-try-09cd1680-backend-1=running yaarian-set-try-09cd1680-postgres-1=running yaarian-set-try-09cd1680-redis-1=running net:yaarian-set-try-09cd1680_default
+   scratch: ['data/server-set-try-euQROb/server.env']
+   last words: END_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: write EIO
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1262:11)
+    at Socket._write (node:net:1274:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at [kWriteToConsole] (node:internal/console/constructor:314:16)
+    at console.log (node:internal/console/constructor:417:26)
+    at process.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opu
+== hup-err-fixed@1: yaarian-set-try-75dd1e63, npm ended after 0.7 s
+   left when npm ended: yaarian-set-try-75dd1e63-backend-1=running yaarian-set-try-75dd1e63-postgres-1=running yaarian-set-try-75dd1e63-redis-1=running net:yaarian-set-try-75dd1e63_default
+   left 30 s later: nothing
+   scratch: ['data/server-set-try-cIdtOh/server.env']
+   last words: project yaarian-set-try-75dd1e63, image yaarian-backend:t051-h3a / ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+== hup-err-fixed@2: yaarian-set-try-3a0ccce5, npm ended after 0.1 s
+   left when npm ended: yaarian-set-try-3a0ccce5-backend-1=running yaarian-set-try-3a0ccce5-postgres-1=running yaarian-set-try-3a0ccce5-redis-1=running net:yaarian-set-try-3a0ccce5_default
+   left 30 s later: nothing
+   scratch: ['data/server-set-try-nhwpH9/server.env']
+   last words: project yaarian-set-try-3a0ccce5, image yaarian-backend:t051-h3a / ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+== hup-err-fixed@3: yaarian-set-try-19cd0363, npm ended after 0.1 s
+   left when npm ended: yaarian-set-try-19cd0363-backend-1=running yaarian-set-try-19cd0363-postgres-1=running yaarian-set-try-19cd0363-redis-1=running net:yaarian-set-try-19cd0363_default
+   left 30 s later: nothing
+   scratch: nothing
+   last words: project yaarian-set-try-19cd0363, image yaarian-backend:t051-h3a / ok   all images are on this computer: 3 found / ok   refuses the example file as it is: exit 1, settings_placeholder_left / ok   refuses one password for both database logins: exit 1, settings_passwords_equal / ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag / ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy / ok   /readyz: status 200 / STDERR: 
+LEFT SOMETHING BEHIND: hup-err@1 hup-err@2 hup-err@3

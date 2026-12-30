@@ -1,0 +1,44 @@
+--- up
+ Container yaarian-set-rev-o-postgres-1 Started 
+ Container yaarian-set-rev-o-postgres-1 Waiting 
+ Container yaarian-set-rev-o-postgres-1 Error dependency postgres failed to start
+ Container yaarian-set-rev-o-backend-1 not started: condition "service_healthy" of service "postgres" not met 
+ Container yaarian-set-rev-o-redis-1 Skipped: condition "service_healthy" of service "redis" not reached: interrupted by the unmet condition "service_healthy" of service "postgres" 
+dependency failed to start: container yaarian-set-rev-o-postgres-1 is unhealthy
+
+real	0m2.204s
+user	0m0.069s
+sys	0m0.056s
+--- ps
+backend Created
+postgres Restarting (1) Less than a second ago
+redis Up 1 second (health: starting)
+--- postgres log
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/data -l logfile start
+
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+waiting for server to start....2026-12-30 14:03:45.074 UTC [41] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-30 14:03:45.076 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-30 14:03:45.082 UTC [44] LOG:  database system was shut down at 2026-12-30 14:03:44 UTC
+2026-12-30 14:03:45.088 UTC [41] LOG:  database system is ready to accept connections
+ done
+server started
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init-role.sql
+psql: error: /docker-entrypoint-initdb.d/init-role.sql: Permission denied
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-30 14:03:46.052 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-30 14:03:46.052 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-30 14:03:46.052 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-30 14:03:46.056 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-30 14:03:46.060 UTC [29] LOG:  database system was interrupted; last known up at 2026-12-30 14:03:45 UTC
+--- backend log
+--- roles and databases
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  the database system is starting up

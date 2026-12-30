@@ -1,0 +1,47 @@
+rows before: 2
+--- kill -9 of all, then all started at once
+ready after about 4 x 0.5 s
+rows after: 2
+--- README: staff and erase, main compose file alone
+[2J[3J[HProtection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+[1G[0J> [3Gq
+[2J[3J[Hstaff exit 0
+clock=2026-12-30T14:09:07.848Z line=2026-12-28T14:08:17.034Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=off
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+check exit 0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+dry-run exit 0
+--- ERASING=chats:  Container yaarian-set-rev-o-backend-1 Healthy 
+ready after about 1 x 0.5 s
+in the server: chats
+result=ok
+--- ERASING=all:  Container yaarian-set-rev-o-backend-1 Healthy 
+ready after about 1 x 0.5 s
+in the server: all
+result=ok
+--- plain down and up again
+ Network yaarian-set-rev-o_default Removed 
+ Container yaarian-set-rev-o-backend-1 Healthy 
+ready after about 1 x 0.5 s
+rows after down and up: 2
+--- stop times
+backend 0 in .165930878 s
+postgres 0 in .312788491 s
+redis 0 in .349692872 s
+--- changed password in the file
+container yaarian-set-rev-o-backend-1 is unhealthy
+startup_failed
+startup_failed
+--- back
+ Container yaarian-set-rev-o-backend-1 Healthy 
+ready after about 1 x 0.5 s

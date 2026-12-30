@@ -8192,3 +8192,6 @@ Head 9d08c19e4. MAJOR: F-T-051-846 (a value of a wrong type stands in the error 
 
 ### Note 09:14, 2026-12-30: urgent report check, round 1 of the reviews (T-051 H9a)
 Head e024fd074995191d11d28ede23cf8bb7515c8a8f, base 085d363a5a3d370db61b115254d86c8c6762c21b, 228 added lines. Read by the orchestrator. Reviewers: Opus c03bda94 (ids 861 to 875) and Astra baec9146 (876 to 890).
+
+### Note 09:16, 2026-12-30: server set, round 1, Opus: FAIL too; fix pass 1 (T-051 H3a)
+Head 9d08c19e4. MAJOR F-T-051-831 (the same as 847 and 848: the try-out can leave its containers behind), MINOR 832 to 839. The set itself held on a real volume: data survived killed containers, no marker of a person in the logs for refused rows, a deadlock, a time limit or a lost connection. One fix brief for both reviews went to the builder (Sonnet 717a47a0). Decisions of the orchestrator in it: Postgres writes no line for a failed statement at all; the server's database and Redis addresses are put together from one place, so that no value of a shell can split them; the health check opens the server's own database; the slice may grow to about 640 added lines, because the try-out script is one tool and its missing checks were the finding.

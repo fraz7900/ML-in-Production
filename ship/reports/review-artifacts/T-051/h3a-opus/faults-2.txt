@@ -1,0 +1,15 @@
+== no-depends: exit 0
+project yaarian-set-try-282e8e02, image yaarian-backend:t051-h3a
+all checks ok
+== aof-on: exit 1
+project yaarian-set-try-53c3d429, image yaarian-backend:t051-h3a
+FAIL Redis keeps nothing on disk: save "", appendonly yes, files "appendonlydir"
+1 check(s) FAILED
+== owner-admin: exit 1
+project yaarian-set-try-4087d7b7, image yaarian-backend:t051-h3a
+FAIL the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, connected and owner yaarian_server postgres; ERROR: permission denied to create role; ERROR: permission denied to create database
+1 check(s) FAILED
+== bypassrls: exit 1
+project yaarian-set-try-5d366e16, image yaarian-backend:t051-h3a
+FAIL the server's database role is no superuser and makes no role or database: rights f|f|f|f|t, connected and owner yaarian_server yaarian_server; ERROR: permission denied to create role; ERROR: permission denied to create database
+1 check(s) FAILED

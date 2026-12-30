@@ -1,0 +1,36 @@
+ERROR:  duplicate key value violates unique constraint "t_word_key"
+DETAIL:  Key (word)=(mkunique) already exists.
+ERROR:  new row for relation "t" violates check constraint "t_n_check"
+DETAIL:  Failing row contains (4, mkcheck, null, null, 9).
+ERROR:  insert or update on table "t" violates foreign key constraint "t_ref_fkey"
+DETAIL:  Key (ref)=(77) is not present in table "t".
+ERROR:  null value in column "id" of relation "t" violates not-null constraint
+DETAIL:  Failing row contains (null, mknotnull, null, null, null).
+ERROR:  value too long for type character varying(3)
+ERROR:  invalid input syntax for type integer: "mktypeint"
+LINE 1: SELECT 'mktypeint'::int;
+               ^
+ERROR:  invalid input syntax for type uuid: "mktypeuuid"
+LINE 1: SELECT 'mktypeuuid'::uuid;
+               ^
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{"a": mktypejson}'::jsonb;
+               ^
+DETAIL:  Token "mktypejson" is invalid.
+CONTEXT:  JSON data, line 1: {"a": mktypejson...
+ERROR:  invalid input syntax for type timestamp with time zone: "mktypedate"
+LINE 1: SELECT 'mktypedate'::timestamptz;
+               ^
+ERROR:  column "mkcolumn" does not exist
+LINE 1: SELECT * FROM probe.t WHERE mkcolumn = 1;
+                                    ^
+ERROR:  syntax error at or near "mkother"
+LINE 1: SELECT 'mksyntax' mksyntaxtoken mkother;
+                                        ^
+SET
+ERROR:  canceling statement due to statement timeout
+SET
+ERROR:  mkraise
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+ERROR:  invalid input syntax for type integer: "y"
+CONTEXT:  COPY t, line 1, column ref: "y"

@@ -1,0 +1,27 @@
+--- up again
+ Container yaarian-set-rev-o-redis-1 Waiting 
+ Container yaarian-set-rev-o-redis-1 Healthy 
+ Container yaarian-set-rev-o-postgres-1 Healthy 
+container yaarian-set-rev-o-backend-1 is unhealthy
+
+real	0m2.793s
+user	0m0.074s
+sys	0m0.075s
+--- ps
+backend Restarting (1) Less than a second ago
+postgres Up 34 seconds (healthy)
+redis Up 36 seconds (healthy)
+--- backend log
+startup_failed
+startup_failed
+startup_failed
+--- postgres log
+2026-12-30 14:03:46.525 UTC [1] LOG:  database system is ready to accept connections
+2026-12-30 14:04:18.257 UTC [145] FATAL:  password authentication failed for user "yaarian_server"
+2026-12-30 14:04:19.118 UTC [154] FATAL:  password authentication failed for user "yaarian_server"
+2026-12-30 14:04:20.074 UTC [155] FATAL:  password authentication failed for user "yaarian_server"
+--- roles and databases
+postgres
+postgres
+template1
+template0
