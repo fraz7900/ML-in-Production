@@ -265,6 +265,7 @@ test("what hangs ends with the whole look before 45 seconds: docker, /readyz, an
   const all = ["backend", "call_erasing", "call_urgent", "call_well", "disk", "erasing", "log", "memory", "postgres", "redis", "restarts", "urgent"];
   await each<[World, string[], string[] | null]>([
     [{ tools: hung }, [], all], [{ ready: "hang" }, ["erasing", "urgent"], ["call_well", "ready"]],
+    [{ tools: { docker: HANG } }, [], all.filter((name) => name !== "memory")], // memory is still looked at
     [{ tools: { date: HANG } }, ["erasing", "urgent"], null], // the one with no limit of its own: the last limit ends it
   ], async ([world, called, bad]) => {
     const got = await once_(world);
