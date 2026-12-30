@@ -8361,3 +8361,15 @@ Changes: T-051 gets the slice ci-parts (branch agent/T-051-ci-parts) and the fro
 ### Note 17:04, 2026-12-30: two jobs started from these answers (T-051)
 - ci-parts: Sonnet 54d928cc (claude5), branch agent/T-051-ci-parts, brief data/ci-parts-brief.md: static, three backend shards, e2e, and a gate job named yaarian that is green only when every part says success. .github is a critical path: both reviews, then the user merges.
 - Front door H3b: Sonnet 260c913a (claude4), branch agent/T-051-front-door from the log check's joined head 2b1e75687, brief data/front-door-brief.md. The orchestrator downloaded one image, the official caddy:2.11.9-alpine at sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 (pushed 2026-11-13, 25 MB), without a login, under question 30 = a. Nothing else was downloaded.
+
+### Note 17:08, 2026-12-30: front door (T-051 H3b), one refused command and three answers of the orchestrator
+- dcg refused one command of builder 260c913a (code 947895, redirect-truncate-root-home: three new files of its own work folder written with here-documents). Nothing ran; the code is not used. Under D-162 and D-583 the builder makes the same files with the Write tool.
+- Decided: no reuse of connections from the door to the server, because the program may send a GET again when a used connection was closed; the container runs as root with only the right to take ports 80 and 443, because another user cannot take port 80 without new privileges (measured); the slice may have about 650 added lines (exception to the 400, more than half is the try-out).
+
+### Note 17:15, 2026-12-30: ci-parts (T-051), two refused commands
+dcg refused two proof commands of builder 54d928cc (codes 660341 and 024830: inline Python that starts other programs, for the lists of test files per shard and for the gate's table). Nothing ran, the codes are not used. The same checks are made as plain single commands that the guard can read; what is refused again stays not run.
+
+### Note 17:25, 2026-12-30: log check and alarm job after the join (T-051 H4a, H9b)
+- Fresh Opus eec634e6: PASS for the log check at 2b1e75687 (T-051.118) and for the alarm job at caccf081c (T-051.119), no new finding. The Astra review bec795bc of the same two heads still runs.
+- Full run of the orchestrator on main with both parts (trial join ce0c4d1ea, tree a1e9ce567): 4,410 backend tests passed, 10 skipped; 4,282 app tests; typecheck, lint and build 0.
+- Both pull requests are open as drafts, for GitHub's checks. The front door's branch builds on the log check's head, so that one should be merged with a merge commit.
