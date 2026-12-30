@@ -279,8 +279,12 @@ async function cutShort(waiting: Held, command: () => Promise<boolean>): Promise
 }
 const now = (): string => (Date.now() / 1_000).toFixed(3);
 // Docker prints a line for this container once it has sent the signal.
-const signalled = async (id: string, since: string): Promise<boolean> => (await exec("docker", ["events", "--since",
-  since, "--until", now(), "--filter", `container=${id}`, "--filter", "event=kill"])).out.trim() !== "";
+const signalled = async (id: string, since: string): Promise<boolean> => {
+  const { code, out } = await exec("docker", ["events", "--since", since, "--until", now(), "--filter", `container=${id}`,
+    "--filter", "event=kill"]);
+  // A failed command prints too: its message is no sign.
+  return code === 0 && out.includes(" container kill ");
+};
 const killContainer = async (service: string): Promise<() => Promise<boolean>> => {
   const id = await containerId(service);
   return async () => (await exec("docker", ["kill", id])).code === 0;
