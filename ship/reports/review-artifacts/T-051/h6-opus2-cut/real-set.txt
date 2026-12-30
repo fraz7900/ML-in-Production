@@ -1,0 +1,117 @@
+[6.0] up 0 
+[14.3] $ deploy:t051-h3a -> 0
+    6.3| image t051-h3a (commit dc5dab5b1289) is here
+    7.2| the image has every migration of the database
+    7.3| stopping the server (at most 60 s)
+    7.7| starting t051-h3a (commit dc5dab5b1289)
+    8.1| waiting until it is ready, at most 60 s
+    14.3| ready: t051-h3a (commit dc5dab5b1289)
+[24.2] $ deploy:t051-h9a -> 0
+    14.5| image t051-h9a (commit 6158b85e6499) is here
+    16.5| the image has every migration of the database
+    16.6| stopping the server (at most 60 s)
+    17.6| starting t051-h9a (commit 6158b85e6499)
+    17.9| waiting until it is ready, at most 60 s
+    24.2| ready: t051-h9a (commit 6158b85e6499)
+[24.6] rows 0 SELECT 200000
+200000 
+[24.8] FACTS backend: yaarian-set-rev10-o-h6-backend-1 yaarian-set-rev10-o-h6:live Up 7 seconds (healthy)
+    database beyond 047: -
+    tags: live=t051-h9a previous=t051-h3a ready=t051-h9a
+[36.4] $ deploy:h6-rev10-o-yes -> 0
+    25.1| image h6-rev10-o-yes (commit 6158b85e6499) is here
+    27.6| the image has every migration of the database
+    27.7| stopping the server (at most 60 s)
+    28.7| starting h6-rev10-o-yes (commit 6158b85e6499)
+    29.1| waiting until it is ready, at most 60 s
+    36.4| ready: h6-rev10-o-yes (commit 6158b85e6499)
+[38.2] $ status -> 0
+    36.9| server: h6-rev10-o-yes (commit 6158b85e6499), since 2026-12-30T21:17:27.455654511Z, restarts 0, healthy yes, ready yes
+    36.9| postgres: healthy
+    37.0| redis: healthy
+    37.0| chosen: h6-rev10-o-yes (commit 6158b85e6499)
+    38.2| back would start: t051-h9a (commit 6158b85e6499)
+[47.6] $ back -> 0
+    40.0| going back to t051-h9a (commit 6158b85e6499)
+    40.1| stopping the server (at most 60 s)
+    41.0| starting t051-h9a (commit 6158b85e6499)
+    41.2| waiting until it is ready, at most 60 s
+    47.6| ready: t051-h9a (commit 6158b85e6499)
+[47.8] FACTS backend: yaarian-set-rev10-o-h6-backend-1 yaarian-set-rev10-o-h6:live Up 6 seconds (healthy)
+    database beyond 047: 048_rev_new.sql
+    tags: live=t051-h9a previous=h6-rev10-o-yes ready=t051-h9a
+[57.0] $ back -> 0
+    49.9| going back to h6-rev10-o-yes (commit 6158b85e6499)
+    49.9| stopping the server (at most 60 s)
+    50.5| starting h6-rev10-o-yes (commit 6158b85e6499)
+    50.8| waiting until it is ready, at most 60 s
+    57.0| ready: h6-rev10-o-yes (commit 6158b85e6499)
+[57.3] FACTS backend: yaarian-set-rev10-o-h6-backend-1 yaarian-set-rev10-o-h6:live Up 6 seconds (healthy)
+    database beyond 047: 048_rev_new.sql
+    tags: live=h6-rev10-o-yes previous=t051-h9a ready=h6-rev10-o-yes
+[71.1] $ deploy:h6-rev10-o-bad-yes -> 1
+    57.4| image h6-rev10-o-bad-yes (commit 6158b85e6499) is here
+    59.9| the image has every migration of the database
+    60.0| stopping the server (at most 60 s)
+    61.1| starting h6-rev10-o-bad-yes (commit 6158b85e6499)
+    61.4| waiting until it is ready, at most 60 s
+    63.7| it did not become ready; see `server logs backend`
+    64.3| going back
+    stopping the server (at most 60 s)
+    64.8| starting h6-rev10-o-yes (commit 6158b85e6499)
+    65.1| waiting until it is ready, at most 60 s
+    71.1| not deployed. Back in service: h6-rev10-o-yes (commit 6158b85e6499)
+[71.3] FACTS backend: yaarian-set-rev10-o-h6-backend-1 yaarian-set-rev10-o-h6:live Up 6 seconds (healthy)
+    database beyond 047: 048_rev_new.sql
+    tags: live=h6-rev10-o-yes previous=t051-h9a ready=h6-rev10-o-yes
+[73.4] $ status -> 0
+    71.8| server: h6-rev10-o-yes (commit 6158b85e6499), since 2026-12-30T21:18:03.512407215Z, restarts 0, healthy yes, ready yes
+    71.9| postgres: healthy
+    72.0| redis: healthy
+    72.0| chosen: h6-rev10-o-yes (commit 6158b85e6499)
+    73.4| back would start: t051-h9a (commit 6158b85e6499)
+[82.5] $ back -> 0
+    75.4| going back to t051-h9a (commit 6158b85e6499)
+    75.5| stopping the server (at most 60 s)
+    76.2| starting t051-h9a (commit 6158b85e6499)
+    76.5| waiting until it is ready, at most 60 s
+    82.5| ready: t051-h9a (commit 6158b85e6499)
+[82.6] count 200000|47
+[84.5] $ relative script and settings -> 0
+    server: t051-h9a (commit 6158b85e6499), since 2026-12-30T21:18:14.883709452Z, restarts 0, healthy yes, ready yes
+    postgres: healthy
+    redis: healthy
+    chosen: t051-h9a (commit 6158b85e6499)
+    back would start: h6-rev10-o-yes (commit 6158b85e6499)
+[87.0] $ relative path with a blank, script by ../ -> 0
+    server: t051-h9a (commit 6158b85e6499), since 2026-12-30T21:18:14.883709452Z, restarts 0, healthy yes, ready yes
+    postgres: healthy
+    redis: healthy
+    chosen: t051-h9a (commit 6158b85e6499)
+    back would start: h6-rev10-o-yes (commit 6158b85e6499)
+[89.4] $ only PATH -> 0
+    server: t051-h9a (commit 6158b85e6499), since 2026-12-30T21:18:14.883709452Z, restarts 0, healthy yes, ready yes
+    postgres: healthy
+    redis: healthy
+    chosen: t051-h9a (commit 6158b85e6499)
+    back would start: h6-rev10-o-yes (commit 6158b85e6499)
+[91.4] $ a caller's DOCKER_HOST, COMPOSE_FILE and port -> 0
+    server: t051-h9a (commit 6158b85e6499), since 2026-12-30T21:18:14.883709452Z, restarts 0, healthy yes, ready yes
+    postgres: healthy
+    redis: healthy
+    chosen: t051-h9a (commit 6158b85e6499)
+    back would start: h6-rev10-o-yes (commit 6158b85e6499)
+[93.9] $ --clean typed by a person -> 0
+    server: t051-h9a (commit 6158b85e6499), since 2026-12-30T21:18:14.883709452Z, restarts 0, healthy yes, ready yes
+    postgres: healthy
+    redis: healthy
+    chosen: t051-h9a (commit 6158b85e6499)
+    back would start: h6-rev10-o-yes (commit 6158b85e6499)
+[93.9] $ --clean alone -> 2
+    usage: yaarian.sh <settings file> deploy <tag> | back | status
+[94.0] $ a setting missing -> 1
+    settings file: Compose cannot use it
+[94.1] $ a setting missing, back -> 1
+    fault: settings_not_usable: Compose cannot use the settings file; see server.env.example
+
+[exited with code 0]

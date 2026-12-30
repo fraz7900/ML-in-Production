@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "1fee35079ff837a922d9b9d7e10ab44c2550ca9f",
+  "base": "17d6e5075c3097993eec3d9af7f8538182dbed6a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6a997766-2458-44a0-abab-60319f51467e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T21:11:36.292097+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1120",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 124,
+      "title": "Settings parsing can postpone the overlap check until the first run exits",
+      "evidence": "[ordinary mistake] The original 600000-comment file now fails in 10–11 ms. But fix 3 point 4 and the acceptance rule that a second look started meanwhile makes no calls still fail. While the first held the project lock during its final call, a different 0600 file for the same project with 229 bytes was refused in 4/4 controls. Padding it with blank lines to 9999 bytes let both exit 0 and all three calls arrive twice in 4/4 runs across both timers. The first ended 40–44 ms after the second started. Parsing through line 140 delays flock at 151. Acquire a common nonblocking lock before parsing, or provide a stable set identifier before reading settings.",
+      "test": "data/h9b-review4/overlap.py and delta.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1190",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 173,
+      "title": "A TERM between `trap` and `job=$!` is lost: the look goes on and calls",
+      "evidence": "[ordinary mistake] Same window as 1200. The ordinary early signal trials passed, including 500 on the head in probe.py early. But the launched worker runs while its PID is still unknown. Delaying the parent after a startup TERM allowed all three calls and status 0 with both timers. This also makes the new DEBUG test timing-sensitive. Preserving the prior MINOR classification for this duplicate.",
+      "test": "data/h9b-review4/early.py, mutations.py and delta.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1191",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 88,
+      "title": "The pretended service no longer answers with a body, so a check of round 1 is still lost",
+      "evidence": "[ordinary mistake] The receiver again sends x. Removing only -o /dev/null made all well fail. The intact test passed with the full header, method and body checks. No other stand-in changed in this delta.",
+      "test": "data/h9b-review4/mutations.py and scripts/look.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1192",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 169,
+      "title": "The case without a project line takes the lock of the real default set",
+      "evidence": "[missing context] A real two-second hold of the default lock passed with the retry and failed when only the retry was removed. The test still shares that lock with real jobs and can lose to prolonged contention. The prescribed short-collision retry is present.",
+      "test": "data/h9b-review4/mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1200",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 173,
+      "title": "A startup TERM is consumed before the job ID is known",
+      "evidence": "[ordinary mistake] Fix 3 point 2 requires nonzero exit and no calls after a TERM before PID assignment. On the unmodified head the DEBUG hook marked and sent TERM before launch (169) or before assignment (172). With no pause both timers returned 143 without calls. With a 400 ms scheduling pause in the wrapper at 172, all four runs exited 0 after all three calls. The replay happens after the worker can finish. Have the worker wait for an explicit go-ahead from the parent after PID publication and a pending TERM check. Test with a controlled delay.",
+      "test": "data/h9b-review4/early.py and mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1201",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/look.sh",
+      "line": 7,
+      "title": "Inherited errexit skips process-group cleanup and leaves both locks held",
+      "evidence": "[ordinary mistake] Both timers returned 0 when healthy and 1 on failed readiness, with or without inherited errexit. TERM left no resistant helper and immediate retries returned 0. Reverting line 7 alone failed both all well and the isolated inherited-errexit helper row. Two separate TERM interruptions reached the second wait and ended with 143, no surviving helper and both locks free.",
+      "test": "data/h9b-review4/delta.py and mutations.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1202",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 371,
+      "title": "The overlap test can pass with no project flock",
+      "evidence": "[ordinary mistake] The distinct file for the same project reaches the project lock while waiting.js is held. Removing only && flock -n 9 failed the overlap test after 15 s. Both independent sub-two-second assertions and the first run checks passed on the head.",
+      "test": "data/h9b-review4/mutations.py and scripts/look.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1203",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/look.test.ts",
+      "line": 169,
+      "title": "The default-project case shares a lock across independent test runs",
+      "evidence": "[ordinary mistake] The default case retries only the lock refusal. With the lock held for two seconds it passed. Reverting the retry, dropping the final unterminated line or changing the default project each failed independently. The 60 s budget is checked before the 500 ms delay and last attempt, so wall time can exceed it slightly.",
+      "test": "data/h9b-review4/mutations.py",
+      "decision": null
+    }
+  ]
+}
