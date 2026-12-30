@@ -8264,3 +8264,7 @@ Note 2026-12-30 14:23 (orchestrator): log proof H4a, round 2, Astra record T-051
 
 ### Note 14:26, 2026-12-30: log proof, round 2 complete, one last narrow pass (T-051 H4a, D-269)
 At 76e8e6b7c: Astra FAIL (T-051.107), Opus PASS (T-051.108). Used here: D-269 (go with the recommendations), for one narrow pass after round 2, as before; no review rule is waived, two fresh reviewers check the result. It takes 980, 1085 and the small points 964 (second half), 965, 1070, 1071, 1072, 1073, 1086. 984 stays as decided before.
+
+### Note 14:28, 2026-12-30: alarm job, round 2 complete, one last narrow pass (T-051 H9b, D-269)
+At 1da102c60: Astra FAIL (T-051.106), Opus PASS (T-051.109, four new MINOR). Used here: D-269 (go with the recommendations), for one narrow pass after round 2, as before; no review rule is waived, two fresh reviewers check the result. It takes 1012, 1018, 1115, 1116, 1117 (the weakened test checks go back), 1118, 1120 and the small points 993, 1100, 1101, 1102, 1103 in part, 1119.
+dcg refusals, codes not used: 278118 (Opus reviewer, an edit of its own scratch files; redone with the file tool under D-583) and 592075 (orchestrator, a small try-out of a start line in its own scratch; dropped, nothing ran, the builder shows it in the job's own test).
