@@ -1,11 +1,18 @@
 // T-056: the file store. Nothing uses it yet: no route imports it, and the server's list of kinds is empty.
 import { createHash } from "node:crypto";
 
-import { MAX_FILE_BYTES, UploadKey } from "@yaarian/shared";
-import type { Pool } from "pg";
+import { MAX_FILE_BYTES, newOpaqueId, UploadKey } from "@yaarian/shared";
+import type { Pool, PoolClient } from "pg";
 
+import { isBarred } from "../auth/barred.js";
+import { lookupSession, type Session } from "../auth/session-lookup.js";
+import { lockPairKeys, one, transact } from "../db.js";
 import { HttpError } from "../http.js";
 import { KINDS, type Kind } from "./kinds.js";
+
+const TOTAL_MS = 5_000; // counted from before the connection is asked
+const LEAST_LEFT_MS = 500;
+const LOCK_WAIT_MS = 1_000;
 
 declare const TAKEN: unique symbol;
 /** A file that `take` has checked. It shows nothing of itself, and only the store that made it knows it. */
@@ -39,7 +46,87 @@ function ownKinds(kinds: readonly Kind[]): readonly Kind[] {
   return own;
 }
 
-export function createFileStore({ kinds: given = KINDS }: { pool: Pool; kinds?: readonly Kind[] }) {
+type SignIn = Pick<Session, "accountId" | "tokenHash">;
+// A file under this key came in between: nothing of this transaction is kept.
+class Lost extends Error {}
+
+// The people a save concerns besides the owner, as a copy: a kind may hand out one array and change it later.
+const others = (ids: readonly string[], owner: string) => [...new Set(ids)].filter((id) => id !== owner).sort();
+
+const late = () => new HttpError(503, "internal");
+// Without the `commit` mark: nothing of a refused save is kept.
+function plain(error: unknown): never {
+  throw error instanceof HttpError ? new HttpError(error.status, error.code, false, error.logCode) : error;
+}
+
+// The connection of one attempt, as `transact` gets it. It is let go once, by whoever is first. `close` does not give
+// it back: the database rolls back and frees the keys, and a closed connection takes no statement, so a function that
+// comes late can neither use it nor commit.
+function lend(client: PoolClient) {
+  let gone = false;
+  const letGo = (destroy?: Error | boolean) => {
+    if (gone) return;
+    gone = true;
+    client.release(destroy);
+  };
+  // `query` is bound: pg keeps its queue on the object it is called on, and that must be the real client.
+  const lent = Object.create(client, {
+    query: { writable: true, value: client.query.bind(client) },
+    release: { value: letGo },
+  }) as PoolClient;
+  return { lent, close: () => letGo(true) };
+}
+
+// One transaction. `again` is the second look after `Lost`: it decides anew and writes nothing.
+async function save(db: PoolClient, { kind, target, key, bytes, digest }: Taken,
+  { accountId: owner, tokenHash }: SignIn, again: boolean): Promise<string> {
+  const find = () => one<{ id: string; digest: string }>(db,
+    "SELECT id, digest FROM files WHERE owner_id = $1 AND kind = $2 AND upload_key = $3", [owner, kind.name, key]);
+  await db.query(`SET LOCAL lock_timeout = ${LOCK_WAIT_MS}`);
+  // Without a lock, so only a hint: a known key is not written again. Nothing is answered before the decision.
+  const repeat = again || await find() !== undefined;
+  const id = newOpaqueId("fil");
+  if (!repeat) await db.query("INSERT INTO file_bytes (file_id, bytes) VALUES ($1, $2)", [id, bytes]);
+
+  // The same keys, in the same order and mode, as for a message on its way: `keyedActiveFriendship` (friends.ts).
+  const named = others(await kind.parties(db, owner, target), owner);
+  // More than one other is refused below, so no key of theirs is taken: a refused save must not wait for them.
+  await lockPairKeys(db, named.length > 1 ? [owner] : [owner, ...named], "shared");
+
+  // The decision: everything is read anew under the keys.
+  const session = await lookupSession(db, tokenHash);
+  if (!session || session.accountId !== owner || session.status === "closed") {
+    throw new HttpError(401, "unauthorized");
+  }
+  if (isBarred(session)) throw new HttpError(403, "suspended");
+  const now = others(await kind.parties(db, owner, target), owner);
+  if (now.join() !== named.join()) throw new HttpError(404, "not_found");
+  // There is a pair key for two people only: a third would go unguarded.
+  if (named.length > 1) throw new HttpError(503, "internal");
+  await kind.rule(db, owner, target);
+
+  if (!repeat) {
+    await kind.use(db, owner, target, id);
+    await db.query(`INSERT INTO file_days (owner_id, kind, day, n)
+      VALUES ($1, $2, (statement_timestamp() AT TIME ZONE 'UTC')::date, 1)
+      ON CONFLICT (owner_id, kind, day) DO UPDATE SET n = file_days.n + 1`, [owner, kind.name]);
+  }
+  const found = await find();
+  if (found) {
+    if (!repeat) throw new Lost();
+    if (found.digest !== digest) throw new HttpError(409, "conflict");
+    return found.id;
+  }
+  // The file of a known key is gone: the same request once more saves it anew.
+  if (repeat) throw new HttpError(503, "internal");
+  const { rowCount } = await db.query(`INSERT INTO files (id, owner_id, kind, upload_key, digest, size)
+    VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (owner_id, kind, upload_key) DO NOTHING`,
+  [id, owner, kind.name, key, digest, bytes.length]);
+  if (!rowCount) throw new Lost();
+  return id;
+}
+
+export function createFileStore({ pool, kinds: given = KINDS }: { pool: Pool; kinds?: readonly Kind[] }) {
   const kinds = ownKinds(given);
   const takenBy = new WeakMap<Held, Taken>();
   return {
@@ -57,6 +144,48 @@ export function createFileStore({ kinds: given = KINDS }: { pool: Pool; kinds?: 
       const held = Object.freeze({}) as Held;
       takenBy.set(held, { kind, target, key, bytes: copy, digest });
       return held;
+    },
+    /** Saves once and whole, and gives the file's id. Only an HttpError with a fixed code comes out of it. */
+    async keep(held: Held, session: SignIn): Promise<string> {
+      const end = performance.now() + TOTAL_MS;
+      const left = () => Math.floor(end - performance.now());
+      const taken = takenBy.get(held);
+      if (!taken) throw late();
+      let close = () => {};
+      const attempt = async (again: boolean) => {
+        if (left() < LEAST_LEFT_MS) throw late(); // the pool is not asked
+        const client = await pool.connect();
+        const ms = left();
+        if (ms < LEAST_LEFT_MS) {
+          client.release();
+          throw late();
+        }
+        const loan = lend(client);
+        close = loan.close;
+        // `transact` counts from the connection on: it is handed this one, with what is left of the 5 seconds.
+        return transact({ connect: async () => loan.lent } as unknown as Pool,
+          (db) => save(db, taken, session, again).catch(plain), { transactionTimeoutMs: ms });
+      };
+      // One end for all of it, also for what no statement's time limit sees: a wait for a connection or in a kind.
+      let timer: NodeJS.Timeout | undefined;
+      const ended = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          close();
+          reject(late());
+        }, TOTAL_MS);
+      });
+      const saved = attempt(false).catch((error: unknown) => {
+        if (error instanceof Lost) return attempt(true);
+        throw error;
+      });
+      try {
+        return await Promise.race([saved, ended]);
+      } catch (error) {
+        // Nothing of the database's error goes out: it can show a row, with the key, the digest or content.
+        throw error instanceof HttpError ? error : late();
+      } finally {
+        clearTimeout(timer);
+      }
     },
   };
 }

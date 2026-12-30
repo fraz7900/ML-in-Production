@@ -89,10 +89,11 @@ const CASES: Case[] = [
 ];
 // Renewal reads only the session and is allowed while suspended; the sign-in itself, the socket and the own status
 // (only a closing reaches its place: account-status.test.ts) have their own tests, as the deletion of one's own account has
-// (delete-account.test.ts): a suspended person may delete.
+// (delete-account.test.ts): a suspended person may delete. No route uses the file store yet (files/store.test.ts); the
+// first one that does brings its case above (T-056 A6).
 const ELSEWHERE = ["auth/account-status.ts#1", "auth/delete-account.ts#1", "auth/delete-account.ts#2",
   "auth/delete-account.ts#3", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
-  "delivery.ts#1", "delivery.ts#2", "delivery.ts#3"];
+  "delivery.ts#1", "delivery.ts#2", "delivery.ts#3", "files/store.ts#1"];
 
 it.each([
   'reply.header("link", "https://example.org").code(401);', "if (error.status !== 401) return reply.code(401).send(body);",
