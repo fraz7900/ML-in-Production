@@ -5,6 +5,7 @@
 const HARD_LIMIT_MS = 8_000; // the whole process: 2.5 s to connect, 2.5 s to look, 0.5 s to close, and a slow start
 const CLOSE_LIMIT_MS = 500;
 const SAY_LIMIT_MS = 1_000;
+const LAST_WORD_LIMIT_MS = 500; // with the two above, under 10 s in the worst case
 
 type Answer = Parameters<typeof leave>;
 
@@ -13,18 +14,32 @@ process.exitCode = 2;
 // Node's own printer of warnings (the driver warns of an SSL mode in several lines). Nothing of ours listens here.
 process.removeAllListeners("warning");
 let left = false;
+let lastSaid = false;
 const failed = () => leave("look_failed", 2);
 process.on("uncaughtException", failed);
 process.on("unhandledRejection", failed);
-for (const stream of [process.stdout, process.stderr]) stream.on("error", () => process.exit(2));
+const notWritten = () => lastWord("line_not_written");
+const silent = () => process.exit(2);
+process.stdout.on("error", notWritten);
+process.stderr.on("error", silent);
 setTimeout(failed, HARD_LIMIT_MS);
 
 // The one way out: one line, on one stream. 0 and 1 only once the line is written; `exit`, so that no socket holds on.
 function leave(text: string, code: 0 | 1 | 2): void {
   if (left) return;
   left = true;
-  setTimeout(() => process.exit(2), SAY_LIMIT_MS);
-  (code === 2 ? process.stderr : process.stdout).write(`${text}\n`, (error) => process.exit(error ? 2 : code));
+  if (code === 2) return lastWord(text);
+  setTimeout(notWritten, SAY_LIMIT_MS);
+  // A line that arrives after it was given up stays an exit 2.
+  process.stdout.write(`${text}\n`, (error) => error ? notWritten() : lastSaid || process.exit(code));
+}
+
+// The one word on stderr, and 2; a stream that takes nothing ends without it.
+function lastWord(word: string): void {
+  if (lastSaid) return;
+  lastSaid = true;
+  setTimeout(silent, LAST_WORD_LIMIT_MS);
+  process.stderr.write(`${word}\n`, silent);
 }
 
 async function look(): Promise<void> {
