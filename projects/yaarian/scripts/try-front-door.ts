@@ -142,9 +142,9 @@ function send(path: string, { method = "GET", headers, body, chunked, plain, nam
 }
 
 // TLS to the door from the caller's address.
-const secure = (protocols?: string[], ready?: () => void): TLSSocket => tlsConnect({
-  socket: tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }), ca, servername: DOMAIN,
-  ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
+const secure = (protocols?: string[], ready?: () => void, name = DOMAIN): TLSSocket => tlsConnect({
+  socket: tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }), ca, servername: name,
+  rejectUnauthorized: name === DOMAIN, ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
 
 // The same over HTTP/2.
 const send2 = (path: string): Promise<Reply> => new Promise((resolve) => {
@@ -437,6 +437,15 @@ async function brokenTls(): Promise<string> {
     socket.on("error", () => resolve());
   });
   const named = await send("/v1/catalog", { name: "other.test" });
+  // The handshake of a certificate issuer's challenge: the door writes about it, with our name and with any other.
+  for (const name of [DOMAIN, mark("server name")]) {
+    await new Promise<void>((resolve) => {
+      const socket: TLSSocket = secure(["acme-tls/1"], () => socket.destroy(), name);
+      socket.setTimeout(10_000, () => socket.destroy());
+      socket.on("error", () => undefined);
+      socket.on("close", () => resolve());
+    });
+  }
   return `plain HTTP got ${plain.status}, wrong server name got ${named.status}`;
 }
 
@@ -510,9 +519,12 @@ async function machine(): Promise<void> {
 async function doorLogs(): Promise<void> {
   await keepLog();
   const text = logs.join("\n");
+  // The row about a challenge's handshake holds the word "acme" and orders nothing: every other row with it counts.
+  const orders = text.split("\n")
+    .filter((row) => !row.includes('"msg":"tls-alpn challenge"') && /acme|letsencrypt|zerossl/i.test(row));
   await check("the door's log was read, and it asked nobody for a certificate", async () => [
-    text.includes("serving initial configuration") && !/acme|letsencrypt|zerossl/i.test(text),
-    `${text.split("\n").length} lines`]);
+    text.includes("serving initial configuration") && orders.length === 0,
+    `${text.split("\n").length} lines, ${orders.length} about an order`]);
   marks.push(...secrets.filter((value) => value.length >= 16).map((value) => ({ kind: "real key or code", value })));
   await check("the door's log holds no address of the caller, no path, header, body or key", async () => {
     const found = findMarks(marks, [{ container: "door", text }]);
