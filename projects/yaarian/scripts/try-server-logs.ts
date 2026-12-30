@@ -17,39 +17,50 @@ const ONE_FILE_HOLDS = 5_000_000;
 const PROTOCOL = "yaarian.v1";
 
 const marks: Mark[] = [];
+// A marked value is also hidden in whatever this command prints.
 const mark = (kind: string, value: string): string => {
   marks.push({ kind, value });
+  secrets.push(value);
   return value;
 };
 // Letters only, as a bio or a handle may hold them: digits could be taken for a phone number.
 const word = (prefix: string, length = 12): string =>
   prefix + Array.from({ length }, () => String.fromCharCode(97 + randomInt(26))).join("");
-const address = (): string => `203.0.113.${randomInt(1, 255)}`;
+// Three addresses of the range for documentation, all different.
+const octets = new Set<number>();
+while (octets.size < 3) octets.add(randomInt(1, 255));
+const [claimed, forwardedClient, forwardedProxy] = [...octets].map((one) => `203.0.113.${one}`) as [string, string, string];
 
 const userAgent = mark("user agent", word("mkagent"));
-const forwardedFor = mark("x-forwarded-for", address());
-const forwarded = mark("forwarded", `for=${address()};by=${address()}`);
+const forwardedFor = mark("x-forwarded-for", claimed);
+const forwarded = mark("forwarded", `for=${forwardedClient};by=${forwardedProxy}`);
+mark("forwarded", forwardedClient);
+mark("forwarded", forwardedProxy);
+// The address the server itself sees: a loopback address of this run's own, so that it can be searched for.
+const caller = mark("caller's address", `127.77.${randomInt(1, 255)}.${randomInt(1, 255)}`);
 const COMMON = { "User-Agent": userAgent, "X-Forwarded-For": forwardedFor, Forwarded: forwarded, "Client-Version": "1.0.0" };
 
 type Reply = { status: number; json: Record<string, unknown> };
 type Call = { key?: string; body?: unknown; raw?: string; headers?: Record<string, string>; at?: number };
 
 // The app's public HTTP interface. Status 0: no answer came.
-async function call(method: string, path: string, { key, body, raw, headers, at = port }: Call = {}): Promise<Reply> {
+function call(method: string, path: string, { key, body, raw, headers, at = port }: Call = {}): Promise<Reply> {
   const sent = raw ?? (body === undefined ? undefined : JSON.stringify(body));
-  try {
-    const response = await fetch(`http://127.0.0.1:${at}${path}`, {
-      method,
-      headers: { ...COMMON, ...(key ? { Authorization: `Bearer ${key}` } : {}),
-        ...(sent === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
-      body: sent ?? null,
-      signal: AbortSignal.timeout(20_000),
+  return new Promise((resolve) => {
+    const none = () => resolve({ status: 0, json: {} });
+    const request = httpRequest({ host: "127.0.0.1", port: at, method, path, localAddress: caller, agent: false,
+      timeout: 20_000, headers: { ...COMMON, ...(key ? { Authorization: `Bearer ${key}` } : {}),
+        ...(sent === undefined ? {} : { "Content-Type": "application/json" }), ...headers } }, (response) => {
+      let text = "";
+      response.on("data", (chunk) => { text += chunk; });
+      response.on("error", none);
+      response.on("end", () => resolve({ status: response.statusCode ?? 0,
+        json: text.startsWith("{") ? JSON.parse(text) as Record<string, unknown> : {} }));
     });
-    const text = await response.text();
-    return { status: response.status, json: text.startsWith("{") ? JSON.parse(text) as Record<string, unknown> : {} };
-  } catch {
-    return { status: 0, json: {} };
-  }
+    request.on("timeout", () => request.destroy());
+    request.on("error", none);
+    request.end(sent);
+  });
 }
 
 const need = (reply: Reply, status: number, what: string): Reply => {
@@ -76,9 +87,9 @@ async function events(key: string): Promise<Events> {
 function upgrade(key: string, frame: string): Promise<{ status: number; closed: boolean }> {
   return new Promise((resolve) => {
     // A connection of its own: the server closes one after it has refused an upgrade.
-    const request = httpRequest({ host: "127.0.0.1", port, path: "/v1/events", agent: false, timeout: 10_000, headers: { ...COMMON,
-      Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13",
-      "Sec-WebSocket-Key": randomBytes(16).toString("base64"), "Sec-WebSocket-Protocol": `${PROTOCOL}, ${key}` } });
+    const request = httpRequest({ host: "127.0.0.1", port, path: "/v1/events", localAddress: caller, agent: false,
+      timeout: 10_000, headers: { ...COMMON, Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13",
+        "Sec-WebSocket-Key": randomBytes(16).toString("base64"), "Sec-WebSocket-Protocol": `${PROTOCOL}, ${key}` } });
     request.on("response", (response) => {
       response.resume();
       resolve({ status: response.statusCode ?? 0, closed: true });
@@ -110,19 +121,28 @@ async function invitationCode(): Promise<string> {
   return code;
 }
 
-type Person = { key: string; id: string; bio: string };
+type Person = { key: string; id: string };
 async function signUp(): Promise<Person> {
   const code = await invitationCode();
-  const made = need(await call("POST", "/v1/accounts", { headers: { "Invitation-Code": code }, body: {
-    installId: mark("install id", randomUUID()), clientVersion: "1.0.0", handle: mark("handle", word("zq", 10)),
-    declaredAdult: true, acceptedTermsVersion: "2026-12-16" } }), 201, "sign-up");
+  const made = need(await register(code), 201, "sign-up");
   const key = mark("session key", String(made.json.sessionToken));
-  const bio = mark("bio", word("mkbio"));
-  need(await call("PUT", "/v1/me/profile", { key, body: { interests: ["chess"], languages: ["en"], bio } }), 200, "bio");
-  return { key, id: String(made.json.accountId), bio };
+  // A key that a log cut short.
+  mark("session key", key.slice(4, 20));
+  const id = mark("account id", String(made.json.accountId));
+  need(await writeBio(key), 200, "bio");
+  return { key, id };
 }
+const writeBio = (key: string): Promise<Reply> => call("PUT", "/v1/me/profile",
+  { key, body: { interests: ["chess"], languages: ["en"], bio: mark("bio", word("mkbio")) } });
+const register = (code: string): Promise<Reply> => call("POST", "/v1/accounts", { headers: { "Invitation-Code": code },
+  body: { installId: mark("install id", randomUUID()), clientVersion: "1.0.0", handle: mark("handle", word("zq", 10)),
+    declaredAdult: true, acceptedTermsVersion: "2026-12-16" } });
+const report = (key: string, target: string, context: string, more: Record<string, string> = {}): Promise<Reply> =>
+  call("POST", "/v1/reports", { key, body: { targetAccountId: target, context, category: "other",
+    text: mark("report text", word("mkreport")), ...more } });
 
-type Pair = { a: Person; b: Person; friendship: string; message: string; socket: Events };
+// spare: an invitation code not yet used, for a sign-up while a part is down.
+type Pair = { a: Person; b: Person; friendship: string; message: string; socket: Events; spare: string };
 const say = (pair: { friendship: string }, from: Person, text: string): Promise<Reply> =>
   call("POST", `/v1/friendships/${pair.friendship}/messages`,
     { key: from.key, body: { friendshipId: pair.friendship, text } });
@@ -141,7 +161,8 @@ async function newPair(): Promise<Pair> {
   const friendship = String((accepted.json.friendship as { id: string }).id);
   const message = need(await say({ friendship }, a, text()), 201, "message");
   need(await say({ friendship }, b, text()), 201, "message back");
-  return { a, b, friendship, message: String(message.json.id), socket };
+  const spare = mark("invitation code", await invitationCode());
+  return { a, b, friendship, message: String(message.json.id), socket, spare };
 }
 
 async function allWell(): Promise<[boolean, string]> {
@@ -149,8 +170,7 @@ async function allWell(): Promise<[boolean, string]> {
   const { a, b } = pair;
   need(await call("GET", `/v1/profiles/${a.id}`, { key: b.key }), 200, "the other's profile");
   need(await call("GET", `/v1/friendships/${pair.friendship}/messages`, { key: b.key }), 200, "the chat");
-  need(await call("POST", "/v1/reports", { key: b.key, body: { targetAccountId: a.id, context: "chat",
-    category: "other", text: mark("report text", word("mkreport")), messageId: pair.message } }), 204, "report");
+  need(await report(b.key, a.id, "chat", { messageId: pair.message }), 204, "report");
   need(await call("POST", "/v1/blocks", { key: b.key, body: { accountId: a.id } }), 204, "block");
   await sleep(1_000);
   pair.socket.socket.close();
@@ -167,20 +187,20 @@ async function wrongRequests(pair: Pair): Promise<[boolean, string]> {
     broken: (await call("POST", "/v1/reports", { key, raw: `{"text":"${stray()}` })).status,
     large: (await call("POST", "/v1/reports", { key, body: { text: stray().repeat(2_000) } })).status,
     path: (await call("GET", `/v1/${stray()}`, { key })).status,
-    query: (await call("GET", `/v1/friendships?${stray()}=${stray()}&key=${key}`, { key })).status,
+    // The key itself goes in Authorization alone, never in an address.
+    query: (await call("GET", `/v1/friendships?q=${mark("query", word("mkquery"))}`, { key })).status,
     key: (await call("GET", "/v1/friendships", { key: wrongKey })).status,
     altered: (await call("GET", "/v1/friendships", { key: altered })).status,
     field: (await call("PUT", "/v1/me/profile", { key,
       body: { interests: [], languages: ["en"], [stray()]: stray() } })).status,
-    used: (await call("POST", "/v1/accounts", { headers: { "Invitation-Code": marks.find((one) => one.kind === "invitation code")!.value },
-      body: { installId: mark("install id", randomUUID()), clientVersion: "1.0.0",
-        handle: mark("handle", word("zq", 10)), declaredAdult: true, acceptedTermsVersion: "2026-12-16" } })).status,
+    used: (await register(marks.find((one) => one.kind === "invitation code")!.value)).status,
     webhook: (await call("POST", "/internal/livekit", { at: webhookPort, raw: `{"event":"${stray()}"}`,
       headers: { Authorization: stray(), "Content-Type": "application/webhook+json" } })).status,
     socketKey: (await upgrade(wrongKey, "")).status,
   };
   const broken = await upgrade(key, stray());
-  const ok = seen.broken === 400 && seen.large === 413 && seen.path === 404 && seen.key === 401 && seen.altered === 401
+  const ok = seen.broken === 400 && seen.large === 413 && seen.path === 404 && seen.query === 200
+    && seen.key === 401 && seen.altered === 401
     && seen.field === 400 && seen.used === 403 && seen.webhook >= 400 && seen.socketKey === 401
     && broken.status === 101 && broken.closed;
   return [ok, `${Object.entries(seen).map(([name, status]) => `${name} ${status}`).join(", ")}, `
@@ -192,7 +212,17 @@ async function busy(pair: Pair): Promise<number[]> {
   const sent = await say(pair, pair.a, text());
   const read = await call("GET", `/v1/friendships/${pair.friendship}/messages`, { key: pair.a.key });
   const opened = await upgrade(pair.a.key, text());
-  return [sent.status, read.status, opened.status];
+  const signed = await register(pair.spare);
+  const bio = await writeBio(pair.a.key);
+  const told = await report(pair.a.key, pair.b.id, "profile");
+  return [sent.status, read.status, opened.status, signed.status, bio.status, told.status];
+}
+const BUSY = "message, chat, WebSocket, sign-up, bio, report";
+
+// The pair's WebSocket is open when a part goes away, opened anew where it had closed.
+async function watching(pair: Pair): Promise<boolean> {
+  if (pair.socket.socket.readyState !== WebSocket.OPEN) pair.socket = await events(pair.b.key);
+  return pair.socket.socket.readyState === WebSocket.OPEN;
 }
 const failing = (statuses: number[]): boolean => statuses.some((status) => status >= 500 || status === 0);
 
@@ -209,34 +239,70 @@ async function backendAnew(): Promise<void> {
   await healthy("backend");
 }
 
-// Holds every new message back, so that one is surely under way. It ends by itself, or with Postgres.
-async function held(pair: Pair, seconds: number): Promise<{ reply: Promise<Reply>; pid: string; done: Promise<unknown> }> {
-  const done = psql("admin", `BEGIN;\nLOCK TABLE messages IN EXCLUSIVE MODE;\nSELECT pg_sleep(${seconds});\nCOMMIT;\n`);
+type Held = { reply: Promise<Reply>; open: () => boolean; pid: string; done: Promise<unknown> };
+
+// Holds every new message back, so that one is surely under way. The lock ends with release(), or with Postgres.
+async function held(pair: Pair): Promise<Held> {
+  const done = psql("admin", "BEGIN;\nLOCK TABLE messages IN EXCLUSIVE MODE;\nSELECT pg_sleep(60);\nCOMMIT;\n");
+  // Nobody waits for it yet: a stop in between must not leave it unhandled.
+  done.catch(() => undefined);
   await sleep(1_000);
-  const reply = say(pair, pair.a, text());
+  let open = true;
+  const reply = say(pair, pair.a, text()).finally(() => { open = false; });
   for (let tries = 0; tries < 10; tries += 1) {
     const pid = (await psql("admin", "SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
       + `AND usename = '${ROLE}' AND query LIKE 'INSERT INTO messages%';\n`)).out.trim();
-    if (/^[0-9]+$/.test(pid)) return { reply, pid, done };
+    if (/^[0-9]+$/.test(pid)) return { reply, open: () => open, pid, done };
   }
   throw new Error("no message was seen being written");
 }
+const release = () => psql("admin",
+  "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE 'SELECT pg_sleep%';\n");
+
+// A request counts as under way only if its reply was still open right before the command, and came soon after
+// it: sooner than the server's own limit of 12 s would have ended it.
+async function cutShort(waiting: Held, command: () => Promise<boolean>): Promise<{ under: boolean; status: number }> {
+  const open = waiting.open();
+  const from = Date.now();
+  const did = await command();
+  const { status } = await waiting.reply;
+  return { under: open && did && Date.now() - from < 5_000, status };
+}
+const killContainer = async (service: string): Promise<() => Promise<boolean>> => {
+  const id = await containerId(service);
+  return async () => (await exec("docker", ["kill", id])).code === 0;
+};
+const sayUnder = (under: boolean): string => under ? "under way" : "NOT under way";
 
 const logOf = async (id: string): Promise<string> => (await exec("docker", ["logs", id])).out;
 const serviceLog = async (service: string): Promise<string> => logOf(await containerId(service));
 const count = (log: string, part: string): number => log.split(part).length - 1;
 
+const sayOpen = (open: boolean): string => `WebSocket ${open ? "open" : "NOT open"} before`;
+
+// Postgres refuses the statement, which holds a private value, while all else is well.
+async function cancelled(pair: Pair): Promise<[boolean, string]> {
+  const waiting = await held(pair);
+  const { under, status } = await cutShort(waiting, async () =>
+    (await psql("admin", `SELECT pg_cancel_backend(${waiting.pid});\n`)).out.trim() === "t");
+  await release();
+  await waiting.done;
+  return [under && status >= 500, `${sayUnder(under)}, got ${status}`];
+}
+
 async function redisStopped(pair: Pair): Promise<[boolean, string]> {
+  const open = await watching(pair);
   await set(["stop", "redis"]);
   const down = await readyzBecomes(503);
   const seen = await busy(pair);
   await set(["start", "redis"]);
   const back = await readyzBecomes(200);
-  return [down === 503 && failing(seen) && back === 200,
-    `/readyz ${down}, message, chat, WebSocket ${seen.join(" ")}, again ${back}`];
+  return [open && down === 503 && failing(seen) && back === 200,
+    `${sayOpen(open)}, /readyz ${down}, ${BUSY} ${seen.join(" ")}, again ${back}`];
 }
 
 async function postgresStopped(pair: Pair): Promise<[boolean, string]> {
+  const open = await watching(pair);
   await set(["stop", "postgres"]);
   const seen = await busy(pair);
   const down = await readyzBecomes(503);
@@ -244,57 +310,69 @@ async function postgresStopped(pair: Pair): Promise<[boolean, string]> {
   await healthy("postgres");
   await backendAnew();
   const said = (await serviceLog("postgres")).includes("database system is shut down");
-  return [down === 503 && failing(seen) && said,
-    `/readyz ${down}, message, chat, WebSocket ${seen.join(" ")}, ${said ? "Postgres said it shut down" : "no shutdown line"}`];
+  return [open && down === 503 && failing(seen) && said,
+    `${sayOpen(open)}, /readyz ${down}, ${BUSY} ${seen.join(" ")}, `
+    + `${said ? "Postgres said it shut down" : "no shutdown line"}`];
 }
 
 async function postgresKilled(pair: Pair): Promise<[boolean, string]> {
-  const { reply } = await held(pair, 60);
-  const killed = (await exec("docker", ["kill", await containerId("postgres")])).code === 0;
-  const { status } = await reply;
+  const waiting = await held(pair);
+  const { under, status } = await cutShort(waiting, await killContainer("postgres"));
   const seen = await busy(pair);
   await set(["start", "postgres"]);
   await healthy("postgres");
   await backendAnew();
-  return [killed && (status >= 500 || status === 0) && failing(seen),
-    `container killed while a message was being written: ${status}, then ${seen.join(" ")}`];
+  return [under && (status >= 500 || status === 0) && failing(seen),
+    `container killed with a message ${sayUnder(under)}: ${status}, then ${seen.join(" ")}`];
 }
 
 async function processKilled(pair: Pair): Promise<[boolean, string]> {
-  const { reply, pid } = await held(pair, 60);
+  const waiting = await held(pair);
   // The process id is one inside this run's own Postgres container.
-  await inside("postgres", ["sh", "-c", `kill -9 ${pid}`]);
-  const { status } = await reply;
+  const { under, status } = await cutShort(waiting,
+    async () => (await inside("postgres", ["sh", "-c", `kill -9 ${waiting.pid}`])).code === 0);
   await healthy("postgres");
   const back = await readyzBecomes(200);
   const kept = await call("GET", `/v1/friendships/${pair.friendship}/messages`, { key: pair.a.key });
   const log = await serviceLog("postgres");
   const crashed = log.includes("was terminated by signal 9");
   const named = log.includes("Failed process was running");
-  return [status !== 201 && back === 200 && kept.status === 200 && crashed,
-    `message ${status}, ${crashed ? "Postgres wrote of signal 9" : "no crash line"}, statement `
+  return [under && status >= 500 && back === 200 && kept.status === 200 && crashed,
+    `message ${sayUnder(under)} got ${status}, ${crashed ? "Postgres wrote of signal 9" : "no crash line"}, statement `
     + `${named ? "named" : "not named"}, data in place ${kept.status}`];
 }
 
+// The server has its signal once it takes no new request. The lock is ended only then.
 async function backendStopped(pair: Pair): Promise<[boolean, string]> {
-  const { reply, done } = await held(pair, 8);
-  await set(["stop", "backend"]);
+  const waiting = await held(pair);
+  const open = waiting.open();
+  const stopped = set(["stop", "backend"]);
+  let deaf = false;
+  for (let tries = 0; tries < 50 && !deaf; tries += 1) {
+    deaf = (await call("GET", "/health")).status !== 200;
+    if (!deaf) await sleep(100);
+  }
+  const under = open && deaf && waiting.open();
+  await release();
+  const { status } = await waiting.reply;
+  await stopped;
+  await waiting.done;
   const { State } = await inspect("backend");
-  const { status } = await reply;
-  await done;
   await set(["start", "backend"]);
   await healthy("backend");
-  return [State.Status === "exited", `${State.Status}, exit ${State.ExitCode}, the request under way got ${status}`];
+  return [under && State.Status === "exited",
+    `${State.Status}, exit ${State.ExitCode}, a message ${sayUnder(under)} after the signal got ${status}`];
 }
 
 async function backendKilled(pair: Pair): Promise<[boolean, string]> {
-  const { reply, done } = await held(pair, 8);
-  const killed = (await exec("docker", ["kill", await containerId("backend")])).code === 0;
-  const { status } = await reply;
-  await done;
+  const waiting = await held(pair);
+  const { under, status } = await cutShort(waiting, await killContainer("backend"));
+  await release();
+  await waiting.done;
   await set(["start", "backend"]);
   await healthy("backend");
-  return [killed && status === 0, `killed, the request under way got ${status === 0 ? "no answer" : status}`];
+  return [under && status === 0,
+    `killed, a message ${sayUnder(under)} got ${status === 0 ? "no answer" : status}`];
 }
 
 async function wrongSetting(): Promise<[boolean, string]> {
@@ -310,20 +388,22 @@ async function refusedLogin(): Promise<[boolean, string]> {
   const probe = "const {Client}=require('pg');const u=new URL(process.env.DATABASE_URL);"
     + `u.password='${wrong}';const c=new Client(u.href);c.connect().then(()=>c.end(),(e)=>console.log(e.code))`; // pragma: allowlist secret
   const seen = (await inside("backend", ["node", "-e", probe])).out.trim();
-  return [seen === "28P01", `refused with ${seen}`];
+  // What came back is not printed: it could hold the password.
+  const ok = seen === "28P01";
+  return [ok, ok ? "refused with 28P01" : "not refused with 28P01"];
 }
 
-type Written = Log & { id: string };
+type Written = Log & { id: string; state: string };
 // Every container of the run, the stopped and the one-off ones too.
 async function allLogs(): Promise<Written[]> {
   const asked = await exec("docker", ["ps", "-a", "--no-trunc", "--filter", `label=com.docker.compose.project=${project}`, "--format",
-    "{{.ID}} {{.Label \"com.docker.compose.service\"}} {{.Label \"com.docker.compose.oneoff\"}}"]);
+    "{{.ID}} {{.Label \"com.docker.compose.service\"}} {{.Label \"com.docker.compose.oneoff\"}} {{.State}}"]);
   if (asked.code !== 0) throw new Error("the containers of the run cannot be listed");
-  return Promise.all(asked.out.trim().split("\n").map(async (row) => {
-    const [id, service, oneOff] = row.split(" ");
+  return Promise.all(asked.out.trim().split("\n").filter(Boolean).map(async (row) => {
+    const [id, service, oneOff, state] = row.split(" ");
     const read = await exec("docker", ["logs", id!]);
     if (read.code !== 0) throw new Error(`the log of ${service} cannot be read`);
-    return { container: oneOff === "True" ? `${service} (one-off)` : service!, text: read.out, id: id! };
+    return { container: oneOff === "True" ? `${service} (one-off)` : service!, text: read.out, id: id!, state: state! };
   }));
 }
 
@@ -342,8 +422,9 @@ const STARTS: Record<string, [string, number]> = {
   backend: ['{"commit":', 5],
 };
 
-async function search(before: Map<string, string>): Promise<void> {
-  const logs = await allLogs();
+async function search(before: Map<string, string>, logs: Written[]): Promise<void> {
+  await check("all stopped before the logs were read", async () => [logs.every((one) => one.state === "exited"),
+    logs.map((one) => `${one.container} ${one.state}`).join(", ")]);
   const find = (name: string): string => logs.find((one) => one.container === name)?.text ?? "";
   await check("each container wrote of the situations", async () => {
     const missing = Object.entries(LINES).flatMap(([name, parts]) =>
@@ -359,6 +440,12 @@ async function search(before: Map<string, string>): Promise<void> {
       `${same.every(Boolean) ? "the same containers as at the start" : "a container was made anew"}, starts in the logs: `
       + `${starts.map(([name, seen, wanted]) => `${name} ${seen} of ${wanted}`).join(", ")}; largest ${size} bytes of 10 MB a file`];
   });
+  privateValues(logs);
+  line(true, "push token", "left out: the server has none");
+}
+
+// One line per kind of private value: the secrets of the settings, and all that was marked.
+function privateValues(logs: Written[]): void {
   for (const [name, value] of [["database admin password", values.YAARIAN_DB_ADMIN_PASSWORD!],
     ["database password", values.YAARIAN_DB_PASSWORD!], ["cursor secret", values.DISCOVERY_CURSOR_SECRET!],
     ["livekit secret", values.LIVEKIT_API_SECRET!]] as const) mark(name, value);
@@ -369,18 +456,19 @@ async function search(before: Map<string, string>): Promise<void> {
       ? `${marks.filter((one) => one.kind === kind).length} searched`
       : here.map((one) => `${one.container}: ${one.lines} lines`).join(", "));
   }
-  line(true, "push token", "left out: the server has none");
 }
 
 // The proof that the search can be red: a mark written into each container's own output is found.
-async function planted(): Promise<[boolean, string]> {
+async function plantMarks(): Promise<string> {
   const plant = word("mkplant");
   // Postgres and Redis write it themselves: their output may not be opened from outside. The server's may.
   await psql("admin", `DO $$ BEGIN RAISE LOG '${plant}'; END $$;\n`);
   await inside("redis", ["redis-cli", "EVAL", `redis.log(redis.LOG_WARNING, '${plant}')`, "0"]);
   await inside("backend", ["sh", "-c", `echo ${plant} > /proc/1/fd/1`]);
-  await sleep(1_000);
-  const found = findMarks([{ kind: "planted", value: plant }], await allLogs());
+  return plant;
+}
+async function planted(plant: string, logs: Written[]): Promise<[boolean, string]> {
+  const found = findMarks([{ kind: "planted", value: plant }], logs);
   return [SERVICES.every((service) => found.some((one) => one.container === service && one.lines === 1)),
     found.map((one) => `${one.container}: ${one.lines} lines`).join(", ") || "found nowhere"];
 }
@@ -388,7 +476,8 @@ async function planted(): Promise<[boolean, string]> {
 async function situations(): Promise<void> {
   const up = await set(["up", "-d", "--wait", "--wait-timeout", "120", "--pull", "never"]);
   line(up.code === 0, "all three healthy in time", `exit ${up.code}`);
-  if (up.code !== 0) return;
+  // A failed start is where an address with its password would be written.
+  if (up.code !== 0) return privateValues(await allLogs());
   const before = new Map(await Promise.all(SERVICES.map(async (service) =>
     [service, await containerId(service)] as const)));
   await check("all well", allWell);
@@ -401,6 +490,7 @@ async function situations(): Promise<void> {
     return pair;
   };
   await check("wrong requests", async () => wrongRequests(await fresh()));
+  await check("a message cancelled in Postgres", async () => cancelled(pair!));
   await check("Redis stopped", async () => redisStopped(pair!));
   await check("Postgres stopped", async () => postgresStopped(pair!));
   await check("Postgres killed during a write", async () => postgresKilled(await fresh()));
@@ -410,9 +500,12 @@ async function situations(): Promise<void> {
   await check("a wrong setting is refused", wrongSetting);
   await check("all well again", allWell);
   pair?.socket.socket.close();
-  secrets.push(...marks.map((one) => one.value));
-  await search(before);
-  await check("a planted mark is found", planted);
+  // Nothing may be written after the last look: all is stopped, then every log is read once.
+  const plant = await plantMarks();
+  await set(["stop"]);
+  const logs = await allLogs();
+  await search(before, logs);
+  await check("a planted mark is found", async () => planted(plant, logs));
 }
 
 await run("log proof", async () => {

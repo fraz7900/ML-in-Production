@@ -34,7 +34,9 @@ With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>
 
 ## No private value in a log
 
-`npm run build:shared`, then `npx tsx scripts/try-server-logs.ts yaarian-backend:<tag>`, starts the set the same way, lets people use it with values made for that run (message, bio, handle, keys, codes, passwords, the headers that name a phone or an address, and more), sends wrong requests, stops and kills each part, and searches everything every container wrote, also URL-encoded, in base64 and in JSON. It prints what kind of value stands where and on how many lines, never the value. No push token is searched: the server has none. The data here lie in memory, so a real crash recovery from disk is not what is seen.
+`npx tsx scripts/try-server-logs.ts yaarian-backend:<tag>` starts the set the same way, lets people use it with values made for that run (message, bio, handle, account ids, keys, codes, passwords, the caller's address and the headers that name a phone or an address, and more), sends wrong requests, has Postgres cancel a statement, stops Redis, stops and kills Postgres and the backend, and kills one Postgres process (Redis is only stopped, never killed). Then it stops all three and reads everything every container wrote, once, also as URL-encoded, base64, hex, a list of bytes and JSON escapes. It prints what kind of value stands where and on how many lines, never the value. The data here lie in memory, so a real crash recovery from disk is not what is seen.
+
+Not searched: a push token (the server has none), and a value cut shorter or split over two lines, which is not found (only the first 16 letters of a session key are searched by themselves).
 
 What it does not try: calls, practice, and the front door, which is not there yet.
 

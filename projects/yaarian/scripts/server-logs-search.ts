@@ -23,7 +23,14 @@ const inBase64 = (value: string): string[] => [0, 1, 2].flatMap((offset) => {
 const forms = (value: string): string[] => [...new Set([
   value, encodeURIComponent(value), new URLSearchParams({ v: value }).toString().slice(2), ...inBase64(value),
   inJson(value), inJson(inJson(value)), inAscii(inJson(value)),
+  // Hex as Postgres prints bytes, and the list of bytes as a Buffer stands in JSON.
+  Buffer.from(value).toString("hex"), [...Buffer.from(value)].join(","),
 ].map((form) => form.toLowerCase()))];
+
+// Letters that a log wrote as \uXXXX or %XX, read back.
+const decoded = (line: string): string => line
+  .replace(/\\+u([0-9a-f]{4})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+  .replace(/(?:%[0-9a-f]{2})+/gi, (run) => Buffer.from(run.replaceAll("%", ""), "hex").toString());
 
 export function findMarks(marks: Mark[], logs: Log[]): Finding[] {
   const short = marks.find((mark) => mark.value.length < SHORTEST);
@@ -32,7 +39,9 @@ export function findMarks(marks: Mark[], logs: Log[]): Finding[] {
   return kinds.flatMap((kind) => {
     const wanted = marks.filter((mark) => mark.kind === kind).flatMap((mark) => forms(mark.value));
     return logs.flatMap(({ container, text }) => {
-      const lines = text.toLowerCase().split("\n").filter((line) => wanted.some((form) => line.includes(form))).length;
+      // Each line as it stands, and once more decoded.
+      const lines = text.split("\n").map((line) => [line.toLowerCase(), decoded(line).toLowerCase()])
+        .filter((both) => wanted.some((form) => both.some((line) => line.includes(form)))).length;
       return lines === 0 ? [] : [{ kind, container, lines }];
     });
   });
