@@ -1,7 +1,7 @@
 // T-051 H9a fix 1: what the caller of the command sees when something rare goes wrong (F-T-051-861 to 865, 876 to 881).
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, constants, openSync, writeSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,11 +25,12 @@ const NO_CHILD = ["--experimental-transform-types", "--import", `data:text/javas
   + 'next(/^\\.\\.?\\/.*\\.js$/.test(name) && context.parentURL?.endsWith(".ts") ? name.replace(/js$/, "ts") : name, context) });')}`];
 
 interface How { entry?: string; stdout?: number; stderr?: number; readerGone?: boolean; args?: string[]; preload?: string;
-  loader?: string[] }
+  loader?: string[]; fileLimit?: number }
 function command(databaseUrl: string, { entry = "src/staff/waiting.ts", stdout, stderr, readerGone, args = [],
-  preload, loader = ["--import", "tsx"] }: How = {}) {
+  preload, loader = ["--import", "tsx"], fileLimit }: How = {}) {
   return new Promise<{ code: number | null; out: string; err: string; hung: boolean }>((resolve) => {
-    const child = spawn(process.execPath, [...loader, ...preload ? ["--import", preload] : [], entry, ...args], {
+    const [run, ...first] = fileLimit ? ["prlimit", `--fsize=${fileLimit}`, process.execPath] : [process.execPath];
+    const child = spawn(run!, [...first, ...loader, ...preload ? ["--import", preload] : [], entry, ...args], {
       cwd: BACKEND, env: { PATH: process.env.PATH!, DEPLOY_ENV: "test", DATABASE_URL: databaseUrl },
       stdio: ["ignore", stdout ?? "pipe", stderr ?? "pipe"] });
     let out = ""; let err = ""; let hung = false;
@@ -109,6 +110,21 @@ describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goe
         .toEqual({ ...UNWRITTEN, err: "" });
     } finally {
       await pipe.close();
+    }
+  }, 30_000);
+
+  it("F-T-051-899/893: a file that takes only part of the line is exit 2 and one word", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "waiting-"));
+    // Room for 24 more bytes under a limit that is far above what the start itself writes.
+    const [limit, room] = [4_000_000, 24];
+    await writeFile(join(dir, "out"), Buffer.alloc(limit - room));
+    const file = openSync(join(dir, "out"), "a");
+    try {
+      expect(await command(t.url, { stdout: file, fileLimit: limit })).toEqual(UNWRITTEN);
+      expect((await stat(join(dir, "out"))).size).toBe(limit);
+    } finally {
+      closeSync(file);
+      await rm(dir, { recursive: true });
     }
   }, 30_000);
 
