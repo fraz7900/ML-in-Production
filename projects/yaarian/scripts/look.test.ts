@@ -85,7 +85,7 @@ async function look(world: World = {}) {
       if (url.startsWith("/secret-")) calls.push({ method: request.method, url, headers: request.headers, body });
       const answer = url.startsWith("/secret-") ? world.service?.[url.slice(8) as Address] ?? 200 : world.ready ?? 200;
       if (answer === "short") response.writeHead(200, { "content-length": "10" }).write("x", () => response.socket?.destroy());
-      else if (typeof answer === "number") response.writeHead(answer, { location: "/secret-followed" }).end();
+      else if (typeof answer === "number") response.writeHead(answer, { location: "/secret-followed" }).end("x");
     });
   }).listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -145,7 +145,7 @@ async function each<T>(rows: T[], check: (row: T) => Promise<void>) {
 
 test("all well: each address is called once, with nothing but the call, whatever the caller's shell holds", async () => {
   const proxy = "http://127.0.0.1:1";
-  const got = await once_({ env: { http_proxy: proxy, well_url: "old", urgent_url: "old", erasing_url: "old" } });
+  const got = await once_({ env: { http_proxy: proxy, well_url: "old", urgent_url: "old", erasing_url: "old", SHELLOPTS: "errexit" } });
   assert.equal(got.code, 0, got.out);
   assert.deepEqual([got.err, got.leaks, got.called], ["", "", ["erasing", "urgent", "well"]]);
   for (const call of got.calls) {
@@ -162,7 +162,14 @@ test("all well: each address is called once, with nothing but the call, whatever
 });
 
 test("without a project line the default set is looked at, and a last line without its end counts", async () => {
-  const got = await once_({ project: "yaarian-server", settings: { YAARIAN_LOOK_PROJECT: undefined }, noEnd: true });
+  const world: World = { project: "yaarian-server", settings: { YAARIAN_LOOK_PROJECT: undefined }, noEnd: true };
+  // This is the lock of the real default set, which another test run may hold: then look again, for a minute.
+  const began = Date.now();
+  let got = await once_(world);
+  while (got.out === "lock not ok\n" && Date.now() - began < 60_000) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    got = await once_(world);
+  }
   assert.equal(got.code, 0, got.out);
   assert.ok(got.argv.includes("exec yaarian-server-backend-1 timeout"), got.argv);
 });
@@ -246,6 +253,9 @@ test("a settings file that is not as it must be: nothing is looked at or called,
     const got = await once_(world);
     assert.deepEqual([got.code, got.out, got.called], [1, "settings not ok\n", []]);
   });
+  // A file of 10,000 bytes or more.
+  const long = await once_({ settings: { YAARIAN_LOOK_WELL_URL: `http://127.0.0.1:{port}/secret-well?${"a".repeat(10_000)}` } });
+  assert.deepEqual([long.code, long.out, long.called.length], [1, "settings not ok\n", 0]);
   const none = await look();
   assert.equal((await none.start(["/nowhere"]).done).out, "settings not ok\n");
   // Anything but the one file: there is no way past the start, and nothing is read or run.
@@ -283,9 +293,13 @@ const alive = (pid: string) => {
 // Both programs that are called `timeout` on a machine like this one; the look must not depend on which it is.
 const TIMEOUTS = ["timeout", "gnutimeout"].filter((name) => existsSync(`/usr/bin/${name}`));
 test("a helper that ignores TERM is gone with the look, after the last limit and after a TERM, with either timeout", async () => {
-  await each(TIMEOUTS.flatMap((program) => [false, true].map((term) => ({ program, term }))), async ({ program, term }) => {
+  const rows: { program: string; term: boolean; env?: Record<string, string> }[] = [
+    ...TIMEOUTS.flatMap((program) => [false, true].map((term) => ({ program, term }))),
+    { program: "timeout", term: true, env: { SHELLOPTS: "errexit" } },
+  ];
+  await each(rows, async ({ program, term, env = {} }) => {
     const timeout = `#!/bin/sh\nexec /usr/bin/${program} "$@"\n`;
-    const set = await look({ tools: { date: STUBBORN, timeout } });
+    const set = await look({ tools: { date: STUBBORN, timeout }, env });
     const run = set.start();
     for (let i = 0; i < 400 && !set.read("pid").trim(); i++) await new Promise((resolve) => setTimeout(resolve, 25));
     const pid = set.read("pid").trim();
@@ -351,6 +365,12 @@ test("a second look ends at once and calls nothing, also after the script was re
   const second = await set.start().done;
   assert.deepEqual([second.code, second.out, second.err], [1, "lock not ok\n", ""]);
   assert.ok(second.seconds < 2, `${second.seconds} s`);
+  // Another settings file for the same set: the set's own lock refuses it.
+  const file = path.join(set.dir, "second");
+  writeFileSync(file, readFileSync(set.file), { mode: 0o600 });
+  const third = await set.start([file]).done;
+  assert.deepEqual([third.code, third.out, third.err], [1, "lock not ok\n", ""]);
+  assert.ok(third.seconds < 2, `${third.seconds} s`);
   rmSync(path.join(set.dir, "is", "urgent.gate"));
   assert.equal((await first.done).code, 0);
   assert.deepEqual(set.called(), ["erasing", "urgent", "well"]);
@@ -362,6 +382,17 @@ test("a lock that cannot be opened", async () => {
   const got = await once_({});
   rmdirSync(LOCK);
   assert.deepEqual([got.code, got.out, got.called], [1, "lock not ok\n", []]);
+});
+
+test("a TERM before the number of the job is known ends the look too", async () => {
+  // The caller's BASH_ENV sends one TERM to the look's shell just before it notes the job's number, and leaves a mark.
+  const set = await look({ env: { BASH_ENV: "$HOME/early" } });
+  writeFileSync(path.join(set.dir, "early"), `trap '[[ $BASH_COMMAND != "job=\\$!" ]] || { : > "$HOME/mark"; kill -TERM $$; }' DEBUG\n`);
+  const got = await set.start().done;
+  assert.ok(existsSync(path.join(set.dir, "mark")), "no TERM was sent");
+  assert.notEqual(got.code, 0, got.out);
+  assert.deepEqual(set.called(), []);
+  assert.equal((await once_({})).code, 0);
 });
 
 test("a TERM ends the whole look: nothing is called after it, and the next look can start", async () => {
