@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports C>D: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks C>D: nothing written
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports D>C: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks D>C: blocks INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports B>A: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks B>A: blocks INSERT true, friendships UPDATE true, consents DELETE true, consents DELETE true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports F>E: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks F>E: blocks INSERT true, friendships UPDATE true, consents DELETE true, consents DELETE true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports G>H: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks G>H: blocks INSERT true, friendships UPDATE true, consents DELETE true, consents DELETE true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE reports L>K: reports INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks L>K: blocks INSERT true, friendships UPDATE true, consents DELETE true, consents DELETE true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks C>F: nothing written
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks F>C: blocks INSERT true
+
+stdout | src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+TRACE blocks G>H: nothing written
+
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 60394ms
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  08:18:27
+   Duration  61.41s (tests 98%, transform 1%)
+
+fault TRACE: vitest exit 0

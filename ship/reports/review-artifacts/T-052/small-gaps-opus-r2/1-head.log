@@ -1,0 +1,30 @@
+bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days: AE 7062ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days: ABE 5331ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it 6544ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block 1378ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v2 666ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v3 4576ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined 4858ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier 3736ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 5481ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3025ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 6176ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: first ends while the second waits 498ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: second ends first 468ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 54596ms
+ ✓ src/safety/erase/s7-worlds.test.ts > T-052 S7: two worlds, a block and a deletion > answers L the same on days 1 to 30 whether the others blocked L or deleted their accounts 107451ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 6913ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1788ms
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  08:12:23
+   Duration  114.44s (tests 99%, transform 1%)
+
+vitest exit 0
+tsc exit 0
+eslint exit 0

@@ -1,0 +1,53 @@
+diff --git a/projects/yaarian/services/backend/src/safety/erase/ended.ts b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+index 94dca22c4..5ef499d65 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/ended.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+@@ -22,6 +22,9 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
+   (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_b),
+   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_a),
+   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_b)
++  ${["ONE", "TWO"].includes(process.env.FAULT ?? "") ? `, (SELECT max(z.barred_at) FROM accounts z
++    WHERE z.id IN (${friendship}.account_a, ${friendship}.account_b)
++    HAVING count(z.barred_at) = ${process.env.FAULT === "ONE" ? 1 : 2})` : ""}
+ )`;
+ 
+ /** T-052 S6a (F-T-052-941): the receipt's sign-in hash counts as left while it stands, expired or not. */
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
+index 66efefaa9..aa10847e5 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts
+@@ -376,6 +376,9 @@ export async function world(seed: number) {
+       const block = (w: Write) => w.became.blocker === me.accountId && w.became.target === other.accountId;
+       const allowed = (w: Write) => (w.t === table && w.op === "INSERT" && (table === "reports" || block(w)))
+         || (table === "blocks" && removal(w));
++      if (process.env.FAULT === "TRACE") {
++        console.log(`TRACE ${table} ${name(me)}>${name(other)}: ${(await writes.since(from)).map((w) => `${w.t} ${w.op} ${allowed(w)}`).join(", ") || "nothing written"}`);
++      }
+       expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
+     };
+     if (reported) {
+diff --git a/projects/yaarian/services/backend/src/safety/routes.ts b/projects/yaarian/services/backend/src/safety/routes.ts
+index f541638e0..c39cd7d9e 100644
+--- a/projects/yaarian/services/backend/src/safety/routes.ts
++++ b/projects/yaarian/services/backend/src/safety/routes.ts
+@@ -52,6 +52,10 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+       await checkBlock(db, me, other);
+       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
+       if (!added) return;
++      const third = "(SELECT id FROM accounts WHERE id NOT IN ($1,$2) ORDER BY id LIMIT 1)";
++      if (process.env.FAULT === "REVERSE") await db.query("INSERT INTO blocks VALUES ($2,$1) ON CONFLICT DO NOTHING", [me, other]);
++      if (process.env.FAULT === "TARGET") await db.query(`INSERT INTO blocks SELECT $1, ${third} ON CONFLICT DO NOTHING`, [me, other]);
++      if (process.env.FAULT === "BLOCKER") await db.query(`INSERT INTO blocks SELECT ${third}, $2 ON CONFLICT DO NOTHING`, [me, other]);
+       await cancelRequests(db, deliver, delivery, me, other);
+       const removed = await db.query<{ id: string }>(`
+         UPDATE friendships SET removed_at = clock_timestamp()
+@@ -115,6 +119,9 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+       `, [body.callId, me, target]) : undefined;
+       if (body.callId && !call) throw new HttpError(404, "not_found");
+       const now = await dbNow(db);
++      if (process.env.FAULT === "REPORT" && body.category === "spam_or_scam") {
++        await db.query("INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING", [me, target]);
++      }
+       await db.query(`
+         INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until,
+           evidence_text, evidence_sent_at, bio, call_kind, call_at, call_answered, call_caller)

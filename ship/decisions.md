@@ -8151,3 +8151,17 @@ CLEAN at dc5dab5b1289547c130408b34ffd060fa14b3c1a, which holds every finished pa
 
 ### Note 08:19, 2026-12-30: small-gaps, round 2, first verdict (T-052)
 Head bbf8e1e2e: Codex PASS (T-052.222); F-T-052-2315 and 2316 fixed, nothing new. Opus still at work.
+
+### Note 08:22, 2026-12-30: small-gaps, round 2 (T-052)
+Head bbf8e1e2e: Opus PASS too (T-052.223), nothing new. Pull request #274 (draft) is open; it goes on when GitHub's checks and the orchestrator's full run on main joined with it are green.
+
+## D-630 (PENDING, 08:22, 2026-12-30): question 94: what is built next for the outside test
+- Facts: everything the app and the server need for the first outside test is in main. What is missing is the running of the server on one machine: the set of containers, the front door, the proof that no log holds personal data, alarms, one command to bring out a version and go back, and the written steps (T-051 H3, H4, H6, H9, H14).
+- a) (recommended) The set for one machine first (Postgres, Redis, our server, with quiet logs), without the front door, tried only on this computer; then the log proof, alarms and the deploy command; beside it a second dress rehearsal of today's main by a fresh Codex agent. b) Unfriend first (T-027, the contract is there). c) Nothing until the hosting is chosen.
+
+## D-631 (PENDING, 08:22, 2026-12-30): question 95, for the user: may GitHub's long check be split?
+- Facts: the check yaarian takes 14 to 21 minutes on main and is stopped at 30 (.github/workflows/yaarian.yml, line 19). It grows with every part.
+- a) (recommended) One pull request that splits it into parts running side by side, with the same tests and the same required name at the end; the user merges it. b) Only raise the limit to 45 minutes; the user merges it. c) Leave it.
+
+## Question 30 (D-507) again, 08:22, 2026-12-30, for the user
+- Now needed after the server set of D-630: may agents download the official Caddy image (fixed version and digest), only to try the whole server set on this computer? a) (recommended) yes. b) No.

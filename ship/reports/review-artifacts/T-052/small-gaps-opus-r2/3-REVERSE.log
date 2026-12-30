@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ × src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 14671ms
+   → seed=1 step=29 last=[h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=29 last=[h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks INSERT null -> {\"target\":\"acct_eUFVKvowBUcAup-8MsotqNBM\",\"blocker\":\"acct_3yjbcRJ_BoFukHJYDgnRAtWL\"}",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:382:113
+    380|         console.log(`TRACE ${table} ${name(me)}>${name(other)}: ${(awa…
+    381|       }
+    382|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    383|     };
+    384|     if (reported) {
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:393:5
+ ❯ src/safety/erase/s7-model.test.ts:89:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  08:17:27
+   Duration  15.51s (tests 95%, transform 3%, import 1%)
+
+fault REVERSE: vitest exit 1
