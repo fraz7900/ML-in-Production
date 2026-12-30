@@ -220,7 +220,7 @@ verdict() {
     [[ -n $found ]] || bad+=("migration_unknown: $one: no started image has this file")
   done
   if ((${#bad[@]})); then
-    why="$(IFS=';'; say "${bad[*]}"); the database does not go back, see README.md"
+    why="$(printf '%s; ' "${bad[@]}")the database does not go back, see README.md"
     return 1
   fi
   ((${#lacks[@]})) || return 0
