@@ -47,7 +47,7 @@ const allWell = (): Record<string, string> => ({
   urgent: `${GOOD_URGENT}\n`, erase: "erasing=off\nresult=ok\n",
 });
 
-interface Call { method?: string; url?: string; headers: IncomingHttpHeaders; body: string }
+interface Call { method: string | undefined; url: string | undefined; headers: IncomingHttpHeaders; body: string }
 interface World {
   files?: Record<string, string>;
   env?: Record<string, string>;

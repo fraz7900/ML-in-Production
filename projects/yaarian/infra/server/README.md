@@ -32,6 +32,14 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 
 With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>` starts the set beside whatever runs here, under a name and ports of its own and with its database in memory, prints one line for each thing that has to hold, and removes it again. It downloads nothing: the three images must be here. Its first lines say what to run if it is ever killed outright.
 
+## The alarm job
+
+`bash infra/server/look.sh` looks once, prints `ok` or `not ok` for each thing, and calls three private addresses, each only while its part is well, so a "dead man's switch" service that misses a call can write to you. Give the addresses in `YAARIAN_LOOK_WELL_URL`, `YAARIAN_LOOK_URGENT_URL` and `YAARIAN_LOOK_ERASING_URL`, from a file only you can read, never on a command line. What starts it every minute (a systemd timer) comes with the rented machine.
+
+- No first call: the machine or the server is not well. No second: an urgent report waits unopened, or that could not be seen.
+- No third: `erase check` did not say `result=ok`: with `ERASING=off` or `chats` a chat or a deleted account can be overdue until you switch erasing on or erase the rest by hand, with `all` something is overdue.
+- Other settings: `YAARIAN_LOOK_PORT` (the file's `PORT`, 3000), `YAARIAN_LOOK_PROJECT` (`yaarian-server`), `YAARIAN_LOOK_MIN_MEMORY_MB` (256, an estimate). Its test is `npx tsx scripts/look.test.ts`; GitHub does not run it.
+
 ## What holds everywhere
 
 Also where a ready-made platform takes the place of the machine:
