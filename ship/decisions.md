@@ -8171,3 +8171,9 @@ Head bbf8e1e2e: Opus PASS too (T-052.223), nothing new. Pull request #274 (draft
 ### Note 08:25, 2026-12-30: two jobs started under D-630
 - Build: the server set for one machine without the front door (T-051 H3a, branch agent/T-051-server-set, Sonnet 717a47a0). Tried only on this computer, nothing downloaded.
 - Second dress rehearsal of the first outside test by a fresh Codex agent (1ef8ead2) at bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b, whose product code is that of main: the built server, the README word for word, four people, erasing with chats and with all, a crowd of strange sign-ins, a restart in the middle.
+
+### Note 08:39, 2026-12-30: small-gaps is ready (T-052, #274)
+Full run on main joined with bbf8e1e2e (tree b9f13377c0cdf68662efb96b1376c2dc40693185): 4,387 backend tests passed, 10 skipped, 4,282 app tests, typecheck, lint and build 0. GitHub's three checks are green. Both newest reviews PASS. Marked ready for the merge service.
+
+### Note 08:48, 2026-12-30: #274 merged (T-052 small-gaps)
+Main is 085d363a5a3d370db61b115254d86c8c6762c21b, tree b9f13377c0cdf68662efb96b1376c2dc40693185, exactly the tree of the orchestrator's full run. Closed: F-T-052-2180, 2181, 2210, 2215, 2220, 2225, 2300, 2315, 2316. Open in the backlog: 2317. The server set (agent/T-051-server-set, b9403be21) is built; the builder now plants faults in it, one at a time.
