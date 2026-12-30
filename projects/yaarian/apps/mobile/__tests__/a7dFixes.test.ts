@@ -208,7 +208,9 @@ describe("F-T-051-359: a word counts only with a status that the server sends it
       if (statSync(path).isDirectory()) return files(path);
       return name.endsWith(".ts") && !name.includes(".test.") && !name.startsWith("test-") ? [path] : [];
     });
-  const source = files(server).map((path) => readFileSync(path, "utf8")).join("\n");
+  // Without the file routes: no request of the app goes to one yet, as with the health route's own word below.
+  const source = files(server).filter((path) => !path.startsWith(join(server, "files/")))
+    .map((path) => readFileSync(path, "utf8")).join("\n");
 
   /** Every pair that stands in the source as it is. */
   const written = [
@@ -240,6 +242,14 @@ describe("F-T-051-359: a word counts only with a status that the server sends it
     const pairs = (list: readonly (readonly [string, number])[]) => [...new Set(list.map(([word, status]) => `${word} ${status}`))].sort();
     const table = Object.entries(STATUS_OF).flatMap(([word, statuses]) => statuses.map((status) => [word, status] as const));
     expect(pairs(table)).toEqual(pairs(sent));
+  });
+
+  // Red? Take the exception for `files` away above, and give STATUS_OF the file routes' words with their statuses.
+  it("the app's source names no file route", () => {
+    const app = join(__dirname, "../src");
+    const own = (readdirSync(app, { recursive: true }) as string[]).filter((name) => /\.tsx?$/.test(name) && !name.includes(".test."));
+    expect(own.length).toBeGreaterThan(100);
+    expect(own.filter((name) => readFileSync(join(app, name), "utf8").includes("/v1/files"))).toEqual([]);
   });
 
   it("every sent pair keeps its word, and no other pair gives one", () => {

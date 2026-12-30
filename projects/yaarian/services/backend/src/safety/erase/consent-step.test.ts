@@ -136,6 +136,30 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
     expect(await drain(id)).toEqual([["erased", 0]]);
   });
 
+  // F-T-052-1321, 1601: five deletes of 0.26 s are each far inside the limit of a statement, and together, 1.3 s, just
+  // outside the call's. The error is that of the time running out, during a statement or between two.
+  it("gives the whole call one second, not every statement", async () => {
+    const { id } = await pair();
+    await end(id);
+    const before = await everything(id);
+    await sql("CREATE FUNCTION slow() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN PERFORM pg_sleep(0.26); RETURN NULL; END'");
+    for (const table of TABLES) await sql(`CREATE TRIGGER slow BEFORE DELETE ON ${table} FOR EACH STATEMENT EXECUTE FUNCTION slow()`);
+    await expect(step(id)).rejects.toThrow(/statement timeout|Query read timeout/);
+    expect(await everything(id)).toEqual(before);
+  });
+
+  // F-T-052-1322: the era row first. A step that waits for it holds no pair key yet, as a consent write does not.
+  it("holds no pair key while it waits for the era row", async () => {
+    const { id } = await endedPair();
+    let held: unknown[] = [];
+    const done = await people.whileHeld((db) => db.query("SELECT 1 FROM consent_era FOR UPDATE"), () => step(id), async () => {
+      held = await sql(`SELECT (SELECT count(*)::int FROM pg_locks l WHERE l.pid = a.pid AND l.locktype = 'advisory') AS keys
+        FROM pg_stat_activity a WHERE a.application_name = current_schema() AND cardinality(pg_blocking_pids(a.pid)) > 0`);
+    });
+    expect(held).toEqual([{ keys: 0 }]);
+    expect(done.status).toBe("deleted_batch");
+  });
+
   it("is due only when the pair ended for good, by the line and by the database's clock", async () => {
     const staff = { pool: suite.pool, delivery: new Delivery(undefined) };
     const remove = async (who: Person) => expect((await people.send("DELETE", "/v1/account", who)).statusCode).toBe(200);
@@ -434,8 +458,10 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
   it("has no caller in src/ yet", async () => {
     const root = new URL("../../", import.meta.url);
     const files = (await readdir(root, { recursive: true })).filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"));
-    const callers = await Promise.all(files.map(async (file) =>
-      /\beraseConsentStep\b|consent-step\.js/.test(await readFile(new URL(file, root), "utf8")) ? [file] : []));
-    expect(callers.flat()).toEqual(["safety/erase/consent-step.ts"]);
+    const naming = async (pattern: RegExp) => (await Promise.all(files.map(async (file) =>
+      pattern.test(await readFile(new URL(file, root), "utf8")) ? [file] : []))).flat();
+    expect(await naming(/\beraseConsentStep\b/)).toEqual(["safety/erase/consent-step.ts"]);
+    // T-052 S6a1 asks the step's work inside its own statement, and calls nothing.
+    expect(await naming(/consent-step\.js/)).toEqual(["safety/erase/last-step.ts"]);
   });
 });

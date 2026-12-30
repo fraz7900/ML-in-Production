@@ -42,6 +42,12 @@ export async function claimInvitation(db: Db, header: unknown): Promise<ClaimedI
   return { ok: true, afterAccountId: claimed.after_account_id };
 }
 
+// T-052 S6a (F-T-052-906, 940): a code still in its time does not hold up the end of the erasing: it holds only the id of
+// the shell, which stays, and it ends by itself. One that ended over 25 hours ago counts: the small clean takes it after
+// 24, so the clean has fallen behind.
+export const linkedCodeLeftSql = (account: string): string => `EXISTS (SELECT 1 FROM invitations i
+  WHERE i.after_account_id = ${account} AND i.expires_at < statement_timestamp() - interval '25 hours')`;
+
 /**
  * Deletes up to `limit` invitation codes (including linked `after_account_id` ones) that expired at least 24 hours ago
  * by the database clock. Uses FOR UPDATE SKIP LOCKED so a concurrent claim is never harmed or delayed.

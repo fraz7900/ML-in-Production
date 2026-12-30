@@ -116,7 +116,7 @@ describe.skipIf(skipDbTests)("report call facts", () => {
     }
   });
 
-  it.each([["friend", accepted, "callee"], ["friend", null, "caller"], ["practice", null, "caller"]] as const)(
+  it.each([["friend", accepted, "callee"], ["friend", null, "callee"], ["friend", null, "caller"], ["practice", null, "caller"]] as const)(
     "copies the four facts at the report and shows the same after the call is gone (%s, %s, by the %s)",
     async (kind, when, who) => {
       const call = await seedCall(when, kind);

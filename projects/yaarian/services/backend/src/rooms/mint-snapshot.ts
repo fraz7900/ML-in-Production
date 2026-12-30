@@ -1,4 +1,6 @@
+import type { CallRow } from "../calls/routes.js";
 import { one, type Db } from "../db.js";
+import { callKnownSql } from "../safety/erase/ended.js";
 
 // What a room probe is compared against (T-029 S4, design section 3 class "Call mutation": probe before the locks, decide in one
 // step). Read without a lock before the probe and again under the call lock; any difference means the probe describes an older call
@@ -16,13 +18,18 @@ export interface MintSnapshot {
 }
 
 // One statement, so the fields describe one instant.
-export function readMintSnapshot(db: Db, callId: string): Promise<MintSnapshot | undefined> {
-  return one<MintSnapshot>(db, `
-    SELECT c.caller, c.callee, c.state, c.accept_session_digest, c.room_provisioned_once AS provisioned_once,
+type ViewerSnapshot = MintSnapshot & CallRow & { known: boolean };
+export function readMintSnapshot(db: Db, callId: string): Promise<MintSnapshot | undefined>;
+export function readMintSnapshot(db: Db, callId: string, viewer: string): Promise<ViewerSnapshot | undefined>;
+export function readMintSnapshot(db: Db, callId: string, viewer?: string): Promise<MintSnapshot | ViewerSnapshot | undefined> {
+  const fields = viewer === undefined ? "c.caller, c.callee, c.state, c.accept_session_digest"
+    : `c.*, ${callKnownSql("c", "$2")} AS known`;
+  return one<MintSnapshot | ViewerSnapshot>(db, `
+    SELECT ${fields}, c.room_provisioned_once AS provisioned_once,
       c.room_nonce AS nonce, c.room_sid AS sid,
       (SELECT nonce FROM room_provisioning WHERE call_id = c.id) AS provisioning,
       EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id) AS cleanup
-    FROM calls c WHERE c.id = $1`, [callId]);
+    FROM calls c WHERE c.id = $1`, viewer === undefined ? [callId] : [callId, viewer]);
 }
 
 export const sameMintSnapshot = (a: MintSnapshot, b: MintSnapshot): boolean =>

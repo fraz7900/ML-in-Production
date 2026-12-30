@@ -278,6 +278,13 @@ export async function lockPairKeys(db: PoolClient, ids: string[], pair: PairKeyM
   await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_advisory_xact_lock($1, $2)", seqs);
 }
 
+// T-052 S5 only needs P exclusive: account closure can only make a pair eligible for erasure.
+export async function lockErasePair(db: PoolClient, friendshipId: string): Promise<boolean> {
+  const { rowCount } = await db.query(`SELECT pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))
+    FROM friendships f JOIN accounts a ON a.id = f.account_a JOIN accounts b ON b.id = f.account_b WHERE f.id = $1`, [friendshipId]);
+  return rowCount === 1;
+}
+
 // The call key C(x, y) = (lo, -hi) of section 3, level 4 of the lock order: shared by a consent OFF, exclusive for call
 // creation (S2). The second int is negated, so C never meets A(x) = (0, seq) or P(x, y) = (lo, hi) (both second ints are
 // positive) or the notice key R = (-lo, hi) (negative first int). Take it after lockPairKeys, in this one function (S0-6).

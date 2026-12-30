@@ -130,7 +130,9 @@ it.skipIf(skipDbTests)("P4 one viewer can repeatedly reacquire their slot after 
     abort.abort();
     await f.close();
   }
-}, 15_000);
+  // Two waits of 2.5 s are the point of it, and then come 120 requests: 11 s on a busy machine, so 15 s was too near.
+  // A slot that is not given back is still a 503 at the first request after it, long before this limit.
+}, 60_000);
 
 it.skipIf(skipDbTests)("P4 (F-T-030-902) a slot is released after an admitted handler throws 503", async () => {
   const f = await fixture(1);

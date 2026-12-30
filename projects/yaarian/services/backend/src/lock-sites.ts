@@ -13,7 +13,7 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
   ["row-lock", /\bFOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)\b/],
   ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/i],
   ["advisory-xact", /\bpg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(/],
-  ["helper-call", new RegExp(`\\b(?:${OLD_HELPERS.join("|")})\\s*\\(`)],
+  ["helper-call", new RegExp(`\\b(?:${[...OLD_HELPERS, "lockErasePair"].join("|")})\\s*\\(`)],
   ["implicit-update", /\bUPDATE (?:friendships|accounts)\b/],
 ];
 // Request create, request respond and block (the membership transitions of design section 3).
@@ -762,13 +762,30 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
-  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];
+  const keyHelpers = ["lockPairKeys", "lockErasePair", CALL_KEY, NOTICE_KEY, TALK_KEY];
   const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
   for (const [file, source] of sources) {
     const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
     if (twoInts(source) > inHelpers) {
       out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
     }
+  }
+  // T-052 S6c (F-T-052-1361): the key of the erasing call step. Only db.ts and that step name it, and it is the pair's key
+  // itself, exclusive and in the one order: shared, or turned round, it would not keep the step and the pair apart.
+  for (const [file, source] of sources) {
+    if (file !== "db.ts" && file !== "safety/erase/call-step.ts" && /\blockErasePair\b/.test(stripComments(source))) {
+      out.push({ rule: "T-052 lockErasePair outside db.ts and the call step", file, line: 0, text: file });
+    }
+  }
+  const eraseKey = helpers.find((segment) => segment.name === "lockErasePair");
+  const orderedKey = "pg_advisory_xact_lock(LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq))";
+  // F-T-052-1604: a helper written another way is no segment, and its key must then not go unread. Asked of every scan
+  // that has the step; a made-up set of files without it needs no helper.
+  if (sources.has("safety/erase/call-step.ts") && !eraseKey) {
+    out.push({ rule: "T-052 lockErasePair not found as a helper in db.ts", file: "db.ts", line: 0, text: "db.ts" });
+  }
+  if (eraseKey && !stripComments(eraseKey.text).includes(orderedKey)) {
+    out.push(violation("T-052 lockErasePair takes something other than the pair's exclusive key", eraseKey, eraseKey.name));
   }
   // S0-13 (T-041 S6, design section 9): the talk keys. (x, 0) only in lockTalkKeys, exclusive, in ascending lock_seq. Every
   // function that reaches it takes them once, with no row lock or write before them, no key of another kind behind them and

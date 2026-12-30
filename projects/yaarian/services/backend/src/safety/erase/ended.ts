@@ -24,6 +24,10 @@ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_b)
 )`;
 
+/** T-052 S6a (F-T-052-941): the receipt's sign-in hash counts as left while it stands, expired or not. */
+export const receiptHashLeftSql = (account: string): string =>
+  `EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = ${account} AND e.sign_in_hash IS NOT NULL)`;
+
 /** Scalar subquery reading the single stored cutoff line. */
 export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
 
