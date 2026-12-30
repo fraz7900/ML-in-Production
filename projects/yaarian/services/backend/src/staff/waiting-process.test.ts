@@ -16,6 +16,7 @@ const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
 const NONE = "urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n";
 const HUNG_MS = 12_000;
 const FAILED = { code: 2, out: "", err: "look_failed\n", hung: false };
+const UNWRITTEN = { code: 2, out: "", err: "line_not_written\n", hung: false };
 
 interface How { entry?: string; stdout?: number; stderr?: number; readerGone?: boolean; args?: string[]; preload?: string }
 function command(databaseUrl: string, { entry = "src/staff/waiting.ts", stdout, stderr, readerGone, args = [],
@@ -80,15 +81,14 @@ async function fullPipe() {
 describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goes wrong", () => {
   const t = readFixtures();
 
-  it("F-T-051-861/877: a line that cannot be written is exit 2 and no stack", async () => {
+  it("F-T-051-861/877: a line that cannot be written is exit 2 and one word", async () => {
     const full = openSync("/dev/full", "w");
     try {
       for (const how of [{ stdout: full }, { readerGone: true }]) {
-        const run = await command(t.url, how);
-        expect.soft(run.code).toBe(2);
-        expect.soft(run.err).toMatch(/^([a-z_]+\n)?$/);
+        expect.soft(await command(t.url, how)).toEqual(UNWRITTEN);
       }
       expect.soft((await command(t.url, { stderr: full, args: ["x"] })).code).toBe(2);
+      expect.soft((await command(t.url, { stdout: full, stderr: full })).code).toBe(2);
     } finally {
       closeSync(full);
     }
@@ -97,7 +97,8 @@ describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goe
   it("F-T-051-877: a full pipe that nobody reads does not hold the process", async () => {
     const pipe = await fullPipe();
     try {
-      expect(await command(t.url, { stdout: pipe.writer })).toEqual({ code: 2, out: "", err: "", hung: false });
+      expect(await command(t.url, { stdout: pipe.writer })).toEqual(UNWRITTEN);
+      expect(await command(t.url, { stdout: pipe.writer, stderr: pipe.writer })).toEqual({ ...UNWRITTEN, err: "" });
     } finally {
       await pipe.close();
     }
