@@ -1,0 +1,217 @@
+{
+  "slices": [
+    {
+      "slice": "alarm-job",
+      "head": "83cf89fe1275099fa1170b3409681a69d4f6c54e",
+      "base": "17d6e5075c3097993eec3d9af7f8538182dbed6a",
+      "verdict": "FAIL",
+      "summary": "Delta from 1da102c60. Twelve previous findings closed. F-T-051-1120 remains open across two files for the same project. Startup TERM and inherited errexit break cancellation and cleanup. Focused suite 15/15, typecheck and lint passed. Real healthy, Redis stopped and recovery passed. See data/h9b-review3/notes.md.",
+      "findings": [
+        {
+          "id": "F-T-051-993",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 169,
+          "title": "curl, awk, date and flock have no limit from outside, so the 45 seconds rest on each ending by itself",
+          "evidence": "[ordinary mistake] Both outer deadlines ended a TERM-resistant date after 42.03 and 42.04 s. The focused Docker/df/free, readiness, curl and date hangs passed. Only the outer timer bounds the unrelated shell helpers.",
+          "test": "data/h9b-review3/review.py and notes.md — probe and look.test.ts hang rows",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1012",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 176,
+          "title": "A stalled helper can outlive the 45-second limit and retain the lock",
+          "evidence": "[ordinary mistake] With the normal caller and both timers, date ignoring TERM was gone, both file locks were available, and the independent process survived the deadline. Exit 124 for both. See the separate inherited-option regression.",
+          "test": "data/h9b-review3/review.py and notes.md — probe, check_free and focused timeout test",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1018",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 23,
+          "title": "URL user information adds a credential header",
+          "evidence": "[ordinary mistake] The two-slash userinfo row failed closed. The clean control checked request headers and removing the required curl option failed all well.",
+          "test": "data/h9b-review3/review.py and notes.md — extra and faults own 1",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1100",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 151,
+          "title": "Once one user has made the lock file, another user's look says `lock not ok` every time, root included",
+          "evidence": "[missing context] The read-only project lock passed. Inside an isolated networkless tmpfs container UID 1000 acquired the locks followed by root twice. README explains lock refusal.",
+          "test": "data/h9b-review3/review.py and notes.md — real and read-only lock test",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1101",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 23,
+          "title": "An address with three slashes still carries a name and password",
+          "evidence": "[ordinary mistake] Both triple-slash rows were refused. The shell rejects empty authority and curl also disallows usernames.",
+          "test": "data/h9b-review3/review.py and notes.md — extra and service cases",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1102",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 176,
+          "title": "A helper that ignores TERM outlives the last limit and keeps the lock",
+          "evidence": "[ordinary mistake] In the standard shell with both timeout implementations, the resistant helper disappeared on deadline, TERM and double TERM, with both locks free. Separate findings cover early cancellation and inherited options.",
+          "test": "data/h9b-review3/review.py and notes.md — probe",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1103",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/look.test.ts",
+          "line": 243,
+          "title": "Twelve of 24 faults planted in the changed lines are not seen by the test",
+          "evidence": "[ordinary mistake] The new 640, 604, default-project, unterminated-line and spaced df rows passed. Removing either the logs or erase timeout failed the first hang row after 42 s. Default port remains unexercised.",
+          "test": "data/h9b-review3/review.py and notes.md — faults hang rows, focused settings and default tests",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1115",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 123,
+          "title": "Settings permissions are checked on a different open from the read",
+          "evidence": "[ordinary mistake] The stat-time replacement test passed and called the original three paths. The mode, file type and parser now refer to fd 8.",
+          "test": "data/h9b-review3/review.py and notes.md — look.test.ts replacement test",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1116",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 161,
+          "title": "A caller can skip the clean environment and final timeout",
+          "evidence": "[ordinary mistake] Zero arguments, --clean plus a file, and two files all failed with settings not ok and no helper invocations. The clean run from / with PATH alone and the exported-name control passed.",
+          "test": "data/h9b-review3/review.py and notes.md — real and look.test.ts settings/all well",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1117",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/look.test.ts",
+          "line": 30,
+          "title": "The revised tests lost three checks that previously failed on bad behavior",
+          "evidence": "[ordinary mistake] Compared every hunk against 926e6d63b. No weaker behavioural check beyond the changed spec. Wrong inspect name, missing erase line accepted and delayed refusal each failed. Both old hang mutants also failed. See notes.md for the comparison.",
+          "test": "data/h9b-review3/review.py and notes.md — faults and git diff 926e6d63b..HEAD -- projects/yaarian/scripts/look.test.ts",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1118",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 24,
+          "title": "A stuck urgent HTTP helper suppresses a healthy erasure call",
+          "evidence": "[ordinary mistake] The urgent-only curl hang suppressed just that call. The 5 s foreground wrapper is independent of the network timeout. With all helpers slow both branches finished in 37.279 s and all calls arrived.",
+          "test": "data/h9b-review3/review.py and notes.md — look.test.ts service rows and probe",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1119",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 41,
+          "title": "The clock check accepts a number from a failed date command",
+          "evidence": "[ordinary mistake] A numeric answer with failed date exit now suppresses well. Removing the fallback failed each thing.",
+          "test": "data/h9b-review3/review.py and notes.md — look.test.ts clock row and faults own 2",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1120",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 151,
+          "title": "Settings parsing can postpone the overlap check until the first run exits",
+          "evidence": "[ordinary mistake] The original same-file 300000-comment schedule was refused in 0.009 s. A small second file naming the same set was refused in 0.009 s as well. The independent held-file test also passed. But with two files for the same set, 600000 comments in the second postponed its project lock past the first exit. Both exited 0 with every call twice under both timers. This still violates the immediate no-call overlap rule. Use a stable instance lock before parsing or an early shared lock on a single-set host.",
+          "test": "data/h9b-review3/review.py extra and probe, notes.md 1120",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1200",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 168,
+          "title": "A startup TERM is consumed before the job ID is known",
+          "evidence": "[ordinary mistake] Fix 2 §2 and fix 1 §2 require TERM to end the look. On both timers an external TERM as soon as the handler was installed led to exit 0 with readyz and all three service calls. Scheduling TERM just before launch or before job=$! also reproduced this. The trap signals an empty job and the flag only triggers a second wait. Honor pending cancellation before launch and immediately after assigning the PID. Keep waiting through repeated interruptions.",
+          "test": "data/h9b-review3/review.py extra and probe, notes.md 1200",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1201",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/look.sh",
+          "line": 173,
+          "title": "Inherited errexit skips process-group cleanup and leaves both locks held",
+          "evidence": "[ordinary mistake] Fix 2 §2 requires a TERM-resistant helper gone and the next look able to start. With SHELLOPTS=errexit, TERM interrupted wait and both wrappers exited 143 before cleanup. A resistant date was alive 100 ms later. Immediate normal retries got lock not ok, exit 1, versus exit 0 with default shell options. Reset errexit in the parent and collect wait failures explicitly.",
+          "test": "data/h9b-review3/review.py extra, notes.md 1201",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1202",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/look.test.ts",
+          "line": 350,
+          "title": "The overlap test can pass with no project flock",
+          "evidence": "[ordinary mistake] Removing only && flock -n 9 on a copy passed 15/15. The two invocations share the settings inode, so fd 8 masks the missing second lock. Also try a distinct small file for the same project while the first invocation is held at waiting.js.",
+          "test": "data/h9b-review3/review.py faults own 3 and probe",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1203",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/look.test.ts",
+          "line": 165,
+          "title": "The default-project case shares a lock across independent test runs",
+          "evidence": "[ordinary mistake] Unlike the generated project, the real default lock path is shared with any concurrent default look, including another suite under lock a. A collision can give a spurious failure. Isolate this case or serialize access to the default fixture across both test locks. No collision observed.",
+          "test": "data/h9b-review3/notes.md slow-host assessment, static inspection only",
+          "decision": null
+        }
+      ]
+    }
+  ]
+}

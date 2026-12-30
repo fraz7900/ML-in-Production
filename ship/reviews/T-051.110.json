@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "48d94e47b6fe58ec36172a7be03d70d80760dd10",
+  "base": "6ed81b5defeca0a7a77dce94c51b0525721f7d2f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "ab69064e-7169-4934-a393-eb2e46a3ffa9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T20:08:41.564771+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-964",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 249,
+      "title": "Postgres never refuses a statement that holds a private value",
+      "evidence": "[ordinary mistake] The same script on a Postgres that writes failed statements and their parameters (scratch compose file): 'canceling statement due to user request ... with parameters: ... $4 = <MARK>', one such statement, and 'FAIL no log holds the message text: postgres: 1 lines' (account id too). In round 2 the same setup showed no value. In the unchanged set 0 triggers and 0 functions are left after the drop. If held() throws, the trigger stays until Postgres is stopped two checks later; the run is red by then and no later check changed its result.",
+      "test": "verify.mjs with pg/set/scripts/try-server-logs.ts; PROBE=eventsslow and PROBE=eventsfail with probe3.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-965",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 278,
+      "title": "Two situations can pass although they did not happen",
+      "evidence": "[ordinary mistake] Same runs as 980: both reproductions of round 2 now end right.",
+      "test": "timing.mjs with delay.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-980",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 369,
+      "title": "A stale lock observation passes as a concurrent stop",
+      "evidence": "[ordinary mistake] timing.mjs (its counter also counts the trigger now, so that the same situations are hit). Late kill: reply 500 after 12016 ms, before the kill was sent: 'FAIL ... NOT under way'. Late stop and one lost /health: the stop goes out first, the reply comes after it (201 after 1458 ms), 'ok' and true. What is left needs two faults at once and is F-T-051-1170.",
+      "test": "timing.mjs with delay.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1070",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 366,
+      "title": "A stop just as 'backend stopped' begins leaves the set running",
+      "evidence": "[ordinary mistake] SIGTERM with the process id of the fourth held message just seen: 'stopped by SIGTERM, removing ...', exit 1, no stack trace, no container, network or settings folder left. By reading, no other promise of the script waits without a handler: call() never rejects, and `done` and `stopped` have one.",
+      "test": "PROBE=stopstop with probe.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1071",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 59,
+      "title": "A reply that begins like JSON and is none ends the script without clean-up and is printed",
+      "evidence": "[ordinary mistake] A planted image answers GET /v1/profiles/... with {\"bio\":<the marked User-Agent>}: the run goes on to its end, prints nothing of it and cleans up.",
+      "test": "image/plant.mjs; malformed.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1072",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 278,
+      "title": "A message ended by the server's own 12 s limit can still count as under way",
+      "evidence": "[ordinary mistake] PROBE=limit: replies 569 to 777 ms before the command. Cancelled, Postgres killed, process killed and backend killed all say 'NOT under way' and FAIL. By reading, the server ends such a message by its 12 s statement limit; the 10 s lock budget is not used on this path. In an ordinary run the four messages end 185 to 273 ms after they were sent, so 10 s leaves much room for a slow computer.",
+      "test": "PROBE=limit with probe.mjs; PROBE=eventsslow with probe3.mjs for the times",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1073",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/server-logs-search.ts",
+      "line": 27,
+      "title": "Bytes with a space between them are not found",
+      "evidence": "[missing context] bytes.test.ts 4/4. Planted image: a sign-up as console.log shows a Buffer and a message as a list with ', ': 'FAIL install id: backend: 18 lines', 'FAIL message text: backend: 22 lines', exit 1. Not found by chance: 500 marks against 3000 lines of such bytes, 0 hits.",
+      "test": "bytes.test.ts; overlap3.test.ts; image/plant.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1085",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 59,
+      "title": "Malformed JSON can print a mark and bypass cleanup",
+      "evidence": "[ordinary mistake] malformed.mjs: exit 0, syntaxError false, printed false, cleanup true. In the real command: see 1071.",
+      "test": "malformed.mjs; image/plant.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1086",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 30,
+      "title": "Different IP marks can report the wrong kind",
+      "evidence": "[ordinary mistake] The script's own lines made 300 sets of three addresses; each one, written raw, in base64, as JSON bytes, hex, spaced hex and spaced list, was found as its own kind only.",
+      "test": "overlap3.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1170",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-server-logs.ts",
+      "line": 282,
+      "title": "A `docker events` that fails counts as proof that the signal was sent",
+      "evidence": "[ordinary mistake] exec() joins stdout and stderr, and signalled() asks only whether anything was printed, not for exit 0 and not for the kill line. With `docker events` failing (exit 1, 'failed to connect to the docker API ...'), the stop 3 s late and one /health reply lost, the lock was released at once: the message got its 201 after 298 ms, the server itself still answered /health with 200, and only later was Docker asked to stop. The check said 'ok backend stopped with a request under way: ... a message under way after the signal got 201'. MINOR: it takes two faults within the same moment (events fails AND /health is lost before the signal); with only one of them the line is true. The search for private values is not touched. Fix, one line, not run: return asked.code === 0 && asked.out.includes(\" container kill \").",
+      "test": "PROBE=eventsfail with probe3.mjs",
+      "decision": ""
+    }
+  ]
+}

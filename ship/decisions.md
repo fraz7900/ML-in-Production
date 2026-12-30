@@ -8283,3 +8283,15 @@ Head 48d94e47b, 44 lines added and 23 removed since 76e8e6b7c, read by the orche
 - What follows from D-240: ONE fresh run with an accurate, plainly worded brief. If it is stopped again there are no more runs and the question goes to the human. This is not a waiver: H4a still needs an Astra PASS at its head.
 - Before it was stopped it had noted a possible weakness: signalled() reads the output of a command without looking at its exit code. The orchestrator settles this together with the result of the Opus review, before the one fresh run, so that the run reads the final head.
 - Its programs are kept in ship/reports/review-artifacts/T-051/h4a-astra3-stopped/.
+
+### Note 15:07, 2026-12-30: alarm job, last repair done (T-051 H9b)
+Head 83cf89fe1, 190 lines added and 71 removed since 1da102c60; the slice has 563 added lines (exception to the 400-line guide, most of it the test). Read by the orchestrator. Two fresh reviewers (Opus, Astra) check this change only.
+
+### Note 15:08, 2026-12-30: log proof, last Opus review passed (T-051 H4a)
+Opus PASS at 48d94e47b (T-051.110), all nine findings of round 2 closed, one new MINOR 1170: a failed docker events command counted as proof that a signal was sent. The orchestrator has this one line repaired before the one fresh Astra run, because that run must read the final head. A new head needs a short fresh Opus check of that line too.
+
+## D-633 (PENDING), 2026-12-30 15:28 EST: question 97, one more very small repair of the alarm job (T-051 H9b)
+- State: at 83cf89fe1 Opus FAIL (T-051.111) and Astra FAIL (T-051.112). All 13 earlier points closed for Opus, 12 of 13 for Astra. Neither saw a wrong call or a false alarm in ordinary use; both runs with real containers were right. The one narrow pass under D-269 was already used, so this is a question and not the orchestrator's own choice.
+- Open: MAJOR 1191 (a test stand-in lost its one-letter answer, so a fault with false alarms would not be seen), MAJOR 1120 (two different settings files for one set, one of them made huge: two looks run one after the other), MAJOR 1200 = MINOR 1190 (a stop signal in the first thousandth of a second is lost), MAJOR 1201 (a shell setting inherited from the caller skips the last clean-up; Opus saw it and called it no finding), MINOR 1192 = 1203 and 1202 (two test cases).
+- Question: may the alarm job get one more very small repair, only these points, about 5 lines of the script and three test cases, followed by two fresh short reviews as the rules ask?
+- Options: a) yes (recommended); b) leave it as it is, then the merge needs the user's own yes because the newest records are FAIL; c) put the alarm job aside until the server is rented.
