@@ -8064,3 +8064,6 @@ Note (2026-12-29, orchestrator): all finished parts together with T-052 S7 in th
 - Started at once: one Codex agent merges all 25 finished heads onto main 0fbbc538ace0f8721cf27b990d222759bb4b16e6 in a throwaway copy, in the merge order, and runs every step of the GitHub workflows there (brief data/breakage-check-brief.md). It changes no branch and pushes nothing.
 - Once merging starts: Codex checks main again after each batch and reports breakage before the next batch.
 - Merge rules are unchanged: D-261 applies to every PR.
+
+Note to D-628 (2026-12-30): the user's confirmation of going public, relayed by the operator session: the user chose the option "Public, after Codex check" and accepts that copies cannot be recalled. Order: Codex reports no breakage; the operator session makes the repository public and limits comments and pull requests to collaborators; the operator session writes to the orchestrator; then the merges start. If the check finds breakage, the failures go to the operator session, repairs follow the normal build and review rules, and Codex checks again before the switch.
+Interim result of the check: all 25 merges clean, the end tree is as expected, npm ci and npm audit signatures passed; the tests are running.
