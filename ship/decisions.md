@@ -8226,3 +8226,6 @@ Head 26c7aa0f5 (T-051.93). The command itself is judged right and all round 1 fi
 Used here: D-269 (go with the recommendations), for one narrow pass after round 2, as before. It takes 891, 899, 903, 904 and 905.
 Two decisions of the orchestrator become part of the acceptance text, because no code inside the program can give them: (1) the caller trusts 0 and 1 only together with the whole fitting line, and everything else means "it could not look"; so a line that a late reader gets beside exit 2 is no fault (900); (2) the caller starts the command under an outer time limit, because a call that holds the whole program can only be ended from outside (901, 892). The later alarm job (H9) must do both. This relaxes nothing: every such case still counts as "could not look", never as "all is well".
 902, a very late reply of the database that lets the read run to about 3.3 s, was there before this branch and goes to the backlog.
+
+### Note 10:05, 2026-12-30: a command of the orchestrator refused by dcg
+Rule core.filesystem:find-delete-root-home, code 241453, not used. It would have deleted 109 empty named pipes that the orchestrator itself had just copied by mistake with the evidence of the Opus review into ship/reports/review-artifacts/T-051/h9a-opus2. They hold nothing, are not published, and stay until the user's next clean-up list.
