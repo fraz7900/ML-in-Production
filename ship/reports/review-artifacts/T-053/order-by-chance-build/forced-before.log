@@ -1,0 +1,1642 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/bio-opener.test.ts (7 tests | 1 failed) 996ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 33ms
+ ❯ src/staff/truth.test.ts (8 tests | 5 failed) 2091ms
+   ❯ what staff read is true (8)
+     × says the same of one person in a report and in what is in force, over random histories 1032ms
+     × counts the other reports apart: by other people, by this reporter, and those closed against the reporter 44ms
+     × shows a friendship with its end, the one with the living account first 44ms
+     × writes a no only for a report that is there and raises the question 35ms
+     × does not ask because one of the two has blocked the reader 65ms
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 14 failed) 22402ms
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 794ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 527ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 708ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 493ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 486ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 479ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 735ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 796ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 819ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 837ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 818ms
+   × F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 483ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 482ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 654ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I said then.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:142:29
+    140|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    141|     await sql("UPDATE reports SET created_at = $1::timestamptz - inter…
+    142|     expect(await reports()).toEqual([{ context: "profile", bio: "What …
+       |                             ^
+    143|     await write(b, "Third.");
+    144|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 1: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_8",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 1: suspend: expected [ { unframed: 'end_8' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_8",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 1: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "deletedByPerson": true,
+-   "handle": {
+-     "unframed": "end_8",
+-   },
+-   "status": "suspended",
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 1: suspend, delete: expected [ { unframed: 'end_8' }, true ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
++   {
++     "unframed": "end_8",
++   },
+    true,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 2: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_10",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 4: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_14",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 4: suspend: expected [ { unframed: 'end_14' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_14",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 4: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "deletedByPerson": true,
+-   "handle": {
+-     "unframed": "end_14",
+-   },
+-   "status": "suspended",
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 4: suspend, delete: expected [ { unframed: 'end_14' }, true ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
++   {
++     "unframed": "end_14",
++   },
+    true,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 5: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r50_end_16",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 5: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r50_end_16",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 6: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r60_end_18",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 7: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_20",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 7: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r71_end_20",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 7: again, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r71_end_20",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 8: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_22",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 8: suspend: expected [ { unframed: 'end_22' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_22",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 8: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "deletedByPerson": true,
+-   "handle": {
+-     "unframed": "end_22",
+-   },
+-   "status": "suspended",
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 8: suspend, delete: expected [ { unframed: 'end_22' }, true ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
++   {
++     "unframed": "end_22",
++   },
+    true,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 9: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r90_end_24",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 9: again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "r90_end_24",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 9: again, suspend: expected [ { unframed: 'r90_end_24' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "r90_end_24",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 9: again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "deletedByPerson": true,
+-   "handle": {
+-     "unframed": "r90_end_24",
+-   },
+-   "status": "suspended",
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 9: again, suspend, delete: expected [ { unframed: 'r90_end_24' }, true ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
++   {
++     "unframed": "r90_end_24",
++   },
+    true,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_26",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_26",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend, lift: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_26",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend, lift, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_26",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend, lift, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_26",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend, lift, again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_26",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 10: suspend, lift, again, again, suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_26",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_28",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_28",
+-   },
+-   "status": "active",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "deletedByPerson": false,
+-   "handle": {
+-     "unframed": "end_28",
+-   },
+-   "status": "suspended",
++   "deletedByPerson": true,
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again, again, suspend: expected [ { unframed: 'end_28' }, false ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
+-   true,
++   {
++     "unframed": "end_28",
++   },
++   false,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again, again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "deletedByPerson": true,
+-   "handle": {
+-     "unframed": "end_28",
+-   },
+-   "status": "suspended",
++   "handle": null,
++   "status": "closed",
+  }
+
+ ❯ src/staff/truth.test.ts:132:38
+    130|         const reported = (await view(id)).reported;
+    131|         const where = `history ${history}: ${steps.join(", ")}`;
+    132|         expect.soft(reported, where).toMatchObject({ status: state, de…
+       |                                      ^
+    133|           handle: state === "closed" ? null : { unframed: living.handl…
+    134|         const line = await barred(living.accountId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+AssertionError: history 11: again, again, suspend, delete: expected [ { unframed: 'end_28' }, true ] to deeply equal [ null, true ]
+
+- Expected
++ Received
+
+  [
+-   null,
++   {
++     "unframed": "end_28",
++   },
+    true,
+  ]
+
+ ❯ src/staff/truth.test.ts:137:67
+    135|         expect.soft(line?.status, where).toBe(state === "suspended" ? …
+    136|         if (line) {
+    137|           expect.soft([line.handle, line.deletedByPerson], where).toEq…
+       |                                                                   ^
+    138|         }
+    139|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter
+AssertionError: expected { reports: +0, otherPeople: +0, …(4) } to deeply equal { reports: 4, otherPeople: 1, …(4) }
+
+- Expected
++ Received
+
+  {
+-   "byThisReporter": 3,
+-   "categories": [
+-     {
+-       "category": "other",
+-       "people": 1,
+-       "reports": 3,
+-     },
+-     {
+-       "category": "spam_or_scam",
+-       "people": 1,
+-       "reports": 1,
+-     },
+-   ],
+-   "falseReports": 1,
++   "byThisReporter": 0,
++   "categories": [],
++   "falseReports": 0,
+    "noBreach": 0,
+-   "otherPeople": 1,
+-   "reports": 4,
++   "otherPeople": 0,
++   "reports": 0,
+  }
+
+ ❯ src/staff/truth.test.ts:151:37
+    149|     await sql("UPDATE reports SET opened_at = now(), closed_at = now()…
+    150|       [closed]);
+    151|     expect((await view(id)).others).toEqual({ reports: 4, otherPeople:…
+       |                                     ^
+    152|       categories: [{ category: "other", reports: 3, people: 1 }, { cat…
+    153|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first
+AssertionError: expected null to deeply equal { since: Any<Date>, until: null, …(2) }
+
+- Expected:
+{
+  "closed": false,
+  "hiddenWhileBarred": false,
+  "since": Any<Date>,
+  "until": null,
+}
+
++ Received:
+null
+
+ ❯ src/staff/truth.test.ts:163:41
+    161|     await accept(b);
+    162|     const id = await report(a, b);
+    163|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+       |                                         ^
+    164|     expect((await people.block(a, b)).statusCode).toBe(204);
+    165|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question
+AssertionError: expected [ { answer: 'not_found' }, …(2) ] to deeply equal [ { answer: 'not_found' }, …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "answer": "not_found",
+    },
+    {
+-     "answer": "about_you",
++     "answer": "not_asked",
+    },
+    {
+      "answer": "not_asked",
+    },
+  ]
+
+ ❯ src/staff/truth.test.ts:193:8
+    191|     expect([await declineReport(suite.pool, reader, newOpaqueId("rpt")…
+    192|       await declineReport(suite.pool, reader, strangers)])
+    193|       .toEqual([{ answer: "not_found" }, { answer: "about_you" }, { an…
+       |        ^
+    194|     expect(await sql("SELECT count(*)::int AS n FROM staff_log")).toEq…
+    195|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/56]⎯
+
+ FAIL  src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader
+AssertionError: expected 'shown' to be 'you_know_them' // Object.is equality
+
+Expected: "you_know_them"
+Received: "shown"
+
+ ❯ src/staff/truth.test.ts:204:63
+    202|     expect((await readReport(suite.pool, reader, id)).answer).toBe("sh…
+    203|     expect((await people.block(me, b)).statusCode).toBe(204);
+    204|     expect((await readReport(suite.pool, reader, id)).answer).toBe("yo…
+       |                                                               ^
+    205|   });
+    206| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_pdPJvPJVzKbtkinUNidTeT0T",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_SV5oan_XREmcpRYtIS3Dr14y",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_pdPJvPJVzKbtkinUNidTeT0T",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_XYYpmm7b6iXstXAaz-gAG2QX",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_RzqhRFjOkAE6LO02__E4Gi9Q",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_XYYpmm7b6iXstXAaz-gAG2QX",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_X62yrjMDdWCNqmCBfRyzuiyS",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_7LxP9zC4S02FxNhgcuVU96sW",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_X62yrjMDdWCNqmCBfRyzuiyS",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_vhFOOuAabRZT85fDnGOrWC8J",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_KmiV4yMWWEasFTV4ijD2j9Zk",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_vhFOOuAabRZT85fDnGOrWC8J",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_Dv16Ub7HWnVHUIQC7fRZ6Qw7",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_-o8BHZ3s2TYWd0tksz0odG0B",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_Dv16Ub7HWnVHUIQC7fRZ6Qw7",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_9B7GCSsiHeCIh8aSjDcW2NfQ",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_Bj-nRhAMme98g-cGgz9PGv6o",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_9B7GCSsiHeCIh8aSjDcW2NfQ",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_qujKj7L7mA8T6AJZ4BSbTZML",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_T5y9PcO2wQuiAqrJWYoyH8sf",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_qujKj7L7mA8T6AJZ4BSbTZML",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_oDzPBtJCyu15FeEjOitajMv4",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_AnDfO63cMPgMEJrJzEV1sfNr",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_oDzPBtJCyu15FeEjOitajMv4",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_A2x9688iUv_k2aNpApQyzJ31",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_zXsnmmyNsHg7efun8FvUSmau",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_A2x9688iUv_k2aNpApQyzJ31",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_7gAQMtKaAkrbaJtg3XGa4_zJ",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_jix9BVC2HCStT4bZrgTkJKxh",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_7gAQMtKaAkrbaJtg3XGa4_zJ",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_vc52GUENHIcJrshJuBhojJoh",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_2kiy0hDVOUHoaPNgcnEXBEPT",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_vc52GUENHIcJrshJuBhojJoh",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_SROIFvE0bXPB9ntklmiwYdqb",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_Hy7KXDwnZX-q9rNB2VGj7hKa",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_SROIFvE0bXPB9ntklmiwYdqb",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:215:19
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:213:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_AIg_-W3s0KRh7Bc9bSa8AsZg",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_fVMJD6gZGmTueRXfhYv_rbBX",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_AIg_-W3s0KRh7Bc9bSa8AsZg",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:274:18
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:272:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/56]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_cGIyLzZLmyVkuMWcrS_qIx5E",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_QXNbSV1mnZzeAgDLvun0i8NT",
+      "text": "A message worth keeping with a report",
++   },
++   {
++     "id": "msg_cGIyLzZLmyVkuMWcrS_qIx5E",
++     "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:128:10
+    126|       expect(open[0]![0]).toBe(200);
+    127|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    128|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    129|       return open;
+    130|     };
+ ❯ src/safety/erase/f7-story.test.ts:431:36
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:422:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/56]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  20 failed | 13 passed (33)
+   Start at  07:03:32
+   Duration  23.37s (tests 93%, transform 4%, import 2%)
+

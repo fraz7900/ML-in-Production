@@ -8115,3 +8115,11 @@ Note to D-628 (2026-12-30, orchestrator): the one rerun of run 52721686414 (atte
 **Note to D-628 (2026-12-30): #267 is merged** by the standing merge rule as 5684ee421; the tree equals the reviewed head's (b230f135a). Codex checks this main now (round 4). #266 is released only when that is clean and GitHub is green on this main.
 
 **Note to D-628 (2026-12-30): Codex found main clean with the repair**, 5684ee421: 686 shared, 4,282 app and 4,317 backend tests (10 skipped), five end-to-end scripts, `check.sh` on 3.11 and 3.12; the two tests that could fail by chance passed eight of eight runs with the clock held still. Not run: a fresh Docker stack and its logs. GitHub is green on this main. #266 (both reviews PASS at a00d42e5c, GitHub green) is marked ready.
+
+### Note 07:08, 2026-12-30: three more tests that failed by chance (T-053, slice order-by-chance)
+Head 71d9801f3 on agent/T-053-order-by-chance (base 5684ee421): three test files, 11 lines added, 1 removed, no product code. Forced before the repair all three fail, after it 33 of 33 pass. It goes to two fresh reviews; its PR comes after the S7 parts.
+dcg blocked one command of the builder (code 287372): it ended in a git checkout of its own source folder, to take away its own forcing lines. The whole command was refused, nothing ran, the code was not used. The builder took its own added lines away with its own script instead, without git; the work folder is clean.
+
+### Note 07:09, 2026-12-30: #266 is in main (D-628, D-629, batch 4, first half)
+Main is 8fb1fbada2751e50d3805267d1354692b5b33a60, a merge commit of head a00d42e5c; its tree ee7dbd3c1 is the one expected. #256 and #257 were marked merged with it. The switch of the erasing job stays at off on every server.
+The second half of batch 4 is open as drafts until GitHub's checks are green: #268 (S7a e43752615), #269 (S7b 84e4d0b42), #270 (S7c e98a7b24d), #271 (S7d 7bf81a7c5), #272 (S7e 5d2ed5dfa). Tests only; both reviews PASS at each head (T-052.208 to 217). Rehearsed on this main without conflict, end tree 74bbe9c75. Codex checks main after them.
