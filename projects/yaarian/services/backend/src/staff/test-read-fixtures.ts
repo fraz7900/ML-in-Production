@@ -11,6 +11,7 @@ export interface Account { id: string; handle: string }
 export function readFixtures() {
   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
   let made = 0;
+  let filed = 0;
   const sql = async (text: string, args: unknown[] = []) => (await db.pool.query(text, args)).rows;
   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
   afterAll(async () => { await db?.close(); });
@@ -29,8 +30,10 @@ export function readFixtures() {
     return { id, handle };
   }
   async function report(by: Account, about: Account, fields: Record<string, unknown> = {}) {
+    // Never the same default time twice: reports are listed by time, then by their random id.
+    filed = Math.max(filed + 1, ago(1).getTime());
     const row = { id: newOpaqueId("rpt"), reporter: by.id, target: about.id, context: "profile", category: "other",
-      created_at: ago(1), retain_until: ago(-700), ...fields };
+      created_at: new Date(filed), retain_until: ago(-700), ...fields };
     const keys = Object.keys(row);
     await sql(`INSERT INTO reports (${keys.join()}) VALUES (${keys.map((_, i) => `$${i + 1}`).join()})`, Object.values(row));
     return row.id;
