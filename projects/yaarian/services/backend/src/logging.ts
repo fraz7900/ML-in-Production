@@ -25,6 +25,8 @@ export const NOTICE_CODES = [
   "file_clean_failed", "files_clean_late",
   // Erasing loop fixed words (T-052 F6/F6b).
   ...ERASE_LOG_WORDS,
+  // The file store's total limit is reached, or nearly (T-056). Nothing says them yet.
+  "files_full", "files_nearly_full",
 ] as const;
 export type NoticeCode = (typeof NOTICE_CODES)[number];
 

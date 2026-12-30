@@ -116,7 +116,7 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     const out = JSON.stringify(answers);
     expect(out.match(MARKER)?.[0]).toBeUndefined();
     // Stored bytes are in no answer: not as a Buffer, and not as the hex or base64 of a marker.
-    expect(out).not.toMatch(/"type":"Buffer"|7a7a6d|enpt/);
+    expect(out).not.toMatch(/"type":"Buffer"|7[aA]7[aA]6[dD]|enpt/);
     expect(out).not.toContain("bbbbbbbb-0000");
     expect(out).toContain("the words");
     expect(out).toContain("the message");
