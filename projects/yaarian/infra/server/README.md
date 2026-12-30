@@ -32,6 +32,14 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 
 With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>` starts the set beside whatever runs here, under a name and ports of its own and with its database in memory, prints one line for each thing that has to hold, and removes it again. It downloads nothing: the three images must be here. Its first lines say what to run if it is ever killed outright.
 
+## No private value in a log
+
+`npx tsx scripts/try-server-logs.ts yaarian-backend:<tag>` starts the set the same way, lets people use it with values made for that run (message, bio, handle, account ids, keys, codes, passwords, the caller's address and the headers that name a phone or an address, and more), sends wrong requests, has Postgres cancel a statement, stops Redis, stops and kills Postgres and the backend, and kills one Postgres process (Redis is only stopped, never killed). Then it stops all three and reads everything every container wrote, once, also as URL-encoded, base64, hex, a list of bytes and JSON escapes. It prints what kind of value stands where and on how many lines, never the value. The data here lie in memory, so a real crash recovery from disk is not what is seen.
+
+Not searched: a push token (the server has none), and a value cut shorter or split over two lines, which is not found (only the first 16 letters of a session key are searched by themselves).
+
+What it does not try: calls, practice, and the front door, which is not there yet.
+
 ## What holds everywhere
 
 Also where a ready-made platform takes the place of the machine:
