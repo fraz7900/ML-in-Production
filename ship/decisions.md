@@ -8091,3 +8091,7 @@ Note (2026-12-30, orchestrator): #234 (T-056 A4, a3d7a0135d572a4fcb8d1831d74fc0d
 **What it changes:** `agent/T-056-files-join`, head a26e18f49 = main 7d66418c5 and eb122b013, no conflict, no change by hand. A fresh Opus and a fresh Astra reviewer look at exactly this head, and the orchestrator runs the full server and app suites on it. The pull request is larger than 400 lines because it carries a stack whose slices were each reviewed at their own head. Batch 3 is now #248, #249, #250 and this merge. The same way is planned for S6b2b (T-052) in batch 4. The last tree of main stays the one Codex checked in round 2.
 
 **Note to D-628 (2026-12-30): batch 2 is merged**, #240 to #247, main 7d66418c5, every tree as expected. Codex checks this main now.
+
+**Note to D-628 (2026-12-30): Codex found main clean after batch 2.** Main 7d66418c5: install, signatures, typecheck, lint, 686 shared, 4,282 app and 4,050 backend tests (10 skipped), five end-to-end scripts, `check.sh` on 3.11 and 3.12; migration 047 runs without 046. Not run: a fresh Docker stack and its logs. GitHub's checks on this main are green.
+
+**Note to D-629 (2026-12-30): the joining merge passed.** a26e18f49 (#265): fresh Opus and fresh Astra PASS without a finding (T-056.121, T-056.122); the orchestrator's own run on it: 4,243 backend (10 skipped), 4,282 app, typecheck and lint green; GitHub green. Batch 3 (#248, #249, #250, #265) is marked ready.
