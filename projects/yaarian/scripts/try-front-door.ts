@@ -105,9 +105,14 @@ process.on("exit", () => {
 });
 
 let ca = "";
-const logs: string[] = [];
+const logs: { read: boolean; text: string }[] = [];
 const containerId = async (): Promise<string> => (await doorSet(["ps", "-a", "-q", "door"])).out.trim();
-const keepLog = async (): Promise<void> => { logs.push((await exec("docker", ["logs", await containerId()])).out); };
+// Read means: the container was found, `docker logs` ended with 0, and the door's start line is in the text.
+const keepLog = async (): Promise<void> => {
+  const id = await containerId();
+  const { code, out } = await exec("docker", ["logs", id]);
+  logs.push({ read: id !== "" && code === 0 && out.includes("serving initial configuration"), text: out });
+};
 
 type Reply = { status: number; headers: IncomingHttpHeaders; body: string; ms: number };
 type Send = { method?: string; headers?: Record<string, string | string[]>; body?: string | Buffer; chunked?: boolean;
@@ -147,11 +152,11 @@ const secure = (protocols?: string[], ready?: () => void, name = DOMAIN): TLSSoc
   rejectUnauthorized: name === DOMAIN, ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
 
 // The same over HTTP/2.
-const send2 = (path: string): Promise<Reply> => new Promise((resolve) => {
+const send2 = (path: string, more: Record<string, string> = {}): Promise<Reply> => new Promise((resolve) => {
   const session = http2Connect(`https://${HOST}`, { createConnection: () => secure(["h2"]) });
   const done = (reply: Reply) => { session.destroy(); resolve(reply); };
   session.on("error", () => done({ status: 0, headers: {}, body: "", ms: 0 }));
-  const stream = session.request({ ":path": path });
+  const stream = session.request({ ":path": path, ...more });
   let headers: IncomingHttpHeaders = {};
   let body = "";
   stream.on("response", (got) => { headers = got; });
@@ -299,6 +304,16 @@ async function passing(): Promise<void> {
     return [seen.length === 2 && seen[0]!.socket !== seen[1]!.socket && open === 0
       && replies.every((one) => one.status === 200), `${statuses(replies)}, arrived ${seen.length} times, ${open} left open`];
   });
+  // Asked here, where the stand-in counts what reaches the server.
+  await check("port 80 redirects and passes nothing on", async () => {
+    seen.length = 0;
+    const [ours, other] = [await send("/v1/catalog?q=1", { plain: httpPort }),
+      await send("/v1/catalog", { plain: httpPort, headers: { Host: "other.test" } })];
+    await sleep(1_000);
+    return [ours.status === 308 && ours.headers.location === `https://${HOST}/v1/catalog?q=1` && empty(ours)
+      && other.status === 404 && empty(other) && seen.length === 0,
+      `${ours.status} to ${ours.headers.location}, another name ${other.status}, ${seen.length} reached the server`];
+  });
 }
 
 async function limits(): Promise<void> {
@@ -308,6 +323,13 @@ async function limits(): Promise<void> {
       await send("/v1/b", { headers: { "X-Own": "a".repeat(17_000) } })];
     return [under.status === 200 && over.status === 431 && seen.length === 1,
       `15 000 bytes ${under.status}, 17 000 bytes ${over.status}, ${seen.length} reached the server`];
+  });
+  await check("request headers over HTTP/2: less, about 12 KiB", async () => {
+    seen.length = 0;
+    const [under, over] = [await send2("/v1/c", { "x-own": "a".repeat(11_000) }),
+      await send2("/v1/d", { "x-own": "a".repeat(14_000) })];
+    return [under.status === 200 && over.status === 0 && seen.length === 1,
+      `11 000 bytes ${under.status}, 14 000 bytes ${over.status || "no answer"}, ${seen.length} reached the server`];
   });
   await check("a body over 1 MiB is stopped", async () => {
     seen.length = 0;
@@ -373,6 +395,30 @@ async function events(key: string): Promise<{ protocol: string; socket: Socket; 
   });
 }
 
+// The server's whole messages in the bytes so far. Control frames, a ping among them, are not messages.
+function messages(chunks: Buffer[]): string[] {
+  const bytes = Buffer.concat(chunks);
+  const whole: string[] = [];
+  let parts: Buffer[] = [];
+  for (let at = 0; at + 2 <= bytes.length;) {
+    const [first, short] = [bytes[at]!, bytes[at + 1]! & 0x7f];
+    const head = short === 126 ? 4 : short === 127 ? 10 : 2;
+    if (at + head > bytes.length) break;
+    const length = short === 126 ? bytes.readUInt16BE(at + 2) : short === 127 ? Number(bytes.readBigUInt64BE(at + 2)) : short;
+    const end = at + head + length;
+    if (end > bytes.length) break;
+    if ((first & 0x08) === 0) {
+      parts.push(bytes.subarray(at + head, end));
+      if (first & 0x80) {
+        whole.push(Buffer.concat(parts).toString("utf8"));
+        parts = [];
+      }
+    }
+    at = end;
+  }
+  return whole;
+}
+
 // The headers of an answer that must be the same through the door and without it.
 const same = (reply: Reply): string => JSON.stringify([reply.status, reply.body, Object.entries(reply.headers)
   .filter(([name]) => !["date", "connection", "keep-alive"].includes(name)).sort()]);
@@ -407,15 +453,26 @@ async function withServer(): Promise<void> {
     const [a, b] = pair;
     if (!a || !b) return [false, "no two accounts"];
     const channel = await events(b.key);
-    await sleep(70_000);
-    const before = channel.frames().length;
-    const asked = await json("POST", "/v1/friend-requests", a.key, { to: b.id, introPromptId: "say_salaam" });
-    await sleep(2_000);
-    const open = !channel.socket.destroyed && !channel.socket.readableEnded;
-    const after = channel.frames().length;
-    channel.socket.destroy();
-    return [channel.protocol === PROTOCOL && open && asked.status === 201 && after > before,
-      `protocol ${channel.protocol}, ${open ? "still open" : "closed"}, request ${asked.status}, ${after - before} frames after it`];
+    try {
+      await sleep(70_000);
+      const asked = await json("POST", "/v1/friend-requests", a.key, { to: b.id, introPromptId: "say_salaam" });
+      const { id } = JSON.parse(asked.body || "{}") as { id?: string };
+      const ours = (text: string): boolean => {
+        const event = JSON.parse(text) as { type?: string; request?: { id?: string } };
+        return id !== undefined && event.type === "friend.request.received" && event.request?.id === id;
+      };
+      let arrived = false;
+      for (let tries = 0; !arrived && tries < 100; tries += 1) {
+        await sleep(100);
+        arrived = messages(channel.frames()).some(ours);
+      }
+      const open = !channel.socket.destroyed && !channel.socket.readableEnded;
+      return [channel.protocol === PROTOCOL && open && asked.status === 201 && arrived,
+        `protocol ${channel.protocol}, ${open ? "still open" : "closed"}, request ${asked.status}, its event `
+        + `${arrived ? "arrived" : "did not arrive"}`];
+    } finally {
+      channel.socket.destroy();
+    }
   });
 }
 
@@ -484,12 +541,6 @@ async function outage(): Promise<void> {
 }
 
 async function machine(): Promise<void> {
-  await check("port 80 redirects and passes nothing on", async () => {
-    const [ours, other] = [await send("/v1/catalog?q=1", { plain: httpPort }),
-      await send("/v1/catalog", { plain: httpPort, headers: { Host: "other.test" } })];
-    return [ours.status === 308 && ours.headers.location === `https://${HOST}/v1/catalog?q=1` && empty(ours)
-      && other.status === 404 && empty(other), `${ours.status} to ${ours.headers.location}, another name ${other.status}`];
-  });
   await check("listens where wanted only: no other port, no UDP, no administration", async () => {
     // With the machine's network, a container's netstat lists all of the machine's sockets but names its own only.
     const { out } = await doorSet(["exec", "-T", "door", "netstat", "-lntup"]);
@@ -518,18 +569,20 @@ async function machine(): Promise<void> {
 
 async function doorLogs(): Promise<void> {
   await keepLog();
-  const text = logs.join("\n");
+  const text = logs.map((one) => one.text).join("\n");
+  // There were two doors, one in front of the stand-in and one in front of the server: both logs, or no "ok".
+  const read = logs.filter((one) => one.read).length;
   // The row about a challenge's handshake holds the word "acme" and orders nothing: every other row with it counts.
   const orders = text.split("\n")
     .filter((row) => !row.includes('"msg":"tls-alpn challenge"') && /acme|letsencrypt|zerossl/i.test(row));
   await check("the door's log was read, and it asked nobody for a certificate", async () => [
-    text.includes("serving initial configuration") && orders.length === 0,
-    `${text.split("\n").length} lines, ${orders.length} about an order`]);
+    read === 2 && orders.length === 0,
+    `${read} of 2 doors read, ${text.split("\n").length} lines, ${orders.length} about an order`]);
   marks.push(...secrets.filter((value) => value.length >= 16).map((value) => ({ kind: "real key or code", value })));
   await check("the door's log holds no address of the caller, no path, header, body or key", async () => {
     const found = findMarks(marks, [{ container: "door", text }]);
-    return [found.length === 0, found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ")
-      || `${marks.length} values searched`];
+    return [read === 2 && found.length === 0, found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ")
+      || (read === 2 ? `${marks.length} values searched` : "not every door's log was read")];
   });
 }
 

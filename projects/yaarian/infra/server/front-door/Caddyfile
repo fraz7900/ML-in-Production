@@ -34,7 +34,8 @@
 	servers {
 		# No HTTP/3: nothing listens on UDP.
 		protocols h1 h2
-		# Go lets 4 KiB more through than it is told: 16 KiB in all, what the server takes.
+		# Go lets 4 KiB more through than it is told: 16 KiB in all over HTTP/1.1, what the server takes. Over HTTP/2
+		# the limit is about 12 KiB, and going over it ends the connection.
 		max_header_size 12KiB
 		timeouts {
 			read_header 10s
