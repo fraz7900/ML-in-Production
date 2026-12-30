@@ -1,0 +1,123 @@
+// T-056 A3: what `take` refuses before the database is asked, and that nothing but tests uses the store yet.
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { inspect } from "node:util";
+
+import { MAX_FILE_BYTES } from "@yaarian/shared";
+import type { Pool } from "pg";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+import { HttpError } from "../http.js";
+import { KINDS, type Kind } from "./kinds.js";
+import { createFileStore } from "./store.js";
+
+const KEY = "SECRETKEY_SECRETKEY_01";
+const kind = (name: string, maxBytes: number): Kind => ({ name, maxBytes, perDay: 10, lastTenth: false,
+  parties: async () => [], rule: async () => {}, use: async () => {} });
+// Any use of this pool would throw.
+const pool = {} as Pool;
+
+describe("T-056 A3: take", () => {
+  const store = createFileStore({ pool, kinds: [kind("small", 1_000), kind("huge", 10 ** 9)] });
+  // What `take` answers: what it gave back, or the error it threw.
+  function take(name: string, bytes: Buffer, key = KEY, from = store): unknown {
+    try {
+      return from.take(name, { target: "t", key, bytes });
+    } catch (error) {
+      return error;
+    }
+  }
+  const word = (answer: unknown) => answer instanceof HttpError ? `${answer.status} ${answer.code}`
+    : answer instanceof Error ? answer.message : "taken";
+  const sized = (name: string, size: number, key = KEY) => word(take(name, Buffer.alloc(size), key));
+
+  it("takes from one byte to the kind's largest, and never above the largest of any file", () => {
+    expect([sized("small", 1), sized("small", 1_000), sized("huge", MAX_FILE_BYTES)])
+      .toEqual(["taken", "taken", "taken"]);
+    expect([sized("small", 0), sized("small", 1_001), sized("huge", MAX_FILE_BYTES + 1)])
+      .toEqual(["400 invalid_request", "413 bad_request", "413 bad_request"]);
+  });
+
+  it("refuses an unknown kind and a key of the wrong form", () => {
+    expect(sized("photo", 1)).toBe("404 not_found");
+    for (const key of ["", KEY.slice(1), `${KEY}x`, `${KEY.slice(1)}=`]) {
+      expect(sized("small", 1, key), key).toBe("400 invalid_request");
+    }
+  });
+
+  it("is not made with a kind that is wrong, so nothing starts with one", () => {
+    const made = (...kinds: Kind[]) => word((() => {
+      try {
+        return createFileStore({ pool, kinds });
+      } catch (error) {
+        return error;
+      }
+    })());
+    for (const bad of [Number.NaN, 0, 1.5, Number.POSITIVE_INFINITY]) {
+      expect(made(kind("small", bad)), `maxBytes ${bad}`).toBe("a kind of file is wrong");
+      expect(made({ ...kind("small", 1), perDay: bad }), `perDay ${bad}`).toBe("a kind of file is wrong");
+    }
+    for (const name of ["", "x\ud800", "Small", "1a", "a-b", "a\n"]) {
+      expect(made(kind(name, 1)), JSON.stringify(name)).toBe("a kind of file is wrong");
+    }
+    expect(made(kind("small", 1), kind("small", 2))).toBe("a kind of file is wrong");
+    expect(made(kind("a_2", 1), kind("b", 10 ** 9))).toBe("taken");
+  });
+
+  const takes = (from: typeof store, name: string, size: number) => word(take(name, Buffer.alloc(size), KEY, from));
+
+  it("holds the limit it checked, also when the kind's own value changes to no number", () => {
+    let limit = 123;
+    const own = createFileStore({ pool, kinds: [{ ...kind("small", 1), get maxBytes() { return limit; } }] });
+    expect(takes(own, "small", 124)).toBe("413 bad_request");
+    limit = Number.NaN;
+    expect([takes(own, "small", 123), takes(own, "small", 124), takes(own, "small", MAX_FILE_BYTES + 1)])
+      .toEqual(["taken", "413 bad_request", "413 bad_request"]);
+  });
+
+  it("knows no kind that the caller adds to the list afterwards", () => {
+    const list = [kind("small", 5)];
+    const own = createFileStore({ pool, kinds: list });
+    list.push(kind("a\ud800", 5), kind("a\ud801", 5));
+    expect([takes(own, "a\ud800", 1), takes(own, "a\ud801", 1)]).toEqual(["404 not_found", "404 not_found"]);
+  });
+
+  it("holds the names it checked, also when a kind's own name changes", () => {
+    let name = "alpha";
+    const own = createFileStore({ pool, kinds: [{ ...kind("x", 5), get name() { return name; } }] });
+    name = "a\ud800";
+    expect([takes(own, "alpha", 1), takes(own, "a\ud800", 1)]).toEqual(["taken", "404 not_found"]);
+  });
+
+  it("knows no kind of its own", () => {
+    expect(KINDS).toEqual([]);
+    expect(word(take("small", Buffer.alloc(1), KEY, createFileStore({ pool })))).toBe("404 not_found");
+  });
+
+  it("gives back nothing that shows what it took", () => {
+    const held = take("small", Buffer.from("PRIVATE-BYTES"));
+    expect([held, Object.isFrozen(held)]).toEqual([{}, true]);
+  });
+
+  it("lets no content or key out of a refusal", () => {
+    const content = Buffer.from("PRIVATE-BYTES".repeat(100));
+    const errors = [take("small", content), take("photo", content), take("small", content, `${KEY}x`)];
+    expect(errors.map(word)).toEqual(["413 bad_request", "404 not_found", "400 invalid_request"]);
+    const seen = errors.map((error) => inspect(error, { showHidden: true, depth: 8 })).join();
+    for (const secret of ["PRIVATE", "50 52 49 56", "SECRETKEY"]) expect(seen).not.toContain(secret);
+  });
+
+  it("is imported by nothing but tests until A6", () => {
+    const src = fileURLToPath(new URL("../", import.meta.url));
+    const usesStore = (file: string) => ts.preProcessFile(readFileSync(join(src, file), "utf8"), true, true)
+      .importedFiles.some(({ fileName }) => fileName.startsWith(".")
+        && join(dirname(file), fileName).startsWith("files/"));
+    const outside = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.startsWith("files/"));
+    // The controls: the list is the server's sources, and the check does see an import of the store.
+    expect([outside.includes("app.ts"), usesStore("files/take.test.ts")]).toEqual([true, true]);
+    expect(outside.filter(usesStore)).toEqual([]);
+  });
+});
