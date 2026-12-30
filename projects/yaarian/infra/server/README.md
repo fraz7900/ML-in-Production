@@ -42,9 +42,27 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 - A `deploy` or `back` says "left stopped": `status` says what can be started. Else `deploy` a corrected version (a new file name for a changed migration), or take the way by hand above.
 - To change the server's database password, first in the database, at a prompt that shows nothing: `server exec postgres psql -U postgres -c '\password yaarian_server'`. Then `YAARIAN_DB_PASSWORD` in the file, then `server up -d --wait`.
 
+## The alarm job
+
+`bash infra/server/look.sh <settings file>` looks once, prints `ok` or `not ok` for each thing, and calls three private addresses, each only while its part is well, so a "dead man's switch" service that misses a call can write to you. The file holds lines `NAME=value`, is never run, is under 10,000 bytes, and only you may read it (`chmod 600`): the addresses `YAARIAN_LOOK_WELL_URL`, `YAARIAN_LOOK_URGENT_URL` and `YAARIAN_LOOK_ERASING_URL`, without a name or password in them. What starts it every minute (a systemd timer) comes with the rented machine.
+
+- No first call: the machine or the server is not well. No second: an urgent report waits unopened, or that could not be seen.
+- The first call can stay away for up to ten minutes after trouble that is over (Docker restarted a part, words in the log), so give the service a longer grace time than that.
+- `lock not ok`: another look is still running on this settings file or set, or the lock file `/run/lock/<project>-look.lock` cannot be opened; nothing was looked at or called.
+- No third: `erase check` did not say `result=ok`: with `ERASING=off` or `chats` a chat or a deleted account can be overdue until you switch erasing on or erase the rest by hand, with `all` something is overdue.
+- Other lines it may hold: `YAARIAN_LOOK_PORT` (the file's `PORT`, 3000), `YAARIAN_LOOK_PROJECT` (`yaarian-server`), `YAARIAN_LOOK_MIN_MEMORY_MB` (256, an estimate). Its test is `npx tsx scripts/look.test.ts`; GitHub does not run it.
+
 ## Try it
 
 With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>` starts the set beside whatever runs here, under a name and ports of its own and with its database in memory, prints one line for each thing that has to hold, and removes it again. It downloads nothing: the three images must be here. Its first lines say what to run if it is ever killed outright.
+
+## No private value in a log
+
+`npx tsx scripts/try-server-logs.ts yaarian-backend:<tag>` starts the set the same way, lets people use it with values made for that run (message, bio, handle, account ids, keys, codes, passwords, the caller's address and the headers that name a phone or an address, and more), sends wrong requests, has Postgres cancel a statement, stops Redis, stops and kills Postgres and the backend, and kills one Postgres process (Redis is only stopped, never killed). Then it stops all three and reads everything every container wrote, once, also as URL-encoded, base64, hex, a list of bytes and JSON escapes. It prints what kind of value stands where and on how many lines, never the value. The data here lie in memory, so a real crash recovery from disk is not what is seen.
+
+Not searched: a push token (the server has none), and a value cut shorter or split over two lines, which is not found (only the first 16 letters of a session key are searched by themselves).
+
+What it does not try: calls, practice, and the front door, which is not there yet.
 
 ## What holds everywhere
 
