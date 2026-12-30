@@ -131,7 +131,9 @@ describe.skipIf(skipDbTests)("T-056 A2: the ground of the file store", () => {
         await first.query(DROP_FILE);
         const { rows: [holder] } = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
         const other = await suite.pool.connect();
-        const { rows: [waiter] } = await other.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+        // Until `attemptOn` has it, a failure here has to let it go (F-T-056-330).
+        const { rows: [waiter] } = await other.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")
+          .catch((error: unknown) => { other.release(); throw error; });
         const second = attemptOn(other, [DROP_BYTES, bytesOf("f", "626262")]);
         // The second has really met the first: that very connection waits for it (F-T-056-173, 264).
         await expect.poll(async () => (await suite.pool.query<{ waits: boolean }>(

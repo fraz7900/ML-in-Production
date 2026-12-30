@@ -5,24 +5,30 @@ import { fileURLToPath } from "node:url";
 
 import { ChatMessage, newOpaqueId, ProfileCard } from "@yaarian/shared";
 import type { PoolConfig } from "pg";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
-const routes: string[] = [];
-const takingBody: { method: "POST" | "PUT" | "PATCH" | "DELETE"; url: string }[] = [];
+// Every method for which Fastify reads a body.
+const BODY_METHODS = ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "QUERY"] as const;
+const PICTURE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/octet-stream",
+  "multipart/form-data"];
+const CONSENT_V3 = "/v3/friendships/:id/call-consent";
+// The routes of each app, in the order in which the apps are made.
+type Seen = { routes: string[]; takingBody: { method: typeof BODY_METHODS[number]; url: string }[] };
+const built: Seen[] = [];
 vi.mock("fastify", async (original) => {
   const real = await original<typeof import("fastify")>();
   return { ...real, default: (options: object) => {
     const app = real.default(options);
+    const { routes, takingBody }: Seen = built[built.push({ routes: [], takingBody: [] }) - 1]!;
     app.addHook("onRoute", (route) => {
       routes.push(route.url);
       for (const method of [route.method].flat()) {
-        if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-          takingBody.push({ method: method as "POST" | "PUT" | "PATCH" | "DELETE", url: route.url });
-        }
+        const taking = BODY_METHODS.find((known) => known === method);
+        if (taking) takingBody.push({ method: taking, url: route.url });
       }
     });
     return app;
@@ -45,30 +51,63 @@ vi.mock("pg", async (original) => {
 describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
+  let usual: Seen;
   beforeAll(async () => {
     suite = await isolatedDatabase();
     opened.length = 0;
     // Without a pool of the suite's, so that the app opens its own connections under their names.
-    app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix });
+    // Consent V3 off is written out: a setting on the computer must not change what the usual app is.
+    app = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: false }, redisPrefix: suite.redisPrefix });
+    usual = built.at(-1)!;
     await app.ready();
   }, 40_000);
   afterAll(async () => { await app?.close(); await suite?.close(); }, 20_000);
 
-  it("has no route for a file and takes no picture", async () => {
+  async function takesNoPicture(judged: ReturnType<typeof buildApp>, { routes, takingBody }: Seen) {
     expect(routes).toContain("/v1/profiles/:accountId");
     // "profiles" holds the letters of "files", so whole parts of the path are asked for.
     expect(routes.filter((url) => /\/files?(\/|$)|upload/i.test(url))).toEqual([]);
-    const sent = await app.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
+    const sent = await judged.inject({ method: "POST", url: "/v1/accounts", headers: { "content-type": "image/jpeg" },
       payload: Buffer.from([0xff, 0xd8, 0xff]) });
     expect(sent.statusCode).toBe(415);
     // No route takes a picture, whatever it is called.
     expect(takingBody.length).toBeGreaterThan(10);
     for (const { method, url } of takingBody) {
-      const answer = await app.inject({ method, url: url.replaceAll(/:[A-Za-z]+/g, "x"),
-        headers: { "content-type": "image/jpeg" }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
-      expect(answer.statusCode, `${method} ${url}`).toBe(415);
+      // The types of one route at once: the consent routes hold every answer for 2 s.
+      const answers = await Promise.allSettled(PICTURE_TYPES.map(async (type) => {
+        const answer = await judged.inject({ method: method as "POST", url: url.replaceAll(/:[A-Za-z]+/g, "x"),
+          headers: { "content-type": type }, payload: Buffer.from([0xff, 0xd8, 0xff]) });
+        return { type, status: answer.statusCode };
+      }));
+      // Judged when all are in, so that no request runs on after a failure.
+      for (const answer of answers) {
+        if (answer.status === "rejected") throw answer.reason;
+        expect(answer.value.status, `${method} ${url} ${answer.value.type}`).toBe(415);
+      }
     }
-  });
+  }
+
+  it("has no route for a file and takes no picture", async () => {
+    // The usual app, with consent V3 off (F-T-056-551), and one with the routes that are mounted only with it on.
+    expect(usual.routes).not.toContain(CONSENT_V3);
+    await takesNoPicture(app, usual);
+    const pools = opened.length;
+    // Its pools are not the usual app's, which the test of the pools reads. Also when a request here never ends.
+    onTestFinished(() => { opened.length = pools; });
+    let other: ReturnType<typeof buildApp> | undefined;
+    try {
+      other = buildApp({ config: { ...suite.config, CONSENT_V3_ENABLED: true }, redisPrefix: suite.redisPrefix });
+      const itsOwn = built.at(-1)!;
+      await other.ready();
+      expect(itsOwn.routes).toContain(CONSENT_V3);
+      await takesNoPicture(other, itsOwn);
+    } catch (error) {
+      // The first failure is the one that is shown.
+      await other?.close().catch(() => {});
+      throw error;
+    }
+    await other.close();
+  }, 60_000);
 
   it("does not start with files on", () => {
     const on = { DEPLOY_ENV: "test", FILES: "on", FILES_MAX_TOTAL_MB: "1", FILES_MAX_EVIDENCE_MB: "1" };
@@ -98,8 +137,11 @@ describe.skipIf(skipDbTests)("T-056: the file store is off (requires compose)", 
     expect(Object.keys(ProfileCard.shape).sort()).toEqual(["accountId", "bio", "handle", "interests", "languages"]);
     expect(Object.keys(ChatMessage.shape).sort()).toEqual(["friendshipId", "from", "id", "sentAt", "text"]);
     for (const field of ["photo", "picture"]) {
-      expect(ProfileCard.safeParse({ ...card, [field]: "x" }).success).toBe(false);
-      expect(ChatMessage.safeParse({ ...message, [field]: "x" }).success).toBe(false);
+      // A text, and a reference as an object, which a catch-all for objects would let in (F-T-056-263).
+      for (const value of ["x", { id: "x" }]) {
+        expect(ProfileCard.safeParse({ ...card, [field]: value }).success).toBe(false);
+        expect(ChatMessage.safeParse({ ...message, [field]: value }).success).toBe(false);
+      }
     }
   });
 
