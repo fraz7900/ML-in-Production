@@ -8335,3 +8335,6 @@ At 16:20 the computer ran out of memory and the kernel stopped the Paseo service
 - In both cases no wrong report was seen: a server that is not well is still reported.
 - Options: a) (recommended) accept both as known small limits: they become MINOR in the backlog, no more repair now. This is not a PASS: when the slice is joined with main, two fresh reviews of the joined version must still both pass, and all checks must be green. b) one more very small repair of only these two points, then two fresh reviews.
 - Answer: open.
+
+### Note, 2026-12-30 16:26: cause of the restart at 16:20 found
+The operator session says that the large python3 process was a one-off check of its own, not an agent's; it reads such files line by line from now on. Question 98 (D-635) and the other open questions are with the user.
