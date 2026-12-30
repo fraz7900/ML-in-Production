@@ -1,0 +1,121 @@
+// Append to the unmodified table helpers using review.py.
+const show = (at:ReturnType<typeof world>, result:unknown) => console.log(at.tagsNow(), result);
+it("1060 control",async()=>{
+  const at=world({...B_AFTER_A,fault:{step:"up",how:"cut",skip:1}});
+  at.change({images:{...at.state().images,[id("d")]:{...IMAGES.d,migrations:PLUS("-- back: yes")}}});
+  await at.run("deploy","d");
+  at.clearFault();
+  show(at,await at.run("deploy","d"));
+  assert.equal(at.tagsNow(),"b b a - -");
+});
+for (const setup of [{configured:"yaarian-backend:b"},{unhealthy:"redis"}]) {
+  it("1150 status respects back preconditions "+JSON.stringify(setup),async()=>{
+    const at=world({...B_AFTER_A,...setup});
+    const seen=await at.run("status");
+    const back=await at.run("back");
+    show(at,{seen,back});
+    assert.equal(back.code,1);
+    assert.doesNotMatch(seen.out,/back would start: a/);
+  });
+}
+for(const step of ["run","image-inspect","psql"]){
+  it("1151 status unknown "+step,async()=>{
+    const at=world({...B_AFTER_A,fault:{step,how:"fail"}});
+    const seen=await at.run("status");
+    show(at,seen);
+    assert.equal(seen.code,1);
+    assert.match(seen.out,/not known/);
+  });
+}
+it("1152 adopt a ready C once during retry deploy C",async()=>{
+  const at=world({...B_AFTER_A,live:"c",pending:"c",fault:{step:"readyz",how:"fail",skip:1}});
+  const result=await at.run("deploy","c");
+  show(at,result);
+  assert.equal(at.state().log.includes("stop"),false);
+});
+it("1152 status must not contradict its own readiness",async()=>{
+  const at=world({...B_AFTER_A,live:"c",fault:{step:"readyz",how:"fail",skip:1}});
+  const result=await at.run("status");
+  show(at,result);
+  assert.doesNotMatch(result.out,/ready yes[\s\S]*chosen version failed/);
+});
+it("1153 interrupted back after a deploy that applied yes but was never ready",async()=>{
+  const at=world({...B_AFTER_A,fault:{step:"up",how:"cut"}});
+  at.change({images:{...at.state().images,[id("d")]:{...IMAGES.d,migrations:PLUS("-- back: yes")}}});
+  show(at,await at.run("deploy","d"));
+  assert.ok(at.state().db.includes("048_new.sql"));
+  at.change({fault:{step:"tag:live",how:"cut"}});
+  show(at,await at.run("back"));
+  assert.equal(at.tagsNow(),"b b a - b");
+  at.clearFault();
+  show(at,await at.run("status"));
+  const retry=await at.run("back");
+  show(at,retry);
+  assert.equal(retry.code,0);
+  assert.equal(at.container().image,id("b"));
+});
+it("1154 refusal after settlement tells what changed",async()=>{
+  const at=world({...B_AFTER_A,live:"n",pending:"n",db:PLUS("")});
+  const before=at.tagsNow();
+  const result=await at.run("back");
+  show(at,{before,result});
+  assert.match(result.out,/back_refused/);
+  if(before!==at.tagsNow()) assert.doesNotMatch(result.out,/Nothing was changed/);
+});
+it("1155 both marks are kept evidence even when deploy wins",async()=>{
+  const at=world({...B_AFTER_A,live:"y",ready:"a",down:true,pending:"y","pending-back":"n",db:PLUS("")});
+  const result=await at.run("back");
+  show(at,result);
+  assert.match(result.out,/back_refused/);
+});
+it("1156 a failed lookup is not absence",async()=>{
+  const at=world({...B_AFTER_A,live:"n",ready:"n",db:PLUS("")});
+  // A host awk error only while looking up the installed file in N.
+  writeFileSync(join(at.dir,"awk"),'#!/bin/bash\nrows=$(cat)\nif [[ $2 == n=048_new.sql && $rows == *"back: no"* ]]; then exit 2; fi\nexec /usr/bin/awk "$@" <<<"$rows"\n',{mode:0o755});
+  const result=await at.run("deploy","y");
+  show(at,result);
+  assert.equal(result.code,1);
+  assert.ok(!at.state().log.includes("stop"));
+});
+it("1157 a ready response arriving after the overall wait cannot win",async()=>{
+  const at=world(B_AFTER_A);
+  const script=join(at.dir,"yaarian.sh");
+  writeFileSync(script,readFileSync(script,"utf8").replace("ready_seconds=60","ready_seconds=1"));
+  const docker=join(at.dir,"docker");
+  writeFileSync(docker,readFileSync(docker,"utf8").replace("const c = s.container;",'const c = s.container; if(step==="readyz" && c.image==="sha256:c") Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1250);'));
+  const result=await at.run("deploy","c");
+  show(at,result);
+  assert.equal(result.code,1);
+});
+it("1158 a cut during settlement followed by a health loss still preserves a way back",async()=>{
+  const at=world({...B_AFTER_A,fault:{step:"tag:previous",how:"cut"}});
+  show(at,await at.run("deploy","c"));
+  assert.equal(at.tagsNow(),"c b b c -");
+  at.change({fault:undefined,container:{...at.container(),state:"exited",health:"unhealthy"}});
+  show(at,await at.run("back"));
+  assert.equal(at.container().image,id("b"));
+  const seen=await at.run("status");
+  show(at,seen);
+  assert.notEqual(at.state().tags["yaarian-server:previous"],id("b"));
+});
+it("1159 a change of health must not drop the pending back",async()=>{
+  const at=world({...B_AFTER_A,fault:{step:"up",how:"cut"}});
+  show(at,await at.run("deploy","c"));
+  at.change({fault:{step:"tag:pending-deploy",how:"cut"},container:{...at.container(),health:"starting"}});
+  show(at,await at.run("deploy","b"));
+  assert.equal(at.tagsNow(),"c b a b -");
+  at.change({fault:{step:"rmi:pending-deploy",how:"cut"}});
+  show(at,await at.run("back"));
+  assert.equal(at.tagsNow(),"c b a - a");
+  at.change({fault:undefined,container:{...at.container(),health:"healthy"}});
+  show(at,await at.run("status"));
+  show(at,await at.run("back"));
+  assert.equal(at.container().image,id("a"));
+});
+it("1162 a failed image scan gives no safe list for manual steps",async()=>{
+  const at=world({...B_AFTER_A,fault:{step:"run",how:"fail"}});
+  const result=await at.run("back");
+  show(at,result);
+  assert.match(result.out,/image_not_read/);
+  assert.doesNotMatch(result.out,/how to do it by hand/);
+});
