@@ -1,0 +1,30 @@
+{
+  "summary": "PASS at bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b. The four-user built-server rehearsal passed on both fresh databases. With 4,764 unknown sign-ins over 30 seconds, all 90 chats and reads succeeded. Each socket correctly received 30 own and 30 incoming messages with 60 distinct matching IDs. The earlier expectation of 30 total was a harness error. Three in-flight successes survived SIGTERM exactly once in both runs. Erasure, retained evidence, both block rows, linked re-registration, staff decisions, disabled calls, file switch and server logs checked. Both block queries were awaited on fresh reruns. Two pre-existing README MINORs. See data/dress2/REPLAY.md for limits and commands.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-801",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 194,
+      "title": "Existing environment settings take precedence over the outside-test file",
+      "evidence": "[ordinary mistake] Step 2 says to load the same file into every process but omits the need for a clean environment. On Node 24.21.0 with INVITATION_REQUIRED=false and ERASING=off already set, the built readConfig returned staging, false, off despite true and chats in the sample file. The workspace README also exports DATABASE_URL and REDIS_URL for local development. Two terminals could silently target different services. This is an operator warning for a conflicting environment. The clean launch worked. Add a precedence warning and show a clean environment for all three commands.",
+      "test": "data/dress2/settings.sh (run with bash from the root after setup and build, intentionally fails the sample expectation without opening a connection)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-802",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 193,
+      "title": "Step 1 requires client tools and an administrator connection even when PostgreSQL is already running",
+      "evidence": "[ordinary mistake] On the rehearsal host PostgreSQL was reachable but neither createuser nor createdb was installed. The example also assumes libpq defaults reach the intended cluster. A reader with only this section cannot use it verbatim on this TCP-only setup. List the PostgreSQL client tools, admin connection defaults or host/port/user flags, and Node 24 (projects/yaarian/package.json requires >=24 <25) with npm before step 1. Equivalent CREATE ROLE and CREATE DATABASE statements through the locked pg driver worked.",
+      "test": "data/dress2/settings.sh first four commands and data/dress2/db.cjs setup, as described in data/dress2/REPLAY.md",
+      "decision": null
+    }
+  ]
+}

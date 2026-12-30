@@ -8177,3 +8177,9 @@ Full run on main joined with bbf8e1e2e (tree b9f13377c0cdf68662efb96b1376c2dc406
 
 ### Note 08:48, 2026-12-30: #274 merged (T-052 small-gaps)
 Main is 085d363a5a3d370db61b115254d86c8c6762c21b, tree b9f13377c0cdf68662efb96b1376c2dc40693185, exactly the tree of the orchestrator's full run. Closed: F-T-052-2180, 2181, 2210, 2215, 2220, 2225, 2300, 2315, 2316. Open in the backlog: 2317. The server set (agent/T-051-server-set, b9403be21) is built; the builder now plants faults in it, one at a time.
+
+### Note 09:01, 2026-12-30: second dress rehearsal PASS (T-051, D-630)
+Codex agent 1ef8ead2 at bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b (the product code of main 085d363a5): four people, the built server, both erasing modes on fresh databases. 90 chat messages and 90 reads went through beside 4,764 strange sign-ins in 30 seconds; three writes in flight survived a restart exactly once; every server line was looked at and none holds personal data. Two MINOR, pre-existing, in the backend README's part for the first outside test: F-T-051-801 (settings already in the terminal win over the file: say so, show a clean start) and F-T-051-802 (step 1 needs the database's client tools and says nothing about it). Both go to the runbook slice (H14). Not tried: real phones, a hosted machine, a whole week. Evidence: ship/reports/review-artifacts/T-051/dress2 (without the settings files and the raw server log).
+
+### Note 09:01, 2026-12-30: server set, round 1 of the reviews (T-051 H3a)
+Head 9d08c19e40483855f82749f3a980d93753381d9f, base dc5dab5b1289547c130408b34ffd060fa14b3c1a, 582 added lines, 389 of them the try-out script. The builder's planted faults were all caught. Reviewers: Opus a85dcdfc (ids 831 to 845) and Astra c385952f (846 to 860). GitHub's checks on main 085d363a5 are green.

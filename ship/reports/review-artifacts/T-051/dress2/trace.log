@@ -1,0 +1,1257 @@
+start chats FILES unset pid 3136103
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:31:36.453Z line=2026-12-28T13:31:36.033Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+unknown sign-ins {"401 unauthorized":4757} peak/s 162 last ms 29995 chat fulfilled
+wave WS A 60
+ws close B 1005
+ws close D 1005
+ws close C 1005
+ws close A 1005
+stop 3136103 0 
+server lines 5000 sensitive false
+failed AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+60 !== 30
+
+    at run (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:191:34)
+start preview FILES off pid 3142222
+readyz 200
+check exit 0 clock=2026-12-30T13:33:26.134Z line=2026-12-28T13:33:25.853Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:33:25.853Z counted_to=2026-12-28T13:33:26.388Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+stop 3142222 0 
+start all FILES off pid 3142671
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:33:27.153Z line=2026-12-28T13:33:25.853Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+B POST friendships/fshp_ID/messages 201 
+C POST friendships/fshp_ID/messages 201 
+B POST reports 204 
+terminal 1 1 e empty b b exit 0 codes 0
+D GET me/profile 200 
+terminal 1 1 s 2 suspend b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff suspend {"status":"suspended","until":null,"reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 x 2 ban b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff ban {"status":"banned","reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 c 4 Pinewood decision. close b b exit 0 codes 0
+B POST reports 204 
+C POST reports 204 
+A POST blocks 204 
+D GET profiles/acct_ID 404 not_found
+A GET profiles/acct_ID 404 not_found
+D POST friend-requests 404 not_found
+C GET friendships/fshp_ID/messages 200 
+writes blocked by this transaction at SIGTERM [{"pid":578168,"rel":"account_erasures"},{"pid":578173,"rel":"messages"},{"pid":578174,"rel":"friend_requests"}]
+ws close D 1005
+ws close B 1005
+ws close C 1005
+ws close A 1005
+B POST friend-requests 201 
+A DELETE account 200 
+C POST friendships/fshp_ID/messages 201 
+in flight ok / ok / ok
+stop 3142671 0 
+start all FILES off pid 3143161
+readyz 200
+B GET me/profile 200 
+ws open B
+C GET me/profile 200 
+ws open C
+D GET me/profile 200 
+ws open D
+A GET me/profile 401 unauthorized
+A DELETE account 200 
+B GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+recovered once message/request/deletion 1 1 1
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased true true true false
+- POST accounts 403 invitation_required
+terminal 4 FernTrailA code  exit 0 codes 1
+- POST accounts 201 
+R PUT me/profile 200 
+D GET profiles/acct_ID 404 not_found
+R GET friendships 200 
+before: other accounts/sessions/requests/friendships/messages, reports/blocks/log [4,4,2,1,2,3,2,33]
+initial A {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:33:37.692Z line=2026-12-28T13:33:25.853Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-29 accounts=1
+result=ok 
+shifted closure, receipt and requests by 678 hours
+check exit 1 clock=2026-12-30T13:33:37.914Z line=2026-12-28T13:33:25.853Z would_move_hours=0.0 due=2 late=2 old_hashes=1 waiting_for_clock=false oldest_hours=678.0
+erasing=all
+kind=requests due=3 late=3 oldest_hours=342.0
+kind=consents due=2 late=2 oldest_hours=678.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=1 oldest_hours=678.0
+kind=friendships due=0
+kind=accounts due=1 late=0 oldest_hours=678.0
+account_day=2027-01-01 accounts=1
+result=late 
+dry-run exit 0 due_chats=2 due_messages=13
+line=2026-12-28T13:33:25.853Z counted_to=2026-12-28T13:33:38.135Z waiting_for_clock=false
+erasing=all
+kind=requests rows=3
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=1
+kind=friendships rows=0 after_the_others=2
+kind=finished accounts=0 after_the_others=1 
+after 1 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 16 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 31 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 46 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after loop {"messages":0,"pairs":0,"uncleared":0,"requests":0,"consents":0,"hash":false,"profile":true,"complete":true}
+check exit 0 clock=2026-12-30T13:34:36.796Z line=2026-12-28T13:34:35.875Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:34:35.875Z counted_to=2026-12-28T13:34:37.081Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+ws close D 1005
+ws close C 1005
+ws close B 1005
+stop 3143161 0 
+server lines 106 sensitive false
+failed AssertionError [ERR_ASSERTION]: snapshot 0
+    at run (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:321:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+start chats FILES unset pid 3167226
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:39:19.404Z line=2026-12-28T13:39:19.082Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+unknown sign-ins {"401 unauthorized":4764} peak/s 163 last ms 29998 chat fulfilled
+wave WS A sent 30 received 30 distinct 60
+wave WS B sent 30 received 30 distinct 60
+wave WS C sent 30 received 30 distinct 60
+B POST reports 204 
+terminal 1 1 e empty b b exit 0 codes 0
+D GET me/profile 200 
+terminal 1 1 s 2 suspend b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff suspend {"status":"suspended","until":null,"reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 x 2 ban b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff ban {"status":"banned","reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 c 4 Pinewood decision. close b b exit 0 codes 0
+B POST reports 204 
+C POST reports 204 
+A POST blocks 204 
+D GET profiles/acct_ID 404 not_found
+A GET profiles/acct_ID 404 not_found
+D POST friend-requests 404 not_found
+C GET friendships/fshp_ID/messages 200 
+writes blocked by this transaction at SIGTERM [{"pid":579277,"rel":"account_erasures"},{"pid":579281,"rel":"messages"},{"pid":579285,"rel":"friend_requests"}]
+ws close D 1005
+ws close B 1005
+ws close C 1005
+ws close A 1005
+B POST friend-requests 201 
+A DELETE account 200 
+C POST friendships/fshp_ID/messages 201 
+in flight ok / ok / ok
+stop 3167226 0 
+start chats FILES unset pid 3172654
+readyz 200
+B GET me/profile 200 
+ws open B
+C GET me/profile 200 
+ws open C
+D GET me/profile 200 
+ws open D
+A GET me/profile 401 unauthorized
+A DELETE account 200 
+B GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+recovered once message/request/deletion 1 1 1
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased true true true false
+- POST accounts 403 invitation_required
+terminal 4 FernTrailA code  exit 0 codes 1
+- POST accounts 201 
+R PUT me/profile 200 
+D GET profiles/acct_ID 404 not_found
+R GET friendships 200 
+before: other accounts/sessions/requests/friendships/messages, reports/blocks/log [4,4,2,1,31,3,null,33]
+initial A {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:40:00.528Z line=2026-12-28T13:39:19.082Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-29 accounts=1
+result=ok 
+shifted closure, receipt and requests by 50 hours
+check exit 1 clock=2026-12-30T13:40:00.893Z line=2026-12-28T13:39:19.082Z would_move_hours=0.0 due=2 late=0 old_hashes=1 waiting_for_clock=false oldest_hours=50.0
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=late 
+dry-run exit 0 due_chats=2 due_messages=72
+line=2026-12-28T13:39:19.082Z counted_to=2026-12-28T13:40:01.242Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+after 1 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 16 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 31 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 46 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after loop {"messages":0,"pairs":2,"uncleared":0,"requests":3,"consents":2,"hash":false,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:40:58.780Z line=2026-12-28T13:40:58.355Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:40:58.355Z counted_to=2026-12-28T13:40:59.142Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+survivors unchanged
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+C GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+D GET profiles/acct_ID 404 not_found
+R GET me/profile 200 
+A DELETE account 401 unauthorized
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased false true true false
+ws close B 1005
+ws close D 1005
+ws close C 1005
+stop 3172654 0 
+server lines 5057 sensitive false
+failed AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(s.includes('deleted this account')&&s.includes('Foxtail story')&&s.includes('Bluebell chess A'))
+
+    at readA (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:268:6)
+    at run (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:329:4)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+start chats FILES unset pid 3253521
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:47:59.199Z line=2026-12-28T13:47:58.927Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+unknown sign-ins {"401 unauthorized":4707} peak/s 162 last ms 30000 chat fulfilled
+wave WS A sent 30 received 30 distinct 60
+wave WS B sent 30 received 30 distinct 60
+wave WS C sent 30 received 30 distinct 60
+B POST reports 204 
+terminal 1 1 e empty b b exit 0 codes 0
+D GET me/profile 200 
+terminal 1 1 s 2 suspend b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff suspend {"status":"suspended","until":null,"reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 x 2 ban b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff ban {"status":"banned","reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 c 4 Pinewood decision. close b b exit 0 codes 0
+B POST reports 204 
+C POST reports 204 
+A POST blocks 204 
+D GET profiles/acct_ID 404 not_found
+A GET profiles/acct_ID 404 not_found
+D POST friend-requests 404 not_found
+C GET friendships/fshp_ID/messages 200 
+writes blocked by this transaction at SIGTERM [{"pid":579421,"rel":"messages"},{"pid":579422,"rel":"friend_requests"},{"pid":579423,"rel":"account_erasures"}]
+ws close D 1005
+ws close B 1005
+ws close C 1005
+ws close A 1005
+B POST friend-requests 201 
+A DELETE account 200 
+C POST friendships/fshp_ID/messages 201 
+in flight ok / ok / ok
+stop 3253521 0 
+start chats FILES unset pid 3260877
+readyz 200
+B GET me/profile 200 
+ws open B
+C GET me/profile 200 
+ws open C
+D GET me/profile 200 
+ws open D
+A GET me/profile 401 unauthorized
+A DELETE account 200 
+B GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+recovered once message/request/deletion 1 1 1
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased true true true false
+- POST accounts 403 invitation_required
+terminal 4 FernTrailA code  exit 0 codes 1
+- POST accounts 201 
+R PUT me/profile 200 
+D GET profiles/acct_ID 404 not_found
+R GET friendships 200 
+before: other accounts/sessions/requests/friendships/messages, reports/blocks/log [4,4,2,1,31,3,2,33]
+initial A {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:48:41.004Z line=2026-12-28T13:47:58.927Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-29 accounts=1
+result=ok 
+shifted closure, receipt and requests by 50 hours
+check exit 1 clock=2026-12-30T13:48:41.266Z line=2026-12-28T13:47:58.927Z would_move_hours=0.0 due=2 late=0 old_hashes=1 waiting_for_clock=false oldest_hours=50.0
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=late 
+dry-run exit 0 due_chats=2 due_messages=72
+line=2026-12-28T13:47:58.927Z counted_to=2026-12-28T13:48:41.544Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+after 1 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 16 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 31 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 46 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after loop {"messages":0,"pairs":2,"uncleared":0,"requests":3,"consents":2,"hash":false,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:49:40.116Z line=2026-12-28T13:49:38.749Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:49:38.749Z counted_to=2026-12-28T13:49:40.452Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+survivors match expected rows, both blocks present
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+C GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+D GET profiles/acct_ID 404 not_found
+R GET me/profile 200 
+A DELETE account 401 unauthorized
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased false true true false
+ws close B 1005
+ws close D 1005
+ws close C 1005
+stop 3260877 0 
+server lines 5000 sensitive false
+failed AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(s.includes('deleted this account')&&s.includes('Foxtail story')&&s.includes('Bluebell chess A'))
+
+    at readA (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:268:6)
+    at run (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/dress2/run.cjs:347:4)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+start preview FILES off pid 3301646
+readyz 200
+check exit 0 clock=2026-12-30T13:56:32.466Z line=2026-12-28T13:56:32.210Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:56:32.210Z counted_to=2026-12-28T13:56:32.674Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+stop 3301646 0 
+start all FILES off pid 3301829
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:56:33.785Z line=2026-12-28T13:56:32.210Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 400 invalid_request
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+B POST friendships/fshp_ID/messages 201 
+C POST friendships/fshp_ID/messages 201 
+B POST reports 204 
+terminal 1 1 e empty b b exit 0 codes 0
+D GET me/profile 200 
+terminal 1 1 s 2 suspend b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff suspend {"status":"suspended","until":null,"reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 x 2 ban b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff ban {"status":"banned","reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 c 4 Pinewood decision. close b b exit 0 codes 0
+B POST reports 204 
+C POST reports 204 
+A POST blocks 204 
+D GET profiles/acct_ID 404 not_found
+A GET profiles/acct_ID 404 not_found
+D POST friend-requests 404 not_found
+C GET friendships/fshp_ID/messages 200 
+writes blocked by this transaction at SIGTERM [{"pid":579557,"rel":"account_erasures"},{"pid":579561,"rel":"messages"},{"pid":579562,"rel":"friend_requests"}]
+ws close A 1005
+ws close D 1005
+ws close B 1005
+ws close C 1005
+B POST friend-requests 201 
+A DELETE account 200 
+C POST friendships/fshp_ID/messages 201 
+in flight ok / ok / ok
+stop 3301829 0 
+start all FILES off pid 3302737
+readyz 200
+B GET me/profile 200 
+ws open B
+C GET me/profile 200 
+ws open C
+D GET me/profile 200 
+ws open D
+A GET me/profile 401 unauthorized
+A DELETE account 200 
+B GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+recovered once message/request/deletion 1 1 1
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased, linked true true true false false
+- POST accounts 403 invitation_required
+terminal 4 FernTrailA code  exit 0 codes 1
+- POST accounts 201 
+R PUT me/profile 200 
+D GET profiles/acct_ID 404 not_found
+R GET friendships 200 
+before: other accounts/sessions/requests/friendships/messages, reports/blocks/log [4,4,2,1,2,3,2,33]
+initial A {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:56:45.620Z line=2026-12-28T13:56:32.210Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-29 accounts=1
+result=ok 
+shifted closure, receipt and requests by 678 hours
+check exit 1 clock=2026-12-30T13:56:45.879Z line=2026-12-28T13:56:32.210Z would_move_hours=0.0 due=2 late=2 old_hashes=1 waiting_for_clock=false oldest_hours=678.0
+erasing=all
+kind=requests due=3 late=3 oldest_hours=342.0
+kind=consents due=2 late=2 oldest_hours=678.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=1 oldest_hours=678.0
+kind=friendships due=0
+kind=accounts due=1 late=0 oldest_hours=678.0
+account_day=2027-01-01 accounts=1
+result=late 
+dry-run exit 0 due_chats=2 due_messages=13
+line=2026-12-28T13:56:32.210Z counted_to=2026-12-28T13:56:46.088Z waiting_for_clock=false
+erasing=all
+kind=requests rows=3
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=1
+kind=friendships rows=0 after_the_others=2
+kind=finished accounts=0 after_the_others=1 
+after 1 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 16 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 31 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 46 seconds {"messages":13,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after loop {"messages":0,"pairs":0,"uncleared":0,"requests":0,"consents":0,"hash":false,"profile":true,"complete":true}
+check exit 0 clock=2026-12-30T13:57:44.487Z line=2026-12-28T13:57:43.322Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:57:43.322Z counted_to=2026-12-28T13:57:44.689Z waiting_for_clock=false
+erasing=all
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+delta 0 1 used
+surviving request participant use no reached
+delta 0 2 used
+surviving request participant use no reached
+delta 0 3 used
+surviving request participant use no reached
+survivors match expected rows, both blocks present
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+C GET profiles/acct_ID 404 not_found
+C GET friendships/fshp_ID/messages 404 not_found
+C GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+D GET profiles/acct_ID 404 not_found
+R GET me/profile 200 
+A DELETE account 401 unauthorized
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased, linked false true true true true
+B POST friendships/fshp_ID/messages 201 
+ws close D 1005
+ws close C 1005
+ws close B 1005
+stop 3302737 0 
+scenario complete all
+server lines 121 sensitive false
+start chats FILES unset pid 3304686
+readyz 200
+migrations 46
+check exit 0 clock=2026-12-30T13:57:46.894Z line=2026-12-28T13:57:46.554Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok 
+terminal 3 no new  3 no new  3 no new  3 no new  exit 0 codes 4
+- POST accounts 403 invitation_required
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 403 invitation_required
+- POST accounts 201 
+- POST accounts 201 
+- POST accounts 201 
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 400 invalid_request
+A PUT me/profile 200 
+ws open A
+B PUT me/profile 200 
+ws open B
+C PUT me/profile 200 
+ws open C
+D PUT me/profile 200 
+ws open D
+- POST accounts 409 conflict
+A GET discovery?languages=en 200 
+B GET profiles/acct_ID 200 
+B GET files 404 not_found
+B POST files 404 not_found
+B GET files/probe 404 not_found
+B POST files/probe 404 not_found
+B GET files/probe/content 404 not_found
+B POST files/probe/content 404 not_found
+A POST friend-requests 400 invalid_request
+A POST friend-requests 201 
+B POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+B POST friend-requests 201 
+C POST friend-requests/freq_ID/actions 200 
+A POST friend-requests 201 
+D POST friend-requests/freq_ID/actions 200 
+A POST friendships/fshp_ID/messages 201 
+ws close B 1005
+A POST friendships/fshp_ID/messages 201 
+ws open B
+B GET friendships/fshp_ID/messages 200 
+A PUT friendships/fshp_ID/call-consent 200 
+preference A {"friendshipId":"pair","mine":true,"mutual":false,"warmedUp":true}
+B PUT friendships/fshp_ID/call-consent 200 
+preference B {"friendshipId":"pair","mine":true,"mutual":true,"warmedUp":true}
+A GET me/call-settings 200 
+settings {"receiveCalls":true,"quietHours":null,"revision":1}
+A POST calls 409 conflict
+A GET calls/call_ID 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/actions 404 not_found
+A POST calls/call_ID/token 404 not_found
+A GET me/practice 200 
+A PUT me/practice 200 
+practice {"state":"practice_off","requestsOn":true}
+practice {"state":"practice_off","requestsOn":true}
+A POST talk-requests 409 practice_off
+A GET talk-requests 200 
+talk list {"items":[]}
+A GET talk-requests/treq_ID 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+A POST talk-requests/treq_ID/actions 404 not_found
+unknown sign-ins {"401 unauthorized":4764} peak/s 163 last ms 29997 chat fulfilled
+wave WS A sent 30 received 30 distinct 60
+wave WS B sent 30 received 30 distinct 60
+wave WS C sent 30 received 30 distinct 60
+B POST reports 204 
+terminal 1 1 e empty b b exit 0 codes 0
+D GET me/profile 200 
+terminal 1 1 s 2 suspend b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff suspend {"status":"suspended","until":null,"reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 x 2 ban b b exit 0 codes 0
+ws close D 1008
+D GET account/status 200 
+staff ban {"status":"banned","reason":"harassment"} socket 3
+D GET me/profile 403 suspended
+B GET profiles/acct_ID 404 not_found
+terminal 2 1 lift b exit 0 codes 0
+D GET account/status 200 
+ws open D
+terminal 1 1 c 4 Pinewood decision. close b b exit 0 codes 0
+B POST reports 204 
+C POST reports 204 
+A POST blocks 204 
+D GET profiles/acct_ID 404 not_found
+A GET profiles/acct_ID 404 not_found
+D POST friend-requests 404 not_found
+C GET friendships/fshp_ID/messages 200 
+writes blocked by this transaction at SIGTERM [{"pid":579617,"rel":"friend_requests"},{"pid":579618,"rel":"messages"},{"pid":579621,"rel":"account_erasures"}]
+ws close D 1005
+ws close B 1005
+ws close C 1005
+ws close A 1005
+B POST friend-requests 201 
+A DELETE account 200 
+C POST friendships/fshp_ID/messages 201 
+in flight ok / ok / ok
+stop 3304686 0 
+start chats FILES unset pid 3310867
+readyz 200
+B GET me/profile 200 
+ws open B
+C GET me/profile 200 
+ws open C
+D GET me/profile 200 
+ws open D
+A GET me/profile 401 unauthorized
+A DELETE account 200 
+B GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+recovered once message/request/deletion 1 1 1
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased, linked true true true false false
+- POST accounts 403 invitation_required
+terminal 4 FernTrailA code  exit 0 codes 1
+- POST accounts 201 
+R PUT me/profile 200 
+D GET profiles/acct_ID 404 not_found
+R GET friendships 200 
+before: other accounts/sessions/requests/friendships/messages, reports/blocks/log [4,4,2,1,31,3,2,33]
+initial A {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:58:29.151Z line=2026-12-28T13:57:46.554Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-29 accounts=1
+result=ok 
+shifted closure, receipt and requests by 50 hours
+check exit 1 clock=2026-12-30T13:58:29.520Z line=2026-12-28T13:57:46.554Z would_move_hours=0.0 due=2 late=0 old_hashes=1 waiting_for_clock=false oldest_hours=50.0
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=late 
+dry-run exit 0 due_chats=2 due_messages=72
+line=2026-12-28T13:57:46.554Z counted_to=2026-12-28T13:58:29.883Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+after 1 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 16 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 31 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after 46 seconds {"messages":72,"pairs":2,"uncleared":2,"requests":3,"consents":2,"hash":true,"profile":false,"complete":false}
+after loop {"messages":0,"pairs":2,"uncleared":0,"requests":3,"consents":2,"hash":false,"profile":false,"complete":false}
+check exit 0 clock=2026-12-30T13:59:27.345Z line=2026-12-28T13:59:26.793Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=chats
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=2 late=0 oldest_hours=50.0
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+account_day=2027-01-27 accounts=1
+result=ok 
+dry-run exit 0 due_chats=0 due_messages=0
+line=2026-12-28T13:59:26.793Z counted_to=2026-12-28T13:59:27.567Z waiting_for_clock=false
+erasing=chats
+kind=requests rows=0
+kind=consents pairs=2 rows=8
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0 
+survivors match expected rows, both blocks present
+B GET profiles/acct_ID 404 not_found
+B GET discovery?languages=en 200 
+B GET friendships 200 
+B GET friendships/fshp_ID/messages 404 not_found
+B POST friendships/fshp_ID/messages 404 not_found
+B GET friendships/fshp_ID/call-consent 404 not_found
+C GET profiles/acct_ID 404 not_found
+C GET friendships/fshp_ID/messages 404 not_found
+C GET friendships/fshp_ID/messages 200 
+D GET friend-requests 200 
+D GET profiles/acct_ID 404 not_found
+R GET me/profile 200 
+A DELETE account 401 unauthorized
+terminal 1 1 b 2 b b exit 0 codes 0
+staff saw deletion, message, bio, profile erased, linked false true true false true
+B POST friendships/fshp_ID/messages 201 
+ws close B 1005
+ws close D 1005
+ws close C 1005
+stop 3310867 0 
+FILES on 1 files_limit_setting_required
+FILES on 1 files_not_built
+scenario complete chats
+server lines 5063 sensitive false
