@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-056",
+  "verdict": "PASS",
+  "reviewed_head": "6ed530664a5bef8daef599872d5d82d5bbff108a",
+  "base": "0fbbc538ace0f8721cf27b990d222759bb4b16e6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3fcc8676-9669-4935-92eb-0e36670c128f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T05:54:16.055477+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-056-880",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/a7dFixes.test.ts",
+      "line": 252,
+      "title": "A feature-specific upload can leave the file-route exception in place",
+      "evidence": "Evidence kept locally with the design of T-056.",
+      "test": "kept locally",
+      "decision": "Non-gating hardening. Also flag UPLOAD_KEY_HEADER and yaarian-upload-key, or retire the exception when the first production file kind is registered. Cover resolved URLs when a file client lands."
+    }
+  ]
+}
