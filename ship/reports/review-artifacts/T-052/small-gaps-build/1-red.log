@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-cases.test.ts (12 tests | 1 failed | 10 skipped) 1544ms
+   ❯ T-052 S7: fixed stories beside the model run (12)
+     × keeps a connection busy until its last call ends: first ends while the second waits 1049ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: first ends while the second waits
+AssertionError: a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/safety/erase/s7-cases.test.ts:205:50
+    203|       }
+    204|       const three = call();
+    205|       expect(alarms, "a third overlapping call").toHaveLength(2);
+       |                                                  ^
+    206|       alarms.forEach((heard) => heard());
+    207|       await sent();
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 10 skipped (12)
+   Start at  07:39:12
+   Duration  2.90s (tests 56%, transform 24%, import 20%)
+

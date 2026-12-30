@@ -1,0 +1,57 @@
+diff --git a/projects/yaarian/services/backend/src/config.ts b/projects/yaarian/services/backend/src/config.ts
+index dad750ffe..5f8f289df 100644
+--- a/projects/yaarian/services/backend/src/config.ts
++++ b/projects/yaarian/services/backend/src/config.ts
+@@ -158,7 +158,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
+   // Unsaid, erasing stays off.
+   const erasing = values.ERASING;
+   // A missing limit is said first; with both there, the store itself is still missing.
+-  if (values.FILES === "on") {
++  if (values.FILES === "on" && erasing !== "all") {
+     const code = values.FILES_MAX_TOTAL_MB === undefined || values.FILES_MAX_EVIDENCE_MB === undefined
+       ? "files_limit_setting_required" : "files_not_built";
+     throw Object.assign(new Error(code), { startupCode: code });
+diff --git a/projects/yaarian/services/backend/src/safety/erase/ended.ts b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+index 94dca22c4..c1388e11c 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/ended.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+@@ -17,6 +17,8 @@ export const endedAtSql = (friendship: string, other: string): string => `LEAST(
+  * not ended for good. Only this allows erasing.
+  */
+ export const endedForGoodAtSql = (friendship: string): string => `LEAST(
++  (SELECT CASE WHEN count(a.barred_at) = 2 THEN max(a.barred_at) END FROM accounts a
++    WHERE a.id IN (${friendship}.account_a, ${friendship}.account_b)),
+   ${friendship}.removed_at,
+   (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_a),
+   (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_b),
+@@ -84,5 +86,6 @@ export const friendshipsOfSql = (accounts: string): string =>
+   `SELECT id FROM friendships WHERE account_a IN (${accounts}) UNION SELECT id FROM friendships WHERE account_b IN (${accounts})`;
+ const deletedAccountsSql = "SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures";
+ export const endableFriendshipSql = (friendship: string): string => `${friendship}.id = ANY(ARRAY(
+-  SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION ${friendshipsOfSql(deletedAccountsSql)}))`;
++  SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION ${friendshipsOfSql(deletedAccountsSql)}
++  UNION ${friendshipsOfSql("SELECT id FROM accounts WHERE barred_at IS NOT NULL")}))`;
+ export const endableAccountSql = (account: string): string => `${account}.id = ANY(ARRAY(${deletedAccountsSql}))`;
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+index 2e8f72894..f72cd5c92 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+@@ -357,15 +357,9 @@ export async function database(pool: Pool) {
+     const busy = new WeakMap<PoolClient, number>();   // real connections: the calls whose answer is not given back
+     async function alone<T>(db: PoolClient, run: () => Promise<T>): Promise<T> {
+       const others = busy.get(db) ?? 0;
+-      busy.set(db, others + 1);
+-      try {
+-        if (others) await blind("a second query on a connection while the first still runs")();
+-        return await run();
+-      } finally {
+-        const left = busy.get(db)! - 1;
+-        if (left) busy.set(db, left);
+-        else busy.delete(db);
+-      }
++      if (others) await blind("a second query on a connection while the first still runs")();
++      busy.set(db, 1);
++      try { return await run(); } finally { if (!others) busy.delete(db); }
+     }
+     const wrap = (db: PoolClient): PoolClient => Object.create(db, {
+       release: { value: (error?: Error) => db.release(error) },

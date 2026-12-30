@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b",
+  "base": "7b0a07660fedce3c9960579ff33a7ce5ffe8d109",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2d5bfbf2-bc17-48ec-abbf-b1e4c252744e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-30T13:17:46.859842+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-052-2315",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+      "line": 38,
+      "title": "The 29-day story lost coverage of a chat with exactly one suspended participant",
+      "evidence": "[missing context] At hour 696 the planted deletion used the database count of suspended participants in the friendship. With a threshold of exactly one, AE lost ten messages and failed while ABE passed. With exactly two, ABE lost ten and failed while AE passed. Both cases retain the earlier message count and A and E profile comparisons.",
+      "test": "data/t052-sg-a2/run.sh with faults.mjs, faults.log lines 4–21 and plain.log lines 4–5",
+      "decision": "Fixed by running both AE and ABE."
+    },
+    {
+      "id": "F-T-052-2316",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 376,
+      "title": "An extra block for another pair passed the write check",
+      "evidence": "[ordinary mistake] On A blocking B, separate triggers inserted C blocking B or A blocking C. Each failed in only at line 379. The valid probe recorded the correct block, one friendship update, two consent deletions and a report. Its repeat wrote only a report. A trigger inserting a block during reporting failed at the same guard. The report predicate still allows only report inserts.",
+      "test": "data/t052-sg-a2/run.sh with faults.mjs, faults.log lines 22–40 and 99–165",
+      "decision": "Fixed by checking both ordered account IDs while preserving the removal and repeat cases."
+    }
+  ]
+}

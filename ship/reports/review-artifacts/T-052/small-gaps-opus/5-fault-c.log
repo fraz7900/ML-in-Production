@@ -1,0 +1,268 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given 64ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it 31ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse 32ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card 39ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one 64ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship 68ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 94ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > registers an adult pseudonymous account, hashes the session, and authenticates via headers 53ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > negotiates a fixed WebSocket protocol and suppresses delivery to a deleted session 103ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes idle WebSocket sessions when a session is revoked or the account is banned 18ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > checks session expiry after a lock wait before sending private chat 1113ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases the sender's account locks while waiting to authorize chat delivery 3061ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > closes a naturally expired idle socket without a frame 618ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > accepts the mobile two-protocol offer, selects the fixed protocol, and delivers a version-one frame 90ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > seeds 32 profiles and filters stable discovery pages by catalog, blockers and self 246ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > authenticates discovery cursors against the viewer, filters and position 76ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates fixed intros and transitions requests with participant roles, expiry and pair uniqueness 159ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rejects shared write objects whose body IDs differ from the path 75ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns capped list envelopes and the latest 200 messages oldest first 158ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warms exactly once, keeps individual toggles private and allows friend chat with contact details 494ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > enforces global call settings and only rings the eligible callee with a live window 294ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically 907ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > expires rings on request even with maintenance disabled, and never expires accepted calls 2310ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > serializes concurrent rings and rejects every mint after a concurrent block commits 151ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > refuses tokens for old accepted calls and allows the pair to ring again 185ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists an accepted call while provisioning is unavailable and withholds tokens until retry succeeds 116ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recovers accept, re-ring and end after CreateRoom gets connection refused 147ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > replaces an empty accepted call before ringing the pair again 110ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after block 139ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > disconnects both LiveKit participants and rejects old tokens after end 150ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > persists failed media cleanup and retries it after the block commits 122ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after block 122ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retains ambiguous HTTP 404 cleanup and refuses LiveKit replay after end 105ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 404 131ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > retries cleanup after a control-plane outage returning 502 174ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > treats an unrelated LiveKit occupancy 404 as unavailable 160ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it 7663ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-201 (R3-P1): a sender delayed before the fence finds the record released and sends nothing 293ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it) 599ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: a lock-only release is unsafe while the backend runs and an intermediary is only drained at one moment (the README forbids it) 304ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records 2315ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: with the backend stopped and the hop's held request drained, the release leaves no room and no records 801ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once 4228ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: reservation age alone cannot release a record whose sender has not drained 2389ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-13: an operator release of a retired accepted record retries once after restart 1310ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time 7047ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up 277ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival 3310ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1541 repeated end waits for a legitimate cleanup to confirm absence 7533ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns 204 for a block with only historical pending cleanup 180ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through block and confirms absence 295ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through end and confirms absence 267ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held mint-time CreateRoom through expiry and confirms absence 267ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > fences a held accept CreateRoom and sends it only once 218ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > does not create a room again when mint finds it ready 134ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 53777ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > emits one fixed-code warning when room cleanup passes the configured attempt threshold 2197ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > releases account locks before invoking a slow VoIP provider 92ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rings an unrelated pair before its deadline while a VoIP provider stalls 171ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > preserves chat order per recipient while a locked session cannot stall unrelated chat 162ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-016-9: one locked session with many sockets cannot exhaust the DB pool for unrelated chat 142ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale chat.message pushes while the provider stalls 271ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > blocks promptly and drops stale consent.mutual pushes while the provider stalls 281ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns with a fixed code and aborts a hung push provider 1570ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > warns on delivery overflow and keeps one active dispatch per recipient 51ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > limits concurrent pushes for distinct recipients to four workers 103ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > clamps the JWT expiry to the accepted-call deadline (regression guard) 178ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ring and VoIP delivery if the ring deadline passes before commit 2173ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 8346ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > suppresses ringing when the recipient session lock outlasts the deadline 2197ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 1313ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > ends the call when a participant-mapping lock wait crosses the mint deadline 1194ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > recreates an evicted LiveKit room before issuing a usable token 165ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > LiveKit refuses a valid room-scoped JWT when the room does not exist 11ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > declines the blocked sender’s pending request and hides the block 35ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same 404 for removed, suspended and unknown friendships 134ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > returns the same token 404 for real and fake calls without locking their account rows 76ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rechecks warm-up, consent, suspension and declared adulthood from storage at mint time 98ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > validates reports and retains preserved rows both before and after their retention date 102ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > rate-limits repeated registration attempts through Redis 58ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 68ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 64ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: accepting a call stores the created room's nonce and SID as the generation 99ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 58ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 85ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 45ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 31ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 36ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a token-route repair settles a new generation that replaces the old one 147ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a create that arrives late is settled from the probe with the probed SID 104ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 127ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: settle stores the nonce with an optional SID and only for the live attempt that created the room 145ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a due room_cleanup row fences accept, and the call is accepted once it is gone 95ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 236ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 80ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a backed-off room_cleanup row fences accept, and the call is accepted once it is gone 91ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a due room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone 126ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 52ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 147ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1b: a backed-off room_cleanup row fences prepareRoom: an accepted call without a room reserves nothing until it is gone 117ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 57ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > D-160: a delayed stale-room deletion may remove the fresh generation, and the next token request rebuilds the room 194ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: a stale room on a live call is closed bound to its SID, then the next token request mints in a new generation 128ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 331ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-1922 changing SID during participant removal requires a new decision before deletion 105ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 75ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: a room_cleanup row fences the token route's repair create until it is gone 119ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 46ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 91ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 45ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 43ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > T-019.1e: the token route settles a create it finds by nonce with the probed SID, so the call is not stale 109ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-901: a CreateRoom fetch rejecting with undefined is not a success: no room, no generation, record kept 81ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 52ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 84ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > F-T-019-903: an ended call, and a call that passed its deadline, is never settled with a generation 101ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 95ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 79ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 113ms
+ ✓ src/backend.test.ts > backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) > charges the shared registration budget only for schema-valid and moderated handles 459ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 195ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 250ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 506ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 53ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 109ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 63ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 71ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 85ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 80ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 77ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 376ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 192ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 45ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 69ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 69ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 66ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 209ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 58ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 63ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 65ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown 57ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 486ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1013ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > answers X the same, with the same statements and events, with and without the late block 691ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > hides X from S in discovery, profile and a new request, and hides nothing from X: X's block of the closed account 65ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > hides X from S in discovery, profile and a new request, and hides nothing from X: a block of X by the closed account 58ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > changes nothing between two who are connected: friends, or a pending request that both see 321ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > lets S answer a request that stood before the block, and hides X once nothing connects them 56ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: stored 105ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: cancelled by X 116ms
+ × src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531) 132ms
+   → expected 4 to be 2 // Object.is equality
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531) 50ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531) 101ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: run out and swept 112ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: run out and found at X's cancel 114ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531) 35ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531) 28ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534) 30ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a) 100ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: run out and tidied at X's next request 113ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: ended by a block from X 110ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b) 35ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: ended by a block from S 119ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > tells X what an ordinary request tells, and S nothing: ended as S is closed 123ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > answers S's own request with the same 404 while a held one from X is pending 97ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > leaves held requests out before the list is cut at its limit 55ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > line-blocks S also when X's block waited for the replacement 114ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > goes on for the account after S, and for the account after X 129ms
+ ✓ src/line-block.test.ts > T-048 S4: a block that comes after the account was closed > does not count a held request that S never saw as a use of its account 153ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 702ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 622ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 511ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 470ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 3745ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 684ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 1038ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 483ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 859ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 559ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 3784ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 515ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 492ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 594ms
+ ✓ src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 1029ms
+ ✓ src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 35ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 3742ms
+ × src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A block completes while B-C and A-B wait on A(b) 1067ms
+   → expected [ { state: 'ended', blocks: 2, …(2) } ] to deeply equal [ { state: 'ended', blocks: 1, …(2) } ]
+ ✓ src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A request completes while B-C and A-B wait on A(b) 836ms
+ ✓ src/pair-lock-deadlock.test.ts > P-deadlock: lockCall re-enters the pair keys the join check holds while a block waits for P exclusive 852ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit refuses: 204, the block stands, and the recorded clean-up is done later 157ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 3747ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit is slow: 204, the block stands, and the recorded clean-up is done later 4061ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3714ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533) 3734ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > LiveKit is silent: 204, the block stands, and the recorded clean-up is done later 4051ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > waits for the first try to close the room, with block.applied already sent 69ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > answers 204 and logs one fixed line when the first try itself fails 28ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > a block that could not be stored answers as before and leaves the call 25ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself raises: nothing is stored and the call goes on 24ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the COMMIT itself loses its connection: nothing is stored and the call goes on 46ms
+ ✓ src/t041-s5h-block-answer.test.ts > T-041 S5h a stored block answers 204 (requires compose) > does not answer 204 when the answer to the COMMIT is lost: the block stands, and the repeat is 204 45ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 112ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports 145ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id 40ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert 31ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 3676ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533) 3696ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533) 23ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pair-lock-deadlock.test.ts > P-deadlock: three accounts, C->A block completes while B-C and A-B wait on A(b)
+AssertionError: expected [ { state: 'ended', blocks: 2, …(2) } ] to deeply equal [ { state: 'ended', blocks: 1, …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "blocks": 1,
++     "blocks": 2,
+      "consents": 0,
+      "friends": 2,
+      "state": "ended",
+    },
+  ]
+
+ ❯ src/pair-lock-deadlock.test.ts:69:34
+     67|           (SELECT count(*)::int FROM consents) AS consents,
+     68|           (SELECT count(*)::int FROM friendships WHERE removed_at IS N…
+     69|         expect.soft(result.rows).toEqual([{ state: "ended", blocks: 1,…
+       |                                  ^
+     70|       }
+     71|       expect(outcomes).toEqual(["committed", "committed", operation ==…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531)
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ src/staff/k3c1b.test.ts:96:35
+     94|     expect((await people.send("DELETE", "/v1/account", second)).status…
+     95|     const third = await join(two);
+     96|     expect(await blocksOf(third)).toBe(2);
+       |                                   ^
+     97|     expect(await sql("SELECT kind FROM call_kind_restrictions WHERE ac…
+     98|       .toEqual([{ kind: "practice" }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 207 passed (209)
+   Start at  08:02:57
+   Duration  101.58s (tests 98%, import 1%, transform 1%)
+

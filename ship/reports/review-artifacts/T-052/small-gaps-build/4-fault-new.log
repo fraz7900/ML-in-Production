@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/s7-cases.test.ts (12 tests | 1 failed) 47348ms
+   ❯ T-052 S7: fixed stories beside the model run (12)
+     × erases nothing of somebody who is only suspended, for 29 days 1353ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend B; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_C7IFG4iULTO7Shg8nweYlijN: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:353:7
+ ❯ alone src/safety/erase/test-s7-model.ts:363:16
+ ❯ query src/db.ts:146:13
+ ❯ commit src/db.ts:189:5
+ ❯ transact src/db.ts:212:5
+ ❯ eraseChatStep src/safety/erase/chat-step.ts:29:17
+ ❯ Object.step src/safety/erase/loop.ts:65:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  07:44:36
+   Duration  48.45s (tests 98%, transform 1%, import 1%)
+

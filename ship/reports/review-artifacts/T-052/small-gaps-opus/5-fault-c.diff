@@ -1,0 +1,12 @@
+diff --git a/projects/yaarian/services/backend/src/safety/routes.ts b/projects/yaarian/services/backend/src/safety/routes.ts
+index f541638e0..5edf334e8 100644
+--- a/projects/yaarian/services/backend/src/safety/routes.ts
++++ b/projects/yaarian/services/backend/src/safety/routes.ts
+@@ -52,6 +52,7 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+       await checkBlock(db, me, other);
+       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
+       if (!added) return;
++      await db.query("INSERT INTO blocks VALUES ($2,$1) ON CONFLICT DO NOTHING", [me, other]);
+       await cancelRequests(db, deliver, delivery, me, other);
+       const removed = await db.query<{ id: string }>(`
+         UPDATE friendships SET removed_at = clock_timestamp()

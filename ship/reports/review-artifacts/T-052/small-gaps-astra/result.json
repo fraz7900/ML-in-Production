@@ -1,0 +1,49 @@
+{
+  "slices": [
+    {
+      "slice": "small-gaps",
+      "head": "bf3f171f41a5568633bce658d85212eba3e6f3f1",
+      "base": "7b0a07660fedce3c9960579ff33a7ce5ffe8d109",
+      "verdict": "PASS",
+      "summary": "All 60 requested tests passed. Both orders use the real watcher. The count recovered after alarm and query errors, tracked reuse during a pending snapshot and cleared for a later lone call. The old watcher missed the third overlap. ERASING=all reached all four settings cases and the production child. Five sequential 20-second timeouts justify 150 seconds. Block and report deletion faults were caught. B remained indefinitely suspended at setup, hour 80 and hour 696, with account changes watched throughout. Both README edits match small-clean, the bytes cascade and dry-run exclusions. No other automatic deletion category found missing. Three non-gating test gaps. No product defect found. Database drop verified.",
+      "findings": [
+        {
+          "id": "F-T-052-2315",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-cases.test.ts",
+          "line": 38,
+          "title": "The 29-day story loses the case where only one chat participant is suspended",
+          "evidence": "[missing context] The brief explicitly allowed replacing the setup. Injecting a watched message deletion for an otherwise open chat with exactly one suspended person past the erase line fails the base story at hour 69. The head story and seed 1 pass. The two-suspended fault gives the reverse result. A and E retain their profile checks. Other tests still cover shorter single suspensions. This is a loss of coverage in this story, with no demonstrated product failure.",
+          "test": "data/t052-sg-a/run.sh, faults.config.mjs and faults.log lines 19–24 and 93",
+          "decision": "Keep both cases by parameterizing the suspension list over [A,E] and [A,B,E]. Non-gating."
+        },
+        {
+          "id": "F-T-052-2316",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 375,
+          "title": "An extra block targeting an unrelated person passes the write check",
+          "evidence": "[ordinary mistake] The filter restricts the operation to INSERT but never checks the inserted pair. During A's probe against B, adding an A-to-fifth-person row passed and the extra row was present. The base allowed every block write. The new check catches a reverse deletion and permits a repeated block. The reports predicate remains equivalent.",
+          "test": "data/t052-sg-a/run.sh, faults.config.mjs, probes.ts (Astra writes extra) and faults.log lines 25–30",
+          "decision": "Check became.blocker and became.target against me and other for inserted blocks. Keep allowing zero writes on repeats and the existing removal cases. Non-gating."
+        },
+        {
+          "id": "F-T-052-2317",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts",
+          "line": 379,
+          "title": "A rejected overlap alarm can strand a client borrowed by watched pool.query",
+          "evidence": "[ordinary mistake] A pool query releases its client before the awaited snapshot finishes. A second pool query can borrow it during that snapshot. If the overlap callback rejects, alone decrements correctly but never enters the callback containing db.release. The stand-in pool recorded two leases and one release. Base has the same release placement. This needs overlap and a failing observer, outside the healthy serial job.",
+          "test": "bash data/t052-sg-a/lease.sh with lease.config.mjs and lease.ts, see data/t052-sg-a/lease.log lines 8–20",
+          "decision": "Guard the pool-owned lease with an outer finally that releases only when the normal path has not already released it. Preserve the release before the snapshot. Non-gating."
+        }
+      ]
+    }
+  ]
+}

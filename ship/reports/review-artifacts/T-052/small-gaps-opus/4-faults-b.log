@@ -1,0 +1,93 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days 6324ms
+ × src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 12423ms
+   → seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it 6403ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block 1473ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v2 793ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v3 4809ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago 7521ms
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables 2100ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined 6336ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier 3925ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile 6593ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier 3807ms
+ ✓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30 6117ms
+ × src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: first ends while the second waits 479ms
+   → a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+ × src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: second ends first 480ms
+   → a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: first ends while the second waits
+AssertionError: a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/safety/erase/s7-cases.test.ts:206:50
+    204|       }
+    205|       const three = call();
+    206|       expect(alarms, "a third overlapping call").toHaveLength(2);
+       |                                                  ^
+    207|       alarms.forEach((heard) => heard());
+    208|       await sent();
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: second ends first
+AssertionError: a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/safety/erase/s7-cases.test.ts:206:50
+    204|       }
+    205|       const three = call();
+    206|       expect(alarms, "a third overlapping call").toHaveLength(2);
+       |                                                  ^
+    207|       alarms.forEach((heard) => heard());
+    208|       await sent();
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=26 last=[h2.1 staff suspend K; h2.1 staff lift K; h2.1 A asks C ; h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks DELETE {\"target\":\"acct_yJ7potW88Tvl8CSlji7cMC54\",\"blocker\":\"acct_58ijyX2H0ZTSYpePRIoSgebF\"} -> null",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:376:113
+    374|       await quiet();
+    375|       const allowed = (w: Write) => (w.t === table && w.op === "INSERT…
+    376|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    377|     };
+    378|     if (reported) {
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:387:5
+ ❯ src/safety/erase/s7-model.test.ts:85:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 12 passed (15)
+   Start at  08:01:51
+   Duration  48.30s (tests 98%, transform 1%, import 1%)
+

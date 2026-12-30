@@ -1,0 +1,266 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > erases nothing of somebody who is only suspended, for 29 days
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > counts from the deletion when a suspension is lifted five days after it
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > does not put the chat off for a deletion 40 hours after the block
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v2
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > confirms nothing after the end with a fresh receipt of v3
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps the mark no for a closed account that only declined
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties a profile at hour 672, not earlier
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes a suspended account and empties a full profile
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > empties the opener with the chat at hour 48 and takes a request at hour 384, not earlier
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > finishes an account when its held room settles after day 30
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: first ends while the second waits
+ ↓ src/safety/erase/s7-cases.test.ts > T-052 S7: fixed stories beside the model run > keeps a connection busy until its last call ends: second ends first
+ × src/safety/erase/s7-cases.test.ts > Astra base keeps a connection busy until its last call ends: first ends while the second waits 858ms
+   → a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+ ✓ src/safety/erase/s7-cases.test.ts > Astra base keeps a connection busy until its last call ends: second ends first 506ms
+ × src/safety/erase/s7-cases.test.ts > Astra base deleting for 1 suspended: erases nothing of somebody who is only suspended, for 29 days 1242ms
+   → seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg__AXwAyjZ0vIi9Q_JIDYEFiYP: expected false to be true // Object.is equality
+ ✓ src/safety/erase/s7-cases.test.ts > Astra base deleting for 2 suspended: erases nothing of somebody who is only suspended, for 29 days 4865ms
+ ✓ src/safety/erase/s7-cases.test.ts > Astra head deleting for 1 suspended: erases nothing of somebody who is only suspended, for 29 days 4172ms
+ × src/safety/erase/s7-cases.test.ts > Astra head deleting for 2 suspended: erases nothing of somebody who is only suspended, for 29 days 1163ms
+   → seed=0 step=7 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend B; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_nJOtjrw4huAK7jChLAoTRTbW: expected false to be true // Object.is equality
+ × src/safety/erase/s7-cases.test.ts > Astra writes delete 3277ms
+   → seed=0 step=3 last=[h0.0 A asks B accept; h0.0 B blocks A; h0.0 A tries everything towards B] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+ ✓ src/safety/erase/s7-cases.test.ts > Astra writes extra 3240ms
+ × src/safety/erase/s7-cases.test.ts > Astra writes report 3404ms
+   → seed=0 step=3 last=[h0.0 A asks B accept; h0.0 B blocks A; h0.0 A tries everything towards B] wrote outside reports: expected [ Array(1) ] to deeply equal []
+ ✓ src/safety/erase/s7-cases.test.ts > Astra writes repeat 5869ms
+ ✓ src/safety/erase/s7-cases.test.ts > Astra alarm rejection, query rejection, same-client reuse and independent clients 693ms
+stdout | src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development with ERASING=all
+read all with files off development
+
+stdout | src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test with ERASING=all
+read all with files off test
+
+stdout | src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging with ERASING=all
+read all with files off staging
+
+stdout | src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production with ERASING=all
+read all with files off production
+
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > is off and has no limits when nothing is said
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > starts while off with one limit or both
+ ✓ src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development with ERASING=off 15ms
+ × src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development with ERASING=all 10ms
+   → expected 'fault_all_missing' to be 'files_limit_setting_required' // Object.is equality
+ ✓ src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test with ERASING=off 8ms
+ × src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test with ERASING=all 4ms
+   → expected 'fault_all_missing' to be 'files_limit_setting_required' // Object.is equality
+ ✓ src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging with ERASING=off 10ms
+ × src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging with ERASING=all 4ms
+   → expected 'fault_all_missing' to be 'files_limit_setting_required' // Object.is equality
+ ✓ src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production with ERASING=off 11ms
+ × src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production with ERASING=all 3ms
+   → expected 'fault_all_missing' to be 'files_limit_setting_required' // Object.is equality
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "" for FILES
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "ON" for FILES
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "true" for FILES
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "yes" for FILES
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses the word "all" for FILES
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > takes the largest safe integer as a limit
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "-1", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.5", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "many", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0.99999999999999999", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1.0", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "1e3", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "0x10", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of " 5", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "5\n", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "05", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "+5", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the settings for files > refuses a limit of "9007199254740993", also while off
+ ↓ src/files-switch.test.ts > T-056 A5: the sum of the connections > counts three more when files are on
+ ↓ src/files-switch.test.ts > T-056 A5: the sum of the connections > is what readConfig holds DB_MAX_CONNECTIONS to, before the word for `on`
+ ↓ src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_full as it stands
+ ↓ src/files-switch.test.ts > T-056 A5: the two words for the log > writes files_nearly_full as it stands
+ × src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection 1935ms
+   → all: expected { status: 1, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is used by nobody, reports an idle connection that breaks, and stays its owner's to close
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > logs an error of the pool also under its real name
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > makes no receiver without a kind, though the pool for files is there
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is made with three connections when files are on, and closed at a stop
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > is not made while files are off
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > says the failed background job first when a pool fails to close too
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_ready fails to close, and the stop fails
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_foreground fails to close, and the stop fails
+ ↓ src/files-switch.test.ts > T-056 A5: the files pool (requires compose) > closes every other pool when yaarian_files fails to close, and the stop fails
+ ✓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier 54318ms
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > finishes an account beside a code in its time, and not beside one that ended over 25 hours ago
+ ↓ src/safety/erase/s7-model.test.ts > T-052 S7: the model of the erasing job > says late for a call of an ended pair that is still live 60 h on, whatever stands in the room tables
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in development with ERASING=all
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in test with ERASING=all
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in staging with ERASING=all
+ FAIL  src/files-switch.test.ts > T-056 A5: the settings for files > never starts `on` in production with ERASING=all
+AssertionError: expected 'fault_all_missing' to be 'files_limit_setting_required' // Object.is equality
+
+Expected: "files_limit_setting_required"
+Received: "fault_all_missing"
+
+ ❯ src/files-switch.test.ts:50:22
+     48|     const on = { ...DEPLOYED, DEPLOY_ENV, ERASING, FILES: "on" };
+     49|     expect(word({ ...on, FILES: "off" })).toBe("starts");
+     50|     expect(word(on)).toBe("files_limit_setting_required");
+       |                      ^
+     51|     for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }…
+     52|     expect(word({ ...on, ...LIMITS })).toBe("files_not_built");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/files-switch.test.ts > T-056 A5: the start of the real program > says one word for `on` and has opened no connection
+AssertionError: all: expected { status: 1, stdout: '', …(1) } to deeply equal { status: 1, stdout: '', …(1) }
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "files_not_built
++   "stderr": "fault_all_complete
+  ",
+    "stdout": "",
+  }
+
+ ❯ src/files-switch.test.ts:120:12
+    118|           .toEqual({ status: 1, stdout: "", stderr: "files_limit_setti…
+    119|         expect(await start({ ERASING, FILES: "on", ...LIMITS }), ERASI…
+    120|           .toEqual({ status: 1, stdout: "", stderr: "files_not_built\n…
+       |            ^
+    121|       }
+    122|       expect(connections).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > Astra base keeps a connection busy until its last call ends: first ends while the second waits
+AssertionError: a third overlapping call: expected [ [Function] ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/safety/erase/s7-cases.test.ts:242:50
+    214|       await lone;
+    215|     }), 60_000);
+    216| });
+       |    ^
+    217|
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > Astra base deleting for 1 suspended: erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=6 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg__AXwAyjZ0vIi9Q_JIDYEFiYP: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:353:7
+ ❯ alone src/safety/erase/test-s7-model.ts:363:16
+ ❯ round src/safety/erase/test-s7-world.ts:110:10
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:167:7
+ ❯ src/safety/erase/s7-cases.test.ts:265:26
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > Astra head deleting for 2 suspended: erases nothing of somebody who is only suspended, for 29 days
+AssertionError: seed=0 step=7 last=[h0.0 A asks B accept; h0.0 staff suspend A; h0.0 staff suspend B; h0.0 staff suspend C; h23.0 clock 23; h46.0 clock 23; h69.0 clock 23] gone too early or must stay: messages msg_nJOtjrw4huAK7jChLAoTRTbW: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ Model.judge src/safety/erase/test-s7-model.ts:182:108
+    180|         const after = next.get(table)!.get(key);
+    181|         if (!after) {
+    182|           expect(this.mayGo(table, before, next), `${say()} gone too e…
+       |                                                                                                            ^
+    183|           continue;
+    184|         }
+ ❯ seen src/safety/erase/test-s7-world.ts:93:15
+ ❯ answer src/safety/erase/test-s7-model.ts:353:7
+ ❯ alone src/safety/erase/test-s7-model.ts:363:16
+ ❯ round src/safety/erase/test-s7-world.ts:110:10
+ ❯ Object.advance src/safety/erase/test-s7-world.ts:167:7
+ ❯ src/safety/erase/s7-cases.test.ts:327:26
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > Astra writes delete
+AssertionError: seed=0 step=3 last=[h0.0 A asks B accept; h0.0 B blocks A; h0.0 A tries everything towards B] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "blocks DELETE {\"target\":\"acct_FSO02N9q3fSXWY4_849pi3Xi\",\"blocker\":\"acct_VA1V85Q1WMIgnXgo2u-W3AgY\"} -> null",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:383:113
+    381|         const reply = await send("POST", "/v1/reports", me, { targetAc…
+    382|           category: "spam_or_scam", messageId: reported.id });
+    383|         expect(reply.statusCode, `${say()} reporting a message by the …
+       |                                                                                                                 ^
+    384|       });
+    385|     }
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:394:5
+ ❯ src/safety/erase/s7-cases.test.ts:340:3
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/safety/erase/s7-cases.test.ts > Astra writes report
+AssertionError: seed=0 step=3 last=[h0.0 A asks B accept; h0.0 B blocks A; h0.0 A tries everything towards B] wrote outside reports: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "reports DELETE {\"id\":\"rpt_kNteq4GUctihpu-vksNKyUys\",\"bio\":null,\"note\":null,\"text\":null,\"target\":\"acct_6kokx-GUXur1nY2cJTuhd03P\",\"call_at\":null,\"call_id\":null,\"context\":\"chat\",\"outcome\":null,\"category\":\"spam_or_scam\",\"reporter\":\"acct_CbrQpm35xMHwCpZuaeYC0jpu\",\"call_kind\":null,\"closed_at\":null,\"closed_by\":null,\"opened_at\":null,\"preserved\":false,\"created_at\":\"2026-12-30T12:59:21.72+00:00\",\"message_id\":\"msg_95_BS_IZ_GgqgJv7_uOAUVh_\",\"call_caller\":null,\"preserved_at\":null,\"retain_until\":\"2027-01-29T12:59:21.72+00:00\",\"call_answered\":null,\"evidence_text\":\"hello\",\"evidence_sent_at\":\"2026-12-30T12:59:18.989+00:00\"} -> null",
++ ]
+
+ ❯ only src/safety/erase/test-s7-world.ts:383:113
+    381|         const reply = await send("POST", "/v1/reports", me, { targetAc…
+    382|           category: "spam_or_scam", messageId: reported.id });
+    383|         expect(reply.statusCode, `${say()} reporting a message by the …
+       |                                                                                                                 ^
+    384|       });
+    385|     }
+ ❯ Object.probe src/safety/erase/test-s7-world.ts:386:7
+ ❯ src/safety/erase/s7-cases.test.ts:340:3
+ ❯ story src/safety/erase/s7-cases.test.ts:19:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  10 failed | 11 passed | 49 skipped (70)
+   Start at  07:58:58
+   Duration  55.18s (tests 98%, transform 1%, import 1%)
+

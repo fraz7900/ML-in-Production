@@ -1,0 +1,41 @@
+diff --git a/projects/yaarian/services/backend/src/safety/erase/ended.ts b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+index 94dca22c4..697f32e25 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/ended.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/ended.ts
+@@ -16,8 +16,7 @@ export const endedAtSql = (friendship: string, other: string): string => `LEAST(
+  * Earliest time the chat has ended permanently for either side (never includes `barred_at`). NULL means the chat has
+  * not ended for good. Only this allows erasing.
+  */
+-export const endedForGoodAtSql = (friendship: string): string => `LEAST(
+-  ${friendship}.removed_at,
++export const endedForGoodAtSql = (friendship: string): string => `LEAST(  ${friendship}.removed_at,
+   (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_a),
+   (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_b),
+   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_a),
+diff --git a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+index 2e8f72894..2d6aed82c 100644
+--- a/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
++++ b/projects/yaarian/services/backend/src/safety/erase/test-s7-model.ts
+@@ -362,9 +362,7 @@ export async function database(pool: Pool) {
+         if (others) await blind("a second query on a connection while the first still runs")();
+         return await run();
+       } finally {
+-        const left = busy.get(db)! - 1;
+-        if (left) busy.set(db, left);
+-        else busy.delete(db);
++        busy.delete(db);
+       }
+     }
+     const wrap = (db: PoolClient): PoolClient => Object.create(db, {
+diff --git a/projects/yaarian/services/backend/src/safety/routes.ts b/projects/yaarian/services/backend/src/safety/routes.ts
+index f541638e0..a4be7bd2d 100644
+--- a/projects/yaarian/services/backend/src/safety/routes.ts
++++ b/projects/yaarian/services/backend/src/safety/routes.ts
+@@ -52,6 +52,7 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+       await checkBlock(db, me, other);
+       const added = await one(db, "INSERT INTO blocks VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING blocker", [me, other]);
+       if (!added) return;
++      await db.query("DELETE FROM blocks WHERE blocker = $2 AND target = $1", [me, other]);
+       await cancelRequests(db, deliver, delivery, me, other);
+       const removed = await db.query<{ id: string }>(`
+         UPDATE friendships SET removed_at = clock_timestamp()

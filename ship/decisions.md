@@ -8139,3 +8139,15 @@ GitHub is green on main 8fb1fbada. The orchestrator's full run of main, S7a to S
 
 ### Note 07:43, 2026-12-30: every finished part is in main; Codex checks it (D-628)
 #273 is merged as dc5dab5b1289547c130408b34ffd060fa14b3c1a, tree 752f9595f, the one expected. Codex started round 5 on it. A small slice with five open MINOR points of the erasing tests and texts (F-T-052-2225, 2215, 2180, 2181, 2300) is being built on agent/T-052-small-gaps.
+
+### Note 07:48, 2026-12-30: small-gaps built (T-052)
+Head bf3f171f4 on agent/T-052-small-gaps (base 7b0a07660): 64 lines added, 15 removed, tests and README only. dcg refused two commands of the builder (codes 363390 and 699869, a variable in a redirect path); nothing of them ran and the codes were not used. The two missing fault runs are made as plain commands with the paths written out, by the standing answer for this rule. The builder also ran npx --version once against its brief; it only printed a version.
+
+### Note 08:05, 2026-12-30: small-gaps, round 1 (T-052)
+Head bf3f171f4: Codex PASS (T-052.220), Opus PASS (T-052.221). Three MINOR points: F-T-052-2315 (the 29-day story no longer has a chat with exactly one suspended person; the brief had allowed that) and 2316 (an inserted block is not checked for its pair) are repaired in one small commit, then both look at that commit; 2317 (a failing alarm can keep a borrowed connection) goes to the backlog.
+
+### Note 08:19, 2026-12-30: last check of main by Codex (D-628)
+CLEAN at dc5dab5b1289547c130408b34ffd060fa14b3c1a, which holds every finished part. First try, nothing repeated: install, signatures, typecheck, lint, build, 686 shared, 4,282 app, five end-to-end scripts, the Python checks on 3.11 and 3.12, 4,380 backend tests passed and 10 skipped, 76 focused tests on the newest parts. No case of the big erasing test uses more than 18.1 % of its time limit. ERASING and FILES are off by default, and wrong settings are refused at the start. Not run: a fresh start of the shared containers (they are in use) and GitHub's own setup steps. The npm warnings are the same as before the merges. The request of D-628 (go public, merge, Codex checks for breakage after each batch) is done.
+
+### Note 08:19, 2026-12-30: small-gaps, round 2, first verdict (T-052)
+Head bbf8e1e2e: Codex PASS (T-052.222); F-T-052-2315 and 2316 fixed, nothing new. Opus still at work.
