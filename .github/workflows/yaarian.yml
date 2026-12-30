@@ -1,6 +1,8 @@
 name: yaarian
 
 # No path filter: `yaarian` is a required check on main, and a required check that never runs blocks a PR.
+# The work runs in parts side by side (D-631): `static`, `backend` (in shards) and `e2e`. The job `yaarian` only says
+# whether all of them succeeded. A new job must be listed in its `needs`.
 "on":
   pull_request:
   push:
@@ -14,9 +16,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  yaarian:
+  static:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: projects/yaarian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: projects/yaarian/.nvmrc
+          cache: npm
+          cache-dependency-path: projects/yaarian/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
+      # The tests below and in `backend` name their workspaces one by one: a new one with tests must be added.
+      - name: Every workspace with tests is run
+        run: |
+          npm query .workspace | node -e '
+            const found = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const tested = found.filter((w) => w.scripts?.test).map((w) => w.name).sort().join();
+            const known = "@yaarian/backend,@yaarian/mobile,@yaarian/shared";
+            if (tested !== known) { console.error(`workspaces with tests: ${tested}; CI runs: ${known}`); process.exit(1); }
+          '
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build:shared
+      - run: npm run test -w @yaarian/shared -w @yaarian/mobile
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3] # the only place the number of shards stands
     env:
       COMPOSE_PROFILES: media
     defaults:
@@ -32,11 +69,42 @@ jobs:
           cache: npm
           cache-dependency-path: projects/yaarian/package-lock.json
       - run: npm ci --ignore-scripts
-      - run: npm audit signatures
       - run: docker compose -f infra/docker-compose.yml up -d --wait
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test:m1
+      - run: npm run build:shared
+      - run: npm run test -w @yaarian/backend -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Collect service logs and tear down
+        if: always()
+        run: |
+          docker compose -f infra/docker-compose.yml logs --no-color livekit postgres redis > "$RUNNER_TEMP/compose.log" || true
+          docker compose -f infra/docker-compose.yml ps -a || true
+          docker compose -f infra/docker-compose.yml down -v
+      - name: Upload service logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: compose-logs-backend-${{ matrix.shard }}
+          path: ${{ runner.temp }}/compose.log
+          if-no-files-found: ignore
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROFILES: media
+    defaults:
+      run:
+        working-directory: projects/yaarian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: projects/yaarian/.nvmrc
+          cache: npm
+          cache-dependency-path: projects/yaarian/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: docker compose -f infra/docker-compose.yml up -d --wait
       - name: npm run test:e2e
         run: npm run test:e2e
       - name: Collect service logs and tear down
@@ -49,6 +117,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: compose-logs
+          name: compose-logs-e2e
           path: ${{ runner.temp }}/compose.log
           if-no-files-found: ignore
+
+  # The required check. `always()` matters: GitHub counts a skipped required check as passed.
+  yaarian:
+    needs: [static, backend, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ',') }}
+        run: '[[ "$RESULTS" =~ ^success(,success)*$ ]]'
