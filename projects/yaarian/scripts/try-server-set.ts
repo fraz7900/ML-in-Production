@@ -468,7 +468,10 @@ try {
 } finally {
   if (!stopping) {
     await cleanUp();
-    console.log(failed === 0 ? "all checks ok" : `${failed} check(s) FAILED`);
-    process.exitCode = failed === 0 ? 0 : 1;
+    // A stop may have come while cleaning up: then the signal handler has the last word.
+    if (!stopping) {
+      console.log(failed === 0 ? "all checks ok" : `${failed} check(s) FAILED`);
+      process.exitCode = failed === 0 ? 0 : 1;
+    }
   }
 }
