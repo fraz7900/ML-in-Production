@@ -8312,3 +8312,6 @@ Head 1fee35079, 41 lines added and 9 removed since 83cf89fe1, read by the orches
 
 ### Note 15:48, 2026-12-30: a download that was not allowed (T-051 H9b builder)
 The builder ran a test once from the wrong folder, and npx fetched tsx 4.23.16 with esbuild 0.28.2 from the npm registry into the user's npx cache (fd45a72a545557e9). Rule broken: no download without the user's yes. Checked by the orchestrator: both are the same versions as in our committed lockfile; no tracked file and no lockfile changed. The builder reported it itself. The cache entry stays; its removal is on the user's clean-up list. From now on every brief says npx only as npx --no-install and only inside projects/yaarian.
+
+### Note, 2026-12-30 16:04: version command, second reviews started (T-051 H6)
+Fix pass 1 is at eb9217af8 (the orchestrator read it in full and had two faults in its messages repaired first). Round 2, a delta review by two fresh reviewers (Opus and Astra), runs. Tried by the builder with real Docker on this computer only: deploy, back, a failing deploy that goes back by itself, two cut or late migrations. The alarm job's last two reviews (D-634) still run.
