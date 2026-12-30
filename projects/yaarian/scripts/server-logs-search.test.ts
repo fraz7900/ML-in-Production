@@ -43,6 +43,9 @@ test("finds hex, a Buffer's bytes in JSON, and letters written as \\uXXXX or %XX
     oneLetter: JSON.stringify(value).replace("m", "\\u006d"),
     percent: letters((hex) => `%${hex}`),
     percentBig: letters((hex) => `%${hex.toUpperCase()}`),
+    // As console.log shows a Buffer, and a list of bytes.
+    hexSpaced: `<Buffer ${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join(" ")}>`,
+    listSpaced: `[ ${[...bytes].join(", ")} ]`,
   };
   for (const [name, form] of Object.entries(forms)) {
     assert.deepEqual(findMarks([mark("text", value)], logs("before", `x ${form} y`)),
