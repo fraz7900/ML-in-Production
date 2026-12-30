@@ -345,7 +345,7 @@ status() {
   if [[ $busy == yes ]]; then
     say "a deploy or back is running now"
   elif [[ -n $pending_deploy ]]; then
-    say "the last deploy to $(name "$pending_deploy") did not finish, cut off or failed: run it again, or \`back\`"
+    say "the last deploy to $(name "$pending_deploy") did not finish, cut off or failed: run it again; for \`back\` see the last line"
   elif [[ -n $pending_back ]]; then
     say "the last back to $(name "$pending_back") did not finish, cut off or failed: run it again"
   fi

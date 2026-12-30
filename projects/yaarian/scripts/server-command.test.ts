@@ -469,6 +469,13 @@ describe("yaarian.sh, review round 1", { concurrency: 4 }, () => {
     assert.ok(!at.state().log.includes("stop"), result.out);
     assert.equal(at.tagsNow(), "b b a c -");
   });
+  it("status does not send anyone to a `back` that it then calls refused", async () => {
+    const at = world({ live: "b", ready: "b" });
+    await at.run("deploy", "e");
+    const seen = (await at.run("status")).out;
+    assert.match(seen, /back is refused/);
+    assert.doesNotMatch(seen, /again, or `back`/);
+  });
 });
 
 describe("yaarian.sh, what a fault in the script would show", { concurrency: 4 }, () => {
