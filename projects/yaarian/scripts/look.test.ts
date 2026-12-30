@@ -159,6 +159,8 @@ test("what still counts as well", async () => {
     { files: { [backend]: state("running", "healthy", 3, 610) } },
     { files: { [backend]: state("running", "healthy", 0, 5) } },
     { files: { "urgent.err": "a word\n" } },
+    // Only the words as the server says them count, not a route or another line that holds one.
+    { files: { logs: '{"method":"POST","route":"/internal/livekit","status":204}\n'.repeat(4) } },
   ]) assert.equal((await once_(world)).code, 0, JSON.stringify(world));
 });
 

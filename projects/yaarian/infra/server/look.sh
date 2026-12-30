@@ -74,10 +74,10 @@ memory() {
   [[ $available =~ ^[0-9]+$ && $min_memory_mb =~ ^[0-9]+$ ]] && ((10#$available >= 10#$min_memory_mb))
 }
 
-log() { # the server's last ten minutes; its lines go into awk and nowhere else
+log() { # the server's last ten minutes, each word only as the server says it; the lines go into awk and nowhere else
   timeout -k 1 5 docker logs --since 10m "$backend" 2>&1 | awk -v allowed="$internal_lines_allowed" '
-    /(^|[^a-z_])(startup_failed|room_cleanup_stuck|call_must_end_failed|talk_insert_met_row)([^a-z_]|$)/ { bad = 1 }
-    /(^|[^a-z_])internal([^a-z_]|$)/ { internal++ }
+    /^startup_failed$/ || /"error":"(startup_failed|room_cleanup_stuck|call_must_end_failed|talk_insert_met_row)"/ { bad = 1 }
+    /"error":"internal"/ { internal++ }
     END { exit (bad || internal > allowed) }'
 }
 
