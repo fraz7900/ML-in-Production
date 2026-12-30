@@ -11,15 +11,37 @@ const BUDGET_MS = 1_000;
 const LOCK_TIMEOUT_MS = 250;
 const ATTEMPTS = 2;
 const friendCalls = (id: string) => `c.friendship_id = ${id} AND c.kind = 'friend'`;
-const ready = `c.state IN ('ended', 'expired', 'declined', 'cancelled')
-  AND NOT EXISTS (SELECT 1 FROM room_cleanup WHERE call_id = c.id)
-  AND NOT EXISTS (SELECT 1 FROM room_provisioning WHERE call_id = c.id)
-  AND NOT EXISTS (SELECT 1 FROM livekit_inbox WHERE room_name = c.id AND state = 'pending')`;
+// The open room work that keeps a call: its table, the column with the call's id, since when it stands, and which rows.
+const ROOM_WORK = [["room_cleanup", "call_id", "created_at", ""], ["room_provisioning", "call_id", "started_at", ""],
+  ["livekit_inbox", "room_name", "received_at", " AND state = 'pending'"]] as const;
+const roomWork = ROOM_WORK.map(([table, key,, only]) => `EXISTS (SELECT 1 FROM ${table} WHERE ${key} = c.id${only})`);
+// A call that is over: only such a call is deleted.
+const over = "c.state IN ('ended', 'expired', 'declined', 'cancelled')";
+const ready = `${over}
+  AND ${roomWork.map((held) => `NOT ${held}`).join("\n  AND ")}`;
 const due = `EXISTS (SELECT 1 FROM friendships f WHERE f.id = $1 AND ${dueForChatEraseSql("f")})`;
 
 /** Work left for S6, including calls that are still in use. */
 export const callEraseWorkSql = (friendship: string): string =>
   `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)})`;
+
+/**
+ * A call that is left, unless it is over and room work holds it: long after the end of the pair it is late. A call that
+ * is not over would stay without the room work too, so no room work excuses it.
+ */
+export const callNotHeldSql = (friendship: string): string =>
+  `EXISTS (SELECT 1 FROM ${calls} c WHERE ${friendCalls(`${friendship}.id`)}
+    AND (NOT (${over}) OR NOT (${roomWork.join(" OR ")})))`;
+
+/**
+ * A call of a due pair that is held by room work made or received an hour ago or more: the hour counts from then, not
+ * from when the pair became due, since room work open that long is something to look at. Asked from the room work, of
+ * which there is little.
+ */
+export const callWaitsForRoomSql = `EXISTS (SELECT 1 FROM (${ROOM_WORK.map(([table, key, since, only]) =>
+  `SELECT ${key} AS id FROM ${table} WHERE ${since} <= statement_timestamp() - interval '1 hour'${only}`).join(" UNION ALL ")}) w
+  JOIN ${calls} c ON c.id = w.id AND c.kind = 'friend' JOIN friendships f ON f.id = c.friendship_id
+  WHERE ${dueForChatEraseSql("f")})`;
 
 type Status = "deleted_batch" | "nothing_left" | "not_due" | "waits_for_room" | "retry_later";
 interface CallStepResult { status: Status; deleted: number }

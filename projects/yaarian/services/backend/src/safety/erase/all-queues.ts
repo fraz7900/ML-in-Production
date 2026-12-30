@@ -2,7 +2,8 @@
 // do is asked of the rows, each minute anew: no step's word ever says that a pair or an account is finished.
 import type { Pool } from "pg";
 
-import { callEraseWorkSql, eraseCallStep } from "./call-step.js";
+import type { EraseLogWord } from "../../logging.js";
+import { callEraseWorkSql, callNotHeldSql, callWaitsForRoomSql, eraseCallStep } from "./call-step.js";
 import { consentEraseWorkSql, eraseConsentStep } from "./consent-step.js";
 import {
   deletedAtSql, dueForChatEraseSql, dueForProfileEraseSql, dueForRequestEraseSql, endableAccountSql, endableFriendshipSql,
@@ -11,7 +12,23 @@ import {
 import { accountEraseWorkSql, bareEraseWorkSql, eraseBarePairStep, finishAccountStep } from "./last-step.js";
 import { eraseProfileStep } from "./profile-step.js";
 import type { EraseQueue, Mark } from "./queue.js";
-import { eraseRequestStep } from "./request-step.js";
+import { eraseRequestStep, requestEraseLateSql } from "./request-step.js";
+
+/**
+ * The questions behind the words of the mode `all`, each true when its word is due. They ask the rows, whatever a step
+ * answered, and hold while the clock waits. Chats have their own question in loop.ts.
+ */
+export function allTroubles(lateHours: number): readonly (readonly [EraseLogWord, string])[] {
+  const late = (at: string, hours: number) => `${at} <= statement_timestamp() - interval '${hours} hours'`;
+  // What only a room holds is not late: it has a word of its own.
+  const pairs = `EXISTS (SELECT 1 FROM friendships f WHERE ${endableFriendshipSql("f")}
+    AND ${late(endedForGoodAtSql("f"), lateHours)} AND (${consentEraseWorkSql("f")} OR ${callNotHeldSql("f")}))`;
+  // 24 hours before the account's day, which is 720 hours after the earlier of asked and closed.
+  const accounts = `EXISTS (SELECT 1 FROM accounts a WHERE ${endableAccountSql("a")} AND a.erased_at IS NULL
+    AND ${late(deletedAtSql("a"), 720 - 24)})`;
+  return [["erase_late", requestEraseLateSql], ["erase_late", pairs], ["erase_late", accounts],
+    ["erase_waits_for_room", callWaitsForRoomSql]];
+}
 
 /** For a list that is ordered by its ids alone. */
 const NO_TIME = "'epoch'::timestamptz";

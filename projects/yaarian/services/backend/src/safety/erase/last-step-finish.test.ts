@@ -92,8 +92,8 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a2)", { timeo
     const [{ id }] = await sql<{ id: string }>("SELECT id FROM calls WHERE friendship_id = $1", [xy]) as [{ id: string }];
     return { x, y, xy, callId: id };
   })();
-  // One row that names `d` in `column`, and no other row that names them.
-  async function write(table: string, column: string, d: string) {
+  // One row that names `d` in `column`, and no other row that names them. A friendship also names `other`.
+  async function write(table: string, column: string, d: string, other = "") {
     const { x, xy, callId } = await bystanders();
     const pair = column === "caller" || column === "requester" || column === "sender" ? [d, x.accountId] : [x.accountId, d];
     const rows: Record<string, () => Promise<unknown>> = {
@@ -111,10 +111,8 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a2)", { timeo
         'declined', $4, now(), now() + interval '1 minute', now())`, [newOpaqueId("treq"), ...pair, randomUUID()]),
       friend_requests: () => sql(`INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, status,
         created_at, expires_at) VALUES ($1, $2, $3, 'new_here', 'declined', now(), now())`, [newOpaqueId("freq"), ...pair]),
-      // The two ids of a friendship stand in byte order, so the other person is one whose id stands on the right side.
+      // The two ids of a friendship stand in byte order: the caller gives an `other` on the right side of `d`.
       friendships: async () => {
-        let other = x.accountId;
-        while ((column === "account_a") !== (d < other)) other = (await world.people.person()).accountId;
         const id = newOpaqueId("fshp");
         await sql("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1, $2, $3, now())",
           [id, ...[d, other].sort()]);
@@ -147,8 +145,12 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a2)", { timeo
   it.each(COLUMNS)("does not finish while %s.%s names the account", async (table, column) => {
     await anyFileKind();
     await bystanders();
-    const d = await ready();
-    await write(table, column, d.accountId);
+    // F-T-052-1581: two new accounts in the order of their ids; the one under test is the one on the side of `column`.
+    const [low, high] = [...await two()].sort((p, q) => (p.accountId < q.accountId ? -1 : 1));
+    const [d, other] = column === "account_b" ? [high!, low!] : [low!, high!];
+    await erased(d);
+    await hashesGone();
+    await write(table, column, d.accountId, other.accountId);
     expect(await finish(d)).toBe("waits");
     await sql(`DELETE FROM ${table} WHERE ${column} = $1`, [d.accountId]);
     expect(await finish(d)).toBe("erased");
@@ -207,6 +209,16 @@ describe.skipIf(skipDbTests)("the last step of an erasing (T-052 S6a2)", { timeo
     if (result === "erased") return;
     await deleteExpiredInvitations(world.pool);
     expect(await finish(d)).toBe("erased");
+  });
+
+  // F-T-052-1580: a code that ran out long ago holds up its own account only.
+  it("finishes an account while a code of another account is overdue", async () => {
+    const held = await ready(), free = await ready();
+    await createInvitation(world.pool, 3600, held.accountId);
+    await sql("UPDATE invitations SET expires_at = now() - interval '26 hours' WHERE after_account_id = $1", [held.accountId]);
+    expect(await finish(free)).toBe("erased");
+    expect(await finish(held)).toBe("waits");
+    await sql("DELETE FROM invitations WHERE after_account_id = $1", [held.accountId]);
   });
 
   it("names an account as work from the erased profile until it is stamped", async () => {

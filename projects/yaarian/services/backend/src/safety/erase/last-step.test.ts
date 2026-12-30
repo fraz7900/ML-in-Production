@@ -38,6 +38,17 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
     expect(await bare(id)).toBe("deleted");
   });
 
+  // F-T-052-1560: the step takes the one row it is asked for, however many are ready.
+  it("takes only the row it is asked for, when another of the same person is ready too", async () => {
+    const [d, l] = await two(), m = await world.people.person();
+    const asked = await friends(d, l), next = await friends(d, m);
+    await erased(d);
+    for (const id of [asked, next]) await pairSteps(id);
+    expect(await bare(asked)).toBe("deleted");
+    expect(await rowThere(next)).toBe(true);
+    expect(await bare(next)).toBe("deleted");
+  });
+
   it.each([["chat", false], ["consent", true], ["call", true]] as const)(
     "waits while the %s step is not done", async (skipped, talked) => {
       const [d, l] = await two();

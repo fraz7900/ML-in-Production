@@ -274,6 +274,20 @@ it.skipIf(skipDbTests)("stops after a lock failure, a time-out and a second lock
   expect((await snapshot(ids))[0]).toHaveLength(2);
 });
 
+// F-T-052-1680: the second try is a transaction of its own, and takes the pair's key as the first does.
+it.skipIf(skipDbTests)("holds the pair's key in the second try too", async () => {
+  const p = await pair();
+  await seed(p, "ended", 2);
+  await removed(p.id, 49);
+  await line(-48);
+  const body = `IF currval('s6c_tries') = 1 THEN RAISE SQLSTATE '57014'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_locks l, accounts a, accounts b WHERE a.id = '${p.caller.accountId}'
+      AND b.id = '${p.callee.accountId}' AND l.pid = pg_backend_pid() AND l.locktype = 'advisory' AND l.mode = 'ExclusiveLock'
+      AND (l.classid::int, l.objid::int) = (LEAST(a.lock_seq, b.lock_seq), GREATEST(a.lock_seq, b.lock_seq)))
+    THEN RAISE SQLSTATE '22012'; END IF;`;
+  expect(await attempts(body, () => expect(step(p.id)).resolves.toEqual({ status: "deleted_batch", deleted: 1 }))).toBe(2);
+});
+
 // F-T-052-1362: room work that arrives between the step's choice and its last DELETE. With one call the DELETE's room
 // check keeps it; with two, the other one is deleted and only the count brings it back.
 it.skipIf(skipDbTests).each([["the only call", 1], ["one of two calls", 2]])(

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
-import { eraseConsentStep } from "./consent-step.js";
+import { CONSENT_ERASE_BATCH_SIZE, eraseConsentStep } from "./consent-step.js";
 import { dueForChatEraseSql, dueForProfileEraseSql, endableAccountSql, endableFriendshipSql } from "./ended.js";
 import { createEraseLoop } from "./loop.js";
 import { eraseRequestStep } from "./request-step.js";
@@ -21,14 +21,30 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   afterEach(async () => { await sql("TRUNCATE accounts CASCADE"); });
 
   async function loop(mode: "off" | "chats" | "all",
-    extra: { pool?: Pool; budgetMs?: number; consentEra?: number; candidateLimit?: number } = {}) {
+    extra: { pool?: Pool; budgetMs?: number; consentEra?: number; candidateLimit?: number; now?: () => number } = {}) {
     const [{ era }] = await sql<{ era: string }>("SELECT era FROM consent_era") as [{ era: string }];
     const words: string[] = [], pauses: number[] = [];
     let clock = 0;
     const made = createEraseLoop({ pool: world.pool, mode, consentEra: Number(era), warn: (word) => words.push(word),
       now: () => clock, pause: async (ms) => { pauses.push(ms); clock += ms; }, ...extra });
-    return { words, pauses, minute: async () => { await made.tick(); clock += 60_000; } };
+    return { words, pauses, minute: async () => { await made.tick(); clock += 60_000; }, close: () => made.close() };
   }
+
+  // One deletion, with work of every kind, and what is left of it once all is done.
+  async function story() {
+    const [d, l] = await two();
+    await friends(d, l);
+    await world.people.askFriend(d, await world.people.person());
+    await remove(d);
+    await sql("UPDATE friend_requests SET expires_at = expires_at - interval '700 hours'");
+    await hashesGone();
+    return d;
+  }
+  const end = (d: { accountId: string }) => sql(`SELECT erased_at IS NOT NULL AS done,
+    (SELECT count(*)::int FROM friendships) AS pairs, (SELECT count(*)::int FROM calls) AS calls,
+    (SELECT count(*)::int FROM messages) AS messages, (SELECT count(*)::int FROM friend_requests) AS requests
+    FROM accounts WHERE id = $1`, [d.accountId]);
+  const ENDED = [{ done: true, pairs: 0, calls: 0, messages: 0, requests: 0 }];
 
   // Rows made by SQL, for many pairs at once: each ended `hours` ago, with a message, a warm-up and a declined call.
   const seed = (tag: string, pairs: number, hours: number) => sql(`
@@ -51,12 +67,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   [id, `acct_${tag}_`, hours]);
 
   it("does every kind of work in order, each at least once however late it is; off and chats none of the new", async () => {
-    const [d, l] = await two();
-    await friends(d, l);
-    await world.people.askFriend(d, await world.people.person());
-    await remove(d);
-    await sql("UPDATE friend_requests SET expires_at = expires_at - interval '700 hours'");
-    await hashesGone();
+    const d = await story();
     const seen: string[] = [];
     const pool = tapped((text, run) => {
       const kind = WRITES.find(([, part]) => text.includes(part))?.[0];
@@ -153,7 +164,7 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
   it("says erase_failed for a request and for a call that must be tried again, each by itself", async () => {
     for (const [tag, statement] of [["u", "DELETE FROM friend_requests"], ["v", "DELETE FROM call_participants"]] as const) {
       await seed(tag, 1, 50); // not late yet, so there is no other word
-      await request(`busy_${tag}`, tag, 60);
+      await request(`busy_${tag}`, tag, 59);
       const run = await loop("all", { pool: tapped((text, go) => {
         if (text.includes(statement)) throw Object.assign(new Error("x"), { code: "55P03" });
         return go();
@@ -186,6 +197,48 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     expect(await left("d")).toEqual({ chats: 0, consents: 0, calls: 0 });
   });
 
+  it("takes a pair's further batches of consent in the same minute", async () => {
+    await seed("b", 1, 100);
+    await sql(`WITH w AS (INSERT INTO consent_writers (friendship_id, account_id, writer)
+        VALUES ('f_acct_b_b1', 'acct_b_a', gen_random_uuid()) RETURNING friendship_id, account_id, writer)
+      INSERT INTO consent_ops (friendship_id, account_id, writer, op)
+        SELECT friendship_id, account_id, writer, gen_random_uuid() FROM w, generate_series(1, $1::int)`,
+    [CONSENT_ERASE_BATCH_SIZE + 1]);
+    await (await loop("all")).minute();
+    expect(await left("b")).toEqual({ chats: 0, consents: 0, calls: 0 });
+  });
+
+  it.each(["DELETE FROM consent", "DELETE FROM call_participants", "profile_erased_at = statement_timestamp()"])(
+    "stopped in the middle, at %s, asks no further list; the next loop reaches the end", async (at) => {
+      const d = await story();
+      let stopped = false, asked = 0;
+      let close = async (): Promise<void> => {};
+      const tap = tapped((text, go) => {
+        if (!stopped && text.includes(at)) { stopped = true; void close(); }
+        return go();
+      });
+      const pool = Object.create(tap, { query: { value: (text: string, values?: unknown[]) => {
+        if (stopped) asked++;
+        return world.pool.query(text, values);
+      } } }) as Pool;
+      // A clock that moves at each look: a stop that is not seen then ends with the budget instead of spinning for ever.
+      let time = 0;
+      const first = await loop("all", { pool, now: () => (time += 10) });
+      close = first.close;
+      await first.minute();
+      expect([stopped, asked]).toEqual([true, 0]);
+      const next = await loop("all");
+      for (let minutes = 0; minutes < 3; minutes++) await next.minute();
+      expect(await end(d)).toEqual(ENDED);
+    });
+
+  it("reaches the same end with two loops at once", async () => {
+    const d = await story();
+    const both = [await loop("all"), await loop("all")];
+    for (let minutes = 0; minutes < 3; minutes++) await Promise.all(both.map((one) => one.minute()));
+    expect(await end(d)).toEqual(ENDED);
+  });
+
   it("takes exactly the request it is given, and only a due one", async () => {
     await seed("r", 1, 100);
     await request("older", "r", 300);
@@ -194,6 +247,111 @@ describe.skipIf(skipDbTests)("the erase loop, mode all (T-052 S6b1)", { timeout:
     expect(await eraseRequestStep(world.pool, "early")).toBe("nothing_due");
     expect(await eraseRequestStep(world.pool, "younger")).toBe("erased");
     expect(await sql("SELECT id FROM friend_requests ORDER BY id")).toEqual([{ id: "early" }, { id: "older" }]);
+  });
+
+  // One pair ended `hours` ago, of which only the named parts are left: the real steps have erased the others.
+  async function pairLeft(tag: string, hours: number, ...left: string[]) {
+    await seed(tag, 1, hours);
+    for (const [name, step] of Object.entries(world.STEPS)) if (!left.includes(name)) await step(`f_acct_${tag}_b1`);
+  }
+  async function account(tag: string, how: "closed" | "asked", hours: number) {
+    await sql("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $1, current_date, true)", [tag]);
+    await sql(how === "closed" ? `UPDATE accounts SET status = 'closed', line_id = gen_random_uuid(),
+      closed_at = now() - make_interval(hours => $2::int) WHERE id = $1`
+      : "UPDATE accounts SET status = 'suspended' WHERE id = $1 AND $2 > 0", [tag, hours]);
+    if (how === "asked") await sql(`INSERT INTO account_erasures (account_id, asked_at, due_at)
+      SELECT $1, now() - make_interval(hours => $2::int), now()`, [tag, hours]);
+  }
+  const words = async (mode: "off" | "chats" | "all", pool?: Pool) => {
+    const run = await loop(mode, pool ? { pool } : {});
+    await run.minute();
+    return run.words;
+  };
+
+  it.each<[string, number, (tag: string, hours: number) => Promise<unknown>]>([
+    ["a consent", 60, (tag, hours) => pairLeft(tag, hours, "consent")],
+    ["a call", 60, (tag, hours) => pairLeft(tag, hours, "call")],
+    ["a friend request", 60, async (tag, hours) => { await pairLeft(tag, 50); await request(tag, tag, hours); }],
+    ["a closed account", 696, (tag, hours) => account(tag, "closed", hours)],
+    ["an account asked to be deleted", 696, (tag, hours) => account(tag, "asked", hours)],
+    // Nothing but the chat's own mark is open, so no other question can say the word.
+    ["a chat", 60, async (tag, hours) => {
+      await pairLeft(tag, hours);
+      await sql("UPDATE friendships SET chat_erased_at = NULL WHERE id = $1", [`f_acct_${tag}_b1`]);
+    }],
+  ])("says erase_late for %s from its time on, and not before", async (kind, hours, make) => {
+    for (const [side, age, said] of [["early", hours - 1, []], ["late", hours + 1, ["erase_late"]]] as const) {
+      await make(`${kind.replaceAll(" ", "")}${side}`, age);
+      expect(await words("all"), side).toEqual(said);
+    }
+  });
+
+  // Each kind of open room work, put on a call: the call's id, and how long ago.
+  const ROOM = {
+    room_cleanup: "INSERT INTO room_cleanup (call_id, created_at) VALUES ($1, now() - $2::interval)",
+    room_provisioning: `INSERT INTO room_provisioning (call_id, kind, nonce, state, started_at)
+      VALUES ($1, 'repair', $1, 'released', now() - $2::interval)`,
+    livekit_inbox: `INSERT INTO livekit_inbox (event_id, kind, event_created_at, room_name, room_sid, identity,
+      participant_sid, received_at) VALUES ($1, 'participant_joined', 0, $1, 'RM_x', 'ident', 'PA_x', now() - $2::interval)`,
+  };
+
+  it.each(Object.entries(ROOM))("says erase_waits_for_room, not erase_late, once %s has held a call an hour", async (table, hold) => {
+    await pairLeft(table, 100, "call");
+    for (const [held, said] of [["59 minutes", []], ["61 minutes", ["erase_waits_for_room"]]] as const) {
+      await sql(`DELETE FROM ${table}`);
+      await sql(hold, [`c_f_acct_${table}_b1`, held]);
+      expect(await words("all"), held).toEqual(said);
+    }
+  });
+
+  // A live call cannot be erased when the room work is gone either, so the room is never all that holds it.
+  it.each(Object.entries(ROOM))("keeps erase_late for a call that is still live while %s stands (F-T-052-1820)",
+    async (table, hold) => {
+      await pairLeft(`live_${table}`, 65, "call"); // its own ids: `call_refs` keeps a call's id
+      await sql("UPDATE calls SET state = 'accepted', accepted_at = now() - interval '65 hours'");
+      for (const [moment, held, said] of [["before", null, ["erase_late"]], ["young row", "5 minutes", ["erase_late"]],
+        ["old row", "61 minutes", ["erase_late", "erase_waits_for_room"]], ["row gone", null, ["erase_late"]]] as const) {
+        await sql(`DELETE FROM ${table}`);
+        if (held) await sql(hold, [`c_f_acct_live_${table}_b1`, held]);
+        expect(await words("all"), moment).toEqual(said);
+      }
+      expect(await sql("SELECT state FROM calls")).toEqual([{ state: "accepted" }]);
+    });
+
+  // The room test above holds a `declined` call: here are the other states that are over, and the other one that is not.
+  it.each<[string, string[]]>([["ended", []], ["expired", []], ["cancelled", []], ["ringing", ["erase_late"]]])(
+    "asks the state of a call that young room work holds: %s says %j", async (state, said) => {
+      await pairLeft(state, 100, "call");
+      await sql("UPDATE calls SET state = $1", [state]);
+      await sql(ROOM.room_cleanup, [`c_f_acct_${state}_b1`, "5 minutes"]);
+      expect(await words("all")).toEqual(said);
+    });
+
+  it("says erase_late for a pair whose consent step answers not_due every minute", async () => {
+    await pairLeft("s", 100, "consent");
+    await sql("CREATE FUNCTION keep_row() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NULL; END'");
+    await sql("CREATE TRIGGER keep_row BEFORE UPDATE OF warmed_up_at ON friendships FOR EACH ROW EXECUTE FUNCTION keep_row()");
+    const run = await loop("all");
+    await run.minute();
+    await run.minute();
+    await sql("DROP FUNCTION keep_row CASCADE");
+    expect(run.words).toEqual(["erase_late", "erase_late"]);
+  });
+
+  it("says them while the clock waits, in the mode all only, and one question that fails hides no other", async () => {
+    await pairLeft("q", 100, "consent");
+    await pairLeft("z", 100, "call");
+    await sql(ROOM.room_cleanup, ["c_f_acct_z_b1", "2 hours"]);
+    await sql("UPDATE erase_line SET line = now()"); // ahead: the clock waits, and no step runs
+    const broken = Object.create(world.pool, { query: { value: async (text: string, values?: unknown[]) => {
+      if (text.includes("FROM friend_requests")) throw new Error("x");
+      return world.pool.query(text, values);
+    } } }) as Pool;
+    expect(await words("all")).toEqual(["erase_waits_for_clock", "erase_late", "erase_waits_for_room"]);
+    expect(await words("all", broken))
+      .toEqual(["erase_waits_for_clock", "erase_failed", "erase_late", "erase_waits_for_room"]);
+    for (const mode of ["off", "chats"] as const) expect(await words(mode), mode).toEqual(["erase_waits_for_clock"]);
+    await sql("UPDATE erase_line SET line = clock_timestamp() - interval '48 hours'");
   });
 
   it("narrows to candidates without losing a pair or an account, however it ended and wherever the line stands", async () => {

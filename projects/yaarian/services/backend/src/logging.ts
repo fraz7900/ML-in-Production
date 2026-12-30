@@ -6,7 +6,7 @@ import pino from "pino";
 import { ERROR_CODES } from "./http.js";
 
 // Single source of truth for erasing loop words (T-052 F6b, F-T-052-586/599).
-export const ERASE_LOG_WORDS = ["erase_failed", "erase_waits_for_clock", "erase_late"] as const;
+export const ERASE_LOG_WORDS = ["erase_failed", "erase_waits_for_clock", "erase_late", "erase_waits_for_room"] as const;
 export type EraseLogWord = (typeof ERASE_LOG_WORDS)[number];
 
 // `call_must_end_failed` is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.

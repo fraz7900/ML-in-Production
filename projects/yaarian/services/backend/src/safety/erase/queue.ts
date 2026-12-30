@@ -28,9 +28,11 @@ export interface Turns {
  * Rounds through the queues in their order, one turn each, until the deadline or until nothing is listed. An error of
  * one item is one word, and the next item: it may have committed all the same, so nothing is concluded from it.
  *
- * With `everyKind` each queue with work gets one step in the first round even when the time is spent. So a minute can run
- * over by seven steps: the call step up to 2.9 s, each other one its 1 s transaction, each plus waits for a connection.
- * A second tick never starts while one runs.
+ * With `everyKind` each queue asks its list and, with work, gets one step in the first round even when the time is
+ * spent. So a minute can run over by all of those: a list has only the pool's own limits (12 s for the statement, 12.5 s
+ * in the client, 2.5 s for a connection: about 15 s at worst), the chat step runs two transactions of 1 s each, the call
+ * step takes up to 2.9 s, each other step one transaction of 1 s. A stop ends it after what is under way, which at
+ * worst is one list, not a step. A second tick never starts while one runs.
  */
 export function createMinute(queues: readonly EraseQueue[], turns: Turns): (deadline: number) => Promise<void> {
   // The marks outlive the minutes: whatever fails or waits is so never the first again before the others had a turn.
