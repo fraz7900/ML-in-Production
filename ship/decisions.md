@@ -8384,3 +8384,6 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 - b) One narrow repair of the ten points in the present design, then two last reviews. Risk: the next rare case.
 - c) No command for the first test: the README's steps by hand (stop, mark, start, look). Fewer lines, but a person can start an older server on a newer database by mistake.
 - Nothing is relaxed by a or b; the first outside test needs one of the three before hosting.
+
+**D-636 ANSWERED, 17:30, 2026-12-30: question 99 = a**, by the operator session under the standing instruction of D-593 (not a new word of the user): "Question 99: a (my recommendation under the standing instruction). Conditions: full review by a fresh Opus and a fresh Codex, no review rule relaxed; after one repair and one delta round a further FAIL goes to the user, with no second rebuild on my say. Keep the old version's ten open points in the record so the new reviews can check them against the new design."
+- Changes: T-051 H6 gets a second version on the same branch; brief data/deploy-back-rebuild-brief.md, builder d595b3b8 (Sonnet, claude3). The brief lists every open point of both round 2 reviews (records T-051.116 and T-051.120) and F-T-051-1225; the new reviews get the same list. This is the fourth answer of the batch under D-593 (93, 94, 97, 99).
