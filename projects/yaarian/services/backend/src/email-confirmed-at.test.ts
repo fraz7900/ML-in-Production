@@ -12,7 +12,8 @@ import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const MIGRATION = "028_email_confirmed_at.sql";
 // The erasure map inventories the column and is held to plain data by map.test.ts.
-const MAY_NAME_IT: string[] = ["safety/erase/map.ts"];
+// s7-verdicts.json is a test's table of expected verdicts: data only, no running code reads or writes with it.
+const MAY_NAME_IT: string[] = ["safety/erase/map.ts", "safety/erase/s7-verdicts.json"];
 
 // The two reads: whether both accounts of a practice call have a time (T-041 S4b), and whether each of two people has one
 // when somebody asks to talk (S6a1a). Only these exact forms, only in these files.
