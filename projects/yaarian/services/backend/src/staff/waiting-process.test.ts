@@ -168,7 +168,9 @@ describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goe
       + "Promise.all = (list) => list.length === 4 ? new Promise(() => setInterval(() => {}, 1000)) : all(list);")}`;
     const started = Date.now();
     expect(await command(t.url, { preload })).toEqual(FAILED);
-    expect(Date.now() - started).toBeGreaterThanOrEqual(8_000);
+    const took = Date.now() - started;
+    expect(took).toBeGreaterThanOrEqual(8_000);
+    expect(took).toBeLessThan(10_000);
   }, 30_000);
 
   it("F-T-051-864: a connection that ends after the answer does not change it", async () => {
