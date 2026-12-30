@@ -1,6 +1,6 @@
 // T-053 K3a: the list of open reports and what is in force, against the database.
 import { newOpaqueId } from "@yaarian/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
 import { checkReader, inForce, listReports, PAGE_SIZE } from "./read.js";
@@ -9,6 +9,19 @@ import { ago, readFixtures } from "./test-read-fixtures.js";
 describe.skipIf(skipDbTests)("the lists staff see", () => {
   const t = readFixtures();
   const staff = { staff: "s1" };
+
+  it("gives reports written without a time in one millisecond the order they were written in", async () => {
+    const [a, b] = [await t.account(), await t.account()];
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    const written: string[] = [];
+    try {
+      for (let i = 0; i < 8; i++) written.push(await t.report(a, b));
+    } finally {
+      now.mockRestore();
+    }
+    const rows = await t.sql("SELECT id FROM reports ORDER BY created_at, id");
+    expect(rows.map((row) => row.id)).toEqual(written);
+  });
 
   it("lists urgent first and then the oldest, one line for one person about one other, in pages", async () => {
     const [a, b, c] = [await t.account(), await t.account(), await t.account()];
