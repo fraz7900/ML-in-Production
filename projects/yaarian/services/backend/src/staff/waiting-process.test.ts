@@ -18,11 +18,18 @@ const HUNG_MS = 12_000;
 const FAILED = { code: 2, out: "", err: "look_failed\n", hung: false };
 const UNWRITTEN = { code: 2, out: "", err: "line_not_written\n", hung: false };
 
-interface How { entry?: string; stdout?: number; stderr?: number; readerGone?: boolean; args?: string[]; preload?: string }
+// tsx starts esbuild with the command's own stderr, and that makes a pipe shared by both streams blocking again, which the
+// built command never meets. Node's type transform starts no process; only the endings of our own imports are changed.
+const NO_CHILD = ["--experimental-transform-types", "--import", `data:text/javascript,${encodeURIComponent(
+  'import { registerHooks } from "node:module"; registerHooks({ resolve: (name, context, next) => '
+  + 'next(/^\\.\\.?\\/.*\\.js$/.test(name) && context.parentURL?.endsWith(".ts") ? name.replace(/js$/, "ts") : name, context) });')}`];
+
+interface How { entry?: string; stdout?: number; stderr?: number; readerGone?: boolean; args?: string[]; preload?: string;
+  loader?: string[] }
 function command(databaseUrl: string, { entry = "src/staff/waiting.ts", stdout, stderr, readerGone, args = [],
-  preload }: How = {}) {
+  preload, loader = ["--import", "tsx"] }: How = {}) {
   return new Promise<{ code: number | null; out: string; err: string; hung: boolean }>((resolve) => {
-    const child = spawn(process.execPath, ["--import", "tsx", ...preload ? ["--import", preload] : [], entry, ...args], {
+    const child = spawn(process.execPath, [...loader, ...preload ? ["--import", preload] : [], entry, ...args], {
       cwd: BACKEND, env: { PATH: process.env.PATH!, DEPLOY_ENV: "test", DATABASE_URL: databaseUrl },
       stdio: ["ignore", stdout ?? "pipe", stderr ?? "pipe"] });
     let out = ""; let err = ""; let hung = false;
@@ -98,7 +105,8 @@ describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goe
     const pipe = await fullPipe();
     try {
       expect(await command(t.url, { stdout: pipe.writer })).toEqual(UNWRITTEN);
-      expect(await command(t.url, { stdout: pipe.writer, stderr: pipe.writer })).toEqual({ ...UNWRITTEN, err: "" });
+      expect(await command(t.url, { stdout: pipe.writer, stderr: pipe.writer, loader: NO_CHILD }))
+        .toEqual({ ...UNWRITTEN, err: "" });
     } finally {
       await pipe.close();
     }
