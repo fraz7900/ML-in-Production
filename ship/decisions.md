@@ -8189,3 +8189,6 @@ The check "an urgent report waits unopened" (question 26 = a of the user: alarm 
 
 ### Note 09:13, 2026-12-30: server set, round 1, Codex: FAIL (T-051 H3a)
 Head 9d08c19e4. MAJOR: F-T-051-846 (a value of a wrong type stands in the error line of Postgres itself, which terse does not shorten; no way from our own server to it was shown), 847 (Ctrl-C during the last clean-up leaves containers), 848 (without the program script on the machine the try-out leaves containers and its settings file), 849 (the documented try-out fails in a fresh copy, since the shared package is not built), 850 (values already in the terminal win over the settings file and can split it). MINOR: 851 to 855. The fix pass starts when the Opus review is in, with one brief for both. The reviewer keeps one test volume, yaarian-set-rev-a_postgres_data; its removal is asked from the user together with the other reviewer's.
+
+### Note 09:14, 2026-12-30: urgent report check, round 1 of the reviews (T-051 H9a)
+Head e024fd074995191d11d28ede23cf8bb7515c8a8f, base 085d363a5a3d370db61b115254d86c8c6762c21b, 228 added lines. Read by the orchestrator. Reviewers: Opus c03bda94 (ids 861 to 875) and Astra baec9146 (876 to 890).
