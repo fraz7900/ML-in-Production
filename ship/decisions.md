@@ -8338,3 +8338,9 @@ At 16:20 the computer ran out of memory and the kernel stopped the Paseo service
 
 ### Note, 2026-12-30 16:26: cause of the restart at 16:20 found
 The operator session says that the large python3 process was a one-off check of its own, not an agent's; it reads such files line by line from now on. Question 98 (D-635) and the other open questions are with the user.
+
+## D-635 answered (2026-12-30 16:27): question 98 = a
+- Answer of the user, relayed by the operator session, verbatim: "Go with a".
+- Asked as: a) accept both timing cases as written known limits in the backlog, no more repair; not a PASS, the joined version still needs two fresh reviews to pass with all checks green. b) one more very small repair.
+- What it changes: F-T-051-1120 and F-T-051-1200 (with its double 1190) are accepted known limits, MINOR, backlog; no more repair of H9b now. Record T-051.115 stays FAIL as written. The slice waits for the merge of #276, is joined with main, and two fresh reviews (Opus and Astra) of the joined head must both pass, with all checks green.
+- Limit: it answers 98 only. If the running Opus review finds something new, that goes back to the user.
