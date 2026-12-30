@@ -8136,3 +8136,6 @@ GitHub is green on main 8fb1fbada. The orchestrator's full run of main, S7a to S
 
 ### Note 07:37, 2026-12-30: the big test of the erasing job is in main (D-627, D-628)
 #268 to #272 are merged; #269 went in with #270, which contains it. Main is 7b0a07660fedce3c9960579ff33a7ce5ffe8d109, tree 74bbe9c75, exactly the rehearsed and fully tested one. The switch stays off. Next: #273, then the Codex check of main.
+
+### Note 07:43, 2026-12-30: every finished part is in main; Codex checks it (D-628)
+#273 is merged as dc5dab5b1289547c130408b34ffd060fa14b3c1a, tree 752f9595f, the one expected. Codex started round 5 on it. A small slice with five open MINOR points of the erasing tests and texts (F-T-052-2225, 2215, 2180, 2181, 2300) is being built on agent/T-052-small-gaps.
