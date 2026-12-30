@@ -34,7 +34,8 @@ function command(databaseUrl: string, { entry = "src/staff/waiting.ts", stdout, 
 }
 
 // Between the command and the database: at `trigger` in what the client sends, cuts both sides or goes silent for good.
-async function between(databaseUrl: string, trigger: (data: Buffer) => boolean, act: "cut" | "silent") {
+async function between(databaseUrl: string, trigger: (data: Buffer) => boolean, act: "cut" | "silent",
+  reply: (data: Buffer) => Buffer = (data) => data) {
   const real = new URL(databaseUrl);
   const sockets: Socket[] = [];
   let reached = false;
@@ -48,7 +49,7 @@ async function between(databaseUrl: string, trigger: (data: Buffer) => boolean, 
       if (!reached) up.write(data);
       else if (act === "cut") { client.destroy(); up.destroy(); }
     });
-    up.on("data", (data) => { if (!reached) client.write(data); });
+    up.on("data", (data) => { if (!reached) client.write(reply(data)); });
   });
   await new Promise<void>((resolve) => { server.listen(0, "127.0.0.1", resolve); });
   const url = new URL(databaseUrl);
@@ -131,6 +132,33 @@ describe.skipIf(skipDbTests)("T-051 H9a: what the caller sees when something goe
       const run = await command(way.url);
       expect(way.reached()).toBe(true);
       expect(run).toEqual({ code: 0, out: NONE, err: "", hung: false });
+    } finally {
+      way.close();
+    }
+  }, 30_000);
+
+  it("ends within the hard limit when something hangs that no other limit covers", async () => {
+    // The command's loading of its four modules never ends: no connection or statement limit has started then.
+    const preload = `data:text/javascript,${encodeURIComponent("const all = Promise.all.bind(Promise); "
+      + "Promise.all = (list) => list.length === 4 ? new Promise(() => setInterval(() => {}, 1000)) : all(list);")}`;
+    const started = Date.now();
+    expect(await command(t.url, { preload })).toEqual(FAILED);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(8_000);
+  }, 30_000);
+
+  it("F-T-051-864: a connection that ends after the answer does not change it", async () => {
+    // The server's own words when it is shut down, in the same packet as its reply to the COMMIT.
+    const fields = Buffer.from("SFATAL\0C57P01\0Mterminating connection\0\0");
+    const fatal = Buffer.concat([Buffer.from([0x45, 0, 0, 0, fields.length + 4]), fields]);
+    let added = false;
+    const way = await between(t.url, () => false, "cut", (data) => {
+      if (!data.includes("COMMIT\0")) return data;
+      added = true;
+      return Buffer.concat([data, fatal]);
+    });
+    try {
+      expect(await command(way.url)).toEqual({ code: 0, out: NONE, err: "", hung: false });
+      expect(added).toBe(true);
     } finally {
       way.close();
     }
