@@ -25,19 +25,21 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 
 ## A new version, back, status
 
-`bash infra/server/yaarian.sh <file> deploy <tag>`, `back` or `status`, with the settings file, which only you may read. The tag is that of a `yaarian-backend` image already on this machine; nothing is downloaded and no backup is made. It asks for `YAARIAN_BACKEND_IMAGE=yaarian-server:live` in the file and moves that tag, so `server up -d` starts the version chosen last. On a new machine, first `server up -d --wait postgres redis`, then `deploy`. Exit 0 done, 1 not done, 2 wrong use. The first user who runs it owns its lock file in `/run/lock`; another user gets `lock_not_opened`, also for `status`.
+`bash infra/server/yaarian.sh <file> deploy <tag>`, `back <tag>` or `status`, with the settings file, which only you may read. The tag is that of a `yaarian-backend` image already on this machine; nothing is downloaded and no backup is made. `status` says for each such image whether `deploy` or `back` would start it, or why not. The file must say `YAARIAN_BACKEND_IMAGE=yaarian-server:live`: the command moves that tag, so `server up -d` starts the version chosen last. On a new machine, first `server up -d --wait postgres redis`, then `deploy`. Exit 0 done, 1 not done, 2 wrong use. The first user who runs it owns its lock file in `/run/lock`; another user gets `lock_not_opened`.
 
-- The database never goes back. `deploy` asks for an image that has every migration of the database, the same file as in every image that is kept. `back` goes past a migration only if its first line is `-- back: yes` in every kept image that has it. With `yes` its author promises that **every** version since the last `no` runs with it, not only the one before.
-- A start has to fit in ten seconds today, migrations included. A version is failed after 3 restarts or 60 s, also when an abandoned statement of a cut-off start still holds the migration lock.
-- A cut off or failed command leaves a note that `status` shows: run the same command again, or after a `deploy` run `back`.
-- **`back` refused and you still want it,** in this order: `server stop backend`; do what the named line or the backend README asks for **every** file that was named; `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`. The next `deploy` or `back` takes that version over.
+- The database never goes back. `deploy` asks for an image that has every migration of the database. `back` also starts one that lacks some, if every started image that has them says `-- back: yes` in their first line and it has no migration of its own that is not applied. With `yes` the author promises that **every** version since the last `no` runs with it.
+- A changed migration needs a new file name, also one that failed or was never applied. Two different files for an applied migration come only from starts by hand: compare the real tables with both files, then remove the other image's mark (`docker rmi yaarian-server:started-<id>`); when in doubt, change nothing.
+- Every image that the command started keeps the tag `yaarian-server:started-<id>`. Do not remove these: they are what `back` knows. One without another tag: `docker tag <id> yaarian-backend:<name>`.
+- A start has to fit in ten seconds today, migrations included. A version is failed after 3 restarts or 60 s.
+- After a cut off command run the same command again; only the way back by itself is lost then.
+- **Refused and you still want it,** in this order: `server stop backend`; do what the named line or the backend README asks for **every** file that was named; `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`.
 - Its test, which GitHub does not run: `npx tsx scripts/server-command.test.ts`.
 
 ## When something is wrong
 
 - A start fails: `server logs postgres backend`. The server says one word, and Postgres logs no failed statement, only starts, stops and refused logins: a statement's error is seen in the server's own word, not there.
 - Postgres stays unhealthy with `role "yaarian_server" does not exist` or `database "yaarian" does not exist`: the first start was cut off. Make `infra/server/init-role.sql` readable to all (`chmod 644`), run `server exec postgres psql -U postgres -f /docker-entrypoint-initdb.d/init-role.sql` (an error for what is there already is harmless), wait a few seconds (the health check asks every 5 seconds), then `server up -d --wait postgres redis` and `deploy`.
-- A `deploy` or `back` says "left stopped": `deploy` a corrected version that has the database's migrations, or take the way by hand above.
+- A `deploy` or `back` says "left stopped": `status` says what can be started. Else `deploy` a corrected version (a new file name for a changed migration), or take the way by hand above.
 - To change the server's database password, first in the database, at a prompt that shows nothing: `server exec postgres psql -U postgres -c '\password yaarian_server'`. Then `YAARIAN_DB_PASSWORD` in the file, then `server up -d --wait`.
 
 ## Try it

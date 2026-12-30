@@ -71,11 +71,11 @@ else if (step === "ps") {
   out(last.includes("to_regclass") ? "t" : s.db.join("\\n"));
 } else if (step === "run") {
   const image = s.images[a.at(-3)];
-  if (image.unreadable === "fails") process.exit(1);
   for (const [file, text] of Object.entries(image.migrations)) {
-    const sum = image.unreadable ? "" : require("node:crypto").createHash("sha256").update(text).digest("hex");
+    const sum = image.unreadable === "bad" ? "" : require("node:crypto").createHash("sha256").update(text).digest("hex");
     out(file + " " + sum + " " + text.split("\\n")[0]);
   }
+  if (image.unreadable === "fails") process.exitCode = 1;
 } else if (step === "stop") {
   if (last !== "backend") s.bad.push("stop " + last);
   s.locked = false;
@@ -84,6 +84,7 @@ else if (step === "ps") {
   const image = s.tags[s.configured];
   if (last !== "backend" || !a.includes("--no-deps")) s.bad.push("up " + a.join(" "));
   if (running()) s.bad.push("two servers");
+  if (s.containers.length) s.bad.push("a container was left in place");
   if (!s.locked) s.bad.push("a start on a database not asked under the lock");
   judge(image);
   const one = s.images[image];
@@ -233,7 +234,7 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
     /ready: b/, "b b a,b"],
   [":live chosen by hand keeps its mark when it is moved", { has: "a b y", live: "y" }, "deploy b", 0, /ready: b/, "b b b,y"],
   ["what serves already", B, "deploy b", 0, /running already\n$/, "b b a,b"],
-  ["what serves, but :live says another", { ...B, live: "a" }, "back b", 0, /running already; it is the chosen one now/, "b b a,b"],
+  ["what serves, but :live says another", { ...B, live: "a", started: "b" }, "back b", 0, /running already; it is the chosen one now/, "b b a,b"],
   ["a second container is cleaned away", { ...B, more: { containers: [container("b"), container("a",
     { state: "exited", id: "second" })] } }, "deploy b", 0, /ready: b/, "b b a,b"],
   ["a container that was never started gives no mark", { has: "a b y", live: "a", started: "a", more: { containers:
@@ -258,6 +259,12 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
     [container("a", { state: "exited" }), container("b")] } }, "deploy d", 1, /Back in service: b/, "b b a,b,d"],
   ["a paused server that does not stop", { ...B, more: { stubborn: true, containers: [container("b", { state: "paused" })] } },
     "deploy a", 1, /fault: old_server_not_stopped/, "- b a,b"],
+  ["only a container started by hand says `yes`", { has: "a y", runs: "y", db: "y" }, "back a", 0, /ready: a/, "a a a,y"],
+  ["only :live, set by hand, says `yes`", { has: "a y", live: "y", db: "y" }, "back a", 0, /ready: a/, "a a a,y"],
+  ["what starts is not the image asked for", { ...B, images: { a: { left: { image: "sha256:b" } } } }, "deploy a", 1,
+    /Back in service: b/, "b b a,b"],
+  ["what was not in service is no way back", { has: "a d", live: "a", started: "a", more: { containers:
+    [container("a", { health: "unhealthy" })] } }, "deploy d", 1, /left stopped. `status`/, "- d a,d"],
   ["never ready: back by itself", { has: "a d", live: "a", started: "a", runs: "a" }, "deploy d", 1,
     /not deployed. Back in service: a/, "a a a,d"],
   ["never ready, and nothing served before", { has: "d" }, "deploy d", 1, /left stopped. `status`/, "- d d"],
@@ -364,6 +371,20 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       assert.match((await at.run("status")).out, /settings_file_readable_by_others/);
     }
     assert.equal(at.get().log.length, 0);
+  });
+  it("a question to /readyz that Docker does not run changes nothing", async () => {
+    const at = world({ ...B, more: { fault: { step: "readyz", how: "fail" } } });
+    const { out } = await at.run("deploy a");
+    assert.match(out, /fault: docker_does_not_answer/);
+    assert.equal(at.now(), "b b a,b");
+  });
+  it("a command waits a moment for the lock", async () => {
+    const at = world(B);
+    const holder = spawn("flock", [join(at.dir, "yaarian-server-command.lock"), "sleep", "0.7"]);
+    await sleep(200);
+    const { code, out } = await at.run("back b");
+    assert.equal(code, 0, out);
+    holder.kill();
   });
   it("a deploy runs while status is still asking", async () => {
     const at = world({ ...B, more: { fault: { step: "psql", how: "slow", ms: 3000 } } });
