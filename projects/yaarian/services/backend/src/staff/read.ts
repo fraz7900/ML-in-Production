@@ -13,7 +13,7 @@ import { writeStaffLog } from "./store.js";
 
 export const PAGE_SIZE = 10;
 const READ_BUDGET_MS = 2_000;
-const URGENT = ["minor_safety", "threats_or_violence", "self_harm"];
+export const URGENT = ["minor_safety", "threats_or_violence", "self_harm"];
 
 // `account`: the reader's own Yaarian account (STAFF_ACCOUNT). Without it, nothing is hidden or asked about.
 export interface Reader { staff: string; account?: string }

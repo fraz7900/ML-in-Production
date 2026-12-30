@@ -372,7 +372,10 @@ export async function world(seed: number) {
       const from = await writes.mark();
       await what();
       await quiet();
-      const allowed = (w: Write) => table === "reports" ? w.t === table && w.op === "INSERT" : w.t === table || removal(w);
+      // F-T-052-2316: the block that goes in is the block of this call.
+      const block = (w: Write) => w.became.blocker === me.accountId && w.became.target === other.accountId;
+      const allowed = (w: Write) => (w.t === table && w.op === "INSERT" && (table === "reports" || block(w)))
+        || (table === "blocks" && removal(w));
       expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
     };
     if (reported) {
