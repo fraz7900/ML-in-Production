@@ -2,61 +2,27 @@
 # One look at the server set (T-051 H9b): see README.md here. A private address is called only while what it stands for
 # is well, so a service that misses the call writes to the person. On stdout only fixed names with `ok` or `not ok`:
 # never a line of a log, an address or a setting. Exit 0: all is well and all three were called.
+# All work stands in functions: the end of this file runs `main` in a fresh shell, and there is no other way to it.
 exec 2>/dev/null
 set -uo pipefail
-export LC_ALL=C
 
-# Started once more with nothing of the caller's shell (no proxy, no name that means something here) and under one last
-# limit: whatever hangs ends with its whole process group before 45 seconds, and a TERM ends all of it. So the limits
-# inside are `--foreground`: they stay in that group.
-if [ "${1-}" != --clean ]; then
-  keep=("PATH=$PATH" "HOME=${HOME-}")
-  for name in ${!DOCKER_@}; do keep+=("$name=${!name}"); done
-  exec env -i "${keep[@]}" timeout -k 2 40 bash "$0" --clean "$@"
-fi
-shift
-
-# The settings, from a file that only its owner can read, line by line and never run. None is exported.
 bad_settings() { echo "settings not ok"; exit 1; }
-[ "$#" -eq 1 ] && [ -f "$1" ] && [ -r "$1" ] && [[ $(stat -L -c %a -- "$1") == *00 ]] || bad_settings
-well_url="" urgent_url="" erasing_url="" project=yaarian-server port=3000
-min_memory_mb=256 # an estimate: half the server's own limit
-while IFS= read -r line || [ -n "$line" ]; do
-  value=${line#*=}
-  case $line in
-    "" | "#"*) ;;
-    YAARIAN_LOOK_WELL_URL=*) well_url=$value ;;
-    YAARIAN_LOOK_URGENT_URL=*) urgent_url=$value ;;
-    YAARIAN_LOOK_ERASING_URL=*) erasing_url=$value ;;
-    YAARIAN_LOOK_PROJECT=*) project=$value ;;
-    YAARIAN_LOOK_PORT=*) port=$value ;;
-    YAARIAN_LOOK_MIN_MEMORY_MB=*) min_memory_mb=$value ;;
-    *) bad_settings ;;
-  esac
-done <"$1"
-[[ $project =~ ^[a-z0-9][a-z0-9_-]*$ ]] || bad_settings
-disk_limit_percent=80
-restart_quiet_seconds=600
-internal_lines_allowed=3
-backend="$project-backend-1"
+no_lock() { echo "lock not ok"; exit 1; }
 
-# A second look started meanwhile ends here. The lock is in a fixed place, so that it holds however the script was
-# started or replaced. It is never removed.
-if ! exec 9>>"/run/lock/$project-look.lock" || ! flock -n 9; then echo "lock not ok"; exit 1; fi
-
-failed=0
 say() { # name, then the status of what was looked at
   if [ "$2" -eq 0 ]; then echo "$1 ok"; else echo "$1 not ok"; failed=1; fi
   return "$2"
 }
 
 # A GET with nothing but the call, through no proxy. The address comes on stdin, so it is on no command line; -q keeps
-# ~/.curlrc out. A name or password in the address is refused.
+# ~/.curlrc out. A name or password in the address is refused, and so is one with nothing between `//` and `/`.
 status_of() {
   case $1 in *[\"\\]* | *$'\n'*) return 1 ;; http://* | https://*) ;; *) return 1 ;; esac
   local authority=${1#*://}
-  [[ ${authority%%/*} != *@* ]] || return 1
-  printf 'url = "%s"\n' "$1" | curl -q -g -s --noproxy '*' -A '' -o /dev/null -w '%{http_code}' --max-time 4 -K -
+  authority=${authority%%/*}
+  [[ -n $authority && $authority != *@* ]] || return 1
+  printf 'url = "%s"\n' "$1" | timeout --foreground -s KILL 5 curl -q -g -s --noproxy '*' --disallow-username-in-url \
+    -A '' -o /dev/null -w '%{http_code}' --max-time 4 -K -
 }
 call() { # name, address, whether what it stands for is well
   local code=""
@@ -72,7 +38,7 @@ ready() {
 containers() { # each running and healthy; none restarted by Docker and started a short while ago
   local service state words status health restarts started since now restarted=0
   local docker_time='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$'
-  now=$(date +%s)
+  now=$(date +%s) || now=""
   for service in postgres redis backend; do
     state=$(timeout --foreground -k 1 2 docker inspect -f \
       '{{.State.Status}} {{.State.Health.Status}} {{.RestartCount}} {{.State.StartedAt}}' "$project-$service-1") || state=""
@@ -123,7 +89,7 @@ erasing() {
     [ "${lines##*$'\n'}" = "result=ok" ]
 }
 
-# Two parts side by side, so that the whole look stays within 45 seconds whatever hangs.
+# Two parts side by side. At their longest, in seconds: the first 5+9+6+3+6+5 = 34, the second 16+5+14+5 = 40, under 42.
 well_part() {
   ready
   say ready $?
@@ -148,8 +114,64 @@ server_part() {
   return "$failed"
 }
 
-server_part &
-server_job=$!
-well_part
-well_status=$?
-wait "$server_job" && [ "$well_status" -eq 0 ]
+main() { # the settings file
+  exec 2>/dev/null
+  set -uo pipefail
+  export LC_ALL=C
+  # The settings, from a file that only its owner can read, line by line and never run. None is exported. It is opened
+  # once, so that what is asked about is what is read, and held: a second look ends before it reads a line.
+  [ -f "$1" ] && [ -r "$1" ] && exec 8<"$1" && [ -f /proc/self/fd/8 ] &&
+    [[ $(stat -L -c %a /proc/self/fd/8) == *00 ]] || bad_settings
+  flock -n 8 || no_lock
+  well_url="" urgent_url="" erasing_url="" project=yaarian-server port=3000
+  min_memory_mb=256 # an estimate: half the server's own limit
+  while IFS= read -r line || [ -n "$line" ]; do
+    value=${line#*=}
+    case $line in
+      "" | "#"*) ;;
+      YAARIAN_LOOK_WELL_URL=*) well_url=$value ;;
+      YAARIAN_LOOK_URGENT_URL=*) urgent_url=$value ;;
+      YAARIAN_LOOK_ERASING_URL=*) erasing_url=$value ;;
+      YAARIAN_LOOK_PROJECT=*) project=$value ;;
+      YAARIAN_LOOK_PORT=*) port=$value ;;
+      YAARIAN_LOOK_MIN_MEMORY_MB=*) min_memory_mb=$value ;;
+      *) bad_settings ;;
+    esac
+  done <&8
+  [[ $project =~ ^[a-z0-9][a-z0-9_-]*$ ]] || bad_settings
+  disk_limit_percent=80
+  restart_quiet_seconds=600
+  internal_lines_allowed=3
+  backend="$project-backend-1"
+
+  # The set's own lock, in a fixed place, so that it holds whatever file or copy of this script was started. Opened for
+  # reading, so that one made by another user serves too; made when it is missing and never removed.
+  local lock="/run/lock/$project-look.lock"
+  [ -e "$lock" ] || : >>"$lock"
+  [ -f "$lock" ] && exec 9<"$lock" && flock -n 9 || no_lock
+
+  failed=0
+  server_part &
+  server_job=$!
+  well_part
+  well_status=$?
+  wait "$server_job" && [ "$well_status" -eq 0 ]
+}
+
+(($# == 1)) || bad_settings
+# `main` runs with nothing of the caller's shell (no proxy, no function, no name that means something here), in a process
+# group of its own that `timeout` heads. This shell stays: when the job has ended, at its limit or on a TERM, it kills
+# whatever of the group is left, so a helper that ignores TERM does not stay behind with the lock.
+keep=("PATH=$PATH" "HOME=${HOME-}")
+for name in ${!DOCKER_@}; do keep+=("$name=${!name}"); done
+job="" term=""
+trap 'term=1; kill -TERM "$job"' TERM
+env -i "${keep[@]}" timeout -k 1 42 bash -c \
+  "$(declare -f bad_settings no_lock say status_of call ready containers disk memory log urgent erasing well_part server_part main)
+main \"\$1\"" look.sh "$1" &
+job=$!
+wait "$job"
+status=$?
+if [ -n "$term" ]; then wait "$job"; status=$?; fi # the TERM ended the first wait early
+kill -KILL -- "-$job"
+exit "$status"

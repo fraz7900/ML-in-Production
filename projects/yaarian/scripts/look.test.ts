@@ -230,6 +230,7 @@ test("a service that hangs, fails, moves or is cut off, and an odd address: the 
     [{ service: { well: "short" } }, "well"], [{ settings: { YAARIAN_LOOK_URGENT_URL: "" } }, "urgent"],
     [{ settings: { YAARIAN_LOOK_WELL_URL: "http://a:b@127.0.0.1:{port}/secret-well" } }, "well"],
     [{ settings: { YAARIAN_LOOK_WELL_URL: "http:///a:b@127.0.0.1:{port}/secret-well" } }, "well"],
+    [{ settings: { YAARIAN_LOOK_WELL_URL: "http:///127.0.0.1:{port}/secret-well" } }, "well"], // curl itself accepts it
     [{ tools: { curl: HANG_URGENT } }, "urgent"],
   ], async ([world, address]) => {
     const got = await once_(world);
