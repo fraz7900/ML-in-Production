@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync,mkdtempSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -20,15 +20,22 @@ const PROJECT = `look-test-${process.pid}`;
 const LOCK = `/run/lock/${PROJECT}-look.lock`;
 
 // One stand-in for docker, df and free: it answers from the files <key>, <key>.err, .code and .gate in is/ beside it.
-const FAKE = `#!/usr/bin/env bash
+// Docker knows the set's containers by their whole names only, and df the folder Docker named, as one argument.
+const fake = (project: string) => `#!/usr/bin/env bash
 dir=\${0%/*}/is key=\${0##*/}
+echo "$key $*" >> "$dir/../argv"
 if [ "$key" = docker ]; then
-  key=$1
-  [ "$key" = inspect ] && key=\${!#} && key=\${key%-1} && key=\${key##*-}
+  key=$1 name=\${!#}
+  [ "$key" = exec ] && name=$2
+  case $key:$name in
+    info:* | inspect:${project}-postgres-1 | inspect:${project}-redis-1) ;;
+    inspect:${project}-backend-1 | logs:${project}-backend-1 | exec:${project}-backend-1) ;;
+    *) exit 1 ;;
+  esac
+  [ "$key" = inspect ] && key=\${name%-1} && key=\${key##*-}
   [ "$key" = exec ] && case "$*" in *waiting.js*) key=urgent ;; *) key=erase ;; esac
 fi
-[ "$key" = df ] && [[ "$*" != *--output=pcent* ]] && key=dfP
-echo "\${0##*/} $*" >> "$dir/../argv"
+[ "$key" = df ] && [ "\${!#}" != "$(cat "$dir/info")" ] && exit 1
 env | grep -q secret && echo "$key" >> "$dir/../leaks"
 while [ -f "$dir/$key.gate" ]; do sleep 0.05; done
 [ -f "$dir/$key.err" ] && cat "$dir/$key.err" >&2
@@ -37,6 +44,9 @@ exit "$(cat "$dir/$key.code" 2>/dev/null || echo 0)"
 `;
 const CURL = '#!/bin/sh\necho "curl $*" >> "${0%/*}/argv"\nenv | grep -q secret && echo curl >> "${0%/*}/leaks"\nexec /usr/bin/curl "$@"\n';
 const HANG = "#!/bin/sh\nexec sleep 100\n";
+// A curl that hangs for the urgent address, and a helper that does not end on a TERM.
+const HANG_URGENT = '#!/bin/sh\nread -r line\ncase $line in *secret-urgent*) exec sleep 100 ;; esac\nprintf \'%s\\n\' "$line" | /usr/bin/curl "$@"\n';
+const STUBBORN = '#!/bin/sh\ntrap \'\' TERM\necho $$ > "${0%/*}/pid"\nexec sleep 100\n';
 const root = mkdtempSync(path.join(tmpdir(), "look-"));
 after(() => { rmSync(root, { recursive: true, force: true }); rmSync(LOCK, { force: true }); });
 
@@ -45,7 +55,7 @@ const state = (status = "running", health = "healthy", restarts = 0, ageSeconds 
 const df = (percent: number) => `Use%\n ${percent}%\n`;
 const free = (available: number | string) => `       total used free shared buff/cache available\nMem: 2000 1 1 1 1 ${available}\n`;
 const allWell = (): Record<string, string> => ({
-  postgres: state(), redis: state(), backend: state(), info: "/var/lib/docker\n", df: df(79), free: free(257),
+  postgres: state(), redis: state(), backend: state(), info: "/var/lib/docker root\n", df: df(79), free: free(257),
   dfP: "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/x 100 1 99 79% /\n",
   logs: '{"error":"internal"}\n'.repeat(3), urgent: `${GOOD_URGENT}\n`, erase: "erasing=off\nresult=ok\n",
 });
@@ -54,9 +64,11 @@ interface Call { method: string | undefined; url: string; headers: IncomingHttpH
 interface World {
   files?: Record<string, string>;
   tools?: Record<string, string>;
-  settings?: Record<string, string>; // {port} is the pretended service's
+  settings?: Record<string, string | undefined>; // {port} is the pretended service's; undefined leaves the line out
   env?: Record<string, string>; // what the caller's shell holds
   mode?: number;
+  noEnd?: boolean; // the settings file has no last end of line
+  project?: string; // the set that the stand-in for Docker knows
   script?: string;
   ready?: number | "hang" | "short";
   service?: Partial<Record<Address, number | "hang" | "away" | "short">>;
@@ -82,19 +94,22 @@ async function look(world: World = {}) {
   const now = (text: string) => text.replace(/@(\d+)@/g, (_, age) => new Date(Date.now() - Number(age) * 1000).toISOString());
   mkdirSync(path.join(dir, "is"));
   for (const [name, text] of Object.entries({ ...allWell(), ...world.files })) writeFileSync(path.join(dir, "is", name), now(text));
-  const tools = { docker: FAKE, df: FAKE, free: FAKE, curl: CURL, ...world.tools };
+  const stand = fake(world.project ?? PROJECT);
+  const tools = { docker: stand, df: stand, free: stand, curl: CURL, ...world.tools };
   for (const [name, text] of Object.entries(tools)) writeFileSync(path.join(dir, name), text, { mode: 0o755 });
   writeFileSync(path.join(dir, ".curlrc"), 'header = "X-Marked: 1"\n');
   const address = (name: Address) => `http://127.0.0.1:${world.service?.[name] === "away" ? 1 : port}/secret-${name}`;
   const settings = Object.fromEntries(Object.entries({
     YAARIAN_LOOK_PORT: String(port), YAARIAN_LOOK_PROJECT: PROJECT, YAARIAN_LOOK_WELL_URL: address("well"),
     YAARIAN_LOOK_URGENT_URL: address("urgent"), YAARIAN_LOOK_ERASING_URL: address("erasing"), ...world.settings,
-  }).map(([name, value]) => [name, value.replaceAll("{port}", String(port))]));
+  }).flatMap(([name, value]) => value === undefined ? [] : [[name, value.replaceAll("{port}", String(port))]]));
   const file = path.join(dir, "settings");
-  writeFileSync(file, `# the settings\n\n${Object.entries(settings).map((pair) => pair.join("=")).join("\n")}\n`, { mode: world.mode ?? 0o600 });
+  const lines = Object.entries(settings).map((pair) => pair.join("=")).join("\n");
+  writeFileSync(file, `# the settings\n\n${lines}${world.noEnd ? "" : "\n"}`);
+  chmodSync(file, world.mode ?? 0o600); // whatever the umask here is
   const env = { PATH: `${dir}:/usr/bin:/bin`, HOME: dir, ...settings, ...world.env };
-  const start = (...args: string[]) => {
-    const child = spawn("bash", [world.script ?? LOOK, ...args.length ? args : [file]], { env, timeout: 60_000 });
+  const start = (args: string[] = [file]) => {
+    const child = spawn("bash", [world.script ?? LOOK, ...args], { env, timeout: 60_000 });
     let out = "", err = "";
     child.stdout.on("data", (chunk) => { out += chunk; });
     child.stderr.on("data", (chunk) => { err += chunk; });
@@ -112,7 +127,7 @@ async function look(world: World = {}) {
     for (let i = 0; i < 400 && !read("argv").includes(text); i++) await new Promise((resolve) => setTimeout(resolve, 25));
     assert.ok(read("argv").includes(text), text);
   };
-  return { dir, start, calls, called, read, reached };
+  return { dir, file, start, calls, called, read, reached };
 }
 
 async function once_(world: World) {
@@ -140,8 +155,16 @@ test("all well: each address is called once, with nothing but the call, whatever
     "erasing", "log", "memory", "postgres", "ready", "redis", "restarts", "urgent"].map((name) => `${name} ok`).join());
   assert.doesNotMatch(got.argv, /secret/);
   assert.ok(got.argv.includes(`logs --since 10m ${PROJECT}-backend-1\n`), got.argv);
+  assert.match(got.argv, /curl .*--disallow-username-in-url/);
   // Both commands run inside the server's container under their own limit, one after the other.
-  assert.match(got.argv, /backend-1 timeout -k 2 12 node dist\/staff\/waiting\.js\n(.*\n)*.*backend-1 timeout -k 2 10 node dist\/safety\/erase\/main\.js check\n/);
+  const exec = `exec ${PROJECT}-backend-1 timeout -k 2`;
+  assert.match(got.argv, new RegExp(`${exec} 12 node dist/staff/waiting\\.js\\n(.*\\n)*.*${exec} 10 node dist/safety/erase/main\\.js check\\n`));
+});
+
+test("without a project line the default set is looked at, and a last line without its end counts", async () => {
+  const got = await once_({ project: "yaarian-server", settings: { YAARIAN_LOOK_PROJECT: undefined }, noEnd: true });
+  assert.equal(got.code, 0, got.out);
+  assert.ok(got.argv.includes("exec yaarian-server-backend-1 timeout"), got.argv);
 });
 
 // name, what differs, the lines that say `not ok` apart from the call's own; the address they belong to stays away.
@@ -157,7 +180,10 @@ const NOT_OK: [string, World, string[], Address][] = [
   ["disk at 80 %", { files: { df: df(80), dfP: "F\n/dev/disk name 100 85 15 80% /\n" } }, ["disk"], "well"],
   ["df fails", { files: { "df.code": "1", "dfP.code": "1" } }, ["disk"], "well"],
   ["no docker root", { files: { "info.code": "1" } }, ["disk"], "well"],
+  ["255 MB available", { files: { free: free(255) } }, ["memory"], "well"],
   ["256 MB available", { files: { free: free(256) } }, ["memory"], "well"],
+  ["the clock fails after its answer", { tools: { date: '#!/bin/sh\n/usr/bin/date "$@"\n[ "$1" != +%s ]\n' } }, ["restarts"], "well"],
+  ["erase check without its result", { files: { erase: "erasing=off\n" } }, ["erasing"], "erasing"],
   ["free says nonsense", { files: { free: free("x[$(echo marked)]") } }, ["memory"], "well"],
   ["a higher memory limit set", { settings: { YAARIAN_LOOK_MIN_MEMORY_MB: "257" } }, ["memory"], "well"],
   ["a limit too long", { settings: { YAARIAN_LOOK_MIN_MEMORY_MB: "18446744073709551616" } }, ["memory"], "well"],
@@ -203,21 +229,30 @@ test("a service that hangs, fails, moves or is cut off, and an odd address: the 
     [{ service: { erasing: "away" } }, "erasing"], [{ service: { well: 302 } }, "well"],
     [{ service: { well: "short" } }, "well"], [{ settings: { YAARIAN_LOOK_URGENT_URL: "" } }, "urgent"],
     [{ settings: { YAARIAN_LOOK_WELL_URL: "http://a:b@127.0.0.1:{port}/secret-well" } }, "well"],
+    [{ settings: { YAARIAN_LOOK_WELL_URL: "http:///a:b@127.0.0.1:{port}/secret-well" } }, "well"],
+    [{ tools: { curl: HANG_URGENT } }, "urgent"],
   ], async ([world, address]) => {
     const got = await once_(world);
     assert.deepEqual([got.code, got.err, got.bad], [1, "", [`call_${address}`]]);
     assert.ok(!got.called.includes("followed"));
     for (const other of ADDRESSES.filter((name) => name !== address)) assert.ok(got.called.includes(other), other);
+    assert.ok(got.seconds < 45, `${got.seconds} s`);
   });
 });
 
 test("a settings file that is not as it must be: nothing is looked at or called, and nothing in it is run", async () => {
-  await each<World>([{ settings: { OTHER: "1" } }, { mode: 0o644 }], async (world) => {
+  await each<World>([{ settings: { OTHER: "1" } }, { mode: 0o644 }, { mode: 0o640 }, { mode: 0o604 }], async (world) => {
     const got = await once_(world);
     assert.deepEqual([got.code, got.out, got.called], [1, "settings not ok\n", []]);
   });
   const none = await look();
-  assert.equal((await none.start("/nowhere").done).out, "settings not ok\n");
+  assert.equal((await none.start(["/nowhere"]).done).out, "settings not ok\n");
+  // Anything but the one file: there is no way past the start, and nothing is read or run.
+  await each([[], ["--clean", "FILE"], ["FILE", "FILE"]], async (args) => {
+    const set = await look();
+    const got = await set.start(args.map((arg) => arg === "FILE" ? set.file : arg)).done;
+    assert.deepEqual([got.code, got.out, set.read("argv")], [1, "settings not ok\n", ""]);
+  });
   const run = await look({ settings: { YAARIAN_LOOK_PORT: "$(touch {port}.ran)" } });
   assert.deepEqual((await run.start().done).bad, ["call_well", "ready"]);
   assert.doesNotMatch(run.read("argv"), /\.ran/);
@@ -225,14 +260,72 @@ test("a settings file that is not as it must be: nothing is looked at or called,
 
 test("what hangs ends with the whole look before 45 seconds: docker, /readyz, and a helper with no limit", async () => {
   const hung = Object.fromEntries(["docker", "df", "free"].map((name) => [name, HANG]));
-  await each<[World, string[]]>([
-    [{ tools: hung }, []], [{ ready: "hang" }, ["erasing", "urgent"]], [{ tools: { date: HANG } }, ["erasing", "urgent"]],
-  ], async ([world, called]) => {
+  // The lines that must still come name each limit: without one, its line and those after it stay away.
+  const all = ["backend", "call_erasing", "call_urgent", "call_well", "disk", "erasing", "log", "memory", "postgres", "redis", "restarts", "urgent"];
+  await each<[World, string[], string[] | null]>([
+    [{ tools: hung }, [], all], [{ ready: "hang" }, ["erasing", "urgent"], ["call_well", "ready"]],
+    [{ tools: { date: HANG } }, ["erasing", "urgent"], null], // the one with no limit of its own: the last limit ends it
+  ], async ([world, called, bad]) => {
     const got = await once_(world);
-    assert.notEqual(got.code, 0);
+    if (bad) assert.deepEqual([got.code, got.bad], [1, bad]);
+    else assert.notEqual(got.code, 0);
     assert.deepEqual([got.err, got.called], ["", called]);
     assert.ok(got.seconds < 45, `${got.seconds} s`);
   });
+});
+
+const alive = (pid: string) => {
+  try { return !/\) Z /.test(readFileSync(`/proc/${pid}/stat`, "utf8")); } catch { return false; }
+};
+
+// Both programs that are called `timeout` on a machine like this one; the look must not depend on which it is.
+const TIMEOUTS = ["timeout", "gnutimeout"].filter((name) => existsSync(`/usr/bin/${name}`));
+test("a helper that ignores TERM is gone with the look, after the last limit and after a TERM, with either timeout", async () => {
+  await each(TIMEOUTS.flatMap((program) => [false, true].map((term) => ({ program, term }))), async ({ program, term }) => {
+    const timeout = `#!/bin/sh\nexec /usr/bin/${program} "$@"\n`;
+    const set = await look({ tools: { date: STUBBORN, timeout } });
+    const run = set.start();
+    for (let i = 0; i < 400 && !set.read("pid").trim(); i++) await new Promise((resolve) => setTimeout(resolve, 25));
+    const pid = set.read("pid").trim();
+    assert.ok(alive(pid), "the helper did not start");
+    if (term) run.child.kill("SIGTERM");
+    const got = await run.done;
+    for (let i = 0; i < 40 && alive(pid); i++) await new Promise((resolve) => setTimeout(resolve, 25));
+    const left = alive(pid);
+    if (left) process.kill(Number(pid), "SIGKILL");
+    assert.ok(!left, "the helper is still there");
+    assert.ok(got.seconds < (term ? 10 : 45), `${got.seconds} s`);
+    assert.notEqual(got.code, 0);
+    // The next look gets the lock, and a look keeps its own exit status.
+    assert.equal((await once_({ tools: { timeout } })).code, 0);
+    assert.equal((await once_({ tools: { timeout }, ready: 503 })).code, 1);
+  });
+});
+
+test("the settings file is opened once: another one put in its place while it is asked about is not read", async () => {
+  const stat = '#!/bin/sh\n/usr/bin/stat "$@" || exit 1\nif [ -f "${0%/*}/next" ]; then mv -f "${0%/*}/next" "${0%/*}/settings"; fi\n';
+  const set = await look({ tools: { stat } });
+  writeFileSync(path.join(set.dir, "next"), readFileSync(set.file, "utf8").replace("secret-well", "secret-other"), { mode: 0o644 });
+  assert.equal((await set.start().done).code, 0);
+  assert.deepEqual(set.called(), ["erasing", "urgent", "well"]);
+});
+
+test("a settings file another look holds: nothing of it is read", async () => {
+  const set = await look({ settings: { OTHER: "1" } });
+  const holder = spawn("flock", ["-o", set.file, "sh", "-c", "echo held; exec sleep 5"]);
+  await once(holder.stdout, "data");
+  const got = await set.start().done;
+  holder.kill();
+  assert.deepEqual([got.code, got.out, set.read("argv")], [1, "lock not ok\n", ""]);
+});
+
+test("a lock that can only be read, as one that another user made, is good enough", async () => {
+  rmSync(LOCK, { force: true });
+  writeFileSync(LOCK, "");
+  chmodSync(LOCK, 0o444);
+  const got = await once_({});
+  rmSync(LOCK, { force: true });
+  assert.equal(got.code, 0, got.out);
 });
 
 test("nothing of a log, an answer or an address is said or sent", async () => {
@@ -255,6 +348,7 @@ test("a second look ends at once and calls nothing, also after the script was re
   renameSync(next, script);
   const second = await set.start().done;
   assert.deepEqual([second.code, second.out, second.err], [1, "lock not ok\n", ""]);
+  assert.ok(second.seconds < 2, `${second.seconds} s`);
   rmSync(path.join(set.dir, "is", "urgent.gate"));
   assert.equal((await first.done).code, 0);
   assert.deepEqual(set.called(), ["erasing", "urgent", "well"]);
