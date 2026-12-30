@@ -1,0 +1,150 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/staff/read.test.ts (6 tests | 1 failed | 5 skipped) 1124ms
+   ❯ the lists staff see (6)
+     × gives reports written without a time in one millisecond the order they were written in 91ms
+stdout | src/staff/k3n-repro.test.ts > Staff command K3n reproductions > Astra 782 delta 0
+{
+  old: true,
+  delta: 0,
+  expected: [ 1793512809999, 1793512809999 ],
+  markers: [ [ 'SecondReportMarker' ], [ 'SecondReportMarker' ] ]
+}
+
+stdout | src/staff/k3n-repro.test.ts > Staff command K3n reproductions > Astra 782 delta -5000
+{
+  old: true,
+  delta: -5000,
+  expected: [ 1793512819999, 1793512814999 ],
+  markers: [ [ 'SecondReportMarker' ], [ 'SecondReportMarker' ] ]
+}
+
+ ❯ src/staff/k3n-repro.test.ts (18 tests | 2 failed | 14 skipped) 1788ms
+   ❯ Staff command K3n reproductions (18)
+     × Astra 782 delta 0 183ms
+     × Astra 782 delta -5000 151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3n-repro.test.ts > Staff command K3n reproductions > Astra 782 delta 0
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'FirstReportMarker'
+
+- Expected
++ Received
+
+- FirstReportMarker
++ Report: other, from a profile, 2026-11-01 06:00 UTC (1 of 2)
++ Words of the reporter:
++ │ SecondReportMarker
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h4_ysxXzC
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h3_eVLxTk
++ Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
++
++ Not read.
+
+ ❯ src/staff/k3n-repro.test.ts:277:24
+    275|     expect(screen).toBeDefined();
+    276|     const section = screen!.slice(screen!.indexOf("Earlier decisions:"…
+    277|     expect(section).toContain("close");
+       |                        ^
+    278|   });
+    279|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/staff/k3n-repro.test.ts > Staff command K3n reproductions > Astra 782 delta -5000
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'FirstReportMarker'
+
+- Expected
++ Received
+
+- FirstReportMarker
++ Report: other, from a profile, 2026-11-01 06:00 UTC (1 of 2)
++ Words of the reporter:
++ │ SecondReportMarker
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h6_xCxxvx
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h5_LxIxyO
++ Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
++
++ Not read.
+
+ ❯ src/staff/k3n-repro.test.ts:277:24
+    275|     expect(screen).toBeDefined();
+    276|     const section = screen!.slice(screen!.indexOf("Earlier decisions:"…
+    277|     expect(section).toContain("close");
+       |                        ^
+    278|   });
+    279|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/staff/read.test.ts > the lists staff see > gives reports written without a time in one millisecond the order they were written in
+AssertionError: expected [ Array(8) ] to deeply equal [ Array(8) ]
+
+- Expected
++ Received
+
+  [
+-   "rpt_pUCRFYaBiMUom7OXlqumY8pc",
++   "rpt_3wcbzagpYz1sUPsAP-TCyzPR",
+    "rpt_AbP88fE4Pp3_7sTw4cYUkhmn",
+    "rpt_W9t6nMQ1w8VaDZm9pthx56VC",
+-   "rpt_3wcbzagpYz1sUPsAP-TCyzPR",
++   "rpt_WJVA7W6uruk0EKua0e_bpqmH",
+    "rpt_Zzk87Qy5u_CEmm0GWsT6ZUr2",
++   "rpt_caWLkSftMpeiFCGB-xnE9Iz2",
+    "rpt_eNwVmf4K3O9bW9Uk0h59s9lp",
+-   "rpt_caWLkSftMpeiFCGB-xnE9Iz2",
+-   "rpt_WJVA7W6uruk0EKua0e_bpqmH",
++   "rpt_pUCRFYaBiMUom7OXlqumY8pc",
+  ]
+
+ ❯ src/staff/read.test.ts:23:39
+     21|     }
+     22|     const rows = await t.sql("SELECT id FROM reports ORDER BY created_…
+     23|     expect(rows.map((row) => row.id)).toEqual(written);
+       |                                       ^
+     24|   });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 2 passed | 19 skipped (24)
+   Start at  06:11:33
+   Duration  3.11s (tests 56%, transform 31%, import 13%)
+

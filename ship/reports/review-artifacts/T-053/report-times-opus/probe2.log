@@ -1,0 +1,43 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (../../../../data/t053-rt-o/vitest.config.ts:5:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/t053-rt-o
+
+stdout | probe.test.ts > 782 on this head > Q1 which times and ids make 782 fail
+Q1 {"tieFirstIdLow":"ok","tieFirstIdHigh":"second shown","oneMsLaterWorstIds":"ok","oneMsEarlierBestIds":"second shown"}
+
+ ✓ probe.test.ts > 782 on this head > Q1 which times and ids make 782 fail 312ms
+ ✓ probe.test.ts > 782 on this head > Q1 default times with the worst ids: 782 always holds 1435ms
+ ✓ probe.test.ts > 782 on this head > Q1 time zones and rounding: the stored order is the order of the instants 69ms
+stdout | probe.test.ts > Q2 the helper of this head > always rises, keeps a given time, and does not run far ahead
+Q2 new {"still":true,"back":true,"after":true,"kept":true,"aheadStill":19,"aheadAtEnd":-1}
+
+ ✓ probe.test.ts > Q2 the helper of this head > always rises, keeps a given time, and does not run far ahead 107ms
+stdout | probe.test.ts > Q2 the helper of this head > natural speed: 2000 reports never share a time
+Q2 new natural {"shared":0,"ahead":586}
+
+ ✓ probe.test.ts > Q2 the helper of this head > natural speed: 2000 reports never share a time 1414ms
+stdout | probe.test.ts > Q2 the helper of the base > the old one does not rise
+Q2 old {"still":false,"back":false,"after":false,"kept":true,"aheadStill":0,"aheadAtEnd":-1}
+
+ ✓ probe.test.ts > Q2 the helper of the base > the old one does not rise 107ms
+stdout | probe.test.ts > Q2 the helper of the base > natural speed: how often 782's two reports share a time
+Q2 old natural: pairs with one time 570 of 1000
+
+ ✓ probe.test.ts > Q2 the helper of the base > natural speed: how often 782's two reports share a time 1502ms
+stdout | probe.test.ts > Q2 the helper of the base > 782 on the old helper with a still clock and the worst ids
+Q1 old helper, still clock: second shown
+
+ ✓ probe.test.ts > Q2 the helper of the base > 782 on the old helper with a still clock and the worst ids 182ms
+stdout | probe.test.ts > Q4 and Q5 the product's own route > two reports of one person about one other may share a time, and every reading keeps one order
+Q4 {"sequential":{"ties":0,"smallestGapMs":4},"together":82,"reports":240}
+
+ ✓ probe.test.ts > Q4 and Q5 the product's own route > two reports of one person about one other may share a time, and every reading keeps one order 2440ms
+ ✓ probe.test.ts > Q4 and Q5 the product's own route > ids are distinct, so created_at and id leave no two rows equal 60ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  06:11:37
+   Duration  11.32s (tests 90%, transform 7%, import 3%)
+

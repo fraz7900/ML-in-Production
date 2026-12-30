@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ × src/staff/read.test.ts > the lists staff see > gives reports written without a time in one millisecond the order they were written in 100ms
+   → expected [ Array(8) ] to deeply equal [ Array(8) ]
+ ✓ src/staff/read.test.ts > the lists staff see > lists urgent first and then the oldest, one line for one person about one other, in pages 93ms
+ ✓ src/staff/read.test.ts > the lists staff see > never lists a report about the reader, nor counts it, over all accounts of the reader 66ms
+ ✓ src/staff/read.test.ts > the lists staff see > refuses a reader's account that does not exist, so that the protection is never silently off 51ms
+ ✓ src/staff/read.test.ts > the lists staff see > lists every suspension and ban that is in force, also when no report is left 63ms
+ ✓ src/staff/read.test.ts > the lists staff see > gives no list when the log line is not committed 58ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/read.test.ts > the lists staff see > gives reports written without a time in one millisecond the order they were written in
+AssertionError: expected [ Array(8) ] to deeply equal [ Array(8) ]
+
+- Expected
++ Received
+
+  [
+-   "rpt_k9GhyqmKElBX7_j1bDtznU_3",
+    "rpt_Hm8ly7YB_jL5oYF-zGAF8rS-",
+-   "rpt_vuAoUVKWcpL9iGmSAftxmBVu",
+-   "rpt_gQO8lKJzCkh089Kb48O_mTs6",
+    "rpt_T2Dvkb9BxDTCGq3kv7fQDzmL",
+-   "rpt_uFrOg58rRKdLgci_s2mhyigd",
+    "rpt_YS2BvbT-OsvukhLn8W1oXr0l",
+    "rpt__3nIsYVog027HZ-kRAInFeHs",
++   "rpt_gQO8lKJzCkh089Kb48O_mTs6",
++   "rpt_k9GhyqmKElBX7_j1bDtznU_3",
++   "rpt_uFrOg58rRKdLgci_s2mhyigd",
++   "rpt_vuAoUVKWcpL9iGmSAftxmBVu",
+  ]
+
+ ❯ src/staff/read.test.ts:23:39
+     21|     }
+     22|     const rows = await t.sql("SELECT id FROM reports ORDER BY created_…
+     23|     expect(rows.map((row) => row.id)).toEqual(written);
+       |                                       ^
+     24|   });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  06:11:59
+   Duration  2.16s (tests 52%, transform 31%, import 16%)
+

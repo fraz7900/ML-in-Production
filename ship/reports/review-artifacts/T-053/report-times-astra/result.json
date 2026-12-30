@@ -1,0 +1,12 @@
+{
+  "slices": [
+    {
+      "slice": "report-times",
+      "head": "6c73e6f2347151aa5df7fee68c7fa6433d7c21e9",
+      "base": "8e827bb4c9256972dcf532fe0de775dd1fecb7b6",
+      "verdict": "PASS",
+      "summary": "Astra verified 578/578 staff tests. The new test failed with the base helper. With descending IDs, both a tie and a 5 s rollback reproduced 782 on base. All 11 selected head checks passed, including the DST boundary, three database zones, explicit ties and a burst. Product ordering is stable for equal urgency and unchanged rows. No existing assertion weakened. See data/t053-rt-a/review.md for evidence and other ordering risks.",
+      "findings": []
+    }
+  ]
+}
