@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import {
-  check, compose, EXAMPLE, hide, image, inside, inspect, lastWords, line, needImage, type Options, pgPort, port, prepare,
+  check, compose, EXAMPLE, hide, image, inside, inspect, lastWords, line, needImage, pgPort, port, prepare,
   psql, readyz, readyzBecomes, redisPort, ROLE, run, secrets, SERVICES, set, staff, stopping, values, webhookPort,
 } from "./server-set.js";
 
