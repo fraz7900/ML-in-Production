@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
-import { urgentWaiting } from "./waiting.js";
+import { urgentWaiting } from "./urgent.js";
 
 const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
 const PHONE = "33333333-3333-4333-8333-333333333333";
@@ -93,12 +93,33 @@ describe.skipIf(skipDbTests)("T-051 H9a: an urgent report waits unopened", () =>
     expect(await t.lines()).toEqual([]);
   });
 
+  it("gives up after the limit of 2 s when the table is held (F-T-051-881)", async () => {
+    // Two connections open before the clock starts: one holds the lock, one looks.
+    const [holder, spare] = [await t.pool.connect(), await t.pool.connect()];
+    spare.release();
+    try {
+      await holder.query("BEGIN; LOCK TABLE reports IN ACCESS EXCLUSIVE MODE");
+      const started = performance.now();
+      await expect(urgentWaiting(t.pool)).rejects.toThrow();
+      const took = performance.now() - started;
+      expect(took).toBeGreaterThanOrEqual(1_990); // the timers count whole milliseconds
+      expect(took).toBeLessThan(3_000);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+  });
+
   it("as a process: one line, exit codes 0 and 1, and no id, handle, text or password", async () => {
     const [me, a, b] = [await t.account(), await t.account(), await t.account()];
     expect(await command(env())).toEqual({ code: 0, out: `${line(0, "none")}\n`, err: "" });
     const id = await t.report(a, b, { category: "self_harm", text: "MARKED_TEXT", created_at: ago(3.5) });
+    // Also a preserved one, and one about the reader, older than both (F-T-051-880).
+    await t.report(a, b, { category: "minor_safety", created_at: ago(9.5), preserved: true, preserved_at: ago(1),
+      retain_until: ago(-9000) });
+    await t.report(a, me, { category: "self_harm", created_at: ago(20.5) });
     const run = await command(env({ STAFF_ACCOUNT: me.id }));
-    expect(run).toEqual({ code: 1, out: `${line(1, 3)}\n`, err: "" });
+    expect(run).toEqual({ code: 1, out: `${line(2, 9, 1)}\n`, err: "" });
     const password = new URL(t.url).password;
     expect(password).not.toBe("");
     for (const marked of [id, me.id, a.id, b.id, a.handle, b.handle, "MARKED_TEXT", password]) {
