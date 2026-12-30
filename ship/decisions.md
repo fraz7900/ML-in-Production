@@ -8211,3 +8211,6 @@ Rule heredoc.posix:substitution-unverified (backticks of TypeScript inside a her
 
 ### Note 09:45, 2026-12-30: urgent report check, fix pass 1 done, round 2 of the reviews (T-051 H9a)
 Head 26c7aa0f539e0ba38612147fa7285379002abea2, 449 added lines against 085d363a5. Read by the orchestrator. Every reproduction was red first; the builder's eight planted faults were all caught. Fresh reviewers: Opus 87ab7e18 (ids 891 to 898) and Astra f1286797 (899 to 906).
+
+### Note 09:51, 2026-12-30: server set, fix pass 1 done, round 2 of the reviews (T-051 H3a)
+Head b468352773ab29cae69f28fbf9db61eea6ab7621, 688 added lines against dc5dab5b1, 477 of them the try-out script. Read by the orchestrator, who accepts the 48 lines over the agreed 640: they are the checks the reviewers missed. The builder ran both reviewers' reproductions red before and green after, and planted about 30 faults, all caught. The reviewers' scripts stay as evidence in ship/reports and are not committed to the repository, because this slice has no test runner that starts containers; the try-out script holds the checks instead. Test volume of the builder, kept: yaarian-set-fix1_postgres_data. Fresh reviewers: Opus (ids 907 to 916) and Astra (917 to 926).
