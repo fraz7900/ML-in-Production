@@ -8165,3 +8165,9 @@ Head bbf8e1e2e: Opus PASS too (T-052.223), nothing new. Pull request #274 (draft
 
 ## Question 30 (D-507) again, 08:22, 2026-12-30, for the user
 - Now needed after the server set of D-630: may agents download the official Caddy image (fixed version and digest), only to try the whole server set on this computer? a) (recommended) yes. b) No.
+
+**D-630 ANSWERED, 08:22, 2026-12-30: question 94 = a**, by the operator session under the standing instruction of D-593 (not a new word of the user): the server set for one machine first. Limits: tried only on this computer; no deployment, no account, no purchase; no new image or package downloaded without the user's yes (Caddy too, while question 30 is open); the parts that depend on one rented machine are kept apart from the rest, so that a ready-made platform could replace them. Questions 95 (D-631) and 30 (D-507) are with the user.
+
+### Note 08:25, 2026-12-30: two jobs started under D-630
+- Build: the server set for one machine without the front door (T-051 H3a, branch agent/T-051-server-set, Sonnet 717a47a0). Tried only on this computer, nothing downloaded.
+- Second dress rehearsal of the first outside test by a fresh Codex agent (1ef8ead2) at bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b, whose product code is that of main: the built server, the README word for word, four people, erasing with chats and with all, a crowd of strange sign-ins, a restart in the middle.
