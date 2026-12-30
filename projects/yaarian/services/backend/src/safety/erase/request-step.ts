@@ -1,4 +1,4 @@
-// S6 wires this into the loop. No caller in src/ yet, and ERASING=all stays refused.
+// Called by the erasing loop in the mode `all` (all-queues.ts); ERASING=all stays refused at the start.
 import type { Pool } from "pg";
 
 import { isQueryExpiry, one, transact } from "../../db.js";
@@ -14,12 +14,15 @@ export const requestEraseLateSql = `EXISTS (SELECT 1 FROM friend_requests
 const noDeletion = Symbol("request no longer due");
 const retryCodes = new Set(["55P03", "40P01", "57014"]);
 
-export async function eraseRequestStep(pool: Pool): Promise<"erased" | "nothing_due" | "try_again"> {
+/** The oldest due request, or with an id exactly that one: the loop so passes over one that cannot go just now. */
+export async function eraseRequestStep(pool: Pool, requestId?: string): Promise<"erased" | "nothing_due" | "try_again"> {
+  const [chosen, values] = requestId === undefined ? ["", []] : [" AND r.id = $1", [requestId]];
   try {
     return await transact(pool, async (db) => {
       await db.query(`SET LOCAL lock_timeout = ${CHAT_ERASE_LOCK_TIMEOUT_MS}`);
       const row = await one<{ id: string; sender: string; recipient: string; status: string }>(db, `
-        SELECT id, sender, recipient, status FROM friend_requests r WHERE ${due} ORDER BY expires_at, id LIMIT 1`);
+        SELECT id, sender, recipient, status FROM friend_requests r WHERE ${due}${chosen} ORDER BY expires_at, id LIMIT 1`,
+      values);
       if (!row) return "nothing_due";
       const { rows } = await db.query<{ id: string }>(`
         SELECT id FROM accounts a WHERE id = ANY($1) AND ${useMarkNeedsRaiseSql}`, [[row.sender, row.recipient]]);

@@ -57,10 +57,23 @@ export const dueForChatEraseSql = (friendship: string): string => {
   return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
 };
 
-// The deadline is 720 hours after the earlier end. Start 48 hours before it using both clocks.
-// Without the singleton line the scalar subquery is null, and nothing is selected.
-export const dueForProfileEraseSql = (account: string): string => `(LEAST(
+/** When an account was deleted: the earlier of asked and closed. NULL means that it was not. */
+export const deletedAtSql = (account: string): string => `LEAST(
   ${account}.closed_at,
   (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${account}.id)
-) <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
+)`;
+
+// The deadline is 720 hours after the earlier end. Start 48 hours before it using both clocks.
+// Without the singleton line the scalar subquery is null, and nothing is selected.
+export const dueForProfileEraseSql = (account: string): string => `(${deletedAtSql(account)}
+  <= (SELECT LEAST(line + interval '48 hours', statement_timestamp()) - interval '672 hours'
       FROM erase_line WHERE id = 1))`;
+
+// T-052 S6b1: the narrowing asked before `ended`, which takes four look-ups for each row it is asked of. Every source of
+// `endedForGoodAtSql` and of `deletedAtSql` stands here: a new source there needs its line here (loop-all.test.ts).
+export const friendshipsOfSql = (accounts: string): string =>
+  `SELECT id FROM friendships WHERE account_a IN (${accounts}) UNION SELECT id FROM friendships WHERE account_b IN (${accounts})`;
+const deletedAccountsSql = "SELECT id FROM accounts WHERE closed_at IS NOT NULL UNION SELECT account_id FROM account_erasures";
+export const endableFriendshipSql = (friendship: string): string => `${friendship}.id = ANY(ARRAY(
+  SELECT id FROM friendships WHERE removed_at IS NOT NULL UNION ${friendshipsOfSql(deletedAccountsSql)}))`;
+export const endableAccountSql = (account: string): string => `${account}.id = ANY(ARRAY(${deletedAccountsSql}))`;

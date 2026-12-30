@@ -1,13 +1,16 @@
-// T-052 F6: the background loop that advances `erase_line` (in all modes) and erases due chats when ERASING=chats.
+// T-052 F6: the background loop that advances `erase_line` (in all modes), erases due chats when ERASING=chats, and does
+// every erasing step when ERASING=all (S6b1; the start still refuses `all`).
 // Emits only fixed words (`erase_failed`, `erase_waits_for_clock`, `erase_late`), each at most once a minute,
 // with no id and no number.
 import type { Pool } from "pg";
 
 import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
+import { allQueues } from "./all-queues.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
 import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
 import { advanceLine } from "./line.js";
+import { createMinute, type EraseQueue, type Mark } from "./queue.js";
 
 export type { EraseLogWord };
 
@@ -18,7 +21,9 @@ const CANDIDATE_LIMIT = 500;
 
 export interface EraseLoopOptions {
   pool: Pool;
-  mode: "off" | "chats";
+  mode: "off" | "chats" | "all";
+  /** The consent era this process serves (CONSENT_ERA); the mode `all` needs it. */
+  consentEra?: number;
   warn: (code: EraseLogWord) => void;
   now?: () => number;
   pause?: (ms: number) => Promise<void>;
@@ -40,8 +45,6 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const candidateLimit = options.candidateLimit ?? CANDIDATE_LIMIT;
 
   const lastWordAt = new Map<EraseLogWord, number>();
-  // Place (microsecond-exact ended timestamp as text, and id) of the last pair finished; survives any number of failures.
-  let mark: { ended: string; id: string } | undefined;
   let timer: NodeJS.Timeout | undefined;
   let inFlight: Promise<void> | undefined;
   let stopped = false;
@@ -52,6 +55,22 @@ export function createEraseLoop(options: EraseLoopOptions) {
     lastWordAt.set(word, t);
     options.warn(word);
   };
+  const failed = () => emit("erase_failed");
+
+  // The chats keep the first place, and one pair's chat is finished before the next one's: their promise is the shortest.
+  const chats: EraseQueue = {
+    drain: true,
+    list: dueCandidates,
+    step: async (id) => {
+      const { status } = await eraseChatStep(options.pool, id);
+      return status === "erased" ? "did" : status === "not_due" ? "idle" : "more";
+    },
+  };
+  // Without an era no consent step runs through: it then fails, and says so.
+  const queues = options.mode !== "all" ? [chats] : [chats,
+    ...allQueues(options.pool, { consentEra: options.consentEra ?? 0, limit: candidateLimit, failed })];
+  const minute = createMinute(queues, { now, pause: () => pause(CHAT_ERASE_PAUSE_MS), stopped: () => stopped, failed,
+    turnMs: budgetMs / queues.length, everyKind: options.mode === "all" });
 
   async function hasLateChat(): Promise<boolean> {
     const ended = endedForGoodAtSql("f");
@@ -65,7 +84,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
     return Boolean(row);
   }
 
-  async function dueCandidates(): Promise<Array<{ id: string; ended: string }>> {
+  async function dueCandidates(mark: Mark | undefined): Promise<Mark[]> {
     const ended = endedForGoodAtSql("f");
     // Emit UTC ISO-8601 with all six microsecond digits so DateStyle/TimeZone never changes the mark (F-T-052-780).
     const endedText = `to_char((${ended}) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
@@ -98,7 +117,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       const moved = await advanceLine(options.pool);
       if (moved.status === "erase_waits_for_clock") {
         emit("erase_waits_for_clock");
-        if (options.mode === "chats") {
+        if (options.mode !== "off") {
           try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
         }
         return;
@@ -108,7 +127,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       return;
     }
 
-    if (options.mode !== "chats" || stopped) return;
+    if (options.mode === "off" || stopped) return;
 
     try {
       if (await hasLateChat()) emit("erase_late");
@@ -116,37 +135,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       emit("erase_failed");
     }
 
-    const started = now();
-    let candidates: Array<{ id: string; ended: string }>;
-    try {
-      candidates = await dueCandidates();
-    } catch {
-      emit("erase_failed");
-      return;
-    }
-    if (stopped || now() - started >= budgetMs) return;
-
-    // Consume the one list for this minute pair by pair; each step rechecks eligibility itself (F-T-052-591/608).
-    for (const candidate of candidates) {
-      while (!stopped && now() - started < budgetMs) {
-        try {
-          const result = await eraseChatStep(options.pool, candidate.id);
-          if (result.status === "erased" || result.status === "not_due") {
-            mark = { ended: candidate.ended, id: candidate.id };
-            break;
-          }
-          if (!stopped && now() - started < budgetMs) {
-            await pause(CHAT_ERASE_PAUSE_MS);
-          }
-        } catch {
-          emit("erase_failed");
-          // A step that throws after the budget expires has still failed: move the mark so it does not stall the queue.
-          mark = { ended: candidate.ended, id: candidate.id };
-          break;
-        }
-      }
-      if (stopped || now() - started >= budgetMs) break;
-    }
+    await minute(now() + budgetMs);
   }
 
   function runTick(): Promise<void> {
