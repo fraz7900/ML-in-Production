@@ -1,0 +1,40 @@
+=== fault-bio-reaches step=none id=low exit=1
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 51ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Duration  3.14s (tests 50%, transform 36%, import 14%)
+=== fault-chat-order step=none id=low exit=1
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1137ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 700ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 565ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 561ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 580ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 580ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 524ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 543ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 640ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 475ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 484ms
+   × F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 507ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 535ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 558ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+ Test Files  1 failed (1)
+      Tests  14 failed | 4 passed (18)
+   Duration  22.99s (tests 93%, transform 5%, import 2%)

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "2c7f455dbd81f9626e37da7f53f045a583edba70",
+  "base": "5684ee421df4dd9a392de56174b325bd024cfaf5",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "70a3a584-83c4-4a4c-a659-2e9e2940886a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+    "projects/yaarian/services/backend/src/staff/truth.test.ts"
+  ],
+  "written_at": "2026-12-30T12:23:05.796141+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-053-970",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+      "line": 138,
+      "title": "The order of the two reports is not certain when the clock steps back by more than about one second",
+      "evidence": "[missing context] Closed by 2c7f455db: the first report is named by its id and no time is used. Forced at the head with equal times, 1 s and 5 s back, both id orders: all pass. Same point as F-T-053-975.",
+      "test": "data/t053-oc-o2/forced.patch, forced.log",
+      "decision": ""
+    }
+  ]
+}

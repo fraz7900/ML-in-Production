@@ -1,0 +1,63 @@
+diff --git a/projects/yaarian/services/backend/src/chat.ts b/projects/yaarian/services/backend/src/chat.ts
+index bd042a838..bf187aba3 100644
+--- a/projects/yaarian/services/backend/src/chat.ts
++++ b/projects/yaarian/services/backend/src/chat.ts
+@@ -34,7 +34,7 @@ export function registerChat(app: FastifyInstance, services: Services): void {
+         SELECT id, friendship_id AS "friendshipId", sender AS "from", text, sent_at AS "sentAt"
+         FROM (
+           SELECT * FROM messages WHERE friendship_id = $1 ORDER BY sent_at DESC, id DESC LIMIT $2
+-        ) AS latest ORDER BY sent_at, id
++        ) AS latest ORDER BY sent_at DESC, id
+       `, [id, LIST_LIMIT]);
+       return listResponse(ChatMessage, rows.map((row) => ({ ...row, sentAt: row.sentAt.toISOString() })));
+     });
+diff --git a/projects/yaarian/services/backend/src/profiles.ts b/projects/yaarian/services/backend/src/profiles.ts
+index 560d33d6a..41a77add4 100644
+--- a/projects/yaarian/services/backend/src/profiles.ts
++++ b/projects/yaarian/services/backend/src/profiles.ts
+@@ -51,6 +51,7 @@ export function registerProfiles(app: FastifyInstance, { pool, config, rate }: S
+       WHERE id = $1 AND status = 'active' RETURNING ${PROFILE}
+     `, [id, body.interests, body.languages, body.bio === null ? "" : body.bio]);
+     if (!row) throw new HttpError(401, "unauthorized");
++    await pool.query("UPDATE reports SET bio = NULLIF($2, '') WHERE target = $1 AND context = 'profile'", [id, row.bio]);
+     return cardOf(row);
+   });
+ 
+diff --git a/projects/yaarian/services/backend/src/test-db.ts b/projects/yaarian/services/backend/src/test-db.ts
+index 6db361067..c06cb9f11 100644
+--- a/projects/yaarian/services/backend/src/test-db.ts
++++ b/projects/yaarian/services/backend/src/test-db.ts
+@@ -72,6 +72,33 @@ export async function isolatedDatabase() {
+   }
+   try {
+     await migrate(pool);
++    // REVIEW FORCING (never committed): the clock that the rows of reports and messages get.
++    if (process.env.FORCE_STEP_MS !== undefined) {
++      const step = Number(process.env.FORCE_STEP_MS);
++      const id = process.env.FORCE_ID === "high" ? "n" : "9999 - n";
++      await pool.query(`
++        CREATE TABLE forced_clock (what text PRIMARY KEY, at timestamptz NOT NULL, n int NOT NULL);
++        CREATE FUNCTION forced_report() RETURNS trigger LANGUAGE plpgsql AS $$
++        DECLARE c forced_clock;
++        BEGIN
++          INSERT INTO forced_clock AS f VALUES ('reports', NEW.created_at, 1)
++            ON CONFLICT (what) DO UPDATE SET at = f.at - ${step} * interval '1 millisecond', n = f.n + 1 RETURNING * INTO c;
++          NEW.created_at := c.at;
++          NEW.id := (SELECT overlay(NEW.id PLACING lpad((${id})::text, 4, '0') FROM 5 FOR 4) FROM (SELECT c.n AS n) x);
++          RETURN NEW;
++        END $$;
++        CREATE TRIGGER forced_report BEFORE INSERT ON reports FOR EACH ROW EXECUTE FUNCTION forced_report();
++        CREATE FUNCTION forced_message() RETURNS trigger LANGUAGE plpgsql AS $$
++        DECLARE c forced_clock;
++        BEGIN
++          INSERT INTO forced_clock AS f VALUES (NEW.friendship_id, NEW.sent_at, 1)
++            ON CONFLICT (what) DO UPDATE SET at = f.at - ${step} * interval '1 millisecond', n = f.n + 1 RETURNING * INTO c;
++          NEW.sent_at := c.at;
++          RETURN NEW;
++        END $$;
++        CREATE TRIGGER forced_message BEFORE INSERT ON messages FOR EACH ROW EXECUTE FUNCTION forced_message();
++      `);
++    }
+     for (const statement of [
+       "CREATE SEQUENCE IF NOT EXISTS public.suite_lock_seq_block",
+       "CREATE TABLE IF NOT EXISTS public.suite_lock_block (block int PRIMARY KEY, schema_name text NOT NULL)",

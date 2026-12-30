@@ -1,0 +1,29 @@
+=== head-clean step=none id= 2026-12-30T07:09:33-05:00
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  25.46s (tests 94%, transform 3%, import 3%)
+vitest exit 0
+=== head-still-low step=0 id=low 2026-12-30T07:09:59-05:00
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  27.36s (tests 95%, transform 3%, import 2%)
+vitest exit 0
+=== head-still-high step=0 id=high 2026-12-30T07:10:26-05:00
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  36.56s (tests 93%, transform 4%, import 3%)
+vitest exit 0
+=== head-back-500ms step=500 id=low 2026-12-30T07:11:37-05:00
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  27.62s (tests 91%, transform 5%, import 3%)
+vitest exit 0
+=== head-back-5s step=5000 id=low 2026-12-30T07:12:10-05:00
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 29ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 32 passed (33)
+   Duration  25.09s (tests 94%, transform 4%, import 2%)
+vitest exit 1

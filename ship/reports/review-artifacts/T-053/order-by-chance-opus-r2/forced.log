@@ -1,0 +1,76 @@
+2c7f455dbd81f9626e37da7f53f045a583edba70
+ M src/bio-opener.test.ts
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 0 ms, second id 0
+FORCED back=0 fill=0 old-round1-order=right base-order=WRONG rows=[{"id":"rpt_000000000000000000000000","at":"2026-12-30 12:21:49.735+00","bio":null},{"id":"rpt_nrSUvLHFn3zh8clkmi5rzk1J","at":"2026-12-30 12:21:49.735+00","bio":"What I said then."}]
+
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 0 ms, second id z
+FORCED back=0 fill=z old-round1-order=right base-order=right rows=[{"id":"rpt_ey6ir8lSVTjFGLJHUjYRKMpz","at":"2026-12-30 12:21:49.944+00","bio":"What I said then."},{"id":"rpt_zzzzzzzzzzzzzzzzzzzzzzzz","at":"2026-12-30 12:21:49.944+00","bio":null}]
+
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 0 ms, second id 0 248ms
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 1000 ms, second id 0
+FORCED back=1000 fill=0 old-round1-order=WRONG base-order=WRONG rows=[{"id":"rpt_000000000000000000000000","at":"2026-12-30 12:21:49.118+00","bio":null},{"id":"rpt_saOwu-u5YL-RZtnEdlMYrcSG","at":"2026-12-30 12:21:50.118+00","bio":"What I said then."}]
+
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 0 ms, second id z 177ms
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 1000 ms, second id z
+FORCED back=1000 fill=z old-round1-order=right base-order=WRONG rows=[{"id":"rpt_zzzzzzzzzzzzzzzzzzzzzzzz","at":"2026-12-30 12:21:49.229+00","bio":null},{"id":"rpt_wryDNpSDwaf0HSpgb2EZdgOj","at":"2026-12-30 12:21:50.229+00","bio":"What I said then."}]
+
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 1000 ms, second id 0 127ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 1000 ms, second id z 94ms
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 5000 ms, second id 0
+FORCED back=5000 fill=0 old-round1-order=WRONG base-order=WRONG rows=[{"id":"rpt_000000000000000000000000","at":"2026-12-30 12:21:45.322+00","bio":null},{"id":"rpt_fQzsg5aiN91f6xYlpDUmrtdW","at":"2026-12-30 12:21:50.322+00","bio":"What I said then."}]
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 5000 ms, second id z
+FORCED back=5000 fill=z old-round1-order=WRONG base-order=WRONG rows=[{"id":"rpt_zzzzzzzzzzzzzzzzzzzzzzzz","at":"2026-12-30 12:21:45.397+00","bio":null},{"id":"rpt_PvxQo_0EjkiCpSCgv7O4EqeS","at":"2026-12-30 12:21:50.397+00","bio":"What I said then."}]
+
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 5000 ms, second id 0 78ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back 5000 ms, second id z 70ms
+ × src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back -1 ms, second id swap 27ms
+   → expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it: back -1 ms, second id swap
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I said then.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:155:8
+    153|     }
+    154|     expect(await sql("SELECT context, bio FROM reports ORDER BY id = $…
+    155|       .toEqual([{ context: "profile", bio: "What I said then." }, { co…
+       |        ^
+    156|     await write(b, "Third.");
+    157|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed | 6 skipped (13)
+   Start at  07:21:47
+   Duration  2.60s (tests 62%, transform 24%, import 13%)
+
+exit 1

@@ -1,0 +1,153 @@
+=== base-back-500ms step=500 id=low exit=1
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 32ms
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 943ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 776ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 923ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 987ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1317ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1170ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1034ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1206ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1074ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 937ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1395ms
+   × F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1078ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1723ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 567ms
+     × says the same of one person in a report and in what is in force, over random histories 1004ms
+     × counts the other reports apart: by other people, by this reporter, and those closed against the reporter 45ms
+     × shows a friendship with its end, the one with the living account first 42ms
+     × writes a no only for a report that is there and raises the question 29ms
+     × does not ask because one of the two has blocked the reader 62ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+AssertionError: history 1: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 1: suspend: expected [ { unframed: 'end_8' }, false ] to deeply equal [ null, true ]
+AssertionError: history 1: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 1: suspend, delete: expected [ { unframed: 'end_8' }, true ] to deeply equal [ null, true ]
+AssertionError: history 2: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 4: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 4: suspend: expected [ { unframed: 'end_14' }, false ] to deeply equal [ null, true ]
+AssertionError: history 4: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 4: suspend, delete: expected [ { unframed: 'end_14' }, true ] to deeply equal [ null, true ]
+AssertionError: history 5: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 5: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 6: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 8: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 8: suspend: expected [ { unframed: 'end_22' }, false ] to deeply equal [ null, true ]
+AssertionError: history 8: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 8: suspend, delete: expected [ { unframed: 'end_22' }, true ] to deeply equal [ null, true ]
+AssertionError: history 9: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 9: again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 9: again, suspend: expected [ { unframed: 'r90_end_24' }, false ] to deeply equal [ null, true ]
+AssertionError: history 9: again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 9: again, suspend, delete: expected [ { unframed: 'r90_end_24' }, true ] to deeply equal [ null, true ]
+AssertionError: history 10: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 10: suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+AssertionError: history 10: suspend, lift: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 10: suspend, lift, again, again, suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+AssertionError: history 11: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 11: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 11: again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 11: again, again, suspend: expected [ { unframed: 'end_28' }, false ] to deeply equal [ null, true ]
+AssertionError: history 11: again, again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 11: again, again, suspend, delete: expected [ { unframed: 'end_28' }, true ] to deeply equal [ null, true ]
+AssertionError: expected { reports: +0, otherPeople: +0, …(4) } to deeply equal { reports: 4, otherPeople: 1, …(4) }
+AssertionError: expected null to deeply equal { since: Any<Date>, until: null, …(2) }
+AssertionError: expected [ { answer: 'not_found' }, …(2) ] to deeply equal [ { answer: 'not_found' }, …(2) ]
+AssertionError: expected 'shown' to be 'you_know_them' // Object.is equality
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+ Test Files  3 failed (3)
+      Tests  20 failed | 13 passed (33)
+   Duration  34.68s (tests 97%, import 2%, transform 2%)
+=== base-still-high step=0 id=high exit=1
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1189ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 814ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1318ms
+   × F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1745ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 562ms
+     × says the same of one person in a report and in what is in force, over random histories 1009ms
+     × counts the other reports apart: by other people, by this reporter, and those closed against the reporter 43ms
+     × shows a friendship with its end, the one with the living account first 59ms
+     × writes a no only for a report that is there and raises the question 44ms
+     × does not ask because one of the two has blocked the reader 104ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: history 1: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 1: suspend: expected [ { unframed: 'end_8' }, false ] to deeply equal [ null, true ]
+AssertionError: history 1: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 1: suspend, delete: expected [ { unframed: 'end_8' }, true ] to deeply equal [ null, true ]
+AssertionError: history 2: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 4: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 4: suspend: expected [ { unframed: 'end_14' }, false ] to deeply equal [ null, true ]
+AssertionError: history 4: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 4: suspend, delete: expected [ { unframed: 'end_14' }, true ] to deeply equal [ null, true ]
+AssertionError: history 5: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 5: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 6: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 7: again, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 8: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 8: suspend: expected [ { unframed: 'end_22' }, false ] to deeply equal [ null, true ]
+AssertionError: history 8: suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 8: suspend, delete: expected [ { unframed: 'end_22' }, true ] to deeply equal [ null, true ]
+AssertionError: history 9: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 9: again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 9: again, suspend: expected [ { unframed: 'r90_end_24' }, false ] to deeply equal [ null, true ]
+AssertionError: history 9: again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 9: again, suspend, delete: expected [ { unframed: 'r90_end_24' }, true ] to deeply equal [ null, true ]
+AssertionError: history 10: suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 10: suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+AssertionError: history 10: suspend, lift: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 10: suspend, lift, again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 10: suspend, lift, again, again, suspend: expected [ { unframed: 'end_26' }, false ] to deeply equal [ null, true ]
+AssertionError: history 11: again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 11: again, again: expected { bio: null, …(10) } to match object { status: 'active', …(2) }
+AssertionError: history 11: again, again, suspend: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 11: again, again, suspend: expected [ { unframed: 'end_28' }, false ] to deeply equal [ null, true ]
+AssertionError: history 11: again, again, suspend, delete: expected { bio: null, …(10) } to match object { status: 'suspended', …(2) }
+AssertionError: history 11: again, again, suspend, delete: expected [ { unframed: 'end_28' }, true ] to deeply equal [ null, true ]
+AssertionError: expected { reports: +0, otherPeople: +0, …(4) } to deeply equal { reports: 4, otherPeople: 1, …(4) }
+AssertionError: expected null to deeply equal { since: Any<Date>, until: null, …(2) }
+AssertionError: expected [ { answer: 'not_found' }, …(2) ] to deeply equal [ { answer: 'not_found' }, …(2) ]
+AssertionError: expected 'shown' to be 'you_know_them' // Object.is equality
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+ Test Files  2 failed | 1 passed (3)
+      Tests  10 failed | 23 passed (33)
+   Duration  37.11s (tests 97%, import 2%, transform 1%)
+=== base-still-low step=0 id=low exit=1
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 64ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 14 passed (15)
+   Duration  5.49s (tests 74%, transform 17%, import 9%)
+=== base-clean step=none id=low exit=0
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  32.59s (tests 95%, transform 3%, import 2%)

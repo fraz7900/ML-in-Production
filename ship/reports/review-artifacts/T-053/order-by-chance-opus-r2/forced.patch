@@ -1,0 +1,31 @@
+diff --git a/projects/yaarian/services/backend/src/bio-opener.test.ts b/projects/yaarian/services/backend/src/bio-opener.test.ts
+index 338caa361..ab3307fa5 100644
+--- a/projects/yaarian/services/backend/src/bio-opener.test.ts
++++ b/projects/yaarian/services/backend/src/bio-opener.test.ts
+@@ -130,7 +130,8 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
+   const report = (by: Person, target: Person, context: string) => people.send("POST", "/v1/reports", by,
+     { targetAccountId: target.accountId, category: "other", context });
+ 
+-  it("keeps with a report from the profile the bio of that moment, and no later change reaches it", async () => {
++  it.each([[0, "0"], [0, "z"], [1000, "0"], [1000, "z"], [5000, "0"], [5000, "z"], [-1, "swap"]])("keeps with a report from the profile the bio of that moment, and no later change reaches it: back %i ms, second id %s", async (back, fill) => {
++    await sql("DELETE FROM reports");
+     const [a, b] = await two();
+     await write(b, "What I said then.");
+     expect((await report(a, b, "profile")).statusCode).toBe(204);
+@@ -140,6 +141,16 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
+     await write(b, "What I say now.");
+     await put(b, { bio: null });
+     expect((await report(a, b, "profile")).statusCode).toBe(204);
++    if (fill === "swap") {
++      await sql("UPDATE reports SET bio = CASE WHEN id = $1 THEN NULL ELSE 'What I said then.' END", [first[0].id]);
++    } else {
++      const moved = await sql(`UPDATE reports SET id = 'rpt_' || repeat($3, length(id) - 4),
++        created_at = (SELECT created_at FROM reports WHERE id = $1) - $2 * interval '1 millisecond' WHERE id <> $1 RETURNING id`, [first[0].id, back, fill]);
++      expect(moved).toHaveLength(1);
++      const round1 = await sql("SELECT bio FROM reports ORDER BY created_at - CASE WHEN id = $1 THEN interval '1 second' ELSE interval '0' END, id", [first[0].id]);
++      const base = await sql("SELECT id, created_at::text AS at, bio FROM reports ORDER BY created_at, id");
++      console.log(`FORCED back=${back} fill=${fill} old-round1-order=${round1[0].bio === null ? "WRONG" : "right"} base-order=${base[0].bio === null ? "WRONG" : "right"} rows=${JSON.stringify(base)}`);
++    }
+     expect(await sql("SELECT context, bio FROM reports ORDER BY id = $1 DESC", [first[0].id]))
+       .toEqual([{ context: "profile", bio: "What I said then." }, { context: "profile", bio: null }]);
+     await write(b, "Third.");

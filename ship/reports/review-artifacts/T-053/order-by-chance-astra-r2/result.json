@@ -1,0 +1,12 @@
+{
+  "slices": [
+    {
+      "slice": "order-by-chance",
+      "head": "2c7f455dbd81f9626e37da7f53f045a583edba70",
+      "base": "5684ee421df4dd9a392de56174b325bd024cfaf5",
+      "verdict": "PASS",
+      "summary": "F-T-053-975 fixed (same issue as F-T-053-970, fixed). Only bio-opener.test.ts changed since 71d9801f3. Lines 138-144 assert one first row and use its primary key to order the exact pair. The suite uses its own schema and every probe checked zero prior reports. Plain run 33/33. Full bio file 7/7 each for tied timestamps with either ID order, 1000 ms back with lower second ID, and 5000 ms back with higher second ID. Each probe asserted the stored time difference and ID direction. Propagating later profile changes to the stored report and swapping the two bios each failed only the intended two-row assertion. No new findings. Evidence in data/t053-oc-a2/ includes run.sh, probe.config.mjs, plain.log, probes.log and drop.log.",
+      "findings": []
+    }
+  ]
+}

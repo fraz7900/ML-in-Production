@@ -1,0 +1,50 @@
+2c7f455dbd81f9626e37da7f53f045a583edba70
+ M src/profiles.ts
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+ × src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 107ms
+   → expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+      "bio": null,
+      "context": "profile",
+
+ ❯ src/bio-opener.test.ts:144:8
+    142|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    143|     expect(await sql("SELECT context, bio FROM reports ORDER BY id = $…
+    144|       .toEqual([{ context: "profile", bio: "What I said then." }, { co…
+       |        ^
+    145|     await write(b, "Third.");
+    146|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  07:22:01
+   Duration  1.64s (tests 54%, transform 32%, import 14%)
+
+exit 1

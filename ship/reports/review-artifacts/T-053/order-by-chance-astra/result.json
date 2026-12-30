@@ -1,0 +1,25 @@
+{
+  "slices": [
+    {
+      "slice": "order-by-chance",
+      "head": "71d9801f328878090fec1924f03c862745c3e4aa",
+      "base": "5684ee421df4dd9a392de56174b325bd024cfaf5",
+      "verdict": "FAIL",
+      "summary": "33/33 normal head tests passed. All three selected cases failed on base with ties and a 2000 ms rollback. Head passed all ties and both staff and F7 rollback cases. Bio still fails on rollback and depends on ID order at exactly 1000 ms. Its UPDATE affects only the intended row. No assertion was weakened or product defect demonstrated.",
+      "findings": [
+        {
+          "id": "F-T-053-975",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+          "line": 138,
+          "title": "The one-second adjustment creates a new ID-dependent tie on a one-second clock rollback",
+          "evidence": "[ordinary mistake] Builder brief item 2 requires certain order and review question 1 explicitly includes a backward clock. With writes stamped T and T−1000 ms, the new UPDATE makes both timestamps T−1000 ms. ORDER BY created_at, id then returns null first for descending IDs (failed) and the original bio first for ascending IDs (passed). A 2000 ms rollback reverses the rows regardless of ID. This is a fixture failure with correctly stored bios.",
+          "test": "From the reviewed worktree run bash data/t053-oc-a/boundary.sh with force.config.mjs present. Compare boundary-desc.log and boundary-asc.log. See also head-back.log and ship/reports/review-artifacts/T-053/F-T-053-975.md.",
+          "decision": "Capture the sole first report ID before changing the bio. After the second POST, select both context and bio rows ordered by (id = $1) DESC using that ID. Retain the exact two-row expectation and remove the clock adjustment."
+        }
+      ]
+    }
+  ]
+}

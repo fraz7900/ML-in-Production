@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+forcing 71d9801f328878090fec1924f03c862745c3e4aa bio-opener.test.ts 1000 ms back per INSERT bio ascending false
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one
+ ↓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+ × src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 92ms
+   → expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I said then.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:166:29
+    147|     expect(await reports()).toEqual([{ context: "chat", bio: null }]);
+    148|   });
+    149| });
+       |    ^
+    150|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  07:14:12
+   Duration  2.01s (tests 44%, transform 41%, import 15%)
+
+vitest exit 1

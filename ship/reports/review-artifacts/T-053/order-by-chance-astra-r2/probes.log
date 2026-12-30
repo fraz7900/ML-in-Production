@@ -1,0 +1,144 @@
+back_ms=0 second=lower fault=none
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:21:33
+   Duration  1.76s (tests 56%, transform 31%, import 13%)
+
+exit=0
+back_ms=0 second=higher fault=none
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:21:35
+   Duration  2.02s (tests 46%, transform 37%, import 16%)
+
+exit=0
+back_ms=1000 second=lower fault=none
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:21:37
+   Duration  1.88s (tests 54%, transform 31%, import 15%)
+
+exit=0
+back_ms=5000 second=higher fault=none
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:21:39
+   Duration  2.72s (tests 56%, transform 28%, import 15%)
+
+exit=0
+back_ms=0 second=lower fault=follow
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+prior rows 0
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+probe [{"back":0,"lower":true,"original_row":null,"next_row":null}]
+
+ ❯ src/bio-opener.test.ts (7 tests | 1 failed) 752ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+      "bio": null,
+      "context": "profile",
+
+ ❯ src/bio-opener.test.ts:181:8
+    149|     expect(await reports()).toEqual([{ context: "chat", bio: null }]);
+    150|   });
+    151| });
+       |    ^
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  07:21:42
+   Duration  1.65s (tests 49%, transform 34%, import 16%)
+
+exit=1
+back_ms=5000 second=higher fault=swap
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+prior rows 0
+
+stdout | src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+probe [{"back":5000,"lower":false,"original_row":null,"next_row":"What I said then."}]
+
+ ❯ src/bio-opener.test.ts (7 tests | 1 failed) 1333ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 67ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I said then.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:174:8
+    149|     expect(await reports()).toEqual([{ context: "chat", bio: null }]);
+    150|   });
+    151| });
+       |    ^
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  07:21:44
+   Duration  2.23s (tests 62%, transform 25%, import 13%)
+
+exit=1

@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-opus/projects/yaarian/services/backend
+
+ ❯ src/bio-opener.test.ts (7 tests | 1 failed) 745ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I said then.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:143:29
+    141|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    142|     await sql("UPDATE reports SET created_at = (SELECT created_at FROM…
+    143|     expect(await reports()).toEqual([{ context: "profile", bio: "What …
+       |                             ^
+    144|     await write(b, "Third.");
+    145|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  07:17:32
+   Duration  1.57s (tests 50%, transform 32%, import 18%)
+

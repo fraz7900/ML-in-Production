@@ -8123,3 +8123,10 @@ dcg blocked one command of the builder (code 287372): it ended in a git checkout
 ### Note 07:09, 2026-12-30: #266 is in main (D-628, D-629, batch 4, first half)
 Main is 8fb1fbada2751e50d3805267d1354692b5b33a60, a merge commit of head a00d42e5c; its tree ee7dbd3c1 is the one expected. #256 and #257 were marked merged with it. The switch of the erasing job stays at off on every server.
 The second half of batch 4 is open as drafts until GitHub's checks are green: #268 (S7a e43752615), #269 (S7b 84e4d0b42), #270 (S7c e98a7b24d), #271 (S7d 7bf81a7c5), #272 (S7e 5d2ed5dfa). Tests only; both reviews PASS at each head (T-052.208 to 217). Rehearsed on this main without conflict, end tree 74bbe9c75. Codex checks main after them.
+
+### Note 07:16, 2026-12-30: order-by-chance, round 1 (T-053)
+Head 71d9801f3: Codex FAIL (T-053.77), Opus PASS (T-053.78). Both saw the same thing: the bio test still fails when the clock steps back a second or more between the two reports (F-T-053-975 MAJOR = F-T-053-970 MINOR). One fix pass: the first report is named by its id, not by its time. Then a fresh second round.
+dcg refused one command of the Opus reviewer (code 946581, a variable in a redirect path). Nothing ran, the code was not used, the step was left out; typecheck and lint are covered by the orchestrator's full run.
+
+### Note 07:23, 2026-12-30: order-by-chance passed round 2 (T-053)
+Head 2c7f455db: Codex PASS (T-053.79), Opus PASS (T-053.80), no findings; F-T-053-975 = 970 closed. Its pull request is open as a draft and is released after the S7 parts, before Codex checks main.

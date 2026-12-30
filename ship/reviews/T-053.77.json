@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "71d9801f328878090fec1924f03c862745c3e4aa",
+  "base": "5684ee421df4dd9a392de56174b325bd024cfaf5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d0236b80-9d1a-4677-b539-b96fdfc37909"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+    "projects/yaarian/services/backend/src/staff/truth.test.ts"
+  ],
+  "written_at": "2026-12-30T12:15:37.827729+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-053-975",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+      "line": 138,
+      "title": "The one-second adjustment creates a new ID-dependent tie on a one-second clock rollback",
+      "evidence": "[ordinary mistake] Builder brief item 2 requires certain order and review question 1 explicitly includes a backward clock. With writes stamped T and T−1000 ms, the new UPDATE makes both timestamps T−1000 ms. ORDER BY created_at, id then returns null first for descending IDs (failed) and the original bio first for ascending IDs (passed). A 2000 ms rollback reverses the rows regardless of ID. This is a fixture failure with correctly stored bios.",
+      "test": "From the reviewed worktree run bash data/t053-oc-a/boundary.sh with force.config.mjs present. Compare boundary-desc.log and boundary-asc.log. See also head-back.log and ship/reports/review-artifacts/T-053/F-T-053-975.md.",
+      "decision": "Capture the sole first report ID before changing the bio. After the second POST, select both context and bio rows ordered by (id = $1) DESC using that ID. Retain the exact two-row expectation and remove the clock adjustment."
+    }
+  ]
+}
