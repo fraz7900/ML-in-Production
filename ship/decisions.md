@@ -8399,3 +8399,8 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 - Options: a) merge as it is (recommended); b) first repair the four small points, then two new reviews and the question again; c) leave the check as it was.
 - Facts: head 608845a38; both reviews PASS (Opus T-051.121, Astra T-051.124); same test files and counts as before; about six and a half minutes instead of 14 to 21; more machine time in total (about 20 instead of 14.5 minutes a run).
 - Small points left (MINOR, backlog): F-T-051-1235 (a second matrix axis would drop tests unseen), 1236 (the parts repeat what test:m1 contains), 1245 (the step that finds a new workspace can miss a failed npm query), 1246 (a rare fault reported at GitHub could hide a part that never started; not seen here, simulated only).
+
+## D-638 2026-12-30 17:42: question 100 answered: a, the user
+- Answers D-637. Asked by the operator session; the user's answer, relayed by the operator session: "a" (merge as it is).
+- Done: #279 merged by the operator session (squash, main f7b4271b1; its tree equals the reviewed head 608845a38, checked by the orchestrator).
+- F-T-051-1235, 1236, 1245 and 1246 stay in the backlog for the next change of that file.
