@@ -8306,3 +8306,9 @@ Head 4cf975efe, 6 lines added and 2 removed since 48d94e47b (F-T-051-1170), read
 
 ### Note 15:43, 2026-12-30: log proof passed both last reviews (T-051 H4a)
 At 4cf975efe: Opus PASS (T-051.113), Astra PASS (T-051.114; the one fresh run of D-240, ended with a verdict, so no question to the human). Two new MINOR for the backlog: 1180 (a failed removal of the test's own trigger is not reported), 1181 (a fixed wait of one second can be too short on a very slow computer: false red, never false green). It waits for the merge of #276, then is joined with main and checked again at the joined head.
+
+### Note 15:48, 2026-12-30: alarm job, the extra repair of D-634 is done (T-051 H9b)
+Head 1fee35079, 41 lines added and 9 removed since 83cf89fe1, read by the orchestrator; the slice has 595 added lines (exception to the 400-line guide, most of it the test). Two fresh reviewers (Opus, Astra) check these lines only. A further FAIL goes to the user.
+
+### Note 15:48, 2026-12-30: a download that was not allowed (T-051 H9b builder)
+The builder ran a test once from the wrong folder, and npx fetched tsx 4.23.16 with esbuild 0.28.2 from the npm registry into the user's npx cache (fd45a72a545557e9). Rule broken: no download without the user's yes. Checked by the orchestrator: both are the same versions as in our committed lockfile; no tracked file and no lockfile changed. The builder reported it itself. The cache entry stays; its removal is on the user's clean-up list. From now on every brief says npx only as npx --no-install and only inside projects/yaarian.
