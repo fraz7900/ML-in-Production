@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra2
+
+ ❯ src/staff/waiting.test.ts (13 tests | 1 failed | 12 skipped) 1928ms
+   ❯ T-051 H9a: an urgent report waits unopened (13)
+     × as a process: says one fixed word and exit 2 when it could not look 1453ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting.test.ts > T-051 H9a: an urgent report waits unopened > as a process: says one fixed word and exit 2 when it could not look
+AssertionError: expected { code: 2, out: '', …(1) } to deeply equal { code: 2, out: '', …(1) }
+
+- Expected
++ Received
+
+  {
+    "code": 2,
+-   "err": "unknown_account
++   "err": "look_failed
+  ",
+    "out": "",
+  }
+
+ ❯ src/staff/waiting.test.ts:145:87
+    143|       [env({ DATABASE_URL: "MARKED_URL" }), [], "settings_invalid"],
+    144|     ];
+    145|     for (const [settings, args, word] of cases) expect(await command(s…
+       |                                                                                       ^
+    146|   }, 60_000);
+    147|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  09:50:19
+   Duration  2.45s (tests 82%, import 10%, transform 8%)
+

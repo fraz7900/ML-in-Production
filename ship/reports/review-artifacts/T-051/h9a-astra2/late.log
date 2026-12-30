@@ -1,0 +1,9 @@
+late drain 2 b'urgent_unopened=0 oldest_hours=none about_reader=0 result=ok\n' b'line_not_written\n'
+Traceback (most recent call last):
+  File "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend/../../../../data/h9a-astra2/output.py", line 56, in <module>
+    {"short":short,"late":late,"stuck":stuck}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend/../../../../data/h9a-astra2/output.py", line 43, in late
+    assert (code,out,err) in [(0,ok,b""),(2,b"",b"line_not_written\n"),(2,b"",b"")]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

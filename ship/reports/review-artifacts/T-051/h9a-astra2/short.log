@@ -1,0 +1,9 @@
+regular file limit 22 0 b'urgent_unopened=0 olde' b''
+Traceback (most recent call last):
+  File "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend/../../../../data/h9a-astra2/output.py", line 56, in <module>
+    {"short":short,"late":late,"stuck":stuck}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/services/backend/../../../../data/h9a-astra2/output.py", line 24, in short
+    assert p.returncode == 2 and p.stderr == b"line_not_written\n"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

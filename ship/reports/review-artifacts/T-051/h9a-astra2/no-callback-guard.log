@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra2
+
+ ❯ src/staff/waiting-process.test.ts (9 tests | 1 failed | 8 skipped) 865ms
+   ❯ T-051 H9a: what the caller sees when something goes wrong (9)
+     × F-T-051-878: a throw inside the driver's socket callback names no setting and is not exit 1 393ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting-process.test.ts > T-051 H9a: what the caller sees when something goes wrong > F-T-051-878: a throw inside the driver's socket callback names no setting and is not exit 1
+AssertionError: expected { code: 1, out: '', …(2) } to deeply equal { code: 2, out: '', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "code": 2,
+-   "err": "look_failed
++   "code": 1,
++   "err": "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/node_modules/pg/lib/connection.js:110
++       if ('key' in self.ssl) {
++                 ^
++
++ TypeError: Cannot use 'in' operator to search for 'key' in MARKED_SETTING
++     at Connection.upgradeToSSL (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/node_modules/pg/lib/connection.js:110:17)
++     at Socket.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/projects/yaarian/node_modules/pg/lib/connection.js:75:14)
++     at Socket.wrapper (node:events:639:12)
++     at Socket.emit (node:events:526:24)
++     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2006:10)
++
++ Node.js v24.21.0
+  ",
+    "hung": false,
+    "out": "",
+  }
+
+ ❯ src/staff/waiting-process.test.ts:126:37
+    124|     url.searchParams.set("sslnegotiation", "direct");
+    125|     url.searchParams.set("ssl", "MARKED_SETTING");
+    126|     expect(await command(url.href)).toEqual(FAILED);
+       |                                     ^
+    127|   }, 30_000);
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  09:50:35
+   Duration  1.27s (tests 72%, import 18%, transform 10%)
+

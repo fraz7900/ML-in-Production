@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra2
+
+ ❯ src/staff/waiting.test.ts (13 tests | 1 failed | 12 skipped) 1451ms
+   ❯ T-051 H9a: an urgent report waits unopened (13)
+     × as a process: one line, exit codes 0 and 1, and no id, handle, text or password 791ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting.test.ts > T-051 H9a: an urgent report waits unopened > as a process: one line, exit codes 0 and 1, and no id, handle, text or password
+AssertionError: expected { code: 1, …(2) } to deeply equal { code: 1, …(2) }
+
+- Expected
++ Received
+
+  {
+    "code": 1,
+    "err": "",
+-   "out": "urgent_unopened=2 oldest_hours=9 about_reader=1 result=waiting
++   "out": "urgent_unopened=3 oldest_hours=20 about_reader=0 result=waiting
+  ",
+  }
+
+ ❯ src/staff/waiting.test.ts:122:17
+    120|     await t.report(a, me, { category: "self_harm", created_at: ago(20.…
+    121|     const run = await command(env({ STAFF_ACCOUNT: me.id }));
+    122|     expect(run).toEqual({ code: 1, out: `${line(2, 9, 1)}\n`, err: "" …
+       |                 ^
+    123|     const password = new URL(t.url).password;
+    124|     expect(password).not.toBe("");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  09:49:41
+   Duration  2.67s (tests 56%, transform 34%, import 9%)
+

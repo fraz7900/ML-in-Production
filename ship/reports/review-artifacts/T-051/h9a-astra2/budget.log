@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-042-195-review-astra/data/h9a-astra2
+
+ ❯ src/staff/waiting.test.ts (13 tests | 1 failed | 12 skipped) 6666ms
+   ❯ T-051 H9a: an urgent report waits unopened (13)
+     × gives up after the limit of 2 s when the table is held (F-T-051-881) 6076ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/waiting.test.ts > T-051 H9a: an urgent report waits unopened > gives up after the limit of 2 s when the table is held (F-T-051-881)
+AssertionError: expected 6006.090408 to be less than 3000
+ ❯ src/staff/waiting.test.ts:106:20
+    104|       const took = performance.now() - started;
+    105|       expect(took).toBeGreaterThanOrEqual(1_990); // the timers count …
+    106|       expect(took).toBeLessThan(3_000);
+       |                    ^
+    107|     } finally {
+    108|       await holder.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  09:50:07
+   Duration  7.13s (tests 95%, import 3%, transform 2%)
+

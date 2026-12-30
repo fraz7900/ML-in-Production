@@ -1,0 +1,27 @@
+look_failed
+
+{ delay: 0, result: [ 2, null ], elapsed: 2163, atExit: [] }
+300 ms after exit []
+look_failed
+
+{
+  delay: 1700,
+  result: [ 2, null ],
+  elapsed: 3312,
+  atExit: [
+    {
+      state: 'active',
+      wait_event: 'relation',
+      age: '2.994',
+      query_age: '1.287'
+    }
+  ]
+}
+300 ms after exit [
+  {
+    state: 'active',
+    wait_event: 'relation',
+    age: '3.297',
+    query_age: '1.590'
+  }
+]
