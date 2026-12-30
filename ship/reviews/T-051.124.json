@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "608845a3866f847af3e5478ec3d22b70f400af1f",
+  "base": "3723f030c44c7d9b69c4cfec24fd00277dc6c2d4",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "036b884c-220c-49fd-9207-9a494cfe9ba7"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-30T22:41:12.250036+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1245",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 39,
+      "title": "Workspace guard can discard a nonzero npm query exit",
+      "evidence": "[ordinary mistake] Static log 163614194553 line 212 confirms /usr/bin/bash -e without pipefail. With NPM_CONFIG_EXPECT_RESULTS=false, real npm query .workspace printed all three rows and exited 1. The exact step returned 0. Empty output, a fourth tested workspace and a missing workspace all failed correctly. The trigger needs nondefault configuration and did not omit a tested workspace. Specify shell: bash on this step to propagate both statuses.",
+      "test": "data/ci-review/F-T-051-1245.py",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1246",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 133,
+      "title": "An unstarted shard is invisible if GitHub reports matrix success",
+      "evidence": "[missing context] Job 163617600102 saw three results for five upstream jobs. Explicit failures, cancellations, skips, timeouts and empty strings all failed locally. https://github.com/orgs/community/discussions/211624 reports a hosted runner acquisition failure with a successful aggregate. Replaying that aggregate gives exit 0 with shard 2 absent. This is a simulated service anomaly based on a different workflow, not a reproduced failure on this PR. For defense in depth, emit a unique success output per shard and require all expected outputs alongside the results. Counting the three direct dependencies alone would not detect it.",
+      "test": "data/ci-review/F-T-051-1246.py",
+      "decision": ""
+    }
+  ]
+}

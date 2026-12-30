@@ -8392,3 +8392,10 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 - Log check (#277, head 2b1e75687): Astra PASS T-051.122 beside Opus PASS T-051.118. Alarm job (#278, head caccf081c): Astra PASS T-051.123 beside Opus PASS T-051.119; one MINOR, F-T-051-1230, goes into the runbook slice. Both marked ready.
 - Split check (#279, head 608845a38): Opus PASS T-051.121, two MINOR (F-T-051-1235, 1236), backlog. First real run: same files and counts as before, about six and a half minutes. Astra review running; the user merges.
 - Version command, second version (D-636): the builder's read-back named three gaps; decided: a changed migration needs a new file name; the set of images that count never shrinks; no version that lacks an applied migration and also brings a new one.
+
+## D-637 (PENDING) 2026-12-30 17:41: question 100, merge the split check (#279)?
+- Asked by: the orchestrator, of the user (the workflow folder is reserved for the user's merge; D-631).
+- Question 100: Shall pull request #279 be merged, which splits GitHub's long check into parts that run side by side?
+- Options: a) merge as it is (recommended); b) first repair the four small points, then two new reviews and the question again; c) leave the check as it was.
+- Facts: head 608845a38; both reviews PASS (Opus T-051.121, Astra T-051.124); same test files and counts as before; about six and a half minutes instead of 14 to 21; more machine time in total (about 20 instead of 14.5 minutes a run).
+- Small points left (MINOR, backlog): F-T-051-1235 (a second matrix axis would drop tests unseen), 1236 (the parts repeat what test:m1 contains), 1245 (the step that finds a new workspace can miss a failed npm query), 1246 (a rare fault reported at GitHub could hide a part that never started; not seen here, simulated only).
