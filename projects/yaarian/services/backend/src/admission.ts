@@ -109,11 +109,11 @@ export function registerAdmission(app: FastifyInstance, pools: AppPools, slots: 
 export type AdmissionScope = ReturnType<typeof registerAdmission>;
 
 export async function admitAuthenticated<T extends { accountId: string }>(db: Db, deadline: Deadline | undefined,
-  lookup: (db: Db) => Promise<T>): Promise<T> {
+  lookup: (db: Db, signal?: AbortSignal) => Promise<T>): Promise<T> {
   const scope = requests.getStore();
   if (!scope || scope.finished || (db !== scope.pools.foreground && db !== scope.pools.preAuth)) return lookup(db);
   if (scope.signal.aborted) throw budgetExpired();
-  const session = await lookup(scope.pools.preAuth);
+  const session = await lookup(scope.pools.preAuth, scope.signal);
   scope.slot ??= scope.admission.acquire(session.accountId, scope.signal,
     deadline ?? deadlineAfter(POOL_CHECKOUT_TIMEOUT_MS));
   await scope.slot;

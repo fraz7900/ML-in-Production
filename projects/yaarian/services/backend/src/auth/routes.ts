@@ -23,8 +23,8 @@ interface SignIn { whileSuspended?: boolean }
 export async function authenticate(db: Db, token: unknown, deadline?: Deadline, { whileSuspended }: SignIn = {}): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
-  return admitAuthenticated(db, deadline, async (lookupDb) => {
-    const session = await lookupSession(lookupDb, digest(parsed.data), deadline);
+  return admitAuthenticated(db, deadline, async (lookupDb, signal) => {
+    const session = await lookupSession(lookupDb, digest(parsed.data), deadline, signal);
     if (!session || session.expiresAt <= session.checkedAt || session.status === "closed") throw new HttpError(401, "unauthorized");
     if (isBarred(session) && !whileSuspended) throw new HttpError(403, "suspended");
     return session;

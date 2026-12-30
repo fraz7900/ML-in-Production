@@ -54,14 +54,15 @@ const SERVER_CAP_CODES = new Set(["57014", "55P03"]);
 const isServerCap = (error: unknown) => typeof error === "object" && error !== null && "code" in error &&
   SERVER_CAP_CODES.has(String((error as { code: unknown }).code));
 
-async function lookupOnPool(pool: Pool, tokenHash: string, deadline: Deadline | undefined): Promise<Session | undefined> {
+async function lookupOnPool(pool: Pool, tokenHash: string, deadline?: Deadline, signal?: AbortSignal): Promise<Session | undefined> {
   const remaining = () => deadline ? Math.floor(remainingMs(deadline)) : Infinity;
   const waitMs = remaining();
   if (waitMs < 1) throw budgetExpired();
   const pending = pool.connect();
   const client = deadline ? await within(pending, waitMs, (late) => late.release()) : await pending;
   const afterConnect = remaining();
-  if (afterConnect < 1) {
+  // A phone that left while this waited gets nothing read: many such would use up the connections (T-056, D-610).
+  if (afterConnect < 1 || signal?.aborted) {
     client.release();
     throw budgetExpired();
   }
@@ -94,10 +95,13 @@ async function lookupOnPool(pool: Pool, tokenHash: string, deadline: Deadline | 
 /**
  * The session row for a token hash. On a `Pool` the lookup runs under the section-11 caps (own connection, statement
  * cap at most 1.5 s and a lock cap at most 1 s). On a `PoolClient` the transaction owner manages caps and cleanup.
+ * On a `Pool`, a `signal` that is aborted by the time the connection arrives ends the lookup before it begins.
  */
-export async function lookupSession(db: Db, tokenHash: string, deadline?: Deadline): Promise<Session | undefined> {
+export async function lookupSession(db: Db, tokenHash: string, deadline?: Deadline,
+  signal?: AbortSignal): Promise<Session | undefined> {
   if ("release" in db && deadline && remainingMs(deadline) < 1) throw budgetExpired();
-  const row = "release" in db ? await one<Session>(db, SESSION_SQL, [tokenHash]) : await lookupOnPool(db, tokenHash, deadline);
+  const row = "release" in db ? await one<Session>(db, SESSION_SQL, [tokenHash])
+    : await lookupOnPool(db, tokenHash, deadline, signal);
   if (deadline && remainingMs(deadline) <= 0) throw budgetExpired();
   return row;
 }
