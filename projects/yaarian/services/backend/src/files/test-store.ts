@@ -52,7 +52,7 @@ export function useStoreSuite() {
 }
 
 export const storeOn = (pool: Pool = suite.pool, ...kinds: Kind[]) =>
-  createFileStore({ pool, kinds: kinds.length ? kinds : [trial, loose] });
+  createFileStore({ pool, kinds: kinds.length ? kinds : [trial, loose], maxTotalMb: 100, warn: () => {} });
 export const stored = async () => (await suite.pool.query(`SELECT (SELECT count(*) FROM files)::int AS files,
   (SELECT count(*) FROM file_bytes)::int AS bytes, (SELECT coalesce(sum(n), 0) FROM file_days)::int AS days,
   (SELECT count(*) FROM uses)::int AS uses`)).rows[0];
@@ -69,8 +69,9 @@ export async function people() {
     friendship: await befriend(friend), second: await befriend(other) };
 }
 export type People = Awaited<ReturnType<typeof people>>;
-export const save = (p: People, store = storeOn(), { bytes = CONTENT, target = p.friendship, kind = "trial" } = {}) =>
-  store.keep(store.take(kind, { target, key: KEY, bytes }), p.session);
+export const save = (p: People, store = storeOn(),
+  { bytes = CONTENT, target = p.friendship, kind = "trial", key = KEY } = {}) =>
+  store.keep(store.take(kind, { target, key, bytes }), p.session);
 export const signOut = (p: People) => suite.pool.query("DELETE FROM sessions WHERE account_id = $1", [p.me]);
 export const block = (p: People) => suite.pool.query("INSERT INTO blocks VALUES ($1, $2)", [p.friend, p.me]);
 

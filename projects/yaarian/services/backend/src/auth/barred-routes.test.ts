@@ -62,8 +62,11 @@ describe.skipIf(skipDbTests)("T-053 every route and a barred person (requires co
     const open: string[] = [];
     // Sign-out and deletion last: each ends the key it is asked with, so the deletion has a person of its own.
     const last = [["/v1/session", who], ["/v1/account", leaving]] as const;
-    const answers = await Promise.all(signedIn.filter((route) => !last.some(([url]) => route.url === url)).map(async (route) =>
-      ({ route, got: await ask(route, who) })));
+    // One after another: one key holds only so many places in the sign-in line (D-616).
+    const answers = [];
+    for (const route of signedIn.filter((one) => !last.some(([url]) => one.url === url))) {
+      answers.push({ route, got: await ask(route, who) });
+    }
     for (const [url, by] of last) {
       const route = signedIn.find((one) => one.url === url)!;
       answers.push({ route, got: await ask(route, by) });

@@ -103,7 +103,9 @@ const sayLateAndDeleteCounters = (pool: Pool, warn: (code: NoticeCode) => void) 
  * continues. The file step says `file_clean_failed` at most once a pass. A batch of files that fails is followed by one
  * small try (F-T-056-200), so that slow files do not keep the whole batch; it still stands when the five due longest
  * need more than the time limit, or one of them can never be deleted. No small try once the DELETE has answered: a
- * COMMIT that failed may have gone through, and 5 more would pass the batch size (F-T-056-350).
+ * COMMIT that failed may have gone through, and 5 more would pass the batch size (F-T-056-350). So a COMMIT that the
+ * server itself refuses each time (a later table that refers to files with a deferred check) stops the files until that
+ * is repaired; `file_clean_failed` says so in each pass.
  */
 export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => void): Promise<void> {
   let connectFailed = false;

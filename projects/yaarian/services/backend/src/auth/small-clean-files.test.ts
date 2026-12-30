@@ -288,12 +288,14 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
     expect(await run()).toEqual(["files_clean_late"]);
   });
 
-  const lost = () => Object.assign(new Error("connection lost"), { code: "08006" });
+  // pg gives a cut socket or a late answer no SQLSTATE, so the code of the error must not matter (F-T-056-360).
+  const LOST = [["with an SQLSTATE", { code: "08006" }], ["without a code", {}]] as const;
+  const lost = (extra: object) => Object.assign(new Error("connection lost"), extra);
 
-  it("takes no second batch when the answer to the COMMIT of the first is lost (F-T-056-350)", async () => {
+  it.each(LOST)("takes no second batch when the answer to the COMMIT of the first is lost, %s (F-T-056-350)", async (_, extra) => {
     await many(60);
     const through: Pool & { connects: number } = tapped(undefined, Infinity, (sql) => {
-      if (sql === "COMMIT" && through.connects === 3) throw lost();
+      if (sql === "COMMIT" && through.connects === 3) throw lost(extra);
     });
     expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 4]);
     expect(await left()).toHaveLength(10);
@@ -302,11 +304,12 @@ describe.skipIf(skipDbTests)("T-056 A4: the small clean takes due files", { time
   it("makes no small try when the COMMIT fails before it is sent; the next pass takes the files", async () => {
     await many(8);
     const through: Pool & { connects: number } = tapped((sql) => {
-      if (sql === "COMMIT" && through.connects === 3) throw lost();
+      if (sql === "COMMIT" && through.connects === 3) throw lost(LOST[0][1]);
     });
     expect([await run(through), through.connects]).toEqual([["file_clean_failed"], 4]);
     // The server lets the locks go once it sees the connection gone.
-    await expect.poll(async () => (await pool.query("SELECT 1 FROM files FOR UPDATE SKIP LOCKED")).rowCount).toBe(8);
+    await expect.poll(async () => (await pool.query("SELECT 1 FROM files FOR UPDATE SKIP LOCKED")).rowCount,
+      { timeout: 5_000 }).toBe(8);
     expect(await run()).toEqual([]);
     expect(await left()).toEqual([]);
   });

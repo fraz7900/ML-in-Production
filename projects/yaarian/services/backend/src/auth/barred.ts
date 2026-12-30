@@ -3,6 +3,7 @@
 import type { FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
+import { requestLine } from "../admission.js";
 import { HttpError } from "../http.js";
 import { deadlineAfter } from "./deadline.js";
 import { lookupSession, type Session } from "./session-lookup.js";
@@ -14,10 +15,10 @@ export const isBarred = ({ status }: Session) => status === "suspended" || statu
 const SECOND_LOOK_MS = 1_000;
 
 // Only a request that passed the sign-in is here: nobody learns a status by guessing keys.
-const signedIn = new WeakMap<FastifyRequest, string>();
+const signedIn = new WeakMap<FastifyRequest, { tokenHash: string; line: ReturnType<typeof requestLine> }>();
 
 export function markSignedIn(request: FastifyRequest, session: Session): Session {
-  signedIn.set(request, session.tokenHash);
+  signedIn.set(request, { tokenHash: session.tokenHash, line: requestLine() });
   return session;
 }
 
@@ -27,10 +28,15 @@ export function markSignedIn(request: FastifyRequest, session: Session): Session
  * to try again (active again, or not to be read).
  */
 export async function secondLook(pool: Pool, request: FastifyRequest, error: unknown): Promise<unknown> {
-  const tokenHash = signedIn.get(request);
+  const { tokenHash, line } = signedIn.get(request) ?? {};
+  // Our own 403 `suspended` after the sign-in ends the key's priority too, without another read (F-T-056-845).
+  // With 403 only: under 409 the same word may be about the other person.
+  if (error instanceof HttpError && error.status === 403 && error.code === "suspended" && tokenHash) line?.forget(tokenHash);
   if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined) return error;
   try {
     const session = await lookupSession(pool, tokenHash, deadlineAfter(SECOND_LOOK_MS));
+    // A refusal here ends the key's priority as one at the sign-in does; a 503 says nothing about the key.
+    if (!session || session.status === "closed" || isBarred(session)) line?.forget(tokenHash);
     if (!session || session.status === "closed") return error;
     return isBarred(session) ? new HttpError(403, "suspended") : new HttpError(503, "internal");
   } catch {

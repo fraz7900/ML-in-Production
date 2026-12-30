@@ -5,7 +5,7 @@ import { connect, type Socket } from "node:net";
 
 import { newOpaqueId } from "@yaarian/shared";
 import type { PoolClient } from "pg";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, createAppPool } from "../app.js";
 import { EVENT_PROTOCOL } from "../delivery.js";
@@ -15,6 +15,7 @@ import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { digest } from "./replace.js";
 import { viewer } from "./routes.js";
 import { lookupSession } from "./session-lookup.js";
+import { SignInLine } from "./sign-in-line.js";
 
 function gate() {
   let open!: () => void;
@@ -36,7 +37,10 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
       VALUES ($1, $1, '2026-12-16', true)`, [person]);
     await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [digest(token), person]);
   }, 40_000);
-  afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+  });
   afterAll(async () => { await suite?.close(); });
 
   // A server whose sign-in pool has one connection, held by the test until it hands it over. Its statements are noted.
@@ -100,7 +104,7 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
         },
       };
     };
-    const ask = (path = "/test/me") => phone([`GET ${path} HTTP/1.1`, `authorization: Bearer ${token}`]);
+    const ask = (path = "/test/me", bearer = token) => phone([`GET ${path} HTTP/1.1`, `authorization: Bearer ${bearer}`]);
     const upgrade = (bearer = token) => phone(["GET /v1/events HTTP/1.1", "connection: upgrade", "upgrade: websocket",
       "sec-websocket-version: 13", `sec-websocket-key: ${randomBytes(16).toString("base64")}`,
       `sec-websocket-protocol: ${EVENT_PROTOCOL}, ${bearer}`], "upgrade");
@@ -130,14 +134,17 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
   });
 
   it("B: a person behind many phones that left is answered, and only that sign-in is read", async () => {
-    const s = await server();
-    const queued = s.waiting(50), gone = [];
-    for (let i = 0; i < 50; i++) gone.push(s.ask());
-    await queued;
+    const entered = vi.spyOn(SignInLine.prototype, "run");
+    const stand = async (count: number) => {
+      while (entered.mock.calls.length < count) await new Promise((resolve) => setImmediate(resolve));
+    };
+    const s = await server(), gone = [];
+    for (let i = 0; i < 50; i++) gone.push(s.ask("/test/me", newToken()));
+    await stand(50);
+    expect((entered.mock.contexts[0] as SignInLine).counts()).toEqual([1, 0, 49]); // all of them really wait
     await Promise.all(gone.map((phone) => phone.leave()));
-    const last = s.waiting(51);
     const answer = s.app.inject({ url: "/test/me", headers: { authorization: `Bearer ${token}` } }).then((r) => r);
-    await last;
+    await stand(51);
     s.release();
     expect((await answer).statusCode).toBe(200);
     expect(s.statements.filter((word) => word === "SELECT")).toHaveLength(1);
@@ -181,11 +188,14 @@ describe.skipIf(skipDbTests)("a sign-in whose phone has left", () => {
     const stranger = s.upgrade(newToken());
     await stranger.ended;
     expect(stranger.heard.text).toMatch(/^HTTP\/1\.1 401/);
+    let intact: boolean | undefined; // listens after the rule of app.ts
+    s.app.server.on("upgrade", (_request, socket) => { socket.once("end", () => { intact = !socket.destroyed; }); });
     const mine = s.upgrade();
     while (!mine.heard.text.includes("\r\n\r\n")) await new Promise((resolve) => setImmediate(resolve));
     expect(mine.heard.text).toMatch(/^HTTP\/1\.1 101/);
     const closed = mine.leave("end");
     await Promise.all([closed, mine.ended]);
+    expect(intact).toBe(true); // an answered upgrade is not destroyed at its end
   });
 
   it("H: a route with a deadline lets go of a phone that left", async () => {
