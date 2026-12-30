@@ -1,5 +1,5 @@
 # The server set for one machine (T-051 H3a): Postgres, Redis and the backend. No front door. See README.md here.
-# YAARIAN_SERVER_ENV=<absolute path> docker compose --env-file <the same path> -f infra/server/docker-compose.yml up -d --wait
+# Run it with the `server` command of README.md: that keeps your shell's variables and project name out.
 name: yaarian-server
 
 x-logs: &logs
@@ -53,7 +53,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./init-role.sql:/docker-entrypoint-initdb.d/init-role.sql:ro
     # Healthy means usable: the server's role reaches its database, which the init script makes last. Over TCP: the
-    # server that runs that script listens on its socket only.
+    # server that runs that script listens on its socket only. It says that role and database are there, not that the
+    # server's password is right.
     healthcheck:
       test: ["CMD", "psql", "-X", "-q", "-o", "/dev/null", "-h", "127.0.0.1", "-U", "yaarian_server", "-d", "yaarian", "-c", "SELECT 1"]
       interval: 5s

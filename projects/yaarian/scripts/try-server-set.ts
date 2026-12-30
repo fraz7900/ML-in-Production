@@ -14,6 +14,8 @@ const TRY = at("../infra/server/docker-compose.try.yml");
 const EXAMPLE = at("../infra/server/server.env.example");
 const SERVICES = ["postgres", "redis", "backend"];
 const ROLE = "yaarian_server";
+// After a stop, Docker may still be making what the ended `up` asked for: wait this long before asking what is left.
+const SETTLE_AFTER_STOP_MS = 3_000;
 const LOG_SETTINGS = {
   log_error_verbosity: "terse", log_min_error_statement: "panic", log_parameter_max_length: "0",
   log_parameter_max_length_on_error: "0", log_statement: "none", log_min_duration_statement: "-1",
@@ -248,7 +250,7 @@ async function checks(): Promise<void> {
     const [server, database] = await Promise.all(["backend", "postgres"].map(async (service) =>
       (await inspect(service)).Config.Healthcheck?.Test.join(" ") ?? ""));
     const ready = server!.includes("'/readyz')");
-    const usable = [`-U ${ROLE}`, "-d yaarian", "SELECT 1"].every((part) => database!.includes(part));
+    const usable = ["-h 127.0.0.1", `-U ${ROLE}`, "-d yaarian", "SELECT 1"].every((part) => database!.includes(part));
     return [ready && usable, `backend ${ready ? "/readyz" : "not /readyz"}, postgres ${usable ? "as the server's role" : database}`];
   });
   await check("all three restart unless stopped", async () => {
@@ -307,14 +309,16 @@ async function checks(): Promise<void> {
   await check("the server's database role is no superuser and makes no role or database", async () => {
     const flags = (await psql("admin",
       `SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls FROM pg_roles WHERE rolname = '${ROLE}';\n`
+      + `SELECT count(*) FROM pg_auth_members WHERE member = '${ROLE}'::regrole;\n`
       + "SELECT DISTINCT usename FROM pg_stat_activity WHERE datname = 'yaarian' AND application_name LIKE 'yaarian%';\n"
       + "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'yaarian';\n")).out.trim().split("\n");
     const role = (await psql("role", "CREATE ROLE try_other;\n")).out.trim();
     const database = (await psql("role", "CREATE DATABASE try_other;\n")).out.trim();
-    const [rights, ...users] = flags;
-    return [rights === "f|f|f|f|f" && users.join(" ") === `${ROLE} ${ROLE}` && role.includes("permission denied")
-      && database.includes("permission denied"),
-    `rights ${rights}, connected and owner ${users.join(" ")}; ${role.split("\n")[0]}; ${database.split("\n")[0]}`];
+    const [rights, memberships, ...users] = flags;
+    return [rights === "f|f|f|f|f" && memberships === "0" && users.join(" ") === `${ROLE} ${ROLE}`
+      && role.includes("permission denied") && database.includes("permission denied"),
+    `rights ${rights}, member of ${memberships} roles, connected and owner ${users.join(" ")}; `
+      + `${role.split("\n")[0]}; ${database.split("\n")[0]}`];
   });
   await check("Postgres log settings", async () => {
     const names = Object.keys(LOG_SETTINGS);
@@ -346,8 +350,11 @@ async function checks(): Promise<void> {
     const happened = answer.includes(refusedRow!) && answer.includes(`type integer: "${wrongType}"`) && answer.includes("COMMIT")
       && logs.includes("password authentication failed");
     const leaked = logs.split("\n").filter((one) => markers.some((marker) => one.includes(marker))).length;
-    return [happened && leaked === 0,
-      `${happened ? "two refused, one committed" : "the statements did not run as meant"}, markers in ${leaked} log lines`];
+    // Nor do the passwords and secrets this run made. Only the number of lines is said.
+    const told = logs.split("\n").filter((one) => secrets.some((secret) => one.includes(secret))).length;
+    return [happened && leaked === 0 && told === 0,
+      `${happened ? "two refused, one committed" : "the statements did not run as meant"}, markers in ${leaked} log lines, `
+      + `secrets in ${told}`];
   });
   await check("Redis keeps nothing on disk", async () => {
     const seen = (await inside("redis", ["redis-cli", "CONFIG", "GET", "save", "appendonly"])).out;
@@ -360,9 +367,13 @@ async function checks(): Promise<void> {
   await check("/readyz follows Redis", async () => {
     await set(["stop", "redis"]);
     const down = await readyzBecomes(503);
+    // The configured health check itself, run as Docker runs it.
+    const [, ...probe] = (await inspect("backend")).Config.Healthcheck?.Test ?? [];
+    const failing = (await inside("backend", probe)).code !== 0;
     await set(["start", "redis"]);
     const back = await readyzBecomes(200);
-    return [down === 503 && back === 200, `stopped ${down}, started again ${back}`];
+    return [down === 503 && failing && back === 200,
+      `stopped ${down}, health check ${failing ? "fails" : "still passes"}, started again ${back}`];
   });
   await check("staff command in the container", async () => {
     const result = await staff();
@@ -397,11 +408,17 @@ const cleanUp = (): Promise<void> => cleaned ??= (async () => {
   // A child that was just ended may still have left Docker at work: ask, and take down once more.
   for (let tries = 0; tries < 2 && remains !== ""; tries += 1) {
     await compose(envFile, ["down", "--remove-orphans", "--timeout", "60"], { cleaning: true });
+    if (stopping) await sleep(SETTLE_AFTER_STOP_MS);
     remains = await left();
   }
   // The settings file goes only when nothing is left that it belongs to.
-  if (remains === "") rmSync(scratch, { recursive: true, force: true });
-  else line(false, "cleanup", `something may be left: ${REMOVE}; then remove ${scratch}`);
+  if (remains === "") {
+    rmSync(scratch, { recursive: true, force: true });
+    return;
+  }
+  // On stderr: stdout may be what takes nothing, and this names what is left.
+  failed += 1;
+  console.error(`FAIL cleanup: something may be left: ${REMOVE}; then remove ${scratch}`);
 })();
 
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
@@ -422,9 +439,11 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 }
 
 async function missingTools(): Promise<string[]> {
-  const tools = [["docker", ["compose", "version"]], ["script", ["--version"]]] as const;
-  const answers = await Promise.all(tools.map(([tool, args]) => exec(tool, [...args])));
-  return tools.filter((_, index) => answers[index]!.code !== 0).map(([tool]) => tool);
+  // `docker version` also asks the daemon.
+  const tools = [["docker compose", "docker", ["compose", "version"]], ["the Docker daemon", "docker", ["version"]],
+    ["script", "script", ["--version"]]] as const;
+  const answers = await Promise.all(tools.map(([, tool, args]) => exec(tool, [...args])));
+  return tools.filter((_, index) => answers[index]!.code !== 0).map(([name]) => name);
 }
 
 function writeSettings(): void {
@@ -444,8 +463,10 @@ function writeSettings(): void {
 
 async function tryOut(): Promise<void> {
   const tools = await missingTools();
+  // A stop may have ended those questions: nothing is missing then, and nothing may be made.
+  if (stopping) return;
   if (tools.length > 0) {
-    line(false, "needed programs", `missing: ${tools.join(" ")}; nothing was made`);
+    line(false, "needed programs", `missing: ${tools.join(", ")}; nothing was made`);
     return;
   }
   writeSettings();

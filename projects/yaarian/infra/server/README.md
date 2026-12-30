@@ -25,7 +25,7 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 ## When something is wrong
 
 - A start fails: `server logs postgres backend`. The server says one word, and Postgres logs no failed statement, only starts, stops and refused logins: a statement's error is seen in the server's own word, not there.
-- Postgres stays unhealthy with `role "yaarian_server" does not exist` or `database "yaarian" does not exist`: the first start was cut off. Make `infra/server/init-role.sql` readable to all (`chmod 644`), run `server exec postgres psql -U postgres -f /docker-entrypoint-initdb.d/init-role.sql` (an error for what is there already is harmless), then `server up -d --wait`.
+- Postgres stays unhealthy with `role "yaarian_server" does not exist` or `database "yaarian" does not exist`: the first start was cut off. Make `infra/server/init-role.sql` readable to all (`chmod 644`), run `server exec postgres psql -U postgres -f /docker-entrypoint-initdb.d/init-role.sql` (an error for what is there already is harmless), wait a few seconds (the health check asks every 5 seconds), then `server up -d --wait`.
 - To change the server's database password, first in the database, at a prompt that shows nothing: `server exec postgres psql -U postgres -c '\password yaarian_server'`. Then `YAARIAN_DB_PASSWORD` in the file, then `server up -d --wait`.
 
 ## Try it
