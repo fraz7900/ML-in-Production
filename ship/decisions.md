@@ -8268,3 +8268,18 @@ At 76e8e6b7c: Astra FAIL (T-051.107), Opus PASS (T-051.108). Used here: D-269 (g
 ### Note 14:28, 2026-12-30: alarm job, round 2 complete, one last narrow pass (T-051 H9b, D-269)
 At 1da102c60: Astra FAIL (T-051.106), Opus PASS (T-051.109, four new MINOR). Used here: D-269 (go with the recommendations), for one narrow pass after round 2, as before; no review rule is waived, two fresh reviewers check the result. It takes 1012, 1018, 1115, 1116, 1117 (the weakened test checks go back), 1118, 1120 and the small points 993, 1100, 1101, 1102, 1103 in part, 1119.
 dcg refusals, codes not used: 278118 (Opus reviewer, an edit of its own scratch files; redone with the file tool under D-583) and 592075 (orchestrator, a small try-out of a start line in its own scratch; dropped, nothing ran, the builder shows it in the job's own test).
+
+### Note 14:33, 2026-12-30: dcg refusal 627100
+Builder of T-051 H9b, rule core.filesystem:redirect-truncate-root-home, code not used, nothing ran. It would have written a test run's output over its own earlier log file. Answer: no output files, the runs print to the screen. The earlier log (.review-scratch-red.log in its worktree, untracked) stays for now.
+
+### Note 14:37, 2026-12-30: dcg refusal 102373
+Builder of T-051 H6, rule core.filesystem:redirect-truncate-root-home, code not used, nothing ran. It would have made one new untracked test driver in the builder's own scratch folder. Answer under D-583: the same file written with the file tool.
+
+### Note 14:51, 2026-12-30: log proof, last repair done (T-051 H4a)
+Head 48d94e47b, 44 lines added and 23 removed since 76e8e6b7c, read by the orchestrator. Two fresh reviewers (Opus, Astra) check this change only.
+
+### Note 15:04, 2026-12-30: log proof (T-051 H4a), last Astra review stopped by the provider's filter
+- Agent 42393305, head 48d94e47b, stopped at about 15:00 by OpenAI's automatic filter. As in D-240, D-291 and D-584 this counts as NOT RUN: no PASS, no FAIL, no fix pass used.
+- What follows from D-240: ONE fresh run with an accurate, plainly worded brief. If it is stopped again there are no more runs and the question goes to the human. This is not a waiver: H4a still needs an Astra PASS at its head.
+- Before it was stopped it had noted a possible weakness: signalled() reads the output of a command without looking at its exit code. The orchestrator settles this together with the result of the Opus review, before the one fresh run, so that the run reads the final head.
+- Its programs are kept in ship/reports/review-artifacts/T-051/h4a-astra3-stopped/.
