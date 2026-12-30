@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7ff40494edd3424e8e780b5ed592c0de3ba48f3d",
+  "base": "dc5dab5b1289547c130408b34ffd060fa14b3c1a",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d5cbbc00-0e65-4764-b64e-c4e422727cf1"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T15:55:47.656940+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-907",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 411,
+      "title": "A stop while the set is starting can leave the network behind without a word",
+      "evidence": "[ordinary mistake] Reviewer's script, three side by side, same hour: old script 2 of 9 stops left a network; this head 0 of 24, at 60 to 340 ms. A stop now ends after 3.1 to 3.8 s.",
+      "test": "F-T-051-907.py, stops-907.sh, out-907.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-908",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 467,
+      "title": "A stop while it looks for its programs gives a wrong word, and can leave the settings file",
+      "evidence": "[ordinary mistake] Docker slow, or answering 0 in spite of the stop, for `compose version` and for `version`: no 'missing' line, no settings file.",
+      "test": "extra.py tools tools-trap0 daemon-trap0 daemon-slow; out-stops-1.txt, out-stops-2.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-909",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 28,
+      "title": "The repair of a cut-off first start fails at its last step when followed without a pause",
+      "evidence": "[ordinary mistake] The README now says to wait a few seconds and why; 5 s is the interval in the compose file. Read, not run again: the brief allows no named volume.",
+      "test": "read",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-910",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/docker-compose.yml",
+      "line": 2,
+      "title": "The compose file's own comment gives the old command, which the shell can steer",
+      "evidence": "[ordinary mistake] The comment now points to the `server` command of the README. Read.",
+      "test": "read",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-911",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 309,
+      "title": "Planted faults that pass with 'all checks ok'",
+      "evidence": "[ordinary mistake] Membership of another role, a secret in a log, an always-good health check in the set's own form and a Postgres probe without -h 127.0.0.1 now each turn their line to FAIL. The rest (DEPLOY_ENV=development in the example, a missing depends_on) is in the backlog by the orchestrator's brief.",
+      "test": "planted.py; out-planted.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-912",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 443,
+      "title": "With the Docker daemon away from the start it blames the images and leaves the settings file",
+      "evidence": "[ordinary mistake] DOCKER_HOST to a socket that is not there: 'missing: the Docker daemon; nothing was made', exit 1, no file.",
+      "test": "programs.py; out-programs.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-917",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/docker-compose.yml",
+      "line": 56,
+      "title": "The database probe does not verify the server password",
+      "evidence": "[ordinary mistake] The comment now says that the probe shows role and database, not the password. Read.",
+      "test": "read",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-918",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/docker-compose.yml",
+      "line": 91,
+      "title": "A non-hex role password can change the URL destination",
+      "evidence": "[ordinary mistake] Not touched by this pass and not tried again; in the backlog by the orchestrator's brief.",
+      "test": "h3a-astra2/addresses.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-919",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 467,
+      "title": "Interrupting tool detection reports Docker missing",
+      "evidence": "[ordinary mistake] The same as 908, closed by the same line.",
+      "test": "extra.py tools tools-trap0; out-stops-1.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-920",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 421,
+      "title": "A failed cleanup can leave the whole project without a recovery warning",
+      "evidence": "[ordinary mistake] Reviewer's assertions pass: stdout full and Docker refused at the clean-up gives the whole warning on stderr, exit 1. Also whole when stderr is a pipe read only after the end.",
+      "test": "F-T-051-920.py --recorded after cleanup.py away-full; direct.py checks-away; away-full.txt, out-direct.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-921",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 253,
+      "title": "Probe checks accept the wrong transport and success on HTTP 503",
+      "evidence": "[ordinary mistake] Both of its changes now fail: 'postgres CMD psql ...' without -h, and 'health check still passes'. A narrower gap is 943.",
+      "test": "planted.py; out-planted.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-943",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-server-set.ts",
+      "line": 371,
+      "title": "The new health check line is green for the wrong reason when the check is written in the shell form",
+      "evidence": "[ordinary mistake] It drops the first word of Healthcheck.Test and runs the rest as a program; any error counts as 'fails'. For CMD-SHELL the whole string is taken as a program name, so an always-good check in that form gives 'health check fails' and 'all checks ok'. The set uses CMD, where the line works, so nothing is wrong today. Proposal, not tried: ask for exit 0 from the same probe before Redis is stopped.",
+      "test": "planted.py probe-always-good-shell (exit 0, should be 1); out-planted.txt",
+      "decision": null
+    }
+  ]
+}

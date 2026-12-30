@@ -1,0 +1,32 @@
+during-check yaarian-set-try-2ac04386 exit 1 settings=0 left=['', '', '']
+distinct secrets present=0
+stop Redis
+SIGINT
+final down
+stderr=''
+project yaarian-set-try-2ac04386, image yaarian-backend:t051-h3a
+settings file in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/h3a-astra3/tmphst9l8j0/during-check/data/server-set-try-hJKgTn; after a kill -9: docker compose -p yaarian-set-try-2ac04386 down --remove-orphans; then remove that folder
+ok   all images are on this computer: 3 found
+ok   refuses the example file as it is: exit 1, settings_placeholder_left
+ok   refuses one password for both database logins: exit 1, settings_passwords_equal
+ok   the backend image is never fetched: pull_policy never
+ok   the server's addresses follow the ports and the password: one value each
+ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag
+ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy
+ok   /readyz: status 200
+ok   the health checks ask what matters: backend /readyz, postgres as the server's role
+ok   all three restart unless stopped: postgres=unless-stopped redis=unless-stopped backend=unless-stopped
+ok   published ports on 127.0.0.1 only: 127.0.0.1:46553 127.0.0.1:39625
+ok   server listens on loopback only: port 39065 on 0100007F, port 35613 on 0100007F
+ok   backend is given no database password of the settings file: both empty
+ok   backend is not root: uid 1000
+ok   backend cannot write its root file system: EROFS
+ok   backend has no capabilities and gets no new privileges: CapPrm=0000000000000000 CapEff=0000000000000000 CapBnd=0000000000000000 NoNewPrivs=1
+ok   backend limits: memory, stop time, restart: memory 536870912, stop 60 s, restart unless-stopped
+ok   container logs are limited in size: postgres=json-file 10mx5 redis=json-file 10mx5 backend=json-file 10mx5
+ok   the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, member of 0 roles, connected and owner yaarian_server yaarian_server; ERROR: permission denied to create role; ERROR: permission denied to create database
+ok   Postgres log settings: all 12 as wanted
+ok   a wrong password for the server's role is refused: own password, then a wrong one: connected 28P01
+ok   no value of a statement reaches any log: two refused, one committed, markers in 0 log lines, secrets in 0
+ok   Redis keeps nothing on disk: save "", appendonly no, files ""
+stopped by SIGINT, removing yaarian-set-try-2ac04386; this can take up to a minute

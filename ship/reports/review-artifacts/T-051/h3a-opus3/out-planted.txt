@@ -1,0 +1,22 @@
+== probe-always-good: exit 1
+   FAIL /readyz follows Redis: stopped 503, health check still passes, started again 200
+   1 check(s) FAILED
+   (seen) FAIL /readyz follows Redis: stopped 503, health check still passes, started again 200
+== member-of-another-role: exit 1
+   FAIL the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, member of 1 roles, connected and owner yaarian_server yaarian_server; ERROR: permission denied to create role; ERROR: permission denied to create database
+   1 check(s) FAILED
+   (seen) ok   /readyz follows Redis: stopped 503, health check fails, started again 200
+== server-logs-a-secret: exit 1
+   FAIL no value of a statement reaches any log: two refused, one committed, markers in 0 log lines, secrets in 1
+   1 check(s) FAILED
+   (seen) ok   /readyz follows Redis: stopped 503, health check fails, started again 200
+== postgres-probe-on-the-socket: exit 1
+   FAIL the health checks ask what matters: backend /readyz, postgres CMD psql -X -q -o /dev/null -U yaarian_server -d yaarian -c SELECT 1
+   1 check(s) FAILED
+   (seen) ok   /readyz follows Redis: stopped 503, health check fails, started again 200
+== probe-always-good-shell: exit 0
+   all checks ok
+   (seen) ok   /readyz follows Redis: stopped 503, health check fails, started again 200
+== probe-right-shell: exit 0
+   all checks ok
+   (seen) ok   /readyz follows Redis: stopped 503, health check fails, started again 200

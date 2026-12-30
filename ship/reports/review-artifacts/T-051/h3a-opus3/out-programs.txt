@@ -1,0 +1,36 @@
+== all-there-no-image: exit 1; left ['', '']; files []
+--- stdout
+project yaarian-set-try-9e4d744d, image yaarian-backend:not-here
+settings file in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/programs/all-there-no-image/data/server-set-try-o37h4w; after a kill -9: docker compose -p yaarian-set-try-9e4d744d down --remove-orphans; then remove that folder
+FAIL all images are on this computer: missing, and nothing is downloaded: yaarian-backend:not-here
+1 check(s) FAILED
+--- stderr
+
+== docker-missing: exit 1; left ['', '']; files []
+--- stdout
+project yaarian-set-try-097d51cf, image yaarian-backend:t051-h3a
+FAIL needed programs: missing: docker compose, the Docker daemon; nothing was made
+1 check(s) FAILED
+--- stderr
+
+== script-missing: exit 1; left ['', '']; files []
+--- stdout
+project yaarian-set-try-bd0ca19d, image yaarian-backend:t051-h3a
+FAIL needed programs: missing: script; nothing was made
+1 check(s) FAILED
+--- stderr
+
+== daemon-away: exit 1; left ['', '']; files []
+--- stdout
+project yaarian-set-try-de4efb9a, image yaarian-backend:t051-h3a
+FAIL needed programs: missing: the Docker daemon; nothing was made
+1 check(s) FAILED
+--- stderr
+
+== all-missing: exit 1; left ['', '']; files []
+--- stdout
+project yaarian-set-try-877829db, image yaarian-backend:t051-h3a
+FAIL needed programs: missing: docker compose, the Docker daemon, script; nothing was made
+1 check(s) FAILED
+--- stderr
+

@@ -1,0 +1,19 @@
+== redis-probe: exit -2, ended after 3.9 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   no value of a statement reaches any log: two refused, one committed, markers in 0 log lines, secrets in 0
+   ok   Redis keeps nothing on disk: save "", appendonly no, files ""
+   ^Cstopped by SIGINT, removing yaarian-set-try-b54e0c7f; this can take up to a minute
+== settle-twice: exit -2, ended after 3.9 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   server listens on loopback only: port 41317 on 0100007F, port 44629 on 0100007F
+   ^Cstopped by SIGINT, removing yaarian-set-try-fbab256c; this can take up to a minute
+   ^C
+== up-early: exit -2, ended after 3.4 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   the server's addresses follow the ports and the password: one value each
+   ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag
+   ^Cstopped by SIGINT, removing yaarian-set-try-dce5140c; this can take up to a minute
+LEFT WITHOUT A WORD: none

@@ -8237,3 +8237,6 @@ Rule core.filesystem:find-delete-root-home, code 241453, not used. It would have
 
 ### Note 10:47, 2026-12-30: #275 merged (T-051 H9a)
 Merged by the operator's service under D-261 at head 6158b85e6, main is now 5f95646e5, same files as reviewed. The orchestrator's full run was green (4,282 app tests, 4,410 server tests), the image holds the new command.
+
+### Note 10:56, 2026-12-30: T-051 H3a passed
+At 7ff40494e: Opus PASS (T-051.98), Astra PASS (the record after it). MINOR to the backlog: 911 (rest), 918, 943 with 952, 951 (older), 953.

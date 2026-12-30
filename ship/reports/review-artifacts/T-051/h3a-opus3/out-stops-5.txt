@@ -1,0 +1,20 @@
+== away-stop: exit -2, ended after 6.2 s, script still alive []
+   left: yaarian-set-try-5ca1c1eb-backend-1=running yaarian-set-try-5ca1c1eb-postgres-1=running yaarian-set-try-5ca1c1eb-redis-1=running net:yaarian-set-try-5ca1c1eb_default
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/stops/away-stop/data/server-set-try-ClrHRr/server.env']
+   after the printed command: nothing
+   ^Cok   the health checks ask what matters: backend /readyz, postgres as the server's role
+   stopped by SIGINT, removing yaarian-set-try-5ca1c1eb; this can take up to a minute
+   FAIL cleanup: something may be left: docker compose -p yaarian-set-try-5ca1c1eb down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/stops/away-stop/data/server-set-try-ClrHRr
+== redis-hup: exit -1, ended after 6.4 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   a wrong password for the server's role is refused: own password, then a wrong one: connected 28P01
+   ok   no value of a statement reaches any log: two refused, one committed, markers in 0 log lines, secrets in 0
+   ok   Redis keeps nothing on disk: save "", appendonly no, files ""
+== head: exit 0, ended after 29.7 s, script still alive []
+   left: nothing
+   settings files: none
+   project yaarian-set-try-5fdd6b82, image yaarian-backend:t051-h3a
+   settings file in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/stops/head/data/server-set-try-qBuNdm; after a kill -9: docker compose -p yaarian-set-try-5fdd6b82 down --remove-orphans; then remove that folder
+   ok   all images are on this computer: 3 found
+LEFT WITHOUT A WORD: none

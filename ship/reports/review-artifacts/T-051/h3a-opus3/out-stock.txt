@@ -1,0 +1,65 @@
+   0.1 
+   0.1 > try:server-set
+   0.1 > npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/try-server-set.ts yaarian-backend:t051-h3a
+   0.1 
+   0.1 
+   0.1 > build:shared
+   0.1 > npm run build -w @yaarian/shared
+   0.1 
+   0.2 
+   0.2 > @yaarian/shared@0.1.0 build
+   0.2 > tsc -p tsconfig.build.json
+   0.2 
+   3.9 project yaarian-set-try-f1ff3d89, image yaarian-backend:t051-h3a
+   4.0 settings file in /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/server-set-try-TvteF2; after a kill -9: docker compose -p yaarian-set-try-f1ff3d89 down --remove-orphans; then remove that folder
+   4.1 ok   all images are on this computer: 3 found
+   4.6      [docker] backend created/None/failing None
+   4.7      [docker] postgres restarting/unhealthy/failing 0
+   4.7      [docker] redis running/starting/failing 0
+   5.2      [docker] postgres running/starting/failing 0
+   5.7      [docker] redis exited/unhealthy/failing 0
+   5.9 ok   refuses the example file as it is: exit 1, settings_placeholder_left
+   6.4      [docker] postgres restarting/unhealthy/failing 0
+   6.4      [docker] redis running/starting/failing 0
+   6.8      [docker] backend removing/None/failing None
+   6.9      [docker] postgres running/starting/failing 0
+   7.0      [docker] redis exited/unhealthy/failing 0
+   7.4 ok   refuses one password for both database logins: exit 1, settings_passwords_equal
+   7.4 ok   the backend image is never fetched: pull_policy never
+   7.5 ok   the server's addresses follow the ports and the password: one value each
+   7.5 ok   refuses to start without an image tag: exit 1 error while interpolating services.backend.image: required variable YAARIAN_BACKEND_IMAGE is missing a value: set YAARIAN_BACKEND_IMAGE to the image name and tag
+   8.0      [docker] backend created/None/failing None
+   8.1      [docker] redis running/starting/failing 0
+  10.3      [docker] redis running/healthy/failing 0
+  13.2      [docker] postgres running/healthy/failing 0
+  13.6      [docker] backend running/starting/failing 0
+  18.8      [docker] backend running/healthy/failing 0
+  19.1 ok   all three healthy in time: postgres=healthy redis=healthy backend=healthy
+  19.1 ok   /readyz: status 200
+  19.2 ok   the health checks ask what matters: backend /readyz, postgres as the server's role
+  19.3 ok   all three restart unless stopped: postgres=unless-stopped redis=unless-stopped backend=unless-stopped
+  19.4 ok   published ports on 127.0.0.1 only: 127.0.0.1:35131 127.0.0.1:44527
+  19.4 ok   server listens on loopback only: port 42611 on 0100007F, port 34431 on 0100007F
+  19.5 ok   backend is given no database password of the settings file: both empty
+  19.6 ok   backend is not root: uid 1000
+  19.7 ok   backend cannot write its root file system: EROFS
+  19.7 ok   backend has no capabilities and gets no new privileges: CapPrm=0000000000000000 CapEff=0000000000000000 CapBnd=0000000000000000 NoNewPrivs=1
+  19.8 ok   backend limits: memory, stop time, restart: memory 536870912, stop 60 s, restart unless-stopped
+  19.9 ok   container logs are limited in size: postgres=json-file 10mx5 redis=json-file 10mx5 backend=json-file 10mx5
+  20.1 ok   the server's database role is no superuser and makes no role or database: rights f|f|f|f|f, member of 0 roles, connected and owner yaarian_server yaarian_server; ERROR: permission denied to create role; ERROR: permission denied to create database
+  20.2 ok   Postgres log settings: all 12 as wanted
+  20.4 ok   a wrong password for the server's role is refused: own password, then a wrong one: connected 28P01
+  21.5 ok   no value of a statement reaches any log: two refused, one committed, markers in 0 log lines, secrets in 0
+  21.7 ok   Redis keeps nothing on disk: save "", appendonly no, files ""
+  21.9      [docker] redis exited/unhealthy/failing 0
+  23.2      [docker] redis running/starting/failing 0
+  23.9      [docker] backend running/healthy/failing 1
+  24.2 ok   /readyz follows Redis: stopped 503, health check fails, started again 200
+  24.6 ok   staff command in the container: exit 0, menu shown and left
+  24.9 ok   erase check in the container: exit 0, kind=friendships due=0 kind=accounts due=0 late=0 oldest_hours=none result=ok
+  25.1      [docker] backend exited/unhealthy/failing 1
+  25.1 ok   stopping the server: exited, exit 0
+  25.5      [docker] postgres exited/unhealthy/failing 0
+  25.8 all checks ok
+stderr: 
+exit 0

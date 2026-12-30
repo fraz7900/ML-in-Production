@@ -1,0 +1,10 @@
+distinct secrets present=0
+stop Redis
+mode=CMD-SHELL argv matches=True
+redis=exited
+exec exit=127 unable to execute=True
+restart Redis
+healthy starting healthy
+healthy starting healthy
+healthy healthy healthy
+final down

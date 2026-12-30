@@ -1,0 +1,9 @@
+== first-moment: exit 1 after 0.0 s; left [[], []]; files []
+   last: stopped by SIGINT, removing yaarian-set-try-1f1dbff9; this can take up to a minute
+   stderr: ''
+== checks: exit 1 after 3.8 s; left [[], []]; files []
+   last: stopped by SIGHUP, removing yaarian-set-try-99ba7d8f; this can take up to a minute
+   stderr: ''
+== checks-away: exit 1 after 6.0 s; left [['43dac592582a', '920d3109e040', '496dd53e6438'], ['7b39f24a0e61']]; files ['server.env']
+   last: stopped by SIGTERM, removing yaarian-set-try-8b3675f4; this can take up to a minute
+   stderr: 'FAIL cleanup: something may be left: docker compose -p yaarian-set-try-8b3675f4 down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/direct/checks-away/data/server-set-try-GURqrP\n'

@@ -1,0 +1,20 @@
+== cleanup-term: exit 1, ended after 3.4 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   stopping the server: exited, exit 0
+   stopped by SIGTERM, removing yaarian-set-try-bf1c5e13; this can take up to a minute
+   ⠙[1G[0K
+== cleanup-late: exit 0, ended after 0.0 s, script still alive []
+   left: nothing
+   settings files: none
+   ok   stopping the server: exited, exit 0
+   all checks ok
+   ⠙[1G[0K
+== away-end: exit 1, ended after 27.1 s, script still alive []
+   left: yaarian-set-try-7dd5eb71-backend-1=exited yaarian-set-try-7dd5eb71-postgres-1=running yaarian-set-try-7dd5eb71-redis-1=running net:yaarian-set-try-7dd5eb71_default
+   settings files: ['/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/stops/away-end/data/server-set-try-4RX8Wg/server.env']
+   after the printed command: nothing
+   FAIL cleanup: something may be left: docker compose -p yaarian-set-try-7dd5eb71 down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/data/h3a-opus3/stops/away-end/data/server-set-try-4RX8Wg
+   1 check(s) FAILED
+   ⠙[1G[0K
+LEFT WITHOUT A WORD: none

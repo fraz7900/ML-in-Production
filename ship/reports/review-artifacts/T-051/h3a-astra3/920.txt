@@ -1,0 +1,24 @@
+ Container yaarian-set-try-bb10ba72-backend-1 Stopping 
+ Container yaarian-set-try-bb10ba72-backend-1 Stopped 
+ Container yaarian-set-try-bb10ba72-backend-1 Removing 
+ Container yaarian-set-try-bb10ba72-backend-1 Removed 
+ Container yaarian-set-try-bb10ba72-redis-1 Stopping 
+ Container yaarian-set-try-bb10ba72-postgres-1 Stopping 
+ Container yaarian-set-try-bb10ba72-postgres-1 Stopped 
+ Container yaarian-set-try-bb10ba72-postgres-1 Removing 
+ Container yaarian-set-try-bb10ba72-postgres-1 Removed 
+ Container yaarian-set-try-bb10ba72-redis-1 Stopped 
+ Container yaarian-set-try-bb10ba72-redis-1 Removing 
+ Container yaarian-set-try-bb10ba72-redis-1 Removed 
+ Network yaarian-set-try-bb10ba72_default Removing 
+ Network yaarian-set-try-bb10ba72_default Removed 
+away-full
+yaarian-set-try-bb10ba72
+exit 1
+stdout tail /dev/full
+stderr b'FAIL cleanup: something may be left: docker compose -p yaarian-set-try-bb10ba72 down --remove-orphans; then remove /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/h3a-astra3/away-full/data/server-set-try-Q2ga3R\n'
+left ['7e3b8e0a5ea4\n30237243a6d0\n0a46d308526b', '0016a9a90d11', '']
+settings [('/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-astra/data/h3a-astra3/away-full/data/server-set-try-Q2ga3R/server.env', '0o600')]
+after printed command ['', '', '']
+
+exit 0

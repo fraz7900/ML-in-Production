@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+import os,signal,time,sys
+from pathlib import Path
+tree=Path(__file__).resolve().parent
+case=tree.name
+args=sys.argv[1:]
+def pause():
+    if case=='trap0':
+        signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
+    (tree/'sync').write_text('ready')
+    time.sleep(0.25 if case=='pipe-stop' else 8)
+if args==['version'] and case=='daemon':
+    sys.exit(1)
+if args==['compose','version'] and case in ('early','trap0'):
+    pause()
+if args[:2]==['image','inspect']:
+    if case.startswith('image') and args[2].startswith('redis:'):
+        pause()
+    if case.startswith('pipe') or case=='absent':
+        sys.exit(1)
+if case.startswith('pipe') and args not in (['version'],['compose','version']):
+    if case=='pipe-stop' and 'down' in args and not (tree/'sync').read_text():
+        pause()
+    sys.exit(1)
+if 'up' in args: sys.exit(1)
