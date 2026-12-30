@@ -63,7 +63,7 @@ With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>
 
 Not searched: a push token (the server has none), and a value cut shorter or split over two lines, which is not found (only the first 16 letters of a session key are searched by themselves).
 
-What it does not try: calls, practice, and the front door, which is not there yet.
+What it does not try: calls, practice, and the front door, which has a try-out of its own.
 
 ## What holds everywhere
 
