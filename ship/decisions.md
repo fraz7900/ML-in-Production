@@ -8201,3 +8201,7 @@ Rule windows.filesystem:windows-filesystem-semantic-unverified (a shell variable
 
 ### Note 09:25, 2026-12-30: urgent report check, round 1, Codex: FAIL (T-051 H9a)
 Head e024fd074 (T-051.90). MAJOR F-T-051-876 to 879: the count is right, but a rare failure can print more than one fixed word, end with the exit code of "a report waits", or not end at all. MINOR 880, 881: two gaps in the tests. The fix pass starts when the Opus review is in.
+
+### Note 09:28, 2026-12-30: urgent report check, round 1, Opus: FAIL too; fix pass 1 (T-051 H9a)
+Head e024fd074 (T-051.91). MAJOR F-T-051-861 (the same as 877), MINOR 862 to 865. The count agreed with the staff menu's own list in 60 random worlds. One brief for both reviews goes to the builder (Sonnet 4aae55e5). Decisions of the orchestrator in it: one safety layer around the command instead of single repairs; the exit codes 0 and 1 only after the line has been delivered, everything else is 2; one hard time limit for the whole process; the branch may grow to 450 added lines, most of them tests.
+The reviewer reported one command refused by dcg, code 101248, rule core.filesystem:redirect-truncate-dynamic-path: it wrote a probe file into the reviewer's own scratch folder. The code was not used; the file was made with the file tool, which D-583 allows for an agent's own temporary files. The review stands.

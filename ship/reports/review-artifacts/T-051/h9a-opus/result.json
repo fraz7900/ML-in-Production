@@ -1,0 +1,49 @@
+{"slices": [{
+  "slice": "urgent-check",
+  "head": "e024fd074995191d11d28ede23cf8bb7515c8a8f",
+  "base": "085d363a5a3d370db61b115254d86c8c6762c21b",
+  "verdict": "FAIL",
+  "summary": "The count is right: 60 random worlds agree with the staff menu's own list, and every cut, silent or wrong database before the answer gives one fixed word and exit 2. One MAJOR: when the line cannot be written, the command ends with 1 (documented as 'some wait') and prints a raw stack, also when nothing waits. Four MINOR.",
+  "findings": [
+    {
+      "id": "F-T-051-861", "severity": "MAJOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts", "line": 57,
+      "title": "When the line cannot be written, the command says 'some wait' (exit 1) with a raw stack, although nothing waits",
+      "evidence": "[ordinary mistake] Breaks the exit table of the brief and the README ('1: some wait; 2: it could not look (one fixed word on stderr)'), and the file's own line 75 ('a failure nobody caught must not end in it'). With no report in the database: stdout on /dev/full gives exit 1 and a Node stack with ENOSPC, stdout whose reader has gone gives exit 1 and a stack with EPIPE. Both stacks name the path of the program. A failed stream write is an 'error' event, not a rejection, so the catch in line 76 never sees it. With stderr on /dev/full, a usage error also ends with 1 instead of 2. Real case: the job writes to a file and the disk is full, and people are told of an urgent report that is not there. Proposal: listeners for 'error' on process.stdout and process.stderr that set exit code 2 (and no stack), or as in staff/main.ts handlers for uncaughtException and unhandledRejection, with 2.",
+      "test": "data/h9a-opus/waiting-review.test.ts, 'does not say that a report waits, and prints no stack, when its line cannot be written' (red at the head); also data/h9a-opus/probe.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-862", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts", "line": 66,
+      "title": "Started without the ending .js, the command does nothing and ends with 0, also when a report waits",
+      "evidence": "[missing context] 'node dist/staff/waiting' is found and loaded by Node, but process.argv[1] has no ending, realpathSync throws, isMainModule returns false and nothing runs: exit 0, no output, with 16667 reports waiting. MINOR because the documented call has the ending; but it is the one way found to end with 0 without having looked, and an alarm wired so would stay silent for good. The pattern comes from erase/main.ts, where 0 says less. Proposal: if the file cannot be resolved, treat it as the main module, or put the start in a file that always runs, as staff/main.ts does. The later job should in any case accept 0 and 1 only together with the matching line: Node itself also ends with 1 when the file is missing.",
+      "test": "data/h9a-opus/waiting-review.test.ts, 'never ends with 0 without having looked' (red at the head)",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-863", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts", "line": 62,
+      "title": "pool.end() has no limit: a database that goes silent at the goodbye keeps the process for good",
+      "evidence": "[ordinary mistake] A proxy that goes silent at the closing message: the right line is printed, then the process does not end (killed after 12 s in the probe and 9 s in the test). Silence at any earlier point ends within 3.2 s with exit 2. MINOR because the gap is a few milliseconds wide; but the job runs every minute and would wait, or pile up processes. Proposal: race pool.end() against a short timer and then process.exit with the code, once the line is written.",
+      "test": "data/h9a-opus/waiting-review.test.ts, 'ends when the database goes silent at the goodbye' (red at the head)",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-864", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.test.ts", "line": 141,
+      "title": "No test notices a missing cut-connection guard (rule 4) or a limit of 6 s instead of 2 s",
+      "evidence": "[ordinary mistake] Of 13 planted faults 10 turn the fitting test red. Lines 53 and 54 (the two listeners) taken out: all 12 tests stay green, although a cut in the query then ends with exit 1 and a raw stack. LOOK_BUDGET_MS 6000: all 12 stay green, because the test allows 10 s. The third survivor, closed_at left out, cannot matter: the check in migration 037 lets no report be closed without having been opened. Proposal: take over the cut test, and measure the limit on urgentWaiting itself, without the start of the process, with an upper bound near 3 s.",
+      "test": "data/h9a-opus/waiting-review.test.ts, 'says look_failed when the connection is cut in the query' (green at the head, red without the listeners: data/h9a-opus/mutant-cut.mjs); data/h9a-opus/mutants.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-865", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/waiting.ts", "line": 51,
+      "title": "With sslmode=require in DATABASE_URL the driver writes a warning of several lines to stderr",
+      "evidence": "[missing context] pg-connection-string prints 'SECURITY WARNING: The SSL modes ...' before the fixed word, so stderr is not one word. No password, address or id is in it, but it hints at a setting. It was seen on a run that failed (the test database has no TLS); a run that succeeds with TLS was not tried. erase/main.ts uses the same driver. Proposal: name sslmode=verify-full in the README for a database with TLS.",
+      "test": "data/h9a-opus/probe.ts, case 'sslmode=require'",
+      "decision": ""
+    }
+  ]
+}]}
