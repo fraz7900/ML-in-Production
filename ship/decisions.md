@@ -8254,3 +8254,8 @@ Log proof (H4a) at db6c1071d, about 550 added lines; version command (H6) at 538
 
 ### Note, 2026-12-30 13:18: first reviews of the three server parts (T-051 H4a, H9b, H6)
 Log proof db6c1071d: Astra FAIL (T-051.100), Opus FAIL (T-051.101). Alarm job 926e6d63b: Opus PASS (T-051.103), Astra FAIL (T-051.104). Version command 5387add71: Astra FAIL (T-051.102), Opus FAIL (T-051.105). No finding shows a fault in the server itself. One fix pass each has started, followed by a fresh delta review by both reviewers. Evidence under ship/reports/review-artifacts/T-051/.
+
+### Note, 2026-12-30 13:50: size of the version command and of the alarm job (T-051 H6, H9b)
+After the first reviews both slices grew. Alarm job: 444 added lines. Version command: about 990, of which about 500 are its test table and 421 the script. The orchestrator accepts both as one slice each: the added lines are the refusals, status words and cases that the reviews asked for, and a split would leave a half command that nobody could use safely.
+
+Note 2026-12-30 14:05 (orchestrator): alarm job H9b, round 2, Astra record T-051.106 = FAIL at 1da102c60. 15 of 18 earlier findings closed; open: one BLOCKER (three test checks were weakened in the fix pass), six MAJOR, two MINOR. The Opus round 2 is still running; its result comes first, then one narrow repair. A guard (dcg, code 506740) refused the removal of one leftover link in the copied evidence (h9b-astra2/alias); the code was not used and the link stays.
