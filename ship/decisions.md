@@ -8408,3 +8408,7 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 ### Log entry, 2026-12-30 17:48: #277 and #278 merged by the standing merge rule
 - #277 (log check, H4a) at 2b1e75687 and #278 (alarm job, H9b) at caccf081c, squash. main = 376914760. Checked by the orchestrator: its tree is the tested trial join of both (full run green) plus only the workflow file of #279.
 - The check of f7b4271b1 (#279) on main was cancelled because #277 followed at once; the check of the newest main stands for all three.
+
+### Log entry, 2026-12-30 17:56: first split check on main
+- main 376914760: GitHub's checks green; same files and counts as before the split (306 backend files, 4,409 passed, 11 skipped; 293 app suites; 686 shared); 7 min 41 s from start to end. The required name is found, #277 and #278 were merged by the standing rule after #279.
+- dcg 797051: a command of the orchestrator with a variable in a redirect was refused; nothing ran; replaced by a plain reading command, code not used.
