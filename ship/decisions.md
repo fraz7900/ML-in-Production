@@ -8234,3 +8234,6 @@ Rule core.filesystem:find-delete-root-home, code 241453, not used. It would have
 - T-051 H9a at 6158b85e6: Opus PASS (T-051.96), Astra PASS (T-051.94). MINOR 927 to 930, 935, 936 go to the slice of the alarm job (H9).
 - T-051 H3a round 2 at b46835277: Astra FAIL (T-051.95, F-T-051-920), Opus FAIL (T-051.97, F-T-051-907); all 19 round 1 findings closed. One last narrow pass under D-269 ("go with the recommendations always."), brief server-set-fix2: 907, 920 and the small points 908, 909, 910, 911 in part, 912, 917, 919, 921. Backlog: 918 and the rest of 911. The limit for this slice becomes 720 added lines, because the try-out script is most of it.
 - dcg refusals of two reviewers, codes 140842 and 453794, not used. Each only concerned the reviewer's own scratch or a build folder of its own; the first was redone with the file tool under D-583, the second dropped for a fresh copy.
+
+### Note 10:47, 2026-12-30: #275 merged (T-051 H9a)
+Merged by the operator's service under D-261 at head 6158b85e6, main is now 5f95646e5, same files as reviewed. The orchestrator's full run was green (4,282 app tests, 4,410 server tests), the image holds the new command.
