@@ -8245,3 +8245,9 @@ At 7ff40494e: Opus PASS (T-051.98), Astra PASS (the record after it). MINOR to t
 
 ### Note 12:00, 2026-12-30: three parts of T-051 under way
 Log proof (H4a), alarm job (H9b), version command deploy/back/status (H6), each built by a Sonnet medium agent (D-602) from 7ff40494e joined with main 5f95646e5. None of them changes package.json. New in the backlog: F-T-051-959 (MINOR, older: a start with its migrations has to fit in ten seconds). The orchestrator's full run of #276 joined with main was green (4,282 app tests, 4,410 server tests).
+
+### Note 12:00, 2026-12-30: dcg refusal 397908
+Builder of T-051 H4a, rule core.filesystem:redirect-truncate-root-home, code not used, nothing ran. It would have written the output of the try-out script to a new file in the builder's own scratch folder. Answer: no output file, the run prints to the screen and the builder writes the lines down with the file tool.
+
+### Note 12:40, 2026-12-30: the three parts of T-051 are built
+Log proof (H4a) at db6c1071d, about 550 added lines; version command (H6) at 5387add71, about 630; alarm job (H9b) about 350, a last small change under way. The first two are above the 400 line guide: accepted by the orchestrator, because most of it is the test and splitting would separate a script from its own proof. Round 1 reviews of H4a and H6 are running, H9b follows. #276 waits for the user (D-632).
