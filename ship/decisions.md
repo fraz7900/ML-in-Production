@@ -8113,3 +8113,5 @@ Note to D-628 (2026-12-30): the operator session allows ONE rerun of the failed 
 Note to D-628 (2026-12-30, orchestrator): the one rerun of run 52721686414 (attempt 2) is green; main 8e827bb4c is green on GitHub. #267 is marked ready.
 
 **Note to D-628 (2026-12-30): #267 is merged** by the standing merge rule as 5684ee421; the tree equals the reviewed head's (b230f135a). Codex checks this main now (round 4). #266 is released only when that is clean and GitHub is green on this main.
+
+**Note to D-628 (2026-12-30): Codex found main clean with the repair**, 5684ee421: 686 shared, 4,282 app and 4,317 backend tests (10 skipped), five end-to-end scripts, `check.sh` on 3.11 and 3.12; the two tests that could fail by chance passed eight of eight runs with the clock held still. Not run: a fresh Docker stack and its logs. GitHub is green on this main. #266 (both reviews PASS at a00d42e5c, GitHub green) is marked ready.
