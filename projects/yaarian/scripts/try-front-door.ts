@@ -119,7 +119,8 @@ function send(path: string, { method = "GET", headers, body, chunked, plain, nam
   return new Promise((resolve) => {
     const none = () => resolve({ status: 0, headers: {}, body: "", ms: Date.now() - start });
     const options = { host: "127.0.0.1", port: plain ?? httpsPort, path, method, localAddress: CALLER, agent: false as const,
-      timeout: 40_000, ca, servername: name,
+      // For a name that is not ours the certificate is not looked at: what the door itself does is what is asked.
+      timeout: 40_000, ca, servername: name, rejectUnauthorized: name === DOMAIN,
       headers: { Host: HOST, ...(body === undefined || chunked ? {} : { "Content-Length": String(Buffer.byteLength(body)) }),
         ...headers } };
     const answered = (response: IncomingMessage) => {
@@ -450,7 +451,7 @@ async function outage(): Promise<void> {
   });
   await check("broken TLS and another name get nothing of the server", async () => {
     const said = await brokenTls();
-    return [said.endsWith("got 0") && !said.includes("got 200"), said];
+    return [said === "plain HTTP got 400, wrong server name got 0", said];
   });
   await check("requests with made-up values, the server away", async () => {
     const key = mark("key in the subprotocol");

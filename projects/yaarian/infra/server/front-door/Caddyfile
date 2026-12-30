@@ -72,7 +72,8 @@ https://{$DOOR_DOMAIN} {
 	handle {
 		respond 404
 	}
-	# An error of the door itself (the server is away): the status alone.
+	# An error of the door itself (the server is away): the status alone. With this, Caddy writes the record of a
+	# failed request only when asked for debug messages.
 	handle_errors {
 		header -Server
 		respond "" {err.status_code}
