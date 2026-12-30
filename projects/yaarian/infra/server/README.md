@@ -10,7 +10,8 @@ Define `server` once in each shell, with the file's absolute path for both `<fil
 
 ```sh
 server() { env -i PATH="$PATH" HOME="$HOME" YAARIAN_SERVER_ENV=<file> docker compose -p yaarian-server --env-file <file> -f infra/server/docker-compose.yml "$@"; }
-server up -d --wait
+server up -d --wait postgres redis
+bash infra/server/yaarian.sh <file> deploy <tag>
 ```
 
 The staff command and the erasing job's commands run inside the server's container, with its settings:
@@ -21,6 +22,15 @@ server exec backend node dist/safety/erase/main.js check
 ```
 
 The database lies in the volume `yaarian-server_postgres_data`. `server down` keeps it; `server down -v` destroys it. The role and both passwords are made only when that volume is new: a later change in the file changes nothing in the database.
+
+## A new version, back, status
+
+`bash infra/server/yaarian.sh <file> deploy <tag>`, `back` or `status`, with the settings file, which only you may read. The tag is that of a `yaarian-backend` image already on this machine; nothing is downloaded and no backup is made. It asks for `YAARIAN_BACKEND_IMAGE=yaarian-server:live` in the file and moves that tag, so `server up -d` starts the version chosen last. On a new machine, first `server up -d --wait postgres redis`, then `deploy`. Exit 0 done, 1 not done, 2 wrong use.
+
+- The database never goes back. `deploy` asks for an image that has every migration of the database. `back` goes past a migration only if its first line is `-- back: yes`; with `-- back: yes` its author promises that the version last in service (ready, not merely tried) runs with it.
+- A start has to fit in ten seconds today, migrations included. A version is failed after 3 restarts or 60 s, also when an abandoned statement of a cut-off start still holds the migration lock.
+- **`back` refused and you still want it:** do the steps that the named line or the backend README asks for, then `docker tag yaarian-backend:<tag> yaarian-server:live` and `server up -d --wait`.
+- Its test, which GitHub does not run: `npx tsx scripts/server-command.test.ts`.
 
 ## When something is wrong
 
