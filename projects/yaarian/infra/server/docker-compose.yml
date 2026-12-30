@@ -21,9 +21,12 @@ services:
         [ "$$POSTGRES_PASSWORD" != "$$YAARIAN_DB_PASSWORD" ] || { echo settings_passwords_equal >&2; exit 1; }
         exec docker-entrypoint.sh "$$@"
       - --
-    # Quiet logs: no statement, value or refused row of a person's data may reach them.
+    # Quiet logs. In log_min_messages `log` stands above `error`: a failed statement is not written at all, so no value,
+    # statement or refused row of a person's data can come with it. Start, stop and refused logins (FATAL, PANIC) still are.
     command:
       - postgres
+      - -c
+      - log_min_messages=log
       - -c
       - log_error_verbosity=terse
       - -c
@@ -49,10 +52,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-role.sql:/docker-entrypoint-initdb.d/init-role.sql:ro
-    # Over TCP: the server that runs the init script listens on its socket only, and is not yet ready.
+    # Healthy means usable: the server's role reaches its database, which the init script makes last. Over TCP: the
+    # server that runs that script listens on its socket only.
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
-      interval: 2s
+      test: ["CMD", "psql", "-X", "-q", "-o", "/dev/null", "-h", "127.0.0.1", "-U", "yaarian_server", "-d", "yaarian", "-c", "SELECT 1"]
+      interval: 5s
       timeout: 5s
       retries: 30
     restart: unless-stopped
@@ -76,11 +80,16 @@ services:
 
   backend:
     image: ${YAARIAN_BACKEND_IMAGE:?set YAARIAN_BACKEND_IMAGE to the image name and tag}
+    # Built on this machine, never fetched: a mistyped name is an error, not a search in a public registry.
+    pull_policy: never
     # The server listens on 127.0.0.1 only, so it shares the machine's network.
     network_mode: host
     env_file: ${YAARIAN_SERVER_ENV:?set YAARIAN_SERVER_ENV to the settings file}
-    # The settings file holds them for Postgres; the server gets neither.
+    # These win over the settings file. The two addresses are made here, so that password and ports are said once.
     environment:
+      DATABASE_URL: postgresql://yaarian_server:${YAARIAN_DB_PASSWORD:?set it in the settings file}@127.0.0.1:${YAARIAN_PG_PORT:-5432}/yaarian
+      REDIS_URL: redis://127.0.0.1:${YAARIAN_REDIS_PORT:-6379}
+      # Postgres gets the passwords from the file; the server gets neither under these names.
       YAARIAN_DB_ADMIN_PASSWORD: ""
       YAARIAN_DB_PASSWORD: ""
     read_only: true

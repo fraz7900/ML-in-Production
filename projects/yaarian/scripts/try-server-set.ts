@@ -18,14 +18,18 @@ const LOG_SETTINGS = {
   log_error_verbosity: "terse", log_min_error_statement: "panic", log_parameter_max_length: "0",
   log_parameter_max_length_on_error: "0", log_statement: "none", log_min_duration_statement: "-1",
   log_min_duration_sample: "-1", log_duration: "off", log_connections: "off", log_disconnections: "off",
+  log_min_messages: "log", log_transaction_sample_rate: "0",
 };
 
 type Result = { code: number; out: string };
-type Options = { env?: Record<string, string>; input?: string; cleaning?: boolean };
+// `answer`: stdin stays open, and `send` is written once `once` has been printed.
+type Options = { env?: Record<string, string>; input?: string; cleaning?: boolean; answer?: { once: string; send: string } };
 const running = new Set<ChildProcess>();
 const secrets: string[] = [];
 let stopping = false;
 let failed = 0;
+// A closed terminal or pipe must not end the script before it has cleaned up.
+for (const stream of [process.stdout, process.stderr]) stream.on("error", () => undefined);
 
 const hide = (text: string): string => secrets.reduce((all, secret) => all.replaceAll(secret, "***"), text);
 const line = (ok: boolean, name: string, seen: string): void => {
@@ -43,17 +47,32 @@ function exec(command: string, args: string[], options: Options = {}): Promise<R
     // Its own process group: Ctrl-C reaches this script only, which then ends its children itself.
     const child = spawn(command, args, { env: { ...baseEnv, ...options.env }, detached: true });
     let out = "";
-    running.add(child);
-    child.stdout.on("data", (chunk: Buffer) => { out += chunk.toString(); });
-    child.stderr.on("data", (chunk: Buffer) => { out += chunk.toString(); });
-    child.stdin.on("error", () => undefined);
-    child.stdin.end(options.input ?? "");
+    let answered = false;
     const timer = setTimeout(() => child.kill("SIGKILL"), 180_000);
-    child.on("close", (code) => {
+    const done = (code: number) => {
       clearTimeout(timer);
       running.delete(child);
-      resolve({ code: code ?? -1, out });
+      resolve({ code, out });
+    };
+    // A child of the clean-up is never one that a signal ends.
+    if (!options.cleaning) running.add(child);
+    // A program that is not there.
+    child.on("error", (error) => {
+      out += error.message;
+      done(-1);
     });
+    const read = (chunk: Buffer) => {
+      out += chunk.toString();
+      if (!answered && options.answer && out.includes(options.answer.once)) {
+        answered = true;
+        child.stdin.write(options.answer.send);
+      }
+    };
+    child.stdout.on("data", read);
+    child.stderr.on("data", read);
+    child.stdin.on("error", () => undefined);
+    if (!options.answer) child.stdin.end(options.input ?? "");
+    child.on("close", (code) => done(code ?? -1));
   });
 }
 
@@ -72,6 +91,8 @@ if (image === undefined) {
 }
 
 const project = `yaarian-set-try-${randomBytes(4).toString("hex")}`;
+let scratch = "";
+let envFile = "";
 
 const [pgPort, redisPort, port, webhookPort] = [await freePort(), await freePort(), await freePort(), await freePort()];
 const password = (): string => {
@@ -79,32 +100,18 @@ const password = (): string => {
   secrets.push(value);
   return value;
 };
-const rolePassword = password();
 const values: Record<string, string> = {
   YAARIAN_BACKEND_IMAGE: image,
   YAARIAN_DB_ADMIN_PASSWORD: password(),
-  YAARIAN_DB_PASSWORD: rolePassword,
+  YAARIAN_DB_PASSWORD: password(),
   YAARIAN_PG_PORT: String(pgPort),
   YAARIAN_REDIS_PORT: String(redisPort),
   PORT: String(port),
   LIVEKIT_WEBHOOK_PORT: String(webhookPort),
-  DATABASE_URL: `postgresql://${ROLE}:${rolePassword}@127.0.0.1:${pgPort}/yaarian`,
-  REDIS_URL: `redis://127.0.0.1:${redisPort}`,
   DISCOVERY_CURSOR_SECRET: password(),
   LIVEKIT_API_KEY: "tryout", // pragma: allowlist secret
   LIVEKIT_API_SECRET: password(),
 };
-// The example, filled in: a setting it does not name, or a placeholder left over, is a fault of the example.
-const filled = Object.entries(values).reduce((text, [name, value]) => {
-  const setting = new RegExp(`^${name}=.*$`, "m");
-  if (!setting.test(text)) throw new Error(`the example does not name ${name}`);
-  return text.replace(setting, () => `${name}=${value}`);
-}, readFileSync(EXAMPLE, "utf8"));
-const data = at("../../../data");
-mkdirSync(data, { recursive: true });
-const scratch = mkdtempSync(join(data, "server-set-try-"));
-const envFile = join(scratch, "server.env");
-writeFileSync(envFile, filled, { mode: 0o600 });
 
 const compose = (settings: string, args: string[], options: Options = {}): Promise<Result> =>
   exec("docker", ["compose", "-p", project, "--env-file", settings, "-f", SET, "-f", TRY, ...args],
@@ -120,7 +127,7 @@ const psql = (user: "admin" | "role", sql: string) => inside("postgres", ["sh", 
 const containerId = async (service: string): Promise<string> => (await set(["ps", "-a", "-q", service])).out.trim();
 type Inspected = {
   State: { Status: string; ExitCode: number; Health?: { Status: string } };
-  Config: { StopTimeout?: number };
+  Config: { StopTimeout?: number; Healthcheck?: { Test: string[] } };
   HostConfig: { Memory: number; RestartPolicy: { Name: string }; LogConfig: { Type: string; Config: Record<string, string> } };
   NetworkSettings: { Ports: Record<string, { HostIp: string; HostPort: string }[] | null> };
 };
@@ -155,31 +162,9 @@ function listeners(wanted: number): string[] {
 const LOOPBACK = ["0100007F", "00000000000000000000000001000000"];
 
 // The staff command wants a real terminal: util-linux `script` gives it one. It is left with `q` once its menu is up.
-function staff(): Promise<Result> {
-  const command = `docker compose -p ${project} --env-file '${envFile}' -f '${SET}' -f '${TRY}' `
-    + "exec -e STAFF_NAME=s1 backend node dist/staff/main.js";
-  return new Promise((resolve) => {
-    const child = spawn("script", ["-qec", command, "/dev/null"],
-      { env: { ...baseEnv, YAARIAN_SERVER_ENV: envFile, TERM: "xterm" }, detached: true });
-    let out = "";
-    let left = false;
-    running.add(child);
-    child.stdin.on("error", () => undefined);
-    child.stdout.on("data", (chunk: Buffer) => {
-      out += chunk.toString();
-      if (!left && out.includes("q leave")) {
-        left = true;
-        child.stdin.write("q\r");
-      }
-    });
-    const timer = setTimeout(() => child.kill("SIGKILL"), 60_000);
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      running.delete(child);
-      resolve({ code: code ?? -1, out });
-    });
-  });
-}
+const staff = (): Promise<Result> => exec("script", ["-qec", `docker compose -p ${project} --env-file '${envFile}' `
+  + `-f '${SET}' -f '${TRY}' exec -e STAFF_NAME=s1 backend node dist/staff/main.js`, "/dev/null"],
+{ env: { YAARIAN_SERVER_ENV: envFile, TERM: "xterm" }, answer: { once: "q leave", send: "q\r" } });
 
 async function check(name: string, run: () => Promise<[boolean, string]>): Promise<void> {
   if (stopping) return;
@@ -193,6 +178,15 @@ async function check(name: string, run: () => Promise<[boolean, string]>): Promi
 }
 
 const lastWords = (result: Result): string => result.out.trim().split("\n").slice(-3).join(" ");
+
+type Service = {
+  pull_policy?: string; ports?: { published: string }[]; environment?: Record<string, string>;
+};
+// The set as compose reads it. It holds secrets: nothing of it is printed.
+const rendered = async (env: Record<string, string> = {}): Promise<Record<string, Service>> => {
+  const { out } = await set(["config", "--format", "json"], { env });
+  return (JSON.parse(out.slice(out.indexOf("{"))) as { services: Record<string, Service> }).services;
+};
 
 async function refusals(): Promise<void> {
   await check("refuses the example file as it is", async () => {
@@ -211,6 +205,20 @@ async function refusals(): Promise<void> {
     const said = (await set(["logs", "--no-color", "postgres"], { env })).out.includes("settings_passwords_equal");
     await set(["down", "--remove-orphans"], { env });
     return [up.code !== 0 && said, `exit ${up.code}, ${said ? "settings_passwords_equal" : lastWords(up)}`];
+  });
+  await check("the backend image is never fetched", async () => {
+    const policy = (await rendered()).backend?.pull_policy;
+    return [policy === "never", `pull_policy ${policy}`];
+  });
+  await check("the server's addresses follow the ports and the password", async () => {
+    // Other values from the shell, which wins: the published port and the address must move together.
+    const moved = { YAARIAN_PG_PORT: "1111", YAARIAN_REDIS_PORT: "2222", YAARIAN_DB_PASSWORD: "moved" }; // pragma: allowlist secret
+    const { postgres, redis, backend } = await rendered(moved);
+    const ports = [postgres?.ports?.[0]?.published, redis?.ports?.[0]?.published];
+    const ok = ports.join(" ") === "1111 2222"
+      && backend?.environment?.DATABASE_URL === `postgresql://${ROLE}:moved@127.0.0.1:1111/yaarian`
+      && backend.environment.REDIS_URL === "redis://127.0.0.1:2222";
+    return [ok, ok ? "one value each" : `published ${ports.join(" ")}, an address does not follow`];
   });
   await check("refuses to start without an image tag", async () => {
     const result = await set(["config", "--quiet"], { env: { YAARIAN_BACKEND_IMAGE: "" } });
@@ -235,6 +243,18 @@ async function checks(): Promise<void> {
   await check("/readyz", async () => {
     const status = await readyz();
     return [status === 200, `status ${status}`];
+  });
+  await check("the health checks ask what matters", async () => {
+    const [server, database] = await Promise.all(["backend", "postgres"].map(async (service) =>
+      (await inspect(service)).Config.Healthcheck?.Test.join(" ") ?? ""));
+    const ready = server!.includes("'/readyz')");
+    const usable = [`-U ${ROLE}`, "-d yaarian", "SELECT 1"].every((part) => database!.includes(part));
+    return [ready && usable, `backend ${ready ? "/readyz" : "not /readyz"}, postgres ${usable ? "as the server's role" : database}`];
+  });
+  await check("all three restart unless stopped", async () => {
+    const seen = await Promise.all(SERVICES.map(async (service) =>
+      [service, (await inspect(service)).HostConfig.RestartPolicy.Name] as const));
+    return [seen.every(([, name]) => name === "unless-stopped"), seen.map((pair) => pair.join("=")).join(" ")];
   });
   await check("published ports on 127.0.0.1 only", async () => {
     const bound = await Promise.all(["postgres", "redis"].map(async (service) =>
@@ -279,7 +299,7 @@ async function checks(): Promise<void> {
   await check("container logs are limited in size", async () => {
     const seen = await Promise.all(SERVICES.map(async (service) => {
       const { Type, Config } = (await inspect(service)).HostConfig.LogConfig;
-      return [Boolean(Config["max-size"] && Config["max-file"]),
+      return [Config["max-size"] === "10m" && Config["max-file"] === "5",
         `${service}=${Type} ${Config["max-size"] ?? "no size"}x${Config["max-file"] ?? "no count"}`] as const;
     }));
     return [seen.every(([ok]) => ok), seen.map(([, text]) => text).join(" ")];
@@ -304,16 +324,30 @@ async function checks(): Promise<void> {
       ? [] : [`${name}=${seen[index]}`]);
     return [wrong.length === 0, wrong.length === 0 ? `all ${names.length} as wanted` : wrong.join(" ")];
   });
-  await check("a refused insert leaves its row in no log", async () => {
-    const marker = `marker${randomBytes(8).toString("hex")}`;
+  await check("a wrong password for the server's role is refused", async () => {
+    // From the server's container, over the network it really uses: inside Postgres's own, 127.0.0.1 is trusted.
+    const probe = "const {Client}=require('pg');const t=async(u)=>{const c=new Client(u);try{await c.connect();"
+      + "await c.end();return 'connected'}catch(e){return e.code??e.message}};(async()=>{"
+      + "const u=new URL(process.env.DATABASE_URL);const own=await t(u.href);u.password='wrong';console.log(own,await t(u.href))})()"; // pragma: allowlist secret
+    const seen = (await inside("backend", ["node", "-e", probe])).out.trim();
+    return [seen === "connected 28P01", `own password, then a wrong one: ${seen}`];
+  });
+  await check("no value of a statement reaches any log", async () => {
+    const markers = [1, 2, 3].map(() => `marker${randomBytes(8).toString("hex")}`);
+    const [refusedRow, wrongType, committed] = markers;
     const answer = (await psql("role", "CREATE TABLE try_refused (word text CHECK (word = ''));\n"
-      + `INSERT INTO try_refused VALUES ('${marker}');\n`)).out;
+      + `INSERT INTO try_refused VALUES ('${refusedRow}');\n`
+      + "CREATE TABLE try_number (id integer);\n"
+      + `INSERT INTO try_number VALUES ($1) \\bind '${wrongType}' \\g\n`
+      + `BEGIN;\nCREATE TABLE try_kept AS SELECT '${committed}'::text AS word;\nCOMMIT;\n`)).out;
     await sleep(1_000);
     const logs = (await set(["logs", "--no-color"])).out;
-    // The client is told the row: the insert did carry it. The log says that it was refused, and no more.
-    const refused = answer.includes(marker) && logs.includes("violates check constraint");
-    const leaked = logs.split("\n").filter((one) => one.includes(marker)).length;
-    return [refused && leaked === 0, `${refused ? "refused and logged" : "no refusal seen"}, marker in ${leaked} log lines`];
+    // The client is told of both refusals and of the commit. The refused login above shows that the log is being read.
+    const happened = answer.includes(refusedRow!) && answer.includes(`type integer: "${wrongType}"`) && answer.includes("COMMIT")
+      && logs.includes("password authentication failed");
+    const leaked = logs.split("\n").filter((one) => markers.some((marker) => one.includes(marker))).length;
+    return [happened && leaked === 0,
+      `${happened ? "two refused, one committed" : "the statements did not run as meant"}, markers in ${leaked} log lines`];
   });
   await check("Redis keeps nothing on disk", async () => {
     const seen = (await inside("redis", ["redis-cli", "CONFIG", "GET", "save", "appendonly"])).out;
@@ -346,30 +380,76 @@ async function checks(): Promise<void> {
   });
 }
 
-// Never with the option that removes volumes. A second Ctrl-C changes nothing while this runs.
+// What Docker still has under this run's project name; undefined when it cannot be asked.
+async function left(): Promise<string | undefined> {
+  const filter = ["--filter", `label=com.docker.compose.project=${project}`];
+  const asked = await Promise.all([["ps", "-a", "-q"], ["network", "ls", "-q"], ["volume", "ls", "-q"]]
+    .map((what) => exec("docker", [...what, ...filter], { cleaning: true })));
+  return asked.every((one) => one.code === 0) ? asked.map((one) => one.out.trim()).join(" ").trim() : undefined;
+}
+const REMOVE = `docker compose -p ${project} down --remove-orphans`;
+
+// Never with the option that removes volumes. A second signal changes nothing while this runs.
 let cleaned: Promise<void> | undefined;
 const cleanUp = (): Promise<void> => cleaned ??= (async () => {
-  const down = await compose(envFile, ["down", "--remove-orphans", "--timeout", "60"], { cleaning: true });
-  if (down.code !== 0) line(false, "cleanup", `${project}: ${lastWords(down)}`);
-  rmSync(scratch, { recursive: true, force: true });
+  if (!envFile) return;
+  let remains: string | undefined;
+  // A child that was just ended may still have left Docker at work: ask, and take down once more.
+  for (let tries = 0; tries < 2 && remains !== ""; tries += 1) {
+    await compose(envFile, ["down", "--remove-orphans", "--timeout", "60"], { cleaning: true });
+    remains = await left();
+  }
+  // The settings file goes only when nothing is left that it belongs to.
+  if (remains === "") rmSync(scratch, { recursive: true, force: true });
+  else line(false, "cleanup", `something may be left: ${REMOVE}; then remove ${scratch}`);
 })();
 
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   process.on(signal, () => {
     if (stopping) return;
     stopping = true;
-    console.log(`stopped by ${signal}, removing ${project}`);
+    console.log(`stopped by ${signal}, removing ${project}; this can take up to a minute`);
     const ended = [...running].map((child) => new Promise((resolve) => {
       child.on("close", resolve);
-      process.kill(-child.pid!, "SIGTERM");
+      try {
+        process.kill(-child.pid!, "SIGTERM");
+      } catch {
+        // It has ended, or never started.
+      }
     }));
     void Promise.all(ended).then(cleanUp).then(() => process.exit(1));
   });
 }
 
-try {
-  console.log(`project ${project}, image ${image}`);
-  const wanted = [image, ...[...readFileSync(SET, "utf8").matchAll(/^\s*image: ((?:postgres|redis):\S+)$/gm)].map((m) => m[1]!)];
+async function missingTools(): Promise<string[]> {
+  const tools = [["docker", ["compose", "version"]], ["script", ["--version"]]] as const;
+  const answers = await Promise.all(tools.map(([tool, args]) => exec(tool, [...args])));
+  return tools.filter((_, index) => answers[index]!.code !== 0).map(([tool]) => tool);
+}
+
+function writeSettings(): void {
+  // The example, filled in: a setting it does not name, or a placeholder left over, is a fault of the example.
+  const filled = Object.entries(values).reduce((text, [name, value]) => {
+    const setting = new RegExp(`^${name}=.*$`, "m");
+    if (!setting.test(text)) throw new Error(`the example does not name ${name}`);
+    return text.replace(setting, () => `${name}=${value}`);
+  }, readFileSync(EXAMPLE, "utf8"));
+  const data = at("../../../data");
+  mkdirSync(data, { recursive: true });
+  scratch = mkdtempSync(join(data, "server-set-try-"));
+  envFile = join(scratch, "server.env");
+  writeFileSync(envFile, filled, { mode: 0o600 });
+  console.log(`settings file in ${scratch}; after a kill -9: ${REMOVE}; then remove that folder`);
+}
+
+async function tryOut(): Promise<void> {
+  const tools = await missingTools();
+  if (tools.length > 0) {
+    line(false, "needed programs", `missing: ${tools.join(" ")}; nothing was made`);
+    return;
+  }
+  writeSettings();
+  const wanted = [image!, ...[...readFileSync(SET, "utf8").matchAll(/^\s*image: ((?:postgres|redis):\S+)$/gm)].map((m) => m[1]!)];
   const absent: string[] = [];
   for (const one of wanted) if ((await exec("docker", ["image", "inspect", one])).code !== 0) absent.push(one);
   line(wanted.length === 3 && absent.length === 0, "all images are on this computer",
@@ -378,6 +458,11 @@ try {
     await refusals();
     await checks();
   }
+}
+
+try {
+  console.log(`project ${project}, image ${image}`);
+  await tryOut();
 } catch (error) {
   if (!stopping) line(false, "try-out", error instanceof Error ? error.message : "failed");
 } finally {
