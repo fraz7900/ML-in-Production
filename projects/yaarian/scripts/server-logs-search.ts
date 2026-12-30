@@ -23,8 +23,9 @@ const inBase64 = (value: string): string[] => [0, 1, 2].flatMap((offset) => {
 const forms = (value: string): string[] => [...new Set([
   value, encodeURIComponent(value), new URLSearchParams({ v: value }).toString().slice(2), ...inBase64(value),
   inJson(value), inJson(inJson(value)), inAscii(inJson(value)),
-  // Hex as Postgres prints bytes, and the list of bytes as a Buffer stands in JSON.
-  Buffer.from(value).toString("hex"), [...Buffer.from(value)].join(","),
+  // Hex as Postgres prints bytes, and the list of bytes as a Buffer stands in JSON; both also with spaces.
+  Buffer.from(value).toString("hex"), Buffer.from(value).toString("hex").replace(/..(?!$)/g, "$& "),
+  [...Buffer.from(value)].join(","), [...Buffer.from(value)].join(", "),
 ].map((form) => form.toLowerCase()))];
 
 // Letters that a log wrote as \uXXXX or %XX, read back.

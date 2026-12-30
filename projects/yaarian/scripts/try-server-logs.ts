@@ -26,10 +26,9 @@ const mark = (kind: string, value: string): string => {
 // Letters only, as a bio or a handle may hold them: digits could be taken for a phone number.
 const word = (prefix: string, length = 12): string =>
   prefix + Array.from({ length }, () => String.fromCharCode(97 + randomInt(26))).join("");
-// Three addresses of the range for documentation, all different.
-const octets = new Set<number>();
-while (octets.size < 3) octets.add(randomInt(1, 255));
-const [claimed, forwardedClient, forwardedProxy] = [...octets].map((one) => `203.0.113.${one}`) as [string, string, string];
+// One address of each range for documentation, the last number of three digits: no mark can be taken for another.
+const [claimed, forwardedClient, forwardedProxy] = ["192.0.2", "198.51.100", "203.0.113"]
+  .map((range) => `${range}.${randomInt(100, 255)}`) as [string, string, string];
 
 const userAgent = mark("user agent", word("mkagent"));
 const forwardedFor = mark("x-forwarded-for", claimed);
@@ -54,8 +53,12 @@ function call(method: string, path: string, { key, body, raw, headers, at = port
       let text = "";
       response.on("data", (chunk) => { text += chunk; });
       response.on("error", none);
-      response.on("end", () => resolve({ status: response.statusCode ?? 0,
-        json: text.startsWith("{") ? JSON.parse(text) as Record<string, unknown> : {} }));
+      response.on("end", () => {
+        let json: Record<string, unknown> = {};
+        // The error for a reply that is no JSON would quote it: nothing of it is printed.
+        try { if (text.startsWith("{")) json = JSON.parse(text) as Record<string, unknown>; } catch { json = {}; }
+        resolve({ status: response.statusCode ?? 0, json });
+      });
     });
     request.on("timeout", () => request.destroy());
     request.on("error", none);
@@ -239,35 +242,45 @@ async function backendAnew(): Promise<void> {
   await healthy("backend");
 }
 
-type Held = { reply: Promise<Reply>; open: () => boolean; pid: string; done: Promise<unknown> };
+type Held = { reply: Promise<Reply>; open: () => boolean; took: () => number; pid: string; done: Promise<unknown> };
+
+const LOCK = "BEGIN;\nLOCK TABLE messages IN EXCLUSIVE MODE;\nSELECT pg_sleep(60);\nCOMMIT;\n";
+// A locked table holds a message before Postgres has its values; a trigger that sleeps holds it after.
+const TRIGGER = "CREATE FUNCTION hold() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(60); RETURN NEW; END $$;\n"
+  + "CREATE TRIGGER hold BEFORE INSERT ON messages FOR EACH ROW EXECUTE FUNCTION hold();\n";
 
 // Holds every new message back, so that one is surely under way. The lock ends with release(), or with Postgres.
-async function held(pair: Pair): Promise<Held> {
-  const done = psql("admin", "BEGIN;\nLOCK TABLE messages IN EXCLUSIVE MODE;\nSELECT pg_sleep(60);\nCOMMIT;\n");
+async function held(pair: Pair, hold = LOCK): Promise<Held> {
+  const done = psql("admin", hold);
   // Nobody waits for it yet: a stop in between must not leave it unhandled.
   done.catch(() => undefined);
   await sleep(1_000);
-  let open = true;
-  const reply = say(pair, pair.a, text()).finally(() => { open = false; });
+  let took: number | undefined;
+  const sent = Date.now();
+  const reply = say(pair, pair.a, text()).finally(() => { took = Date.now() - sent; });
   for (let tries = 0; tries < 10; tries += 1) {
-    const pid = (await psql("admin", "SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
+    const pid = (await psql("admin", "SELECT pid FROM pg_stat_activity WHERE wait_event_type IN ('Lock', 'Timeout') "
       + `AND usename = '${ROLE}' AND query LIKE 'INSERT INTO messages%';\n`)).out.trim();
-    if (/^[0-9]+$/.test(pid)) return { reply, open: () => open, pid, done };
+    if (/^[0-9]+$/.test(pid)) return { reply, open: () => took === undefined, took: () => took ?? Infinity, pid, done };
   }
   throw new Error("no message was seen being written");
 }
 const release = () => psql("admin",
   "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE 'SELECT pg_sleep%';\n");
 
-// A request counts as under way only if its reply was still open right before the command, and came soon after
-// it: sooner than the server's own limit of 12 s would have ended it.
+// A message counts as cut short only if its reply was still open right before the command, the command did its
+// work, and the reply came less than 10 s after the message was sent: the server itself gives up at 12 s, so an
+// earlier end can only come from outside.
 async function cutShort(waiting: Held, command: () => Promise<boolean>): Promise<{ under: boolean; status: number }> {
   const open = waiting.open();
-  const from = Date.now();
   const did = await command();
   const { status } = await waiting.reply;
-  return { under: open && did && Date.now() - from < 5_000, status };
+  return { under: open && did && waiting.took() < 10_000, status };
 }
+const now = (): string => (Date.now() / 1_000).toFixed(3);
+// Docker prints a line for this container once it has sent the signal.
+const signalled = async (id: string, since: string): Promise<boolean> => (await exec("docker", ["events", "--since",
+  since, "--until", now(), "--filter", `container=${id}`, "--filter", "event=kill"])).out.trim() !== "";
 const killContainer = async (service: string): Promise<() => Promise<boolean>> => {
   const id = await containerId(service);
   return async () => (await exec("docker", ["kill", id])).code === 0;
@@ -282,11 +295,11 @@ const sayOpen = (open: boolean): string => `WebSocket ${open ? "open" : "NOT ope
 
 // Postgres refuses the statement, which holds a private value, while all else is well.
 async function cancelled(pair: Pair): Promise<[boolean, string]> {
-  const waiting = await held(pair);
+  const waiting = await held(pair, TRIGGER);
   const { under, status } = await cutShort(waiting, async () =>
     (await psql("admin", `SELECT pg_cancel_backend(${waiting.pid});\n`)).out.trim() === "t");
-  await release();
   await waiting.done;
+  await psql("admin", "DROP TRIGGER hold ON messages;\nDROP FUNCTION hold();\n");
   return [under && status >= 500, `${sayUnder(under)}, got ${status}`];
 }
 
@@ -342,14 +355,18 @@ async function processKilled(pair: Pair): Promise<[boolean, string]> {
     + `${named ? "named" : "not named"}, data in place ${kept.status}`];
 }
 
-// The server has its signal once it takes no new request. The lock is ended only then.
+// The server has its signal once Docker says it sent it and the server takes no new request. Only then is the
+// lock ended (or after about 5 s without both, so that the run goes on: the check is then red).
 async function backendStopped(pair: Pair): Promise<[boolean, string]> {
+  const id = await containerId("backend");
   const waiting = await held(pair);
   const open = waiting.open();
+  const since = now();
   const stopped = set(["stop", "backend"]);
+  stopped.catch(() => undefined);
   let deaf = false;
   for (let tries = 0; tries < 50 && !deaf; tries += 1) {
-    deaf = (await call("GET", "/health")).status !== 200;
+    deaf = await signalled(id, since) && (await call("GET", "/health")).status !== 200;
     if (!deaf) await sleep(100);
   }
   const under = open && deaf && waiting.open();
