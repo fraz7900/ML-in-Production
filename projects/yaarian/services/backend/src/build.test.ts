@@ -55,6 +55,7 @@ function ownSpaceAllowed(): boolean {
 
 describe.skipIf(skipDbTests)("the built server", () => {
   const admin = new Client({ connectionString: databaseUrl("postgres"), connectionTimeoutMillis: 2500 });
+  let connected = false;
   let empty = "";
   let child: ChildProcess | undefined;
 
@@ -64,6 +65,7 @@ describe.skipIf(skipDbTests)("the built server", () => {
     execFileSync("npm", ["run", "build:server"], { cwd: backend, stdio: "pipe" });
     empty = await mkdtemp(join(tmpdir(), "yaarian-built-"));
     await admin.connect();
+    connected = true;
     await admin.query(`CREATE DATABASE "${database}"`);
   }, 120_000);
 
@@ -73,10 +75,17 @@ describe.skipIf(skipDbTests)("the built server", () => {
       child.kill("SIGKILL");
       await gone;
     }
-    await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
-    await admin.end();
+    // A client that never connected (the build failed first) answers no question, ever.
+    if (connected) {
+      await admin.query("SET statement_timeout = '5min'");
+      await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
+      await admin.end();
+    }
     if (empty) await rm(empty, { recursive: true });
-  }, 60_000); // dropping a database can take long while other suites load the server
+    // DROP DATABASE waits for a checkpoint. It took up to 620 s, but that was measured on the slow local server only, which
+    // the tests no longer use, and GitHub's whole job has 30 minutes. One that hangs is ended by the server after 5
+    // minutes, and by this limit a minute later if the server says nothing; both make the run red.
+  }, 6 * 60_000);
 
   it("holds no test, test helper or seed file", async () => {
     const files = await readdir(join(backend, "dist"), { recursive: true });

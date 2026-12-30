@@ -1,6 +1,7 @@
 // T-053 K3a4: the rest of the reviews of K3a (F-T-053-321 to 327, 341).
 import { newOpaqueId } from "@yaarian/shared";
-import { describe, expect, it } from "vitest";
+import { Client, type QueryConfig } from "pg";
+import { describe, expect, it, vi } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
 import { checkReader, inForce, listReports } from "./read.js";
@@ -9,6 +10,8 @@ import { ago, readFixtures } from "./test-read-fixtures.js";
 
 const PHONE = "33333333-3333-4333-8333-333333333333";
 const OTHER_PHONE = "44444444-4444-4444-8444-444444444444";
+
+type PlanNode = { "Actual Rows": number; "Actual Loops": number; Plans?: PlanNode[] } & Record<string, unknown>;
 
 describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
   const t = readFixtures();
@@ -63,20 +66,85 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
     expect((await t.shown(inForce(t.pool, staff))).list[0]!.reporterBlocked).toBe(true);
   });
 
-  it("answers the last page of 800 barred people within half a second", async () => {
-    await t.sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult, status, line_id)
+  // Over the pool, the 58,800 blocks alone can pass its limit for one statement on a busy machine. This connection is
+  // the test's own, and each of its statements still ends after a minute.
+  async function loadBarred(loader: Client): Promise<void> {
+    await loader.query("SET statement_timeout = '60s'");
+    await loader.query(`INSERT INTO accounts (id, handle, terms_version, declared_adult, status, line_id)
       SELECT 'acct_load_' || n, 'load_' || lpad(n::text, 5, '0'), '2026-12-16', true,
         CASE WHEN n <= 800 THEN 'banned' ELSE 'active' END, gen_random_uuid() FROM generate_series(1, 5000) n`);
-    await t.sql(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
+    await loader.query(`INSERT INTO reports (id, reporter, target, context, category, created_at, retain_until)
       SELECT 'rpt_load_' || n, 'acct_load_' || (n + 800), 'acct_load_' || (n % 800 + 1), 'profile', 'other', now(),
         now() + interval '30 days' FROM generate_series(1, 4000) n`);
-    await t.sql(`INSERT INTO blocks SELECT 'acct_load_' || n, 'acct_load_' || m
+    await loader.query(`INSERT INTO blocks SELECT 'acct_load_' || n, 'acct_load_' || m
       FROM generate_series(801, 5000) n, generate_series(1, 14) m`);
-    await t.sql("ANALYZE accounts, reports, blocks");
-    const started = Date.now();
-    const last = await t.shown(inForce(t.pool, staff, 79));
-    expect(Date.now() - started).toBeLessThan(500);
-    expect([last.total, last.list.length, last.list[0]!.handle]).toEqual([800, 10, { unframed: "load_00791" }]);
+    await loader.query("ANALYZE accounts, reports, blocks");
+  }
+
+  // The rows gone through by every look that `run` sends, by running each look once more under EXPLAIN.
+  async function rowsRead<T>(loader: Client, run: () => Promise<T>): Promise<{ result: T; rows: number }> {
+    const spy = vi.spyOn(Client.prototype, "query");
+    let result: T;
+    let sent: unknown[][];
+    try {
+      result = await run();
+      sent = [...spy.mock.calls] as unknown[][];
+    } finally {
+      spy.mockRestore();
+    }
+    let rows = 0;
+    for (const [query, values] of sent) {
+      const { text, values: given = values } = typeof query === "string" ? { text: query, values } : query as QueryConfig;
+      // Every look that names one of the three tables, also one that begins with a comment.
+      const look = text.replace(/^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)+/, "");
+      if (!/^(SELECT|WITH)\b/i.test(look) || !/\b(accounts|reports|blocks)\b/i.test(look)) continue;
+      const plan = await loader.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${text}`, given as unknown[]);
+      rows += readByPlan((plan.rows[0]["QUERY PLAN"] as { Plan: PlanNode }[])[0]!.Plan);
+    }
+    return { result, rows };
+  }
+
+  // What each step of a plan returned or threw out, for each time it ran. Every step, whatever it is called: rows that
+  // were gathered first and are gone through again stand in no table's step.
+  const readByPlan = (node: PlanNode): number => {
+    const dropped = Object.entries(node).filter(([key]) => key.startsWith("Rows Removed by"));
+    const own = dropped.reduce((sum, [, rows]) => sum + Number(rows), node["Actual Rows"]) * node["Actual Loops"];
+    return (node.Plans ?? []).reduce((sum, child) => sum + readByPlan(child), own);
+  };
+
+  const MOST_ROWS = 200_000;
+
+  // The counter itself: the reports gathered once and then gone through for each of the 800 are millions of rows.
+  it("counts the rows of a gathered list each time they are gone through", { timeout: 120_000 }, async () => {
+    const loader = new Client({ connectionString: t.url });
+    await loader.connect();
+    try {
+      await loadBarred(loader);
+      const gathered = `WITH targets AS MATERIALIZED (SELECT target FROM reports)
+        SELECT (SELECT count(*) FROM targets WHERE target = a.id) FROM accounts a WHERE a.status = 'banned'`;
+      expect((await rowsRead(loader, () => loader.query(gathered))).rows).toBeGreaterThan(MOST_ROWS);
+    } finally {
+      await loader.end();
+    }
+  });
+
+  // What it goes through, not how long it takes, says that only the ten shown are counted for: about 88,000 rows, and
+  // over 3 million if all 800 were.
+  it("answers the last page of 800 barred people, counting for its ten only", { timeout: 120_000 }, async () => {
+    const loader = new Client({ connectionString: t.url });
+    await loader.connect();
+    try {
+      await loadBarred(loader);
+      // `shown` is the wide clock: the program gives a read 2 s for all its work and answers `busy` after that.
+      const last = await t.shown(inForce(t.pool, staff, 79));
+      expect([last.total, last.list.length, last.list[0]!.handle]).toEqual([800, 10, { unframed: "load_00791" }]);
+      const { rows } = await rowsRead(loader, () => t.shown(inForce(t.pool, staff, 79)));
+      // More than the reports alone: the looks were found and run.
+      expect(rows).toBeGreaterThan(4_000);
+      expect(rows).toBeLessThan(MOST_ROWS);
+    } finally {
+      await loader.end();
+    }
   });
 
   it("tells of one report over every account of the phones, with what was decided and found", async () => {

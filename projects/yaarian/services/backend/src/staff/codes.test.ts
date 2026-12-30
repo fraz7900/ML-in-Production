@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 
 import { newOpaqueId } from "@yaarian/shared";
+import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { registrar } from "../auth/replace.js";
@@ -37,11 +38,21 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
 
   afterAll(() => suite.close());
 
+  // On a busy machine the clearing can pass the pool's 12 s for one statement, so it has 25 s on a connection of its own.
+  // Not more: the server ends a transaction left idle for 30 s and so frees its lock, and a longer wait here would be
+  // green for a transaction that the program never ends.
   afterEach(async () => {
-    await suite.pool.query(
-      "TRUNCATE invitations, account_erasures, blocks, call_kind_restrictions, friendships, friend_requests, talk_requests, calls, sessions, accounts CASCADE",
-    );
-  });
+    const own = new Client({ connectionString: suite.config.DATABASE_URL });
+    await own.connect();
+    try {
+      await own.query("SET statement_timeout = '25s'");
+      await own.query(
+        "TRUNCATE invitations, account_erasures, blocks, call_kind_restrictions, friendships, friend_requests, talk_requests, calls, sessions, accounts CASCADE",
+      );
+    } finally {
+      await own.end();
+    }
+  }, 60_000);
 
   const logCount = async () => Number((await one<{ c: string }>(suite.pool, "SELECT count(*)::text AS c FROM staff_log"))!.c);
   const lastLog = async () => one<{ action: string; account_id: string | null; staff: string }>(
@@ -125,7 +136,8 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
               }
               return origQuery(...args);
             },
-            release: () => client.release(),
+            // The program says here to throw away a connection that is left inside its transaction: say it on.
+            release: (discard?: boolean) => client.release(discard),
           });
         },
       } as unknown as Services["pool"];
