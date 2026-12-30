@@ -1,0 +1,7 @@
+services:
+  door:
+    volumes: !override
+      - ${REVIEW_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - type: tmpfs
+        target: /data
+volumes: !reset {}

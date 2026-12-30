@@ -1,0 +1,73 @@
+{
+  "slices": [
+    {
+      "slice": "front-door",
+      "head": "b39992a7eb794a4ee1c458e3dab830e8a420c4ff",
+      "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+      "verdict": "FAIL",
+      "summary": "One gating finding: a caller who offers acme-tls/1 in the TLS handshake gets their address and the name they asked for written into the door's log. A trial repair of the log block clears it. What passes, single sending, container, clean-up and the try-out itself hold (27 lines ok, typecheck 0, lint 0). Four MINOR findings.",
+      "findings": [
+        {
+          "id": "F-T-051-1255",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 18,
+          "title": "The door's log names the caller's address when a TLS handshake offers acme-tls/1",
+          "evidence": "[ordinary mistake] Rule: PROJECT.md, yaarian, Privacy (no IP in a log line); acceptance: brief point 11 (an error of the door never names the address). The log block leaves out http.log, http.handlers and http.stdlib, but not Caddy's logger `tls`, which answers certificate checks before any route. Run on the unchanged Caddyfile with `tls internal`, caller 127.0.0.9: {\"level\":\"error\",\"logger\":\"tls\",\"msg\":\"tls-alpn challenge\",\"remote_addr\":\"127.0.0.9:33499\",\"server_name\":\"door.test\",\"error\":\"no active ACME challenge: ...\"}, and the same with the made-up name mkname.test. Any outsider can cause it at any time; an ordinary phone does not offer acme-tls/1, so it touches scanners and curious people rather than users. The real settings were not started; the record comes from the logger `tls`, which they do not leave out either. The try-out stays green because brokenTls() does not try this handshake. The check on port 80 (/.well-known/acme-challenge/) wrote nothing in my tries. Proposed repair, tried (repair.Caddyfile, 0 rows): in the log block `format filter { wrap json; fields { remote delete; remote_addr delete; uri delete; user_agent delete; server_name delete; identifier delete; error regexp \"identifier: .*\" \"identifier: -\" } }`, so certificate failures stay readable; and one handshake with ALPN acme-tls/1 and a made-up name in brokenTls().",
+          "test": "data/h3b-review/logs.mjs (red on the head; green with the path of repair.Caddyfile as argument)",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1256",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 38,
+          "title": "The server's 413 for a large body sometimes reaches the phone as an empty 502",
+          "evidence": "[missing context] Brief point 7 keeps the server's status and body. Against a Fastify stand-in with the server's body limit of 16 KiB, 15 tries each: 20 000 and 100 000 bytes 413 x15; 400 000 bytes 413 x10 and 502 x5; 1 000 000 bytes 413 x14 and 502 x1; without the door always 413. Likely cause, from reading: the server answers and closes while the door still sends the body. MINOR because I found no app request over 16 KiB today and it was seen with a stand-in, not the real server. It matters once uploads (T-056, up to 400 KB) are switched on: an early 401 or 429 could then look like an outage. Proposed repair: a sentence in the README now, and a check with a 400 000 byte body before the first upload route is opened.",
+          "test": "data/h3b-review/extra.mjs",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1257",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 24,
+          "title": "Over HTTP/2 the header limit is lower than 16 KiB, and going over it ends the connection",
+          "evidence": "[ordinary mistake] The comment says 16 KiB in all, and the try-out measures it over HTTP/1.1 only. One header of 15 000 bytes passes over HTTP/1.1 (200) but over HTTP/2 the session ends with ERR_HTTP2_SESSION_ERROR and nothing reaches the server. The exact HTTP/2 limit was not measured. Real headers of the app are far smaller. Proposed repair: say in the comment that this holds for HTTP/1.1, and add an HTTP/2 line to the check.",
+          "test": "data/h3b-review/extra.mjs",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1258",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 31,
+          "title": "A wrong DOOR_DOMAIN is not noticed, and the README does not say how to see that the door works",
+          "evidence": "[ordinary mistake] With the placeholder <name> left in, `up -d` exits 0 and 3 s later `ps` says Up, although `caddy validate` refuses that value. DOOR_DOMAIN=https://a.example.invalid is even accepted by `caddy validate`: it becomes the host `https` with a path, so our name is served nowhere. A path behind the name, *.example.invalid and an IP address are accepted too. An empty value, two names, a port behind the name and braces are refused. The README stops at `door up -d`. Proposed repair: after it, name `door logs door` and a request to https://<name>/healthz that must give 200; in door.env.example say: the bare name, without https://, path or port.",
+          "test": "data/h3b-review/adapt.mjs and extra.mjs",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-1259",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 27,
+          "title": "`OPTIONS *` gets an empty 200 from the door, not a 404",
+          "evidence": "[missing context] Brief point 6 and the README say that everything else gets an empty 404. `OPTIONS *` gets 200 over HTTP/1.1 and HTTP/2; nothing reaches the server, so it is harmless. Broken requests get 400 or 431, which is right but also not a 404. Proposed repair: in the README write that nothing else reaches the server, and that a well-formed request for another path gets an empty 404.",
+          "test": "data/h3b-review/forms.mjs",
+          "decision": null
+        }
+      ]
+    }
+  ]
+}

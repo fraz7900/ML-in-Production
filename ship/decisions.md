@@ -8412,3 +8412,7 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 ### Log entry, 2026-12-30 17:56: first split check on main
 - main 376914760: GitHub's checks green; same files and counts as before the split (306 backend files, 4,409 passed, 11 skipped; 293 app suites; 686 shared); 7 min 41 s from start to end. The required name is found, #277 and #278 were merged by the standing rule after #279.
 - dcg 797051: a command of the orchestrator with a variable in a redirect was refused; nothing ran; replaced by a plain reading command, code not used.
+
+### Note, 2026-12-30 18:37: the orchestrator moved to another seat; front door, round 1, Opus: FAIL (T-051 H3b)
+- The orchestrator now runs on claude4 (agent 217a63b0); 82660bd8 has stopped and stays idle. Requests for permission of the agents that the old one started are answered by the operator session, since Paseo lets only the parent answer them.
+- Opus f69decfe at b39992a7eb794a4ee1c458e3dab830e8a420c4ff (#280): FAIL, record T-051.125. BLOCKER F-T-051-1255: a TLS handshake that offers acme-tls/1 puts the address of the caller and the name asked for into the log of the door; the try-out does not try this handshake. MINOR 1256 to 1259. Evidence: ship/reports/review-artifacts/T-051/h3b-opus. The Astra review of the same head still runs; one repair brief for both follows.
