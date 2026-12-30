@@ -13,9 +13,23 @@
 	default_bind {$DOOR_BIND}
 	# No access log. Records of a request (http.log), of the passing on (http.handlers) and of Go's own HTTP server
 	# (http.stdlib, a broken handshake) can hold the caller's address and the whole request: they are left out whole.
+	# Other records are written without the fields below: the TLS part names the caller's address and the name asked for
+	# (an issuer's handshake, anyone can send it), also inside its error. Why a certificate failed stays readable.
 	log {
 		level INFO
 		exclude http.log http.handlers http.stdlib
+		format filter {
+			wrap json
+			fields {
+				remote delete
+				remote_addr delete
+				uri delete
+				user_agent delete
+				server_name delete
+				identifier delete
+				error regexp "identifier: .*" "identifier: -"
+			}
+		}
 	}
 	servers {
 		# No HTTP/3: nothing listens on UDP.
