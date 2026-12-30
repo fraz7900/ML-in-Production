@@ -201,6 +201,8 @@ The caller counts 0 only with the whole line ending in `result=ok` and 1 only wi
 
 ## Build and image
 
+The compose files that run this image with Postgres and Redis on one machine are in [`infra/server`](../../infra/server/README.md).
+
 `npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
 
 The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t yaarian-backend:<tag> .`, on a clean tree so that the commit is what is built. `npm run check:image -- <tag>` fails if an entry it names (`ENTRIES` in `scripts/check-image.ts`) is missing, if the image does not say its commit (`--allow-unknown-commit` lets that pass), or if it holds a `.env`, `.git`, `apps/`, `node_modules/.bin`, a test file or helper of our own, a package too many or one missing against `package-lock.json`, a package in another version than the lockfile's, or migrations that differ by name or content from those of its commit (run it in a clone that has that commit). `npm run test:built -- <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
