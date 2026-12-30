@@ -476,6 +476,22 @@ describe("yaarian.sh, review round 1", { concurrency: 4 }, () => {
     assert.match(seen, /back is refused/);
     assert.doesNotMatch(seen, /again, or `back`/);
   });
+  it("status does not only say `run it again` of a `back` that is refused after its mark was set", async () => {
+    const at = world({ live: "n", ready: "a", "pending-back": "a", down: true, db: PLUS("") });
+    const seen = (await at.run("status")).out;
+    assert.match(seen, /back is refused/);
+    assert.match(seen, /the last back to a .*: run it again; for `back` see the last line/);
+  });
+  it("a refused deploy names the version that `back` starts", async () => {
+    const at = world({ live: "y", ready: "y", previous: "a", db: PLUS("") });
+    assert.match((await at.run("deploy", "b")).out, /migration_missing_in_image: .*\. `back` starts a /);
+  });
+  it("a refused deploy says nothing of a `back` that is refused too", async () => {
+    const at = world({ live: "n", ready: "n", previous: "a", db: PLUS("") });
+    const result = await at.run("deploy", "b");
+    assert.match(result.out, /migration_missing_in_image: /);
+    assert.doesNotMatch(result.out, /`back` starts/);
+  });
 });
 
 describe("yaarian.sh, what a fault in the script would show", { concurrency: 4 }, () => {

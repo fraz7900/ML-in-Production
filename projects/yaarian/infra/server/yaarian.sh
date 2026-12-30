@@ -278,10 +278,10 @@ deploy() {
   if unsettled; then in_service "$live"; read_tags; fi
   if serves "$target"; then already "$target"; return 0; fi
   if ! allowed "$target" deploy; then
+    local refusal=$why
     choose
-    [[ -z $choice ]] || ! allowed "$choice" back || why+=". \`back\` starts $(name "$choice")"
-    allowed "$target" deploy || true
-    fail "$why. Nothing was changed; see README.md"
+    [[ -z $choice ]] || ! allowed "$choice" back || refusal+=". \`back\` starts $(name "$choice")"
+    fail "$refusal. Nothing was changed; see README.md"
   fi
   say "the image has every migration of the database"
   if change "$target" deploy deploy; then
@@ -347,7 +347,7 @@ status() {
   elif [[ -n $pending_deploy ]]; then
     say "the last deploy to $(name "$pending_deploy") did not finish, cut off or failed: run it again; for \`back\` see the last line"
   elif [[ -n $pending_back ]]; then
-    say "the last back to $(name "$pending_back") did not finish, cut off or failed: run it again"
+    say "the last back to $(name "$pending_back") did not finish, cut off or failed: run it again; for \`back\` see the last line"
   fi
   if ! look; then
     say "server: not known"
