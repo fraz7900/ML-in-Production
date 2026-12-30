@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "608845a3866f847af3e5478ec3d22b70f400af1f",
+  "base": "3723f030c44c7d9b69c4cfec24fd00277dc6c2d4",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "31a7d691-8645-4199-9fa8-12b7f146e3d3"
+  },
+  "critical_files": [
+    ".github/workflows/yaarian.yml"
+  ],
+  "written_at": "2026-12-30T22:36:37.579497+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1235",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 74,
+      "title": "A second matrix axis would silently drop half of the backend tests",
+      "evidence": "[ordinary mistake] The shard count is strategy.job-total, the number of all matrix jobs, not the length of the shard list. Correct today. With a second axis of two values (for example two Node versions) job-total is 6 while shard stays 1 to 3, so only 1/6, 2/6 and 3/6 run: 153 of 306 files, and the gate is green. The comment on line 56 ('the only place the number of shards stands') does not warn of it. Changing only the shard list is safe: the total follows, and an index above the total ends with an error. Proposal: add to the comment 'no second matrix axis: job-total counts all matrix jobs'.",
+      "test": "From projects/yaarian: npx --no-install vitest list --filesOnly --root services/backend --shard=1/6, then 2/6 and 3/6: 153 distinct files (ignored data/** and one untracked file excluded).",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-1236",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": ".github/workflows/yaarian.yml",
+      "line": 36,
+      "title": "CI no longer runs test:m1, so a step added to that script would not run on GitHub",
+      "evidence": "[missing context] PROJECT.md and the backend README name `npm run test:m1` as the check. The old workflow ran the script; the new one repeats its present content (build:shared and the three workspaces). The workspace step catches a new package with tests, but not a further command added to test:m1 itself. Today both are the same, shown by equal files and counts. Proposal: let the comment on line 36 say that test:m1 must be kept in step, or let the same step also compare the text of scripts['test:m1'].",
+      "test": "git grep -n test:m1 608845a3866f847af3e5478ec3d22b70f400af1f -- .github prints nothing.",
+      "decision": null
+    }
+  ]
+}

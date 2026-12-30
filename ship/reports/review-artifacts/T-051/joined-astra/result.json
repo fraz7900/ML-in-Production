@@ -1,0 +1,33 @@
+{
+  "slices": [
+    {
+      "slice": "log-proof",
+      "head": "2b1e7568794c70b7b603d40216225f58dc4257f9",
+      "base": "3723f030c44c7d9b69c4cfec24fd00277dc6c2d4",
+      "verdict": "PASS",
+      "summary": "Parents 4cf975efe and 3723f030c. Identical tree to 4cf975efe. Against main, six files changed including extraction of shared server-set helpers. PR 276 checks and default staff interaction retained. Search tests passed 6/6. The single yaarian-backend:t051-h9a run on yaarian-set-try-f9f6eac6 exited 0. Four stopped containers yielded 418 lines, no private marks, and one control per service. No containers, network or settings directory from this run remained. npm run typecheck, changed TypeScript ESLint and git diff --check passed.",
+      "findings": []
+    },
+    {
+      "slice": "alarm-job",
+      "head": "caccf081c1e16f09cb23bfead003f08272aa59e0",
+      "base": "3723f030c44c7d9b69c4cfec24fd00277dc6c2d4",
+      "verdict": "PASS",
+      "summary": "Merge 675ec3b4b has parents 1fee35079 and 3723f030c and matches its first parent. The following commit only reorders Try it and The alarm job. Against main, only look.sh, look.test.ts and the added README section differ. No loss from PR 276. git merge-tree --write-tree joined both heads cleanly at a1e9ce56728acb9a9c5e90046fa0926b6c60feef. The alarm section precedes Try it, which now leads directly into the log check. Local alarm suite passed 16/16. npm run typecheck, ESLint on look.test.ts, bash -n on look.sh and git diff --check passed. ShellCheck unavailable. D-635 limits and existing backlog excluded. No full suite, real alarm service or live alarm deployment.",
+      "findings": [
+        {
+          "id": "F-T-051-1230",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 38,
+          "title": "A missed third call can occur after a successful erase check",
+          "evidence": "[ordinary mistake] The README says a missing third call means erase check did not report result=ok and implies overdue work in all mode. In scripts/look.test.ts:236 the healthy erase fixture returns result=ok and only the erasing destination is unavailable. The passing assertion at line 244 requires call_erasing to be the only failed status. The same delivery distinction applies to the first two calls. Also, report.ts:142 can return late for a missing erase line.",
+          "test": "At caccf081c in projects/yaarian run flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx scripts/look.test.ts. The service failure test at lines 233-249 passed, including the erasing-away row. The README inference would require erasing to be in got.bad too, contrary to the observed ['call_erasing'].",
+          "decision": "Explain that any missed call can reflect a delivery failure. If erasing is ok and call_erasing fails, check delivery. If erasing fails, inspect erase check before concluding that work is overdue."
+        }
+      ]
+    }
+  ]
+}

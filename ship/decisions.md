@@ -8387,3 +8387,8 @@ Opus 6869ddfa at eb9217af8: FAIL (T-051.120; MAJOR 1130, 1131; MINOR 1132 to 114
 
 **D-636 ANSWERED, 17:30, 2026-12-30: question 99 = a**, by the operator session under the standing instruction of D-593 (not a new word of the user): "Question 99: a (my recommendation under the standing instruction). Conditions: full review by a fresh Opus and a fresh Codex, no review rule relaxed; after one repair and one delta round a further FAIL goes to the user, with no second rebuild on my say. Keep the old version's ten open points in the record so the new reviews can check them against the new design."
 - Changes: T-051 H6 gets a second version on the same branch; brief data/deploy-back-rebuild-brief.md, builder d595b3b8 (Sonnet, claude3). The brief lists every open point of both round 2 reviews (records T-051.116 and T-051.120) and F-T-051-1225; the new reviews get the same list. This is the fourth answer of the batch under D-593 (93, 94, 97, 99).
+
+### Log entry, 2026-12-30 17:38: T-051, reviews of the log check, the alarm job and the split check
+- Log check (#277, head 2b1e75687): Astra PASS T-051.122 beside Opus PASS T-051.118. Alarm job (#278, head caccf081c): Astra PASS T-051.123 beside Opus PASS T-051.119; one MINOR, F-T-051-1230, goes into the runbook slice. Both marked ready.
+- Split check (#279, head 608845a38): Opus PASS T-051.121, two MINOR (F-T-051-1235, 1236), backlog. First real run: same files and counts as before, about six and a half minutes. Astra review running; the user merges.
+- Version command, second version (D-636): the builder's read-back named three gaps; decided: a changed migration needs a new file name; the set of images that count never shrinks; no version that lacks an applied migration and also brings a new one.

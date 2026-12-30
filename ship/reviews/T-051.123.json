@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "caccf081c1e16f09cb23bfead003f08272aa59e0",
+  "base": "3723f030c44c7d9b69c4cfec24fd00277dc6c2d4",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bec795bc-4dbf-4968-ae5f-e2e267a4fa3d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-30T22:37:58.510882+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1230",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 38,
+      "title": "A missed third call can occur after a successful erase check",
+      "evidence": "[ordinary mistake] The README says a missing third call means erase check did not report result=ok and implies overdue work in all mode. In scripts/look.test.ts:236 the healthy erase fixture returns result=ok and only the erasing destination is unavailable. The passing assertion at line 244 requires call_erasing to be the only failed status. The same delivery distinction applies to the first two calls. Also, report.ts:142 can return late for a missing erase line.",
+      "test": "At caccf081c in projects/yaarian run flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx scripts/look.test.ts. The service failure test at lines 233-249 passed, including the erasing-away row. The README inference would require erasing to be in got.bad too, contrary to the observed ['call_erasing'].",
+      "decision": "Explain that any missed call can reflect a delivery failure. If erasing is ok and call_erasing fails, check delivery. If erasing fails, inspect erase check before concluding that work is overdue."
+    }
+  ]
+}

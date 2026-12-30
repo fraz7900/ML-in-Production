@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stand-in for npm: FAKE_OUT is what it prints, FAKE_CODE how it ends.
+printf '%s' "$FAKE_OUT"
+exit "$FAKE_CODE"
