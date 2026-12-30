@@ -40,8 +40,11 @@ it("names a later migration whose first line is missing or says something else",
     "051_second_line.sql": "-- a note\n-- back: yes\n",
     "052_no_reason.sql": "-- back: no\n",
     "053_more.sql": "-- back: yes, mostly\n",
+    // The script takes off a carriage return and nothing else (F-T-051-1035).
+    "054_blank.sql": "-- back: yes \n",
+    "055_return.sql": "-- back: yes\r\n",
   };
   await Promise.all(Object.entries(files).map(([name, sql]) => writeFile(new URL(name, directory), sql)));
   expect(await withoutLine(directory)).toEqual(
-    ["050_none.sql", "051_second_line.sql", "052_no_reason.sql", "053_more.sql"]);
+    ["050_none.sql", "051_second_line.sql", "052_no_reason.sql", "053_more.sql", "054_blank.sql"]);
 });

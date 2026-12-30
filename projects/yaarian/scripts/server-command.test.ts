@@ -2,7 +2,7 @@
 // Usage, from projects/yaarian: npx tsx scripts/server-command.test.ts
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { after, describe, it } from "node:test";
@@ -41,21 +41,30 @@ else if (step === "image-inspect") {
 } else if (step.startsWith("tag:")) s.tags[a[2]] = id(a[1]);
 else if (step.startsWith("rmi:")) delete s.tags[a[1]];
 else if (step === "config") out("postgres:16\\nredis:7\\n" + s.configured);
-else if (step === "ps") { const service = a.at(-1); if (service !== "backend" || c) out(service); }
+else if (step === "ps") {
+  if (a.at(-1) !== "backend" || c) out(a.at(-1));
+  if (a.at(-1) === "backend" && s.two) out("second");
+} else if (step === "rm") { s.two = false; s.container = null; }
 else if (step === "inspect") {
+  if (a[1].includes("\\n")) process.exit(1);
   if (a[1] !== "backend") out(s.unhealthy === a[1] ? "unhealthy" : "healthy");
   else out([c.image, c.state, c.health, c.restarts, "2026-12-30T10:00:00Z"].join(" "));
 } else if (step === "psql") {
   if (last.startsWith("SELECT to_regclass")) out(s.db ? "t" : "f"); else out(s.db.join("\\n"));
 } else if (step === "run") {
   for (const [file, line] of Object.entries(s.images[a.at(-3)].migrations)) out(file + " " + line);
-} else if (step === "stop") { if (c && !s.stubborn) c.state = "exited", c.health = "unhealthy"; }
+} else if (step === "stop") {
+  // A statement that a cut-off start left behind commits now.
+  if (s.late) s.db = [...new Set([...s.db, ...Object.keys(s.images[c.image].migrations)])], s.late = false;
+  if (c && !s.stubborn) c.state = "exited", c.health = "unhealthy";
+}
 else if (step === "up") {
+  s.two = false;
   const image = id(s.configured);
   const good = !s.images[image].broken;
   s.container = { image, state: good ? "running" : "restarting", health: good ? "healthy" : "starting", restarts: good ? 0 : 3 };
   s.db = [...new Set([...(s.db || []), ...Object.keys(s.images[image].migrations)])];
-} else if (step === "readyz") process.exitCode = c.health === "healthy" ? 0 : 1;
+} else if (step === "readyz") process.exitCode = !s.offline && c.health === "healthy" ? 0 : 1;
 save();
 if (fault?.how === "cut") {
   const group = Number(fs.readFileSync("/proc/self/stat", "utf8").split(") ")[1].split(" ")[2]);
@@ -78,7 +87,7 @@ const IMAGES: Record<string, Image> = {
 };
 const PROJECT_TAGS = ["live", "ready", "previous", "pending"] as const;
 type Tags = Partial<Record<(typeof PROJECT_TAGS)[number], string>>;
-type Setup = Tags & { runs?: string; down?: boolean; db?: Record<string, string>; fault?: object; unhealthy?: string;
+type Setup = Tags & { pending?: string; runs?: string; down?: boolean; db?: Record<string, string>; fault?: object; unhealthy?: string;
   stubborn?: boolean; configured?: string };
 
 const id = (letter: string) => `sha256:${letter}`;
@@ -98,6 +107,7 @@ function world(setup: Setup) {
   const tags: Record<string, string> = {};
   for (const letter of Object.keys(IMAGES)) tags[`yaarian-backend:${letter}`] = id(letter);
   for (const name of PROJECT_TAGS) if (setup[name]) tags[`yaarian-server:${name}`] = id(setup[name]);
+  if (setup.pending) tags["yaarian-server:pending-deploy"] = id(setup.pending);
   const runs = setup.runs ?? setup.live;
   const broken = runs !== undefined && IMAGES[runs]!.broken === true;
   writeFileSync(join(dir, "state.json"), JSON.stringify({
@@ -109,9 +119,11 @@ function world(setup: Setup) {
   }));
   const state = () => JSON.parse(readFileSync(join(dir, "state.json"), "utf8"));
   const clearFault = () => writeFileSync(join(dir, "state.json"), JSON.stringify({ ...state(), fault: undefined }));
-  const start = (args: string[]) => {
+  const change = (more: object) => writeFileSync(join(dir, "state.json"), JSON.stringify({ ...state(), ...more }));
+  const container = () => state().container;
+  const start = (args: string[], env: Record<string, string> = {}) => {
     const child = spawn("bash", [SCRIPT, settings, ...args], { detached: true,
-      env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir } });
+      env: { ...env, PATH: `${dir}:${process.env.PATH}`, HOME: dir } });
     let out = "";
     child.stdout.on("data", (chunk: Buffer) => (out += chunk));
     child.stderr.on("data", (chunk: Buffer) => (out += chunk));
@@ -125,7 +137,7 @@ function world(setup: Setup) {
     return result;
   };
   const tagsNow = () => PROJECT_TAGS.map((name) => state().tags[`yaarian-server:${name}`]?.slice(7) ?? "-").join(" ");
-  return { dir, settings, state, clearFault, start, run, tagsNow };
+  return { dir, settings, state, clearFault, change, container, start, run, tagsNow };
 }
 
 // Each row: the state before, the command, what it says, its exit code, then :live :ready :previous :pending.
@@ -254,5 +266,163 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
     chmodSync(at.settings, 0o640);
     assert.match((await at.run("status")).out, /settings_file_readable_by_others/);
     assert.ok(existsSync(at.settings) && at.state().log.length === 0);
+  });
+});
+
+// What the two reviews of 5387add71 found. Each case says what must hold, whatever the tags are called.
+describe("yaarian.sh, review round 1", { concurrency: 4 }, () => {
+  const Y: Setup = { live: "y", ready: "y", previous: "a", db: PLUS("") };
+  const starting = { state: "running", health: "starting", restarts: 0 };
+  const is = (at: ReturnType<typeof world>, letter: string) => at.container().image === id(letter);
+
+  for (const [title, left] of [["between create and start", { state: "created", health: "none", restarts: 0 }],
+    ["in the wait", starting]] as const) {
+    it(`1030 back past yes, cut ${title}: the same command again goes on`, async () => {
+      const at = world({ ...Y, fault: { step: "up", how: "cut" } });
+      await at.run("back");
+      at.change({ fault: undefined, container: { image: id("a"), ...left } });
+      const again = await at.run("back");
+      assert.equal(again.code, 0, again.out);
+    });
+  }
+
+  it("1030 back past yes that did not become ready: `back` tries it again", async () => {
+    const at = world(Y);
+    at.change({ images: { ...at.state().images, [id("a")]: { ...IMAGES.a, broken: true } } });
+    assert.equal((await at.run("back")).code, 1);
+    at.change({ images: { ...at.state().images, [id("a")]: IMAGES.a } });
+    const again = await at.run("back");
+    assert.equal(again.code, 0, again.out);
+  });
+
+  for (const command of ["back", "deploy c"]) {
+    it(`1031 1050 1064 ${command}: a \`no\` migration that commits before the stop is seen`, async () => {
+      const at = world({ live: "n", ready: "b", previous: "b", pending: "n" });
+      at.change({ late: true, container: { image: id("n"), ...starting } });
+      const result = await at.run(...command.split(" "));
+      assert.ok(at.state().db.includes("048_new.sql"), "the case did not reach its point");
+      assert.ok(at.container().state !== "running" || is(at, "n"), result.out);
+      assert.equal(result.code, 1, result.out);
+    });
+  }
+
+  it("1032 a settings file saved by rename does not let a second command in", async () => {
+    const at = world(deploy("stop", "hang"));
+    const first = at.start(["deploy", "c"]);
+    for (let waited = 0; !at.state().log.includes("stop"); waited += 20) {
+      assert.ok(waited < 10_000, "the first never reached the stop");
+      await sleep(20);
+    }
+    writeFileSync(`${at.settings}.new`, readFileSync(at.settings), { mode: 0o600 });
+    renameSync(`${at.settings}.new`, at.settings);
+    const seen = await at.run("status");
+    const second = await at.run("back");
+    await first.done;
+    assert.match(seen.out, /is running now/);
+    assert.match(second.out, /another_is_running/);
+  });
+
+  it("1033 1055 status does not promise a `back` that is refused", async () => {
+    const at = world({ live: "n", ready: "n", previous: "b", db: PLUS("") });
+    const seen = await at.run("status");
+    assert.doesNotMatch(seen.out, /back would start: b/);
+    assert.match(seen.out, /refused.*048_new.sql/);
+  });
+
+  it("1034 two images hold different lines for one file: the `no` counts", async () => {
+    const at = world({ live: "n", runs: "y", ready: "a", previous: "a", pending: "n", db: PLUS("") });
+    at.change({ container: { image: id("y"), ...starting } });
+    const back = await at.run("back");
+    assert.equal(back.code, 1, back.out);
+  });
+
+  it("1036 a mark left by a cut does not hide the version that was put in by hand and serves", async () => {
+    const at = world({ live: "c", ready: "b", previous: "b", pending: "a" });
+    const failed = await at.run("deploy", "d");
+    assert.ok(is(at, "c"), failed.out);
+  });
+
+  it("1037 a Compose that cannot read the settings is not called a wrong image", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "config", how: "fail" } });
+    assert.match((await at.run("deploy", "c")).out, /settings_not_usable/);
+  });
+
+  it("1038 1057 an exported function of the caller does not take the place of a command", async () => {
+    const at = world(B_AFTER_A);
+    const { out } = await at.start(["deploy", "c"], { "BASH_FUNC_flock%%": "() { return 1; }" }).done;
+    assert.match(out, /ready: c/);
+  });
+
+  it("1039 two containers left by a cut: status says it and the same deploy ends it", async () => {
+    const at = world({ live: "c", runs: "b", down: true, ready: "b", previous: "b", pending: "c" });
+    at.change({ two: true });
+    assert.match((await at.run("status")).out, /a start was cut off/);
+    const again = await at.run("deploy", "c");
+    assert.equal(again.code, 0, again.out);
+  });
+
+  it("1051 two failed images with one file name: the way back stays shut", async () => {
+    const at = world(B_AFTER_A);
+    await at.run("deploy", "e");
+    at.change({ images: { ...at.state().images, [id("y")]: { ...IMAGES.y, broken: true } } });
+    const second = await at.run("deploy", "y");
+    assert.equal(second.code, 1);
+    assert.ok(!(is(at, "b") && at.container().state === "running"), second.out);
+  });
+
+  it("1053 Docker's last health is not enough: /readyz is asked now", async () => {
+    const at = world(B_AFTER_A);
+    at.change({ offline: true });
+    const result = await at.run("deploy", "c");
+    assert.equal(result.code, 1, result.out);
+  });
+
+  it("1054 a cut after :ready moved keeps the version to return to", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "tag:ready", how: "cut" } });
+    await at.run("back");
+    at.clearFault();
+    await at.run("back");
+    assert.equal(at.state().tags["yaarian-server:previous"], id("b"));
+  });
+
+  it("1058 a cut after :previous moved leaves a sign or leaves the tags", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "tag:previous", how: "cut" } });
+    await at.run("deploy", "c");
+    at.clearFault();
+    const seen = await at.run("status");
+    assert.ok(at.state().tags["yaarian-server:previous"] === id("a") || /cut off|did not finish/.test(seen.out), seen.out);
+  });
+
+  it("1059 a mark beside a ready new server: the next deploy that fails goes back to the new one", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "tag:ready", how: "fail" } });
+    await at.run("deploy", "c");
+    at.clearFault();
+    const next = await at.run("deploy", "d");
+    assert.ok(is(at, "c"), next.out);
+  });
+
+  it("1061 a `back` repeated after a cut never turns round", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "tag:previous", how: "cut" } });
+    await at.run("back");
+    at.clearFault();
+    at.change({ container: { ...at.container(), health: "starting" } });
+    const again = await at.run("back");
+    assert.ok(is(at, "a"), again.out);
+  });
+
+  it("1062 `back` again while the server starts still finds the yes", async () => {
+    const at = world({ ...Y, fault: { step: "up", how: "cut" } });
+    await at.run("back");
+    at.clearFault();
+    at.change({ container: { ...at.container(), health: "starting" } });
+    const again = await at.run("back");
+    assert.equal(again.code, 0, again.out);
+  });
+
+  it("1063 an inspect that fails is not `not healthy`", async () => {
+    const at = world({ ...B_AFTER_A, fault: { step: "inspect", how: "fail", skip: 1 } });
+    const seen = await at.run("status");
+    assert.doesNotMatch(seen.out, /not healthy/);
+    assert.equal(seen.code, 1, seen.out);
   });
 });
