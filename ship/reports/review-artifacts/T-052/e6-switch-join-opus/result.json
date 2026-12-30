@@ -1,0 +1,25 @@
+{
+  "slices": [
+    {
+      "slice": "switch-join",
+      "head": "a00d42e5c227d94ccaa06ea268b1359111c9a48f",
+      "base": "8e827bb4c9256972dcf532fe0de775dd1fecb7b6",
+      "verdict": "PASS",
+      "summary": "The commit is exactly git's own merge: parents 3674449a0e32747914c418ca357ed958632c32a8 and 8e827bb4c9256972dcf532fe0de775dd1fecb7b6, tree da51a9da765725670a0f422be8d8eb244e244a6d recomputed with git merge-tree (exit 0), empty remerge-diff. S6b2a1 45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3 and S6b2a2 7f1b906194012d1873944ff05f37270638202ff1 are ancestors, and every commit not in main is an ancestor of the reviewed head 3674449a or the merge itself. Named suite: 52 files, 977 of 977 passed. Own probe 2 of 2 passed: with ERASING=all an account that a file, a day counter or a session still names gets its profile erased but is not stamped erased_at, its unmarked file and bytes stay, dry-run and check count it the same way as the loop, and the rows of two bystanders are unchanged; the real index.ts refuses FILES=on in all three modes and refuses ERASING=All. With files, file_days and sessions left out of the last count (in memory only) the first probe test fails on the early stamp, as it must. No change against main in packages, lockfiles, .github, scripts, ship, packages/shared, apps or migrations. One MINOR on the README. Not run here, as the brief says: the full server and app suites, typecheck and lint.",
+      "findings": [
+        {
+          "id": "F-T-052-2300",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 498,
+          "title": "\"What off does not stop\" leaves out the stored files and day counters that the small clean deletes in every mode",
+          "evidence": "[missing context] The list came with the switch side; the deletion of due stored files with their bytes and of old day counters came with main (T-056 A4, services/backend/src/auth/small-clean.ts). Only the join puts the two together. The small clean starts without any ERASING condition (src/app.ts, startSmallClean beside eraseLoop), so both deletions also run with ERASING=off, but the paragraph names neither. The off bullet (line 492) and the restore steps (line 449) send the operator to this list. Seen by reading, and in data/t052-sw-o/joined.probe.test.ts, where the small clean removes a marked file and an old counter on its own. No effect today: the list of file kinds is empty and FILES=on is refused.",
+          "test": "None needed for the text. Reading check: small-clean.ts against README line 498.",
+          "decision": "Does not block. Add both deletions to the list, and to what erase dry-run says it does not count, before any kind of file is allowed."
+        }
+      ]
+    }
+  ]
+}

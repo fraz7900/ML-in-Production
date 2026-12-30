@@ -1,0 +1,74 @@
+a00d42e5c227d94ccaa06ea268b1359111c9a48f da51a9da765725670a0f422be8d8eb244e244a6d 3674449a0e32747914c418ca357ed958632c32a8 8e827bb4c9256972dcf532fe0de775dd1fecb7b6
+3674449a0e32747914c418ca357ed958632c32a8 merge: the file store's settings into the erasing switch (T-052 S6b2b, T-056 A5)
+30e92209deaf946618467f1f2de5459d41da76e3 Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch
+7f1b906194012d1873944ff05f37270638202ff1 docs: what a turn of the erasing loop takes up, and no number of rows (T-052 S6b2a2; F-T-052-2070, 2060)
+7b13cd54a745262a72d43483ca639fb7d1fe597b test: the one-time tests take one time from the database, and no run's report may disagree with itself (T-052 S6b2a2; F-T-052-2042, 2071)
+fc9b9c7d445d7008181e3271a36ba603330179a2 docs: after a restore the server stays stopped until what was lost is put back, and off stops the erasing loop only (T-052 S6b2b; F-T-052-2040)
+7d0c7ed5591f87ce1df35c49cb55c00e7bb2cbe8 test: the started server is shown to take all, and with off to delete an old report and keep a due chat (T-052 S6b2b; F-T-052-2040, 2044)
+aad2c22fc0335676f24a391c2b7507a4672f1dad Merge branch 'agent/T-052-s6b2a-tools' into agent/T-052-s6b2b-switch
+c81e1dad3c8651953a1650fff163722338a6f5f9 docs: dry-run counts all that is due, over as many turns as it takes, and says ERASING only with counts (T-052 S6b2a2; F-T-052-2041, 2045)
+954223d9eaea8cbd60e62ac59a1c75b4a2ef4485 test: dry-run counts all that is due over several turns, the one-time tests bear a late start, and test 750 reads the chats' line (T-052 S6b2a2; F-T-052-2041, 2042, 2043)
+6397e1f3c43fa8886bd5aeda40cc26613b398029 Merge S6b2a2 (b3201be1e) into S6b2b (T-052)
+b3201be1e4d22614830fca660cf3e0a7121f64b7 test: six parts of check that no test held, and the cut test finds its own connection alone (T-052 S6b2a2; F-T-052-2000, 2010)
+850524bf7628d25458c3e9e055677aa9b27f44d8 docs: README on what ERASING=all leaves and switching back; test the exact word (T-052 S6b2b; F-T-052-1900, 1901, 1902, 1903)
+ebfa0c1735c7d5dd3eebb40ba4bb4609de5e3ec7 test: the room word for a call that is still live comes with erase_late (T-052 S6b2b)
+a3c9edccd116ab281f47c2b41c3abfae36dfca5a Merge S6b2a2 (b42197e92) into S6b2b (T-052)
+b42197e92cf13a3fd89e9692d7988b9b8aa9a3f1 docs: dry-run's held= and what it says while the loop waits for the clock (T-052 S6b2a2; F-T-052-1884)
+16b15d239ad3897de433a53d16f2214037c94054 test: the 750 setup puts the line 30 hours back and the end 40 hours ago, so that only the 48-hour guard excludes the pair (T-052 S6b2a2; F-T-052-1921)
+c2ed6bff00829a5f11cd8b0b8ae651a63f856d13 fix: dry-run says nothing is erased while the loop waits for the clock, judged as the line step judges it (T-052 S6b2a2; F-T-052-1921)
+99ad2fb34acbbfc65b4803955936710813e1f1cd test: dry-run says that nothing is erased while the loop waits for the clock, red (T-052 S6b2a2; F-T-052-1921)
+9aedbfa4c3239562250a556363c7b974f5abb3a5 test: dry-run is compared with a turn for work the line has not passed yet (T-052 S6b2a2; F-T-052-1883)
+ec714f727f8af6e55a8ca768596ad0718e89f376 fix: dry-run reads where the line is counted to and every count in one statement (T-052 S6b2a2; F-T-052-1923)
+6e8b465442f593aa32bb10aeb389b1f4ed295977 test: dry-run judges all its counts at one time, red (T-052 S6b2a2; F-T-052-1923)
+d03f0ff19ffd2ed2034cb83521a616d51d6a2485 fix: dry-run counts as going only the calls the step takes now, and says the rest as held= (T-052 S6b2a2; F-T-052-1922, F-T-052-1882)
+5ded99424752eb90ad2571337e7ac645e7e8e8f0 test: dry-run says a held or live call as held, not as going, red (T-052 S6b2a2; F-T-052-1922, F-T-052-1882)
+c3ad55674889d318ce11ff62592945231d79d81c chore: join the first half's fix pass into the tools slice (T-052 S6b2a2)
+45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3 fix: erase check reads with JIT off, as the server's own connections do (T-052 S6b2a1; F-T-052-1924)
+7d94fcef3743a7195dfd9d90098d6802eeb99133 test: erase check reads with JIT off, red (T-052 S6b2a1; F-T-052-1924)
+19baa5f14c97ab1a3f0dfcf98bd46338f53c4f8f fix: erase check judges everything of one report at one database time (T-052 S6b2a1; F-T-052-1924)
+f2b648cbb84cade32376c6d2a958caa81237ade1 test: erase check judges every count of one report at one time, red (T-052 S6b2a1; F-T-052-1924)
+ec86aaf65540acfee2c0bed4aad77b43b9bad738 test: the late question with two calls: one pair's held call excuses neither another pair nor a live call (T-052 S6b2a1; F-T-052-1960)
+6c14d44c111e8362c6a8d15bd3ae31215d75e6ea test: erase check's due and oldest numbers of every kind are held by real rows (T-052 S6b2a1; F-T-052-1880, F-T-052-1920)
+732f9b5c64cfde72254965829287e03dfe4d5401 fix: a cut connection ends the erase command in erase_failed alone (T-052 S6b2a1; F-T-052-1881)
+5198fb933135bf5343d9e69813a5846043d7062c test: a cut connection ends the erase command in erase_failed alone, red (T-052 S6b2a1; F-T-052-1881)
+a6a25291a9d8f42d19c7f9166802be01186efd94 fix: erase check and the loop's words ask the same rule for a late call (T-052 S6b2a1; F-T-052-1820)
+d960a40e60fffe9a0309c01ac5c1c80f4182e894 test: erase check counts a live call that a room holds as late, red (T-052 S6b2a1; F-T-052-1820)
+f3e5b051c6dc6e2f1b2d450e6cad6da7723a2261 chore: the repair of S6b1b joined into the check slice (T-052 S6b2a1; F-T-052-1820)
+fffd8936ccfd2e6a25210a22e40f954fec0e00cf chore: the switch slice on top of the split tools slice (T-052 S6b2b)
+af0d20de982cf93dc2b99a358b2e6407258f94c0 chore: the tools slice on top of its first half (T-052 S6b2a2)
+1571cb55ce501a1e9a987216e28dedeaa9b99e8a fix: a stop is seen before each of the loop's questions, and five rules of its words are held by tests (T-052 S6b2b; F-T-052-1800, 1801, 1802)
+b7d0d66ec7c6ad292fa78cd928a2508dcffe0c14 feat: erase check counts every kind of the mode all and says what is late, in one read-only snapshot (T-052 S6b2a)
+139ee6d0c54bca42f54e9628f6338e3b2ef638e8 feat: ERASING=all starts and the README says what each mode erases (T-052 S6b2b)
+35ad0b475df7e30a0d5b1b0cc5bb6930bff80323 feat: erase check counts every kind of work and dry-run says what the mode all would erase (T-052 S6b2a)
+ projects/yaarian/services/backend/README.md        |  46 +-
+ projects/yaarian/services/backend/src/config.ts    |   5 +-
+ projects/yaarian/services/backend/src/index.ts     |   2 +-
+ .../backend/src/safety/erase/all-queues.ts         |  27 +-
+ .../backend/src/safety/erase/app-wiring.test.ts    |  75 ++-
+ .../services/backend/src/safety/erase/call-step.ts |  32 +-
+ .../backend/src/safety/erase/closings.test.ts      |   5 +-
+ .../backend/src/safety/erase/consent-step.test.ts  |   5 +-
+ .../backend/src/safety/erase/consent-step.ts       |   2 +-
+ .../services/backend/src/safety/erase/ended.ts     |  23 +-
+ .../services/backend/src/safety/erase/f6b.test.ts  |  11 +-
+ .../services/backend/src/safety/erase/f6d.test.ts  |  13 +-
+ .../backend/src/safety/erase/last-step.test.ts     |  28 +-
+ .../services/backend/src/safety/erase/last-step.ts |  20 +-
+ .../services/backend/src/safety/erase/line.ts      |   8 +-
+ .../backend/src/safety/erase/loop-all.test.ts      |  66 +++
+ .../services/backend/src/safety/erase/loop.test.ts |  16 +-
+ .../services/backend/src/safety/erase/loop.ts      |  15 +-
+ .../services/backend/src/safety/erase/main.ts      |  83 +---
+ .../backend/src/safety/erase/profile-step.ts       |   2 +-
+ .../backend/src/safety/erase/report.test.ts        | 527 +++++++++++++++++++++
+ .../services/backend/src/safety/erase/report.ts    | 235 +++++++++
+ .../backend/src/safety/erase/request-step.ts       |   7 +-
+ 23 files changed, 1084 insertions(+), 169 deletions(-)
+da51a9da765725670a0f422be8d8eb244e244a6d
+0
+T-052.154.json	PASS	45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3
+T-052.155.json	PASS	45f8d5cd09038dd8a148e9f3f402ddc6dbf783b3
+T-052.168.json	PASS	7f1b906194012d1873944ff05f37270638202ff1
+T-052.170.json	PASS	7f1b906194012d1873944ff05f37270638202ff1
+T-052.206.json	PASS	3674449a0e32747914c418ca357ed958632c32a8
+T-052.207.json	PASS	3674449a0e32747914c418ca357ed958632c32a8

@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-193-review-opus/projects/yaarian/services/backend
+
+mutated last-step.ts
+ ❯ ../../../../data/t052-sw-o/joined.probe.test.ts (2 tests | 1 failed) 4165ms
+   ❯ the mode all beside main's newer tables (2)
+     × neither deletes nor stamps past a file, a day counter or a session, and leaves everybody else alone 737ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t052-sw-o/joined.probe.test.ts > the mode all beside main's newer tables > neither deletes nor stamps past a file, a day counter or a session, and leaves everybody else alone
+AssertionError: expected { profile: true, done: true } to deeply equal { profile: true, done: false }
+
+- Expected
++ Received
+
+  {
+-   "done": false,
++   "done": true,
+    "profile": true,
+  }
+
+ ❯ ../../../../data/t052-sw-o/joined.probe.test.ts:89:41
+     87|     await clean(); // the receipt's hash goes: only files, a counter a…
+     88|     for (let i = 0; i < 3; i++) await turn("all");
+     89|     expect(await marks(gone.accountId)).toEqual({ profile: true, done:…
+       |                                         ^
+     90|     expect(Object.keys(await everything(gone.accountId)).sort())
+     91|       .toEqual(["account_erasures", "accounts", "file_days", "files"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  04:36:56
+   Duration  5.54s (tests 77%, transform 16%, import 7%)
+
