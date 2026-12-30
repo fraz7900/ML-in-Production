@@ -30,6 +30,26 @@ test("finds the value as it is, URL-encoded, in base64 and escaped in JSON, in a
   }
 });
 
+test("finds hex, a Buffer's bytes in JSON, and letters written as \\uXXXX or %XX", () => {
+  const value = "mktextabcdefghijkl";
+  const bytes = Buffer.from(value);
+  const letters = (write: (hex: string) => string): string => [...value]
+    .map((one) => write(one.charCodeAt(0).toString(16))).join("");
+  const forms = {
+    hex: `\\x${bytes.toString("hex")}`,
+    buffer: JSON.stringify({ body: Buffer.from(`{"text":"${value}"}`) }),
+    unicode: letters((hex) => `\\u00${hex}`),
+    unicodeTwice: letters((hex) => `\\\\u00${hex.toUpperCase()}`),
+    oneLetter: JSON.stringify(value).replace("m", "\\u006d"),
+    percent: letters((hex) => `%${hex}`),
+    percentBig: letters((hex) => `%${hex.toUpperCase()}`),
+  };
+  for (const [name, form] of Object.entries(forms)) {
+    assert.deepEqual(findMarks([mark("text", value)], logs("before", `x ${form} y`)),
+      [{ kind: "text", container: "backend", lines: 1 }], name);
+  }
+});
+
 test("finds base64 of a text that holds the value at any offset", () => {
   for (const before of ["", "a", "ab"]) {
     const wrapped = Buffer.from(`${before}${VALUE} and more`).toString("base64");
