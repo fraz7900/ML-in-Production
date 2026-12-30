@@ -196,7 +196,8 @@ LIVEKIT_ROOM_SCOPE=exclusive
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
 5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
 
-`node --env-file=<file> dist/staff/waiting.js`, beside the running server, prints one line: how many urgent reports (minor safety, threats or violence, self-harm) nobody has opened, the age in whole hours of the oldest, and how many are about `STAFF_ACCOUNT`, which the first number leaves out. Exit 0: none waits; 1: some wait; 2: it could not look (one fixed word on stderr). It only reads, takes no argument, and needs no terminal and no `STAFF_NAME`. Trust 0 and 1 only together with the line, because Node itself also ends with 1 when it cannot start the file.
+`timeout -k 2 12 node --env-file=<file> dist/staff/waiting.js`, beside the running server, prints one line: how many urgent reports (minor safety, threats or violence, self-harm) nobody has opened, the age in whole hours of the oldest, and how many are about `STAFF_ACCOUNT`, which the first number leaves out. Exit 0: none waits; 1: some wait; 2: it could not look (one fixed word on stderr, unless stderr takes nothing either); `timeout` ends it with 124 or 137. It only reads, takes no argument, and needs no terminal and no `STAFF_NAME`.
+The caller counts 0 only with the whole line ending in `result=ok` and 1 only with the whole line ending in `result=waiting`; everything else, whatever stands on stdout or stderr, means that it could not look.
 
 ## Build and image
 
