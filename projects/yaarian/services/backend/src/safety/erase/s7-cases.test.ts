@@ -26,7 +26,8 @@ const MESSAGES = "SELECT count(*)::int AS n FROM messages WHERE friendship_id = 
 
 describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () => {
   // §2: "A suspension or ban alone erases nothing": not the chat after 48 h, not the profile after 28 days.
-  it("erases nothing of somebody who is only suspended, for 29 days", () => story(async (w) => {
+  // F-T-052-2181 and -2315: a chat with one suspended person, and a chat with two.
+  it.each(["AE", "ABE"])("erases nothing of somebody who is only suspended, for 29 days: %s", (barred) => story(async (w) => {
     const [A, B, E] = w.everyone as [Person, Person, Person];
     const ab = await w.friends(A, B);
     for (const who of [A, E]) {
@@ -34,8 +35,7 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () 
       expect(await one(w, SHELL, who), `${w.say()} there to be kept`).toMatchObject({ bio: "I like chess",
         interests: ["chess"], languages: ["en"] });
     }
-    // F-T-052-2181: B too, so that both people of the chat are suspended.
-    for (const who of [A, B, E]) expect(await w.suspended(who), w.say()).toBe("done");
+    for (const who of barred === "AE" ? [A, E] : [A, B, E]) expect(await w.suspended(who), w.say()).toBe("done");
     // `used` is not of the profile: §5 raises it for A when A's accepted request is erased at hour 384.
     const profiles = async () => [await one(w, SHELL, A), await one(w, SHELL, E)].map((row) => ({ ...row, used: "not compared" }));
     const saved = await profiles();
