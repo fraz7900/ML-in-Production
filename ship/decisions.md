@@ -8078,3 +8078,7 @@ Note to D-628 (2026-12-30, orchestrator): the Codex recheck is CLEAN. The repair
 Note to D-628 (2026-12-30, orchestrator): the operator session reports the repository as public; the orchestrator read the same on GitHub. GitHub's checks run again. PR #236 (agent/T-056-file-words at 6ed530664a5bef8daef599872d5d82d5bbff108a) is open as the first of the merge order; both Python checks passed, the yaarian check is running.
 
 Note to D-628 (2026-12-30, orchestrator): comments and pull requests are limited to collaborators; read on GitHub by the orchestrator. Batch 1 is open, all seven independent of each other, both newest reviews PASS at each head: #236 (file-words), #235, #232 (S5), #234 (A4), #237 (signin-gone), #238 (names-few), #239 (A5). When all are merged, Codex checks main before batch 2.
+
+Note (2026-12-30, orchestrator): #234 (T-056 A4, a3d7a0135d572a4fcb8d1831d74fc0d62236746d) merged by the standing merge rule as c6956d1f31d2413dda9de5973451addaf5cae344; tree as expected.
+
+**Note to D-628 (2026-12-30): batch 1 is merged.** By the standing merge rule (D-261), each with a merge commit (D-598): #234 (c6956d1f3), #232 (acb9473e6), #235 (3b3dc7e0e), #236 (827c3908b), #237 (cf4c1881c), #238 (1c244b9f3), #239 (84e850078). The orchestrator compared the tree of every merge with the expected one: equal. Codex checks main at 84e850078 now. Batch 2 is open as drafts, #240 to #247, so that GitHub's checks run meanwhile; none is marked ready before the Codex check of main is clean.
