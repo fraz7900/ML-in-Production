@@ -354,12 +354,18 @@ export async function database(pool: Pool) {
       if (asked.failed) throw asked.error;
       return asked.result;
     };
-    const busy = new WeakSet<PoolClient>();   // real connections, from a call until its answer is given back
+    const busy = new WeakMap<PoolClient, number>();   // real connections: the calls whose answer is not given back
     async function alone<T>(db: PoolClient, run: () => Promise<T>): Promise<T> {
-      const first = !busy.has(db);
-      if (!first) await blind("a second query on a connection while the first still runs")();
-      busy.add(db);
-      try { return await run(); } finally { if (first) busy.delete(db); }
+      const others = busy.get(db) ?? 0;
+      busy.set(db, others + 1);
+      try {
+        if (others) await blind("a second query on a connection while the first still runs")();
+        return await run();
+      } finally {
+        const left = busy.get(db)! - 1;
+        if (left) busy.set(db, left);
+        else busy.delete(db);
+      }
     }
     const wrap = (db: PoolClient): PoolClient => Object.create(db, {
       release: { value: (error?: Error) => db.release(error) },

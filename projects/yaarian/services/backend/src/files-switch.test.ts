@@ -42,8 +42,10 @@ describe("T-056 A5: the settings for files", () => {
     expect(read({ FILES: "off", ...LIMITS })).toMatchObject({ FILES_MAX_TOTAL_MB: 5000, FILES_MAX_EVIDENCE_MB: 1000 });
   });
 
-  it.each(["development", "test", "staging", "production"])("never starts `on` in %s", (DEPLOY_ENV) => {
-    const on = { ...DEPLOYED, DEPLOY_ENV, FILES: "on" };
+  // F-T-052-2210: the refusals are the same while the erasing job does everything.
+  it.each(["development", "test", "staging", "production"].flatMap((env) => [[env, "off"], [env, "all"]]))(
+    "never starts `on` in %s with ERASING=%s", (DEPLOY_ENV, ERASING) => {
+    const on = { ...DEPLOYED, DEPLOY_ENV, ERASING, FILES: "on" };
     expect(word({ ...on, FILES: "off" })).toBe("starts");
     expect(word(on)).toBe("files_limit_setting_required");
     for (const name of LIMIT_NAMES) expect(word({ ...on, [name]: "1" }), name).toBe("files_limit_setting_required");
@@ -111,8 +113,12 @@ describe("T-056 A5: the start of the real program", () => {
       }, (_error, stdout, stderr) => ended({ status: child.exitCode, stdout, stderr }));
     });
     try {
-      expect(await start({ FILES: "on" })).toEqual({ status: 1, stdout: "", stderr: "files_limit_setting_required\n" });
-      expect(await start({ FILES: "on", ...LIMITS })).toEqual({ status: 1, stdout: "", stderr: "files_not_built\n" });
+      for (const ERASING of ["off", "all"]) {
+        expect(await start({ ERASING, FILES: "on" }), ERASING)
+          .toEqual({ status: 1, stdout: "", stderr: "files_limit_setting_required\n" });
+        expect(await start({ ERASING, FILES: "on", ...LIMITS }), ERASING)
+          .toEqual({ status: 1, stdout: "", stderr: "files_not_built\n" });
+      }
       expect(connections).toBe(0);
       // The same start with files off does reach for the database, so a connection would have been counted.
       expect(await start({})).toEqual({ status: 1, stdout: "", stderr: "startup_failed\n" });
@@ -120,7 +126,7 @@ describe("T-056 A5: the start of the real program", () => {
     } finally {
       server.close();
     }
-  }, 90_000);
+  }, 150_000);
 });
 
 describe.skipIf(skipDbTests)("T-056 A5: the files pool (requires compose)", () => {

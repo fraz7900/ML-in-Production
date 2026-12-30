@@ -372,7 +372,7 @@ export async function world(seed: number) {
       const from = await writes.mark();
       await what();
       await quiet();
-      const allowed = (w: Write) => table === "reports" ? w.t === table && w.op === "INSERT" : w.t === table || removal(w);
+      const allowed = (w: Write) => (w.t === table && w.op === "INSERT") || (table === "blocks" && removal(w));
       expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
     };
     if (reported) {

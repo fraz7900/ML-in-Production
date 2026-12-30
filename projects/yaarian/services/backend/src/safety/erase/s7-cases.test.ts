@@ -1,12 +1,14 @@
 // T-052 S7: fixed stories for states that the seeded run of s7-model.test.ts does not reach (round 1 of review). The
 // model watches every commit of each, as there; what is asserted here is the sentence of the design that the story is for.
 import { randomUUID } from "node:crypto";
+import { EventEmitter } from "node:events";
+import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
 import type { Person } from "../../test-call-ends.js";
 import { skipDbTests } from "../../test-db.js";
 import { written } from "./test-s7-journal.js";
-import { H } from "./test-s7-model.js";
+import { database, H } from "./test-s7-model.js";
 import { world } from "./test-s7-world.js";
 
 type World = Awaited<ReturnType<typeof world>>;
@@ -32,7 +34,8 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () 
       expect(await one(w, SHELL, who), `${w.say()} there to be kept`).toMatchObject({ bio: "I like chess",
         interests: ["chess"], languages: ["en"] });
     }
-    for (const who of [A, E]) expect(await w.suspended(who), w.say()).toBe("done");
+    // F-T-052-2181: B too, so that both people of the chat are suspended.
+    for (const who of [A, B, E]) expect(await w.suspended(who), w.say()).toBe("done");
     // `used` is not of the profile: §5 raises it for A when A's accepted request is erased at hour 384.
     const profiles = async () => [await one(w, SHELL, A), await one(w, SHELL, E)].map((row) => ({ ...row, used: "not compared" }));
     const saved = await profiles();
@@ -176,4 +179,38 @@ describe.skipIf(skipDbTests)("T-052 S7: fixed stories beside the model run", () 
     const left = await w.round();
     expect([left.get("calls")!.has(id), left.get("friendships")!.has(ab)], w.say()).toEqual([false, false]);
   }), 60_000);
+
+  // F-T-052-2225: the watcher's busy mark, held by calls of its own on a stand-in connection that the test ends at will.
+  it.each(["first ends while the second waits", "second ends first"])(
+    "keeps a connection busy until its last call ends: %s", (order) => story(async (w) => {
+      const queries: (() => void)[] = [], alarms: (() => void)[] = [];
+      const real = { connection: new EventEmitter(), getTransactionStatus: () => "T", release: () => {},
+        query: () => new Promise((done) => queries.push(() => done({}))) };
+      const job = (await database(w.eyes)).watched({ connect: async () => real } as unknown as Pool,
+        () => new Promise<void>((done) => alarms.push(done)));
+      const client = await job.connect();
+      const call = () => client.query("x");
+      const sent = () => new Promise((resolve) => setImmediate(resolve));
+      const one = call(), two = call();
+      expect(alarms).toHaveLength(1);
+      if (order === "second ends first") {
+        alarms[0]!();
+        await sent();
+        queries[1]!();
+        await two;
+      } else {
+        queries[0]!();
+        await one;
+      }
+      const three = call();
+      expect(alarms, "a third overlapping call").toHaveLength(2);
+      alarms.forEach((heard) => heard());
+      await sent();
+      queries.forEach((answer) => answer());
+      await Promise.all([one, two, three]);
+      const lone = call();
+      expect(alarms, "a later lone call").toHaveLength(2);
+      queries.at(-1)!();
+      await lone;
+    }), 60_000);
 });
