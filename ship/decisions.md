@@ -8186,3 +8186,6 @@ Head 9d08c19e40483855f82749f3a980d93753381d9f, base dc5dab5b1289547c130408b34ffd
 
 ### Note 09:03, 2026-12-30: next small job started (T-051 H9a, D-630)
 The check "an urgent report waits unopened" (question 26 = a of the user: alarm without name or content), only the command the later alarm job will ask; no alarm job, no network. Branch agent/T-051-urgent-check, Sonnet on claude3. Reports about the staff member themselves are only counted apart, because the staff command never shows them and the alarm would never stop.
+
+### Note 09:13, 2026-12-30: server set, round 1, Codex: FAIL (T-051 H3a)
+Head 9d08c19e4. MAJOR: F-T-051-846 (a value of a wrong type stands in the error line of Postgres itself, which terse does not shorten; no way from our own server to it was shown), 847 (Ctrl-C during the last clean-up leaves containers), 848 (without the program script on the machine the try-out leaves containers and its settings file), 849 (the documented try-out fails in a fresh copy, since the shared package is not built), 850 (values already in the terminal win over the settings file and can split it). MINOR: 851 to 855. The fix pass starts when the Opus review is in, with one brief for both. The reviewer keeps one test volume, yaarian-set-rev-a_postgres_data; its removal is asked from the user together with the other reviewer's.

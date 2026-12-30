@@ -1,0 +1,133 @@
+{
+  "slices": [
+    {
+      "slice": "server-set",
+      "head": "9d08c19e40483855f82749f3a980d93753381d9f",
+      "base": "dc5dab5b1289547c130408b34ffd060fa14b3c1a",
+      "verdict": "FAIL",
+      "summary": "Five new MAJOR and five MINOR findings. Typecheck, lint and stock try-out passed. Main Compose passed staff, erase checks in all modes, restart and abrupt Postgres loss. Changed password and absent database prevented readiness. No container or network of mine left. Retain yaarian-set-rev-a_postgres_data for operator removal. Supplied image reported dc5dab5b1. No rebuild, download, full suite, real power cut, real user data, nonempty erasure or remote network test. Script lines 165–167 and 175–180 duplicate child bookkeeping from 45–55 and can share one runner. No change to protected files.",
+      "findings": [
+        {
+          "id": "F-T-051-846",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/docker-compose.yml",
+          "line": 28,
+          "title": "Postgres prints bound values in primary error messages",
+          "evidence": "[ordinary mistake] The server README line 33 promises no logged values. On the main file, a yaarian_server INSERT with psql extended-protocol bind to an integer column produced ERROR invalid input syntax for type integer \"wrong_type_marker\" in postgres-1 logs. Terse drops DETAIL, not the primary error. No product request path to this synthetic error was demonstrated. Suppress or filter value-bearing errors before storage and test a typed bind alongside the constraint case.",
+          "test": "ship/reports/review-artifacts/T-051/F-T-051-846.sh",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-847",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-set.ts",
+          "line": 364,
+          "title": "Ctrl-C during final down kills the only cleanup",
+          "evidence": "[ordinary mistake] The try-out acceptance requires removal on Ctrl-C. SIGINT 150 ms after the successful backend stop line killed Compose during final down. Postgres, Redis and the network remained in yaarian-set-try-012bbfc5. cleanUp reuses the interrupted promise and removes the settings file. Exclude cleanup children from cancellation and verify teardown before discarding settings.",
+          "test": "ship/reports/review-artifacts/T-051/F-T-051-847-848.py",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-848",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-set.ts",
+          "line": 162,
+          "title": "Missing terminal utility bypasses failure cleanup",
+          "evidence": "[ordinary mistake] The try-out must remove its project and password file on failure. With Docker available but no util-linux script on PATH, spawn emitted an unhandled ENOENT. All three containers, network and server.env remained in the a9aa4bf6 run. Both spawn sites need error handlers that settle the operation and reach finally. Check prerequisites before creating secrets.",
+          "test": "ship/reports/review-artifacts/T-051/F-T-051-847-848.py",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-849",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/package.json",
+          "line": 18,
+          "title": "The documented try-out fails in a fresh checkout",
+          "evidence": "[ordinary mistake] The README line 25 command exited 2 before image inspection in a tracked-source copy with local dependencies and no packages/shared/dist. tsc compiles all scripts, including e2e-client.ts which fails TS2307 for @yaarian/shared. Compiling shared first restored the compiler pass. Build shared automatically or typecheck only the self-contained try-out and document Node and npm prerequisites.",
+          "test": "ship/reports/review-artifacts/T-051/F-T-051-849.sh",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-850",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 10,
+          "title": "The documented shell can silently split the server settings",
+          "evidence": "[ordinary mistake] The set requires the settings file to supply both passwords and the README tells operators to use the same file twice. Compose interpolation gives the shell precedence. With the exports from projects/yaarian/README.md line 10, Postgres published on 15432 while DATABASE_URL kept 5432. A filled file produced the same split and shell values also overrode the image and initial administrator password. This can initialize the persistent volume with unintended credentials or direct the backend to a different service. Clear conflicting exports including COMPOSE_PROJECT_NAME in the documented invocation or reject mismatches.",
+          "test": "ship/reports/review-artifacts/T-051/F-T-051-850.py",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-851",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-set.ts",
+          "line": 326,
+          "title": "A liveness-only health check passes the readiness proof",
+          "evidence": "[ordinary mistake] Changing only the probe path within the health command to /healthz left the healthy and Redis checks green in both mutation runs. The endpoint is polled independently of Docker. Assert the configured probe or check Docker becomes unhealthy while Redis is down and healthy after recovery.",
+          "test": "ship/reports/review-artifacts/T-051/h3a-astra-round1.md",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-852",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-set.ts",
+          "line": 282,
+          "title": "Log limit checks accept values above the documented caps",
+          "evidence": "[ordinary mistake] Seven 20 MB files on every service printed 20mx7 and passed despite README line 43. Compare effective size and count against the stated bounds.",
+          "test": "ship/reports/review-artifacts/T-051/h3a-astra-round1.md",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-853",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-server-set.ts",
+          "line": 17,
+          "title": "Transaction sampling is absent from the log checks",
+          "evidence": "[ordinary mistake] Replacing the redundant default log_connections=off with log_transaction_sample_rate=1 still printed all 10 as wanted and zero leaked lines. The backend README identifies this setting as a statement logging path. Assert zero sampling and include a successful marked transaction.",
+          "test": "ship/reports/review-artifacts/T-051/h3a-astra-round1.md",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-854",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 25,
+          "title": "No recovery instructions for a killed try-out",
+          "evidence": "[ordinary mistake] SIGKILL after healthy left three containers, network and mode 600 server.env. The initial project line helps identify containers but the directory is independently randomized. Document recovery by exact project label and print the associated scratch path without values.",
+          "test": "ship/reports/review-artifacts/T-051/h3a-astra-round1.md",
+          "decision": null
+        },
+        {
+          "id": "F-T-051-855",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/server.env.example",
+          "line": 16,
+          "title": "Compose expands dollar signs inside handwritten secrets",
+          "evidence": "[ordinary mistake] A synthetic unquoted LIVEKIT_API_SECRET ending in $MY_TEST_SECRET was truncated and the suffix name was printed in Compose warnings. The letters and digits guidance names passwords only. Recommend random hex for all secrets and chmod before filling the copy.",
+          "test": "ship/reports/review-artifacts/T-051/h3a-astra-round1.md",
+          "decision": null
+        }
+      ]
+    }
+  ]
+}
