@@ -8315,3 +8315,8 @@ The builder ran a test once from the wrong folder, and npx fetched tsx 4.23.16 w
 
 ### Note, 2026-12-30 16:04: version command, second reviews started (T-051 H6)
 Fix pass 1 is at eb9217af8 (the orchestrator read it in full and had two faults in its messages repaired first). Round 2, a delta review by two fresh reviewers (Opus and Astra), runs. Tried by the builder with real Docker on this computer only: deploy, back, a failing deploy that goes back by itself, two cut or late migrations. The alarm job's last two reviews (D-634) still run.
+
+### Note, 2026-12-30 16:08: Astra's review of the version command was stopped by a filter (T-051 H6, round 2)
+- Agent 7a7bccd9, head eb9217af8, stopped at about 16:07 by OpenAI's automatic filter. As in D-240, D-291 and D-584 this counts as NOT RUN: no PASS, no FAIL, no fix pass used.
+- What follows from D-240: ONE fresh run with an accurate, plainly worded brief. If it is stopped again there are no more runs and the question goes to the human. This is not a waiver: H6 still needs an Astra PASS at its head.
+- Just before it was stopped it named a suspicion, which the orchestrator found right by reading: a repeated back that settles its version first and then asks readiness a second time can turn round when the second answer is no. It goes into the next repair, whatever the reviews say.
