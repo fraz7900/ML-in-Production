@@ -8183,3 +8183,6 @@ Codex agent 1ef8ead2 at bbf8e1e2e6c8d57d475ebf5d136f1e0555557e2b (the product co
 
 ### Note 09:01, 2026-12-30: server set, round 1 of the reviews (T-051 H3a)
 Head 9d08c19e40483855f82749f3a980d93753381d9f, base dc5dab5b1289547c130408b34ffd060fa14b3c1a, 582 added lines, 389 of them the try-out script. The builder's planted faults were all caught. Reviewers: Opus a85dcdfc (ids 831 to 845) and Astra c385952f (846 to 860). GitHub's checks on main 085d363a5 are green.
+
+### Note 09:03, 2026-12-30: next small job started (T-051 H9a, D-630)
+The check "an urgent report waits unopened" (question 26 = a of the user: alarm without name or content), only the command the later alarm job will ask; no alarm job, no network. Branch agent/T-051-urgent-check, Sonnet on claude3. Reports about the staff member themselves are only counted apart, because the staff command never shows them and the alarm would never stop.
