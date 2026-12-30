@@ -4,7 +4,7 @@
 # never a line of a log, an address or a setting. Exit 0: all is well and all three were called.
 # All work stands in functions: the end of this file runs `main` in a fresh shell, and there is no other way to it.
 exec 2>/dev/null
-set -uo pipefail
+set +e -uo pipefail # +e: the caller's SHELLOPTS may hold errexit
 
 bad_settings() { echo "settings not ok"; exit 1; }
 no_lock() { echo "lock not ok"; exit 1; }
@@ -121,7 +121,7 @@ main() { # the settings file
   # The settings, from a file that only its owner can read, line by line and never run. None is exported. It is opened
   # once, so that what is asked about is what is read, and held: a second look ends before it reads a line.
   [ -f "$1" ] && [ -r "$1" ] && exec 8<"$1" && [ -f /proc/self/fd/8 ] &&
-    [[ $(stat -L -c %a /proc/self/fd/8) == *00 ]] || bad_settings
+    [[ $(stat -L -c '%s %a' /proc/self/fd/8) =~ ^[0-9]{1,4}\ [0-7]*00$ ]] || bad_settings
   flock -n 8 || no_lock
   well_url="" urgent_url="" erasing_url="" project=yaarian-server port=3000
   min_memory_mb=256 # an estimate: half the server's own limit
@@ -165,11 +165,12 @@ main() { # the settings file
 keep=("PATH=$PATH" "HOME=${HOME-}")
 for name in ${!DOCKER_@}; do keep+=("$name=${!name}"); done
 job="" term=""
-trap 'term=1; kill -TERM "$job"' TERM
+trap 'term=1; [ -z "$job" ] || kill -TERM "$job"' TERM
 env -i "${keep[@]}" timeout -k 1 42 bash -c \
   "$(declare -f bad_settings no_lock say status_of call ready containers disk memory log urgent erasing well_part server_part main)
 main \"\$1\"" look.sh "$1" &
 job=$!
+[ -z "$term" ] || kill -TERM "$job"
 wait "$job"
 status=$?
 if [ -n "$term" ]; then wait "$job"; status=$?; fi # the TERM ended the first wait early
