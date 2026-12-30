@@ -8295,3 +8295,11 @@ Opus PASS at 48d94e47b (T-051.110), all nine findings of round 2 closed, one new
 - Open: MAJOR 1191 (a test stand-in lost its one-letter answer, so a fault with false alarms would not be seen), MAJOR 1120 (two different settings files for one set, one of them made huge: two looks run one after the other), MAJOR 1200 = MINOR 1190 (a stop signal in the first thousandth of a second is lost), MAJOR 1201 (a shell setting inherited from the caller skips the last clean-up; Opus saw it and called it no finding), MINOR 1192 = 1203 and 1202 (two test cases).
 - Question: may the alarm job get one more very small repair, only these points, about 5 lines of the script and three test cases, followed by two fresh short reviews as the rules ask?
 - Options: a) yes (recommended); b) leave it as it is, then the merge needs the user's own yes because the newest records are FAIL; c) put the alarm job aside until the server is rented.
+
+## D-634 (ANSWERED), 2026-12-30 15:30 EST: question 97 = a, one more very small repair of the alarm job (T-051 H9b)
+- Who answered: the operator session, under the standing instruction of the user (D-593: "a; next time go with your recomendation decisions for all questions and give me the report of your answers after each batch of 10 questions."). Not a new word of the user.
+- Answer, verbatim: "Question 97: a (my recommendation under the standing instruction, as for 91 and 93). Only the points you listed, then two fresh reviews; merge only with both PASS; a further FAIL goes to the user as a numbered question, with no second extra repair."
+- What it changes: brief data/alarm-job-fix3.md with 1191, 1200 = 1190, 1201, 1120, 1202 and 1203 = 1192, for the same builder. Batch of ten: answers so far 93 (D-623), 94 (D-630), 97 (this entry).
+
+### Note 15:31, 2026-12-30: log proof, the one-line repair is done, the one fresh Astra run has started (T-051 H4a)
+Head 4cf975efe, 6 lines added and 2 removed since 48d94e47b (F-T-051-1170), read by the orchestrator. A fresh Opus checks these lines. The one fresh Astra run that D-240 allows after the filter stop runs with a plainly worded, truthful brief on codex-personal. If it is stopped again: no more runs, question to the human.
