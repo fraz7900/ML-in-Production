@@ -189,6 +189,7 @@ describe.skipIf(skipDbTests)("eraseConsentStep (T-052 S4)", { timeout: 60_000 },
       }],
     ];
     for (const [name, status, ending] of cases) {
+      await lineNow(); // the case before may have left the line ahead, where no request can be accepted (S3)
       const made = await pair();
       await fill(made.id, made.keys);
       await ending(made);

@@ -246,9 +246,13 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
 
   it("never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31)", async () => {
     const before = await schemaBeforeFile();
-    // The block route and its precheck did not change with this file: they run the old server's own statements.
-    const server = buildApp({ config: { ...db.config, DATABASE_URL: before.url }, pool: before.pool,
-      redisPrefix: `${db.redisPrefix}:during` });
+    // Keep the block precheck on the pre-029 schema. The later request ending code needs only the cutoff from 042.
+    const cutoffSchema = `${before.schema}_cutoff`;
+    await before.pool.query(`CREATE SCHEMA ${cutoffSchema};
+      CREATE TABLE ${cutoffSchema}.erase_line AS SELECT 1 AS id, now() - interval '48 hours' AS line`);
+    const url = new URL(before.url);
+    url.searchParams.set("options", `-c search_path=${before.schema},${cutoffSchema}`);
+    const server = buildApp({ config: { ...db.config, DATABASE_URL: url.href }, redisPrefix: `${db.redisPrefix}:during` });
     let reached = false;
     let go!: () => void;
     const gate = new Promise<void>((resolve) => { go = resolve; });
@@ -288,6 +292,7 @@ describe.skipIf(skipDbTests)("T-048 S1+S2: one year, and the install id only as 
       await renewal.query("ROLLBACK");
       renewal.release();
       await server.close();
+      await before.pool.query(`DROP TABLE ${cutoffSchema}.erase_line; DROP SCHEMA ${cutoffSchema}`);
       await before.drop();
     }
   }, 30_000);

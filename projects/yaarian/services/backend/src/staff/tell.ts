@@ -6,6 +6,7 @@ import type { Pool, PoolClient } from "pg";
 
 import { change, type Delivery } from "../delivery.js";
 import { requestUpdated, type RequestRow } from "../friends.js";
+import { requestKnownSql } from "../safety/erase/ended.js";
 import { tellEnd } from "../talk/end.js";
 import type { TalkRow } from "../talk/view.js";
 
@@ -33,17 +34,17 @@ export async function sayEnded(db: PoolClient, ended: { friend: string[]; talk: 
 }
 
 // `barred` is a side whose account may not be told: it is no longer active. A request still open is not read.
-const read = (table: string, from: string, to: string) => `
+const read = (table: string, from: string, to: string, condition = "") => `
   SELECT r.*, CASE WHEN a.status <> 'active' THEN r.${from} WHEN b.status <> 'active' THEN r.${to} END AS barred
   FROM ${table} r JOIN accounts a ON a.id = r.${from} JOIN accounts b ON b.id = r.${to}
-  WHERE r.id = ANY($1) AND r.status <> 'pending' ORDER BY r.id`;
-const FRIEND_SQL = read("friend_requests", "sender", "recipient");
+  WHERE r.id = ANY($1) AND r.status <> 'pending' ${condition} ORDER BY r.id`;
+const FRIEND_SQL = read("friend_requests", "sender", "recipient", `AND ${requestKnownSql("r")}`);
 const TALK_SQL = read("talk_requests", "requester", "recipient");
 
 const tell = (pool: Pool, delivery: Delivery, kind: string, ids: string[]) => change(pool, async (db, deliver) => {
   if (kind === "friend") {
     const { rows } = await db.query<RequestRow & { barred: string | null }>(FRIEND_SQL, [ids]);
-    for (const row of rows) requestUpdated(deliver, delivery, row, row.barred ?? undefined);
+    for (const row of rows) requestUpdated(deliver, delivery, { ...row, known: true }, row.barred ?? undefined);
   } else {
     const { rows } = await db.query<TalkRow & { barred: string | null }>(TALK_SQL, [ids]);
     for (const row of rows) tellEnd(deliver, delivery, row, row.barred ?? undefined);

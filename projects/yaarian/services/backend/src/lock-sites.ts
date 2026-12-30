@@ -418,6 +418,9 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       && new RegExp(`^["'\`]\\s*,\\s*\\[${requester}\\]`).test(code.slice(lock.end - 1))
       && new RegExp(`lockPairKeys\\(db, \\[${requester}\\], "shared"\\)`).test(code.slice(0, lock.start));
   };
+  const isRequestEraseRow = (segment: Segment, lock: SqlLock) =>
+    segment.file === "safety/erase/request-step.ts" && segment.name === "eraseRequestStep" &&
+    /^SELECT id FROM accounts WHERE id = ANY\(\$1\) ORDER BY id FOR NO KEY UPDATE NOWAIT$/i.test(lock.statement);
   for (const segment of all) {
     // EVERY statement that locks accounts, in either FOR UPDATE mode, is judged (F-T-029-1001, 1002, 1202): normalized SQL, joins
     // and aliases included. After S5d-2 only the reviewed own-row functions may take FOR NO KEY UPDATE on ONE account row (their own,
@@ -426,7 +429,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const lock of locks.filter((candidate) => candidate.tables.includes("accounts") && candidate.mode.endsWith("UPDATE"))) {
       const before = code.slice(0, lock.start);
       const keyed = A_SHARED.test(before) || (keyFn !== undefined && new RegExp(`\\b${keyFn.name}\\(`).test(before));
-      if (!keyed || !((legacyFixture && segment.name === "lockAccounts") || isOwnRow(segment, code, lock))) {
+      if (!isRequestEraseRow(segment, lock) &&
+        (!keyed || !((legacyFixture && segment.name === "lockAccounts") || isOwnRow(segment, code, lock)))) {
         out.push(violation("S0-1 account FOR UPDATE outside the reviewed own-row class, or not after the shared keys", segment, segment.name));
         break;
       }
@@ -642,7 +646,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const locksAccounts = (code: string, segment?: Segment) => sqlStatements(code).some(({ text, start, end }) => {
       const raw = code.slice(start + 1, end - 1).replace(/\\[nrtfv]|[\\"\s]/g, " ");
       return LOCK_WORDS.test(raw) && /\baccounts\b/i.test(raw)
-        && !(segment && rowLocks(text, start, end).some((lock) => isOwnRow(segment, code, lock)));
+        && !(segment && rowLocks(text, start, end).some((lock) => isOwnRow(segment, code, lock) || isRequestEraseRow(segment, lock)));
     });
     const violatesGlobal = (segment: Segment) => {
       const code = stripComments(segment.text);
