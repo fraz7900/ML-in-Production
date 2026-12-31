@@ -343,6 +343,16 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       assert.ok(code === 1 && !/refused/.test(out), `${step}: ${out}`);
     }
   });
+  it("status promises nothing that it could not check: Postgres or /readyz not asked", async () => {
+    const clean = (await world(B).run("status")).calls;
+    for (const step of ["inspect", "readyz"]) { // that one call alone; the first `inspect` is that of Postgres
+      const at = world({ ...B, more: { fault: { n: clean.indexOf(step) + 1, how: "fail" } } });
+      const { code, out } = await at.run("status");
+      assert.equal(code, 1, `${step}: ${out}`);
+      assert.match(out, /^b: not known$/m, step);
+      assert.doesNotMatch(out, /(deploy|back)$/m, step);
+    }
+  });
   it("the stop gets 90 s, `up` makes the server alone and pulls nothing, the caller's variables stay out", async () => {
     const at = world(B);
     await at.run("deploy a", { CALLERS_OWN: "1" });

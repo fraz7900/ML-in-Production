@@ -52,7 +52,7 @@ dk() {
 compose() { dk compose -p "$project" --env-file "$file" -f "$dir/docker-compose.yml" "$@"; }
 
 id_of() { dk image ls -q --no-trunc "$1"; }
-tag() { dk tag "$1" "$project:$2" >/dev/null || fail "tag_not_set: $2"; }
+tag() { dk tag "$1" "$project:$2" >/dev/null || fail "tag_not_set: $2; see \`status\`"; }
 mark() { tag "$1" "started-${1:7:12}"; }
 read_marks() {
   local out one image
@@ -311,11 +311,11 @@ change() { # command $1, tag $2
 # Changes nothing, and says what `deploy` and `back` would do, with their functions. What could not be asked is
 # `not known`, and then it ends with 1.
 status() {
-  local unknown=0 refused="" said=0 asked=yes shown ready one image tags known=" "
+  local unknown=0 refused="" said=0 asked=yes blind=no shown ready one image tags known=" "
   [[ $busy == no ]] || refused=another_is_running
   preconditions || said=$?
   ((said != 1)) || refused=${refused:-${why%%:*}}
-  ((said != 2)) || unknown=1
+  ((said != 2)) || unknown=1 blind=yes
   if look; then
     ((${#containers[@]} < 2)) || say "more than one server container: a start was cut off; run the command again"
     if [[ $c_state == @(running|restarting) ]]; then
@@ -326,6 +326,8 @@ status() {
         said=0
         answers >/dev/null || said=$?
         case $said in 0) ready=yes ;; 3) ready=no ;; *) ready="not known" unknown=1 ;; esac
+        # `deploy` stops at this silence too, where the server is healthy.
+        [[ $ready != "not known" || $c_health != healthy ]] || blind=yes
         if [[ $c_health == healthy ]]; then said=yes; else said=no; fi
         say "server: $shown, since $c_since, restarts $c_restarts, healthy $said, ready $ready"
       fi
@@ -350,6 +352,8 @@ status() {
     say "deploy and back are refused now: $refused"
     return "$unknown"
   fi
+  # What `deploy` would stop at is no ground for a promise.
+  [[ $blind == no ]] || asked=no
   tags=$(dk image ls --no-trunc --format '{{.Tag}} {{.ID}}' yaarian-backend) || { say "images: not known"; return 1; }
   if [[ $asked == yes ]] && ask_database; then gather; else asked=no unknown=1; fi
   while read -r one image; do
