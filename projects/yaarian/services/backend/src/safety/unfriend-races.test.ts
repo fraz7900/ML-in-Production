@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
 import type { Person } from "../test-call-ends.js";
-import { unfriendWorld, type UnfriendWorld } from "./test-unfriend.js";
+import { logged, unfriendWorld, type UnfriendWorld } from "./test-unfriend.js";
 
 describe.skipIf(skipDbTests)("T-027 removing a friend beside others (requires compose)", { timeout: 60_000 }, () => {
   let w: UnfriendWorld;
@@ -44,7 +44,8 @@ describe.skipIf(skipDbTests)("T-027 removing a friend beside others (requires co
     }
   }
   const ends = (who: Person, from: number) => w.events.mock.calls.slice(from)
-    .filter(([accounts, body]) => accounts.includes(who.accountId) && /^call\./.test(body.type)).map(([, body]) => body.type);
+    .filter(([accounts, body]) => accounts.includes(who.accountId) && /^call\./.test(body.type))
+    .map(([, body]) => `${body.type} ${(body as { callId?: string }).callId}`);
 
   type Pair = { x: Person; y: Person; id: string; callId: string };
   const withCall = async (): Promise<Pair> => {
@@ -64,10 +65,14 @@ describe.skipIf(skipDbTests)("T-027 removing a friend beside others (requires co
   ] as const)("U4 beside %s: one change, one end for each, no error", async (_name, status, beside) => {
     const pair = await withCall();
     const from = w.events.mock.calls.length;
-    expect(await paused(() => w.remove(pair.x, pair.id), pair.id, () => beside(pair))).toEqual([204, status]);
+    // Counted as they are written: a clean-up that is done takes its row away again.
+    const recorded = await logged(w.suite.pool, "INSERT ON room_cleanup FOR EACH ROW", "NEW.call_id", async () => {
+      expect(await paused(() => w.remove(pair.x, pair.id), pair.id, () => beside(pair))).toEqual([204, status]);
+    });
+    expect(recorded).toEqual([pair.callId]);
     expect(await w.stored(pair.id)).toEqual({ removed: true, consents: 0 });
     expect(await w.callState(pair.callId)).toBe("ended");
-    for (const one of [pair.x, pair.y]) await expect.poll(() => ends(one, from)).toEqual(["call.ended"]);
+    for (const one of [pair.x, pair.y]) await expect.poll(() => ends(one, from)).toEqual([`call.ended ${pair.callId}`]);
   });
 
   it("U4 beside a new call: the call is refused", async () => {
