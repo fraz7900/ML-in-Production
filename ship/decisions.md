@@ -8504,3 +8504,6 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 
 ### Log entry, 2026-12-30 20:28: the clearer signals are built (T-051 H16)
 - Builder 1ee68515: head 1e833397bdf5fb1149bb4662c476087f9d88aeb6 on agent/T-051-clear-words, six files, 55 added and 16 removed lines. The orchestrator read every line and accepted it. Draft pull request opened. Review brief data/clear-words-review-brief.md; the two fresh reviewers start when the front door's reviewers have ended (same seats and folders, and fewer runs in the two test slots).
+
+### Log entry, 2026-12-30 20:30: first reviewer of the clearer signals launched (T-051 H16, #281)
+- The seat monitor named codex-personal idle (76 % of its 5 hours, new window at 21:04). Fresh Astra launched there at 1e833397bdf5fb1149bb4662c476087f9d88aeb6, folder t-042-195-review-astra, new ids F-T-051-1405 to 1412. The fresh Opus follows when the front door's Opus reviewer has ended (ids 1397 to 1404).
