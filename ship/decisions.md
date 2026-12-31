@@ -8629,3 +8629,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - The one repair pass: builder 1ee68515, brief data/runbook-fix-brief.md, all findings, words only (the guide and the backend README). Then a fresh delta round 2. A further FAIL goes to the user as a numbered question.
 - Evidence: ship/reports/review-artifacts/T-051/h14-opus1/ and h14-astra1/.
 - Next finding id F-T-051-1484.
+
+### Log entry, 2026-12-30 23:01: guard, and the guide's repair (T-051 H14)
+- dcg refused one command of builder 1ee68515 (code 025516, rule heredoc.posix:inline-launcher-unverified): it started its own test set in memory through a shell with "-c" and a shell function. Nothing ran, the code is not used, it stopped and asked. Answer as for code 439576 (2026-12-29): the program started directly, every path written out, so that the guard sees the whole command; if that is refused too, the try stays undone.
+- The repaired text (head 1892153e3f365e619b731a5ea3e2d4e5806cc8b3) covers all points; the tries and three small corrections of wording follow.
