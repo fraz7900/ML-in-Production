@@ -1,0 +1,37 @@
+{
+  "slices": [
+    {
+      "slice": "clear-words",
+      "head": "1e833397bdf5fb1149bb4662c476087f9d88aeb6",
+      "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+      "verdict": "PASS",
+      "summary": "Both signals do what the brief asks. Real server program (index.ts through tsx) in 18 starts: any holder that blocks 127.0.0.1 (127.0.0.1, 0.0.0.0, :: for both families; API port, webhook port, both; a second server beside a running one) gives exactly port_in_use, empty stdout, exit 1; a holder on IPv6 only does not disturb the start; a privileged port and two equal ports still say startup_failed; a start straight after a kill is good. Real erase check answers given to the real erasing function of look.sh: the head's alarm agrees with the loop's own turn in every state of the line tried (71h59 and 24h01 old ok; 72h01, 34 days, 23h59 old and 3 days ahead not ok; the base said ok in those four), a brand-new database is ok before and after the first turn and in all three modes. Six faults planted in copies of look.sh and four single faults in the start were each caught by the expected row, except the case of F-T-051-1397. look.test.ts 16 of 16; app.test.ts, report.test.ts and settings-list.test.ts 53 of 53; scripts typecheck and eslint clean; backend typecheck red only in others' old scratch services/backend/src/data/dressfix3-o/old/. No existing row got weaker. The changed README sentences are true.",
+      "findings": [
+        {
+          "id": "F-T-051-1397",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/app.test.ts",
+          "line": 215,
+          "title": "The PORT row can pass without testing the API port when something else holds 3001",
+          "evidence": "[ordinary mistake] The row for PORT switches the webhook on but does not set LIVEKIT_WEBHOOK_PORT, so the server first opens the fixed default 3001. With a fault planted that loses the code of the API port's own error, the row is red while 3001 is free, and green while another program holds 3001: the word then comes from the webhook port. A developer's running backend is such a program. The test also takes 3001 for a moment, although its other ports are free ones asked of the system. Repair: give the PORT row a free webhook port of its own (or 0), or leave the webhook off in that row.",
+          "test": "data/h16-review/start-faults.mjs with the argument 3001",
+          "decision": ""
+        },
+        {
+          "id": "F-T-051-1398",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/index.ts",
+          "line": 60,
+          "title": "The comment says a failed start prints its one word and nothing else; without Redis it also prints two lines on stdout",
+          "evidence": "[ordinary mistake] Start with no Redis (and the API port held): stderr is redis_unreachable, exit 1, but stdout holds {\"error\":\"internal\"} twice. The code that writes them (redis.on(\"error\") in app.ts) is not touched by this change. The README promises only the one line on stderr, which is true. A person still sees the right word.",
+          "test": "data/h16-review/ports.mts, case 'API held and no Redis'",
+          "decision": ""
+        }
+      ]
+    }
+  ]
+}

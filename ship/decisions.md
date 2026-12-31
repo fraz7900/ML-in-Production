@@ -8538,3 +8538,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - #282 merged by the standing merge rule (the operator session's message) at be63e2a3c927ea708807e5bdfbedfb2bd695e1f0; main is e5edc854b0bd4542192155bc422583b19969728e, and its tree equals the reviewed head. (The entry above says 20:56; the clock said 20:54.)
 - New slice H17, brief data/deploy-back-rest-brief.md, builder d595b3b8 (claude3): F-T-051-1282, 1373, 1374, 1375, 1385, 1386, all MINOR. Reason to do them now: 1374 and 1386 have to be settled before a real machine is used, and the table should see the four planted faults. Full review by a fresh Opus and a fresh Astra as for any slice.
 - The front door (#280) now conflicts with main in infra/server/README.md. Nothing is changed there before the user's answer to question 103.
+
+### Log entry, 2026-12-30 21:04: the clearer signals, Opus says PASS (T-051 H16, #281)
+- Opus 7e4baa82 (claude4) at 1e833397bdf5fb1149bb4662c476087f9d88aeb6: PASS. Open, both MINOR, to the backlog: F-T-051-1397 (app.test.ts line 215: the PORT row can pass without testing the API port while another program holds 3001), F-T-051-1398 (pre-existing: index.ts line 60, the comment says a failed start prints nothing else; without Redis two lines also stand on stdout).
+- The fresh Astra (12c1f45a, codex-personal) is still at work. Evidence: ship/reports/review-artifacts/T-051/h16-opus1/.
+- Clean-up list for the user: test database yaarian_t051h16o_test.
