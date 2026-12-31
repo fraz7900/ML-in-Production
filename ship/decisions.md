@@ -8595,3 +8595,10 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 ### Log entry, 2026-12-30 22:06: the version command's small points are merged (T-051 H17)
 - #283 merged by the standing merge rule (the operator session's message) at b7643a0be538f31ad369d3d9921f4b575051907f; main is f0f18f8ad6b78cb63d2600a8df03396743235b21.
 - Open now: question 103 (D-641, the user's own answer) for the front door #280; the guide (H14) waits for it.
+
+## D-641 ANSWERED (22:21, 2026-12-30): question 103 = a
+- The user's words, relayed by the operator session: "103 should be a". Asked as: a) repair these two lines and nothing else, then a fresh Opus and a fresh Codex look at the changed lines and run the script once; merge only with both PASS; a further FAIL comes back to the user. b) merge as it is. c) leave #280 open.
+- What it changes: builder 260c913a repairs the two lines of projects/yaarian/scripts/try-front-door.ts (F-T-051-1357 = 1366, and 1365). Brief data/front-door-two-lines-brief.md. The join with main goes with it, because #280 conflicts with main in infra/server/README.md: both sections stay word for word.
+- The orchestrator tried the proposed line first with a small local server (data/h3b-check/cuts.mjs): an answer ended by GOAWAY 2 or by a reset connection is bad again, as before the last repair. Seen as well: a connection that is simply closed in mid answer counts as answered, in every version of the script since the first. That is older than the last repair and outside the two lines; it goes to the backlog as F-T-051-1445 (MINOR, pre-existing). Its rst rows prove nothing (Node's server ends the answer before it resets the stream).
+- dcg refused one command of the orchestrator (code 111964, rule heredoc.posix:inline-launcher-unverified: this scratch script written with a heredoc). Written with the Write tool instead (D-583: own untracked scratch file). No allow-once.
+- Next question 104, next decision D-642, next finding id F-T-051-1446.
