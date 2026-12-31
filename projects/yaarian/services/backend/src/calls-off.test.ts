@@ -38,7 +38,7 @@ vi.mock("fastify", async (original) => {
 // Every route of the server. A new one is added here, after a look at whether it can lead to a room, a token or a ring.
 const WEBHOOK = "/internal/livekit";
 const ROUTES = [
-  "DELETE /v1/account", "DELETE /v1/session", "GET /health", "GET /healthz", "GET /readyz", "GET /v1/account/status",
+  "DELETE /v1/account", "DELETE /v1/friendships/:id", "DELETE /v1/session", "GET /health", "GET /healthz", "GET /readyz", "GET /v1/account/status",
   "GET /v1/calls/:callId", "GET /v1/catalog", "GET /v1/discovery", "GET /v1/events", "GET /v1/friend-requests",
   "GET /v1/friendships", "GET /v1/friendships/:id/call-consent", "GET /v1/friendships/:id/messages",
   "GET /v1/me/call-settings", "GET /v1/me/practice", "GET /v1/me/profile", "GET /v1/profiles/:accountId",
@@ -392,6 +392,7 @@ describe.skipIf(skipDbTests)("T-051 J2a friend calls switched off (requires comp
       { callId: ringing.id, action: "decline" });
     expect((await joined(off, running.id, running.callee)).status).toBe(204);
     accepted.add(`POST ${WEBHOOK}`);
+    await ask("DELETE /v1/friendships/:id", me, `/v1/friendships/${friendshipId}`);
     await ask("POST /v1/blocks", me, "/v1/blocks", { accountId: friend.accountId });
     await ask("DELETE /v1/session", leaver, "/v1/session");
     await ask("DELETE /v1/account", deleter, "/v1/account");

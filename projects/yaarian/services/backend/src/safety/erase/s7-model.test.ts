@@ -18,7 +18,7 @@ const RANDOM_STEPS = 30;
 
 // Every route of the running app that is not a read, by who it writes for.
 const TRIED = ["/v1/blocks", "/v1/calls", "/v1/calls/:callId/actions", "/v1/calls/:callId/token", "/v1/friend-requests",
-  "/v1/friend-requests/:id/actions", "/v1/friendships/:id/call-consent", "/v1/friendships/:id/messages", "/v1/reports",
+  "/v1/friend-requests/:id/actions", "/v1/friendships/:id", "/v1/friendships/:id/call-consent", "/v1/friendships/:id/messages", "/v1/reports",
   "/v1/talk-requests", "/v1/talk-requests/:id/actions", "/v2/friendships/:id/call-consent",
   "/v2/friendships/:id/call-consent/confirm", "/v3/friendships/:id/call-consent",
   "/v3/friendships/:id/call-consent/confirm"];
@@ -227,7 +227,9 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       // Once more when the bare row of a pair is gone too; then every write route was truly sent, before and after.
       await w.probe(G, HH, gh);
       const due = ["before", "after"].flatMap((phase) => TRIED.map((route) =>
-        `${phase} ${route.endsWith("call-consent") ? "PUT" : "POST"} ${route.replace(":callId", ":id")}`));
+        `${phase} ${route === "/v1/friendships/:id" ? "DELETE" : route.endsWith("call-consent") ? "PUT" : "POST"} ${
+          route.replace(":callId", ":id")}`));
+      due.push("unmarked: block first", "unmarked: removal first");
       expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
     } catch (error) {
       if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;

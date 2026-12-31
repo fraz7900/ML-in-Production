@@ -43,6 +43,7 @@ import { startSmallClean } from "./auth/small-clean.js";
 import { createEraseLoop } from "./safety/erase/loop.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
+import { registerUnfriend } from "./safety/unfriend.js";
 import type { Services } from "./services.js";
 import { sweepTalkRequests } from "./talk/end.js";
 import { deleteOldTalkRequests } from "./talk/retention.js";
@@ -286,6 +287,7 @@ export function buildApp(options: Options = {}) {
     media: options.media ?? liveKitMedia(config),
     warnRoomCleanup: logging.warnRoomCleanup,
     warnBlockRoomClose: () => logging.warnNotice("block_room_close_failed"),
+    warnUnfriendRoomClose: () => logging.warnNotice("unfriend_room_close_failed"),
     warnTalkSweep: () => logging.warnNotice("talk_sweep_failed"),
     warnJoinRefused: logging.warnJoinRefused,
     warnAttendanceUnwritten: logging.warnAttendanceUnwritten,
@@ -338,6 +340,7 @@ export function buildApp(options: Options = {}) {
   registerConsent(app, services);
   if (config.CONSENT_V3_ENABLED) registerConsentV3(app, services);
   registerSafety(app, services);
+  registerUnfriend(app, services);
   registerTalk(app, services);
   registerTalkReads(app, services);
   const fileKinds = options.fileKinds ?? KINDS;

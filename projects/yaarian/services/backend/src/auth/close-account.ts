@@ -151,7 +151,7 @@ async function endCallOf({ db, deliver, services }: ClosingTransaction, accountI
 const limit = (name: "lock_timeout" | "statement_timeout") =>
   `set_config('${name}', LEAST(NULLIF((SELECT setting::int FROM pg_settings WHERE name = '${name}'), 0), $1::int)::text, true)`;
 
-async function withinCallWait<T>(db: PoolClient, statement: () => Promise<T>): Promise<T> {
+export async function withinCallWait<T>(db: PoolClient, statement: () => Promise<T>): Promise<T> {
   const before = (await one<{ lock: string; statement: string }>(db,
     "SELECT current_setting('lock_timeout') AS lock, current_setting('statement_timeout') AS statement"))!;
   await db.query(`SELECT ${limit("lock_timeout")}, ${limit("statement_timeout")}`, [CALL_WAIT_MS]);

@@ -62,14 +62,14 @@ function named(body: string, names: Map<string, string>, discovery: boolean, bla
 /** L with five other people, who all do the same thing to L in this world; C does nothing and stays. */
 async function story(how: "blocks" | "deletes") {
   const w = await world(1);
-  const [L, D, E, F, G, H, C] = w.everyone as [Person, Person, Person, Person, Person, Person, Person];
+  const [L, D, E, F, G, H, C, K] = w.everyone as [Person, Person, Person, Person, Person, Person, Person, Person];
   const names = new Map<string, string>();
-  for (const [letter, who] of Object.entries({ L, D, E, F, G, H, C })) {
+  for (const [letter, who] of Object.entries({ L, D, E, F, G, H, C, K })) {
     const [row] = (await w.eyes.query("SELECT handle FROM accounts WHERE id = $1", [who.accountId])).rows;
     names.set(who.accountId, letter).set(row.handle, `@${letter}`);
   }
   // Saved profiles, or nobody is in the list of people and every profile is "not found" in both worlds.
-  for (const who of [L, D, E, F, G, H, C]) {
+  for (const who of [L, D, E, F, G, H, C, K]) {
     await w.send("PUT", "/v1/me/profile", who, { interests: ["chess"], languages: ["en"], ...(who === C && { bio: BIO }) });
   }
   const d = await w.friends(L, D);
@@ -83,13 +83,14 @@ async function story(how: "blocks" | "deletes") {
   const fromE = (await w.request(E, L))!.id;
   const toF = (await w.request(L, F))!.id;
   await w.request(L, H);
+  const k = await w.friends(L, K);
   const messages = (await w.eyes.query("SELECT id, sender FROM messages WHERE friendship_id = $1 ORDER BY sent_at, id", [d]))
     .rows as { id: string; sender: string }[];
   messages.forEach(({ id }, i) => names.set(id, `msg${i}`));
   (await w.eyes.query("SELECT id FROM messages WHERE friendship_id <> $1 ORDER BY sent_at, id", [d])).rows
     .forEach(({ id }, i) => names.set(id, `other-msg${i}`));
   for (const [id, label] of [[d, "f(L,D)"], [g, "f(L,G)"], [c, "f(L,C)"], [hungUp, "call1"], [rang, "call2"],
-    [withC, "callC"]]) names.set(id!, label!);
+    [withC, "callC"], [k, "f(L,K)"]]) names.set(id!, label!);
   for (const r of (await w.eyes.query("SELECT id, sender, recipient FROM friend_requests")).rows) {
     names.set(r.id, `r(${names.get(r.sender)}>${names.get(r.recipient)})`);
   }
@@ -120,7 +121,7 @@ async function story(how: "blocks" | "deletes") {
     return [...told.splice(0), ...fresh, `rings ${more}`].sort((a, b) => order(a).localeCompare(order(b)))
       .map((line) => named(line, names, false)).sort();
   }
-  for (const other of [D, E, F, G, H]) await (how === "blocks" ? w.block(other, L) : w.remove(other));
+  for (const other of [D, E, F, G, H, K]) await (how === "blocks" ? w.block(other, L) : w.remove(other));
   await w.round();
 
   const asked = new Set<string>(["GET /v1/events"]);
@@ -159,9 +160,9 @@ async function story(how: "blocks" | "deletes") {
         "/v1/me/call-settings", "/v1/account/status", "/v1/catalog"]) await ask(`GET ${url}`, url);
       await ask("GET /v1/discovery", "/v1/discovery?languages=en&interests=chess");
       await ask("GET /v1/talk-requests/:id", `/v1/talk-requests/treq_${"a".repeat(22)}`);
-      for (const who of [D, E, F, G, H, C]) await ask("GET /v1/profiles/:accountId", `/v1/profiles/${who.accountId}`);
+      for (const who of [D, E, F, G, H, C, K]) await ask("GET /v1/profiles/:accountId", `/v1/profiles/${who.accountId}`);
       const held: { at: number; url: string }[] = [];
-      for (const f of [d, g, c]) {
+      for (const f of [d, g, c, k]) {
         await ask("GET /v1/friendships/:id/messages", `/v1/friendships/${f}/messages`);
         for (const version of ["v1", "v2"]) {
           await ask(`GET /${version}/friendships/:id/call-consent`, `/${version}/friendships/${f}/call-consent`);
@@ -179,6 +180,8 @@ async function story(how: "blocks" | "deletes") {
     async function writes() {
       for (const more of [{ context: "chat", messageId: theirs }, { context: "call", callId: hungUp },
         { context: "profile" }]) lines.push(await theirReport(day, more));
+      // K does as D, and L removes K on the first day. D's friendship stays untouched until the last day.
+      if (day === DAYS[0]) await ask("DELETE /v1/friendships/:id", `/v1/friendships/${k}`);
       await ask("POST /v1/friendships/:id/messages", `/v1/friendships/${d}/messages`, { friendshipId: d, text: "late" });
       for (const version of ["v1", "v2"]) {
         await ask(`PUT /${version}/friendships/:id/call-consent`, `/${version}/friendships/${d}/call-consent`,
@@ -210,6 +213,7 @@ async function story(how: "blocks" | "deletes") {
       await ask("POST /v1/talk-requests/:id/actions", `/v1/talk-requests/treq_${"a".repeat(22)}/actions`,
         { requestId: `treq_${"a".repeat(22)}`, action: "cancel" });
       // A block hides what lies behind it: G early, so that its effect is seen on every later day, the rest at the end.
+      if (day === DAYS.at(-1)) await ask("DELETE /v1/friendships/:id", `/v1/friendships/${d}`);
       for (const who of day === DAYS.at(-1) ? [D, E, F, G, H] : [G]) {
         await ask("POST /v1/blocks", "/v1/blocks", { accountId: who.accountId });
       }
