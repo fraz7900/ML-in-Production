@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ "$1" = logs ]; then
+  if mkdir '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/h3b-review2/copies/second-log-exit-1/shim/asked-2714029' 2>&-; then n=1; else n=2; fi
+  /usr/bin/docker "$@"
+  [ $n = 2 ] && exit 1
+  exit 0
+fi
+exec /usr/bin/docker "$@"

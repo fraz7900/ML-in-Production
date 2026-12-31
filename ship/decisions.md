@@ -8465,3 +8465,19 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Version command: builder d595b3b8 answered the brief; five corrections accepted, go given.
 - Running guide at 7ffa41601d125e4ae5fe2047e7b6b67e9ff9b307 (249 lines): the orchestrator read all of the third step, accepted. The version command does not know about ERASING=all; the guide warns. Review after #280 and H6 are in main.
 - Open: the first deploy of a good version on an empty database failed once on this busy computer (startup_failed twice). Builder 1ee68515 looks for the cause; nothing is changed for it yet.
+
+### Log entry, 2026-12-30 19:46: guard (D-583)
+- A command of builder 1ee68515 that would have made a new scratch file in its own work folder by redirect was refused (dcg code 536383, rule core.filesystem:redirect-truncate-root-home; code not used). It stopped and asked; the file is made with the Write tool under D-583.
+
+(Correction: the two log entries above marked 19:42 and 19:46 were written at 19:38 and 19:39.)
+
+## D-640 (PENDING, 19:43, 2026-12-30): question 102: what now with the front door of the server set (T-051 H3b, #280)?
+- Asked by: the orchestrator. Round 2 was the last regular round. What is open now goes to one numbered question (docs/review-protocol.md section 4, the cap, which names "one narrowly scoped extra pass" as a possible answer).
+- Facts: at 61ede16aaebfd54c7909e9c1c617d9d6b509157d both fresh reviews say FAIL: Opus 88083410 (claude4) and Astra 9c6e2283 (codex-work). All nine other points of round 1 are closed. The door itself held: limits, refusals, passing on, no caller address of its own in any row. Open:
+  1. F-T-051-1255 / F-T-051-1325, the same point, found by both (Astra: BLOCKER, Opus: MAJOR): the server name that a caller asks for can still reach the door's log, if it has a line break in it or is about 5,000 letters long. No phone sends such a name; the row holds only what that caller typed, and no user's data. But our rule and the README say that this name is not logged.
+  2. F-T-051-1340 (MAJOR, in the try-out script): the HTTP/2 size check says "ok" also when the large request reached nothing. The door's limit itself was measured and works.
+  3. Four small ones: F-T-051-1326, 1341 (two checks of the try-out that could be fooled), 1327 (an empty 502 instead of 413 also comes just over the size limit, and can turn a check red by chance), 1328 (one comment is not exact).
+- a) (recommended) One narrow extra repair of exactly these points, about 40 lines: one changed line in the door's settings (tried by the Opus reviewer: no name in the log, certificate failures still readable), the rest in the try-out script and two sentences. Then one last look by a fresh Opus and a fresh Astra at the changed lines only. If one of them says FAIL again: to the user, no further pass.
+- b) Merge as it is, with the log gap written down as a known limit and closed later. This relaxes a privacy rule for a while, so only the user can choose it.
+- c) Write no row about TLS at all. The gap is closed for certain, but then nobody can read why a certificate could not be fetched, which is the most likely trouble on the first day of a real machine.
+- Nothing is relaxed by a. No package, no cost, no deployment in any of them.

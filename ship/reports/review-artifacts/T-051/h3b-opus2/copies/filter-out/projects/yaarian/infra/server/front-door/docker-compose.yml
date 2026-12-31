@@ -1,0 +1,35 @@
+# The front door (T-051 H3b): a set of its own, so that starting, stopping or replacing it never touches the server,
+# and it never has the server's settings. Its settings file holds no secret. See ../README.md, "The front door".
+name: yaarian-door
+
+services:
+  door:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    pull_policy: ${DOOR_PULL_POLICY:-missing}
+    # The server listens on 127.0.0.1 only, so the door shares the machine's network.
+    network_mode: host
+    environment:
+      DOOR_DOMAIN: ${DOOR_DOMAIN:?set it in the settings file}
+      DOOR_SERVER_PORT: ${DOOR_SERVER_PORT:-3000}
+      DOOR_BIND: ${DOOR_BIND:-0.0.0.0}
+      DOOR_HTTP_PORT: ${DOOR_HTTP_PORT:-80}
+      DOOR_HTTPS_PORT: ${DOOR_HTTPS_PORT:-443}
+      DOOR_TLS: ${DOOR_TLS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates and the account key for them: asking for new ones at every start runs into a limit.
+      - door_data:/data
+    # Root with this one right only: with no new privileges another user cannot take ports 80 and 443 (tried: "permission denied").
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    stop_grace_period: 20s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  door_data:

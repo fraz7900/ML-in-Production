@@ -1,0 +1,118 @@
+# The server set for one machine (T-051 H3a): Postgres, Redis and the backend. No front door. See README.md here.
+# Run it with the `server` command of README.md: that keeps your shell's variables and project name out.
+name: yaarian-server
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16.16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
+    environment:
+      POSTGRES_PASSWORD: ${YAARIAN_DB_ADMIN_PASSWORD:?set it in the settings file}
+      YAARIAN_DB_PASSWORD: ${YAARIAN_DB_PASSWORD:?set it in the settings file}
+    # Asked at every start, before the data directory is made: an unfilled or a shared password starts nothing.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        case "$$POSTGRES_PASSWORD$$YAARIAN_DB_PASSWORD" in *"<"*) echo settings_placeholder_left >&2; exit 1 ;; esac
+        [ "$$POSTGRES_PASSWORD" != "$$YAARIAN_DB_PASSWORD" ] || { echo settings_passwords_equal >&2; exit 1; }
+        exec docker-entrypoint.sh "$$@"
+      - --
+    # Quiet logs. In log_min_messages `log` stands above `error`: a failed statement is not written at all, so no value,
+    # statement or refused row of a person's data can come with it. Start, stop and refused logins (FATAL, PANIC) still are.
+    command:
+      - postgres
+      - -c
+      - log_min_messages=log
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_parameter_max_length_on_error=0
+      - -c
+      - log_statement=none
+      - -c
+      - log_min_duration_statement=-1
+      - -c
+      - log_min_duration_sample=-1
+      - -c
+      - log_duration=off
+      - -c
+      - log_connections=off
+      - -c
+      - log_disconnections=off
+    ports:
+      - "127.0.0.1:${YAARIAN_PG_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-role.sql:/docker-entrypoint-initdb.d/init-role.sql:ro
+    # Healthy means usable: the server's role reaches its database, which the init script makes last. Over TCP: the
+    # server that runs that script listens on its socket only. It says that role and database are there, not that the
+    # server's password is right.
+    healthcheck:
+      test: ["CMD", "psql", "-X", "-q", "-o", "/dev/null", "-h", "127.0.0.1", "-U", "yaarian_server", "-d", "yaarian", "-c", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logs
+
+  redis:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    # Only 60-second counters: no snapshot, no append file, and /data is memory.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+    ports:
+      - "127.0.0.1:${YAARIAN_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logs
+
+  backend:
+    image: ${YAARIAN_BACKEND_IMAGE:?set YAARIAN_BACKEND_IMAGE to the image name and tag}
+    # Built on this machine, never fetched: a mistyped name is an error, not a search in a public registry.
+    pull_policy: never
+    # The server listens on 127.0.0.1 only, so it shares the machine's network.
+    network_mode: host
+    env_file: ${YAARIAN_SERVER_ENV:?set YAARIAN_SERVER_ENV to the settings file}
+    # These win over the settings file. The two addresses are made here, so that password and ports are said once.
+    environment:
+      DATABASE_URL: postgresql://yaarian_server:${YAARIAN_DB_PASSWORD:?set it in the settings file}@127.0.0.1:${YAARIAN_PG_PORT:-5432}/yaarian
+      REDIS_URL: redis://127.0.0.1:${YAARIAN_REDIS_PORT:-6379}
+      # Postgres gets the passwords from the file; the server gets neither under these names.
+      YAARIAN_DB_ADMIN_PASSWORD: ""
+      YAARIAN_DB_PASSWORD: ""
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    stop_grace_period: 60s
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/readyz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 6
+    logging: *logs
+
+volumes:
+  postgres_data:
