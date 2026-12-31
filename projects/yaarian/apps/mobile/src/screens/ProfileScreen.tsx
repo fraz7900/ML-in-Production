@@ -1,4 +1,4 @@
-import type { AccountId, FriendRequest, Friendship, ProfileCard } from "@yaarian/shared";
+import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 
@@ -77,6 +77,7 @@ const SENT_REQUEST_TEXT = "You've sent a request. You'll be friends when they ac
 const ASKED_YOU_TEXT = "They've already asked you. Answer under Requests.";
 const CONFLICT_NEUTRAL_TEXT = "You're already connected, or a request is open. Look under Requests and Chats.";
 const FRIENDSHIP_NOTICE = Symbol("friendship notice");
+type Requests = Awaited<ReturnType<ApiClient["listFriendRequests"]>>["items"];
 
 export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack, onBlocked = onBack, now = elapsed, friends }: ProfileScreenProps) {
   const look = useText();
@@ -112,7 +113,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   /** The newest accepted request, and the number of the newest read of the friends when it was first seen: only a later one can deny it. */
   const acceptedSeen = useRef<{ id: string; at: number } | null>(null);
   /** The requests of the last good read, to work the screen out again from after a removal. */
-  const lastRead = useRef<{ items: readonly FriendRequest[]; readSeq: number } | null>(null);
+  const lastRead = useRef<{ items: Requests; readSeq: number } | null>(null);
   /** The number of the newest read of the requests that held an accepted one, or 0. */
   const [acceptedRead, setAcceptedRead] = useState(0);
   const accepted = acceptedRead > 0;
@@ -169,7 +170,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     setNotice(CONFLICT_NEUTRAL_TEXT);
   };
   /** The one way from a list of requests to what this screen shows; `again` is the kept list after a removal. */
-  const show = (read: readonly FriendRequest[], readSeq: number, forConflict = false, again = false) => {
+  const show = (read: Requests, readSeq: number, forConflict = false, again = false) => {
     // A request no newer than a friendship I removed was closed when that friendship began.
     const removed = [...removalsOf(askedKey).values()].filter((removal) => removal.done && removal.friend === profile.accountId);
     const items = read.filter((r) => !removed.some((removal) => Date.parse(r.createdAt) <= Date.parse(removal.since)));
