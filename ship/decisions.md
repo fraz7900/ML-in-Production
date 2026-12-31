@@ -8560,3 +8560,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 
 ### Log entry, 2026-12-30 21:21: the clearer signals are merged (T-051 H16)
 - #281 merged by the standing merge rule (the operator session's message) at 1e833397bdf5fb1149bb4662c476087f9d88aeb6; main is f4cda0fa4924197f660251e71e9b051789b994f8. The guide's sentence that the alarm does not see erase_waits_for_clock has to change with the guide's slice (H14).
+
+### Log entry, 2026-12-30 21:33: the version command's small points, Astra says FAIL (T-051 H17, #283)
+- Astra d3df7335 (codex-personal) at 4b0a024d635af76e6a41503f131f6d924c97bf80: all six old points closed; new F-T-051-1421 (MAJOR, regression, README): step 3 of "An image that must not count" removes every stopped server container, also one that is the only record of another image that ran; the command then starts a version that the rule forbids. Shown with real containers. The orchestrator read the case: right, and missed by the orchestrator when reading the steps. MINOR: 1422 (status does not always end with 1), 1423 (pre-existing: the test's judge passes an unreadable image), 1424 (pre-existing: one more place without the typed tag), 1425 (new: check names and ids before a tag is removed).
+- The one repair pass follows when the fresh Opus (a883e088) has ended, with everything both found. #283 stays a draft.
+- dcg refused one command of the orchestrator (code 256906, rule core.filesystem:credential-file-write: a loop with cp $R/$d/* into the evidence folder). Not tried another way: the three small fixture folders (right, wrong, damaged) are not saved, the result, evidence and scripts are, copied by name. Evidence: ship/reports/review-artifacts/T-051/h17-astra1/.

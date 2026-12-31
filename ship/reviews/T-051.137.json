@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "4b0a024d635af76e6a41503f131f6d924c97bf80",
+  "base": "e5edc854b0bd4542192155bc422583b19969728e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d3df7335-3f9e-431a-854d-4f7d004311c4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T02:33:27.328467+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1282",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/yaarian.sh",
+      "line": 214,
+      "title": "Typed alias on unreadable target",
+      "evidence": "[ordinary mistake] Both permit calls pass the typed name. The load failure retains it for the target, replacing it only for a different counting image. Status passes each row tag and fallback has no typed tag. deploy/back again and the status row report again. Other targets report u. A mutation always keeping the target name fails the existing counting-image row.",
+      "test": "data/h17-review/faults.py case 5 and checks.ts",
+      "decision": "Original alias case corrected."
+    },
+    {
+      "id": "F-T-051-1373",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 44,
+      "title": "Refusals hiding migration files",
+      "evidence": "[ordinary mistake] The manual steps now require rebuilding without a manual start for a missing commit, retrying after a conflict and comparing the file lists when no or unknown hides mixed. This matches verdict order.",
+      "test": "README lines 42–47 vs yaarian.sh verdict",
+      "decision": "Original omissions corrected."
+    },
+    {
+      "id": "F-T-051-1374",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 39,
+      "title": "Wrong image remains counted after removing mark",
+      "evidence": "[missing context] The procedure removes the backend container and both matching tag types before deploy, covering all inputs to gather. Real Docker refused 048_review.sql with the wrong image live and stopped. After removing the container and both matching tags, deploy succeeded, status returned 0 healthy and ready, repeat deploy reported running already. Both backend tags, 47 migration rows and review_right survived.",
+      "test": "data/h17-review/real.py",
+      "decision": "Original loop removed."
+    },
+    {
+      "id": "F-T-051-1375",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 507,
+      "title": "Four missing fault rows",
+      "evidence": "[ordinary mistake] All four conditions of h6-opus4/rows.mjs appear, including exit code and output assertions. Each row passed on head and failed individually with its corresponding original mutation.",
+      "test": "data/h17-review/faults.py cases 1–4",
+      "decision": "Rows restored."
+    },
+    {
+      "id": "F-T-051-1385",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 45,
+      "title": "Cut after marking before live",
+      "evidence": "[ordinary mistake] The fake appends mark assignments before the cut and includes them in judge alongside both former histories. The new cut case injects up of m. Omitting marked turned the new row red.",
+      "test": "data/h17-review/faults.py case 6",
+      "decision": "Original judge gap corrected."
+    },
+    {
+      "id": "F-T-051-1386",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 37,
+      "title": "Damaged serving image has no way forward",
+      "evidence": "[missing context] The damaged image now has a separate procedure, with downtime warning and replacement selection ahead of stop. It no longer loops through the general manual instructions.",
+      "test": "README lines 33–41 and damaged row",
+      "decision": "Original dead end corrected."
+    },
+    {
+      "id": "F-T-051-1421",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 39,
+      "title": "Removing every backend container can forget an unrelated migration",
+      "evidence": "[ordinary mistake] H17 point 5 excludes only the wrong image. With u damaged and marked, n only in a used stopped container and 048 applied, deploy y first says image_not_read: u. Removing u alone reveals migration_changed between n and y. Step 3 also removes n’s only record. The same deploy now exits 0 ready: y and the unchanged judge records forbidden sha256:y. This loses another image’s evidence, beyond the documented exception. Base instructions for damage held only by a mark removed only that mark. Real Docker reproduced the H6 A3/B violation. With 47 matching filenames, retaining the separate used container refused changed 048. Removing it as written started the conflicting image healthy while only review_right existed.",
+      "test": "data/h17-review/other.py with real.py, right/, wrong/, damaged/ and evidence.md. Simulated independently in checks.ts via faults.py.",
+      "decision": "Inspect backend containers by immutable image ID. Leave unrelated containers for deploy to check and mark. Restrict manual removal to matching stopped containers. Add the control and failure as a regression test."
+    },
+    {
+      "id": "F-T-051-1422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 41,
+      "title": "Status need not exit 1 for a damaged image",
+      "evidence": "[ordinary mistake] A damaged counting image without a revision initially produces image_not_read when checking another target. After removal and a successful replacement, status checks its own commit before its files. It reports image_without_commit and exits 0.",
+      "test": "data/h17-review/checks.ts, status after removing damaged image with no revision",
+      "decision": "Qualify the status example for an otherwise valid tag and successful preconditions."
+    },
+    {
+      "id": "F-T-051-1423",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 45,
+      "title": "Judge accepts simulated starts with unreadable migration files",
+      "evidence": "[ordinary mistake] The real command in the fake environment refuses u as image_not_read. A direct simulated up of u leaves bad empty. The judge compares the stored migrations without checking unreadable. The base had the same gap. Conflicts against retained images are caught in both recovery scenarios.",
+      "test": "data/h17-review/checks.ts, judge after both removals",
+      "decision": "Check unreadable on the target and each retained counting image before comparing files."
+    },
+    {
+      "id": "F-T-051-1424",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/yaarian.sh",
+      "line": 209,
+      "title": "Failed image inspection still omits the requested alias",
+      "evidence": "[ordinary mistake] A separate early return predates the changed load failure. On failure of the first image-inspect, deploy again prints image_not_read: u (the fake short ID) even though the target tag is known. It correctly refuses before changes.",
+      "test": "data/h17-review/checks.ts, inspect failure",
+      "decision": "Include the typed tag alongside the short ID for a failed target inspection. Retain the ID alone when no tag is known."
+    },
+    {
+      "id": "F-T-051-1425",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 38,
+      "title": "Protect the retained tag and replacement from an operator typo",
+      "evidence": "[ordinary mistake] The backup tag instruction supplies no fresh-name or ID verification step. An existing replacement name can be reassigned to the wrong image. A valid but different ID can leave the excluded image without a backend tag when the last project tag is removed. No destructive typo was attempted.",
+      "test": "README lines 37–40, static operator walkthrough in evidence.md",
+      "decision": "Require an unused name and verify both backend names against the recorded IDs before removing any tag and before deploying."
+    }
+  ]
+}
