@@ -1,5 +1,5 @@
 import type { AccountId, ChatMessage, Friendship } from "@yaarian/shared";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
@@ -19,7 +19,7 @@ import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, openerLine, validDraft } from "../viewmodel/chat";
 import {
-  KEEP_FRIEND_LABEL, REMOVE_FRIEND_LABEL, removeFailureText, removeRefused, removeText, removeTitle, type RemovalStep,
+  KEEP_FRIEND_LABEL, REMOVE_FRIEND_LABEL, removalsOf, removeFriend, removeText, removeTitle, subscribeRemovals,
 } from "../viewmodel/unfriend";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
@@ -42,11 +42,11 @@ export interface ChatScreenProps {
   unlisted?: boolean;
   /** This chat is over: the friend is not there any more, and no report of it is left to write. */
   onGone?: () => void;
-  /** "Remove friend": told of the request and what became of it, also after this screen is gone. */
-  onRemoval?: (friendship: Friendship, step: RemovalStep) => void;
+  /** Whose memory holds the removals: the sign-in's. */
+  removals?: object;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, onRemoval = () => undefined }: ChatScreenProps) {
+export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, removals = api }: ChatScreenProps) {
   const closed = useRef(false);
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
@@ -59,19 +59,26 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   const [reporting, setReporting] = useState<Pick<ChatMessage, "id" | "text"> | null>(null);
   const { set, reload } = history;
 
-  // Gone for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
-  const [wasGone, setWasGone] = useState(false);
-  /** While my own removal is on its way, its answer says how this chat ends, not a read that saw it first. */
-  const [removing, setRemoving] = useState(false);
-  const gone = !removing && (wasGone || unlisted || history.errorCode === "not_found");
-  if (gone) closed.current = true;
+  const removal = useSyncExternalStore(
+    (heard) => subscribeRemovals(removals, heard),
+    () => removalsOf(removals).get(friendship.id),
+  );
+  const removing = removal?.running === true;
+  // Over for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
+  const [wasOver, setWasOver] = useState(false);
+  const over = wasOver || unlisted || history.errorCode === "not_found";
+  if (over) closed.current = true;
+  useEffect(() => {
+    if (over) setWasOver(true);
+  }, [over]);
+  /** While my own removal is on its way, its answer says how this chat ends: only the words wait. */
+  const gone = over && !removing;
   /** Only the report form is left: it was open when the person went, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
-  useResync(resyncs, () => (gone ? undefined : reload({ silent: true })));
+  useResync(resyncs, () => (over ? undefined : reload({ silent: true })));
   useEffect(() => {
     if (!gone) return;
-    setWasGone(true);
     set([]);
     setDraft("");
     setNotice(null);
@@ -116,31 +123,12 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   useEffect(() => {
     if (isCovered) setAsking(false);
   }, [isCovered]);
-  const sendingRemoval = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  const remove = async () => {
-    if (sendingRemoval.current) return;
-    sendingRemoval.current = true;
+  const remove = () => {
     setAsking(false);
-    setRemoving(true);
+    // Asked now: a tap can already be on its way when a call takes over.
+    if (covered()) return;
     setNotice(null);
-    onRemoval(friendship, "sent");
-    try {
-      await api.unfriend(friendship.id, () => onRemoval(friendship, "removed"));
-      onRemoval(friendship, "removed");
-    } catch (failure) {
-      onRemoval(friendship, removeRefused(failure) ? "refused" : "unknown");
-      if (mounted.current) setNotice(removeFailureText(friendship.friendHandle, failure));
-    } finally {
-      sendingRemoval.current = false;
-      if (mounted.current) setRemoving(false);
-    }
+    removeFriend(removals, api, friendship);
   };
   const questionUp = asking && !gone;
 
@@ -223,6 +211,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
               </>
             )}
             {reportingMessage ? null : panel}
+            {gone || !removal?.failure ? null : <SaidError text={removal.failure} />}
             {gone || reportingMessage || blockAsked ? null : (
               <Row>
                 <Button label={REMOVE_FRIEND_LABEL} kind="link" disabled={removing} onPress={() => setAsking(true)} />
@@ -238,7 +227,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
           keepLabel={KEEP_FRIEND_LABEL}
           onKeep={() => setAsking(false)}
           goLabel={REMOVE_FRIEND_LABEL}
-          onGo={() => void remove()}
+          onGo={remove}
         />
       ) : null}
       {reportingMessage ? (

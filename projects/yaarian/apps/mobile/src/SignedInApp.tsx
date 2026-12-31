@@ -1,4 +1,4 @@
-import type { AccountId, Friendship, FriendshipId, ProfileCard } from "@yaarian/shared";
+import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -40,8 +40,10 @@ import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
-import { cancelSendingAsked, clearAskedRequests, forgetAsked, forgetFriend } from "./viewmodel/askedRequests";
-import { removedText, type RemovalStep } from "./viewmodel/unfriend";
+import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
+import {
+  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, subscribeRemovals, type RemovalOutcome,
+} from "./viewmodel/unfriend";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -145,7 +147,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   };
   useEffect(() => {
     scope?.owned("askedRequests", () => {
-      const clear = () => { clearAskedRequests(scope); clearAskedRequests(api); };
+      const clear = () => { clearAskedRequests(scope); clearAskedRequests(api); clearRemovals(scope); };
       return { hold: () => cancelSendingAsked(scope), close: clear, finish: async () => clear() };
     });
   }, [scope, api]);
@@ -220,14 +222,24 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       }),
     [joined],
   );
-  /** Why a chat or a friend went; said on "Friends" until the person moves on. */
-  const [goneText, setGoneText] = useState<string | null>(null);
+  /** Why a chat or a friend went, or did not; said on "Friends" until the person moves on. */
+  const [said, setSaid] = useState<{ text: string; about?: Friendship } | null>(null);
+  const removalKey = scope ?? api;
+  const removals = useSyncExternalStore(
+    (heard) => subscribeRemovals(removalKey, heard),
+    () => removalsOf(removalKey),
+  );
   // A removed friendship never comes back under the same id, so no read, however old, can bring it back.
-  const [removed, setRemoved] = useState<ReadonlySet<FriendshipId>>(new Set());
-  /** Friendships that I asked to remove and was not refused: how one of them goes is my doing. */
-  const removalTried = useRef<ReadonlySet<FriendshipId>>(new Set());
   const shownFriends: typeof friends =
-    friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removed.has(item.id)) } };
+    friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removals.get(item.id)?.done) } };
+  // Words about an old friendship do not stand beside a new one with the same person.
+  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && item.id !== said?.about?.id) === true;
+  useEffect(() => {
+    if (replaced) setSaid(null);
+  }, [replaced]);
+  const openId = chatWith?.id;
+  // A failure that was seen in its chat goes when the person leaves that chat.
+  useEffect(() => (openId === undefined ? undefined : () => dismissRemovalFailure(removalKey, openId)), [removalKey, openId]);
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
@@ -369,7 +381,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
   const openChat = (friendship: Friendship, fromAnswer = false) => {
     chatOpenedAt.current = fromAnswer ? friendsAsked.current : 0;
-    setGoneText(null);
+    setSaid(null);
     setChatWith(friendship);
   };
   const tabRef = useRef(tab);
@@ -418,33 +430,40 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
     setTab("friends");
-    setGoneText(chatWith !== null && removalTried.current.has(chatWith.id) ? removedText(chatWith.friendHandle) : CHAT_GONE_TEXT);
+    if (chatWith !== null && removalsOf(removalKey).get(chatWith.id)?.tried === true) {
+      setSaid({ text: removedText(chatWith.friendHandle), about: chatWith });
+      markRemovalSaid(removalKey, chatWith.id);
+    } else setSaid({ text: CHAT_GONE_TEXT });
     leaveChat();
   };
   /** Also heard after the chat was left: only the refs say what is shown now. */
-  const onRemoval = (friendship: Friendship, step: RemovalStep) => {
-    if (step === "sent" || step === "refused") {
-      const tried = new Set(removalTried.current);
-      if (step === "sent") tried.add(friendship.id);
-      else tried.delete(friendship.id);
-      removalTried.current = tried;
+  const onSettled = (friendship: Friendship, outcome: RemovalOutcome) => {
+    const entry = removalsOf(removalKey).get(friendship.id);
+    const open = chatWithRef.current;
+    const onFriends = open === null && tabRef.current === "friends";
+    if (outcome !== "done") {
+      if (outcome === "unknown") reloadFriends();
+      // With no chat open and "Friends" shown it is said there; else it waits in its own chat.
+      if (onFriends && entry?.failure) {
+        setSaid({ text: entry.failure, about: friendship });
+        dismissRemovalFailure(removalKey, friendship.id);
+      }
       return;
     }
-    if (step === "unknown") return reloadFriends();
-    setRemoved((ids) => new Set(ids).add(friendship.id));
-    forgetFriend(scope ?? api, friendship.friend);
-    forgetAsked(scope ?? api, friendship.friend);
-    const open = chatWithRef.current;
-    if (open !== null && open.id !== friendship.id) return reloadFriends();
-    if (open !== null) {
+    if (open?.id === friendship.id) {
       setTab("friends");
       leaveChat();
     } else {
       reloadFriends();
-      if (tabRef.current !== "friends") return;
+      if (!onFriends) return;
     }
-    setGoneText(removedText(friendship.friendHandle));
+    if (entry?.said === true) return;
+    setSaid({ text: removedText(friendship.friendHandle), about: friendship });
+    markRemovalSaid(removalKey, friendship.id);
   };
+  const onSettledRef = useRef(onSettled);
+  onSettledRef.current = onSettled;
+  useEffect(() => onRemovalSettled(removalKey, (friendship, outcome) => onSettledRef.current(friendship, outcome)), [removalKey]);
   // Only a list asked for after the chat opened (or the accept), and short enough to be whole, shows that a friendship is over.
   const listed = friends.data?.items;
   const unlisted =
@@ -536,7 +555,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             resyncs={catchUps}
             unlisted={unlisted}
             onGone={closeGoneChat}
-            onRemoval={onRemoval}
+            removals={removalKey}
             onBlocked={leaveChat}
             outbox={outbox}
             {...(blockPeer === undefined ? {} : { blockPeer })}
@@ -555,7 +574,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     <Root follows={follows}>
       <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {updateLine}
-        {tab === "friends" ? <FriendsScreen friends={shownFriends} onOpen={openChat} gone={goneText} /> : null}
+        {tab === "friends" ? <FriendsScreen friends={shownFriends} onOpen={openChat} gone={replaced ? null : (said?.text ?? null)} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
@@ -619,7 +638,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
                   setPendingTab(item.key);
                   return;
                 }
-                setGoneText(null);
+                setSaid(null);
                 closeEditProfile();
                 setTab(item.key);
               }}
