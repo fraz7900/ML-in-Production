@@ -8481,3 +8481,6 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - b) Merge as it is, with the log gap written down as a known limit and closed later. This relaxes a privacy rule for a while, so only the user can choose it.
 - c) Write no row about TLS at all. The gap is closed for certain, but then nobody can read why a certificate could not be fetched, which is the most likely trouble on the first day of a real machine.
 - Nothing is relaxed by a. No package, no cost, no deployment in any of them.
+
+**D-640 ANSWERED, 19:43, 2026-12-30: question 102 = a**, by the operator session under the standing instruction of D-593 (not a new word of the user): "Question 102: a (my recommendation under the standing instruction; it relaxes nothing, section 4 names this option). Only the listed points, then one last look by a fresh Opus and a fresh Codex at the changed lines; merge only with both PASS; a further FAIL goes to the user, no more passes. Make sure the README claim about the server name is true of the repaired head, including for the line-break and very long names."
+- Changes: T-051 H3b gets one narrow extra pass, brief data/front-door-fix2.md, builder 260c913a. Second answer of the new batch under D-593 (99 in the operator's count, 102).
