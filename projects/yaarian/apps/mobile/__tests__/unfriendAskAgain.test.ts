@@ -246,7 +246,7 @@ describe("an accepted request of a removed friendship", () => {
     ["their waiting", makeRequest(LATER), THEY_ASKED],
     ["my waiting", makeRequest({ ...LATER, from: ME, to: FRIEND }), I_ASKED],
     ["an accepted", makeRequest({ ...LATER, status: "accepted" }), CONNECTED],
-    ["(offering again, with no) ", OLD_ONE, "You will send:"],
+    ["no", OLD_ONE, "You will send:"],
   ])("393: a late success leaves %s newer request, when the reads after it fail", async (_, row, said) => {
     let release!: () => void;
     let reads = 0;
