@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "2bff42b2226c0005913ff021de642af8d68185b0",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2fe7b4f0-ccc7-46d0-8044-ad9b24fc88da"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:17:52.564863+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-365",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 160,
+      "title": "Pending friends check offers a live friend another request and omits the Block warning",
+      "evidence": "[ordinary mistake] The existing f5App 147 and Block profile behaviors regress. Friends lists this account and the accepted request loads. Hold only the second GET for 31 seconds. Send friend request is available and Block lacks the chat-loss warning. Both checks pass on 58ae7fadc and bcc3633a8.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (365)",
+      "decision": "While checking an accepted request, retain the conservative friend state for the offer and warning. Release it on a complete negative result and bound the wait."
+    },
+    {
+      "id": "F-T-027-366",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 161,
+      "title": "An old friends response can prevent asking again after confirmed removal",
+      "evidence": "[ordinary mistake] Point 8 and D-061. Hold DELETE, leave and visit the same profile. Hold its friends reply, finish DELETE and the ensuing empty Friends read, then release the old list. The profile remembers the deleted friendship again and suppresses Send. stillWanted only checks profile reads.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (366)",
+      "decision": "Invalidate in-flight profile checks on removal and recheck a mounted profile for that person. Exclude confirmed removed IDs while allowing a new ID."
+    },
+    {
+      "id": "F-T-027-367",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 160,
+      "title": "An active friend whose accepted request aged out gets another offer",
+      "evidence": "[ordinary mistake] With the person listed in Friends and an empty request list the profile offers Send. Reproduced on bcc3633a8, 58ae7fadc and 2bff42b22. The server limits request history independently of friendships.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (367)",
+      "decision": "Use positive evidence of an active friendship from the session’s current friends list even when the accepted request is absent."
+    }
+  ]
+}

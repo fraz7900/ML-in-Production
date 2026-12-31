@@ -1,0 +1,130 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "Duplicate submissions across mounts, lost or repeated removal feedback and a chat that survives a definitive history 404. The list filters confirmed removals by ID.",
+      "findings": [
+        {
+          "id": "F-T-027-361",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 119,
+          "title": "Reopening the chat resets the in-flight removal guard",
+          "evidence": "[ordinary mistake] Point 6. Hold DELETE, leave, reopen the same chat and confirm again within 30 seconds. The harness records two DELETEs before the first settles. The ref belongs to the unmounted screen.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (361)",
+          "decision": "Keep the in-flight guard in the signed-in session by friendship ID and consult it on every mount and confirmation. Permit retries after timeout."
+        },
+        {
+          "id": "F-T-027-362",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 189,
+          "title": "A chat history error hides the removal outcome",
+          "evidence": "[ordinary mistake] Point 5. Return 503 for history and DELETE. The screen shows only the generic history error because history.error wins over notice. The required uncertainty message is absent.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (362)",
+          "decision": "Render the removal result independently of history and send errors."
+        },
+        {
+          "id": "F-T-027-363",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 446,
+          "title": "Friends denies a new friendship while displaying it",
+          "evidence": "[ordinary mistake] Review points 3–4 and the new-friendship contract. Hold the old 204, leave chat, refresh with a new ID for the same account and release. Friends says calm_fox is no longer a friend beside the active calm_fox row.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (363)",
+          "decision": "Associate notices with account and old friendship ID. Suppress or clear the old notice when a replacement is known and preserve newer account state."
+        },
+        {
+          "id": "F-T-027-364",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 434,
+          "title": "A late 204 repeats an already dismissed success",
+          "evidence": "[ordinary mistake] Point 4 requires one notice. Time out, retry successfully, dismiss by changing tabs, return to Friends and release the first 204. The notice appears again.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (364)",
+          "decision": "Deduplicate completion effects by friendship ID, including completion learned by a list or chat read."
+        },
+        {
+          "id": "F-T-027-368",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 66,
+          "title": "A message can erase a definitive history 404 during removal",
+          "evidence": "[ordinary mistake] The brief preserves not_found handling and point 6. Hold DELETE, reconnect with history 404 and a failed friends read, deliver a delayed chat.message, then answer DELETE 503. The old chat and composer remain open with both messages. While removing, gone never latches and the event's LoaderStore.set clears errorCode.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (368)",
+          "decision": "Latch definitive loss independently of the pending request. Ignore messages after that signal and defer only the choice of completion text until the request settles."
+        },
+        {
+          "id": "F-T-027-369",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 128,
+          "title": "A queued confirmation can send after a call takes over",
+          "evidence": "[ordinary mistake] Point 7. With a signed-in client, let the guard expire, publish an active overlay, then deliver the already drawn confirmation click before React flushes. One DELETE leaves. The existing cover test uses a client without a token (unfriend.test.ts:83,201), so even a call to unfriend cannot reach its fetch spy. This is a simulated dispatch race with calls disabled in rollout.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (369)",
+          "decision": "Check covered() at dispatch, invalidate cancelled questions synchronously and use an authenticated client in the cover test."
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "2bff42b2226c0005913ff021de642af8d68185b0",
+      "base": "58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938",
+      "verdict": "FAIL",
+      "summary": "The extra read reopens the offer and drops the Block warning while waiting. A stale result wins over a successful removal.",
+      "findings": [
+        {
+          "id": "F-T-027-365",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 160,
+          "title": "Pending friends check offers a live friend another request and omits the Block warning",
+          "evidence": "[ordinary mistake] The existing f5App 147 and Block profile behaviors regress. Friends lists this account and the accepted request loads. Hold only the second GET for 31 seconds. Send friend request is available and Block lacks the chat-loss warning. Both checks pass on 58ae7fadc and bcc3633a8.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (365)",
+          "decision": "While checking an accepted request, retain the conservative friend state for the offer and warning. Release it on a complete negative result and bound the wait."
+        },
+        {
+          "id": "F-T-027-366",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 161,
+          "title": "An old friends response can prevent asking again after confirmed removal",
+          "evidence": "[ordinary mistake] Point 8 and D-061. Hold DELETE, leave and visit the same profile. Hold its friends reply, finish DELETE and the ensuing empty Friends read, then release the old list. The profile remembers the deleted friendship again and suppresses Send. stillWanted only checks profile reads.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (366)",
+          "decision": "Invalidate in-flight profile checks on removal and recheck a mounted profile for that person. Exclude confirmed removed IDs while allowing a new ID."
+        },
+        {
+          "id": "F-T-027-367",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 160,
+          "title": "An active friend whose accepted request aged out gets another offer",
+          "evidence": "[ordinary mistake] With the person listed in Friends and an empty request list the profile offers Send. Reproduced on bcc3633a8, 58ae7fadc and 2bff42b22. The server limits request history independently of friendships.",
+          "test": "data/unfriend-app-review/apps/mobile/__tests__/phoneReview.test.ts (367)",
+          "decision": "Use positive evidence of an active friendship from the session’s current friends list even when the accepted request is absent."
+        }
+      ]
+    }
+  ]
+}

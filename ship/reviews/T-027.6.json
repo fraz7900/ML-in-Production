@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "2fe7b4f0-ccc7-46d0-8044-ad9b24fc88da"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:17:52.490685+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-361",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 119,
+      "title": "Reopening the chat resets the in-flight removal guard",
+      "evidence": "[ordinary mistake] Point 6. Hold DELETE, leave, reopen the same chat and confirm again within 30 seconds. The harness records two DELETEs before the first settles. The ref belongs to the unmounted screen.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (361)",
+      "decision": "Keep the in-flight guard in the signed-in session by friendship ID and consult it on every mount and confirmation. Permit retries after timeout."
+    },
+    {
+      "id": "F-T-027-362",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 189,
+      "title": "A chat history error hides the removal outcome",
+      "evidence": "[ordinary mistake] Point 5. Return 503 for history and DELETE. The screen shows only the generic history error because history.error wins over notice. The required uncertainty message is absent.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (362)",
+      "decision": "Render the removal result independently of history and send errors."
+    },
+    {
+      "id": "F-T-027-363",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 446,
+      "title": "Friends denies a new friendship while displaying it",
+      "evidence": "[ordinary mistake] Review points 3–4 and the new-friendship contract. Hold the old 204, leave chat, refresh with a new ID for the same account and release. Friends says calm_fox is no longer a friend beside the active calm_fox row.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (363)",
+      "decision": "Associate notices with account and old friendship ID. Suppress or clear the old notice when a replacement is known and preserve newer account state."
+    },
+    {
+      "id": "F-T-027-364",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 434,
+      "title": "A late 204 repeats an already dismissed success",
+      "evidence": "[ordinary mistake] Point 4 requires one notice. Time out, retry successfully, dismiss by changing tabs, return to Friends and release the first 204. The notice appears again.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (364)",
+      "decision": "Deduplicate completion effects by friendship ID, including completion learned by a list or chat read."
+    },
+    {
+      "id": "F-T-027-368",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 66,
+      "title": "A message can erase a definitive history 404 during removal",
+      "evidence": "[ordinary mistake] The brief preserves not_found handling and point 6. Hold DELETE, reconnect with history 404 and a failed friends read, deliver a delayed chat.message, then answer DELETE 503. The old chat and composer remain open with both messages. While removing, gone never latches and the event's LoaderStore.set clears errorCode.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (368)",
+      "decision": "Latch definitive loss independently of the pending request. Ignore messages after that signal and defer only the choice of completion text until the request settles."
+    },
+    {
+      "id": "F-T-027-369",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 128,
+      "title": "A queued confirmation can send after a call takes over",
+      "evidence": "[ordinary mistake] Point 7. With a signed-in client, let the guard expire, publish an active overlay, then deliver the already drawn confirmation click before React flushes. One DELETE leaves. The existing cover test uses a client without a token (unfriend.test.ts:83,201), so even a call to unfriend cannot reach its fetch spy. This is a simulated dispatch race with calls disabled in rollout.",
+      "test": "data/unfriend-app-review/apps/mobile/__tests__/chatReview.test.ts (369)",
+      "decision": "Check covered() at dispatch, invalidate cancelled questions synchronously and use an authenticated client in the cover test."
+    }
+  ]
+}
