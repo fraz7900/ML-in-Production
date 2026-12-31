@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "bbbeae36cc975ed6247e65b637e87928dedc0957",
+  "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7d361f73-d2f9-4356-8ac4-9cb60530c4d2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T01:42:40.897086+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1255",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 30,
+      "title": "Handshake address and caller-supplied text",
+      "evidence": "[ordinary mistake] PROJECT.md yaarian Privacy. With the pinned Caddy image and tls internal, 44 individual challenge rows had only level, ts, logger, msg and error. Whole logs contained neither the loopback caller nor the case-insensitive marker, including LF and CRLF followed by the caller address. The isolated issuer on a closed port retained connection refused, issuer failure and retry messages. Both containers removed.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/privacy.mjs",
+      "decision": "Close together with 1325. No exposure observed."
+    },
+    {
+      "id": "F-T-051-1325",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 30,
+      "title": "Requested name in multiline or long errors",
+      "evidence": "[ordinary mistake] README line 38. The 44 rows had exactly two error texts ending in identifier: - (31) or challenge token file - (13), confirming group expansion. Tested LF, CR, CRLF, tab, NUL, other controls, uppercase, both prefix lookalikes, 5000 bytes and adjacent sizes at the observed 4017/4018 change. Certmagic v0.25.6 handshake.go:82,875 passes SNI into getACMEChallengeInfo with distributed lookup enabled. config.go:1323,1326,1329,1334 cover the two formats including the derived key at solvers.go:682. Line 1294 is covered but disabled on this path. The nil-storage message is constant. handshake.go:887-892 uses stored challenge data or a constant, with no direct caller name. No other direct name-bearing template found on this path.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/privacy.mjs",
+      "decision": "Close for the pinned version and reviewed configuration."
+    },
+    {
+      "id": "F-T-051-1326",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 637,
+      "title": "Require evidence of both handshake error formats",
+      "evidence": "[ordinary mistake] The complete 4+1 log passed. With 3+1, 4+0, 0+0 or 5+0 rows the privacy assertion failed. The unmodified run read both logs and searched 23 values.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/checks.mjs",
+      "decision": "Close within the approved aggregate-count scope."
+    },
+    {
+      "id": "F-T-051-1327",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 453,
+      "title": "Retry only an empty 502 for the refused body",
+      "evidence": "[missing context] README:38 includes just over the limit. The fixture passed with zero, one and two retries and displayed the retry count. A third 502 failed. A nonempty 502, another path, 503, and mismatched final headers each failed. Full run got 413 without a retry.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/checks.mjs",
+      "decision": "Close the wording and retry changes. The response behavior remains scheduled for review before uploads."
+    },
+    {
+      "id": "F-T-051-1328",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 38,
+      "title": "HTTP/2 header limit comment",
+      "evidence": "[ordinary mistake] The new comment distinguishes a 431 just over the limit from a session ending far over it, matching the previous measurements of 12400 and 14000 bytes.",
+      "test": "Round 2 h3b-opus2/headers2.mjs results and git diff 61ede16aa HEAD",
+      "decision": "Close the wording change."
+    },
+    {
+      "id": "F-T-051-1340",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 342,
+      "title": "HTTP/2 connection refusal used to pass",
+      "evidence": "[ordinary mistake] A loopback HTTP/2 peer stopped after the first request. Old check printed ok for ECONNREFUSED. Head failed and reported the unopened session. Both checks failed if both sizes passed. A real GOAWAY 9 on the large session with only /v1/c upstream passed in the fixture and full run. The new condition requires that URL.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/h2.mjs",
+      "decision": "Close the original connection and URL issue."
+    },
+    {
+      "id": "F-T-051-1341",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 490,
+      "title": "Event must complete after the pre-POST snapshot with a nonempty string ID",
+      "evidence": "[ordinary mistake] Old accepted a stale match followed by an unrelated event or an incomplete replacement. Head rejected both, a stale match alone, ping alone and matching empty, numeric or null IDs. A fragmented message completing during POST passed. The real event followed the 70 s wait.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/checks.mjs",
+      "decision": "Close. Each fixture used a new channel and asserted cleanup."
+    },
+    {
+      "id": "F-T-051-1365",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 342,
+      "title": "GOAWAY code comparison accepts a decimal prefix",
+      "evidence": "[ordinary mistake] With only /v1/c upstream and an open large session, the test peer sent GOAWAY 90. Head reported goaway 90 and printed ok because includes('goaway 9') matches it. This is a synthetic code, not observed from pinned Caddy. The fix requirement that the peer actually end the open session was met.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/h2.mjs",
+      "decision": "Compare the numeric code directly or match the full item."
+    },
+    {
+      "id": "F-T-051-1366",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 164,
+      "title": "HTTP/2 checks accept interrupted 200 and 404 replies",
+      "evidence": "[ordinary mistake] front-door-fix2.md Limits requires no weaker existing check except the refused-body retry. Review protocol section 4 forbids weakening. h2.mjs uses the actual old and head send2 and checks with the same local HTTP/2 peer over cleartext. After sending /v1/c status 200, the peer sends GOAWAY 2 before END_STREAM. The client observes ERR_HTTP2_SESSION_ERROR. The large request gets GOAWAY 9 as expected. Old reports 0 and FAIL, head prints 200 and ok. Separately /readyz headers 404 followed by the same error turn FAIL into ok for empty 404. The new done() returns the accumulated status even on failure and callers ignore fault on expected positive responses. This could let an operator miss a broken response. No such failure seen with actual Caddy and no user data exposure demonstrated.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review3/h2.mjs",
+      "decision": "Escalate under D-640. Require normal response completion for a successful status. Preserve transport errors separately and keep the large-request refusal check strict."
+    }
+  ]
+}

@@ -8512,3 +8512,14 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Opus 767052a8 at bbbeae36cc975ed6247e65b637e87928dedc0957: all six points of round 2 closed; the door's settings and the README hold (84 kinds of names, no name and no address in any row). One new finding, F-T-051-1357 (MAJOR, regression, only in scripts/try-front-door.ts, line 167): the rewritten send2 counts an HTTP/2 answer that breaks off midway as a good 200; at 61ede16aa it gave status 0. The orchestrator read both versions: the finding is right, and the orchestrator missed it when reading the change (the log entry of 20:19 says "every changed check is stricter": that was wrong for this one).
 - By D-640 there is no further pass on the orchestrator's say. The question to the user is written when the fresh Astra (7d361f73) has ended, so that it holds everything that is open.
 - Evidence: ship/reports/review-artifacts/T-051/h3b-opus3/.
+
+## D-641 (PENDING, 20:42, 2026-12-30): question 103, USER ONLY: the front door's last look says FAIL; may two lines of its test script still be repaired (T-051 H3b, #280)?
+- Asked by: the orchestrator. D-640 allowed one narrow extra pass and one last look, "a further FAIL goes to the user, no more passes".
+- Facts: at bbbeae36cc975ed6247e65b637e87928dedc0957 both fresh reviews say FAIL (Opus 767052a8, claude4; Astra 7d361f73, codex-work), both for the same single point. Everything that D-640 was about is closed in both reviews: the door's settings and the README are right, and no name asked for and no caller address was found in any row. Open, both only in projects/yaarian/scripts/try-front-door.ts, the script that tries the door on this computer:
+  1. F-T-051-1357 = F-T-051-1366 (MAJOR, regression): if the door cut an HTTP/2 answer off midway, the script would now say ok; before this pass it said FAIL. It came in with the last repair, and the orchestrator missed it. The real door never did this in any run. The Opus reviewer tried the repair in a copy: one more statement in one line; the planted fault is red again and the normal run stays good, 29 of 29.
+  2. F-T-051-1365 (MINOR): a check looks for the text "goaway 9" and would also take "goaway 90". One line.
+- a) (recommended) Repair these two lines and nothing else, then a fresh Opus and a fresh Astra look at the changed lines and run the script once. Merge only with both PASS. A further FAIL comes back to the user.
+- b) Merge as it is, with both points in the backlog. The door itself is good. But the newest reviews say FAIL, so only the user could merge it by hand, and the script stays a little blind until later.
+- c) Leave #280 open and do nothing on it for now. The guide (H14) then waits too.
+- No package, no cost, no deployment in any of them.
+- Evidence: ship/reports/review-artifacts/T-051/h3b-opus3/ and h3b-astra3/. Everything else goes on meanwhile.
