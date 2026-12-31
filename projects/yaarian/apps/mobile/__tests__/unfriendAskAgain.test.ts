@@ -187,6 +187,8 @@ describe("an accepted request of a removed friendship", () => {
     const a = await profile([OLD], friends);
     await a.shown.pass(60_000);
     expect(a.listFriends).toHaveBeenCalledTimes(2);
+    await a.again(); // the Host's own reload is the third; the profile adds none
+    expect(a.listFriends).toHaveBeenCalledTimes(3);
     a.shown.unmount();
   });
 

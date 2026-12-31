@@ -525,7 +525,7 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     a.shown.unmount();
   });
 
-  it("346, 366: an open profile offers to ask again once the removal succeeds, and an older read cannot undo it", async () => {
+  it.each([false, true])("346, 366: an open profile offers to ask again once the removal succeeds, and an older read cannot undo it (the next read fails: %s)", async (fails) => {
     const a = await app();
     const card = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
     a.good("GET /v1/discovery", { items: [card], nextCursor: null });
@@ -544,7 +544,8 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     expect(offered()).toBe(false);
     const old = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
     await a.catchUp();
-    a.good(LIST, { items: [OWL] });
+    if (fails) a.no(LIST, 500);
+    else a.good(LIST, { items: [OWL] });
     answer();
     await a.shown.pass(200);
     expect(offered()).toBe(true);
