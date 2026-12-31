@@ -1,0 +1,121 @@
+{
+  "slices": [
+    {
+      "slice": "version-command-rest",
+      "head": "4b0a024d635af76e6a41503f131f6d924c97bf80",
+      "base": "e5edc854b0bd4542192155bc422583b19969728e",
+      "verdict": "PASS",
+      "summary": "PASS: all six old findings closed, three new MINOR, all in the README section \"An image that must not count\"; no open BLOCKER or MAJOR. Table 126 of 126, migration-back 2 of 2, typecheck of the scripts, eslint of the test, bash -n: exit 0. The four faults of 1375 and four of my own planted: each turns the table red. Real Docker, two sets: a damaged image that serves, taken out word for word with the command tried after each piece; a damaged image that applied a migration; one that only has a mark; one that was never started.",
+      "findings": [
+        {
+          "id": "F-T-051-1282",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 214,
+          "title": "With two tags on one image the command answers with the other tag",
+          "evidence": "[ordinary mistake] Unreadable image with the tags u and again: `deploy again` and `back again` say `image_not_read: again`, `deploy u` says u, and each status line names its own tag. Another counting image that cannot be read keeps its own name, whatever was typed. The line of main planted again turns the new row red; the typed name for every image turns two rows red.",
+          "test": "probes.mjs N1 to N5; faults.mjs 5 and 6",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1373",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 44,
+          "title": "The way by hand says that only `migration_changed` hides files",
+          "evidence": "[ordinary mistake] The step now says that `image_without_commit` names no file, that `migration_changed` names the first alone, and that `migration_mixed` is not said while the other two are. This agrees with the order in `verdict` (lines 212 to 245).",
+          "test": "README line 44 read against yaarian.sh lines 204 to 246",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1374",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 36,
+          "title": "Two places of the way by hand cannot be finished when the other image is the chosen one",
+          "evidence": "[missing context] Mark, :live and container each suffice alone to refuse, for a damaged and for a wrong image (all seven combinations tried on the pretended docker); with all three gone `deploy` starts. The README removes all three. The damaged case was done on real Docker; the wrong file with real containers is reviewer A's.",
+          "test": "probes.mjs partly; real.sh o1",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1375",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 507,
+          "title": "Four planted faults leave the whole table green",
+          "evidence": "[ordinary mistake] Each of the four planted again against the whole table: exactly its own new row turns red.",
+          "test": "faults.mjs 1 to 4",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1385",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 45,
+          "title": "The judge misses a started mark written before live moves",
+          "evidence": "[ordinary mistake] Cut just after the mark of y, then a start of m put to the judge: this judge says `forbidden sha256:m`, the judge of main says nothing about it. Five other forbidden starts are called forbidden too, also in the second new row before m is taken away and for m itself afterwards; the allowed control stays clean.",
+          "test": "probes.mjs K1, K2 (both judges) and J",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1386",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 37,
+          "title": "Damaged live image recovery leads to a mandatory stop with no next step",
+          "evidence": "[missing context] Real Docker, damaged image serving, :live, marked and without a yaarian-backend tag: steps 1 to 4 end with `ready`. `deploy` after each piece of step 3 is refused with `Nothing was changed` until the last name is gone, so breaking off anywhere is safe and the steps can go on. A mistyped id that no tag has and a mistyped tag change nothing. The damaged image is still there afterwards. `status` and `deploy` at the end agree with step 5. The warning stands before the stop.",
+          "test": "real.sh o1; real.sh o2 for a damaged image that applied 048",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1413",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 33,
+          "title": "Every damaged image is now sent through the way that takes the server down, also one that has only a mark or was never started",
+          "evidence": "[ordinary mistake] Main said: remove its mark, and only if `:live` or a container holds it take the way by hand. Line 33 (and line 31 for a wrong file) now sends all cases to the steps that stop and remove the server's container. Real Docker, a good version serving and :live: with a damaged image that has only a mark, `docker rmi <its mark>` alone was enough, the server was never stopped and the next `deploy` was ready. For a damaged image that was only the target of a `deploy` nothing has to be removed at all. MINOR: the cost is a short, needless time without service; no data and no forbidden start.",
+          "test": "real.sh o2 (first two cases); probes.mjs M1 to M6",
+          "decision": "One sentence before step 1: if `docker image ls yaarian-server` shows the image only as `started-<id>` and `status` does not name it as the server, remove that mark and nothing else; if it is not shown there at all, there is nothing to remove, deploy another version."
+        },
+        {
+          "id": "F-T-051-1414",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 37,
+          "title": "Step 1 checks only the migrations of the version to come up, so an image without a commit is refused when the server is already down",
+          "evidence": "[ordinary mistake] Step 1 says what `deploy` needs: every migration. The rule also asks for a commit. A chosen image with all migrations and no commit passes step 1 and is refused in step 4 with `image_without_commit`, with the server stopped and removed. `status` says it beforehand even while the damaged image hides everything else, but step 1 does not send the reader there. Step 1 also does not say what to do when no image has every migration (build one first, while the old one still serves). Four of the eight older yaarian-backend images on this computer say no commit. MINOR: the command refuses safely, only time is lost.",
+          "test": "probes.mjs C1 and C2",
+          "decision": "Add to step 1: `status` must not say `image_without_commit` for it; if no image fits, build one before you stop anything."
+        },
+        {
+          "id": "F-T-051-1415",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 39,
+          "title": "Step 3 asks for the wrong image's id and does not say where to read it; a mark of another image picked by mistake goes without a word",
+          "evidence": "[ordinary mistake] The refusal names the image by its tag and commit, and `docker image ls yaarian-server` shows only ids. In the real run all images had the same commit, so nothing in this section connects the two; the needed `docker image ls yaarian-backend` stands only in step 4 of the next section. Picking another image's mark removes its `no` from what counts: on the pretended docker `back a` past a `no` was refused with the mark of n and allowed without it, where another image says yes. Not tried, known of Docker: `docker rmi` of an image's only name deletes the image, and step 2 protects only the wrong image. MINOR: it needs a person's mistake, and an image that still has its yaarian-backend tag can be marked again.",
+          "test": "real.sh o1 (refusal and list, before step 3); probes.mjs L1 and L2",
+          "decision": "Step 2: read the id with `docker image ls yaarian-backend`, in the line of the tag that the refusal names, and write it down; step 3 removes only names with that id."
+        }
+      ]
+    }
+  ]
+}
