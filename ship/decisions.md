@@ -8669,3 +8669,6 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 ### Log entry, 2026-12-30 23:35: the small points are merged; the server set is complete for this computer (T-051 H18)
 - #285 merged by the standing merge rule (the operator session's message) at b34ba4d16b8f6e69fd628062876e73d700190466; main is bcc3633a8c4858bb0d69de24da83bdb90e32e82b.
 - Left of the server set: H8, which waits for the hosting choice, and the backlog 1398, 1406, 1445, 1446, 1447, 1500, 1501.
+
+### Note, 2026-12-30 23:36: Codex checks main after batch 7 (D-628)
+- Batch 7 is #280 to #285. Agent 4ad77025 (codex-academic, Astra) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b, brief data/main-check7-brief.md: the scripts and their tables, the three try-outs with an image of this main, and all parts of the server set together in the order of the guide. The backend and app suites are left to GitHub's run on this main.
