@@ -8760,3 +8760,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - b) Only the project map; the small points stay in the backlog.
 - c) Nothing; the seats wait for question 105.
 - 2026-12-31 14:45 D-647 answered: a, by the operator session, "the operator's recommendation under the user's standing delegation, not the user's own words". Question 105 stays open with the user.
+
+### Log entry, 2026-12-31 14:48: the project map is up to date in #290 (T-051, D-647)
+- Written by the orchestrator, one file, no code: branch agent/T-051-yaarian-project-map-2, head baab8c3845f13a9e3616b4d349a4723c8f9cd471, draft. It is reviewed together with the small points (builder 2383183e), one Opus and one Astra for both.
+- Memory was short for a while (about 2,500 MB available, swap full) because of document readers of other sessions; nothing of theirs was stopped. The builder starts a test run only when 5,000 MB are available.
