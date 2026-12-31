@@ -35,7 +35,7 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 - After a cut off command run the same command again; only the way back by itself is lost then.
 - **Refused and you still want it,** in this order:
   1. `server stop backend`.
-  2. Run the same `deploy` or `back` again. It now names **every** file that the way back is refused for, also one applied after the first refusal. Only `migration_changed` names the first file alone and hides the others: settle it (above: compare, remove the wrong mark), and run the command again until it is no longer named; only then is the list complete.
+  2. Run the same `deploy` or `back` again. It now names **every** file that the way back is refused for, also one applied after the first refusal. Three refusals hide others. `image_without_commit` names no file at all: build that image again with its commit (do not start it by hand). `migration_changed` names the first file alone: settle it (above). After either, run the command again. `migration_mixed` (the image lacks a migration of the database and has one that the database does not) is not said while `migration_no_back` or `migration_unknown` is: compare the image's files with the table `schema_migrations` yourself.
   3. Do what the named line or the backend README asks for each of them. If the command says anything other than a refusal of the rule (`database_not_asked`, `image_not_read`, …), do not go on.
   4. Give the image its mark, without which the command does not know later that this version ran: `docker tag yaarian-backend:<tag> yaarian-server:started-<id>`, with the id that `docker image ls yaarian-backend` shows.
   5. `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`.

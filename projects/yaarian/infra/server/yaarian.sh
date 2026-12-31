@@ -211,7 +211,7 @@ verdict() {
   x=$(called "$1" "${2:-}")
   [[ ${revision[$1]} =~ ^[0-9a-f]{7,40}$ ]] || { why="image_without_commit: $x"; return 1; }
   for image in "$1" "${counting[@]}"; do
-    load "$image" || { why="image_not_read: $(called "$image")"; return 2; }
+    load "$image" || { [[ $image == "$1" ]] || x=$(called "$image"); why="image_not_read: $x"; return 2; }
   done
   for one in ${names[$1]}; do
     for image in "${counting[@]}"; do
