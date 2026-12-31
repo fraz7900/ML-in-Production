@@ -8454,3 +8454,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Head c6ad73dabca86e9c0ac0fcd58f53fc5390f93718: erasing by the server itself from the first day (`off`, check, dry run, then a person sets `all`); no hand erasing and no SQL for it. The orchestrator read all of it. Third step started (data/runbook-brief3.md): the section about versions, and two small repairs.
 - F-T-051-1355 (MINOR, pre-existing, backlog; found by the builder by trying it): the alarm does not see `erase_waits_for_clock`. `erase check` says `result=ok` with `waiting_for_clock=true`, so nobody is told that erasing stands still until something becomes late; then the third call stays away. The guide says so. Repair later: the look counts `waiting_for_clock=true` as not ok.
 - The guide's branch stands on the front door's branch, so its pull request comes after #280.
+
+### Log entry, 2026-12-30 19:40: version command, both full reviews in, the one repair started (T-051 H6, D-636)
+- At edfa284ee: Opus ebb731a8 PASS with eight MINOR (F-T-051-1275 to 1282); Astra 0a4425d9 FAIL with six MAJOR (1300, 1301, 1302, 1305, 1306, 1308) and three MINOR (1303, 1304, 1307). Evidence: ship/reports/review-artifacts/T-051/h6-opus3/ and h6-astra3/.
+- All seventeen points go into one repair, brief data/deploy-back-fix2.md, builder d595b3b8 (claude3). Then one delta round by two fresh reviewers; a further FAIL goes to the user (D-636).
+- The worst one: a container that was never started counted as a proof for going back, and the command removes it before the start. Repair: only what was ever started counts.
