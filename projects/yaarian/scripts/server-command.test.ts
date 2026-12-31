@@ -49,7 +49,9 @@ const judge = (x) => {
     counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0].replace(/\\r$/, "") !== "-- back: yes"));
   // What cannot be read is not allowed, and neither is a start beside it.
   const blind = [x, ...counting].some((c) => s.images[c].unreadable);
-  if (blind || changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
+  // Nor is an image whose commit does not have the form that the script accepts.
+  const nameless = !/^[0-9a-f]{7,40}$/.test(s.images[x].commit);
+  if (nameless || blind || changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
   // \`deploy\` starts no image that lacks a migration, except on the way back, after a start of the same run.
   if (s.command === "deploy" && lacks.length && !s.log.slice(s.from, -1).includes("up")) s.bad.push("deploy lacks " + x);
 };
@@ -123,7 +125,7 @@ const BASE = { "001_core.sql": "CREATE TABLE a();", "047_old.sql": "SELECT 1;" }
 const YES = { "048_new.sql": "-- back: yes" };
 const NO = { "048_new.sql": "-- back: no: run the steps" };
 type Image = { migrations: Record<string, string>; broken?: boolean; fails?: string; answers?: boolean | "hangs"; left?: object;
-  unreadable?: "fails" | "bad" };
+  unreadable?: "fails" | "bad"; commit?: string };
 // a, b: good. y, n, x: 048 with yes, no, no line. m: 048 changed. w: only 049. yw: y and 049. d: never ready. f, e: 048
 // commits and 049 fails, with yes and no. u, h: cannot be read. slow: its first /readyz comes late.
 const IMAGES: Record<string, Image> = Object.fromEntries(Object.entries({
@@ -136,7 +138,7 @@ const IMAGES: Record<string, Image> = Object.fromEntries(Object.entries({
   r: { migrations: { "048_new.sql": "-- back: yes\r" } },
   t: { migrations: { "048_new.sql": "-- back: yes " } },
   e: { broken: true, fails: "049_fails.sql", migrations: { ...NO, "049_fails.sql": "-- back: no" } },
-  u: { unreadable: "fails" }, h: { unreadable: "bad" },
+  u: { unreadable: "fails" }, h: { unreadable: "bad" }, z: { commit: "" },
 }).map(([name, one]) => [name, { ...one, migrations: { ...BASE, ...(one as Partial<Image>).migrations } } as Image]));
 
 // `has`: the images on this machine. `db`: the image whose migrations are applied.
@@ -157,7 +159,7 @@ function stateOf(setup: Setup) {
   for (const name of words(setup.started)) tags[`yaarian-server:started-${name}`] = id(name);
   if (setup.live) tags["yaarian-server:live"] = id(setup.live);
   const images = Object.fromEntries(Object.entries(IMAGES).map(([name, one], n) =>
-    [id(name), { ...one, ...setup.images?.[name], commit: (n + 1).toString(16).padStart(2, "0").repeat(20) }]));
+    [id(name), { commit: (n + 1).toString(16).padStart(2, "0").repeat(20), ...one, ...setup.images?.[name] }]));
   const state = { tags, images, containers: setup.runs ? [container(setup.runs)] : [], db: Object.keys(IMAGES[setup.db ?? "a"]!.migrations),
     log: [] as string[], bad: [] as string[], health: {}, configured: "yaarian-server:live", ...setup.more };
   // What the case says was started before it, and what `:live` named at its beginning.
@@ -328,6 +330,8 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
   ["Redis never started", { ...B, more: { health: { redis: "none" } } }, "back a", 1, /fault: redis_not_healthy/, "b b a,b"],
   ["a server that does not stop", { ...B, more: { stubborn: true } }, "deploy a", 1, /fault: old_server_not_stopped/, "b b a,b"],
   ["an image that is not here", B, "back zz", 1, /fault: image_missing/, "b b a,b"],
+  ["an image without a commit", { ...B, has: "a b z" }, "deploy z", 1, /fault: image_without_commit: z .*Nothing was changed/,
+    "b b a,b"],
 ];
 
 describe("yaarian.sh", { concurrency: 4 }, () => {
@@ -553,6 +557,23 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
       assert.ok(at.get().bad.includes(`forbidden ${id(name)}`), `${name}: ${at.get().bad.join(", ")}`);
     }
+  });
+  it("`status` refuses an image without a commit", async () => { // 1432
+    const { out } = await world({ ...B, has: "a b z" }).run("status");
+    assert.match(out, /^z: refused: image_without_commit: z /m);
+  });
+  it("the judge forbids a start of an image without a commit", () => { // 1439
+    const at = world({ has: "a z" });
+    const docker = join(at.dir, "docker");
+    execFileSync(docker, ["tag", "yaarian-backend:z", "yaarian-server:live"]);
+    execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
+    assert.ok(at.get().bad.includes(`forbidden ${id("z")}`), at.get().bad.join(", "));
+  });
+  it("the typed tag is not said of another image whose name could not be asked", async () => { // 1431
+    const at = world({ ...B, live: "a", more: { fault: { step: "image-inspect", skip: 1, how: "fail" } } });
+    const { out } = await at.run("deploy a");
+    assert.match(out, /fault: image_not_read: b\. Nothing was changed/);
+    assert.doesNotMatch(out, /tag a\b/);
   });
   it("the typed tag is said also where the name of the target could not be asked", async () => { // 1424
     const state = stateOf(B);
