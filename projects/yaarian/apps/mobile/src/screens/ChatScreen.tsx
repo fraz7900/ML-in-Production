@@ -19,7 +19,7 @@ import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, openerLine, validDraft } from "../viewmodel/chat";
 import {
-  KEEP_FRIEND_LABEL, REMOVE_FRIEND_LABEL, removalsOf, removeFriend, removeText, removeTitle, subscribeRemovals,
+  KEEP_FRIEND_LABEL, markRemovalOver, REMOVE_FRIEND_LABEL, removalsOf, removeFriend, removeText, removeTitle, subscribeRemovals,
 } from "../viewmodel/unfriend";
 import { ConfirmScreen } from "./ConfirmScreen";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
@@ -44,9 +44,11 @@ export interface ChatScreenProps {
   onGone?: () => void;
   /** Whose memory holds the removals: the sign-in's. */
   removals?: object;
+  /** The number of the newest read of the friends. */
+  readsAsked?: () => number;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, removals = api }: ChatScreenProps) {
+export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, removals = api, readsAsked = () => 0 }: ChatScreenProps) {
   const closed = useRef(false);
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
@@ -66,11 +68,22 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   const removing = removal?.running === true;
   // Over for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
   const [wasOver, setWasOver] = useState(false);
-  const over = wasOver || unlisted || history.errorCode === "not_found";
-  if (over) closed.current = true;
+  const seenOver = wasOver || unlisted || history.errorCode === "not_found";
+  // Seen by an earlier screen while my removal ran; a newer list can take that back, so it is not latched here.
+  const keptOver = removal?.overAt !== undefined;
+  const over = seenOver || keptOver;
+  closed.current = over;
   useEffect(() => {
-    if (over) setWasOver(true);
-  }, [over]);
+    if (seenOver) setWasOver(true);
+  }, [seenOver]);
+  useEffect(() => {
+    if (seenOver && removing) markRemovalOver(removals, friendship.id, readsAsked());
+  }, [seenOver, removing]);
+  const wasKept = useRef(keptOver);
+  useEffect(() => {
+    if (wasKept.current && !keptOver && !seenOver) void reload({ silent: true });
+    wasKept.current = keptOver;
+  }, [keptOver]);
   /** While my own removal is on its way, its answer says how this chat ends: only the words wait. */
   const gone = over && !removing;
   /** Only the report form is left: it was open when the person went, and the server still takes the report. */

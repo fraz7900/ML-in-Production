@@ -42,7 +42,7 @@ import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
 import {
-  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, subscribeRemovals, type RemovalOutcome,
+  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, subscribeRemovals, unmarkRemovalOver, type RemovalOutcome,
 } from "./viewmodel/unfriend";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -244,6 +244,21 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   useEffect(() => {
     if (replaced) setSaid(null);
   }, [replaced]);
+  // A list asked for after a chat learned it was over, and holding it, takes that back.
+  useEffect(() => {
+    for (const [id, { overAt }] of removals) {
+      if (overAt !== undefined && friendsAnsweredAt.current > overAt && friends.data?.items?.some((item) => item.id === id)) unmarkRemovalOver(removalKey, id);
+    }
+  }, [friends.data, removals]);
+  // "Please try again" about somebody a whole list no longer holds becomes the plain words.
+  const failedFor = said?.about;
+  const endedAfterAll = failedFor !== undefined && said?.text !== removedText(failedFor.friendHandle) && removals.get(failedFor.id)?.tried === true &&
+    friends.data?.items !== undefined && friends.data.items.length < MAX_LIST_ITEMS && !friends.data.items.some((item) => item.id === failedFor.id);
+  useEffect(() => {
+    if (!endedAfterAll || failedFor === undefined) return;
+    setSaid({ text: removedText(failedFor.friendHandle), about: failedFor });
+    markRemovalSaid(removalKey, failedFor.id);
+  }, [endedAfterAll]);
   const openId = chatWith?.id;
   // A failure that was seen in its chat goes when the person leaves that chat.
   useEffect(() => (openId === undefined ? undefined : () => dismissRemovalFailure(removalKey, openId)), [removalKey, openId]);
@@ -563,6 +578,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             unlisted={unlisted}
             onGone={closeGoneChat}
             removals={removalKey}
+            readsAsked={() => friendsAsked.current}
             onBlocked={leaveChat}
             outbox={outbox}
             {...(blockPeer === undefined ? {} : { blockPeer })}
