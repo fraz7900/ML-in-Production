@@ -8769,3 +8769,9 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - Branch agent/T-051-yaarian-small-points-2, head 560206cf7bda3608296f7cf0bb7dedfd580668ce, 26 lines added and 15 removed, read line by line by the orchestrator; draft #291. The builder's own proofs are still running; the orchestrator's full run has started.
 - Reviewers for #291 and #290 together: Opus 0b7ad1eb (claude5), Astra 7cc9e903 (codex-personal).
 - Memory is back (about 8,500 MB): the session that read the large documents stopped one of its two runs itself after the orchestrator's message.
+
+### Log entry, 2026-12-31 15:09: round 1 of #290 and #291 (T-051, T-027)
+- Orchestrator's full run at 560206cf7bda3608296f7cf0bb7dedfd580668ce (#291): 4,449 passed, 10 skipped, lint and typecheck clean, same files. GitHub's 8 checks green on #290 and #291.
+- Astra 7cc9e903: small points PASS (T-051.149), all four ids settled; map at baab8c38 PASS (T-051.150), new MINOR F-T-051-1521.
+- Opus 0b7ad1eb is still running; its first answer on the map holds MINOR 1516 (= 1521), 1517 and 1518. The orchestrator corrected all of them in one commit, #290 now at 0330206787b837a757c969e6febe8ed0c68e5fec, because following only the map could lead to a forbidden older version.
+- Second look at that difference only: a fresh Opus on claude3 and a fresh Astra on codex-personal, brief data/map-review2-brief.md.

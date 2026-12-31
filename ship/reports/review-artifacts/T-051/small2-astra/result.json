@@ -1,0 +1,82 @@
+{
+  "slices": [
+    {
+      "slice": "small-points",
+      "head": "560206cf7bda3608296f7cf0bb7dedfd580668ce",
+      "base": "fc7f8f26a27c23915630532efff8aa3bfe0283a5",
+      "verdict": "PASS",
+      "summary": "All four old findings fixed. Each of four independent mutations failed at the expected check. The stand-in suite passed 136/136. The first database run passed 22/22 and two further model runs passed 3/3 each. Focused TypeScript and ESLint passed. Backend-wide TypeScript exceeded the capped heap. See controls.txt and mutations.txt.",
+      "findings": [
+        {
+          "id": "F-T-051-1398",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/index.ts",
+          "line": 60,
+          "title": "Startup error streams",
+          "evidence": "[ordinary mistake] The catch writes one code to stderr. The Redis error listener can emit internal lines through the stdout logger before the ping fails. Config errors can precede app construction.",
+          "test": "index.ts:41-82, app.ts:245,413-415 and backend README:170 and src/logging.ts:67",
+          "decision": "Close."
+        },
+        {
+          "id": "F-T-051-1500",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 336,
+          "title": "Missing unknown commit case",
+          "evidence": "[missing context] Both deploy and the judge now exercise the Dockerfile default in addition to empty. The script mutant reached ready with commit unknown and the intact judge reported forbidden sha256:z. The judge mutant missed that precise marker at line 574 for unknown despite its separate lock warning.",
+          "test": "data/small-review/prepare.py, script and judge variants",
+          "decision": "Close."
+        },
+        {
+          "id": "F-T-051-1501",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 93,
+          "title": "Exclude running and chosen images",
+          "evidence": "[ordinary mistake] The added exclusion matches the server and chosen lines printed separately from the per-tag refusal. The stand-in showed server a and chosen b, both separately refused with migration_no_back. Neither qualifies.",
+          "test": "data/small-review/prepare.py, status variant (night shift)",
+          "decision": "Close."
+        },
+        {
+          "id": "F-T-027-466",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 398,
+          "title": "Record actual operation order",
+          "evidence": "[ordinary mistake] Only the first callback on a previously unmarked row records its operation, independently of the order counter. While the counter continued alternating, forcing block first missed removal first and forcing removal first missed block first, both at line 233 step 140. No intervening probe may alter the friendship. Closing A, E, H and K in fixed cases gives four unmarked opportunities before random choices.",
+          "test": "data/small-review/prepare.py and mutations.txt, s7-model.test.ts:88-105,232-233",
+          "decision": "Close."
+        }
+      ]
+    },
+    {
+      "slice": "project-map",
+      "head": "baab8c3845f13a9e3616b4d349a4723c8f9cd471",
+      "base": "fc7f8f26a27c23915630532efff8aa3bfe0283a5",
+      "verdict": "PASS",
+      "summary": "The stages match main through #287 and the app work remains separate. One omission in the rollback advice. No new legal, cost or tester details.",
+      "findings": [
+        {
+          "id": "F-T-051-1521",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "docs/project-map.md",
+          "line": 68,
+          "title": "The rollback guidance leaves out the erasing restriction",
+          "evidence": "[ordinary mistake] The map directs a new agent to ask yaarian.sh before starting an older version. RUNBOOK.md:218 forbids anything older than the version that ran ERASING=all on this database even if status offers back or deploy. The command checks migrations and cannot enforce that rule. Following only the map can therefore lead to choosing a forbidden version.",
+          "test": "Compare the map at baab8c384:68 with projects/yaarian/infra/server/RUNBOOK.md:218 and yaarian.sh:204-250,390-392 at fc7f8f26a. The server-command row back past yes permits a from y independently of erasing history. See data/small-review/map.md and controls.txt.",
+          "decision": "Add the ERASING=all limit beside the status advice, or point there directly to the runbook section A new version, and back."
+        }
+      ]
+    }
+  ]
+}

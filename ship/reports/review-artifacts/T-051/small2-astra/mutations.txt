@@ -1,0 +1,161 @@
+node --test-name-pattern='^an image whose commit is unknown$' data/small-review/script/projects/yaarian/scripts/server-command.test.ts
+▶ yaarian.sh
+  ✖ an image whose commit is unknown (1312.014986ms)
+✖ yaarian.sh (1315.296157ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1325.992454
+
+✖ failing tests:
+
+test at data/small-review/script/projects/yaarian/scripts/server-command.test.ts:342:5
+✖ an image whose commit is unknown (1312.014986ms)
+  AssertionError [ERR_ASSERTION]: deploy z: ready: z (commit unknown)
+  
+  + actual - expected
+  
+  + [
+  +   'forbidden sha256:z'
+  + ]
+  - []
+  
+      at Object.run (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/small-review/script/projects/yaarian/scripts/server-command.test.ts:206:12)
+      at async TestContext.<anonymous> (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/small-review/script/projects/yaarian/scripts/server-command.test.ts:344:22)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 53)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+
+node --test-name-pattern='the judge forbids a start of an image without a commit' data/small-review/judge/projects/yaarian/scripts/server-command.test.ts
+▶ yaarian.sh
+  ✖ the judge forbids a start of an image without a commit (231.713042ms)
+✖ yaarian.sh (237.825567ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.789308
+
+✖ failing tests:
+
+test at data/small-review/judge/projects/yaarian/scripts/server-command.test.ts:568:3
+✖ the judge forbids a start of an image without a commit (231.713042ms)
+  AssertionError [ERR_ASSERTION]: "unknown": a start on a database not asked under the lock
+      at TestContext.<anonymous> (file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/small-review/judge/projects/yaarian/scripts/server-command.test.ts:574:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+
+node --test-name-pattern='night shift' data/small-review/status/projects/yaarian/scripts/server-command.test.ts
+server: a (commit 010101010101), since 2026-12-30T09:00:00Z, restarts 0, healthy yes, ready yes
+postgres: healthy
+redis: healthy
+chosen: b (commit 020202020202)
+`server up -d` would start the chosen one
+a: refused: migration_no_back: 048_new.sql of n (commit 040404040404) says "-- back: no: run the steps"; the database does not go back, see README.md
+b: refused: migration_no_back: 048_new.sql of n (commit 040404040404) says "-- back: no: run the steps"; the database does not go back, see README.md
+n: deploy
+
+✔ night shift (1824.608267ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1841.058625
+
+
+From data/small-review/projects/yaarian/services/backend with reviewer A's locked Vitest command in the brief:
+src/safety/erase/constant-block.test.ts src/safety/erase/constant-removal.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/small-review/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/constant-block.test.ts (3 tests | 1 failed) 141187ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 119716ms
+ ❯ src/safety/erase/constant-removal.test.ts (3 tests | 1 failed) 141445ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 119726ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/constant-block.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=140 last=[h987.6 clock 18; h988.6 clock 1; h1011.6 clock 23; h1031.1 clock 19.499999999999886; h1032.1 clock 1; h1055.1 clock 23; h1078.1 clock 23; h1079.1 clock 1; h1080.1 clock 1; h1080.1 G tries everything towards H] never sent: expected [ 'unmarked: removal first' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "unmarked: removal first",
++ ]
+
+ ❯ src/safety/erase/constant-block.test.ts:233:76
+    231|           route.replace(":callId", ":id")}`));
+    232|       due.push("unmarked: block first", "unmarked: removal first");
+    233|       expect(due.filter((one) => !w.sent.has(one)), `${say()} never se…
+       |                                                                            ^
+    234|     } catch (error) {
+    235|       if (error instanceof Error && !error.message.includes("seed=")) …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/constant-removal.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=140 last=[h987.6 clock 18; h988.6 clock 1; h1011.6 clock 23; h1031.1 clock 19.499999999999886; h1032.1 clock 1; h1055.1 clock 23; h1078.1 clock 23; h1079.1 clock 1; h1080.1 clock 1; h1080.1 G tries everything towards H] never sent: expected [ 'unmarked: block first' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "unmarked: block first",
++ ]
+
+ ❯ src/safety/erase/constant-removal.test.ts:233:76
+
+    231|           route.replace(":callId", ":id")}`));
+    232|       due.push("unmarked: block first", "unmarked: removal first");
+    233|       expect(due.filter((one) => !w.sent.has(one)), `${say()} never se…
+       |                                                                            ^
+    234|     } catch (error) {
+    235|       if (error instanceof Error && !error.message.includes("seed=")) …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  15:01:22
+   Duration  144.42s (tests 98%, transform 1%, import 1%)

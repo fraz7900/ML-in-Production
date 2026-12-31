@@ -1,0 +1,184 @@
+node data/small-review/control/projects/yaarian/scripts/server-command.test.ts
+▶ yaarian.sh
+  ✔ a new version (5572.741156ms)
+  ✔ the first one (3190.215881ms)
+  ✔ a server started by hand gets its mark before it is removed (4458.296576ms)
+  ✔ :live chosen by hand keeps its mark when it is moved (4432.788353ms)
+  ✔ what serves already (2879.507586ms)
+  ✔ what serves, but :live says another (2497.362925ms)
+  ✔ a second container is cleaned away (5761.804213ms)
+  ✔ a container that was never started gives no mark (4009.617616ms)
+  ✔ a new migration (3738.028069ms)
+  ✔ back past `yes` (4261.740057ms)
+  ✔ back past `no` (1756.527835ms)
+  ✔ back past no line (2123.956666ms)
+  ✔ back past a file that no started image has (2985.109422ms)
+  ✔ deploy without a migration names back (2346.514387ms)
+  ✔ deploy without a migration, back refused too (2598.888399ms)
+  ✔ a changed migration that is applied (2314.453897ms)
+  ✔ a changed migration that is not applied (3442.074543ms)
+  ✔ no mixed line (2284.487697ms)
+  ✔ more migrations on top (4188.694629ms)
+  ✔ back by name to what has every migration (2328.101074ms)
+  ✔ both files that say `no` are named (2826.325125ms)
+  ✔ a first line that ends like a Windows line (3490.001043ms)
+  ✔ a blank after `yes` is not `yes` (2121.866505ms)
+  ✔ the running container is not the first one (4606.136203ms)
+  ✔ a paused server that does not stop (2176.230431ms)
+  ✔ a container that was never started counts for nothing (1619.730594ms)
+  ✔ two started images disagree, `yes` first (1452.863044ms)
+  ✔ two started images disagree, `no` first (1424.454211ms)
+  ✔ a new machine with an empty database (1946.740972ms)
+  ✔ a container started by hand between the two questions counts (2358.116855ms)
+  ✔ only a container started by hand says `yes` (2229.964226ms)
+  ✔ only :live, set by hand, says `yes` (2346.963306ms)
+  ✔ what starts is not the image asked for (6671.731894ms)
+  ✔ what was not in service is no way back (2657.710482ms)
+  ✔ never ready: back by itself (3200.85538ms)
+  ✔ never ready, and nothing served before (1860.558332ms)
+  ✔ a migration with `yes` committed: back by itself (3096.051166ms)
+  ✔ a migration with `no` committed: left stopped (2524.383179ms)
+  ✔ a `back` that is never ready (3010.352203ms)
+  ✔ restarts of the old server do not count (3245.100096ms)
+  ✔ three restarts of the new one (3107.788785ms)
+  ✔ running but not healthy (4945.744756ms)
+  ✔ healthy but /readyz says no (5662.090302ms)
+  ✔ a migration that commits while the server stops (1504.726354ms)
+  ✔ an image that cannot be read (1057.482908ms)
+  ✔ a checksum that fails (933.965299ms)
+  ✔ a started image that cannot be read (1068.262477ms)
+  ✔ settings that name another image (528.811422ms)
+  ✔ Postgres not healthy (423.446057ms)
+  ✔ Redis never started (504.875731ms)
+  ✔ a server that does not stop (1304.585012ms)
+  ✔ an image that is not here (155.352071ms)
+  ✔ an image without a commit (1160.884789ms)
+  ✔ an image whose commit is unknown (1218.004699ms)
+  ✔ status keeps its word: a new version (6312.415651ms)
+  ✔ status keeps its word: the first one (3586.582916ms)
+  ✔ status keeps its word: a server started by hand gets its mark before it is removed (6254.024518ms)
+  ✔ status keeps its word: :live chosen by hand keeps its mark when it is moved (8931.739568ms)
+  ✔ status keeps its word: what serves already (5904.51319ms)
+  ✔ status keeps its word: what serves, but :live says another (6801.478515ms)
+  ✔ status keeps its word: a second container is cleaned away (9011.884905ms)
+  ✔ status keeps its word: a container that was never started gives no mark (11945.876974ms)
+  ✔ status keeps its word: a new migration (6754.685477ms)
+  ✔ status keeps its word: back past `yes` (6345.498894ms)
+  ✔ status keeps its word: back past `no` (5396.111618ms)
+  ✔ status keeps its word: back past no line (5437.115526ms)
+  ✔ status keeps its word: back past a file that no started image has (4999.370227ms)
+  ✔ status keeps its word: deploy without a migration names back (6208.153074ms)
+  ✔ status keeps its word: deploy without a migration, back refused too (5390.189784ms)
+  ✔ status keeps its word: a changed migration that is applied (8578.395612ms)
+  ✔ status keeps its word: a changed migration that is not applied (12933.080053ms)
+  ✔ status keeps its word: no mixed line (7534.241063ms)
+  ✔ status keeps its word: more migrations on top (8669.404612ms)
+  ✔ status keeps its word: back by name to what has every migration (4861.648485ms)
+  ✔ status keeps its word: both files that say `no` are named (4503.660113ms)
+  ✔ status keeps its word: a first line that ends like a Windows line (5289.424942ms)
+  ✔ status keeps its word: a blank after `yes` is not `yes` (4643.298246ms)
+  ✔ status keeps its word: the running container is not the first one (14836.100738ms)
+  ✔ status keeps its word: a container that was never started counts for nothing (5670.367157ms)
+  ✔ status keeps its word: two started images disagree, `yes` first (7017.155561ms)
+  ✔ status keeps its word: two started images disagree, `no` first (7184.001823ms)
+  ✔ status keeps its word: a new machine with an empty database (3345.623205ms)
+  ✔ status keeps its word: only a container started by hand says `yes` (6230.151697ms)
+  ✔ status keeps its word: only :live, set by hand, says `yes` (6900.83936ms)
+  ✔ status keeps its word: what starts is not the image asked for (13467.823734ms)
+  ✔ status keeps its word: what was not in service is no way back (8487.953689ms)
+  ✔ status keeps its word: an image that cannot be read (9268.563302ms)
+  ✔ status keeps its word: a checksum that fails (9333.695141ms)
+  ✔ status keeps its word: a started image that cannot be read (7361.435379ms)
+  ✔ status keeps its word: settings that name another image (2800.767011ms)
+  ✔ status keeps its word: Postgres not healthy (2589.792746ms)
+  ✔ status keeps its word: Redis never started (2284.518768ms)
+  ✔ status keeps its word: an image that is not here (6105.32408ms)
+  ✔ status keeps its word: an image without a commit (7855.404543ms)
+  ✔ status keeps its word: an image whose commit is unknown (7691.348828ms)
+  ✔ status says what runs, and names a started image that has no tag (1134.050105ms)
+  ✔ status: a second container, and `not known` with exit 1 (4398.292813ms)
+  ✔ a failed label or list of images is not known, never a refusal (1415.616137ms)
+  ✔ status promises nothing that it could not check: Postgres or /readyz not asked (2137.818314ms)
+  ✔ a service that could not be asked ends with 1, also beside a refusal (1171.749193ms)
+  ✔ a name that could not be asked is never blank and never a refusal (4671.158996ms)
+  ✔ `server up -d` is named only where it would start the chosen one (1532.102463ms)
+  ✔ an empty health answer is not known (665.123055ms)
+  ✔ a stop that was not seen says so, and after a failed stop nothing more happens (7877.158122ms)
+  ✔ a /readyz that hangs is not ready (1683.826537ms)
+  ✔ a deploy that lacks a migration says that only `back` starts it (949.948353ms)
+  ✔ an image with two tags is called by the tag that was typed (1443.662366ms)
+  ✔ no sleep and no question once the time of the wait is used up (14822.96486ms)
+  ✔ a second run names every file, also one applied after the first refusal (1560.4073ms)
+  ✔ a cut at `rm` loses no mark of a server started by hand (2483.383648ms)
+  ✔ a cut after the removal of a never-started container changes no answer (1372.2217ms)
+  ✔ the judge counts a mark that was set just before a cut (1386.000715ms)
+  ✔ a mark that Docker refuses ends the run before anything starts (1110.29051ms)
+  ✔ a failed new server that still runs after its stop is said, not `left stopped` (1157.931958ms)
+  ✔ `status` ends with 1 where the running server's name could not be asked, beside a refusal (1170.626415ms)
+  ✔ `status` waits for the statement that a cut-off start left behind (879.09098ms)
+  ✔ the steps by hand keep the stopped container that alone records another image (1913.44676ms)
+  ✔ the judge forbids a start of, or beside, an image that cannot be read (165.512692ms)
+  ✔ `status` refuses an image without a commit (1026.389422ms)
+  ✔ the judge forbids a start of an image without a commit (142.730089ms)
+  ✔ the typed tag is not said of another image whose name could not be asked (804.085924ms)
+  ✔ the typed tag is said also where the name of the target could not be asked (2206.196089ms)
+  ✔ a damaged image that serves: refused, and after the steps by hand `deploy` starts (2071.05764ms)
+  ✔ a wrong file, the image `:live` and in the stopped container: refused, and after the steps by hand `deploy` starts (1861.858809ms)
+  ✔ an image that cannot be read is called by the tag that was typed (742.150277ms)
+  ✔ the stop gets 90 s, `up` makes the server alone and pulls nothing, the caller's variables stay out (1692.728717ms)
+  ✔ an answer that comes after the time limit does not count (8131.581884ms)
+  ✔ wrong use, and a settings file that others may read (105.30829ms)
+  ✔ a question to /readyz that Docker does not run changes nothing (941.025286ms)
+  ✔ a command waits a moment for the lock (1674.298577ms)
+  ✔ a deploy runs while status is still asking (7776.300536ms)
+  ✔ a second command ends at once, status says that one runs, a lost connection ends with one line (3638.957006ms)
+✔ yaarian.sh (132185.226448ms)
+▶ Docker silent or failing at each call
+  ✔ fail: nothing forbidden starts, and the command again ends it (21985.624699ms)
+  ✔ hang: nothing forbidden starts, and the command again ends it (44656.445904ms)
+✔ Docker silent or failing at each call (66643.065752ms)
+▶ cut off at every call, twice
+  ✔ deploy y (30088.563069ms)
+  ✔ back a (42509.565468ms)
+✔ cut off at every call, twice (72600.278393ms)
+ℹ tests 136
+ℹ suites 3
+ℹ pass 136
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 271626.604552
+
+Locked reviewer A Vitest command from the brief in projects/yaarian/services/backend, s7-model + s7-worlds + last-step then s7-model twice:
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  14:58:05
+   Duration  160.86s (tests 99%, transform 1%, import 1%)
+
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:04:11
+   Duration  95.62s (tests 97%, transform 2%, import 1%)
+
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:05:48
+   Duration  98.04s (tests 98%, transform 1%, import 1%)
+
+
+yaarian_small2_a_test dropped and verified absent
+Full backend tsc with 720 MB heap stopped with heap exhaustion. Focused check and lint exited 0:
+node --max-old-space-size=720 projects/yaarian/node_modules/typescript/bin/tsc --noEmit -p data/small-review/tsconfig.review.json
+From projects/yaarian: node --max-old-space-size=720 node_modules/eslint/bin/eslint.js scripts/server-command.test.ts services/backend/src/index.ts services/backend/src/safety/erase/test-s7-world.ts

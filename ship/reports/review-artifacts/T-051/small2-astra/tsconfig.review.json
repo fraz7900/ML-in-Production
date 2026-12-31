@@ -1,0 +1,16 @@
+{
+  "extends": "../../projects/yaarian/services/backend/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../../projects/yaarian",
+    "typeRoots": [
+      "../../projects/yaarian/node_modules/@types"
+    ]
+  },
+  "include": [
+    "../../projects/yaarian/services/backend/src/index.ts",
+    "../../projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "../../projects/yaarian/scripts/server-command.test.ts",
+    "../../projects/yaarian/services/backend/src/**/*.d.ts"
+  ]
+}
