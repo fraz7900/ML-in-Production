@@ -454,12 +454,20 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
   });
   it("no sleep and no question once the time of the wait is used up", async () => { // 1308
     const clean = (await world(B).run("deploy a")).calls;
-    const at = failing(B, clean.indexOf("ps", clean.indexOf("up")) + 1, "hang");
-    await at.run("deploy a");
-    const calls = readFileSync(join(at.dir, "calls"), "utf8").split("\n");
-    const up = calls.findIndex((line) => line.includes(" up -d "));
-    assert.match(calls[up + 1]!, / ps /);
-    assert.match(calls[up + 2]!, / stop backend$/, calls.slice(up).join("\n"));
+    const n = clean.indexOf("ps", clean.indexOf("up")) + 1;
+    // `hang`: the question is ended by its limit. `slow`: it answers, after the wait is over, so nothing more is asked.
+    for (const how of ["hang", "slow"]) {
+      const at = world({ ...B, more: { fault: { n, how, ms: (READY_SECONDS + 1) * 1000 } } });
+      if (how === "slow") {
+        const limited = readFileSync(join(at.dir, "timeout"), "utf8");
+        writeFileSync(join(at.dir, "timeout"), limited.replace('[ "$t" -lt "$l" ] && l=$t\n', ""));
+      }
+      await at.run("deploy a");
+      const calls = readFileSync(join(at.dir, "calls"), "utf8").split("\n");
+      const up = calls.findIndex((line) => line.includes(" up -d "));
+      assert.match(calls[up + 1]!, / ps /);
+      assert.match(calls[up + 2]!, / stop backend$/, `${how}\n${calls.slice(up).join("\n")}`);
+    }
   });
   it("a second run names every file, also one applied after the first refusal", async () => { // 1306
     const at = world({ ...with48("e", "a e"), more: { db: Object.keys(IMAGES.y!.migrations), held: "049_fails.sql" } });

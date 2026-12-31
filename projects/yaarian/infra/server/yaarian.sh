@@ -5,7 +5,8 @@
 # It remembers two kinds of image tags and nothing else. What Docker runs is always asked, never noted.
 #   yaarian-server:live           the chosen version, `server up -d` starts it; moved just before a start
 #   yaarian-server:started-<id>   this image was started; set before its start, never moved and never removed here
-# The images that count are those with one of these tags and those of the server's containers. An image X may be started
+# The images that count are those with one of these tags and those of the server's containers that were ever started (one
+# that never ran has applied nothing, and goes without a mark). An image X may be started
 # if each of its migration files is the same in every counting image that has the name, and, for each migration of the
 # database that X lacks: some counting image has it, every one that has it says `-- back: yes` in its first line, and X
 # has no migration that the database does not. `deploy` also asks that X lacks none.
@@ -46,7 +47,7 @@ deadline=0
 dk() {
   local seconds=$limit
   ((deadline == 0 || deadline - SECONDS >= seconds)) || seconds=$((deadline - SECONDS))
-  ((seconds > 0)) || seconds=1
+  ((deadline == 0 || SECONDS < deadline)) || return 124
   timeout --foreground -k 5 "$seconds" docker "$@" 2>/dev/null
 }
 compose() { dk compose -p "$project" --env-file "$file" -f "$dir/docker-compose.yml" "$@"; }
@@ -66,33 +67,41 @@ read_marks() {
 gather() {
   local image
   counting=()
-  for image in "${started[@]}" "$live" "${images[@]}"; do
+  for image in "${started[@]}" "$live" "${used[@]}"; do
     [[ -z $image || " ${counting[*]} " == *" $image "* ]] || counting+=("$image")
   done
 }
 
-# An image as a person knows it: its yaarian-backend tag and its commit. Fails when Docker does not say.
-name() {
-  local info tags commit one shown=${1:7:12} said=0
+# What a person calls an image: `tag_of` (a yaarian-backend tag) and `revision` (its commit). Each image is asked once,
+# also when that fails: then it has no `revision`. Never call this inside `$( )`, which would forget the answer.
+declare -A tag_of=() revision=()
+ask_name() {
+  local info tags commit one
+  [[ -z ${tag_of[$1]+asked} ]] || { [[ -n ${revision[$1]+told} ]]; return; }
+  tag_of[$1]=${1:7:12}
   info=$(dk image inspect "$1" --format '{{join .RepoTags " "}}|{{index .Config.Labels "org.opencontainers.image.revision"}}') ||
-    { info="|" said=1; }
+    return 1
   IFS='|' read -r tags commit <<<"$info"
   for one in $tags; do
-    if [[ $one == yaarian-backend:* ]]; then shown=${one#*:}; break; fi
+    if [[ $one == yaarian-backend:* ]]; then tag_of[$1]=${one#*:}; break; fi
   done
-  say "$shown (commit ${commit:0:12})"
-  return "$said"
+  revision[$1]=$commit
+}
+# After `ask_name`: image $1 in words, by the tag $2 where the person typed one.
+called() {
+  if [[ -n ${revision[$1]+told} ]]; then say "${2:-${tag_of[$1]}} (commit ${revision[$1]:0:12})"
+  else say "${1:7:12} (not known)"; fi
 }
 
 # One look at the server's containers; more than one is left only by a cut. `used` are those that were ever started.
 look() {
   local found id out image state health restarts since
-  c_image="" c_state=none c_health=none c_restarts=0 c_since="" containers=() images=() used=()
+  c_image="" c_state=none c_health=none c_restarts=0 c_since="" containers=() used=()
   found=$(compose ps -a -q backend) || return 1
   for id in $found; do
     out=$(dk inspect "$id" --format '{{.Image}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} {{.RestartCount}} {{.State.StartedAt}}') || return 1
     read -r image state health restarts since <<<"$out"
-    containers+=("$id") images+=("$image")
+    containers+=("$id")
     [[ $since == 0001-01-01* ]] || used+=("$image")
     [[ $c_state == @(running|restarting|paused) ]] && continue
     c_image=$image c_state=$state c_health=$health c_restarts=$restarts c_since=$since
@@ -101,7 +110,7 @@ look() {
 # /readyz, asked now: 0 yes, 3 no, anything else means that Docker did not run the question.
 answers() {
   compose exec -T backend node -e \
-    "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/readyz').then((r) => process.exit(r.ok ? 0 : 3), () => process.exit(3))"
+    "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/readyz', { signal: AbortSignal.timeout(5000) }).then((r) => process.exit(r.ok ? 0 : 3), () => process.exit(3))"
 }
 serving() { # of what `look` saw: 0 yes, 1 no, 2 not known. Restarts do not count here.
   local said=0
@@ -115,6 +124,7 @@ health_of() { # 0 healthy, 1 not, 2 not known
   id=$(compose ps -a -q "$1") || return 2
   [[ -n $id ]] || return 1
   health=$(dk inspect "$id" --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}') || return 2
+  [[ -n $health ]] || return 2
   [[ $health == healthy ]]
 }
 # What `deploy` and `back` need before anything: 0 fine, 1 refused, 2 not known. `why` is the first of these, and
@@ -144,21 +154,22 @@ preconditions() {
   return "$result"
 }
 
-# `db`: the names of the migrations that the database has. With `locked` it first waits, at most 10 s, for the lock that
-# the server holds while it applies one (db.ts), so that a statement left behind by a cut-off start is seen.
+# `db`: the names of the migrations that the database has. Where the last `look` saw no server that runs, it first waits,
+# at most 10 s, for the lock that the server holds while it applies one (db.ts): so a statement that a cut-off start left
+# behind is seen. A running server may hold that lock and is not waited for.
 psql_in_set() {
   local lock=""
-  [[ -z $2 ]] || lock="SET lock_timeout = '10s'; SELECT pg_advisory_xact_lock(786195022); "
+  [[ $c_state == @(running|restarting|paused) ]] || lock="SET lock_timeout = '10s'; SELECT pg_advisory_xact_lock(786195022); "
   compose exec -T postgres psql -X -q -A -t -v ON_ERROR_STOP=1 -U yaarian_server -d yaarian -c "$lock$1"
 }
 ask_database() {
   local has one
   db=""
-  has=$(psql_in_set "SELECT to_regclass('schema_migrations') IS NOT NULL" "${1:-}") || return 1
+  has=$(psql_in_set "SELECT to_regclass('schema_migrations') IS NOT NULL") || return 1
   has=${has//$'\n'/}
   [[ $has == f ]] && return 0
   [[ $has == t ]] || return 1
-  db=$(psql_in_set "SELECT filename FROM schema_migrations ORDER BY 1" "${1:-}") || return 1
+  db=$(psql_in_set "SELECT filename FROM schema_migrations ORDER BY 1") || return 1
   for one in $db; do [[ $one =~ ^[0-9]{3}_[a-z_]+\.sql$ ]] || return 1; done
 }
 
@@ -189,20 +200,23 @@ load() {
 }
 
 # The rule, for `deploy`, `back`, the way back and `status`: may image $1 be started? 0 yes, 1 refused, 2 not known.
-# Sets `why`, and `lacks` to the migrations of the database that the image does not have.
+# Sets `why`, and `lacks` to the migrations of the database that the image does not have. $2 is the tag that was typed.
 verdict() {
-  local commit image one found text bad=()
+  local image one found text x bad=()
   why="" lacks=()
-  commit=$(dk image inspect "$1" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}') ||
-    { why=docker_does_not_answer; return 2; }
-  [[ $commit =~ ^[0-9a-f]{7,40}$ ]] || { why="image_without_commit: $(name "$1")"; return 1; }
+  # Every name first: a sentence with a blank in it would read as a refusal.
   for image in "$1" "${counting[@]}"; do
-    load "$image" || { why="image_not_read: $(name "$image")"; return 2; }
+    ask_name "$image" || { why="image_not_read: ${image:7:12}"; return 2; }
+  done
+  x=$(called "$1" "${2:-}")
+  [[ ${revision[$1]} =~ ^[0-9a-f]{7,40}$ ]] || { why="image_without_commit: $x"; return 1; }
+  for image in "$1" "${counting[@]}"; do
+    load "$image" || { why="image_not_read: $(called "$image")"; return 2; }
   done
   for one in ${names[$1]}; do
     for image in "${counting[@]}"; do
       [[ ${sum["$image $one"]-${sum["$1 $one"]}} == "${sum["$1 $one"]}" ]] && continue
-      why="migration_changed: $one differs between $(name "$1") and $(name "$image"); a changed migration needs a new file name"
+      why="migration_changed: $one differs between $x and $(called "$image"); a changed migration needs a new file name"
       return 1
     done
   done
@@ -214,7 +228,7 @@ verdict() {
       found=yes text=${line["$image $one"]}
       [[ $text != "-- back: yes" ]] || continue
       if [[ $text == "-- back:"* ]]; then text="says \"${text:0:200}\""; else text="has no \`-- back:\` line"; fi
-      bad+=("migration_no_back: $one of $(name "$image") $text")
+      bad+=("migration_no_back: $one of $(called "$image") $text")
       break
     done
     [[ -n $found ]] || bad+=("migration_unknown: $one: no started image has this file")
@@ -226,20 +240,25 @@ verdict() {
   ((${#lacks[@]})) || return 0
   for one in ${names[$1]}; do
     [[ $'\n'$db$'\n' == *$'\n'"$one"$'\n'* ]] && continue
-    why="migration_mixed: $(name "$1") lacks ${lacks[*]} and has $one, which the database does not; see README.md"
+    why="migration_mixed: $x lacks ${lacks[*]} and has $one, which the database does not; see README.md"
     return 1
   done
 }
 permit() { # image $1, as command $2, asked for as tag $3
-  verdict "$1" || return
+  verdict "$1" "$3" || return
   [[ $2 == back ]] || ((${#lacks[@]} == 0)) ||
-    { why="migration_missing_in_image: the database has ${lacks[*]} and $(name "$1") does not; \`back $3\` would start it"; return 1; }
+    { why="migration_missing_in_image: the database has ${lacks[*]} and $(called "$1" "$3") does not; only \`back $3\` starts it"; return 1; }
 }
 
+# Stops the server and looks, also where the stop failed, and ends here unless both went well. $1: `old` or `failed`.
 stop_server() {
-  limit=90 compose stop backend >/dev/null || return 1
-  look || return 1
-  [[ $c_state != @(running|restarting|paused) ]]
+  local said=0
+  limit=90 compose stop backend >/dev/null || said=$?
+  if look; then
+    [[ $c_state != @(running|restarting|paused) ]] || fail "${1}_server_not_stopped: ${2:-}see \`server logs backend\`"
+    ((said != 0)) || return 0
+  fi
+  fail "${1}_server_not_seen_stopped: it may be stopped; see \`status\`"
 }
 # Waits for image $1 to be in service: `ready_seconds` for the whole wait, and an answer after that does not count.
 await() {
@@ -249,6 +268,7 @@ await() {
       ((c_restarts < max_restarts)) || break
       if [[ $c_image == "$1" ]] && serving && ((SECONDS < deadline)); then deadline=0; return 0; fi
     fi
+    ((deadline - SECONDS > 1)) || break
     sleep 1
   done
   deadline=0
@@ -277,30 +297,31 @@ change() { # command $1, tag $2
   ((said != 2)) || unanswered
   ((said != 0)) || was=$c_image
   if [[ $was == "$target" ]] && ((${#containers[@]} == 1)); then
-    if [[ $live == "$target" ]]; then say "$(name "$target") is running already"; return 0; fi
+    if [[ $live == "$target" ]]; then say "$(called "$target" "$2") is running already"; return 0; fi
     [[ -z $live ]] || mark "$live"
     tag "$target" live
-    say "$(name "$target") is running already; it is the chosen one now"
+    say "$(called "$target" "$2") is running already; it is the chosen one now"
     return 0
   fi
 
-  stop_server || fail "old_server_not_stopped: nothing new was started; see \`server logs backend\`"
-  ask_database locked || fail "database_not_asked: the server is left stopped; see \`server logs postgres\` and run it again"
+  stop_server old "nothing new was started; "
+  ask_database || fail "database_not_asked: the server is left stopped; see \`server logs postgres\` and run it again"
+  gather
   permit "$target" "$1" "$2" || fail "$why. The server is left stopped"
-  if launch "$target"; then say "ready: $(name "$target")"; return 0; fi
-  stop_server || fail "failed_server_not_stopped: see \`server logs backend\`"
+  if launch "$target"; then say "ready: $(called "$target" "$2")"; return 0; fi
+  stop_server failed
   say "it did not become ready; see \`server logs backend\`"
   if [[ -n $was && $was != "$target" ]]; then
     why=docker_does_not_answer
-    if ! ask_database locked; then
+    if ! ask_database; then
       say "no way back: database_not_asked"
     elif ! { read_marks && gather && verdict "$was"; }; then
       say "no way back: $why"
     elif launch "$was"; then
-      say "not deployed. Back in service: $(name "$was")"
+      say "not deployed. Back in service: $(called "$was")"
       return 1
     else
-      stop_server || fail "failed_server_not_stopped: see \`server logs backend\`"
+      stop_server failed
       say "no way back: the version before did not become ready either"
     fi
   fi
@@ -311,15 +332,18 @@ change() { # command $1, tag $2
 # Changes nothing, and says what `deploy` and `back` would do, with their functions. What could not be asked is
 # `not known`, and then it ends with 1.
 status() {
-  local unknown=0 refused="" said=0 asked=yes blind=no shown ready one image tags known=" "
+  local unknown=0 refused="" said=0 asked=yes blind=no fine=yes shown ready one image tags known=" "
   [[ $busy == no ]] || refused=another_is_running
   preconditions || said=$?
   ((said != 1)) || refused=${refused:-${why%%:*}}
   ((said != 2)) || unknown=1 blind=yes
+  ((said == 0)) && [[ -z $refused ]] || fine=no
+  [[ ${health[*]} != *"not known"* ]] || unknown=1
   if look; then
     ((${#containers[@]} < 2)) || say "more than one server container: a start was cut off; run the command again"
     if [[ $c_state == @(running|restarting) ]]; then
-      shown=$(name "$c_image") || unknown=1
+      ask_name "$c_image" || unknown=1
+      shown=$(called "$c_image")
       if [[ $c_state == restarting ]]; then
         say "server: $shown fails and starts again, restarts $c_restarts"
       else
@@ -331,6 +355,8 @@ status() {
         if [[ $c_health == healthy ]]; then said=yes; else said=no; fi
         say "server: $shown, since $c_since, restarts $c_restarts, healthy $said, ready $ready"
       fi
+    elif [[ $c_state == paused ]]; then
+      say "server: paused"
     else
       say "server: not running"
     fi
@@ -344,9 +370,10 @@ status() {
     say "chosen: not known"
     asked=no unknown=1
   elif [[ -n $live ]]; then
-    shown=$(name "$live") || unknown=1
-    say "chosen: $shown"
-    [[ $asked == no || ($c_state == running && $c_image == "$live") ]] || say "\`server up -d\` would start the chosen one"
+    ask_name "$live" || unknown=1
+    say "chosen: $(called "$live")"
+    [[ $asked == no || $fine == no || $c_state == paused || ($c_state == running && $c_image == "$live") ]] ||
+      say "\`server up -d\` would start the chosen one"
   fi
   if [[ -n $refused ]]; then
     say "deploy and back are refused now: $refused"
@@ -360,7 +387,7 @@ status() {
     [[ -n $one && $one != "<none>" ]] || continue
     known+="$image "
     said=2 why=""
-    if [[ $asked == yes ]]; then said=0; verdict "$image" || said=$?; fi
+    if [[ $asked == yes ]]; then said=0; verdict "$image" "$one" || said=$?; fi
     case $said in
       0) if ((${#lacks[@]})); then say "$one: back"; else say "$one: deploy"; fi ;;
       1) say "$one: refused: $why" ;;
@@ -369,8 +396,8 @@ status() {
   done <<<"$tags"
   for image in "${started[@]}"; do
     [[ $known == *" $image "* ]] && continue
-    shown=$(name "$image") || unknown=1
-    say "started image $shown has no tag: \`docker tag ${image:7:12} yaarian-backend:<name>\` names it again"
+    ask_name "$image" || unknown=1
+    say "started image $(called "$image") has no tag: \`docker tag ${image:7:12} yaarian-backend:<name>\` names it again"
   done
   return "$unknown"
 }

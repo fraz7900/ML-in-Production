@@ -33,7 +33,12 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
 - `image_not_read`: run the command again first. An image that cannot be read again and again is damaged: remove its mark (`docker rmi yaarian-server:started-<id>`), and if `:live` or a container holds it, take the way by hand below. Its migration files are then unknown: going back past one that only it had is refused (`migration_unknown`), and a changed file under the same name is no longer noticed.
 - A start has to fit in ten seconds today, migrations included. A version is failed after 3 restarts or 60 s.
 - After a cut off command run the same command again; only the way back by itself is lost then.
-- **Refused and you still want it,** in this order: `server stop backend`; do what the named line or the backend README asks for **every** file that was named; `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`.
+- **Refused and you still want it,** in this order:
+  1. `server stop backend`.
+  2. Run the same `deploy` or `back` again. It now names **every** file that the way back is refused for, also one applied after the first refusal. Only `migration_changed` names the first file alone and hides the others: settle it (above: compare, remove the wrong mark), and run the command again until it is no longer named; only then is the list complete.
+  3. Do what the named line or the backend README asks for each of them. If the command says anything other than a refusal of the rule (`database_not_asked`, `image_not_read`, …), do not go on.
+  4. Give the image its mark, without which the command does not know later that this version ran: `docker tag yaarian-backend:<tag> yaarian-server:started-<id>`, with the id that `docker image ls yaarian-backend` shows.
+  5. `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`.
 - Its test, which GitHub does not run: `npx tsx scripts/server-command.test.ts`.
 
 ## When something is wrong
