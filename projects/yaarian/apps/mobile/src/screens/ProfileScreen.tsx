@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
+import { MAX_LIST_ITEMS } from "../api/endpoints";
 import { ApiError } from "../api/errors";
 import { CALL_START_ENABLED } from "../calls/rollout";
 import { messageFor } from "../hooks/useLoader";
@@ -141,11 +142,24 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     }
     const mine = outgoingReads.current.begin();
     const readSeq = nextAskedReadSeq(askedKey);
+    const stillWanted = () => signInIsCurrent() && mounted.current && outgoingReads.current.isCurrent(mine);
+    const acceptedWithThem = (r: { from: AccountId; to: AccountId; status: string }) =>
+      r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId);
+    // An accepted request stays listed after a removal: only the friends list says who is a friend. In doubt, they are.
+    const stillFriends = () =>
+      Promise.resolve()
+        .then(() => api.listFriends())
+        .then(
+          (list) => list.items.length >= MAX_LIST_ITEMS || list.items.some((friend) => friend.friend === profile.accountId),
+          () => true,
+        );
     void api
       .listFriendRequests()
-      .then((reply) => {
-        if (!signInIsCurrent() || !mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
-        const accepted = reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
+      .then(async (reply) => {
+        if (!stillWanted() || !Array.isArray(reply?.items)) return;
+        const accepted = reply.items.some(acceptedWithThem) && (await stillFriends());
+        if (!stillWanted()) return;
+        const items = accepted ? reply.items : reply.items.filter((r) => !acceptedWithThem(r));
         if (accepted) {
           rememberFriend(askedKey, profile.accountId, readSeq);
           rememberAsked(askedKey, profile.accountId, readSeq);
@@ -156,16 +170,16 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
         }
         if (canForgetFriend(askedKey, profile.accountId, readSeq)) forgetFriend(askedKey, profile.accountId);
         if (forConflict) {
-          applyConflictFromList(reply.items, readSeq);
+          applyConflictFromList(items, readSeq);
           return;
         }
-        if (reply.items.some((r) => r.from === profile.accountId && r.status === "pending")) {
+        if (items.some((r) => r.from === profile.accountId && r.status === "pending")) {
           updateListBlocked(true);
           setAsking(false);
           setNotice(ASKED_YOU_TEXT);
           return;
         }
-        const mineOutgoing = reply.items.find((r) => r.to === profile.accountId);
+        const mineOutgoing = items.find((r) => r.to === profile.accountId);
         if (mineOutgoing?.status === "pending") {
           rememberAsked(askedKey, profile.accountId, readSeq);
           updateListBlocked(true);
