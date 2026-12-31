@@ -47,7 +47,9 @@ const judge = (x) => {
   const lacks = s.db.filter((m) => !(m in files(x)));
   const no = lacks.some((m) => !counting.some((c) => m in files(c)) ||
     counting.some((c) => m in files(c) && files(c)[m].split("\\n")[0].replace(/\\r$/, "") !== "-- back: yes"));
-  if (changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
+  // What cannot be read is not allowed, and neither is a start beside it.
+  const blind = [x, ...counting].some((c) => s.images[c].unreadable);
+  if (blind || changed || no || (lacks.length && Object.keys(files(x)).some((f) => !s.db.includes(f)))) s.bad.push("forbidden " + x);
   // \`deploy\` starts no image that lacks a migration, except on the way back, after a start of the same run.
   if (s.command === "deploy" && lacks.length && !s.log.slice(s.from, -1).includes("up")) s.bad.push("deploy lacks " + x);
 };
@@ -528,14 +530,38 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       more: { held: "048_new.sql", containers: [container("y", { state: "exited" })] } }).run("status");
     assert.match(out, /^a: back$/m);
   });
-  // The README's "An image that must not count", on the pretended docker: the container goes, and the image's mark and
-  // `:live`. These rows alone also take that image from the judge's lists: a person has removed it by hand.
+  // The README's "An image that must not count", on the pretended docker: that image's containers go, and its mark and
+  // `:live`. These rows alone also take it from the judge's lists: a person has removed it by hand.
   const removeByHand = (at: ReturnType<typeof world>, name: string) => {
-    const { tags, ever, chosen, marked } = at.get();
+    const { tags, ever, chosen, marked, containers } = at.get();
     const others = (list: string[]) => list.filter((image) => image !== id(name));
-    at.set({ containers: [], ever: others(ever), chosen: others(chosen), marked: others(marked), tags: Object.fromEntries(
-      Object.entries(tags).filter(([tag, image]) => !(tag.startsWith("yaarian-server:") && image === id(name)))) });
+    at.set({ containers: containers.filter((one: { image: string }) => one.image !== id(name)), ever: others(ever),
+      chosen: others(chosen), marked: others(marked), tags: Object.fromEntries(
+        Object.entries(tags).filter(([tag, image]) => !(tag.startsWith("yaarian-server:") && image === id(name)))) });
   };
+  it("the steps by hand keep the stopped container that alone records another image", async () => { // 1421
+    const at = world({ has: "a y n u", started: "u", db: "n", more: { containers: [container("n", { state: "exited" })] } });
+    assert.match((await at.run("deploy y")).out, /image_not_read: u /);
+    removeByHand(at, "u");
+    assert.match((await at.run("deploy y")).out, /migration_changed: 048_new.sql .* n \(/);
+  });
+  it("the judge forbids a start of, or beside, an image that cannot be read", () => { // 1423
+    for (const [started, name] of [["a", "u"], ["a u", "a"]] as const) {
+      const at = world({ has: "a u", started });
+      const docker = join(at.dir, "docker");
+      execFileSync(docker, ["tag", `yaarian-backend:${name}`, "yaarian-server:live"]);
+      execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
+      assert.ok(at.get().bad.includes(`forbidden ${id(name)}`), `${name}: ${at.get().bad.join(", ")}`);
+    }
+  });
+  it("the typed tag is said also where the name of the target could not be asked", async () => { // 1424
+    const state = stateOf(B);
+    state.tags["yaarian-backend:again"] = id("a");
+    const n = (await world(B, state).run("deploy again")).calls.indexOf("image-inspect") + 1;
+    const at = world(B, state);
+    at.set({ fault: { n, how: "fail" } });
+    assert.match((await at.run("deploy again")).out, /fault: image_not_read: a, tag again\./);
+  });
   for (const [title, setup, wrong, good, refusal] of [
     ["a damaged image that serves", { has: "a u", live: "u", started: "a u", runs: "u" }, "u", "a", /image_not_read: u /],
     ["a wrong file, the image `:live` and in the stopped container", { has: "a y m", live: "m", started: "y m", db: "y",
