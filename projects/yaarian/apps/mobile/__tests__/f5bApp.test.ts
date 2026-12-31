@@ -395,9 +395,11 @@ test("F-T-052-671/662: friend memory clears on sign-out and resists older or fai
     expect(isKnownFriend(scope, FRIEND)).toBe(true);
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(true);
+    q.data("GET /v1/friendships", { items: [] });
     q.answers.set(LIST, () => jsonResponse({ items: [] }));
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(false);
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(true);

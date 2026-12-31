@@ -23,7 +23,7 @@ import {
   type DiscoveryFilters,
 } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
-import { ProfileScreen } from "./ProfileScreen";
+import { ProfileScreen, type SessionFriends } from "./ProfileScreen";
 import { SaidError } from "../ui/SaidError";
 import { radius, space, TOUCH_HEIGHT } from "../ui/theme";
 import { themed, useText } from "../ui/useStyles";
@@ -31,7 +31,7 @@ import { PROFILE_GONE_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, scope, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; scope?: SessionScope | undefined; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
+export function DiscoveryScreen({ api, scope, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0, friends }: { friends?: SessionFriends; api: ApiClient; scope?: SessionScope | undefined; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
   const look = useText();
   const styles = useStyles();
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
@@ -185,7 +185,7 @@ export function DiscoveryScreen({ api, scope, catalog, own, blockPeer, outbox = 
 
   if (selected !== null) {
     const visit = visitSeq.current;
-    return <ProfileScreen key={visit} api={api} scope={scope} resyncs={resyncs} onGone={(accountId) => profileGone(accountId, visit)} onBlocked={() => profileBlocked(selected.accountId, visit)} profile={selected} own={own} onBack={closeProfile} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    return <ProfileScreen key={visit} api={api} scope={scope} resyncs={resyncs} onGone={(accountId) => profileGone(accountId, visit)} onBlocked={() => profileBlocked(selected.accountId, visit)} profile={selected} own={own} onBack={closeProfile} outbox={outbox} practice={practice} {...(friends === undefined ? {} : { friends })} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (
