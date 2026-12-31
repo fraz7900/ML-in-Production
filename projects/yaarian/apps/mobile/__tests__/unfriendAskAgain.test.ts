@@ -94,6 +94,23 @@ describe("an accepted request of a removed friendship", () => {
     a.shown.unmount();
   });
 
+  it("does not call them a friend again from an answer that comes late", async () => {
+    let release!: () => void;
+    let reads = 0;
+    const a = await profile([OLD], () => {
+      reads += 1;
+      if (reads > 1) return none();
+      return new Promise((resolve) => (release = () => resolve({ items: [FOX] })));
+    });
+    await a.again();
+    expect(a.offered()).toBe(true);
+    release();
+    await a.shown.pass(50);
+    expect(a.offered()).toBe(true);
+    expect(a.text()).not.toContain(CONNECTED);
+    a.shown.unmount();
+  });
+
   it("reads the friends list only when there is an accepted request", async () => {
     const a = await profile([], none);
     expect(a.listFriends).not.toHaveBeenCalled();
