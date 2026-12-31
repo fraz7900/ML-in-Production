@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "ca78fb8064d4ef97387528213da1e51118d06c33",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0c264a4b-feba-4b95-b4e9-fb35b2556685"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T07:14:13.211875+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-368",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 73,
+      "title": "A message can erase a definitive history 404 during removal",
+      "evidence": "[ordinary mistake] The round 2 reproduction (404, Back, open again offline, late message, 503) is red at b29fe31a9 and green at both heads. Also green: history 200 with a list that never comes, for a running, an unclear and a refused removal: nothing is shown, taken or sent, and the chat then closes with the right words; a list asked for before the 404 takes nothing back; an open report form stays a form; a late answer to an own message is not shown. In the same app a newer list with the friend takes it back. What is left is F-T-027-431.",
+      "test": "r2AstraExtra.test.ts (a 404 seen while removing); zzProbe3O.test.ts Q1, Q2 'in the same app'; unfriend.test.ts 368 (three new)",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 248,
+      "title": "\"We don't know if ... was removed. Please try again.\" stays on Friends after the list has shown that the friend is gone",
+      "evidence": "[ordinary mistake] The round 2 reproduction is red at b29fe31a9 and green now. A full list changes nothing, and a late 204 says nothing again. What is left is F-T-027-433.",
+      "test": "r2Opus.test.ts P3; zzProbe3O.test.ts Q4; unfriend.test.ts 382",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-383",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 105,
+      "title": "A 204 that comes after the time limit forgets a request that was sent since",
+      "evidence": "[ordinary mistake] The round 1 probe for it is red at b29fe31a9 and green now. A request that is still on its way when the 204 comes is kept too. The other half, the memory of the friend, now forgets too little in one case: F-T-027-434.",
+      "test": "r1Opus.test.ts 'a late 204 does not forget a request'; r2Opus.test.ts P2; unfriend.test.ts 383",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-431",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 243,
+      "title": "When the screens are built again in the same sign-in, a newer list does not take back that a chat was over",
+      "evidence": "[ordinary mistake] overAt lives with the sign-in, but the number it is compared with (friendsAsked) begins at 0 again with each new SignedInApp. So a newer list has a smaller number and takes nothing back, against the wanted 'a newer list of friends that holds the friendship takes it back'. The friend stands on Friends; each tap closes the chat at once, with CHAT_GONE_TEXT after a refused removal, or with '... is not your friend any more.', which is false, after an unclear one. It ends by itself, since each tap and each return reads the list once more: 2 taps in vain with no earlier returns, 14 after 12 returns (measured). Needed together: my removal was running, the friend was suspended just then (the only way a 404 is not final), the removal had no 204, the screens were built again in the same process (D-342: possible, how often is not known; Android's Back is probably not a cause), and the suspension ended. Very rare, so MINOR although it touches the wanted text of 368; nobody is hidden for the rest of the sign-in.",
+      "test": "zzProbe3O.test.ts Q2 'built again' (three red; green at 53306a527)",
+      "decision": "Set overAt to 0 for every entry that has one when SignedInApp mounts, or keep the count of reads with the sign-in. Tried in the copy (mutate.py repairs): green."
+    },
+    {
+      "id": "F-T-027-432",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 84,
+      "title": "After a take-back whose read fails, the chat is empty and says nothing about it",
+      "evidence": "[ordinary mistake] A chat opened again as over loads its messages as an empty list. When a newer list takes the end back, the read that follows is silent, so a 503 leaves an empty chat without a word, as if all messages were gone. The next good read fills it. Same rare start as 431 (a friend suspended for a while during my removal), plus a failed read.",
+      "test": "zzProbe3O.test.ts Q3 (red; green at 53306a527)",
+      "decision": "Read it without silent after a take-back. Tried in the copy: green."
+    },
+    {
+      "id": "F-T-027-433",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 248,
+      "title": "\"... is not your friend any more.\" can be said on the strength of an older list, and can stand beside that friend",
+      "evidence": "[ordinary mistake] Wanted for 382: a whole, newer list. The code asks for a whole one, not for a newer one. (a) A question is accepted and its chat opens at once from the answer; every read of the friends since then fails; I remove the friend, go back to Friends, and the DELETE ends in 503. The list from before the friendship lacks them, so the app says that they are not my friend any more, although nobody knows; the words also stay beside the friend when a good list then holds them. (b) The same standing beside each other comes when the friend was suspended for a while. Both go with the next tab or chat. Two faults planted here also survive the builder's tests: a full list counting too, and the words not being marked as said.",
+      "test": "zzProbe3O.test.ts Q4 (two red); mutate.py",
+      "decision": "Keep the number of the newest read with the failure and let only a later list change the words; drop the words when the list holds the same friendship. Tried in the copy: green."
+    },
+    {
+      "id": "F-T-027-434",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 104,
+      "title": "A profile that was visited while the removal ran still says \"already connected\" after the success, when the requests cannot be read",
+      "evidence": "[ordinary mistake] A visit to the profile while the removal runs notes the friend with a newer number than the removal's start, so the success no longer forgets them. If the profile was left before the success and the read of the requests fails at the next visit, it says 'You're already connected ...' and offers nothing; with the next good read the offer comes. Seen at the second head; at 53306a527 the offer was there. Point 8 of the slice (the same person can be asked again) holds with any good read, and with a connection this bad a request would hardly go out, so MINOR.",
+      "test": "zzProbe3O.test.ts Q5 'visited and left ... (fails)' (red at 1ca328f4e, green at 53306a527; the case with a good read is green at both)",
+      "decision": "Forget the friend at every success; only the asked request needs the number. Tried in the copy: green with all slice, profile and round 2 tests."
+    }
+  ]
+}
