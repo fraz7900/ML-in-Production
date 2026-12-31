@@ -8523,3 +8523,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - c) Leave #280 open and do nothing on it for now. The guide (H14) then waits too.
 - No package, no cost, no deployment in any of them.
 - Evidence: ship/reports/review-artifacts/T-051/h3b-opus3/ and h3b-astra3/. Everything else goes on meanwhile.
+
+### Log entry, 2026-12-30 20:45: the version command's last round, Astra says PASS (T-051 H6, D-636)
+- Astra 64069b74 (codex-academic) at be63e2a3c927ea708807e5bdfbedfb2bd695e1f0: PASS; all six MAJOR points of the full round closed, with real containers too. Open, all MINOR, to the backlog: F-T-051-1282 (an image that cannot be read is called by its other tag), F-T-051-1385 (the test's own judge does not count a mark that was set just before a cut; the script itself refuses rightly), F-T-051-1386 (README: with a damaged image as the chosen one the way by hand ends at a "do not go on", after the server was stopped; to be settled before a real machine is used).
+- Orchestrator's own run at that head: table 118 of 118, migration test, typecheck good; lint red only in two old scratch files that git ignores.
+- The fresh Opus (ac8b1190) is still at work. Evidence: ship/reports/review-artifacts/T-051/h6-astra4/.
