@@ -8648,3 +8648,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - #284 marked ready for the merge rule (D-261).
 - Evidence: ship/reports/review-artifacts/T-051/h14-astra2/ and h14-opus2/. Clean-up list for the user: empty lock files /run/lock/yaarian-guide-rev2-o-look.lock and yaarian-guide-rev2-o-command.lock.
 - Next finding id F-T-051-1500.
+
+### Log entry, 2026-12-30 23:15: the guide is merged; the last small slice has started (T-051 H14, H18)
+- #284 merged by the standing merge rule (the operator session's message) at 610d8f0eeb4ba6b693c9a824bd1eb5801ca733cd; main is 75b8bdec9e9efc9f045d78fb143bd1a53b5894d9, with the same tree as the reviewed head.
+- H18, small points left of the server set: builder d595b3b8 (claude3), branch agent/T-051-server-small-points, brief data/server-small-points-brief.md. Words in the guide, the server README and the backend README; new rows in scripts/server-command.test.ts. It settles 1414, 1429 to 1432, 1437 to 1440, 1484 to 1487, 1492 to 1497. No script or source changes.
+- Left in the backlog: 1398, 1406, 1445, 1446, 1447. H8 waits for the hosting choice.
