@@ -179,6 +179,7 @@ async function story(how: "blocks" | "deletes") {
     async function writes() {
       for (const more of [{ context: "chat", messageId: theirs }, { context: "call", callId: hungUp },
         { context: "profile" }]) lines.push(await theirReport(day, more));
+      await ask("DELETE /v1/friendships/:id", `/v1/friendships/${d}`);
       await ask("POST /v1/friendships/:id/messages", `/v1/friendships/${d}/messages`, { friendshipId: d, text: "late" });
       for (const version of ["v1", "v2"]) {
         await ask(`PUT /${version}/friendships/:id/call-consent`, `/${version}/friendships/${d}/call-consent`,

@@ -65,6 +65,7 @@ const CASES: Case[] = [
   { site: "friends.ts#2", request: action(() => "/v1/friend-requests", (w) => ({ to: w.other.accountId, introPromptId: "new_here" })) },
   { site: "friends.ts#3", request: respond },
   { site: "friends.ts#4", request: respond, before: /pg_advisory_xact_lock/ },
+  { site: "safety/unfriend.ts#1", request: (w) => ({ method: "DELETE", url: `/v1/friendships/${w.friendship}` }) },
   { site: "safety/routes.ts#1", request: action(() => "/v1/blocks", (w) => ({ accountId: w.other.accountId })) },
   { site: "safety/routes.ts#2", request: action(() => "/v1/reports",
     (w) => ({ targetAccountId: w.other.accountId, context: "profile", category: "harassment" })) },

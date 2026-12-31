@@ -30,6 +30,7 @@ const HEALTH = ["GET /health", "GET /healthz", "GET /readyz"];
 // Written out a second time on purpose: a change of the list in the code has to be made here too.
 const OPEN = [
   "DELETE /v1/account",
+  "DELETE /v1/friendships/:id",
   "DELETE /v1/session",
   "GET /v1/account/status",
   "GET /v1/calls/:callId",
