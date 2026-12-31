@@ -13,7 +13,16 @@ import { fileURLToPath } from "node:url";
 
 const LOOK = fileURLToPath(new URL("../infra/server/look.sh", import.meta.url));
 const GOOD_URGENT = "urgent_unopened=0 oldest_hours=none about_reader=0 result=ok";
-const WORDS = ["startup_failed", "room_cleanup_stuck", "call_must_end_failed", "talk_insert_met_row"];
+const WORDS = ["startup_failed", "port_in_use", "room_cleanup_stuck", "call_must_end_failed", "talk_insert_met_row"];
+// What `erase check` printed on a new server set, the two times cut to the day.
+const erase = ({ mode = "off", waiting = "false", result = "ok" } = {}) => [
+  `clock=2026-12-31 line=2026-12-29 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=${waiting} oldest_hours=none`,
+  `erasing=${mode}`, "kind=requests due=0 late=0 oldest_hours=none", "kind=consents due=0 late=0 oldest_hours=none",
+  "kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none", "kind=profiles due=0 oldest_hours=none",
+  "kind=friendships due=0", "kind=accounts due=0 late=0 oldest_hours=none", `result=${result}`, "",
+].join("\n");
+// The same without a line of the clock in the database; there the result is `late`.
+const NO_LINE = "status=erase_waits_for_clock reason=missing_line due=0 late=0 old_hashes=0 oldest_hours=none\n";
 const ADDRESSES = ["well", "urgent", "erasing"] as const;
 type Address = (typeof ADDRESSES)[number];
 const PROJECT = `look-test-${process.pid}`;
@@ -57,7 +66,7 @@ const free = (available: number | string) => `       total used free shared buff
 const allWell = (): Record<string, string> => ({
   postgres: state(), redis: state(), backend: state(), info: "/var/lib/docker root\n", df: df(79), free: free(257),
   dfP: "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/x 100 1 99 79% /\n",
-  logs: '{"error":"internal"}\n'.repeat(3), urgent: `${GOOD_URGENT}\n`, erase: "erasing=off\nresult=ok\n",
+  logs: '{"error":"internal"}\n'.repeat(3), urgent: `${GOOD_URGENT}\n`, erase: erase(),
 });
 
 interface Call { method: string | undefined; url: string; headers: IncomingHttpHeaders; body: string }
@@ -190,7 +199,13 @@ const NOT_OK: [string, World, string[], Address][] = [
   ["255 MB available", { files: { free: free(255) } }, ["memory"], "well"],
   ["256 MB available", { files: { free: free(256) } }, ["memory"], "well"],
   ["the clock fails after its answer", { tools: { date: '#!/bin/sh\n/usr/bin/date "$@"\n[ "$1" != +%s ]\n' } }, ["restarts"], "well"],
-  ["erase check without its result", { files: { erase: "erasing=off\n" } }, ["erasing"], "erasing"],
+  ["erase check without its result", { files: { erase: erase().replace("result=ok\n", "") } }, ["erasing"], "erasing"],
+  ["waiting for the clock, mode off", { files: { erase: erase({ waiting: "true" }) } }, ["erasing"], "erasing"],
+  ["waiting for the clock, mode all", { files: { erase: erase({ mode: "all", waiting: "true" }) } }, ["erasing"], "erasing"],
+  ["a changed word for the clock", { files: { erase: erase({ waiting: "falsely" }) } }, ["erasing"], "erasing"],
+  ["a first line without the clock", { files: { erase: erase().replace(" waiting_for_clock=false", "") } }, ["erasing"], "erasing"],
+  ["the clock's word on a later line only", { files: { erase: NO_LINE + erase() } }, ["erasing"], "erasing"],
+  ["port_in_use as a bare word on stderr", { files: { "logs.err": "port_in_use\n" } }, ["log"], "well"],
   ["free says nonsense", { files: { free: free("x[$(echo marked)]") } }, ["memory"], "well"],
   ["a higher memory limit set", { settings: { YAARIAN_LOOK_MIN_MEMORY_MB: "257" } }, ["memory"], "well"],
   ["a limit too long", { settings: { YAARIAN_LOOK_MIN_MEMORY_MB: "18446744073709551616" } }, ["memory"], "well"],
@@ -207,9 +222,9 @@ const NOT_OK: [string, World, string[], Address][] = [
   ["1 with its line", { files: { urgent: "urgent_unopened=1 oldest_hours=2 about_reader=0 result=waiting\n", "urgent.code": "1" } }, ["urgent"], "urgent"],
   ["2 with a word", { files: { urgent: "", "urgent.err": "look_failed\n", "urgent.code": "2" } }, ["urgent"], "urgent"],
   ["the inner timeout", { files: { "urgent.code": "124" } }, ["urgent"], "urgent"],
-  ["erasing late", { files: { erase: "erasing=all\nresult=late\n", "erase.code": "1" } }, ["erasing"], "erasing"],
+  ["erasing late", { files: { erase: erase({ mode: "all", result: "late" }), "erase.code": "1" } }, ["erasing"], "erasing"],
   ["erase check ends 1 with a good line", { files: { "erase.code": "1" } }, ["erasing"], "erasing"],
-  ["a line after the good one", { files: { erase: "result=ok\nx\n" } }, ["erasing"], "erasing"],
+  ["a line after the good one", { files: { erase: `${erase()}x\n` } }, ["erasing"], "erasing"],
 ];
 
 test("each thing not well keeps its own address away, and no other", async () => {
@@ -225,6 +240,7 @@ test("what still counts as well", async () => {
     { files: { backend: state("running", "healthy", 3, 610) } },
     { files: { backend: state("running", "healthy", 0, 5) } },
     { files: { "urgent.err": "a word\n" } },
+    { files: { erase: erase({ mode: "all" }) } },
     // Only the words as the server says them count, not a route or another line that holds one.
     { files: { logs: '{"method":"POST","route":"/internal/livekit","status":204}\n'.repeat(4) } },
   ], async (world) => { assert.equal((await once_(world)).code, 0); });

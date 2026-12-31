@@ -71,7 +71,7 @@ memory() {
 
 log() { # the server's last ten minutes, each word only as the server says it; the lines go into awk and nowhere else
   timeout --foreground -k 1 5 docker logs --since 10m "$backend" 2>&1 | awk -v allowed="$internal_lines_allowed" '
-    /^startup_failed$/ || /"error":"(startup_failed|room_cleanup_stuck|call_must_end_failed|talk_insert_met_row)"/ { bad = 1 }
+    /^(startup_failed|port_in_use)$/ || /"error":"(startup_failed|port_in_use|room_cleanup_stuck|call_must_end_failed|talk_insert_met_row)"/ { bad = 1 }
     /"error":"internal"/ { internal++ }
     END { exit (bad || internal > allowed) }'
 }
@@ -86,7 +86,7 @@ urgent() { # believed only with exit 0 and the whole line, byte by byte; a repor
 erasing() {
   local lines
   lines=$(timeout --foreground -k 1 13 docker exec "$backend" timeout -k 2 10 node dist/safety/erase/main.js check) &&
-    [ "${lines##*$'\n'}" = "result=ok" ]
+    [ "${lines##*$'\n'}" = "result=ok" ] && [[ ${lines%%$'\n'*} == *" waiting_for_clock=false "* ]] # F-T-051-1355
 }
 
 # Two parts side by side. At their longest, in seconds: the first 5+9+6+3+6+5 = 34, the second 16+5+14+5 = 40, under 42.
