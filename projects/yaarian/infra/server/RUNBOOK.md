@@ -25,20 +25,20 @@ All well: three parts `healthy`, the door `Up`, `{"ok":true} 200`, only `ok` lin
 
 ## An alarm came
 
-Run the look above. Several lines `not ok`: begin with the topmost row of this table that applies. `urgent` and `erasing` cannot look while a part is down (`service "backend" is not running`, exit 1).
+Run the look above. Several lines `not ok`: begin with the topmost row of this table that applies. `urgent` and `erasing` cannot look while the server or Postgres is down (server down: `service "backend" is not running`, exit 1); with only Redis down they can, and what they say counts.
 
 | What you see | What it means | Go to |
 | --- | --- | --- |
 | `ready`, `postgres`, `redis`, `backend` `not ok` | a part is down | [A part is down](#a-part-is-down-or-does-not-start) |
 | `restarts not ok` | Docker restarted a part in the last 10 minutes | [A part is down](#a-part-is-down-or-does-not-start) |
-| `log not ok` | bad words in the server's last 10 minutes, see `server logs --since 10m backend`. `startup_failed` or `port_in_use`: a start fails. More than three `internal`: a part was away for a while; it goes by itself within 10 minutes, else keep the log and ask. Any other word belongs to calls, which are off: keep the log and ask | [A part is down](#a-part-is-down-or-does-not-start) |
+| `log not ok` | bad words in the server's last 10 minutes, see `server logs --since 10m backend`. `startup_failed` or `port_in_use`: a start fails. More than three `internal`: a part was away for a while; it goes by itself within 10 minutes, else keep the log and ask. `room_cleanup_stuck`, `call_must_end_failed` or `talk_insert_met_row` belong to calls, which are off: keep the log and ask. Other words in the log do not set this line off | [A part is down](#a-part-is-down-or-does-not-start) |
 | `disk not ok`, `memory not ok` | disk 80 % full or more; little free memory | [A part is down](#a-part-is-down-or-does-not-start) |
 | `urgent not ok` | an urgent report waits, or it could not look | [An urgent report](#an-urgent-report-waits) |
 | `erasing not ok` | something is overdue, erasing stands still, or it could not look | [Erasing](#erasing) |
 | `settings not ok` | `look.env` is wrong or others can read it | [the alarm job](README.md#the-alarm-job) |
 | `lock not ok` | another look is running: wait a minute. If it stays, the lock file cannot be opened | [the alarm job](README.md#the-alarm-job) |
 | `call_…` `not ok`, all its own lines `ok` | only the call failed: the address, the network or the alarm service | [the alarm job](README.md#the-alarm-job) |
-| every line `ok` | the trouble is over, or the alarm timer does not run. Your look has just called, so the service is quiet now. Wait until its waiting time is over: if it writes again, the timer does not run | [the alarm job](README.md#the-alarm-job) |
+| every line `ok` | the trouble is over, or the alarm timer does not run. Your look has just called, so the service is quiet now. Wait until its waiting time is over. If it writes again, look once more first: every line `ok` still, then see whether the timer runs and whether its calls arrive | [the alarm job](README.md#the-alarm-job) |
 | the machine does not answer at all | start it at the place where it stands, then "The machine started anew". If it is gone: the second link | [a part is down](#a-part-is-down-or-does-not-start), [the server is lost](#the-server-is-lost-for-good) |
 
 A missed call in the alarm service: look at that call's own lines. **First** (well): `ready` to `log`. **Second**: `urgent`. **Third**: `erasing`. `ok` there, with `call_…` `not ok`, means that only the call failed.
@@ -46,7 +46,7 @@ A missed call in the alarm service: look at that call's own lines. **First** (we
 Exit numbers:
 
 - `look.sh`: 0 all ok and called, 1 something is not. `dist/staff/waiting.js`: 0 none waits that this reader may open, 1 some wait, 2 it could not look.
-- `erase check`: 0 `result=ok`; 1 `result=late`, `erase_failed` or `erase_timed_out` (it could not look), or `reason=missing_line` (nothing is erased at all: ask). The staff command: 0 left, 1 refused or cut off, 130 Ctrl-C. `yaarian.sh`: 0 done, 1 not done, 2 wrong use.
+- `erase check`: 0 `result=ok`; 1 `result=late`, `erase_failed` or `erase_timed_out` (it could not look), or `reason=missing_line` (the erasing loop erases nothing, the small clean-ups go on: ask). The staff command: 0 left, 1 refused or cut off, 130 Ctrl-C. `yaarian.sh`: 0 done, 1 not done, 2 wrong use.
 - 124: a time limit ran out, or `look.sh` was stopped from outside. 137: killed. 143: ended by a stop signal. 127: no such command (`server` or `door` is not defined in this shell).
 
 ## A part is down or does not start
@@ -90,7 +90,7 @@ server up -d --wait
 df -h "$(docker info --format '{{.DockerRootDir}}')"; docker system df; free -m; docker stats --no-stream
 ```
 
-  Disk: nothing on this machine is safe to delete at night except old `yaarian-backend` images, by their full name: `docker image rm yaarian-backend:<tag>`, and only those that `bash infra/server/yaarian.sh ~/yaarian/server.env status` neither runs nor offers for `back`. One that was ever started keeps its mark and frees nothing. Else ask.
+  Disk: nothing on this machine is safe to delete at night except old `yaarian-backend` images, by their full name: `docker image rm yaarian-backend:<tag>`, and only those for which `bash infra/server/yaarian.sh ~/yaarian/server.env status` says `refused: migration_no_back`. One that was ever started keeps its mark and frees nothing. Else ask.
   Memory: see which part takes it, then `server restart <part>` (`postgres`, `redis` or `backend`; not after "left stopped"), and look.
 
 ## An urgent report waits
@@ -104,11 +104,11 @@ server exec backend timeout -k 2 12 node dist/staff/waiting.js
 server exec -e STAFF_NAME=s1 backend node dist/staff/main.js
 ```
 
-Type `1` (open reports), then the report's number. At the report: `p` preserve, `s` suspend, `x` ban, `e` empty bio, `c` close; the report shows which of these are possible. Each shows what it does and happens only when you type the word it asks for. `b` goes back one step (report, list, menu); `q` leaves only from the menu. Menu `2` lists suspensions and lifts them.
+Type `1` (open reports), then the report's number. At the report: `p` preserve, `s` suspend, `x` ban, `e` empty bio, `c` close; the report shows which of these are possible. Each shows what it does and happens only when you type the word it asks for. `m`, where the report offers it, shows the next one by the same person about the same other person. `b` goes back one step (report, list, menu); `q` leaves only from the menu. Menu `2` lists suspensions and lifts them.
 
 **Then** `waiting.js` says `urgent_unopened=0 oldest_hours=none about_reader=0 result=ok`, and the look says `urgent ok`. Several reports: one after the other, until then.
 
-**If `about_reader` is above 0,** an urgent report about the account in `STAFF_ACCOUNT` waits, although it says `result=ok` and ends with 0, and the alarm goes on. The person it is about does not open it. Another person who reads reports does, under their own name and with their own account (no other reader: do not open it yourself, ask):
+**If `about_reader` is above 0,** an urgent report about the account in `STAFF_ACCOUNT` waits and needs another reader, whatever the exit number says, and the alarm goes on: alone it says `result=ok` and ends with 0, with other reports waiting as well `result=waiting` and 1. The person it is about does not open it. Another person who reads reports does, under their own name and with their own account (no other reader: do not open it yourself, ask):
 
 ```sh
 server exec -e STAFF_NAME=s2 -e STAFF_ACCOUNT=<their account id> backend node dist/staff/main.js
@@ -135,7 +135,7 @@ All good: a person decides to write `ERASING=all` in `server.env`. Then `server 
 
 **Do not** erase by hand. Do not run `go-on --yes` without reading [this](../../services/backend/README.md#erasing-loop-and-operator-commands-t-052-f6): a wrong clock makes it erase too early, for good. Do not put an older version of the server than the one that ran `all` on this database.
 
-**When `erasing not ok`. Do** the `check` above and `server logs --since 10m backend`. If the first line of `check` says `waiting_for_clock=true`, erasing stands still, **also with `result=ok`**: go to the row `erase_waits_for_clock` below. If `check` says `erase_failed` or `erase_timed_out`, it could not look: see `/readyz` and `server ps -a`; both well: run it once more, then keep the output and ask. `reason=missing_line`: nothing is erased at all, ask. `result=late` means that something is past its time and still there; `late=` above 0 names the kind (first line: chats). `old_hashes=` above 0 counts too. **Then** look again after 10 minutes: a small backlog goes by itself. Words in the log:
+**When `erasing not ok`. Do** the `check` above and `server logs --since 10m backend`. If the first line of `check` says `waiting_for_clock=true`, erasing stands still, **also with `result=ok`**: go to the row `erase_waits_for_clock` below. If `check` says `erase_failed` or `erase_timed_out`, it could not look: see `/readyz` and `server ps -a`; both well: run it once more, then keep the output and ask. `reason=missing_line`: the erasing loop erases nothing at all, the small clean-ups go on; ask. `result=late` means that something is past its time and still there; `late=` above 0 names the kind (first line: chats). `old_hashes=` above 0 counts too. **Then** look again after 10 minutes: a small backlog goes by itself. Words in the log:
 
 | Word | Do |
 | --- | --- |
@@ -234,7 +234,7 @@ bash infra/server/yaarian.sh ~/yaarian/server.env back <tag>
 
 - **The new one is not ready:** the command tries to put back what served before, and says `not deployed. Back in service: <tag> (commit …)`. That works if there was one and it may still start; there it took 4 seconds. Else it says "left stopped", so on a first `deploy`. `is running already` means there is nothing to do.
 - **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. A start also fails when another program holds one of the server's ports: the server's log then says `port_in_use`, and while the server is stopped `ss -ltnp` should show nothing on 3000 and 3001. Free them, then run the same command again. (Once a good version did not start on a test computer; we do not know why.) After "cut off" the server may be out or may already serve: whoever must keep people out uses `door stop`. A version that hangs took 3 minutes to give up.
-- **"Nothing was changed":** refused. On `image_not_read`, run the same command again first; if it stays, see "An image that must not count" below. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
+- **"Nothing was changed":** refused. On `image_not_read`, run the same command again first; if it stays, see README, ["An image that must not count"](README.md#a-new-version-back-status). `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
 
 ## The test ends
 
