@@ -205,6 +205,10 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await type("Message", "see you");
   await press("Send");
   shows("see you");
+  await press("Remove friend");
+  shows("Remove calm_fox?");
+  await press("Keep");
+  shows("see you");
   await press("Report message");
   shows("About this message:");
   await wait(); // past the 500 ms Back tap guard added for F-T-048-577
@@ -232,6 +236,16 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await press("Block");
   expect(blocks()).toBe(blocksBeforeChat + 1);
   shows("No friends yet.");
+});
+
+it("removes a friend after asking", async () => {
+  await start();
+  await online();
+  await press("calm_fox");
+  await press("Remove friend");
+  await wait();
+  await press("Remove friend");
+  shows("calm_fox is not your friend any more.");
 });
 
 it("opens the settings, signs out, registers again and deletes the account", async () => {

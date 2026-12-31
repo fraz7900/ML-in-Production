@@ -120,6 +120,7 @@ const METHODS: Record<string, (c: ApiClient) => Promise<unknown>> = {
   getCallSettings: (c) => c.getCallSettings(),
   setCallSettings: (c) => c.setCallSettings({ receiveCalls: true, quietHours: null }),
   block: (c) => c.block({ accountId: FRIEND }),
+  unfriend: (c) => c.unfriend(FRIENDSHIP as never, () => undefined),
   report: (c) => c.report({ targetAccountId: FRIEND as never, context: "profile", category: "spam_or_scam" }),
 };
 

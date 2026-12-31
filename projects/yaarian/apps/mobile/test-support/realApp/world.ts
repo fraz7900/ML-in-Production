@@ -79,6 +79,10 @@ export function startApp({ signedIn = true, locked = false, offline = false, own
       server.friends = server.friends.filter((one) => one.friend !== body.accountId);
       return empty();
     }
+    if (line === `DELETE /v1/friendships/${FRIENDSHIP}`) {
+      server.friends = server.friends.filter((one) => one.id !== FRIENDSHIP);
+      return empty();
+    }
     if (line === "GET /v1/me/profile") return server.profile === null ? no(404, "not_found") : jsonResponse(server.profile);
     if (line === "PUT /v1/me/profile") {
       const prior = server.profile as Record<string, unknown> | null;

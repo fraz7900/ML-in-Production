@@ -227,7 +227,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   /** Friendships that I asked to remove and was not refused: how one of them goes is my doing. */
   const removalTried = useRef<ReadonlySet<FriendshipId>>(new Set());
   const shownFriends: typeof friends =
-    friends.data === null ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removed.has(item.id)) } };
+    friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removed.has(item.id)) } };
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);

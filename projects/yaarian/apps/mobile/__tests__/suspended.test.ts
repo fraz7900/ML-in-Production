@@ -113,6 +113,7 @@ describe("the client knows our 403 before any other reading", () => {
     getCallSettings: (c) => c.getCallSettings(),
     setCallSettings: (c) => c.setCallSettings({ receiveCalls: true, quietHours: null }),
     block: (c) => c.block({ accountId: FRIEND }),
+    unfriend: (c) => c.unfriend(FRIENDSHIP as never, () => undefined),
     report: (c) => c.report({ targetAccountId: FRIEND as never, context: "profile", category: "spam_or_scam" }),
   };
   const WITHOUT_SIGN_IN = ["register", "getCatalog"];
