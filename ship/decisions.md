@@ -8570,3 +8570,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Opus a883e088 (claude5) at 4b0a024d635af76e6a41503f131f6d924c97bf80: PASS; the six old points closed. New, all MINOR, README: F-T-051-1413 (regression: also an image that has only a mark is sent through the way that takes the server down), 1414 (an image without a commit passes the first step), 1415 (does not say where the id of the wrong image stands). Evidence: ship/reports/review-artifacts/T-051/h17-opus1/.
 - With the FAIL of Astra d3df7335 at the same head: one repair pass, builder d595b3b8, brief data/deploy-back-rest-fix1-brief.md, for 1421 (MAJOR), 1413 to 1415, 1422 to 1425. Then a delta round by a fresh Opus and a fresh Astra.
 - Next finding id F-T-051-1429.
+
+### Log entry, 2026-12-30 21:42: the repair of the version command's small points is written, the real runs follow (T-051 H17, #283)
+- Builder d595b3b8, head b7643a0be538f31ad369d3d9921f4b575051907f: 1421, 1413 to 1415, 1422 to 1425; table 129 of 129 by the builder's run. The orchestrator read every line and accepted it. The three real runs are still open.
+- dcg refused one command of the builder (code 177361, rule core.filesystem:redirect-truncate-dynamic-path: test runs with their output written to a log path with a variable, in its own scratch folder). The builder stopped and asked. Answer: the write is left out altogether, the runs the brief asks for are made as three plain calls that only print. No allow-once.
