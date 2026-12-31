@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "3b2861dbb3f5b82187e77d057f133a0688cca994",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1dfbefc1-20e0-465c-bf5d-2bf6e3047ec4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T07:50:52.606863+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-306",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 1,
+      "title": "The header names two things that U5 leaves out; the profile and discovery also tell a removal from a block and are not named",
+      "evidence": "[missing context] P6 observed profile 404 and absent from discovery after block, 200 and present after removal. The new header explicitly excludes these and the request path.",
+      "test": "src/safety/probes.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-322",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 79,
+      "title": "U5 misses a consent event visible only to v3 clients",
+      "evidence": "[ordinary mistake] An extra v3 consent.updated after removal failed the per-version frame comparison. The ordinary request control reaches all six sockets. afterEach closes even on assertion failure.",
+      "test": "src/safety/echo.test.ts and src/safety/trace.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-323",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+      "line": 69,
+      "title": "U4 passes with no room cleanup in all six accepted-call races",
+      "evidence": "[ordinary mistake] Skipping cleanup only while a second transaction waited gave an empty list instead of the exact call ID in all six races. Event comparisons include the ID for each recipient.",
+      "test": "src/safety/lost.test.ts and src/safety/independent.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-326",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 36,
+      "title": "U5 normalization hides changes in who called whom",
+      "evidence": "[ordinary mistake] Swapping X and Y in the removal GET alone failed. Known fixture IDs are replaced individually before generic labels. OFF v2/v3 and all four actions are included.",
+      "test": "src/safety/swap.test.ts and src/safety/trace.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-412",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 57,
+      "title": "Additional OFF and cancel replies mask incorrect consent responses in U5",
+      "evidence": "[ordinary mistake] PROJECT.md Reviews and docs/review-protocol.md section 4 forbid weakening existing tests. The shared Unfriend contract requires 404 not_found on old consent reads. I made a valid v1 consent GET return 200 with an all-false state after either act. U5 at 49bd974f5 failed with 11 below 12. At 3b2861dbb it passed. The two new OFFs and cancel supply three 404s toward the unchanged minimum of 12 at line 109. The same regression appeared with a malformed v1 ON on both sides. A shared change to up to three responses can now go unnoticed. One-sided differences still fail. The clean app gave the correct 404s.",
+      "test": "data/unfriend-review2/u5-route.py and scratch src/safety/prior-valid.test.ts versus current-valid.test.ts. Commands in data/unfriend-review2/review.md.",
+      "decision": "Refer to the human for a narrow test-only correction. Check the 14 friendship-related replies individually for 404 not_found, separately from cancel and the other call actions. Keep the full cross-world comparison."
+    }
+  ]
+}

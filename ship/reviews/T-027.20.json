@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "649f6cb54eabec88f193b2a35138c8ce2e872975",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "1dfbefc1-20e0-465c-bf5d-2bf6e3047ec4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T07:50:52.531654+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-301",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+      "line": 184,
+      "title": "The changed two-worlds test is weaker than the old one: L removes D's friendship on day 1, so from then on both worlds are refused for the removal and not for the deletion",
+      "evidence": "[ordinary mistake] The immediate ring fault produced five differences. With the 48-hour delay, D gave 409 suspended against 404 on days 3, 15, 17 and 27. K is appended after C, with two v3 slots per batch. The delayed chat GET gave eight differences on the same four days.",
+      "test": "prepare.py and chat-read.py",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-302",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+      "line": 70,
+      "title": "A new test is red by chance: its INSERT reads the clock twice and breaks the 5-minute rule of talk_requests",
+      "evidence": "[ordinary mistake] Repeated the INSERT 200 times per version. The double clock failed 15 times. The statement timestamp failed zero times.",
+      "test": "src/safety/flaky-insert.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-303",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "accepted",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+      "line": 52,
+      "title": "The time of the first DELETE tells a deletion or a suspension from a block, which D-643 wanted to hide",
+      "evidence": "[missing context] The initial lookup still skips the transaction for a block. The README now acknowledges unequal times. A closed or suspended peer still allowed removal. The fix brief accepts this distinction.",
+      "test": "commit.test.ts and README.md:277",
+      "decision": "Keep documented timing difference as directed by round-two brief."
+    },
+    {
+      "id": "F-T-027-304",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+      "line": 47,
+      "title": "A DELETE with a body is accepted, though the contract and the README say 'no body' and the other bodyless routes answer 400",
+      "evidence": "[missing context] Nested keys, arrays, numbers, a JSON string and plain text were refused before removal. Both consents and the live call survived each attempt.",
+      "test": "src/safety/independent.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-305",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+      "line": 36,
+      "title": "The table of what ends a call still says of the removal: 'no route'",
+      "evidence": "[missing context] The table matches safety/unfriend.ts and calls/end.ts for a still-live call. Expiry is checked first. U1 and U2 passed for both roles.",
+      "test": "src/safety/unfriend.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-321",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+      "line": 47,
+      "title": "A bodyless DELETE accepts unknown fields and removes the friendship",
+      "evidence": "[ordinary mistake] U3 failed without the guard. Parsed bodies gave 400 invalid_request, empty or malformed JSON 400 bad_request, empty text 400 invalid_request and unsupported media 415 bad_request. Each retained the row, both consents and accepted call. No body or content type gave 204 and ended the call.",
+      "test": "src/safety/independent.test.ts and src/safety/nobody.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-324",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+      "line": 156,
+      "title": "The erasure race no longer proves that a winning removal wrote the marker",
+      "evidence": "[ordinary mistake] The bare-row no-op failed in the action-first order. Both orders keep the observed wait, 204 and deletion. The trigger records one transition versus zero. Rollback, duplicate, conflict and cleanup probes passed.",
+      "test": "src/safety/erase/bare.test.ts and src/safety/independent.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-325",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 372,
+      "title": "S7 permits unrelated changes in the same friendship update",
+      "evidence": "[ordinary mistake] A trigger also moving since by an hour failed the S7 journal check. It compares every other column and requires 204.",
+      "test": "src/safety/erase/drift.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-327",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 277,
+      "title": "The 204 description omits loss of the COMMIT acknowledgement",
+      "evidence": "[ordinary mistake] Simulated lost acknowledgement gave 500 with removal and pending cleanup committed. A post-commit error gave 204. Repeat was safe in both cases. No-op 204 is described separately.",
+      "test": "src/safety/commit.test.ts",
+      "decision": "Close this finding."
+    },
+    {
+      "id": "F-T-027-411",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 391,
+      "title": "DELETE before block removes the closed friend's unmarked row from the block probe",
+      "evidence": "[ordinary mistake] The fix brief requires preserving all main checks. A trigger on blocks changed one message only for an unmarked friendship with a closed target. The bcc3633a8 helper failed on messages UPDATE outside blocks. Both 39a2ade2e and 649f6cb54 passed because DELETE had marked the row before the block. This is a pre-existing coverage gap within the round-two scope, with no observed application write.",
+      "test": "data/unfriend-review2/comparison.py and projects/yaarian/services/backend/src/safety/erase/block-order.test.ts in that scratch folder",
+      "decision": "Track separately. Keep a closed pair where block is the first action and another for DELETE, each with the journal enabled."
+    }
+  ]
+}
