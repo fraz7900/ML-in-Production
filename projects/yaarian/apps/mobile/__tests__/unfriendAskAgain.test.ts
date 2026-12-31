@@ -10,6 +10,7 @@ import { useLoader } from "../src/hooks/useLoader";
 import { BLOCK_CHAT_TEXT } from "../src/viewmodel/block";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
+import { removeFriend } from "../src/viewmodel/unfriend";
 import { FRIEND, FRIENDSHIP, ME, makeRequest } from "../test-support/fixtures";
 
 const CARD = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
@@ -24,12 +25,13 @@ const EVENT = { nativeEvent: {}, persist: () => undefined, stopPropagation: () =
 // One fake clock for the whole file: React's scheduler keeps the first one that it saw.
 beforeAll(() => void jest.useFakeTimers());
 
-async function profile(requests: unknown[], friends: () => Promise<{ items: unknown[] }>) {
+async function profile(requests: unknown[], friends: () => Promise<{ items: unknown[] }>, before: (api: ApiClient) => void = () => undefined) {
   const listFriends = jest.fn(friends);
   const api = {
     getProfile: () => Promise.resolve(CARD),
     listFriendRequests: () => Promise.resolve({ items: requests }),
   } as unknown as ApiClient;
+  before(api);
   let resync: () => void = () => undefined;
   /** The session's friends as SignedInApp keeps and numbers them. */
   function Host() {
@@ -61,9 +63,17 @@ async function profile(requests: unknown[], friends: () => Promise<{ items: unkn
     resync();
     await shown.pass(50);
   };
-  return { shown, offered, again, listFriends, text: () => shown.text() };
+  const block = async () => {
+    shown.drawn().find((one) => one.words === "Block" && typeof one.props["onClick"] === "function")!.props["onClick"]!(EVENT as never);
+    await shown.pass(50);
+  };
+  return { shown, offered, again, block, api, listFriends, text: () => shown.text() };
 }
 const none = () => Promise.resolve({ items: [] });
+const down = () => Promise.reject(new Error("no"));
+/** Asked after the friendship of FOX began; OLD_ONE is the request behind it. */
+const LATER = { id: "freq_FFFFFFFFFFFFFFFFFFFFFF", createdAt: "2026-12-02T10:00:00.000Z" };
+const OLD_ONE = makeRequest({ status: "accepted", createdAt: "2026-11-30T10:00:00.000Z" });
 
 describe("an accepted request of a removed friendship", () => {
   it("does not stop a new request", async () => {
@@ -206,6 +216,48 @@ describe("an accepted request of a removed friendship", () => {
     const a = await profile([old, pending], none);
     expect(a.text()).toContain(said);
     expect(a.offered()).toBe(false);
+    a.shown.unmount();
+  });
+
+  // Round 2 of the review.
+  it("381, 391: an older list cannot deny a friend who has accepted since", async () => {
+    let reads = 0;
+    const requests: unknown[] = [makeRequest({ ...LATER, from: ME, to: FRIEND }), OLD_ONE];
+    const a = await profile(requests, () => (++reads > 2 ? down() : none()));
+    requests.splice(0, 1, makeRequest({ ...LATER, from: ME, to: FRIEND, status: "accepted" }));
+    await a.again();
+    expect(a.offered()).toBe(false);
+    await a.block();
+    expect(a.text()).toContain(BLOCK_CHAT_TEXT);
+    a.shown.unmount();
+  });
+
+  it("392: the list is read once for a listed person too, who may have removed me", async () => {
+    let reads = 0;
+    const a = await profile([], () => Promise.resolve({ items: ++reads > 1 ? [] : [FOX] }), (api) => {
+      // The requests answer after the list, so the person is listed when the accepted one is seen.
+      api.listFriendRequests = () => new Promise((resolve) => setTimeout(() => resolve({ items: [OLD] }), 10));
+    });
+    expect(a.offered()).toBe(true);
+    a.shown.unmount();
+  });
+
+  it.each([
+    ["their waiting", makeRequest(LATER), THEY_ASKED],
+    ["my waiting", makeRequest({ ...LATER, from: ME, to: FRIEND }), I_ASKED],
+    ["an accepted", makeRequest({ ...LATER, status: "accepted" }), CONNECTED],
+  ])("393: a late success leaves %s newer request, when the reads after it fail", async (_, row, said) => {
+    let release!: () => void;
+    let reads = 0;
+    const a = await profile([row, OLD_ONE], () => (++reads > 1 ? down() : none()), (api) => {
+      api.unfriend = () => new Promise<void>((done) => (release = done));
+      removeFriend(api, api, FOX as never);
+    });
+    a.api.listFriendRequests = down;
+    release();
+    await a.shown.pass(50);
+    expect(a.offered()).toBe(false);
+    expect(a.text()).toContain(said);
     a.shown.unmount();
   });
 });
