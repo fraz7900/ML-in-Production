@@ -1,7 +1,7 @@
 /** T-027: removing a friend from the chat. */
 import { mount } from "../test-support/realApp/mount"; // first: it settles which React the rest gets
 import * as React from "react";
-import { BackHandler } from "react-native";
+import { AccessibilityInfo, BackHandler, Platform } from "react-native";
 
 import { ApiClient, SAFETY_ANSWER_LIMIT_MS } from "../src/api/client";
 import { ChatScreen } from "../src/screens/ChatScreen";
@@ -13,7 +13,9 @@ import { BLOCK_CONFIRM_TEXT } from "../src/ui/ReportPanel";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
 import { CHAT_GONE_TEXT } from "../src/viewmodel/goneTexts";
-import { FRIEND, FRIENDSHIP, ME, TOKEN, jsonResponse, makeMessage } from "../test-support/fixtures";
+import { SessionScope } from "../src/sync/sessionScope";
+import { removalsOf } from "../src/viewmodel/unfriend";
+import { FRIEND, FRIENDSHIP, ME, TOKEN, jsonResponse, makeMessage, makeRequest } from "../test-support/fixtures";
 import { sessionOf } from "../test-support/storageFakes";
 
 const mockSockets: { onEvent: (event: object) => void; onStatus: (status: string) => void }[] = [];
@@ -95,12 +97,15 @@ const tap = (shown: Shown, label: string) => {
   found.props.onClick!(EVENT);
 };
 
-async function app() {
+async function app(withScope = false) {
   const s = server();
   const session = sessionOf("A");
   const own = s.api.forSession(session.sessionToken);
   const scoped = jest.spyOn(s.api, "forSession").mockReturnValue(own);
-  const shown = mount(React.createElement(SignedInApp, { api: s.api, session, wsOrigin: "wss://api.example.test", onSignOut: () => undefined }));
+  const scope = withScope ? new SessionScope({ api: own, bus: new EventBus() }) : undefined;
+  const shown = mount(React.createElement(SignedInApp, {
+    api: s.api, session, wsOrigin: "wss://api.example.test", onSignOut: () => undefined, ...(scope === undefined ? {} : { scope }),
+  }));
   await shown.pass(100);
   scoped.mockRestore();
   const buttons = (label: string) => reachable(shown, label);
@@ -125,7 +130,7 @@ async function app() {
   };
   const open = async (name = "calm_fox") => press(name);
   const text = () => shown.text();
-  return { ...s, shown, buttons, press, tab, remove, type, catchUp, open, text, own };
+  return { ...s, shown, buttons, press, tab, remove, type, catchUp, open, text, own, scope };
 }
 
 describe("the question", () => {
@@ -198,7 +203,7 @@ describe("the question", () => {
       snapshot: () => (up ? { phase: "active", overlay: true } : { phase: "idle", overlay: false }),
       subscribe: (listener: () => void) => (heard.push(listener), () => undefined),
     };
-    const chat = React.createElement(ChatScreen, { api: s.api, me: ME, friendship: FOX as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn() });
+    const chat = React.createElement(ChatScreen, { api: s.api.forSession(sessionOf("A").sessionToken), me: ME, friendship: FOX as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn() });
     const shown = mount(React.createElement(Underneath, { calls: calls as never, children: chat }));
     await shown.pass(50);
     const link = () => reachable(shown, "Remove friend")[0];
@@ -214,6 +219,13 @@ describe("the question", () => {
     await shown.pass(50);
     expect(shown.text()).not.toContain("Remove calm_fox?");
     expect(link()).toBeDefined();
+    tap(shown, "Remove friend");
+    await shown.pass(1000);
+    const [go] = reachable(shown, "Remove friend");
+    up = true;
+    for (const listener of heard) listener();
+    go!.props.onClick!(EVENT); // already on its way when the call takes over
+    await shown.pass(50);
     expect(s.sent(REMOVE)).toEqual([]);
     shown.unmount();
   });
@@ -227,7 +239,9 @@ describe("after the removal", () => {
     await a.open();
     await a.type("half a sentence");
     a.held(LIST, () => jsonResponse({ items: [OWL] })); // the read that follows is not waited for
+    const reads = a.sent(LIST).length;
     await a.remove();
+    expect(a.sent(LIST).length).toBeGreaterThan(reads);
     expect(a.text()).toContain(REMOVED);
     expect(a.text()).toContain("quiet_owl");
     expect(a.text()).not.toContain("half a sentence");
@@ -348,6 +362,180 @@ describe("after the removal", () => {
     a.good(LIST, { items: [OWL] });
     await a.catchUp();
     expect(a.text()).toContain(CHAT_GONE_TEXT);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+});
+
+describe("the removal belongs to the sign-in (round 1 of the review)", () => {
+  const ok = () => new Response(null, { status: 204 });
+  const failed = () => jsonResponse({ error: "internal" }, 503);
+  const HISTORY = `GET /v1/friendships/${FRIENDSHIP}/messages`;
+  const linkOff = (shown: Shown) => shown.find("link", ({ props }) => props.label === "Remove friend" && props["kind"] === "link").props["disabled"];
+
+  it("361: a chat opened again while it runs sends no second one; after the time limit it can", async () => {
+    const a = await app();
+    await a.open();
+    a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    await a.open();
+    expect(linkOff(a.shown)).toBe(true);
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(linkOff(a.shown)).toBe(false);
+    a.held(REMOVE, ok);
+    await a.remove();
+    expect(a.sent(REMOVE)).toHaveLength(2);
+    expect(a.text()).not.toContain(UNKNOWN); // gone from the start of the new try
+    a.shown.unmount();
+  });
+
+  it("341, 342, 362: the failure has its own line and is spoken, also when the messages cannot be read", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    const said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+    const a = await app();
+    a.no(HISTORY, 503);
+    await a.open();
+    a.no(REMOVE, 503);
+    await a.remove();
+    expect(a.text()).toContain(errorText("internal"));
+    expect(a.text()).toContain(UNKNOWN);
+    expect(said.mock.calls.map(([line]) => line)).toContain(UNKNOWN);
+    a.shown.unmount();
+  });
+
+  it("343: a failure after leaving the chat is said on Friends, and not again", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    answer();
+    await a.shown.pass(100);
+    expect(a.text()).toContain(UNKNOWN);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    expect(a.text()).not.toContain(UNKNOWN);
+    await a.open();
+    expect(a.text()).not.toContain(UNKNOWN);
+    a.shown.unmount();
+  });
+
+  it("343: elsewhere it waits for that chat only, and goes when the person leaves it", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    await a.open("quiet_owl");
+    answer();
+    await a.shown.pass(100);
+    expect(a.text()).not.toContain(UNKNOWN);
+    await a.press("Back");
+    expect(a.text()).not.toContain(UNKNOWN);
+    await a.open();
+    expect(a.text()).toContain(UNKNOWN);
+    await a.press("Back");
+    await a.open();
+    expect(a.text()).not.toContain(UNKNOWN);
+    a.shown.unmount();
+  });
+
+  it("363: a success is not said beside a new friendship with the same person", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [{ ...FOX, id: "fshp_HHHHHHHHHHHHHHHHHHHHHH" }, OWL] });
+    await a.catchUp();
+    answer();
+    await a.shown.pass(100);
+    expect(a.text()).toContain("calm_fox");
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("364: a late first success does not say it again", async () => {
+    const a = await app();
+    await a.open();
+    const late = a.held(REMOVE, ok);
+    await a.remove();
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    a.good(LIST, { items: [OWL] });
+    await a.remove();
+    expect(a.text()).toContain(REMOVED);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("364: nor after the list had already closed the chat with these words", async () => {
+    const a = await app();
+    await a.open();
+    const late = a.held(REMOVE, ok);
+    await a.remove();
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    a.good(LIST, { items: [OWL] });
+    await a.catchUp();
+    expect(a.text()).toContain(REMOVED);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("368: a message cannot undo that the chat is over while the request runs", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    a.no(HISTORY, 404);
+    a.no(LIST, 503);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    mockSockets.at(-1)!.onEvent({ type: "chat.message", message: makeMessage("late", "2026-12-25T00:00:00.000Z", FRIEND) });
+    await a.shown.pass(200);
+    expect(a.text()).not.toContain("hello late");
+    answer();
+    await a.shown.pass(200);
+    expect(a.buttons("Remove friend")).toEqual([]);
+    expect(a.text()).toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("344: a removed friendship is not where an accepted question lands", async () => {
+    const a = await app();
+    const asked = makeRequest({ introPromptId: "ask_song" });
+    a.good("GET /v1/friend-requests", { items: [asked] });
+    a.good(`POST /v1/friend-requests/${asked.id}/actions`, { ...asked, status: "accepted" });
+    await a.open();
+    await a.remove();
+    await a.tab("Requests");
+    await a.press("Accept");
+    await a.shown.pass(200);
+    expect(a.sent(`POST /v1/friend-requests/${asked.id}/actions`)).toHaveLength(1);
+    expect(a.text()).not.toContain("hello abc");
+    a.shown.unmount();
+  });
+
+  it("ends with the sign-in: a late answer changes nothing and says nothing", async () => {
+    const a = await app(true);
+    await a.open();
+    const answer = a.held(REMOVE, ok);
+    await a.remove();
+    expect(removalsOf(a.scope!).size).toBe(1);
+    a.scope!.close();
+    const reads = a.sent(LIST).length;
+    answer();
+    await a.shown.pass(100);
+    expect(removalsOf(a.scope!).size).toBe(0);
+    expect(a.sent(LIST).length).toBe(reads);
     expect(a.text()).not.toContain(REMOVED);
     a.shown.unmount();
   });
