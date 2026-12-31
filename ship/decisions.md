@@ -8658,3 +8658,10 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Builder d595b3b8 (claude3): head b34ba4d16b8f6e69fd628062876e73d700190466 on agent/T-051-server-small-points, base 75b8bdec9. Four files, words and test rows only. The builder's own runs: the whole table 134 of 134, typecheck of the scripts, eslint, links, and live tries of the two looks and the commit question.
 - The orchestrator read every changed line; the commit form of the test and of the README is the one of yaarian.sh (7 to 40 of 0-9 and a-f). Typecheck of the scripts and eslint pass in a clean copy; the whole table is running there.
 - Draft PR #285. Round 1: Opus 1337f4fc (claude5), Astra 39d25a5b (codex-personal), brief data/server-small-points-review-brief.md, new ids F-T-051-1500 to 1515.
+
+### Log entry, 2026-12-30 23:33: the small points have both PASS (T-051 H18, #285)
+- At b34ba4d16b8f6e69fd628062876e73d700190466: Astra 39d25a5b (codex-personal) PASS, record T-051.147; Opus 1337f4fc (claude5) PASS, record T-051.148. All 19 named findings closed in both. The orchestrator's own run of the whole table passed (exit 0, no failure). GitHub checks green, no conflict.
+- New, both MINOR, to the backlog: F-T-051-1500 (the test rows try an empty commit, not the word unknown; script and judge refuse both today) and F-T-051-1501 (the rule for a full disk can also name the running version if somebody started it by hand past a no; removing the name stops nothing).
+- #285 marked ready for the merge rule (D-261).
+- Backlog of the server set: 1398, 1406, 1445, 1446, 1447, 1500, 1501. Next finding id F-T-051-1516.
+- Evidence: ship/reports/review-artifacts/T-051/h18-astra1/ and h18-opus1/. Clean-up list for the user: empty lock files /run/lock/yaarian-small-b1-look.lock and yaarian-small-b1-command.lock.

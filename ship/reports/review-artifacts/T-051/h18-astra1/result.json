@@ -1,0 +1,241 @@
+{
+  "slices": [
+    {
+      "slice": "small-points",
+      "head": "b34ba4d16b8f6e69fd628062876e73d700190466",
+      "base": "75b8bdec9e9efc9f045d78fb143bd1a53b5894d9",
+      "verdict": "PASS",
+      "summary": "Reviewer A, round 1. All 19 prior MINOR findings closed. No new findings. Backend build, isolated live staff and Redis checks, 42 links and six targeted stand-in tests passed. The first targeted sandbox run hit EPERM launching the fake Docker, authorized rerun passed. Redis recovery restored readiness while log not ok still held within the ten-minute window. Test set and image removed. Image walk, fault injections, full table, scripts typecheck and lint assigned to O. No live Postgres outage, missing-line or external alarm trial.",
+      "findings": [
+        {
+          "id": "F-T-051-1414",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 41,
+          "title": "Step 1 checks only the migrations of the version to come up, so an image without a commit is refused when the server is already down",
+          "evidence": "[ordinary mistake] Step 3 asks the replacement tag for its revision before downtime if another image prevents a verdict. Its label key and 7–40 lowercase hex rule match ask_name and verdict.",
+          "test": "Static review of yaarian.sh 82–88, 208–212.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1429",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 42,
+          "title": "Step 4 cannot give a name to an image that only a container still holds, and does not say what then",
+          "evidence": "[missing context] Step 4 explicitly handles No such image on retagging and retains the restriction to matching container IDs.",
+          "test": "Static review of README steps 1, 2 and 4.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1430",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 43,
+          "title": "Step 5 says `do not remove more`, but with a second damaged image removing more is the way on",
+          "evidence": "[ordinary mistake] Step 5 forbids removing unlisted references and sends each further damaged image back through identification.",
+          "test": "Static review of README steps 1–5.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1431",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 572,
+          "title": "No row holds that the typed tag is never said of another image",
+          "evidence": "[ordinary mistake] The second image inspection fails after one success. The row requires b followed by a period and rejects tag a.",
+          "test": "Static review of server-command.test.ts and yaarian.sh 209. Targeted stand-in run passed 6/6 in projects/yaarian with flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx --test --test-isolation=none --test-name-pattern='without a commit|the typed tag' ../../data/h18-review/subset.mts (paths adjusted by verify.py).",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1432",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 333,
+          "title": "Neither a row nor the judge knows image_without_commit",
+          "evidence": "[ordinary mistake] Fixture z overrides the generated revision with an empty string. Deploy checks exit 1, message and retained state. Status checks the z refusal at line 561.",
+          "test": "Static review of server-command.test.ts 141, 162, 333–334, 561–564. Targeted stand-in run passed 6/6 in projects/yaarian with flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx --test --test-isolation=none --test-name-pattern='without a commit|the typed tag' ../../data/h18-review/subset.mts (paths adjusted by verify.py).",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1437",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 42,
+          "title": "Step 4 leaves the order of matching containers unspecified",
+          "evidence": "[ordinary mistake] Step 4 orders removal of stopped matches before stopping the running match and protects unrelated records.",
+          "test": "Static review of README step 4.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1438",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 44,
+          "title": "Status can omit the damaged tag entirely",
+          "evidence": "[ordinary mistake] Step 6 now conditions the claim on a versions list. A failed health precondition returns before tag enumeration.",
+          "test": "Static review of yaarian.sh 334–394.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1439",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 565,
+          "title": "The judge still permits a target without a revision",
+          "evidence": "[ordinary mistake] The judge uses the same anchored lowercase hexadecimal bounds on the target. The direct start uses z with ordinary base migrations and requires forbidden for z.",
+          "test": "Static review of server-command.test.ts 52–55, 565–571 and yaarian.sh 212. Targeted stand-in run passed 6/6 in projects/yaarian with flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx --test --test-isolation=none --test-name-pattern='without a commit|the typed tag' ../../data/h18-review/subset.mts (paths adjusted by verify.py).",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1440",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 575,
+          "title": "The alias row covers only target inspection failure",
+          "evidence": "[ordinary mistake] The failed history lookup must name b alone and omit the typed tag. The positive target alias check remains beside it.",
+          "test": "Static review of server-command.test.ts 572–579 and yaarian.sh 209. Targeted stand-in run passed 6/6 in projects/yaarian with flock -w 7000 /tmp/yaarian-tests-b.lock node --import tsx --test --test-isolation=none --test-name-pattern='without a commit|the typed tag' ../../data/h18-review/subset.mts (paths adjusted by verify.py).",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1484",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 93,
+          "title": "Disk full: the rule lets go of a version that was never started",
+          "evidence": "[missing context] Only old backend tags refused for migration_no_back qualify. No deployable version, back offer or unknown result qualifies. Full tag and mark caveat remain.",
+          "test": "Static review of yaarian.sh verdict and status 222–238, 388–395.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1485",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 34,
+          "title": "Not every other word in the log belongs to calls",
+          "evidence": "[ordinary mistake] All three call errors match log(). Startup words and the threshold above three internal lines in ten minutes remain.",
+          "test": "Static review of look.sh 72–77 and internal_lines_allowed.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1486",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 237,
+          "title": "'below' points to a paragraph that now stands above",
+          "evidence": "[ordinary mistake] The stale direction is replaced by the link to A new version, back, status, containing the named procedure.",
+          "test": "Static review of README 28, 38–44. data/h18-review/verify.py resolved all 42 links and checked the named procedure in that section.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1487",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 107,
+          "title": "Two urgent reports by one person about one other: 'one after the other' does not reach the second",
+          "evidence": "[ordinary mistake] The menu offers m for another open report of this pair and refreshes the pair before selecting the next report. With two reports from one reporter about the same target, the first offered m more reports (1). After m, SQL showed 2 of 3 opened and only the reader's own report remained unopened.",
+          "test": "Static review of staff/menu.ts 415–458 and staff/read.ts. data/h18-review/live.py and data/h18-review/yaarian-small-rev-a-bc30687d/observations.txt.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1492",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 28,
+          "title": "Redis alone does not prevent the two checks",
+          "evidence": "[ordinary mistake] The two backend exec checks run independently of readiness and Redis. Both require the backend container and database. With only Redis stopped, ready and redis failed. The mixed counts persisted, erase check returned 0 and the erasing callback arrived. Once clear, urgent also called while Redis was still down. With backend stopped both commands gave the documented message and exit 1.",
+          "test": "Static review of look.sh urgent, erasing, server_part and well_part. data/h18-review/live.py and data/h18-review/yaarian-small-rev-a-bc30687d/observations.txt.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1493",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 111,
+          "title": "A positive about_reader can accompany exit 1",
+          "evidence": "[ordinary mistake] The second reader is required for positive about_reader independent of exit. Only the count outside the reader's accounts controls exit 1. The mixed queue gave urgent_unopened=2 about_reader=1 result=waiting and exit 1. After m the reader alone remained, exit 0 and urgent not ok. A second reader opened it and cleared the alarm.",
+          "test": "Static review of staff/urgent.ts 13–28 and look.sh urgent. data/h18-review/live.py and data/h18-review/yaarian-small-rev-a-bc30687d/observations.txt.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1494",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 199,
+          "title": "Backend README still calls waiting.js exit 0 an empty queue",
+          "evidence": "[ordinary mistake] Exit 0 is qualified by the reader. The guide requires about_reader=0 too for an empty urgent queue. Exit 0 occurred both with about_reader=1 and with about_reader=0. Only the latter produced urgent ok.",
+          "test": "Static review of staff/waiting.ts and staff/urgent.ts. data/h18-review/live.py and data/h18-review/yaarian-small-rev-a-bc30687d/observations.txt.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1495",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 41,
+          "title": "A second alarm does not diagnose a stopped timer",
+          "evidence": "[ordinary mistake] A repeated alarm after the wait triggers another look before checking the timer and delivery. Each callback depends on its own check. A clean look delivered all three local callbacks. After new reports the next look withheld urgent. No external timer tested.",
+          "test": "Static review of look.sh call, well_part and server_part. data/h18-review/live.py and data/h18-review/yaarian-small-rev-a-bc30687d/observations.txt.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1496",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 49,
+          "title": "Missing erase line stops the main loop only",
+          "evidence": "[ordinary mistake] Both 49 and 138 distinguish the erasing loop from independent small cleaning. A failed line advance returns before queue work. Hashes, invitations and counters can still be cleaned. Files require the line.",
+          "test": "Static review of safety/erase/loop.ts tick, app.ts 452–453, auth/small-clean.ts 53–143. safety/erase/line.ts stepLine throws on the missing singleton.",
+          "decision": "Keep the change."
+        },
+        {
+          "id": "F-T-051-1497",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 237,
+          "title": "Image recovery points below the reader",
+          "evidence": "[ordinary mistake] The inline recovery link at image_not_read resolves to the same section as line 218, which contains the procedure.",
+          "test": "Static review of README 28, 38–44. data/h18-review/verify.py resolved all 42 links and checked the named procedure in that section.",
+          "decision": "Keep the change."
+        }
+      ]
+    }
+  ]
+}

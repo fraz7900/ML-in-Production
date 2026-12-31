@@ -1,0 +1,30 @@
+yaarian-small-rev-a-bc30687d yaarian-backend:h18-rev-a-bc30687d
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=0 result=ok
+look 0 ['backend ok', 'call_erasing ok', 'call_urgent ok', 'call_well ok', 'disk ok', 'erasing ok', 'log ok', 'memory ok', 'postgres ok', 'ready ok', 'redis ok', 'restarts ok', 'urgent ok'] ['/erasing', '/urgent', '/well']
+waiting 1 urgent_unopened=2 oldest_hours=0 about_reader=1 result=waiting
+look 1 ['backend ok', 'call_erasing ok', 'call_urgent not ok', 'call_well ok', 'disk ok', 'erasing ok', 'log ok', 'memory ok', 'postgres ok', 'ready ok', 'redis ok', 'restarts ok', 'urgent not ok'] ['/erasing', '/well']
+waiting 1 urgent_unopened=2 oldest_hours=0 about_reader=1 result=waiting
+erase 0 clock=2026-12-31T04:28:45.125Z line=2026-12-29T04:28:35.797Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none result=ok
+look 1 ['backend ok', 'call_erasing ok', 'call_urgent not ok', 'call_well not ok', 'disk ok', 'erasing ok', 'log ok', 'memory ok', 'postgres ok', 'ready not ok', 'redis not ok', 'restarts ok', 'urgent not ok'] ['/erasing']
+prompt >  key 1
+prompt Number to open, n next, p previous, b back:  key 1
+prompt m more reports (1), b back:  key m
+prompt b back:  key b
+prompt Number to open, n next, p previous, b back:  key b
+prompt >  key q
+opened | total 2|3
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=1 result=ok
+look 1 ['backend ok', 'call_erasing ok', 'call_urgent not ok', 'call_well not ok', 'disk ok', 'erasing ok', 'log not ok', 'memory ok', 'postgres ok', 'ready not ok', 'redis not ok', 'restarts ok', 'urgent not ok'] ['/erasing']
+prompt >  key 1
+prompt Number to open, n next, p previous, b back:  key 2
+prompt b back:  key b
+prompt Number to open, n next, p previous, b back:  key b
+prompt >  key q
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=0 result=ok
+erase 0 clock=2026-12-31T04:28:50.339Z line=2026-12-29T04:28:35.797Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none result=ok
+look 1 ['backend ok', 'call_erasing ok', 'call_urgent ok', 'call_well not ok', 'disk ok', 'erasing ok', 'log not ok', 'memory ok', 'postgres ok', 'ready not ok', 'redis not ok', 'restarts ok', 'urgent ok'] ['/erasing', '/urgent']
+look 1 ['backend ok', 'call_erasing ok', 'call_urgent ok', 'call_well not ok', 'disk ok', 'erasing ok', 'log not ok', 'memory ok', 'postgres ok', 'ready ok', 'redis ok', 'restarts ok', 'urgent ok'] ['/erasing', '/urgent']
+backend stopped waiting 1 service "backend" is not running
+backend stopped erase 1 service "backend" is not running
+cleaned yaarian-small-rev-a-bc30687d yaarian-backend:h18-rev-a-bc30687d
+PASS
