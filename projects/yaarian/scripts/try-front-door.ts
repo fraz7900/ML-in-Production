@@ -151,18 +151,28 @@ const secure = (protocols?: string[], ready?: () => void, name = DOMAIN): TLSSoc
   socket: tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }), ca, servername: name,
   rejectUnauthorized: name === DOMAIN, ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
 
-// The same over HTTP/2.
-const send2 = (path: string, more: Record<string, string> = {}): Promise<Reply> => new Promise((resolve) => {
+// The same over HTTP/2. `open`: the door's settings arrived. `fault`: what went wrong, as it happened.
+type Reply2 = Reply & { open: boolean; fault: string };
+const send2 = (path: string, more: Record<string, string> = {}): Promise<Reply2> => new Promise((resolve) => {
   const session = http2Connect(`https://${HOST}`, { createConnection: () => secure(["h2"]) });
-  const done = (reply: Reply) => { session.destroy(); resolve(reply); };
-  session.on("error", () => done({ status: 0, headers: {}, body: "", ms: 0 }));
-  const stream = session.request({ ":path": path, ...more });
+  let open = false;
+  const faults: string[] = [];
   let headers: IncomingHttpHeaders = {};
   let body = "";
+  const done = () => {
+    session.destroy();
+    resolve({ status: Number(headers[":status"] ?? 0), headers, body, ms: 0, open, fault: faults.join(", ") });
+  };
+  // A GOAWAY may be told after the stream's own error: it is waited for.
+  const failed = (what: string) => { faults.push(what); setTimeout(done, 300); };
+  session.on("remoteSettings", () => { open = true; });
+  session.on("goaway", (code: number) => { faults.push(`goaway ${code}`); });
+  session.on("error", (error: NodeJS.ErrnoException) => failed(`session ${error.code}`));
+  const stream = session.request({ ":path": path, ...more });
   stream.on("response", (got) => { headers = got; });
   stream.on("data", (chunk) => { body += chunk; });
-  stream.on("error", () => done({ status: 0, headers: {}, body: "", ms: 0 }));
-  stream.on("end", () => done({ status: Number(headers[":status"]), headers, body, ms: 0 }));
+  stream.on("error", (error: NodeJS.ErrnoException) => failed(`stream ${error.code}`));
+  stream.on("end", () => headers[":status"] ? done() : failed("stream ended"));
   stream.end();
 });
 
@@ -328,8 +338,11 @@ async function limits(): Promise<void> {
     seen.length = 0;
     const [under, over] = [await send2("/v1/c", { "x-own": "a".repeat(11_000) }),
       await send2("/v1/d", { "x-own": "a".repeat(14_000) })];
-    return [under.status === 200 && over.status === 0 && seen.length === 1,
-      `11 000 bytes ${under.status}, 14 000 bytes ${over.status || "no answer"}, ${seen.length} reached the server`];
+    // Code 9 (COMPRESSION_ERROR) is how the door ends a session over a header far too large.
+    return [under.status === 200 && over.status === 0 && over.open && over.fault.includes("goaway 9")
+      && seen.length === 1 && seen[0]?.url === "/v1/c",
+      `11 000 bytes ${under.status}, 14 000 bytes ${over.status || over.fault || "no answer"}, `
+      + `${over.open ? "session was open" : "session never opened"}, reached: ${seen.map((one) => one.url).join(" ")}`];
   });
   await check("a body over 1 MiB is stopped", async () => {
     seen.length = 0;
@@ -433,12 +446,20 @@ async function withServer(): Promise<void> {
     ];
     const wrong: string[] = [];
     const got: number[] = [];
+    let again = 0;
     for (const [path, more, status] of cases) {
-      const [through, direct] = [await send(path, more), await send(path, { ...more, plain: serverPort })];
+      let through = await send(path, more);
+      // A refused body can come as an empty 502 (README): that one case is asked again, at most twice.
+      while (status === 413 && again < 2 && through.status === 502 && empty(through)) {
+        again += 1;
+        through = await send(path, more);
+      }
+      const direct = await send(path, { ...more, plain: serverPort });
       got.push(through.status);
       if (through.status !== status || same(through) !== same(direct)) wrong.push(`${path}: ${through.status}, direct ${direct.status}`);
     }
-    return [wrong.length === 0, wrong.join("; ") || got.join(" ")];
+    const asked = again ? `; the refused body asked again ${again}x after an empty 502` : "";
+    return [wrong.length === 0, (wrong.join("; ") || got.join(" ")) + asked];
   });
   let pair: Person[] = [];
   await check("a real sign-up and profile", async () => {
@@ -455,16 +476,18 @@ async function withServer(): Promise<void> {
     const channel = await events(b.key);
     try {
       await sleep(70_000);
+      // Only a message that came whole after this moment can be the event of the request below.
+      const before = messages(channel.frames()).length;
       const asked = await json("POST", "/v1/friend-requests", a.key, { to: b.id, introPromptId: "say_salaam" });
-      const { id } = JSON.parse(asked.body || "{}") as { id?: string };
+      const { id } = JSON.parse(asked.body || "{}") as { id?: unknown };
       const ours = (text: string): boolean => {
         const event = JSON.parse(text) as { type?: string; request?: { id?: string } };
-        return id !== undefined && event.type === "friend.request.received" && event.request?.id === id;
+        return typeof id === "string" && id !== "" && event.type === "friend.request.received" && event.request?.id === id;
       };
       let arrived = false;
       for (let tries = 0; !arrived && tries < 100; tries += 1) {
         await sleep(100);
-        arrived = messages(channel.frames()).some(ours);
+        arrived = messages(channel.frames()).slice(before).some(ours);
       }
       const open = !channel.socket.destroyed && !channel.socket.readableEnded;
       return [channel.protocol === PROTOCOL && open && asked.status === 201 && arrived,
@@ -483,6 +506,24 @@ const mark = (kind: string): string => {
   return value;
 };
 
+// A ClientHello written by hand, as small as it can be, offering acme-tls/1 only: Node sends no name of 5,000 letters.
+function hello(name: string): Buffer {
+  const u16 = (value: number): Buffer => Buffer.from([value >> 8, value & 0xff]);
+  const sized = (...parts: Buffer[]): Buffer => Buffer.concat([u16(Buffer.concat(parts).length), ...parts]);
+  const extension = (type: number, content: Buffer): Buffer => Buffer.concat([u16(type), sized(content)]);
+  const extensions = sized(
+    extension(0, sized(Buffer.from([0]), sized(Buffer.from(name)))), // the server name
+    extension(10, sized(u16(0x001d))), // key groups
+    extension(13, sized(u16(0x0403), u16(0x0804))), // signature algorithms
+    extension(16, sized(Buffer.from([10]), Buffer.from("acme-tls/1"))),
+  );
+  // TLS 1.2, no session, one cipher suite, no compression.
+  const body = Buffer.concat([u16(0x0303), randomBytes(32), Buffer.from([0]), sized(u16(0xc02b)), Buffer.from([1, 0]),
+    extensions]);
+  // A handshake record holding one ClientHello.
+  return Buffer.concat([Buffer.from([0x16, 0x03, 0x01]), sized(Buffer.from([1, 0]), u16(body.length), body)]);
+}
+
 // Plain HTTP on the HTTPS port, a handshake that is cut off, and a name that is not ours.
 async function brokenTls(): Promise<string> {
   const plain = await send(`/v1/${mark("path")}`, { plain: httpsPort, headers: { Authorization: mark("authorization") } });
@@ -494,8 +535,9 @@ async function brokenTls(): Promise<string> {
     socket.on("error", () => resolve());
   });
   const named = await send("/v1/catalog", { name: "other.test" });
-  // The handshake of a certificate issuer's challenge: the door writes about it, with our name and with any other.
-  for (const name of [DOMAIN, mark("server name")]) {
+  // The handshake of a certificate issuer's challenge: the door writes about it, with our name and with any other,
+  // also one that holds a line break, and one too long to be a file's name.
+  for (const name of [DOMAIN, mark("server name"), `a\n${mark("name after LF")}`, `a\r\n${mark("name after CRLF")}`]) {
     await new Promise<void>((resolve) => {
       const socket: TLSSocket = secure(["acme-tls/1"], () => socket.destroy(), name);
       socket.setTimeout(10_000, () => socket.destroy());
@@ -503,6 +545,14 @@ async function brokenTls(): Promise<string> {
       socket.on("close", () => resolve());
     });
   }
+  const long = `${"a".repeat(2_500)}${mark("name of 5,000 letters")}`.padEnd(5_000, "a");
+  await new Promise<void>((resolve) => {
+    const socket = tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }, () => socket.write(hello(long)));
+    socket.setTimeout(10_000, () => socket.destroy());
+    socket.on("data", () => socket.destroy());
+    socket.on("error", () => undefined);
+    socket.on("close", () => resolve());
+  });
   return `plain HTTP got ${plain.status}, wrong server name got ${named.status}`;
 }
 
@@ -579,10 +629,18 @@ async function doorLogs(): Promise<void> {
     read === 2 && orders.length === 0,
     `${read} of 2 doors read, ${text.split("\n").length} lines, ${orders.length} about an order`]);
   marks.push(...secrets.filter((value) => value.length >= 16).map((value) => ({ kind: "real key or code", value })));
+  // The rows about the five handshakes of brokenTls() hold no name and cannot be told apart, on purpose: they are
+  // counted. Four end with "identifier: -", the one of the name too long for a file with "challenge token file -".
+  const rows = text.split("\n").filter((row) => row.includes('"msg":"tls-alpn challenge"'));
+  const ending = (end: string): number => rows.filter((row) => row.trimEnd().endsWith(`${end}"}`)).length;
+  const [named, long] = [ending("identifier: -"), ending("challenge token file -")];
+  const written = named >= 4 && long >= 1;
   await check("the door's log holds no address of the caller, no path, header, body or key", async () => {
     const found = findMarks(marks, [{ container: "door", text }]);
-    return [read === 2 && found.length === 0, found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ")
-      || (read === 2 ? `${marks.length} values searched` : "not every door's log was read")];
+    const missed = read !== 2 ? "not every door's log was read"
+      : written ? "" : `rows of the handshakes: ${named} of 4 and ${long} of 1`;
+    return [read === 2 && written && found.length === 0,
+      found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ") || missed || `${marks.length} values searched`];
   });
 }
 
