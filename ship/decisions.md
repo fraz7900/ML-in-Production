@@ -8701,3 +8701,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 ### Log entry, 2026-12-31 00:46: app part of T-027, answers to the builder's read-back (orchestrator)
 - Found by the builder: the profile in the app takes any accepted friend request as "you are friends", and the server goes on listing the old accepted request for some days after a removal. So a removed friend could not be asked again, against D-061 (DQ-2 a). Decided: the app counts it only if the list of friends holds that person too. The server stays as it is. If the app part grows past 400 lines this becomes its own pull request on top.
 - After "We don't know if … was removed", a list without the friend says "… is not your friend any more."; a call that covers the open question closes it.
+
+### Log entry, 2026-12-31 01:04: T-027 is built, server and app; four pull requests
+- Server: #286 route (39a2ade2ec8beac47d30b4bbb491811fc617921b), then the race and privacy tests (49bd974f5f2392a484562fb7e1e2de0782bd9f28). App: remove a friend (58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938), then ask again (2bff42b2226c0005913ff021de642af8d68185b0). To be merged in this order, app after server. All four are drafts until reviewed. The orchestrator read every line.
+- The first app pull request has 522 added lines, over the usual 400: 354 of them are one test file. The orchestrator lets it stand, because a split would separate the feature from its tests; named in the pull request.
