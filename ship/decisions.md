@@ -8697,3 +8697,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 
 ### Log entry, 2026-12-31 00:44: removing a friend, app part, is given out (T-027, D-642)
 - Branch agent/T-027-yaarian-unfriend-app from main bcc3633a8c4858bb0d69de24da83bdb90e32e82b; fresh Sonnet builder fcc5d721 on claude-default; brief data/unfriend-app-brief.md. It starts before the server part is merged, because it needs only the contract. It is merged after the server part.
+
+### Log entry, 2026-12-31 00:46: app part of T-027, answers to the builder's read-back (orchestrator)
+- Found by the builder: the profile in the app takes any accepted friend request as "you are friends", and the server goes on listing the old accepted request for some days after a removal. So a removed friend could not be asked again, against D-061 (DQ-2 a). Decided: the app counts it only if the list of friends holds that person too. The server stays as it is. If the app part grows past 400 lines this becomes its own pull request on top.
+- After "We don't know if … was removed", a list without the friend says "… is not your friend any more."; a call that covers the open question closes it.
