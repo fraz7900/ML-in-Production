@@ -229,6 +229,7 @@ describe.skipIf(skipDbTests)("T-052 S7: the model of the erasing job", () => {
       const due = ["before", "after"].flatMap((phase) => TRIED.map((route) =>
         `${phase} ${route === "/v1/friendships/:id" ? "DELETE" : route.endsWith("call-consent") ? "PUT" : "POST"} ${
           route.replace(":callId", ":id")}`));
+      due.push("unmarked: block first", "unmarked: removal first");
       expect(due.filter((one) => !w.sent.has(one)), `${say()} never sent`).toEqual([]);
     } catch (error) {
       if (error instanceof Error && !error.message.includes("seed=")) error.message = `${say()}\n${error.message}`;
