@@ -57,7 +57,8 @@ try {
   const app = buildApp({ config, log: stdout, maintenance: true });
   await startServer(app, config.PORT);
   // Once it listens the log begins with the commit the image was built from (F-T-051-182), then the doubtful settings.
-  // A start that fails prints its one word and nothing else.
+  // A start that fails writes its one word to stderr. Stdout may hold log lines before it: with no Redis,
+  // `{"error":"internal"}`.
   stdout(`{"commit":"${commitOf(process.env.YAARIAN_COMMIT)}"}\n`);
   for (const code of startWarnings(config)) stdout(`{"error":"${code}"}\n`);
 

@@ -391,16 +391,21 @@ export async function world(seed: number) {
     }
     tried("DELETE", `/v1/friendships/${f}`);
     tried("POST", "/v1/blocks");
+    // Only the first of the two meets a row that is not marked yet, so they take turns there. What is noted is what ran.
+    const stillUnmarked = before.get("friendships")!.get(f)?.removed_at === null;
+    let noted = !stillUnmarked;
+    const ran = (act: "block" | "removal") => {
+      if (!noted) sent.add(`unmarked: ${act} first`);
+      noted = true;
+    };
     const acts = [
-      () => only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId })),
-      () => only("friendships", async () => expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204)),
+      () => only("blocks", () => { ran("block"); return send("POST", "/v1/blocks", me, { accountId: other.accountId }); }),
+      () => only("friendships", async () => {
+        ran("removal");
+        expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204);
+      }),
     ];
-    // Only the first of the two meets a row that is not marked yet, so they take turns there.
-    if (before.get("friendships")!.get(f)?.removed_at === null) {
-      const removalFirst = unmarked++ % 2;
-      if (removalFirst) acts.reverse();
-      sent.add(`unmarked: ${removalFirst ? "removal" : "block"} first`);
-    } else acts.reverse();
+    if (!stillUnmarked || unmarked++ % 2) acts.reverse();
     for (const act of acts) await act();
   }
   // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
