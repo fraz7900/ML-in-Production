@@ -27,7 +27,7 @@
 				user_agent delete
 				server_name delete
 				identifier delete
-				error regexp "identifier: .*" "identifier: -"
+				error regexp "(?s)(identifier: |challenge token file ).*" "${1}-"
 			}
 		}
 	}
@@ -35,7 +35,7 @@
 		# No HTTP/3: nothing listens on UDP.
 		protocols h1 h2
 		# Go lets 4 KiB more through than it is told: 16 KiB in all over HTTP/1.1, what the server takes. Over HTTP/2
-		# the limit is about 12 KiB, and going over it ends the connection.
+		# the limit is about 12 KiB: a little over it gets a 431, far over it ends the connection.
 		max_header_size 12KiB
 		timeouts {
 			read_header 10s

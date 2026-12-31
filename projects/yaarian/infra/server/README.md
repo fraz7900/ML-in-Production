@@ -35,7 +35,7 @@ To see that it works: look at `door logs door`, and `https://<name>/healthz` mus
 
 The door gets the certificate for `DOOR_DOMAIN` by itself, so the name must point to the machine and ports 80 and 443 must be open to it. Certificates lie in the volume `yaarian-door_door_data`: `door down` keeps it. Starting, stopping or replacing the door never touches the server.
 
-The door adds no header that names the caller, takes away those a caller sends, never repeats a request, and writes no access log and no record of a request, also not of a failed one. What it notes of a handshake is written without the caller's address or the name asked for. A refused body far over the server's limit can arrive as an empty 502 instead of 413: to be looked at again before the first upload is opened. It does not hold off a flood: a limit on new connections per address belongs in the machine's firewall.
+The door adds no header that names the caller, takes away those a caller sends, never repeats a request, and writes no access log and no record of a request, also not of a failed one. What it notes of a handshake is written without the caller's address or the name asked for. A refused body over the server's limit, also just over it, can arrive as an empty 502 instead of 413: to be looked at again before the first upload is opened. It does not hold off a flood: a limit on new connections per address belongs in the machine's firewall.
 
 `npx tsx scripts/try-front-door.ts yaarian-backend:<tag>` tries it on this computer, with the server set and a certificate of the door's own, prints one line for each thing that has to hold, and removes everything again. It does not try a certificate from outside, the real ports, IPv6 or a phone.
 
