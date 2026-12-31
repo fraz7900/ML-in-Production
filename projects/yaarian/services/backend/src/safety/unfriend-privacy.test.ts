@@ -46,8 +46,9 @@ describe.skipIf(skipDbTests)("T-027 a removal and a block read the same (require
     const ask = (method: "GET" | "PUT" | "POST", url: string, payload?: object, headers: Record<string, string> = {}) =>
       async () => w.app.inject({ method, url, ...(payload && { payload }),
         headers: { authorization: `Bearer ${y.sessionToken}`, ...headers } });
-    const asked = [
-      ask("GET", "/v1/friendships"), ask("GET", `/v1${path}/messages`),
+    // In groups, so that a question added to one falls under that group's check.
+    const friendship = [
+      ask("GET", `/v1${path}/messages`),
       ask("POST", `/v1${path}/messages`, { friendshipId: id, text: "late" }),
       ask("GET", `/v1${path}/call-consent`), ask("GET", `/v2${path}/call-consent`),
       ask("GET", `/v3${path}/call-consent`, undefined, { "consent-writer": writer }),
@@ -59,17 +60,27 @@ describe.skipIf(skipDbTests)("T-027 a removal and a block read the same (require
       ask("POST", `/v2${path}/call-consent/confirm`, { receipt }),
       ask("POST", `/v3${path}/call-consent/confirm`, { receipt }),
       ask("POST", "/v1/calls", { friendshipId: id }),
+    ];
+    const oldCall = [
       ask("GET", `/v1/calls/${callId}`), ...["accept", "decline", "cancel", "end"].map((action) =>
         ask("POST", `/v1/calls/${callId}/actions`, { callId, action })),
       ask("POST", `/v1/calls/${callId}/token`),
-      ask("POST", "/v1/reports", { targetAccountId: x.accountId, context: "chat", category: "other", messageId: message }),
     ];
-    const replies: string[] = [];
-    for (const one of asked) {
-      const reply = await one();
-      replies.push(words(of)(`${reply.statusCode} ${reply.body}`));
-    }
-    return replies;
+    const told = async (questions: typeof friendship) => {
+      const replies: string[] = [];
+      for (const one of questions) {
+        const reply = await one();
+        replies.push(words(of)(`${reply.statusCode} ${reply.body}`));
+      }
+      return replies;
+    };
+    return {
+      list: await told([ask("GET", "/v1/friendships")]),
+      friendship: await told(friendship),
+      call: await told(oldCall),
+      report: await told([ask("POST", "/v1/reports",
+        { targetAccountId: x.accountId, context: "chat", category: "other", messageId: message })]),
+    };
   }
 
   // What reaches `y` from the moment of the act: frames of a socket of each version, and pushes.
@@ -103,10 +114,14 @@ describe.skipIf(skipDbTests)("T-027 a removal and a block read the same (require
     expect((await w.remove(removed.x, removed.id)).statusCode).toBe(204);
     const [afterBlock, afterRemoval] = [await answers(blocked), await answers(removed)];
     expect(afterRemoval).toEqual(afterBlock);
-    // Not equal because everything was refused: the list is empty, the call over, the report taken.
-    expect(afterRemoval[0]).toBe('200 {"items":[]}');
-    expect(afterRemoval.at(-1)).toBe("204 ");
-    expect(afterRemoval.filter((reply) => reply.startsWith("404 ")).length).toBeGreaterThanOrEqual(12);
+    // Not equal because both are wrong alike: the list is empty, the report taken, and each refusal is the contract's.
+    expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"items":[]}'], ["204 "]]);
+    expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.map(() => '404 {"error":"not_found"}'));
+    const ended = '200 {"id":"C","friendshipId":"F","caller":"X","callee":"Y","state":"ended",'
+      + '"createdAt":"time","ringExpiresAt":"time"}';
+    const conflict = '409 {"error":"conflict"}';
+    expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404 {"error":"not_found"}', ended,
+      '403 {"error":"not_accepted"}']);
     await pause(); // nothing comes
     expect([seen[1]!.pushed(), seen[0]!.pushed()]).toEqual([[], []]);
     // Then one event that must come, so that a socket that hears nothing at all does not count as quiet.
