@@ -536,13 +536,12 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
     at.set({ containers: [], ever: others(ever), chosen: others(chosen), marked: others(marked), tags: Object.fromEntries(
       Object.entries(tags).filter(([tag, image]) => !(tag.startsWith("yaarian-server:") && image === id(name)))) });
   };
-  for (const [title, setup, wrong, refusal] of [
-    ["a damaged image that serves", { has: "a u", live: "u", started: "a u", runs: "u" }, "u", /image_not_read: u /],
+  for (const [title, setup, wrong, good, refusal] of [
+    ["a damaged image that serves", { has: "a u", live: "u", started: "a u", runs: "u" }, "u", "a", /image_not_read: u /],
     ["a wrong file, the image `:live` and in the stopped container", { has: "a y m", live: "m", started: "y m", db: "y",
-      more: { containers: [container("m", { state: "exited" })] } }, "m", /migration_changed: 048_new.sql/],
+      more: { containers: [container("m", { state: "exited" })] } }, "m", "y", /migration_changed: 048_new.sql/],
   ] as const) {
     it(`${title}: refused, and after the steps by hand \`deploy\` starts`, async () => { // 1374, 1386
-      const good = setup.has.split(" ")[1] === "y" ? "y" : "a";
       const at = world(setup);
       assert.match((await at.run(`deploy ${good}`)).out, refusal);
       removeByHand(at, wrong);
