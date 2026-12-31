@@ -8484,3 +8484,9 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 
 **D-640 ANSWERED, 19:43, 2026-12-30: question 102 = a**, by the operator session under the standing instruction of D-593 (not a new word of the user): "Question 102: a (my recommendation under the standing instruction; it relaxes nothing, section 4 names this option). Only the listed points, then one last look by a fresh Opus and a fresh Codex at the changed lines; merge only with both PASS; a further FAIL goes to the user, no more passes. Make sure the README claim about the server name is true of the repaired head, including for the line-break and very long names."
 - Changes: T-051 H3b gets one narrow extra pass, brief data/front-door-fix2.md, builder 260c913a. Second answer of the new batch under D-593 (99 in the operator's count, 102).
+
+### Log entry, 2026-12-30 19:46: a failed first start looked into; small slice H16 (T-051)
+- Builder 1ee68515: nine first starts out of nine good at load 46 to 73, so the load did not cause the failure of 19:28. A held port gives the same picture (tried twice on purpose); not proved for that failure. The version command (H6) needs no change for it.
+- F-T-051-1356 (MINOR, pre-existing): a server port held by another program says only startup_failed.
+- New slice H16, brief data/clear-words-brief.md, branch agent/T-051-clear-words, builder 1ee68515: the word port_in_use, and the alarm sees waiting_for_clock=true (F-T-051-1355, taken out of the backlog).
+- Test sets use ports below 32768 from now on: above that Linux hands them to any program.
