@@ -8501,3 +8501,6 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Front door (H3b) at bbbeae36c: the orchestrator's own whole try-out, typecheck and lint are good (28 of 28 checks). The public source of certmagic v0.25.6 was saved for the reviewers to read; nothing was installed.
 
 (Correction to the entry above: the front door's try-out has 29 checks at bbbeae36c, all good, not 28.)
+
+### Log entry, 2026-12-30 20:28: the clearer signals are built (T-051 H16)
+- Builder 1ee68515: head 1e833397bdf5fb1149bb4662c476087f9d88aeb6 on agent/T-051-clear-words, six files, 55 added and 16 removed lines. The orchestrator read every line and accepted it. Draft pull request opened. Review brief data/clear-words-review-brief.md; the two fresh reviewers start when the front door's reviewers have ended (same seats and folders, and fewer runs in the two test slots).
