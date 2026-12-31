@@ -33,7 +33,7 @@ ringing and accepted calls). `change()` enqueues events, then awaits every `deli
 | Transition | Trigger today | Owner | Accepted call | Ringing call |
 |---|---|---|---|---|
 | Consent withdrawal | `PUT /v1/friendships/:id/call-consent` `enabled:false` deletes the row (`consent/routes.ts:91`); the call keeps running | T-025.2 | `finishCall(…, "hangup")` | withdrawer is caller: `cancelled`; callee: `declined` |
-| Unfriend | no route | T-027 (D-055, D-061, D-080); calls §1.1 in its transaction | `finishCall(…, "hangup")` | as consent withdrawal |
+| Unfriend | `DELETE /v1/friendships/:id` | T-027 (`safety/unfriend.ts`) (D-055, D-061, D-080) | `endLiveCall`: as the remover's hang-up | `endLiveCall`: `declined` (callee) or `cancelled` (caller) |
 | Suspension, ban, reactivation | no route or script writes `accounts.status` (`001_core.sql:9`); only tests do, by SQL (`backend.test.ts:1951`) | T-025.3a `setAccountStatus`; T-025.3b operator entry point (§1.4) | `endLiveCall`: as that person's hang-up (D-379) | `endLiveCall`: as that person's `declined` (callee) or `cancelled` (caller) |
 | Direct SQL edit (status, `declared_adult`, `blocks`, restriction, kind switch) | none | T-041 S5c1 loop (`calls/must-end.ts`), in place of the scan of §1.2 | `endLiveCall`: as the hang-up of the person concerned (a switch: `ended`) | `endLiveCall`: as their `declined` or `cancelled` |
 | Block | `POST /v1/blocks` | T-041 S5a (`safety/routes.ts`) | `endLiveCall`: as the blocker's hang-up (D-345) | `endLiveCall`: as the blocker's `declined` or `cancelled` |

@@ -1,4 +1,5 @@
 // Test support (T-027 slice 2): one app on its own schema and the pairs that the unfriend tests look at.
+import type { Pool } from "pg";
 import { expect, vi } from "vitest";
 
 import { buildApp } from "../app.js";
@@ -78,3 +79,17 @@ export async function unfriendWorld(overrides: Partial<Config> = {}) {
 }
 
 export type UnfriendWorld = Awaited<ReturnType<typeof unfriendWorld>>;
+
+// `value` of every row for which `on` happened while `act` ran, kept beside the row, which may be gone afterwards.
+export async function logged(pool: Pool, on: string, value: string, act: () => Promise<void>) {
+  try {
+    await pool.query(`CREATE TABLE unfriend_log (what text);
+      CREATE FUNCTION unfriend_note() RETURNS trigger LANGUAGE plpgsql
+        AS $$ BEGIN INSERT INTO unfriend_log VALUES (${value}); RETURN NULL; END $$;
+      CREATE TRIGGER unfriend_note AFTER ${on} EXECUTE FUNCTION unfriend_note()`);
+    await act();
+    return (await pool.query<{ what: string }>("SELECT what FROM unfriend_log")).rows.map((row) => row.what);
+  } finally {
+    await pool.query("DROP FUNCTION IF EXISTS unfriend_note() CASCADE; DROP TABLE IF EXISTS unfriend_log");
+  }
+}

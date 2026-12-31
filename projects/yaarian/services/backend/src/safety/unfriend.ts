@@ -44,6 +44,7 @@ async function removeFriendship(db: PoolClient, deliver: Deliver, services: Serv
 export function registerUnfriend(app: FastifyInstance, services: Services): void {
   const { pool } = services;
   app.delete("/v1/friendships/:id", async (request, reply) => {
+    if (request.body !== undefined) throw new HttpError(400, "invalid_request");
     const me = await viewer(pool, request);
     const id = param(request, "id", FriendshipId);
     // A plain read first, so that a repeated removal takes no pair key.

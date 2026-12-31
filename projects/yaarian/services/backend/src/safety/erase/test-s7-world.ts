@@ -365,10 +365,11 @@ export async function world(seed: number) {
     // The two that §5 lets through. A report adds rows to its own table and writes nothing else, and takes a message only
     // within the 48 h; a block writes its own table and what a block removes of the two: the friendship is marked removed
     // and their consent rows go. A removal of the friendship (T-027) may write that second part and nothing else: a pair
-    // ended by an account that closed still has its row unmarked.
+    // ended by an account that closed still has its row unmarked. In the row, removed_at is the one column that changes.
     const reported = [...before.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
     const removal = (w: Write) => w.t === "consents" ? w.op === "DELETE" && w.was.friendship_id === f
-      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null;
+      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null
+        && JSON.stringify({ ...w.became, removed_at: null }) === JSON.stringify(w.was);
     const only = async (table: "reports" | "blocks" | "friendships", what: () => Promise<unknown>) => {
       const from = await writes.mark();
       await what();
@@ -388,7 +389,7 @@ export async function world(seed: number) {
       });
     }
     tried("DELETE", `/v1/friendships/${f}`);
-    await only("friendships", () => send("DELETE", `/v1/friendships/${f}`, me));
+    await only("friendships", async () => expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204));
     tried("POST", "/v1/blocks");
     await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
   }
