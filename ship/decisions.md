@@ -8641,3 +8641,10 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - dcg refused one command of the orchestrator (code 564394, rule heredoc.posix:substitution-unverified: git reading with an inline link check). Nothing ran, the code is not used; the change was read with plain git commands and the links compared with plain grep.
 - Clean-up list for the user: empty lock file /run/lock/yaarian-guide-fix-b1-look.lock.
 - Next finding id F-T-051-1500.
+
+### Log entry, 2026-12-30 23:13: the guide has both PASS (T-051 H14, #284)
+- At 610d8f0eeb4ba6b693c9a824bd1eb5801ca733cd: Astra c67fbef8 (codex-work) PASS, record T-051.145; Opus a891b1f2 (claude3) PASS, record T-051.146. All 22 findings of round 1 closed in both, the two MAJOR ones (1472, 1474) tried live by Astra. GitHub checks green, no conflict.
+- Open, all MINOR, for the next small slice (words): F-T-051-1484 (which old images may go when the disk is full: only those that status calls refused: migration_no_back), 1485, 1486 = 1497, 1487, 1492 to 1496.
+- #284 marked ready for the merge rule (D-261).
+- Evidence: ship/reports/review-artifacts/T-051/h14-astra2/ and h14-opus2/. Clean-up list for the user: empty lock files /run/lock/yaarian-guide-rev2-o-look.lock and yaarian-guide-rev2-o-command.lock.
+- Next finding id F-T-051-1500.

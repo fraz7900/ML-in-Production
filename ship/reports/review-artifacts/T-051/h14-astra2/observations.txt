@@ -1,0 +1,154 @@
+built yaarian-backend:h14-rev2-a-one
+built yaarian-backend:h14-rev2-a-bad
+postgres redis ready
+status  0 server: not running
+postgres: healthy
+redis: healthy
+h14-rev2-a-one: deploy
+h14-rev2-a-bad: deploy
+deploy bad 1 it did not become ready; see `server logs backend`
+left stopped. `status` says what can be started
+status  0 server: not running
+postgres: healthy
+redis: healthy
+chosen: h14-rev2-a-bad (commit 6158b85e6499)
+`server up -d` would start the chosen one
+h14-rev2-a-one: deploy
+h14-rev2-a-bad: deploy
+deploy one 0 ready: h14-rev2-a-one (commit 6158b85e6499)
+deploy bad 1 it did not become ready; see `server logs backend`
+not deployed. Back in service: h14-rev2-a-one (commit 6158b85e6499)
+status  0 server: h14-rev2-a-one (commit 6158b85e6499), since 2026-12-31T04:09:11.424225562Z, restarts 0, healthy yes, ready yes
+postgres: healthy
+redis: healthy
+chosen: h14-rev2-a-one (commit 6158b85e6499)
+h14-rev2-a-bad: deploy
+h14-rev2-a-one: deploy
+deploy one 0 h14-rev2-a-one (commit 6158b85e6499) is running already
+Ordinary first day
+clock=2026-12-31T04:09:20.725Z line=2026-12-29T04:09:01.818Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=off
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+0
+due_chats=0 due_messages=0
+line=2026-12-29T04:09:01.818Z counted_to=2026-12-29T04:09:21.087Z waiting_for_clock=false
+erasing=off
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+0
+
+{"ok":true} 200
+clock=2026-12-31T04:09:27.477Z line=2026-12-29T04:09:01.818Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+0
+
+look 0 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent ok, call_urgent ok, erasing ok, call_erasing ok
+Invitation used
+set gone
+postgres redis ready
+deploy one 0 ready: h14-rev2-a-one (commit 6158b85e6499)
+Stale first day
+clock=2026-12-31T04:09:44.377Z line=2026-12-27T04:09:44.060Z would_move_hours=48.0 due=0 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=none
+erasing=off
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+0
+status=erase_waits_for_clock reason=clock_ahead now=nothing
+after_go_on:
+due_chats=0 due_messages=0
+line=2026-12-27T04:09:44.060Z counted_to=2026-12-29T04:09:44.762Z waiting_for_clock=true
+erasing=off
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+1
+
+look 1 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent ok, call_urgent ok, erasing not ok, call_erasing not ok
+STOP, off. Date: Thu Dec 31 04:09:45 UTC 2026
+
+go-on 0 status=preview clock=2026-12-31T04:09:45.716Z line=2026-12-27T04:09:44.060Z would_move_hours=48.0 hint=pass --yes to move
+go-on --yes 0 status=ok before=2026-12-27T04:09:44.060Z after=2026-12-29T04:09:46.055Z would_move_hours=48.0
+clock=2026-12-31T04:09:46.351Z line=2026-12-29T04:09:46.055Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=off
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+0
+due_chats=0 due_messages=0
+line=2026-12-29T04:09:46.055Z counted_to=2026-12-29T04:09:46.687Z waiting_for_clock=false
+erasing=off
+kind=requests rows=0
+kind=consents pairs=0 rows=0
+kind=calls calls=0 participants=0 held=0 waiting_for_room=0
+kind=profiles accounts=0
+kind=friendships rows=0 after_the_others=0
+kind=finished accounts=0 after_the_others=0
+0
+
+{"ok":true} 200
+clock=2026-12-31T04:09:52.961Z line=2026-12-29T04:09:46.055Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+0
+
+look 0 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent ok, call_urgent ok, erasing ok, call_erasing ok
+{"ok":true} 200
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=1 result=ok
+look 1 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent not ok, call_urgent not ok, erasing ok, call_erasing ok
+s1 left the report unopened
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=0 result=ok
+look 0 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent ok, call_urgent ok, erasing ok, call_erasing ok
+s2 opened it. Adding a pair, one for each reader
+waiting 1 urgent_unopened=1 oldest_hours=0 about_reader=1 result=waiting
+Redis only stopped
+waiting 1 urgent_unopened=1 oldest_hours=0 about_reader=1 result=waiting
+check 0 clock=2026-12-31T04:10:09.415Z line=2026-12-29T04:09:46.055Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+erasing=all
+kind=requests due=0 late=0 oldest_hours=none
+kind=consents due=0 late=0 oldest_hours=none
+kind=calls due=0 late=0 waiting_for_room=0 oldest_hours=none
+kind=profiles due=0 oldest_hours=none
+kind=friendships due=0
+kind=accounts due=0 late=0 oldest_hours=none
+result=ok
+look 1 ready not ok, postgres ok, redis not ok, backend ok, restarts ok, disk ok, memory ok, urgent not ok, call_urgent not ok, log ok, call_well not ok, erasing ok, call_erasing ok
+{"ok":true} 200
+waiting 0 urgent_unopened=0 oldest_hours=none about_reader=1 result=ok
+look 1 ready ok, postgres ok, redis ok, backend ok, restarts ok, disk ok, memory ok, log ok, call_well ok, urgent not ok, call_urgent not ok, erasing ok, call_erasing ok
+set gone
+trial image tags gone
