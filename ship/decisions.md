@@ -8790,3 +8790,8 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - Correction of the entry before: the builder 2383183e ran none of the planted faults. The proof that they are caught is that of the two reviewers (7cc9e903, 0b7ad1eb). The builder ran server-command (one run 135 of 136, a later one 136 of 136) and s7-model three times, green; typecheck, lint and the other files come from the orchestrator's full run.
 - The one red row was a "Docker silent or failing" (hang) case of server-command.test.ts, on a computer short of memory. The likely cause, not proved: the test gives each pretended Docker call 3 seconds, also the repeat that must succeed. Backlog, MINOR, F-T-051-1532: a slow computer can turn this row red.
 - The builder removed its own ignored scratch data/small-points and data/h6 with agent-scratch-clean, and dropped yaarian_small_points_test. It did not list data/h6 first; the folder holds the temporary cases of server-command only, as far as is known.
+
+### Log entry, 2026-12-31 15:26: #291 merged; question 106 (D-647) is done
+- #291 merged at 560206cf7bda3608296f7cf0bb7dedfd580668ce by the standing merge rule (operator), main df7ec34ee. Main differs from the tested head only by docs/project-map.md (#290), so the orchestrator's full run holds for it.
+- D-647 is finished: F-T-051-1398, 1500, 1501, F-T-027-466 and the project map.
+- The Codex check of main (D-628) stays as planned: one batch with #286, #287, #290, #291 and the app part (#288, #289), after question 105.
