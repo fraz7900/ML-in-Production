@@ -206,7 +206,7 @@ verdict() {
   why="" lacks=()
   # Every name first: a sentence with a blank in it would read as a refusal.
   for image in "$1" "${counting[@]}"; do
-    ask_name "$image" || { why="image_not_read: ${image:7:12}"; return 2; }
+    ask_name "$image" || { why="image_not_read: ${image:7:12}"; [[ $image != "$1" || -z ${2:-} ]] || why+=", tag $2"; return 2; }
   done
   x=$(called "$1" "${2:-}")
   [[ ${revision[$1]} =~ ^[0-9a-f]{7,40}$ ]] || { why="image_without_commit: $x"; return 1; }
