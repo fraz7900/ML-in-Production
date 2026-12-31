@@ -68,8 +68,8 @@ describe.skipIf(skipDbTests)("T-027 a removal and a block read the same (require
     const frames: string[] = [];
     const socket = await w.app.injectWS("/v1/events", { headers: { "sec-websocket-protocol": `yaarian.v1, ${y.sessionToken}` } });
     socket.on("message", (data: Buffer) => {
-      const { eventId: _, ...body } = JSON.parse(data.toString()) as Record<string, unknown>;
-      frames.push(bare(JSON.stringify(body)));
+      const body = JSON.parse(data.toString()) as Record<string, unknown>;
+      frames.push(bare(JSON.stringify({ ...body, eventId: undefined })));
     });
     const before = w.pushes.map((push) => push.mock.calls.length);
     const pushed = () => w.pushes.flatMap((push, at) => push.mock.calls.slice(before[at])
