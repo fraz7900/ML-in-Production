@@ -12,6 +12,7 @@ import { HttpError } from "./http.js";
  */
 export const OPEN_TO_OLD_APPS: ReadonlySet<string> = new Set([
   "POST /v1/blocks",
+  "DELETE /v1/friendships/:id",
   "POST /v1/reports",
   // The reads that lead there, also after a new start of the app (F-T-051-61).
   "GET /v1/me/profile",
