@@ -8795,3 +8795,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - #291 merged at 560206cf7bda3608296f7cf0bb7dedfd580668ce by the standing merge rule (operator), main df7ec34ee. Main differs from the tested head only by docs/project-map.md (#290), so the orchestrator's full run holds for it.
 - D-647 is finished: F-T-051-1398, 1500, 1501, F-T-027-466 and the project map.
 - The Codex check of main (D-628) stays as planned: one batch with #286, #287, #290, #291 and the app part (#288, #289), after question 105.
+
+**D-645 ANSWERED, 16:05, 2026-12-31: question 105 = a, the user.** Relayed by the operator session, which quotes the user's own reply: "a". As asked: one small last repair of this point and the small ones beside it (about 60 lines with tests), then a fresh Opus and a fresh Astra look at the difference only.
+- What it changes: #288 gets one last narrow pass (F-T-027-441 = 433, and 431, 432, 434, 444 to 447), builder fcc5d721 (claude-default). #289 is rebased onto it by a merge and follows.
+- 16:06: brief data/unfriend-app-fix3-brief.md is with builder fcc5d721 (claude-default, Sonnet 5.6 medium). Main point: the words change only by a whole list asked for after the failure. After it no further repair pass: what a reviewer still finds larger goes to the user.
