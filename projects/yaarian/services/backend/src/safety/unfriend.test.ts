@@ -67,7 +67,7 @@ describe.skipIf(skipDbTests)("T-027 removing a friend (requires compose)", { tim
     const { x, y, id } = await w.friends();
     await w.sql(`INSERT INTO talk_requests (id, kind, requester, recipient, language, prompt_id, status, idempotency_key,
       created_at, expires_at) VALUES ($1,'practice',$2,$3,'en','practice_short','pending',gen_random_uuid(),
-      clock_timestamp(), clock_timestamp() + interval '5 minutes')`, [newOpaqueId("treq"), x.accountId, y.accountId]);
+      statement_timestamp(), statement_timestamp() + interval '5 minutes')`, [newOpaqueId("treq"), x.accountId, y.accountId]);
     const rows = () => w.sql(`SELECT status FROM talk_requests WHERE requester = $1
       UNION ALL SELECT status FROM friend_requests WHERE sender = $1`, [x.accountId]);
     const before = await rows();

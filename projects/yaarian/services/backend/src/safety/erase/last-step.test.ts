@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { readReport } from "../../staff/report.js";
 import type { Person } from "../../test-call-ends.js";
 import { skipDbTests } from "../../test-db.js";
+import { logged } from "../test-unfriend.js";
 import { eraseChatStep } from "./chat-step.js";
 import { eraseConsentStep } from "./consent-step.js";
 import { bareEraseWorkSql, eraseBarePairStep } from "./last-step.js";
@@ -152,17 +153,21 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
   it.each(["block", "report", "unfriending"].flatMap((kind) => [[kind, "action"], [kind, "step"]] as const))(
     "a %s of the other person and the step, the %s holding first", async (kind, first) => {
       const { d, l, id } = await ready();
-      const holder = gate(first === "step" ? /DELETE FROM friendships/ : /pg_advisory_xact_lock(_shared)?\(\$1, \$2\)/);
-      const running = first === "step" ? eraseBarePairStep(holder.pool, id) : act(kind, holder.pool, l, d, id);
-      const pid = await holder.held;
-      const waiting = first === "step" ? act(kind, world.pool, l, d, id) : bare(id);
-      await waitsFor(pid);
-      holder.go();
-      const [step, done] = first === "step" ? await Promise.all([running, waiting]) : await Promise.all([waiting, running]);
-      expect(step).toBe("deleted");
-      // 204 also for an unfriending that finds the row gone: a 404 would tell a deletion from a block (D-643).
-      expect(done).toBe(204);
-      expect(await rowThere(id)).toBe(false);
+      const marked = "UPDATE OF removed_at ON friendships FOR EACH ROW WHEN (OLD.removed_at IS NULL AND NEW.removed_at IS NOT NULL)";
+      // The answer is 204 either way, so the removals that the database took are counted.
+      const removals = await logged(world.pool, marked, "NEW.id", async () => {
+        const holder = gate(first === "step" ? /DELETE FROM friendships/ : /pg_advisory_xact_lock(_shared)?\(\$1, \$2\)/);
+        const running = first === "step" ? eraseBarePairStep(holder.pool, id) : act(kind, holder.pool, l, d, id);
+        const pid = await holder.held;
+        const waiting = first === "step" ? act(kind, world.pool, l, d, id) : bare(id);
+        await waitsFor(pid).finally(holder.go);
+        const [step, done] = first === "step" ? await Promise.all([running, waiting]) : await Promise.all([waiting, running]);
+        expect(step).toBe("deleted");
+        // 204 also for an unfriending that finds the row gone: a 404 would tell a deletion from a block (D-643).
+        expect(done).toBe(204);
+        expect(await rowThere(id)).toBe(false);
+      });
+      if (kind === "unfriending") expect(removals).toEqual(first === "action" ? [id] : []);
     });
 
   it("twice at once: once deleted, once nothing there", async () => {
