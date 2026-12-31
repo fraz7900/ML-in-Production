@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "39a2ade2ec8beac47d30b4bbb491811fc617921b",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "13b057e8-af00-41ac-a34c-0df5e18156c9"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T06:23:11.334333+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-321",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+      "line": 46,
+      "title": "A bodyless DELETE accepts unknown fields and removes the friendship",
+      "evidence": "[ordinary mistake] PROJECT.md Yaarian Privacy and TB5 require strict rejection of unknown keys. The shared Unfriend contract specifies no body. With an accepted call and two consents, DELETE carrying {\"extra\":true} returns 204, marks the friendship removed, removes both consents and ends the call. The route reads only the session and path.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-321.test.ts",
+      "decision": "Before viewer(), reject request.body !== undefined with 400 invalid_request as in auth/delete-account.ts. Test JSON with extra keys, false, null, empty objects, text and a normal bodyless DELETE."
+    },
+    {
+      "id": "F-T-027-324",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+      "line": 164,
+      "title": "The erasure race no longer proves that a winning removal wrote the marker",
+      "evidence": "[ordinary mistake] The server brief requires keeping last-step as strong when replacing SQL. Originally the action-first case required one updated row and the erase-first case zero. The replacement checks 204 and eventual absence for both. I made the removal skip its writes after acquiring the keys if chat_erased_at was set. Both unfriending orders and the entire last-step file still passed. U3 tests a newly closed peer, before chat erasure.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-324.test.ts",
+      "decision": "Keep the real DELETE and both 204 assertions. Capture committed transitions of removed_at for this ID with a trigger that outlives deletion of the row. Require one for action-first and zero for step-first."
+    },
+    {
+      "id": "F-T-027-325",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 371,
+      "title": "S7 permits unrelated changes in the same friendship update",
+      "evidence": "[ordinary mistake] The newly allowed DELETE update checks only the old ID and removed_at transition. I installed a test trigger that also moved since back one hour. The S7 probe passed and its journal showed both changes. The existing block predicate had the same limitation.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-325.test.ts",
+      "decision": "Compare all columns except removed_at on the old and new journal entries. Accept only the same friendship ID, null to a timestamp, plus consent deletions for that friendship. Require 204."
+    },
+    {
+      "id": "F-T-027-327",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 277,
+      "title": "The 204 description omits loss of the COMMIT acknowledgement",
+      "evidence": "[ordinary mistake] The wording promises 204 once stored. Simulating SQLSTATE 08006 before COMMIT gave 500 and no writes. Losing the reply after a successful COMMIT also gave 500 but left the removal, ended call and cleanup at zero attempts. A failure during the first cleanup after confirmed COMMIT returned 204. A repeat returned 204 in all three cases. The contract guarantees that cleanup failures do not affect the reply, which the implementation meets.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-327.test.ts",
+      "decision": "Qualify 204 with confirmed COMMIT. Document that an uncertain result can be retried safely and that an outstanding cleanup stays queued."
+    }
+  ]
+}

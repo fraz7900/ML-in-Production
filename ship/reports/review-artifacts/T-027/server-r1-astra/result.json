@@ -1,0 +1,106 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-server",
+      "head": "39a2ade2ec8beac47d30b4bbb491811fc617921b",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "FAIL. An unexpected body triggered removal and call termination, violating TB5. The converted erasure race lost its row-count guarantee. The ordinary transaction, lock waits, expiry path by inspection, and confirmed-commit cleanup behavior matched the brief.",
+      "findings": [
+        {
+          "id": "F-T-027-321",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+          "line": 46,
+          "title": "A bodyless DELETE accepts unknown fields and removes the friendship",
+          "evidence": "[ordinary mistake] PROJECT.md Yaarian Privacy and TB5 require strict rejection of unknown keys. The shared Unfriend contract specifies no body. With an accepted call and two consents, DELETE carrying {\"extra\":true} returns 204, marks the friendship removed, removes both consents and ends the call. The route reads only the session and path.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-321.test.ts",
+          "decision": "Before viewer(), reject request.body !== undefined with 400 invalid_request as in auth/delete-account.ts. Test JSON with extra keys, false, null, empty objects, text and a normal bodyless DELETE."
+        },
+        {
+          "id": "F-T-027-324",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+          "line": 164,
+          "title": "The erasure race no longer proves that a winning removal wrote the marker",
+          "evidence": "[ordinary mistake] The server brief requires keeping last-step as strong when replacing SQL. Originally the action-first case required one updated row and the erase-first case zero. The replacement checks 204 and eventual absence for both. I made the removal skip its writes after acquiring the keys if chat_erased_at was set. Both unfriending orders and the entire last-step file still passed. U3 tests a newly closed peer, before chat erasure.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-324.test.ts",
+          "decision": "Keep the real DELETE and both 204 assertions. Capture committed transitions of removed_at for this ID with a trigger that outlives deletion of the row. Require one for action-first and zero for step-first."
+        },
+        {
+          "id": "F-T-027-325",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 371,
+          "title": "S7 permits unrelated changes in the same friendship update",
+          "evidence": "[ordinary mistake] The newly allowed DELETE update checks only the old ID and removed_at transition. I installed a test trigger that also moved since back one hour. The S7 probe passed and its journal showed both changes. The existing block predicate had the same limitation.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-325.test.ts",
+          "decision": "Compare all columns except removed_at on the old and new journal entries. Accept only the same friendship ID, null to a timestamp, plus consent deletions for that friendship. Require 204."
+        },
+        {
+          "id": "F-T-027-327",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 277,
+          "title": "The 204 description omits loss of the COMMIT acknowledgement",
+          "evidence": "[ordinary mistake] The wording promises 204 once stored. Simulating SQLSTATE 08006 before COMMIT gave 500 and no writes. Losing the reply after a successful COMMIT also gave 500 but left the removal, ended call and cleanup at zero attempts. A failure during the first cleanup after confirmed COMMIT returned 204. A repeat returned 204 in all three cases. The contract guarantees that cleanup failures do not affect the reply, which the implementation meets.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-327.test.ts",
+          "decision": "Qualify 204 with confirmed COMMIT. Document that an uncertain result can be retried safely and that an outstanding cleanup stays queued."
+        }
+      ]
+    },
+    {
+      "slice": "unfriend-tests",
+      "head": "49bd974f5f2392a484562fb7e1e2de0782bd9f28",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "FAIL. Real PostgreSQL waits were observed. U4 stayed green when all six competing accepted-call removals skipped cleanup. U5 stayed green when a v3 socket received a consent frame after removal. These were planted faults, not observed production leaks.",
+      "findings": [
+        {
+          "id": "F-T-027-322",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 69,
+          "title": "U5 misses a consent event visible only to v3 clients",
+          "evidence": "[ordinary mistake] T-027.fix1 U5 requires comparing every WebSocket frame about the old consent. listening() only opens yaarian.v1. A scratch copy sent a real ordered consent offer as a v3-only echo to removed.y after DELETE. A simultaneous v3 observer received consent.updated while all U5 assertions passed. A generic event did fail U5. This is a gap in the comparison, with no such leak observed from the unmodified route.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-322.test.ts",
+          "decision": "Listen on v1, v2 and v3 for each side of the comparison, verify each connection can receive, then check for silence independently and terminate them in finally."
+        },
+        {
+          "id": "F-T-027-323",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+          "line": 68,
+          "title": "U4 passes with no room cleanup in all six accepted-call races",
+          "evidence": "[ordinary mistake] T-027 U4 requires a single cleanup record. The barrier establishes overlap, but the assertions cover only replies, final friendship and call state, and event types. I skipped queueRoomCleanup only while a second backend waited on the transaction. The added assertion confirmed this fault ran for all six call IDs. All 10 race tests and all 18 main tests with the same fault passed. Without a record there is no retry.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-323.test.ts",
+          "decision": "Count committed room_cleanup inserts by call ID with an audit trigger, or hold a failed close and assert a single enqueue and retained row. Verify the exact call ID in both recipients' end events."
+        },
+        {
+          "id": "F-T-027-326",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 12,
+          "title": "U5 normalization hides changes in who called whom",
+          "evidence": "[ordinary mistake] The comparison replaces both accounts with acct and all IDs of each kind with a single token. In the removal fixture alone I swapped caller and callee in the successful old-call GET after checking the original roles. U5 still passed. The test also checks only end on the old call and OFF only for v1.",
+          "test": "ship/reports/review-artifacts/T-027/F-T-027-326.test.ts",
+          "decision": "Use explicit fixture-specific labels for X, Y, friendship, call and message. Reject unknown IDs. Assert the GET and repeated action shape and status, and include other call actions and v2/v3 OFF."
+        }
+      ]
+    }
+  ]
+}

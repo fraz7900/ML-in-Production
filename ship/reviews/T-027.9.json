@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "49bd974f5f2392a484562fb7e1e2de0782bd9f28",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "13b057e8-af00-41ac-a34c-0df5e18156c9"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T06:23:11.412511+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-322",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 69,
+      "title": "U5 misses a consent event visible only to v3 clients",
+      "evidence": "[ordinary mistake] T-027.fix1 U5 requires comparing every WebSocket frame about the old consent. listening() only opens yaarian.v1. A scratch copy sent a real ordered consent offer as a v3-only echo to removed.y after DELETE. A simultaneous v3 observer received consent.updated while all U5 assertions passed. A generic event did fail U5. This is a gap in the comparison, with no such leak observed from the unmodified route.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-322.test.ts",
+      "decision": "Listen on v1, v2 and v3 for each side of the comparison, verify each connection can receive, then check for silence independently and terminate them in finally."
+    },
+    {
+      "id": "F-T-027-323",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+      "line": 68,
+      "title": "U4 passes with no room cleanup in all six accepted-call races",
+      "evidence": "[ordinary mistake] T-027 U4 requires a single cleanup record. The barrier establishes overlap, but the assertions cover only replies, final friendship and call state, and event types. I skipped queueRoomCleanup only while a second backend waited on the transaction. The added assertion confirmed this fault ran for all six call IDs. All 10 race tests and all 18 main tests with the same fault passed. Without a record there is no retry.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-323.test.ts",
+      "decision": "Count committed room_cleanup inserts by call ID with an audit trigger, or hold a failed close and assert a single enqueue and retained row. Verify the exact call ID in both recipients' end events."
+    },
+    {
+      "id": "F-T-027-326",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 12,
+      "title": "U5 normalization hides changes in who called whom",
+      "evidence": "[ordinary mistake] The comparison replaces both accounts with acct and all IDs of each kind with a single token. In the removal fixture alone I swapped caller and callee in the successful old-call GET after checking the original roles. U5 still passed. The test also checks only end on the old call and OFF only for v1.",
+      "test": "ship/reports/review-artifacts/T-027/F-T-027-326.test.ts",
+      "decision": "Use explicit fixture-specific labels for X, Y, friendship, call and message. Reject unknown IDs. Assert the GET and repeated action shape and status, and include other call actions and v2/v3 OFF."
+    }
+  ]
+}
