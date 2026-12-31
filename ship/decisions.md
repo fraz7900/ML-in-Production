@@ -8543,3 +8543,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Opus 7e4baa82 (claude4) at 1e833397bdf5fb1149bb4662c476087f9d88aeb6: PASS. Open, both MINOR, to the backlog: F-T-051-1397 (app.test.ts line 215: the PORT row can pass without testing the API port while another program holds 3001), F-T-051-1398 (pre-existing: index.ts line 60, the comment says a failed start prints nothing else; without Redis two lines also stand on stdout).
 - The fresh Astra (12c1f45a, codex-personal) is still at work. Evidence: ship/reports/review-artifacts/T-051/h16-opus1/.
 - Clean-up list for the user: test database yaarian_t051h16o_test.
+
+### Log entry, 2026-12-30 21:13: the version command's small points: four done, the way for a damaged image chosen (T-051 H17)
+- Builder d595b3b8, head 6e7c89e630f637518174fd67f5f082dd335695f3 on agent/T-051-version-command-rest: 1282, 1373, 1375, 1385 done; table 124 of 124 by the builder's run. The orchestrator read the change and accepted these four.
+- 1374 and 1386: the orchestrator's own proposal (set :live by hand) was wrong. The builder showed on the pretended Docker that it lets a start through that the rule forbids, and stopped as the brief asked. Chosen instead: nothing is set by hand; container, mark and :live of the wrong image are removed, then deploy. The README says the limit: afterwards the removed image's "no" does not count any more, so no back past what it had applied. Two real runs follow.
