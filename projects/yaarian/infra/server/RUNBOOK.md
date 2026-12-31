@@ -108,7 +108,7 @@ Type `1` (open reports), then the report's number. At the report: `p` preserve, 
 
 **Then** `waiting.js` says `urgent_unopened=0 oldest_hours=none about_reader=0 result=ok`, and the look says `urgent ok`. Several reports: one after the other, until then.
 
-**If `about_reader` is above 0,** an urgent report about the account in `STAFF_ACCOUNT` waits, although it says `result=ok` and ends with 0, and the alarm goes on. The person it is about does not open it. Another person who reads reports does, under their own name and with their own account:
+**If `about_reader` is above 0,** an urgent report about the account in `STAFF_ACCOUNT` waits, although it says `result=ok` and ends with 0, and the alarm goes on. The person it is about does not open it. Another person who reads reports does, under their own name and with their own account (no other reader: do not open it yourself, ask):
 
 ```sh
 server exec -e STAFF_NAME=s2 -e STAFF_ACCOUNT=<their account id> backend node dist/staff/main.js
@@ -232,7 +232,7 @@ bash infra/server/yaarian.sh ~/yaarian/server.env back <tag>
 
 **Then** `ready: <tag> (commit …)`. On a test computer with an empty database, nobody was answered for about 2 seconds.
 
-- **The new one is not ready:** the command tries to put back what served before, and says `not deployed. Back in service: <tag> (commit …)`. That works if there was one and it may still start. Else it says "left stopped", so on a first `deploy`. There it took 4 seconds. `is running already` means there is nothing to do.
+- **The new one is not ready:** the command tries to put back what served before, and says `not deployed. Back in service: <tag> (commit …)`. That works if there was one and it may still start; there it took 4 seconds. Else it says "left stopped", so on a first `deploy`. `is running already` means there is nothing to do.
 - **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. A start also fails when another program holds one of the server's ports: the server's log then says `port_in_use`, and while the server is stopped `ss -ltnp` should show nothing on 3000 and 3001. Free them, then run the same command again. (Once a good version did not start on a test computer; we do not know why.) After "cut off" the server may be out or may already serve: whoever must keep people out uses `door stop`. A version that hangs took 3 minutes to give up.
 - **"Nothing was changed":** refused. On `image_not_read`, run the same command again first; if it stays, see "An image that must not count" below. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
 
