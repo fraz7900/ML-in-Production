@@ -246,6 +246,7 @@ describe("an accepted request of a removed friendship", () => {
     ["their waiting", makeRequest(LATER), THEY_ASKED],
     ["my waiting", makeRequest({ ...LATER, from: ME, to: FRIEND }), I_ASKED],
     ["an accepted", makeRequest({ ...LATER, status: "accepted" }), CONNECTED],
+    ["(offering again, with no) ", OLD_ONE, "You will send:"],
   ])("393: a late success leaves %s newer request, when the reads after it fail", async (_, row, said) => {
     let release!: () => void;
     let reads = 0;
@@ -256,7 +257,7 @@ describe("an accepted request of a removed friendship", () => {
     a.api.listFriendRequests = down;
     release();
     await a.shown.pass(50);
-    expect(a.offered()).toBe(false);
+    expect(a.offered()).toBe(row === OLD_ONE);
     expect(a.text()).toContain(said);
     a.shown.unmount();
   });
