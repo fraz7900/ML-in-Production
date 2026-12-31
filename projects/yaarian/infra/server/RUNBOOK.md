@@ -44,7 +44,7 @@ A missed call in the alarm service: look at that call's own lines. **First** (we
 Exit numbers:
 
 - `look.sh`: 0 all ok and called, 1 something is not. `dist/staff/waiting.js`: 0 none waits, 1 some wait, 2 it could not look.
-- `erase check`: 0 `result=ok`; 1 `result=late`, or `erase_failed` (database down). The staff command: 0 left, 1 refused or cut off, 130 Ctrl-C.
+- `erase check`: 0 `result=ok`; 1 `result=late`, or `erase_failed` (database down). The staff command: 0 left, 1 refused or cut off, 130 Ctrl-C. `yaarian.sh`: 0 done, 1 not done, 2 wrong use.
 - 124: a time limit ran out, or `look.sh` was stopped from outside. 137: killed. 143: ended by a stop signal. 127: no such command (`server` or `door` is not defined in this shell).
 
 ## A part is down or does not start
@@ -59,6 +59,8 @@ server logs --since 10m postgres redis backend
 server up -d --wait
 door up -d
 ```
+
+**Not** `door up -d` if you closed the door yourself ([Close the door at once](#close-the-door-at-once)). **Not** any `server up -d` in this guide after `yaarian.sh` said "left stopped", or while it is under way: it starts the chosen version, which may be the one that failed ([A new version](#a-new-version-and-back)).
 
 **Then** the look above is all `ok` again. `restarts` and `log` can stay `not ok` for up to 10 minutes. A part that crashed starts again by itself. A part stopped with `stop` stays stopped until `up`.
 
@@ -184,7 +186,7 @@ curl -s -w ' %{http_code}\n' http://127.0.0.1:3000/readyz
 
 1. If the old machine still answers: `door stop`.
 2. On the new one, point the name at it and start the door first (`door up -d`): phones get an error at once instead of waiting (a real certificate: not tried).
-3. Make new settings files with new passwords and keys, [start](README.md#start) the server, and do [erasing, once](#erasing).
+3. Make new settings files with new passwords and keys, [start](README.md#start) the server (its first start is a [`deploy`](#a-new-version-and-back) too), and do [erasing, once](#erasing).
 4. Make new invitation codes.
 
 **Then** `/readyz` is 200. A phone with an old sign-in gets 401 and has to register again (what the app shows then: not tried).
@@ -193,9 +195,28 @@ curl -s -w ' %{http_code}\n' http://127.0.0.1:3000/readyz
 
 ## A new version, and back
 
-Comes with the version command.
+`yaarian.sh` starts versions and says which can start ([README](README.md#a-new-version-back-status)). `server.env` says `YAARIAN_BACKEND_IMAGE=yaarian-server:live`. How a new image gets onto this machine is not decided yet.
 
-**Do not** put a version older than the one that ran `ERASING=all` on this database ([why](../../services/backend/README.md#erasing-loop-and-operator-commands-t-052-f6)).
+**When** you want another version, or a command did not end well. **Do** look first:
+
+```sh
+bash infra/server/yaarian.sh ~/yaarian/server.env status
+```
+
+It says what runs (`server:`), what is chosen, and for each version here `deploy`, `back` or `refused: …`. That does not promise that it will run: a version that had just failed still said `deploy`. **Then** use the word it shows:
+
+```sh
+bash infra/server/yaarian.sh ~/yaarian/server.env deploy <tag>
+bash infra/server/yaarian.sh ~/yaarian/server.env back <tag>
+```
+
+**Then** `ready: <tag> (commit …)`. On a test computer with an empty database, nobody was answered for about 2 seconds.
+
+- **The new one is not ready:** it goes back by itself and says `not deployed. Back in service: <tag> (commit …)`. There it took 4 seconds. On a very busy computer a good version failed too: try once more.
+- **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. Until `ready:` count on nobody getting in. A version that hangs took 3 minutes to give up.
+- **"Nothing was changed":** refused. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
+
+**Do not** start a version older than the one that ran `ERASING=all` on this database, **also if `status` offers `deploy` or `back`**: the command knows nothing about erasing. Do not remove `yaarian-server:started-…` tags. Do not run `server up -d` while a command is under way.
 
 ## The test ends
 
