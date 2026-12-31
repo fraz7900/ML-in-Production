@@ -4,7 +4,7 @@
 // 3 "Nothing was changed" only when nothing was; 4 after cuts the same command ends the job; 5 `status` says what the
 // command does; 6 limits, restarts, silence; 7 no settings value, one command at a time, the caller's shell.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -18,8 +18,8 @@ const READY_SECONDS = 4;
 
 // One state file beside it. `fault` = { n or step and skip, how: "fail" | "hang" | "slow" | "late" | "cut" }: `late` does
 // the call and says that it failed, `cut` does it and kills the script and everything it runs. At every `up` it judges the
-// rule itself, into `bad` (promises 1 and 2), from two lists of its own that only grow: what it ever started (`ever`) and
-// what `:live` ever named (`chosen`). Nothing that the script wrote counts there.
+// rule itself, into `bad` (promises 1 and 2), from three lists of its own that only grow: what it ever started (`ever`),
+// what `:live` ever named (`chosen`) and what ever got a `started-` mark (`marked`), also one set just before a cut.
 const FAKE_DOCKER = `#!/usr/bin/env node
 const fs = require("node:fs");
 const path = __dirname + "/state.json";
@@ -42,7 +42,7 @@ const last = a.at(-1);
 const files = (image) => s.images[image].migrations;
 const running = () => s.containers.find((c) => c.state === "running" || c.state === "restarting");
 const judge = (x) => {
-  const counting = [...new Set([...s.ever, ...s.chosen])];
+  const counting = [...new Set([...s.ever, ...s.chosen, ...s.marked])];
   const changed = Object.entries(files(x)).some(([f, text]) => counting.some((c) => (files(c)[f] ?? text) !== text));
   const lacks = s.db.filter((m) => !(m in files(x)));
   const no = lacks.some((m) => !counting.some((c) => m in files(c)) ||
@@ -60,6 +60,7 @@ if (step === "image-ls") {
 } else if (step === "tag") {
   s.tags[a[2]] = s.tags[a[1]] ?? a[1];
   if (a[2] === "yaarian-server:live") s.chosen.push(s.tags[a[2]]);
+  if (a[2].startsWith("yaarian-server:started-")) s.marked.push(s.tags[a[2]]);
 } else if (step === "rm") {
   if (running()?.id === a[1] || a.length !== 2) s.bad.push("rm " + a.join(" "));
   s.containers = s.containers.filter((c) => c.id !== a[1]);
@@ -159,7 +160,7 @@ function stateOf(setup: Setup) {
     log: [] as string[], bad: [] as string[], health: {}, configured: "yaarian-server:live", ...setup.more };
   // What the case says was started before it, and what `:live` named at its beginning.
   const ran = (state.containers as { image: string; since: string }[]).filter((c) => !c.since.startsWith("0001"));
-  return { ...state, ever: [...words(setup.started).map(id), ...ran.map((c) => c.image)], chosen: setup.live ? [id(setup.live)] : [] };
+  return { ...state, ever: [...words(setup.started).map(id), ...ran.map((c) => c.image)], chosen: setup.live ? [id(setup.live)] : [], marked: [] as string[] };
 }
 
 function world(setup: Setup, state: object = stateOf(setup)) {
@@ -489,6 +490,50 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
     assert.equal(at.get().containers.length, 1, "the run came as far as the removal");
     at.set({ fault: undefined });
     assert.match((await at.run("back a")).out, /fault: migration_unknown/);
+  });
+  it("the judge counts a mark that was set just before a cut", async () => { // 1385
+    const at = world({ ...B, has: "a b y m", more: { fault: { step: "tag", skip: 2, how: "cut" } } });
+    await at.run("deploy y");
+    const { tags } = at.get();
+    assert.ok(Object.entries(tags).some(([tag, image]) => tag.startsWith("yaarian-server:started-") && image === id("y")));
+    assert.notEqual(tags["yaarian-server:live"], id("y"), "the cut came before `:live` moved");
+    // A start of m, whose 048 differs, simulated on the pretended docker itself.
+    at.set({ fault: undefined });
+    const docker = join(at.dir, "docker");
+    execFileSync(docker, ["tag", "yaarian-backend:m", "yaarian-server:live"]);
+    execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
+    assert.ok(at.get().bad.includes(`forbidden ${id("m")}`), at.get().bad.join(", "));
+  });
+  it("a mark that Docker refuses ends the run before anything starts", async () => { // 1375, row 1
+    const at = world({ ...B, started: "", more: { fault: { step: "tag", skip: 0, how: "fail" } } });
+    const { code, out } = await at.run("deploy a");
+    assert.equal(code, 1, out);
+    assert.match(out, /fault: tag_not_set: started-/);
+    assert.ok(!at.get().log.includes("up"), at.now());
+  });
+  it("a failed new server that still runs after its stop is said, not `left stopped`", async () => { // 1375, row 2
+    const { code, out } = await world({ has: "d", more: { stubborn: true } }).run("deploy d");
+    assert.equal(code, 1, out);
+    assert.match(out, /fault: failed_server_not_stopped/);
+    assert.doesNotMatch(out, /left stopped/);
+  });
+  it("`status` ends with 1 where the running server's name could not be asked, beside a refusal", async () => { // 1375, row 3
+    const setup: Setup = { ...B, live: "a", more: { health: { redis: "unhealthy" } } };
+    const { code, out } = await failing(setup, await position(setup, "status", "image-inspect")).run("status");
+    assert.match(out, /not known/);
+    assert.equal(code, 1, out);
+  });
+  it("`status` waits for the statement that a cut-off start left behind", async () => { // 1375, row 4
+    const { out } = await world({ has: "a y", live: "y", started: "a y",
+      more: { held: "048_new.sql", containers: [container("y", { state: "exited" })] } }).run("status");
+    assert.match(out, /^a: back$/m);
+  });
+  it("an image that cannot be read is called by the tag that was typed", async () => { // 1282
+    const setup = { ...B, has: "a b u" };
+    const state = stateOf(setup);
+    state.tags["yaarian-backend:again"] = id("u");
+    const { out } = await world(setup, state).run("deploy again");
+    assert.match(out, /fault: image_not_read: again /);
   });
   it("the stop gets 90 s, `up` makes the server alone and pulls nothing, the caller's variables stay out", async () => {
     const at = world(B);
