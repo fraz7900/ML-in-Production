@@ -134,7 +134,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `LIVEKIT_API_SECRET` | staging | local only | under 32 characters: no start; wrong: calls fail at LiveKit | `startup_failed` |
 | `LIVEKIT_WEBHOOK_ENABLED` | staging, `true` | `false` | off: no join is checked | `startup_failed`, `friend_calls_without_webhook` |
 | `LIVEKIT_ROOM_SCOPE` | staging, `exclusive` | `own_calls` | anything else in staging: no start | `startup_failed` |
-| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start | `startup_failed` |
+| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start; taken: no start | `port_in_use`, `startup_failed` |
 | `LIVEKIT_SWEEP_ENABLED` | optional | `false` | `true` in staging: no start | `startup_failed` |
 | `LIVEKIT_INVENTORY_INTERVAL_SECONDS` | optional | `15` | 1 to 3600 | `startup_failed` |
 | `LIVEKIT_INVENTORY_ROOMS_PER_PASS` | optional | `50` | 1 to 1000 | `startup_failed` |
@@ -145,7 +145,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `JOIN_CHECK_LOCK_WAIT_MS` | optional | `5000` | 1 to 60000 | `startup_failed` |
 | `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
 | `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
-| `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
+| `PORT` | optional | `3000` | taken or out of range: no start | `port_in_use`, `startup_failed` |
 | `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two (with `FILES=on`, three more) must leave 10 of it free | `startup_failed` |
 | `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
 | `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
@@ -529,7 +529,7 @@ A report about a chat message keeps a copy of that message's text and sent time 
 
 A report about a call also keeps the call's kind, time, whether it was answered and who called. Deleting a call writes those facts to its reports.
 
-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `files_limit_setting_required`, `files_not_built`, `redis_unreachable`, `port_in_use` (another program holds `PORT` or `LIVEKIT_WEBHOOK_PORT`), or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
 
 ### Consent v3 reply timing (W5)
 

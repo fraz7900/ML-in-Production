@@ -27,9 +27,12 @@ process.on("SIGTERM", endStart);
 // does not answer (app.ts) fail startup with one of these fixed codes; the README names them.
 const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required",
   "friend_calls_setting_required", "friend_calls_need_livekit", "erasing_setting_required",
-  "files_limit_setting_required", "files_not_built", "redis_unreachable"];
+  "files_limit_setting_required", "files_not_built", "redis_unreachable", "port_in_use"];
 function startupCode(error: unknown): string {
-  const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
+  const of = typeof error === "object" && error !== null
+    ? error as { startupCode?: unknown; code?: unknown; syscall?: unknown } : {};
+  // A port that another program holds (F-T-051-1356): only the error of our own `listen`, API or webhook.
+  const code = of.code === "EADDRINUSE" && of.syscall === "listen" ? "port_in_use" : of.startupCode;
   return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
 }
 
