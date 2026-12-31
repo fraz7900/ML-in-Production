@@ -105,9 +105,14 @@ process.on("exit", () => {
 });
 
 let ca = "";
-const logs: string[] = [];
+const logs: { read: boolean; text: string }[] = [];
 const containerId = async (): Promise<string> => (await doorSet(["ps", "-a", "-q", "door"])).out.trim();
-const keepLog = async (): Promise<void> => { logs.push((await exec("docker", ["logs", await containerId()])).out); };
+// Read means: the container was found, `docker logs` ended with 0, and the door's start line is in the text.
+const keepLog = async (): Promise<void> => {
+  const id = await containerId();
+  const { code, out } = await exec("docker", ["logs", id]);
+  logs.push({ read: id !== "" && code === 0 && out.includes("serving initial configuration"), text: out });
+};
 
 type Reply = { status: number; headers: IncomingHttpHeaders; body: string; ms: number };
 type Send = { method?: string; headers?: Record<string, string | string[]>; body?: string | Buffer; chunked?: boolean;
@@ -142,22 +147,32 @@ function send(path: string, { method = "GET", headers, body, chunked, plain, nam
 }
 
 // TLS to the door from the caller's address.
-const secure = (protocols?: string[], ready?: () => void): TLSSocket => tlsConnect({
-  socket: tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }), ca, servername: DOMAIN,
-  ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
+const secure = (protocols?: string[], ready?: () => void, name = DOMAIN): TLSSocket => tlsConnect({
+  socket: tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }), ca, servername: name,
+  rejectUnauthorized: name === DOMAIN, ...(protocols ? { ALPNProtocols: protocols } : {}) }, ready);
 
-// The same over HTTP/2.
-const send2 = (path: string): Promise<Reply> => new Promise((resolve) => {
+// The same over HTTP/2. `open`: the door's settings arrived. `fault`: what went wrong, as it happened.
+type Reply2 = Reply & { open: boolean; fault: string };
+const send2 = (path: string, more: Record<string, string> = {}): Promise<Reply2> => new Promise((resolve) => {
   const session = http2Connect(`https://${HOST}`, { createConnection: () => secure(["h2"]) });
-  const done = (reply: Reply) => { session.destroy(); resolve(reply); };
-  session.on("error", () => done({ status: 0, headers: {}, body: "", ms: 0 }));
-  const stream = session.request({ ":path": path });
+  let open = false;
+  const faults: string[] = [];
   let headers: IncomingHttpHeaders = {};
   let body = "";
+  const done = () => {
+    session.destroy();
+    resolve({ status: Number(headers[":status"] ?? 0), headers, body, ms: 0, open, fault: faults.join(", ") });
+  };
+  // A GOAWAY may be told after the stream's own error: it is waited for.
+  const failed = (what: string) => { headers = {}; faults.push(what); setTimeout(done, 300); };
+  session.on("remoteSettings", () => { open = true; });
+  session.on("goaway", (code: number) => { faults.push(`goaway ${code}`); });
+  session.on("error", (error: NodeJS.ErrnoException) => failed(`session ${error.code}`));
+  const stream = session.request({ ":path": path, ...more });
   stream.on("response", (got) => { headers = got; });
   stream.on("data", (chunk) => { body += chunk; });
-  stream.on("error", () => done({ status: 0, headers: {}, body: "", ms: 0 }));
-  stream.on("end", () => done({ status: Number(headers[":status"]), headers, body, ms: 0 }));
+  stream.on("error", (error: NodeJS.ErrnoException) => failed(`stream ${error.code}`));
+  stream.on("end", () => headers[":status"] ? done() : failed("stream ended"));
   stream.end();
 });
 
@@ -299,6 +314,16 @@ async function passing(): Promise<void> {
     return [seen.length === 2 && seen[0]!.socket !== seen[1]!.socket && open === 0
       && replies.every((one) => one.status === 200), `${statuses(replies)}, arrived ${seen.length} times, ${open} left open`];
   });
+  // Asked here, where the stand-in counts what reaches the server.
+  await check("port 80 redirects and passes nothing on", async () => {
+    seen.length = 0;
+    const [ours, other] = [await send("/v1/catalog?q=1", { plain: httpPort }),
+      await send("/v1/catalog", { plain: httpPort, headers: { Host: "other.test" } })];
+    await sleep(1_000);
+    return [ours.status === 308 && ours.headers.location === `https://${HOST}/v1/catalog?q=1` && empty(ours)
+      && other.status === 404 && empty(other) && seen.length === 0,
+      `${ours.status} to ${ours.headers.location}, another name ${other.status}, ${seen.length} reached the server`];
+  });
 }
 
 async function limits(): Promise<void> {
@@ -308,6 +333,16 @@ async function limits(): Promise<void> {
       await send("/v1/b", { headers: { "X-Own": "a".repeat(17_000) } })];
     return [under.status === 200 && over.status === 431 && seen.length === 1,
       `15 000 bytes ${under.status}, 17 000 bytes ${over.status}, ${seen.length} reached the server`];
+  });
+  await check("request headers over HTTP/2: less, about 12 KiB", async () => {
+    seen.length = 0;
+    const [under, over] = [await send2("/v1/c", { "x-own": "a".repeat(11_000) }),
+      await send2("/v1/d", { "x-own": "a".repeat(14_000) })];
+    // Code 9 (COMPRESSION_ERROR) is how the door ends a session over a header far too large.
+    return [under.status === 200 && over.status === 0 && over.open && over.fault.split(", ").includes("goaway 9")
+      && seen.length === 1 && seen[0]?.url === "/v1/c",
+      `11 000 bytes ${under.status}, 14 000 bytes ${over.status || over.fault || "no answer"}, `
+      + `${over.open ? "session was open" : "session never opened"}, reached: ${seen.map((one) => one.url).join(" ")}`];
   });
   await check("a body over 1 MiB is stopped", async () => {
     seen.length = 0;
@@ -373,6 +408,30 @@ async function events(key: string): Promise<{ protocol: string; socket: Socket; 
   });
 }
 
+// The server's whole messages in the bytes so far. Control frames, a ping among them, are not messages.
+function messages(chunks: Buffer[]): string[] {
+  const bytes = Buffer.concat(chunks);
+  const whole: string[] = [];
+  let parts: Buffer[] = [];
+  for (let at = 0; at + 2 <= bytes.length;) {
+    const [first, short] = [bytes[at]!, bytes[at + 1]! & 0x7f];
+    const head = short === 126 ? 4 : short === 127 ? 10 : 2;
+    if (at + head > bytes.length) break;
+    const length = short === 126 ? bytes.readUInt16BE(at + 2) : short === 127 ? Number(bytes.readBigUInt64BE(at + 2)) : short;
+    const end = at + head + length;
+    if (end > bytes.length) break;
+    if ((first & 0x08) === 0) {
+      parts.push(bytes.subarray(at + head, end));
+      if (first & 0x80) {
+        whole.push(Buffer.concat(parts).toString("utf8"));
+        parts = [];
+      }
+    }
+    at = end;
+  }
+  return whole;
+}
+
 // The headers of an answer that must be the same through the door and without it.
 const same = (reply: Reply): string => JSON.stringify([reply.status, reply.body, Object.entries(reply.headers)
   .filter(([name]) => !["date", "connection", "keep-alive"].includes(name)).sort()]);
@@ -387,12 +446,20 @@ async function withServer(): Promise<void> {
     ];
     const wrong: string[] = [];
     const got: number[] = [];
+    let again = 0;
     for (const [path, more, status] of cases) {
-      const [through, direct] = [await send(path, more), await send(path, { ...more, plain: serverPort })];
+      let through = await send(path, more);
+      // A refused body can come as an empty 502 (README): that one case is asked again, at most twice.
+      while (status === 413 && again < 2 && through.status === 502 && empty(through)) {
+        again += 1;
+        through = await send(path, more);
+      }
+      const direct = await send(path, { ...more, plain: serverPort });
       got.push(through.status);
       if (through.status !== status || same(through) !== same(direct)) wrong.push(`${path}: ${through.status}, direct ${direct.status}`);
     }
-    return [wrong.length === 0, wrong.join("; ") || got.join(" ")];
+    const asked = again ? `; the refused body asked again ${again}x after an empty 502` : "";
+    return [wrong.length === 0, (wrong.join("; ") || got.join(" ")) + asked];
   });
   let pair: Person[] = [];
   await check("a real sign-up and profile", async () => {
@@ -407,15 +474,28 @@ async function withServer(): Promise<void> {
     const [a, b] = pair;
     if (!a || !b) return [false, "no two accounts"];
     const channel = await events(b.key);
-    await sleep(70_000);
-    const before = channel.frames().length;
-    const asked = await json("POST", "/v1/friend-requests", a.key, { to: b.id, introPromptId: "say_salaam" });
-    await sleep(2_000);
-    const open = !channel.socket.destroyed && !channel.socket.readableEnded;
-    const after = channel.frames().length;
-    channel.socket.destroy();
-    return [channel.protocol === PROTOCOL && open && asked.status === 201 && after > before,
-      `protocol ${channel.protocol}, ${open ? "still open" : "closed"}, request ${asked.status}, ${after - before} frames after it`];
+    try {
+      await sleep(70_000);
+      // Only a message that came whole after this moment can be the event of the request below.
+      const before = messages(channel.frames()).length;
+      const asked = await json("POST", "/v1/friend-requests", a.key, { to: b.id, introPromptId: "say_salaam" });
+      const { id } = JSON.parse(asked.body || "{}") as { id?: unknown };
+      const ours = (text: string): boolean => {
+        const event = JSON.parse(text) as { type?: string; request?: { id?: string } };
+        return typeof id === "string" && id !== "" && event.type === "friend.request.received" && event.request?.id === id;
+      };
+      let arrived = false;
+      for (let tries = 0; !arrived && tries < 100; tries += 1) {
+        await sleep(100);
+        arrived = messages(channel.frames()).slice(before).some(ours);
+      }
+      const open = !channel.socket.destroyed && !channel.socket.readableEnded;
+      return [channel.protocol === PROTOCOL && open && asked.status === 201 && arrived,
+        `protocol ${channel.protocol}, ${open ? "still open" : "closed"}, request ${asked.status}, its event `
+        + `${arrived ? "arrived" : "did not arrive"}`];
+    } finally {
+      channel.socket.destroy();
+    }
   });
 }
 
@@ -425,6 +505,24 @@ const mark = (kind: string): string => {
   marks.push({ kind, value });
   return value;
 };
+
+// A ClientHello written by hand, as small as it can be, offering acme-tls/1 only: Node sends no name of 5,000 letters.
+function hello(name: string): Buffer {
+  const u16 = (value: number): Buffer => Buffer.from([value >> 8, value & 0xff]);
+  const sized = (...parts: Buffer[]): Buffer => Buffer.concat([u16(Buffer.concat(parts).length), ...parts]);
+  const extension = (type: number, content: Buffer): Buffer => Buffer.concat([u16(type), sized(content)]);
+  const extensions = sized(
+    extension(0, sized(Buffer.from([0]), sized(Buffer.from(name)))), // the server name
+    extension(10, sized(u16(0x001d))), // key groups
+    extension(13, sized(u16(0x0403), u16(0x0804))), // signature algorithms
+    extension(16, sized(Buffer.from([10]), Buffer.from("acme-tls/1"))),
+  );
+  // TLS 1.2, no session, one cipher suite, no compression.
+  const body = Buffer.concat([u16(0x0303), randomBytes(32), Buffer.from([0]), sized(u16(0xc02b)), Buffer.from([1, 0]),
+    extensions]);
+  // A handshake record holding one ClientHello.
+  return Buffer.concat([Buffer.from([0x16, 0x03, 0x01]), sized(Buffer.from([1, 0]), u16(body.length), body)]);
+}
 
 // Plain HTTP on the HTTPS port, a handshake that is cut off, and a name that is not ours.
 async function brokenTls(): Promise<string> {
@@ -437,6 +535,24 @@ async function brokenTls(): Promise<string> {
     socket.on("error", () => resolve());
   });
   const named = await send("/v1/catalog", { name: "other.test" });
+  // The handshake of a certificate issuer's challenge: the door writes about it, with our name and with any other,
+  // also one that holds a line break, and one too long to be a file's name.
+  for (const name of [DOMAIN, mark("server name"), `a\n${mark("name after LF")}`, `a\r\n${mark("name after CRLF")}`]) {
+    await new Promise<void>((resolve) => {
+      const socket: TLSSocket = secure(["acme-tls/1"], () => socket.destroy(), name);
+      socket.setTimeout(10_000, () => socket.destroy());
+      socket.on("error", () => undefined);
+      socket.on("close", () => resolve());
+    });
+  }
+  const long = `${"a".repeat(2_500)}${mark("name of 5,000 letters")}`.padEnd(5_000, "a");
+  await new Promise<void>((resolve) => {
+    const socket = tcpConnect({ host: "127.0.0.1", port: httpsPort, localAddress: CALLER }, () => socket.write(hello(long)));
+    socket.setTimeout(10_000, () => socket.destroy());
+    socket.on("data", () => socket.destroy());
+    socket.on("error", () => undefined);
+    socket.on("close", () => resolve());
+  });
   return `plain HTTP got ${plain.status}, wrong server name got ${named.status}`;
 }
 
@@ -475,12 +591,6 @@ async function outage(): Promise<void> {
 }
 
 async function machine(): Promise<void> {
-  await check("port 80 redirects and passes nothing on", async () => {
-    const [ours, other] = [await send("/v1/catalog?q=1", { plain: httpPort }),
-      await send("/v1/catalog", { plain: httpPort, headers: { Host: "other.test" } })];
-    return [ours.status === 308 && ours.headers.location === `https://${HOST}/v1/catalog?q=1` && empty(ours)
-      && other.status === 404 && empty(other), `${ours.status} to ${ours.headers.location}, another name ${other.status}`];
-  });
   await check("listens where wanted only: no other port, no UDP, no administration", async () => {
     // With the machine's network, a container's netstat lists all of the machine's sockets but names its own only.
     const { out } = await doorSet(["exec", "-T", "door", "netstat", "-lntup"]);
@@ -509,15 +619,28 @@ async function machine(): Promise<void> {
 
 async function doorLogs(): Promise<void> {
   await keepLog();
-  const text = logs.join("\n");
+  const text = logs.map((one) => one.text).join("\n");
+  // There were two doors, one in front of the stand-in and one in front of the server: both logs, or no "ok".
+  const read = logs.filter((one) => one.read).length;
+  // The row about a challenge's handshake holds the word "acme" and orders nothing: every other row with it counts.
+  const orders = text.split("\n")
+    .filter((row) => !row.includes('"msg":"tls-alpn challenge"') && /acme|letsencrypt|zerossl/i.test(row));
   await check("the door's log was read, and it asked nobody for a certificate", async () => [
-    text.includes("serving initial configuration") && !/acme|letsencrypt|zerossl/i.test(text),
-    `${text.split("\n").length} lines`]);
+    read === 2 && orders.length === 0,
+    `${read} of 2 doors read, ${text.split("\n").length} lines, ${orders.length} about an order`]);
   marks.push(...secrets.filter((value) => value.length >= 16).map((value) => ({ kind: "real key or code", value })));
+  // The rows about the five handshakes of brokenTls() hold no name and cannot be told apart, on purpose: they are
+  // counted. Four end with "identifier: -", the one of the name too long for a file with "challenge token file -".
+  const rows = text.split("\n").filter((row) => row.includes('"msg":"tls-alpn challenge"'));
+  const ending = (end: string): number => rows.filter((row) => row.trimEnd().endsWith(`${end}"}`)).length;
+  const [named, long] = [ending("identifier: -"), ending("challenge token file -")];
+  const written = named >= 4 && long >= 1;
   await check("the door's log holds no address of the caller, no path, header, body or key", async () => {
     const found = findMarks(marks, [{ container: "door", text }]);
-    return [found.length === 0, found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ")
-      || `${marks.length} values searched`];
+    const missed = read !== 2 ? "not every door's log was read"
+      : written ? "" : `rows of the handshakes: ${named} of 4 and ${long} of 1`;
+    return [read === 2 && written && found.length === 0,
+      found.map((one) => `${one.kind}: ${one.lines} lines`).join(", ") || missed || `${marks.length} values searched`];
   });
 }
 

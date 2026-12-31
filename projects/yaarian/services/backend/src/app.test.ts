@@ -203,23 +203,43 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
       await app.close();
     }
   });
-  it("prints only startup_failed when the port is taken", async () => {
+  it.each(["PORT", "LIVEKIT_WEBHOOK_PORT"])("prints only port_in_use when %s is taken", async (name) => {
+    const probe = await listenOnFreePort();
     const blocker = await listenOnFreePort();
+    const free = portOf(probe);
+    await closeServer(probe);
     try {
       const result = spawnSync(process.execPath, entryArgs, {
         cwd: backendDir,
-        env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(portOf(blocker)) },
+        env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(free),
+          LIVEKIT_WEBHOOK_ENABLED: "true", [name]: String(portOf(blocker)) },
         encoding: "utf8",
         timeout: 15000,
       });
 
       expect(result.status).toBe(1);
       expect(result.error).toBeUndefined();
-      expect(result.stderr).toMatch(/^startup_failed\n$/);
+      expect(result.stderr).toMatch(/^port_in_use\n$/);
       expect(result.stdout).toBe("");
     } finally {
       await closeServer(blocker);
     }
+  });
+
+  it("still prints only startup_failed when the database does not answer", async () => {
+    const probe = await listenOnFreePort();
+    const closed = portOf(probe);
+    await closeServer(probe);
+    const url = new URL(db.config.DATABASE_URL);
+    url.port = String(closed);
+    const result = spawnSync(process.execPath, entryArgs, {
+      cwd: backendDir,
+      env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: url.href },
+      encoding: "utf8",
+      timeout: 15000,
+    });
+
+    expect([result.status, result.stderr, result.stdout]).toEqual([1, "startup_failed\n", ""]);
   });
 
   it("filters stdout, stderr and process warnings through startup, requests and shutdown", async () => {
