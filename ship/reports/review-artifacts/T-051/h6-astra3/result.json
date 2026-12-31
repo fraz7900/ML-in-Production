@@ -1,0 +1,121 @@
+{
+  "slices": [
+    {
+      "slice": "deploy-back",
+      "head": "edfa284ee81c1e3ef320e1b35a9827d2d6d27c14",
+      "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+      "verdict": "FAIL",
+      "summary": "FAIL. Six new open MAJORs and three MINORs. On Docker, back removed the last evidence for 048 then started a now-forbidden image. Stock table 97/97, migration 2/2, typecheck and lint passed. Six mutations detected. Real deploy, back, automatic recovery, contention and both SIGKILL retries passed. See data/h6-review3/evidence.md.",
+      "findings": [
+        {
+          "id": "F-T-051-1300",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 123,
+          "title": "A known refusal hides an unanswered service check",
+          "evidence": "[ordinary mistake] Rebuild status and promise 5 require exit 1 whenever a check is not known. With unhealthy Postgres followed by failed Redis inspect, note retains result 1 from Postgres. Status prints redis: not known but returns 0.",
+          "test": "data/h6-review3/probes.ts",
+          "decision": "Track unanswered checks independently of the first refusal and propagate them to status."
+        },
+        {
+          "id": "F-T-051-1301",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 217,
+          "title": "Image lookup failures disappear from refusal text",
+          "evidence": "[ordinary mistake] Rebuild status requires not known and exit 1. A single failure at call 19 (name inside migration_no_back) yields n (commit ), a refusal, and exit 0. At call 9 the server line has a blank commit even though chosen has the same commit later. Command substitutions embedded in strings lose the failure.",
+          "test": "data/h6-review3/probes.ts",
+          "decision": "Cache image identity once per ID and handle lookup failure explicitly in every caller, including explanations."
+        },
+        {
+          "id": "F-T-051-1302",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 349,
+          "title": "Status points to the wrong image for server up",
+          "evidence": "[ordinary mistake] Rebuild status requires truthful guidance. With a chosen and b running, settings explicitly naming yaarian-backend:b, status still says server up -d would start the chosen one. Compose uses the configured b.",
+          "test": "data/h6-review3/probes.ts",
+          "decision": "Only predict what up will start after confirming the configured image is live."
+        },
+        {
+          "id": "F-T-051-1303",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 118,
+          "title": "An empty health answer becomes a known refusal",
+          "evidence": "[ordinary mistake] Forcing a successful Redis inspect to return no bytes produces redis: not healthy, redis_not_healthy and exit 0. No such successful blank response observed on Docker.",
+          "test": "data/h6-review3/probes.ts",
+          "decision": "Require a valid health value, otherwise return 2."
+        },
+        {
+          "id": "F-T-051-1304",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 454,
+          "title": "The second cut can silently miss its target",
+          "evidence": "[ordinary mistake] Promise 4 requires two actual cuts. After deploy y cut 30, the next scheduled call is 19 but the retry finishes at 17 with exit 0. The test then clears the fault and passes.",
+          "test": "data/h6-review3/probes.ts",
+          "decision": "Choose the second index from a run on a copy of the interrupted state and assert both children died by SIGKILL."
+        },
+        {
+          "id": "F-T-051-1305",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 260,
+          "title": "Removing a never-started container can invalidate back before up",
+          "evidence": "[ordinary mistake] Rebuild B and promises 2 and 4. Only a created container for y supplies 048 yes. Live and started a lack 048. The rule counts y, launch marks only used, live and target, removes y, and starts a. The stock judge records forbidden sha256:a at up. A cut after removal makes the retry fail migration_unknown. Confirmed on Compose v5.8.0 with 048_review.sql. Before back, status said t051-h3a: back. Back returned 0 and healthy. Immediately afterward the same image was refused with migration_unknown.",
+          "test": "data/h6-review3/real.sh and data/h6-review3/rule.sh",
+          "decision": "Check both the current set and the set that survives cleanup before giving permission. Do not rely on a created-only container as positive evidence. Apply this to status, back and automatic recovery."
+        },
+        {
+          "id": "F-T-051-1306",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 36,
+          "title": "By-hand rollback can skip a migration committed after refusal",
+          "evidence": "[ordinary mistake] README says to perform steps for every named file before manually starting. After a cut during startup, back refuses on 048 without stopping. If 049 commits before the operator stops the backend, the list omits the second required action. The saved state transition reproduces both lists.",
+          "test": "data/h6-review3/rule.ts",
+          "decision": "After stopping, wait for outstanding migration work under the same lock and obtain the full current rollback requirements before retagging. If the list cannot be verified, do not start."
+        },
+        {
+          "id": "F-T-051-1307",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 43,
+          "title": "The independent judge accepts deploy of a back-only target",
+          "evidence": "[ordinary mistake] Bypassing the deploy-specific guard on Y starts a missing 048 with bad still empty. A dedicated row covers this example separately. The judge also counts every project tag, including unrelated tags, and the hang loop at line 432 samples one in three.",
+          "test": "data/h6-review3/rule.ts",
+          "decision": "Tell the judge whether each up is a deploy or recovery, filter to live and started tags, and test every hang or name the sample."
+        },
+        {
+          "id": "F-T-051-1308",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 252,
+          "title": "The wait sleeps a full second after its deadline",
+          "evidence": "[ordinary mistake] Step 5 requires the limit for the whole wait. With the stock shortened 4 s budget a hanging first ps after up consumed the remainder. The next stop came 5039 ms after ps began. await unconditionally sleeps 1 after the timeout. dk also gives 1 s when no time remains. Late success is rejected correctly.",
+          "test": "data/h6-review3/deadline.ts",
+          "decision": "Break before sleeping or starting another question when the remaining budget is exhausted. Bound nested calls and sleep by the remaining time."
+        }
+      ]
+    }
+  ]
+}
