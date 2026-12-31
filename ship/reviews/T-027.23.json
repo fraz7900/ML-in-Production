@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "3b2861dbb3f5b82187e77d057f133a0688cca994",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "676f56f9-e75a-4a22-8f1b-addd48f04005"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T08:02:16.116662+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-322",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 78,
+      "title": "U5 listened on v1 only",
+      "evidence": "[ordinary mistake] An event sent after a removal to sockets of one version only, tried for v1, v2 and v3: RED each time. The friend request is a fair proof of hearing: it was printed as received on all three sockets with v 1, 2 and 3, by the same subscription that a leak would use. The sockets are closed in afterEach, also after a failure.",
+      "test": "EACH=event-v1,event-v2,event-v3 and show on unfriend-privacy.test.ts",
+      "decision": "none needed"
+    },
+    {
+      "id": "F-T-027-323",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+      "line": 72,
+      "title": "U4 passed without a clean-up record",
+      "evidence": "[ordinary mistake] No record for a call whose friendship is removed: all six accepted-call races RED. End events that carry another call's id: the same six RED. The helper logged() counts no rolled-back transaction or savepoint, one row for three removals, and a row that is gone afterwards; after a failing act, also with a removal still under way, and after a trigger that cannot be made, no table, function or trigger is left and the test's own error is kept.",
+      "test": "EACH=no-cleanup,end-of-another on unfriend-races.test.ts; data/unfriend-review2/logged.test.ts",
+      "decision": "none needed"
+    },
+    {
+      "id": "F-T-027-326",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 36,
+      "title": "U5 did not see swapped people",
+      "evidence": "[ordinary mistake] Caller and callee swapped in GET of the old call after a removal only: RED. Printed answers have content: the list empty, 15 times 404, the old call read as ended with caller X and callee Y, 409 for accept and decline, 403 for the token, 204 for the report. An id that is none of the pair's still becomes its kind only, so one standing in place of X or Y is seen.",
+      "test": "EACH=swapped and show on unfriend-privacy.test.ts",
+      "decision": "none needed"
+    },
+    {
+      "id": "F-T-027-306",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 1,
+      "title": "The header did not name profile and discovery",
+      "evidence": "[missing context] It names them now, with D-061. Read.",
+      "test": "none, a comment",
+      "decision": "none needed"
+    }
+  ]
+}

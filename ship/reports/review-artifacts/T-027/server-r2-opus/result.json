@@ -1,0 +1,190 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-server",
+      "head": "649f6cb54eabec88f193b2a35138c8ce2e872975",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "All nine round-1 ids are settled (303 accepted). The route is sound in everything tried. One new finding, 401: the S7 model test sees less of a block than on main. It rates MAJOR by the standard of 301 and 324, but its line stood at 39a2ade2e and not in the fix commits, so by the round-2 rule it is out-of-diff and does not gate. Measured against main it is a regression that round 1 missed: whoever reads the class differently gets FAIL, so this is a question for the user. Run at the second head 3b2861dbb, which holds the same files.",
+      "findings": [
+        {
+          "id": "F-T-027-321",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+          "line": 47,
+          "title": "A DELETE with a body removed the friendship",
+          "evidence": "[ordinary mistake] 16 bodies of my own in-process (JSON keys, array, 0, \"\", false, null, not JSON, JSON type with nothing, text, text type with nothing, form, octets, no type, odd type, charset, __proto__): 400 or 415, the same status as DELETE /v1/session each time; after each one the friendship, both consents and the accepted call untouched, no event. Over a real socket: no body and Content-Length: 0 still give 204; {} by length or chunked 400; bytes without a type 415; a JSON type with length 0 gives 400 (the app sets that header only with a body, apps/mobile/src/api/client.ts:243). Faults: check gone, and check weakened to a truthy body: both red in 'U3 a body is refused, and nothing is touched'.",
+          "test": "data/unfriend-review2/body.test.ts; EACH=body-gone,body-truthy on unfriend.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-304",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+          "line": 47,
+          "title": "Same as 321",
+          "evidence": "[missing context] See F-T-027-321.",
+          "test": "as 321",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-324",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+          "line": 163,
+          "title": "The erasing race did not prove that a winning removal wrote its mark",
+          "evidence": "[ordinary mistake] The trigger counts exactly one mark when the removal comes first and none when the step does. Fault of round 1 (nothing written once the chat is erased) and the plain one (UPDATE gone): both red in 'unfriending ... the action holding first'. As built 18 of 18, seven times.",
+          "test": "EACH=mark-gone,mark-gone-erased on last-step.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-301",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 184,
+          "title": "The two-worlds test no longer compared a chat ended only by a deletion",
+          "evidence": "[ordinary mistake] D is untouched until the last day, as on main. ring-closed-late: RED, 4 answers differ. ring-closed: RED. chat-closed-late: RED, through a 500 of the planted fault in a v3 read. K is a real comparison: an early removal that answers 404 only for a closed friend is RED on day 1 at DELETE f(L,K), one answer differs. K hides nothing I could find: it is made after the others, so the numbers of C's messages stay; it only adds lines, and the v3 reads still go two at a time (four instead of three, so no slot more). The removal of D before the last block costs nothing: a block that answers 404 for a friend closed over 48 h is green with and without it.",
+          "test": "EACH=ring-closed-late / ring-closed / chat-closed-late / early-delete-404 / block-closed-late-404 (+worlds-no-last-delete) on s7-worlds.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-325",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 371,
+          "title": "The model let a removal change other columns",
+          "evidence": "[ordinary mistake] A removal that also moves `since` by an hour is RED in s7-model.test.ts ('wrote outside friendships'). The answer is now checked for 204 too.",
+          "test": "EACH=since-moved on s7-model.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-302",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+          "line": 70,
+          "title": "A test was red by chance: the clock was read twice",
+          "evidence": "[ordinary mistake] statement_timestamp() stands in both places, which is one value in one statement. The file was green in all five runs as built.",
+          "test": "unfriend.test.ts, EACH=none and show,again2,again3,again4",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-327",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 277,
+          "title": "The README promised 204 for whatever is stored",
+          "evidence": "[ordinary mistake] Read against unfriend.ts:53-60, delivery.ts change() and CALL_WAIT_MS = 5000: a 204 for a removal that writes comes after the COMMIT; a lost answer to it can be a 500; the repeat meets removed_at in the plain read and gives 204; the clean-up is recorded in the same commit. All true.",
+          "test": "none, a sentence; the lost COMMIT was not run again in this round",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-303",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "accepted",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 277,
+          "title": "The first DELETE is a few ms quicker after a block",
+          "evidence": "[missing context] Decided: named, not repaired. The README says that the answer is the same and its time is not made equal.",
+          "test": "none",
+          "decision": "accepted in the round-2 brief"
+        },
+        {
+          "id": "F-T-027-305",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+          "line": 36,
+          "title": "The table said 'no route'",
+          "evidence": "[missing context] The row names the route and endLiveCall with hangup, declined (callee) or cancelled (caller). That is what calls/end.ts does with cause hangup and by = the remover, and U1 and U2 show it.",
+          "test": "unfriend.test.ts U1, U2",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-401",
+          "severity": "MAJOR",
+          "class": "out-of-diff",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 389,
+          "title": "The S7 model never blocks on an unmarked ended friendship any more: the new DELETE marks it first",
+          "evidence": "[ordinary mistake] probe() tries the DELETE and then the block. On main the block met the friendship of a closed account still unmarked and its writes were looked at; now the DELETE has always marked it and the block finds nothing to do. Planted fault in the block (for a closed friend it also moves `since` of the friendship it marks): s7-model.test.ts as built GREEN (3 of 3); without the DELETE line, which is main's order, RED at step 29, 'wrote outside blocks'. No other test that I ran saw it: 359 tests in 16 files green (t1-ended-pair, t2-old-calls, s7-cases, last-step, last-step-finish, ended, consent-step, chat-step, call-step, close-account, delete-account, account-lines, block-closing, calls-end, calls-end-twin, decide). It breaks 'no older test may see less than on main' (fix brief, Tests). Class: the line came with 39a2ade2e, the fix commit only added the check for 204 to it, so by the round-2 rule it does not gate; against main it is a regression that round 1 missed. No fault of the product: the block's code is unchanged by this work. It matters only if somebody later changes what a block writes for a closed friend; that mistake would then pass these tests.",
+          "test": "data/unfriend-review2/vitest.config.mjs; EACH=block-closed-more,block-closed-more+probe-no-delete on src/safety/erase/s7-model.test.ts (first green, second red)",
+          "decision": "Take turns in probe(): every second probe blocks first and removes afterwards. Tried as 'probe-by-turns' (about 5 lines): green as built, red for this fault and still red for 325."
+        }
+      ]
+    },
+    {
+      "slice": "unfriend-tests",
+      "head": "3b2861dbb3f5b82187e77d057f133a0688cca994",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "322, 323, 326 and 306 are settled: each planted fault is red, the tests as built are green in every run. No new finding in the two files.",
+      "findings": [
+        {
+          "id": "F-T-027-322",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 78,
+          "title": "U5 listened on v1 only",
+          "evidence": "[ordinary mistake] An event sent after a removal to sockets of one version only, tried for v1, v2 and v3: RED each time. The friend request is a fair proof of hearing: it was printed as received on all three sockets with v 1, 2 and 3, by the same subscription that a leak would use. The sockets are closed in afterEach, also after a failure.",
+          "test": "EACH=event-v1,event-v2,event-v3 and show on unfriend-privacy.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-323",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+          "line": 72,
+          "title": "U4 passed without a clean-up record",
+          "evidence": "[ordinary mistake] No record for a call whose friendship is removed: all six accepted-call races RED. End events that carry another call's id: the same six RED. The helper logged() counts no rolled-back transaction or savepoint, one row for three removals, and a row that is gone afterwards; after a failing act, also with a removal still under way, and after a trigger that cannot be made, no table, function or trigger is left and the test's own error is kept.",
+          "test": "EACH=no-cleanup,end-of-another on unfriend-races.test.ts; data/unfriend-review2/logged.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-326",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 36,
+          "title": "U5 did not see swapped people",
+          "evidence": "[ordinary mistake] Caller and callee swapped in GET of the old call after a removal only: RED. Printed answers have content: the list empty, 15 times 404, the old call read as ended with caller X and callee Y, 409 for accept and decline, 403 for the token, 204 for the report. An id that is none of the pair's still becomes its kind only, so one standing in place of X or Y is seen.",
+          "test": "EACH=swapped and show on unfriend-privacy.test.ts",
+          "decision": "none needed"
+        },
+        {
+          "id": "F-T-027-306",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 1,
+          "title": "The header did not name profile and discovery",
+          "evidence": "[missing context] It names them now, with D-061. Read.",
+          "test": "none, a comment",
+          "decision": "none needed"
+        }
+      ]
+    }
+  ]
+}
