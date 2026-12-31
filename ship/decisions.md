@@ -8442,3 +8442,10 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Head edfa284ee81c1e3ef320e1b35a9827d2d6d27c14, base main 376914760: the small touch is in and read (script 393 lines, table 469, 932 added in all). Builder's checks: table 97 of 97, migration test, typecheck, lint, all exit 0.
 - Opus ebb731a8 (claude5), Astra 0a4425d9 (codex-academic), both fresh, brief data/deploy-back-review3-brief.md. The orchestrator's own check runs beside them.
 - Guard: the builder's Python here-document with edits of its own tracked files was refused (dcg code 683909, rule heredoc.posix:substitution-unverified; code not used). The same edits were made with the Edit tool under D-162.
+
+### Log entry, 2026-12-30 19:16: front door, repair read, round 2 started (T-051 H3b, #280)
+- Fix pass 1 is at 61ede16aaebfd54c7909e9c1c617d9d6b509157d: 113 added and 30 removed lines in four files (aim: about 90 added; accepted). The orchestrator read every line; no check became weaker.
+- Fresh delta reviews, brief data/front-door-review2-brief.md: Opus 88083410 (claude4), Astra on codex-work. Reserved ids: Opus F-T-051-1325 to 1339, Astra F-T-051-1340 to 1354. The orchestrator's own try-out runs beside them.
+- The README of infra/server will need joining by hand between the front door and the version command (rehearsed: one conflict, that file only). Whichever is merged second takes main into its branch.
+- Version command: the orchestrator's own check at edfa284ee is green (table 97 of 97, typecheck, migration test; eslint on scripts, backend and shared; a full lint in that folder is red only for old scratch files of a former reviewer).
+- Guard: one command of the orchestrator that would have made a new file of its own in data/ was refused (dcg code 984249, rule core.filesystem:redirect-truncate-root-home; code not used); the file was made with the file tool under D-583.
