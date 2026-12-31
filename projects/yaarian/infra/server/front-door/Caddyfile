@@ -1,0 +1,112 @@
+# The front door of the server set (T-051 H3b): HTTPS for the phones, and only what the app needs goes on to the
+# server. It writes down no caller, address or key. See ../README.md, "The front door".
+{
+	admin off
+	persist_config off
+	# The redirect to HTTPS is written below, for our one name only.
+	auto_https disable_redirects
+	skip_install_trust
+	ocsp_stapling off
+	grace_period 10s
+	http_port {$DOOR_HTTP_PORT}
+	https_port {$DOOR_HTTPS_PORT}
+	default_bind {$DOOR_BIND}
+	# No access log. Records of a request (http.log), of the passing on (http.handlers) and of Go's own HTTP server
+	# (http.stdlib, a broken handshake) can hold the caller's address and the whole request: they are left out whole.
+	# Other records are written without the fields below: the TLS part names the caller's address and the name asked for
+	# (an issuer's handshake, anyone can send it), also inside its error. Why a certificate failed stays readable.
+	log {
+		level INFO
+		exclude http.log http.handlers http.stdlib
+		format filter {
+			wrap json
+			fields {
+				remote delete
+				remote_addr delete
+				uri delete
+				user_agent delete
+				server_name delete
+				identifier delete
+				error regexp "(?s)(identifier: |challenge token file ).*" "${1}-"
+			}
+		}
+	}
+	servers {
+		# No HTTP/3: nothing listens on UDP.
+		protocols h1 h2
+		# Go lets 4 KiB more through than it is told: 16 KiB in all over HTTP/1.1, what the server takes. Over HTTP/2
+		# the limit is about 12 KiB: a little over it gets a 431, far over it ends the connection.
+		max_header_size 12KiB
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 60s
+		}
+	}
+}
+
+# Passes a request on as it came, without what names the caller's address or the way it took.
+(server) {
+	request_body {
+		max_size 1MiB
+	}
+	reverse_proxy 127.0.0.1:{$DOOR_SERVER_PORT} {
+		header_up -X-Forwarded-*
+		header_up -Forwarded
+		header_up -X-Real-IP
+		header_up -Via
+		transport http {
+			# No connection is used twice: on a used one that the server has closed, a GET would be sent again.
+			keepalive off
+			compression off
+			dial_timeout 2s
+		}
+	}
+}
+
+https://{$DOOR_DOMAIN} {
+	# Empty on a real machine, where the certificate is fetched by itself.
+	{$DOOR_TLS}
+	header {
+		-Server
+		-Via
+	}
+	# The address as the phone wrote it: a part that begins with a dot, a doubled slash or any %-writing in the path
+	# does not fit, so nothing can be read one way here and another way by the server.
+	@api vars_regexp {http.request.uri} ^/v1(/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)+/?(\?|$)
+	@health {
+		method GET
+		vars_regexp {http.request.uri} ^/healthz(\?|$)
+	}
+	handle @api {
+		import server
+	}
+	handle @health {
+		import server
+	}
+	handle {
+		respond 404
+	}
+	# An error of the door itself (the server is away): the status alone. With this, Caddy writes the record of a
+	# failed request only when asked for debug messages.
+	handle_errors {
+		header -Server
+		respond "" {err.status_code}
+	}
+}
+
+# Any other name gets nothing.
+https:// {
+	header -Server
+	respond 404
+}
+
+http://{$DOOR_DOMAIN} {
+	header -Server
+	redir https://{$DOOR_DOMAIN}:{$DOOR_HTTPS_PORT}{uri} 308
+}
+
+http:// {
+	header -Server
+	respond 404
+}

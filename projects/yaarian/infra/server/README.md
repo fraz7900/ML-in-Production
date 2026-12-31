@@ -1,6 +1,6 @@
 # The server set
 
-Postgres, Redis and the backend on one machine (T-051 H3a). There is no front door yet: all three answer on this machine only.
+Postgres, Redis and the backend on one machine (T-051 H3a). All three answer on this machine only; phones come in through [the front door](#the-front-door), a set of its own.
 
 ## Start
 
@@ -48,6 +48,23 @@ The database lies in the volume `yaarian-server_postgres_data`. `server down` ke
   5. `docker tag yaarian-backend:<tag> yaarian-server:live`; `server up -d --wait`; `status`.
 - Its test, which GitHub does not run: `npx tsx scripts/server-command.test.ts`.
 
+## The front door
+
+Caddy speaks HTTPS to the phones and passes only `/v1/*` and `GET /healthz` on to the server. Nothing else reaches the server: a well-formed request for another path gets an empty 404 from the door (`OPTIONS *` gets its 200). Its set, `front-door/`, has a settings file of its own with no secret: copy `front-door/door.env.example` outside the repository and fill it in. From `projects/yaarian`, with `<file>` its absolute path:
+
+```sh
+door() { env -i PATH="$PATH" HOME="$HOME" docker compose -p yaarian-door --env-file <file> -f infra/server/front-door/docker-compose.yml "$@"; }
+door up -d
+```
+
+To see that it works: look at `door logs door`, and `https://<name>/healthz` must give 200.
+
+The door gets the certificate for `DOOR_DOMAIN` by itself, so the name must point to the machine and ports 80 and 443 must be open to it. Certificates lie in the volume `yaarian-door_door_data`: `door down` keeps it. Starting, stopping or replacing the door never touches the server.
+
+The door adds no header that names the caller, takes away those a caller sends, never repeats a request, and writes no access log and no record of a request, also not of a failed one. What it notes of a handshake is written without the caller's address or the name asked for. A refused body over the server's limit, also just over it, can arrive as an empty 502 instead of 413: to be looked at again before the first upload is opened. It does not hold off a flood: a limit on new connections per address belongs in the machine's firewall.
+
+`npx tsx scripts/try-front-door.ts yaarian-backend:<tag>` tries it on this computer, with the server set and a certificate of the door's own, prints one line for each thing that has to hold, and removes everything again. It does not try a certificate from outside, the real ports, IPv6 or a phone.
+
 ## When something is wrong
 
 - A start fails: `server logs postgres backend`. The server says one word, and Postgres logs no failed statement, only starts, stops and refused logins: a statement's error is seen in the server's own word, not there.
@@ -75,7 +92,7 @@ With Node 24 and `npm ci` done, `npm run try:server-set -- yaarian-backend:<tag>
 
 Not searched: a push token (the server has none), and a value cut shorter or split over two lines, which is not found (only the first 16 letters of a session key are searched by themselves).
 
-What it does not try: calls, practice, and the front door, which is not there yet.
+What it does not try: calls, practice, and the front door, which has a try-out of its own.
 
 ## What holds everywhere
 
@@ -93,6 +110,7 @@ Also where a ready-made platform takes the place of the machine:
 ## Only for one machine
 
 - The compose files, started and restarted by Docker.
+- The front door: a ready-made platform brings its own.
 - Host networking for the server, and Postgres and Redis published on `127.0.0.1` only.
 - The server's container: read-only, no capabilities, no new privileges, 512 MB.
 - Container logs of at most 5 files of 10 MB each.
