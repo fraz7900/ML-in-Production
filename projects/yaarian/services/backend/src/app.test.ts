@@ -204,15 +204,17 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
     }
   });
   it.each(["PORT", "LIVEKIT_WEBHOOK_PORT"])("prints only port_in_use when %s is taken", async (name) => {
-    const probe = await listenOnFreePort();
+    const probes = [await listenOnFreePort(), await listenOnFreePort()] as const;
     const blocker = await listenOnFreePort();
-    const free = portOf(probe);
-    await closeServer(probe);
+    const [port, webhookPort] = probes.map((probe) => String(portOf(probe)));
+    await Promise.all(probes.map(closeServer));
     try {
       const result = spawnSync(process.execPath, entryArgs, {
         cwd: backendDir,
-        env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: String(free),
-          LIVEKIT_WEBHOOK_ENABLED: "true", [name]: String(portOf(blocker)) },
+        // Both ports are our own, so that only the blocked one can be what is taken (F-T-051-1397).
+        env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: db.config.DATABASE_URL, PORT: port,
+          LIVEKIT_WEBHOOK_PORT: webhookPort, LIVEKIT_WEBHOOK_ENABLED: "true",
+          [name]: String(portOf(blocker)) },
         encoding: "utf8",
         timeout: 15000,
       });

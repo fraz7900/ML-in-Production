@@ -134,7 +134,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `LIVEKIT_API_SECRET` | staging | local only | under 32 characters: no start; wrong: calls fail at LiveKit | `startup_failed` |
 | `LIVEKIT_WEBHOOK_ENABLED` | staging, `true` | `false` | off: no join is checked | `startup_failed`, `friend_calls_without_webhook` |
 | `LIVEKIT_ROOM_SCOPE` | staging, `exclusive` | `own_calls` | anything else in staging: no start | `startup_failed` |
-| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start; taken: no start | `port_in_use`, `startup_failed` |
+| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start; taken while the webhook is on (`LIVEKIT_WEBHOOK_ENABLED=true`, which staging always has): no start | `port_in_use`, `startup_failed` |
 | `LIVEKIT_SWEEP_ENABLED` | optional | `false` | `true` in staging: no start | `startup_failed` |
 | `LIVEKIT_INVENTORY_INTERVAL_SECONDS` | optional | `15` | 1 to 3600 | `startup_failed` |
 | `LIVEKIT_INVENTORY_ROOMS_PER_PASS` | optional | `50` | 1 to 1000 | `startup_failed` |
@@ -167,7 +167,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `STAFF_ACCOUNT` | the staff command, optional | none | no account of that id: the command does not start | the command says so |
 | `STAFF_ADULTS_ONLY` | leave unset (staff command) | unset | `on` or unset | the command says that the settings are not complete |
 
-Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails writes its one word to stderr; with no Redis, stdout may show `{"error":"internal"}` lines first. A webhook port that is taken also ends the start.
+Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails writes its one word to stderr; with no Redis, stdout may show `{"error":"internal"}` lines first. A webhook port that is taken also ends the start, while the webhook is on.
 
 ### For the first outside test
 
@@ -181,7 +181,7 @@ DISCOVERY_CURSOR_SECRET=<random, 32 characters or more>
 CONSENT_ERA=1
 INVITATION_REQUIRED=true
 FRIEND_CALLS_ENABLED=false
-ERASING=chats
+ERASING=off
 MIN_CLIENT_VERSION=0.1.0
 LIVEKIT_URL=wss://livekit.example.invalid
 LIVEKIT_API_KEY=<any word>
@@ -190,11 +190,11 @@ LIVEKIT_WEBHOOK_ENABLED=true
 LIVEKIT_ROOM_SCOPE=exclusive
 ```
 
-1. Make sure PostgreSQL and Redis are running. As a PostgreSQL administrator, run `createuser --pwprompt outside_test_role && createdb --owner=outside_test_role outside_test_db` to create a login with its own password and a new empty database. Replace `outside_test_role` and `outside_test_db` with your chosen names. Use only letters and digits in the password so it can go directly in the database URL. The password in the local Compose file is for development only. Skip the development seed.
-2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path.
+1. Make sure PostgreSQL and Redis are running. As a PostgreSQL administrator, run `createuser --pwprompt outside_test_role && createdb --owner=outside_test_role outside_test_db` to create a login with its own password and a new empty database. Replace `outside_test_role` and `outside_test_db` with your chosen names. Use only letters and digits in the password so it can go directly in the database URL. The password in the local Compose file is for development only. Skip the development seed. `createuser` and `createdb` are PostgreSQL's client tools. Without them on this machine, this needs `psql`, as the administrator: `CREATE ROLE outside_test_role LOGIN;`, then `CREATE DATABASE outside_test_db OWNER outside_test_role;`, then set the password at the hidden prompt: `\password outside_test_role`. Never write the password into a statement: it stays in the history.
+2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path. A setting that already stands in your terminal wins over the file. So start each of these processes cleanly: put `env -i PATH="$PATH" HOME="$HOME"` in front of its command (before `timeout` where there is one), and add `TERM="$TERM"` for the staff command.
 3. From `projects/yaarian`, run `npm ci` and `npm run build -w @yaarian/backend`, then `cd services/backend`.
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
-5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
+5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. Then run `node --env-file=<file> dist/safety/erase/main.js dry-run`: on a new database every count is 0. Both must end with exit 0 (`echo $?` right after), `check` with `waiting_for_clock=false` in its first line and `result=ok` in its last, and `dry-run` with no line `after_go_on:`; anything else: stop, and for a waiting clock see [the erasing commands](#erasing-loop-and-operator-commands-t-052-f6). Then a person sets `ERASING=all` in the file (what it erases is gone for good, [read this](#erasing-loop-and-operator-commands-t-052-f6)); stop the server (Ctrl-C), start it again and run `check` again: exit 0, `erasing=all`, `waiting_for_clock=false` and `result=ok`. Only then run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
 
 `timeout -k 2 12 node --env-file=<file> dist/staff/waiting.js`, beside the running server, prints one line: how many urgent reports (minor safety, threats or violence, self-harm) nobody has opened, the age in whole hours of the oldest, and how many are about `STAFF_ACCOUNT`, which the first number leaves out. Exit 0: none waits; 1: some wait; 2: it could not look (one fixed word on stderr, unless stderr takes nothing either); `timeout` ends it with 124 or 137. It only reads, takes no argument, and needs no terminal and no `STAFF_NAME`.
 The caller counts 0 only with the whole line ending in `result=ok` and 1 only with the whole line ending in `result=waiting`; everything else, whatever stands on stdout or stderr, means that it could not look.
@@ -495,7 +495,7 @@ Migration 042 (`042_erase_ground.sql`, T-052 F1) adds `accounts.barred_at` with 
 `ERASING=off|chats|all` must be set in staging and production (`off` in development and test); a change takes a restart. `erase_line` advances about once a minute in all modes so that report cutoffs match for every reason even while erasing is off. What the erasing loop erases:
 
 - `off`: none of what follows. The server's other clean-ups go on (see "What `off` does not stop").
-- `chats`: the messages and `opener_*` of pairs that ended for good before `erase_line`, about 48 hours after the end (500 messages per transaction, 1 s budget, 250 ms lock timeout, 20 ms pause). Set it before the first outside tester joins.
+- `chats`: the messages and `opener_*` of pairs that ended for good before `erase_line`, about 48 hours after the end (500 messages per transaction, 1 s budget, 250 ms lock timeout, 20 ms pause). For the first outside test the server does not stay at this mode: it starts at `off`, then the dry run, then `all` ([the steps](#for-the-first-outside-test)).
 - `all`: the chats, and also friend requests of every outcome 48 hours after their expiry (about 16 days after they were made); the consents and friend calls of pairs that ended for good; the profiles of accounts closed for good (deleted, replaced or closed by staff) 28 days after the closing; a friendship row once a profile of the two is erased and nothing hangs on it. Last, an account of which nothing is left to erase is marked `erased_at`. The account row with its handle and dates, its `account_erasures` row, the installation hash of a suspended or banned person who deleted, blocks, reports with their copies, and what staff decided stay.
 
 **A person chooses `all`,** after reading `erase dry-run` on that server; the program does not check that anybody did. What it erases is gone for good. Once `all` has run on a database, run only the build that brought it or a newer one on that database, also beside it (staff and operator commands). Set back to `chats`, the loop goes on erasing ended chats and nothing else; set to `off`, the loop erases nothing more. The other clean-ups go on either way. Neither brings anything back. Nothing erases practice calls or their attendance yet (a practice request that led to no call is deleted 24 hours after it ended): keep practice off until something does, or an account that has a practice call is never finished and is late.
