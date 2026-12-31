@@ -8499,3 +8499,5 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Builder d595b3b8 finished the one repair: head be63e2a3c927ea708807e5bdfbedfb2bd695e1f0, three files, 244 added and 65 removed lines against edfa284ee. The orchestrator read every changed line and accepted it, also that the script grew by 27 lines and not by 15.
 - Fresh reviewers, brief data/deploy-back-review4-brief.md: Opus ac8b1190-c028-4e84-8a1c-da2ec25bc582 (claude5), Astra 64069b74-66f3-472e-bf5f-6059251ba144 (codex-academic). New ids F-T-051-1373 to 1384 (Opus), 1385 to 1396 (Astra). A FAIL goes to the user; there is no second rebuild.
 - Front door (H3b) at bbbeae36c: the orchestrator's own whole try-out, typecheck and lint are good (28 of 28 checks). The public source of certmagic v0.25.6 was saved for the reviewers to read; nothing was installed.
+
+(Correction to the entry above: the front door's try-out has 29 checks at bbbeae36c, all good, not 28.)
