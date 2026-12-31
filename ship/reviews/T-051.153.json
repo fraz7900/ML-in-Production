@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "560206cf7bda3608296f7cf0bb7dedfd580668ce",
+  "base": "fc7f8f26a27c23915630532efff8aa3bfe0283a5",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0b7ad1eb-9daf-4812-a364-dee997b09e1a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts"
+  ],
+  "written_at": "2026-12-31T20:23:11.673181+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1398",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index.ts",
+      "line": 59,
+      "title": "The comment at the start said more about stdout than is true",
+      "evidence": "[ordinary mistake] The real server was started with both streams kept apart. No Redis: stdout holds only {\"error\":\"internal\"} (twice), stderr only redis_unreachable, exit 1. No Postgres, a wrong setting, no DEPLOY_ENV: stdout empty, one word on stderr, exit 1. A good start: the commit line on stdout, stderr empty. README:170 and :533 say the same.",
+      "test": "data/small-review/plant_order.py makes src/start-streams.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1500",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 335,
+      "title": "No row was red when only an empty commit was refused",
+      "evidence": "[ordinary mistake] Planted in copies. yaarian.sh asks only for empty: 2 rows red (an image whose commit is unknown, and its status row), both with `ready: z (commit unknown)`. The judge asks only for empty: 1 row red (the judge forbids a start of an image without a commit), naming \"unknown\". Both at once: 2 rows red. The unchanged copy: 9 of 9 green. The whole file as built: green, exit 0.",
+      "test": "data/small-review/plant_command.py; node --import tsx --test-name-pattern commit scripts/server-command.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1501",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 93,
+      "title": "The runbook let somebody delete an image that runs or is chosen",
+      "evidence": "[ordinary mistake] `status` was run in eight states with the pretended Docker. An old image that runs, restarts or is chosen is listed as refused: migration_no_back and also stands behind `server:` or `chosen:`, so the new words keep it. The one that is neither is the one that may go.",
+      "test": "data/small-review/plant_status.py",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-466",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 394,
+      "title": "The note did not say which of block and removal really ran first",
+      "evidence": "[ordinary mistake] Planted, with the counter going on: removal always first is red with never sent [unmarked: block first]; block always first is red with never sent [unmarked: removal first]. The base helper with removal always first stays green, which was the old fault. As built, read from the table itself: four unmarked rows at fixed places before anything random, met by block, removal, block, removal; so both orders come in every run and not by luck.",
+      "test": "data/small-review/plant_order.py makes s7-removal, s7-block, s7-oldhelper and s7-trace.test.ts",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1519",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+      "line": 228,
+      "title": "The erasing model is red with seed 3: the last probe acts for G, whom the random part may have deleted",
+      "evidence": "[ordinary mistake] S7_SEEDS=4 as built: seeds 1, 2 and 4 green, seed 3 red, expected 401 to be 204 at the removal of the friendship. The untouched model and helper of the base are red in the same way at the same step. Asked just before the last probe, G is deleted. The 204 came with #286. CI runs only seed 1 and stays green, but a run by hand with many seeds stops on a fault of the test, which looks like one of the erasing. With G gone the last probe proves nothing either, since every try is refused for the missing session. Proposed: line 104, keep G alive too, [I, J, C, F, G]; with that seed 3 is green in a copy.",
+      "test": "data/small-review/plant_seed3.py makes s7-base3, s7-who3 and s7-keepg.test.ts; S7_SEED=3 -t \"seed 3\"",
+      "decision": ""
+    }
+  ]
+}

@@ -8778,3 +8778,10 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 
 ### Log entry, 2026-12-31 15:17: #290 (project map) is ready to merge (T-051)
 - Head 0330206787b837a757c969e6febe8ed0c68e5fec: Astra PASS T-051.151 (871605dd), Opus PASS T-051.152 (4ea4dd96, claude3), GitHub 8 of 8, no conflict, no package. 1516 (= 1521), 1517 and 1518 settled; F-T-051-1526 (MINOR, older: the friends.ts row lacks safety/erase/ended) goes to the backlog for the next change of the map.
+
+### Log entry, 2026-12-31 15:23: #290 merged, #291 ready to merge (T-051, T-027)
+- #290 merged at 0330206787b837a757c969e6febe8ed0c68e5fec by the standing merge rule (operator).
+- #291, head 560206cf7bda3608296f7cf0bb7dedfd580668ce: Astra PASS T-051.149 (7cc9e903), Opus PASS T-051.153 (0b7ad1eb, claude5), orchestrator's full run green, GitHub 8 of 8, no conflict, no package. F-T-051-1398, 1500, 1501 and F-T-027-466 settled. The Opus verdict on the first head of the map is T-051.154 (its points were corrected before the merge).
+- New for the backlog, older than this slice: F-T-051-1519 (MINOR): s7-model.test.ts is red with seed 3 by hand (401 instead of 204), because the random part can delete the person for whom the last probe acts; the ordinary run uses seed 1 only. Proposed: keep that person alive in line 104.
+- Both reviewers planted the four faults themselves and saw them caught; the builder's own runs of the same faults are still going and change nothing in the branch.
+- One search of the Opus reviewer was refused by dcg (code 930704, heredoc.posix:substitution-unverified, a backtick inside double quotes in a git grep). It stopped there; nothing to approve.
