@@ -1,0 +1,15 @@
+# Override of the door's compose file for my tries: certificates in memory, a Caddyfile of choice, and no way to find
+# any issuer outside: the issuers' names point at this computer.
+services:
+  door:
+    volumes: !override
+      - ${REVIEW_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - type: tmpfs
+        target: /data
+    dns: ["127.0.0.1"]
+    extra_hosts:
+      - "acme-v02.api.letsencrypt.org:127.0.0.1"
+      - "acme-staging-v02.api.letsencrypt.org:127.0.0.1"
+      - "acme.zerossl.com:127.0.0.1"
+      - "api.zerossl.com:127.0.0.1"
+volumes: !reset {}

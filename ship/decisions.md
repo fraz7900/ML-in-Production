@@ -8507,3 +8507,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 
 ### Log entry, 2026-12-30 20:30: first reviewer of the clearer signals launched (T-051 H16, #281)
 - The seat monitor named codex-personal idle (76 % of its 5 hours, new window at 21:04). Fresh Astra launched there at 1e833397bdf5fb1149bb4662c476087f9d88aeb6, folder t-042-195-review-astra, new ids F-T-051-1405 to 1412. The fresh Opus follows when the front door's Opus reviewer has ended (ids 1397 to 1404).
+
+### Log entry, 2026-12-30 20:34: the front door's last look by Opus says FAIL (T-051 H3b, #280)
+- Opus 767052a8 at bbbeae36cc975ed6247e65b637e87928dedc0957: all six points of round 2 closed; the door's settings and the README hold (84 kinds of names, no name and no address in any row). One new finding, F-T-051-1357 (MAJOR, regression, only in scripts/try-front-door.ts, line 167): the rewritten send2 counts an HTTP/2 answer that breaks off midway as a good 200; at 61ede16aa it gave status 0. The orchestrator read both versions: the finding is right, and the orchestrator missed it when reading the change (the log entry of 20:19 says "every changed check is stricter": that was wrong for this one).
+- By D-640 there is no further pass on the orchestrator's say. The question to the user is written when the fresh Astra (7d361f73) has ended, so that it holds everything that is open.
+- Evidence: ship/reports/review-artifacts/T-051/h3b-opus3/.

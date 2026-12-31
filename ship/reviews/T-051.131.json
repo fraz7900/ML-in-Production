@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "bbbeae36cc975ed6247e65b637e87928dedc0957",
+  "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "767052a8-1860-4758-955d-0544368afcf9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T01:34:32.457871+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1255",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 30,
+      "title": "The door's log can hold the caller's address or the name asked for (= F-T-051-1325)",
+      "evidence": "[ordinary mistake] Reproduced at this head: 84 handshakes and requests per run from 127.0.0.9 with marked names, once with `tls internal` and once with real settings (issuer: a closed port here): every control character 0-31 and 127, LF, CRLF, tab, several breaks, U+0085 and U+2028, bytes that are no UTF-8, quotes, upper case, names that look like our own texts or like ${1} or Caddy's placeholders, the caller's address as the name, 249 to 40 000 letters, and with the folder of open challenges present 240 to 300 letters, an empty, a broken and an unreadable token file. 0 rows name the caller or what it asked. Control: the same with the old rule at real settings: 25 rows do. The texts written are `...for identifier: -`, `opening distributed challenge token file -` and `decoding challenge token file -`, so ${1} is a group. The builder's list is complete: in the certmagic v0.25.6 source the challenge branch (handshake.go:72-93, error logged at 82) gets its name-bearing errors only from getACMEChallengeInfo, config.go 1294, 1323, 1326, 1329, 1334; each has one of the two beginnings. Neither beginning stands in certmagic's issuer or solver files or in acmez v3.1.7, so a certificate failure is not cut: `could not get certificate from issuer` still shows issuer, address and `connection refused`.",
+      "test": "data/h3b-review3/names.mjs (internal, real: exit 0; real old: exit 1)",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1325",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 30,
+      "title": "The door's log still holds the name a caller asked for when it has a line break or is very long",
+      "evidence": "[ordinary mistake] As F-T-051-1255. Port 80 with an issuer on a closed port and a Host of 5 000 letters, repeated with a program of my own: one row, `looking up info for HTTP challenge` with `opening distributed challenge token file -`; also with 300 letters and with a broken token file while the folder of challenges exists. No name.",
+      "test": "data/h3b-review3/names.mjs real",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1326",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 634,
+      "title": "The log check stays ok when the door never wrote its row about the issuer's handshake",
+      "evidence": "[ordinary mistake] Three planted faults, one at a time, each turns the check red: the door leaves its tls rows out (0 of 4 and 0 of 1), the CRLF name is never asked (3 of 4 and 1 of 1), the long name is only 3 000 letters (5 of 4 and 0 of 1).",
+      "test": "data/h3b-review3/faults.mjs tls-rows-left-out crlf-name-not-sent long-name-too-short",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1327",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 38,
+      "title": "The 502 in place of 413 also comes just over the limit, and makes the try-out red now and then",
+      "evidence": "[missing context] README corrected. Only the case that expects 413 is asked again, at most twice, only after an empty 502, and the output says so. With a door that always answers it with 502 the check is red: `/v1/reports: 502, direct 413; the refused body asked again 2x after an empty 502`. I did not see the chance 502 itself.",
+      "test": "data/h3b-review3/faults.mjs refused-body-always-502",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1328",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+      "line": 38,
+      "title": "Going a little over the HTTP/2 header limit gives a 431; only going far over ends the connection",
+      "evidence": "[ordinary mistake] By reading: the comment now says what round 2 measured. The far-over half was seen again (14 000 bytes: GOAWAY 9); the 431 was not measured again.",
+      "test": "",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1340",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 337,
+      "title": "The HTTP/2 limit check passes when the large request never connects",
+      "evidence": "[ordinary mistake] Reproduced with the check and send2 of both commits against a local peer without any limit. Peer gone after the first request: ok at 61ede16aa, FAIL at this head (`session ECONNREFUSED, session never opened`). Peer that takes both, resets the second stream, or ends the second session with GOAWAY 0: FAIL at this head. The real door: GOAWAY 9, session was open, reached: /v1/c.",
+      "test": "data/h3b-review3/h2-limit.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1341",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 480,
+      "title": "Event search includes pre-POST data and accepts null IDs",
+      "evidence": "[ordinary mistake] By reading: whole messages are counted just before the POST and only later ones are searched; the id must be a string that is not empty. The unchanged try-out sees the real event after 70 s of silence. No fault planted by me here (reviewer A's part).",
+      "test": "",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1357",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 167,
+      "title": "An HTTP/2 answer that breaks off midway now counts as a good answer in the try-out",
+      "evidence": "[ordinary mistake] Broken: data/front-door-fix2.md, Limits: `No existing check gets weaker, except the one case named in 5`. At 61ede16aa a stream or session error made send2 report status 0. Now the fault is kept in `fault`, but the status that had already arrived stays, and only the check of the large headers reads `fault`. Seen against the shipped door, the stand-in beginning an answer and cutting it, 5 of 5 each: old {status 0}, new {status 200, half a body, fault `stream ERR_HTTP2_STREAM_ERROR`}. In the whole try-out (slow limits left out) with the answer of /v1/catalog cut: old script `FAIL allowed paths pass ... 200 200 200 0`, exit 1; this head `ok allowed paths pass ... 200 200 200 200`, `all checks ok`, exit 0. The same function also serves the two forbidden paths over HTTP/2 and the 11 000 bytes. Weight, honestly: nothing in the door is wrong and no user is touched; HTTP/1.1 is still strict, so it takes a fault that cuts HTTP/2 answers only, and the check never looked at the body. It is MAJOR by the letter of the rubric (a written limit of this pass, with a reproduction). Repair, tried: in `failed` also `headers = {};` (one statement). With it the planted fault is red again (200 200 200 0), and with nothing planted all 29 checks are ok, the one over HTTP/2 among them (GOAWAY 9 still told).",
+      "test": "data/h3b-review3/broken-answer.mjs; faults.mjs http2-answer-cut (exit 0 of the try-out = blind), http2-answer-cut-old (red), http2-answer-cut-repaired (red), repaired-nothing-planted (ok)",
+      "decision": ""
+    }
+  ]
+}
