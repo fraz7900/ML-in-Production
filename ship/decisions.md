@@ -8633,3 +8633,11 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 ### Log entry, 2026-12-30 23:01: guard, and the guide's repair (T-051 H14)
 - dcg refused one command of builder 1ee68515 (code 025516, rule heredoc.posix:inline-launcher-unverified): it started its own test set in memory through a shell with "-c" and a shell function. Nothing ran, the code is not used, it stopped and asked. Answer as for code 439576 (2026-12-29): the program started directly, every path written out, so that the guard sees the whole command; if that is refused too, the try stays undone.
 - The repaired text (head 1892153e3f365e619b731a5ea3e2d4e5806cc8b3) covers all points; the tries and three small corrections of wording follow.
+
+### Log entry, 2026-12-30 23:04: the guide is repaired, round 2 has started (T-051 H14, #284)
+- Head 610d8f0eeb4ba6b693c9a824bd1eb5801ca733cd (builder 1ee68515): all twenty points, words only, the guide 265 lines. Its tries: the empty server with the line 96 hours old stops the person before the switch, and the clock row leads to all signs good; a report about the reader's own account is told as waiting, and the printed command lets the other reader open it; the count of open and preserved reports; role and database without a password in a statement. Not tried by the builder: the front door's commands, the real volume, a full disk.
+- The orchestrator read the whole change; every link leads to a heading.
+- Fresh delta round 2: Opus on claude3 (reviewer O, ids F-T-051-1484 to 1491), Astra on codex-work (reviewer A, ids 1492 to 1499). Brief data/runbook-review2-brief.md. A FAIL goes to the user as a numbered question.
+- dcg refused one command of the orchestrator (code 564394, rule heredoc.posix:substitution-unverified: git reading with an inline link check). Nothing ran, the code is not used; the change was read with plain git commands and the links compared with plain grep.
+- Clean-up list for the user: empty lock file /run/lock/yaarian-guide-fix-b1-look.lock.
+- Next finding id F-T-051-1500.
