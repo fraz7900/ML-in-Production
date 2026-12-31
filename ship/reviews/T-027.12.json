@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "b29fe31a9576e09ebf7dc0aa93d341be8c849b50",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3127eec5-2b88-4840-8da1-77a43df685aa"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:50:25.184565+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-341",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A failed removal is not said in a chat whose messages could not be loaded",
+      "evidence": "[ordinary mistake] Offline history no longer masks either 409 or 503.",
+      "test": "apps/mobile/__tests__/zzProbeO.test.ts (messages could not be read, both cases)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A failed removal is not spoken to a screen reader, and its line stands far from the link",
+      "evidence": "[missing context] SaidError stands beside Remove friend. Both simulated platforms announce the failure.",
+      "test": "apps/mobile/__tests__/zzProbeO.test.ts (screen reader, both platforms)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-343",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 450,
+      "title": "A removal that fails after the person has left the chat is said nowhere",
+      "evidence": "[missing context] Late failure appears once on Friends or waits for its own chat. Leaving clears it.",
+      "test": "apps/mobile/__tests__/zzProbeO.test.ts (failure after leaving), unfriend.test.ts (343)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-344",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 244,
+      "title": "No test holds that the list is read again after a success, nor the two other readers of the filtered list",
+      "evidence": "[ordinary mistake] The success test counts the refresh and the fallback landing checks for the old chat. Call-layer test explicitly waived.",
+      "test": "apps/mobile/__tests__/unfriend.test.ts (closes the chat, 344)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-361",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 85,
+      "title": "Reopening the chat resets the in-flight removal guard",
+      "evidence": "[ordinary mistake] Reopening cannot send twice. A retry works after timeout.",
+      "test": "apps/mobile/__tests__/chatReview.test.ts (361), unfriend.test.ts (361)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-362",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A chat history error hides the removal outcome",
+      "evidence": "[ordinary mistake] Both history and removal errors are visible.",
+      "test": "apps/mobile/__tests__/chatReview.test.ts (362)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-363",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 235,
+      "title": "Friends denies a new friendship while displaying it",
+      "evidence": "[ordinary mistake] A new ID hides the old notice whether listed before or after the 204.",
+      "test": "apps/mobile/__tests__/chatReview.test.ts (363), extra.test.ts (replacement)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-364",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 92,
+      "title": "A late 204 repeats an already dismissed success",
+      "evidence": "[ordinary mistake] First success wins even across retries. A late response does not repeat a dismissed notice.",
+      "test": "apps/mobile/__tests__/chatReview.test.ts (364), unfriend.test.ts (364 twice), extra.test.ts (earlier late)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-368",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 68,
+      "title": "A message can erase a definitive history 404 during removal",
+      "evidence": "[ordinary mistake] Partly fixed. The original chatReview 368 passes on one mount. Fix brief 368 requires retaining the first not_found and taking no subsequent message. Hold DELETE, reconnect into history 404 and failed list, Back, reopen the cached row with history offline, deliver a delayed message and answer DELETE 503. The message hello late and composer remain visible. The latch lives in ChatScreen and is discarded on Back. Uncommon, requires navigation during a poor connection. Same failure on round one.",
+      "test": "apps/mobile/__tests__/extra.test.ts (a 404 seen while removing), chatReview.test.ts (368)",
+      "decision": "Store definitive loss by friendship ID in the session. Filter that ID and stop messages across mounts immediately. Defer only the notice until settlement."
+    },
+    {
+      "id": "F-T-027-369",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 129,
+      "title": "A queued confirmation can send after a call takes over",
+      "evidence": "[ordinary mistake] Authenticated queued tap at overlay arrival sends no DELETE.",
+      "test": "apps/mobile/__tests__/chatReview.test.ts (369), unfriend.test.ts (cover)",
+      "decision": "Keep the fix."
+    }
+  ]
+}

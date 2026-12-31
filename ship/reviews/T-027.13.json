@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "53306a5275bd3f6c12b155206c2a58f3cce00d3c",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3127eec5-2b88-4840-8da1-77a43df685aa"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:50:25.291361+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-345",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 120,
+      "title": "While the friends list is being read, a friend is offered to ask, and a waiting request of theirs is not said",
+      "evidence": "[ordinary mistake] The first accepted request blocks the offer and keeps the Block warning while waiting. Incoming pending is immediate. See 391 for changed acceptance.",
+      "test": "apps/mobile/__tests__/zzProbeO.test.ts (still being read), unfriendAskAgain.test.ts (345)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-346",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 249,
+      "title": "A profile that is open when the removal succeeds goes on saying \"already connected\"",
+      "evidence": "[missing context] Open profile releases the offer after success, including when refresh fails with correctly dated old request.",
+      "test": "apps/mobile/__tests__/zzProbeO.test.ts (opened while), unfriend.test.ts (346)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-347",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 205,
+      "title": "The test of a newer pending request passes also when the old accepted one hides it",
+      "evidence": "[ordinary mistake] Accepted first, pending second shows the pending line in each direction.",
+      "test": "apps/mobile/__tests__/unfriendAskAgain.test.ts (347 both directions)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-365",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 120,
+      "title": "Pending friends check offers a live friend another request and omits the Block warning",
+      "evidence": "[ordinary mistake] Listed friend keeps warning and no offer after 31 seconds. Separate hanging-read test covers unlisted accepted.",
+      "test": "apps/mobile/__tests__/phoneReview.test.ts (365), unfriendAskAgain.test.ts (345)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-366",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 249,
+      "title": "An old friends response can prevent asking again after confirmed removal",
+      "evidence": "[ordinary mistake] Started stale session read via reconnect since profile no longer issues it. One held read, post-delete refresh and final offer assertions pass.",
+      "test": "apps/mobile/__tests__/phoneReview.test.ts (366 with q.online), unfriend.test.ts (366)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-367",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 117,
+      "title": "An active friend whose accepted request aged out gets another offer",
+      "evidence": "[ordinary mistake] Listed friend with empty request history gets no offer.",
+      "test": "apps/mobile/__tests__/phoneReview.test.ts (367)",
+      "decision": "Keep the fix."
+    },
+    {
+      "id": "F-T-027-391",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 186,
+      "title": "An earlier negative list denies a later acceptance",
+      "evidence": "[ordinary mistake] Fix brief 345/365 and the failed-list rule. Start with my pending re-request, old acceptance and a complete negative friends list. On reconnect the pending ID is now accepted, but friends returns 503. The offer appears and Block omits the chat warning. acceptedSeen still refers to the older acceptance. Red on 53306a527, green on 2bff42b22. Requires re-friending with the old record still listed and a delayed or failed refresh. A later successful list corrects it.",
+      "test": "apps/mobile/__tests__/extra.test.ts (391 changed acceptance)",
+      "decision": "Track newly accepted IDs per peer. Advance the read threshold and refresh once on a new acceptance even when another accepted row remains."
+    },
+    {
+      "id": "F-T-027-392",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 190,
+      "title": "Cached membership prevents asking again after a remote removal until resync",
+      "evidence": "[ordinary mistake] Start listed, remove remotely with no socket event as specified, then open the profile with the old accepted request. The app never requests the available empty list and still says connected. Green on 2bff42b22. A normal resync or opening the dead chat recovers. Immediate peer notification is not required.",
+      "test": "apps/mobile/__tests__/extra.test.ts (remote removal)",
+      "decision": "Refresh once on first seeing the acceptance even for a listed peer. Keep the warning until a complete newer list disproves membership."
+    },
+    {
+      "id": "F-T-027-393",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 256,
+      "title": "Late success for the old friendship reopens the offer over newer requests",
+      "evidence": "[ordinary mistake] Fix brief 345/365 and 347. The DELETE times out and a complete list closes the chat. Open the profile with a newer request and verify the incoming, sent or accepted line. Release the old 204 and fail the requests reread (also fail friends for the accepted case). The profile clears all three states and offers Send. On 2bff42b22 all three suppress Send, although Block already lacked its warning after the late 204. The newly exposed offer is the regression. Uncommon, needs re-request before a delayed reply and a slow or failed read.",
+      "test": "apps/mobile/__tests__/extra.test.ts (393 late removal, incoming/outgoing/accepted)",
+      "decision": "Retain pending and newer accepted records while rechecking. Invalidate only evidence attributable to the removed friendship, including in the session memory."
+    }
+  ]
+}
