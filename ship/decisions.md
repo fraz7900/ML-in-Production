@@ -8459,3 +8459,9 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - At edfa284ee: Opus ebb731a8 PASS with eight MINOR (F-T-051-1275 to 1282); Astra 0a4425d9 FAIL with six MAJOR (1300, 1301, 1302, 1305, 1306, 1308) and three MINOR (1303, 1304, 1307). Evidence: ship/reports/review-artifacts/T-051/h6-opus3/ and h6-astra3/.
 - All seventeen points go into one repair, brief data/deploy-back-fix2.md, builder d595b3b8 (claude3). Then one delta round by two fresh reviewers; a further FAIL goes to the user (D-636).
 - The worst one: a container that was never started counted as a proof for going back, and the command removes it before the start. Repair: only what was ever started counts.
+
+### Log entry, 2026-12-30 19:42: front door FAIL by Codex, version command repair under way, guide's third step read (T-051 H3b, H6, H14)
+- Front door at 61ede16aa: Astra 9c6e2283 FAIL: F-T-051-1255 open (a line break in the server name a caller asks for lets the text after it into the log), 1340 MAJOR (the HTTP/2 size check also says ok when nothing was reached), 1341 MINOR; the other nine closed. Evidence: ship/reports/review-artifacts/T-051/h3b-astra2/. The Opus review still runs; then one numbered question (docs/review-protocol.md section 4, the cap).
+- Version command: builder d595b3b8 answered the brief; five corrections accepted, go given.
+- Running guide at 7ffa41601d125e4ae5fe2047e7b6b67e9ff9b307 (249 lines): the orchestrator read all of the third step, accepted. The version command does not know about ERASING=all; the guide warns. Review after #280 and H6 are in main.
+- Open: the first deploy of a good version on an empty database failed once on this busy computer (startup_failed twice). Builder 1ee68515 looks for the cause; nothing is changed for it yet.
