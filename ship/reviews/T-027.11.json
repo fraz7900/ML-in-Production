@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "49bd974f5f2392a484562fb7e1e2de0782bd9f28",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "faafbfe8-ea02-4cca-b973-3b6ec185cceb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T06:46:04.356028+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-306",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 1,
+      "title": "The header names two things that U5 leaves out; the profile and discovery also tell a removal from a block and are not named",
+      "evidence": "[missing context] The header says 'for the other person a removal reads as a block does. Not looked at: the request path (D-061) and the end of a call that is live'. Measured for the other person: GET /v1/profiles/:id 404 after a block, 200 after a removal; discovery without the person after a block, with them after a removal. That follows from D-061 (they may ask again) and is no fault of the route, but a reader takes the header for the whole list. Frames of a yaarian.v3 socket are not looked at either: none in both cases.",
+      "test": "data/unfriend-review/probes.test.ts, P6; data/unfriend-review/u5-frames.test.ts",
+      "decision": "Add to the header: 'nor the person themselves (profile, discovery), who can be found and asked again after a removal, D-061'."
+    }
+  ]
+}

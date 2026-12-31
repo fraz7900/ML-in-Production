@@ -1,0 +1,94 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-server",
+      "head": "39a2ade2ec8beac47d30b4bbb491811fc617921b",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "The route itself held in everything I tried; no fault of its own above MINOR. FAIL for one MAJOR in the tests: the two-worlds test (T-052 S7) now removes the friendship on day 1 in both worlds before its other tries, so it no longer compares a chat that ended only by a deletion. A planted fault that the old form sees passes the new form and 49 other test files.",
+      "findings": [
+        {
+          "id": "F-T-027-301",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+          "line": 182,
+          "title": "The changed two-worlds test is weaker than the old one: L removes D's friendship on day 1, so from then on both worlds are refused for the removal and not for the deletion",
+          "evidence": "[ordinary mistake] writes() runs on every day and now begins its tries on f(L,D) with DELETE. In the world 'deletes' the row was unmarked until then; on day 1 it gets removed_at. Every later try on it (message, consent v1 to v3, confirm, POST /v1/calls) and every read of it from the second look of day 1 to day 30 is then a 404 because of removed_at. The other deleted friend with a chat, G, is blocked by L on day 1 too, so no chat ended by a deletion alone is left to compare. Same planted fault, both forms of the test: (1) ring-closed (decideRing, calls/routes.ts:500, without the look at the friend's status): old form RED, 5 answers differ, 409 suspended against 404 on days 1, 3, 15, 17, 27; new form GREEN. (2) chat-closed-late (the chat of an account closed for 48 h opens again): old RED, new GREEN. (3) ring-closed-late (as 1, only from 48 h after the closing): old RED on days 3, 15, 17, 27; new GREEN, and all 718 tests in 50 files GREEN (src/safety/erase, src/calls*, t1-ended-pair, delete-account, close-account). Fault 1 is also seen by t1-ended-pair, fault 2 by consent-step and f7-story; fault 3 by nothing that I ran. The builder's brief asked for the real route 'without making the test weaker'; docs/lessons.md row 14; F-T-047-181 and 182 were MAJOR for the same reason.",
+          "test": "data/unfriend-review/vitest.config.mjs, from services/backend: EACH=ring-closed-late,worlds-old+ring-closed-late … vitest run --no-fsModuleCache --maxWorkers 2 --config ../../../../data/unfriend-review/vitest.config.mjs src/safety/erase/s7-worlds.test.ts (first project green, second red)",
+          "decision": "Move the DELETE to the end of writes(), just before the blocks, and only on the last day: `if (day === DAYS.at(-1)) await ask(...)`. Tried as 'worlds-last': green as built, red on faults 1 and 2 (not run on 3). To compare the DELETE on earlier days as well, give L one more friend who does the same as D and remove only that friendship on day 1; D's stays untouched. That second form is not tried."
+        },
+        {
+          "id": "F-T-027-302",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+          "line": 70,
+          "title": "A new test is red by chance: its INSERT reads the clock twice and breaks the 5-minute rule of talk_requests",
+          "evidence": "[ordinary mistake] 'U1 without a call there is no event and no push …' sets created_at = clock_timestamp() and expires_at = clock_timestamp() + 5 minutes. When a microsecond passes between the two, talk_requests_window_check (migrations/026_talk_requests.sql:31, at most 5 minutes) refuses the row and the test fails before the route is called. Seen without looking for it in 2 of 14 runs of the file, under two planted faults that do not touch it (no-short-wait, wrong-by). Measured with the same statement: 10 of 200 refused; with statement_timestamp() for both 0 of 200. The backend job of the required check `yaarian` runs this file, so it would stop pull requests that have nothing to do with it.",
+          "test": "data/unfriend-review/flaky-insert.test.ts",
+          "decision": "statement_timestamp() in both places. One line; take it in the same pass as 301."
+        },
+        {
+          "id": "F-T-027-303",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+          "line": 50,
+          "title": "The time of the first DELETE tells a deletion or a suspension from a block, which D-643 wanted to hide",
+          "evidence": "[missing context] For the caller who kept an id: after the friend's block the plain read ends it; after the friend's deletion or suspension the first DELETE runs the whole transaction. Medians of 15 each in three runs, in ms: block 1.9 / 1.4 / 2.5, deletion 7.6 / 6.1 / 10.1, suspension 7.9 / 6.2 / 9.4, still friends 7.9 / 5.9 / 9.1; unknown id 1.6 / 1.5 / 2.2. In every run the slowest block was faster than the fastest deletion. Only once for each friendship (a repeat takes 1.4 to 2.1), and in-process: over a network one single sample of about 5 ms is weak. It does not tell a deletion from a suspension.",
+          "test": "data/unfriend-review/probes.test.ts, P5",
+          "decision": "Either accept it with one sentence at D-643, or answer 204 from the plain read also when the friend's account is closed: that chat has ended for good already and the erasing job takes the row and the consents. A suspended friend must stay removable, so for them the difference would stay. The second way changes U3 'a closed friend can be removed'."
+        },
+        {
+          "id": "F-T-027-304",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend.ts",
+          "line": 45,
+          "title": "A DELETE with a body is accepted, though the contract and the README say 'no body' and the other bodyless routes answer 400",
+          "evidence": "[missing context] DELETE /v1/friendships/:id with {friendshipId: <another id>, email: …} answers 204 and removes the friendship of the path; DELETE /v1/session with a body answers 400 (auth/routes.ts:69; the same check in auth/delete-account.ts:79 and rooms/routes.ts:31). PROJECT.md: the server checks every request strictly. Nothing of the body is used or logged.",
+          "test": "data/unfriend-review/probes.test.ts, P1",
+          "decision": "The same line as on the neighbouring routes, right after viewer(): refuse request.body !== undefined with 400 invalid_request; one more line in U3."
+        },
+        {
+          "id": "F-T-027-305",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/docs/finish-on-ineligibility.md",
+          "line": 36,
+          "title": "The table of what ends a call still says of the removal: 'no route'",
+          "evidence": "[missing context] The row 'Unfriend | no route | T-027 …' is untrue from this slice on. It also names finishCall; the route uses endLiveCall with cause hangup. Whoever looks up what can end a call finds the removal as not built. Read, not run.",
+          "test": "none, a sentence",
+          "decision": "'DELETE /v1/friendships/:id' | T-027 (`safety/unfriend.ts`) | `endLiveCall`: as the remover's hang-up | `declined` (callee) or `cancelled` (caller)."
+        }
+      ]
+    },
+    {
+      "slice": "unfriend-tests",
+      "head": "49bd974f5f2392a484562fb7e1e2de0782bd9f28",
+      "base": "39a2ade2ec8beac47d30b4bbb491811fc617921b",
+      "verdict": "PASS",
+      "summary": "Both files are green in my run and red for the faults they are meant to see (no pair key: 5 tests; consent left: 6; held call skipped: 2; two commits: 1). The race tests assert that the second request waits, so they cannot pass without a race. U5's socket does hear a frame that is sent. One MINOR on what U5 says it leaves out.",
+      "findings": [
+        {
+          "id": "F-T-027-306",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 1,
+          "title": "The header names two things that U5 leaves out; the profile and discovery also tell a removal from a block and are not named",
+          "evidence": "[missing context] The header says 'for the other person a removal reads as a block does. Not looked at: the request path (D-061) and the end of a call that is live'. Measured for the other person: GET /v1/profiles/:id 404 after a block, 200 after a removal; discovery without the person after a block, with them after a removal. That follows from D-061 (they may ask again) and is no fault of the route, but a reader takes the header for the whole list. Frames of a yaarian.v3 socket are not looked at either: none in both cases.",
+          "test": "data/unfriend-review/probes.test.ts, P6; data/unfriend-review/u5-frames.test.ts",
+          "decision": "Add to the header: 'nor the person themselves (profile, discovery), who can be found and asked again after a removal, D-061'."
+        }
+      ]
+    }
+  ]
+}
