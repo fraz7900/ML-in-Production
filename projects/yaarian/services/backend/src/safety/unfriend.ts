@@ -30,7 +30,6 @@ async function removeFriendship(db: PoolClient, deliver: Deliver, services: Serv
   const still = await ownFriendship(db, id, me);
   if (!still || still.removed_at) return;
   await db.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1 AND removed_at IS NULL", [id]);
-
   await db.query("DELETE FROM consents WHERE friendship_id = $1", [id]);
   // Waited for, not skipped as a block does: all of it or nothing. A short wait, so that a block is not held up behind it.
   const calls = await withinCallWait(db, () => db.query<CallRow>(`
