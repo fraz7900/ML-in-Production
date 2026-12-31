@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "b7643a0be538f31ad369d3d9921f4b575051907f",
+  "base": "e5edc854b0bd4542192155bc422583b19969728e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7b4e5a1a-0c6c-4d51-a860-2f7f6f337057"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T03:02:40.152159+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1413",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 38,
+      "title": "Every damaged image is now sent through the way that takes the server down, also one that has only a mark or was never started",
+      "evidence": "[ordinary mistake] Step 2 leaves an unheld image alone and takes a mark-only image straight to selective removal without stopping service.",
+      "test": "data/h17-review2/both.py and evidence.md",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1414",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 39,
+      "title": "Step 1 checks only the migrations of the version to come up, so an image without a commit is refused when the server is already down",
+      "evidence": "[ordinary mistake] Step 3 now warns about image_without_commit and building first. But if inspection of serving u fails, the name loop returns before checking replacement a’s commit. Simulated status showed a: not known: image_not_read: u, with no image_without_commit. After removing u, deploy a refused image_without_commit with no server left. A full filename list and absence of that message do not establish eligibility. This requires an inspection failure, not just unreadable files. It costs downtime, with no forbidden start.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Verify the replacement revision directly when status cannot confirm it, before stopping the server."
+    },
+    {
+      "id": "F-T-051-1415",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 37,
+      "title": "Step 3 asks for the wrong image's id and does not say where to read it; a mark of another image picked by mistake goes without a word",
+      "evidence": "[ordinary mistake] Step 1 maps the named backend tag to the recorded ID, and step 2 lists project references and container image IDs.",
+      "test": "data/h17-review2/both.py and evidence.md",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1421",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 40,
+      "title": "Removing every backend container can forget an unrelated migration",
+      "evidence": "[ordinary mistake] Steps 2 and 4 select containers by image and leave other records. The new row requires migration_changed from stopped n after removing u. Real Docker retained exited container 20cd59c44989 after mark removal and refused the changed 048 twice. The simulated row failed when a mutation discarded unrelated exited containers.",
+      "test": "data/h17-review2/both.py and evidence.md, also probes.py",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1422",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 42,
+      "title": "Status need not exit 1 for a damaged image",
+      "evidence": "[ordinary mistake] Step 6 no longer promises a specific diagnostic or exit code for the damaged tag. Simulated damaged tag without a commit was refused with image_without_commit, exit 0. Separate omission in 1438.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1423",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 51,
+      "title": "Judge accepts simulated starts with unreadable migration files",
+      "evidence": "[ordinary mistake] The judge checks unreadable on the target and union of three histories before accepting a start. Injected starts for u and h as targets and as history all produced forbidden. Target-only mutant failed the new row.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1424",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/yaarian.sh",
+      "line": 209,
+      "title": "Failed image inspection still omits the requested alias",
+      "evidence": "[ordinary mistake] Only the exact target ID can receive the second argument. Both permit checks use the resolved target, status uses each listed pair, and recovery passes only the former ID. Failed target inspections named again and failed history inspections named b alone in deploy, back and status.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1425",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 40,
+      "title": "Protect the retained tag and replacement from an operator typo",
+      "evidence": "[ordinary mistake] Step 4 requires an unused backend name and a check of the retained ID before removing references.",
+      "test": "Delta inspection",
+      "decision": "Fixed in this pass."
+    },
+    {
+      "id": "F-T-051-1437",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 40,
+      "title": "Step 4 leaves the order of matching containers unspecified",
+      "evidence": "[ordinary mistake] Fix brief step 4 asks for stopped containers first when one runs. With two matches a reader may stop the running one before discovering that a stopped one cannot be removed. This can lengthen downtime. Static walkthrough only. No unrelated deletion or forbidden start follows from the order alone.",
+      "test": "data/h17-review2/evidence.md, interruption analysis",
+      "decision": "Add 'stopped ones first' to the container instruction."
+    },
+    {
+      "id": "F-T-051-1438",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/README.md",
+      "line": 42,
+      "title": "Status can omit the damaged tag entirely",
+      "evidence": "[ordinary mistake] After successful replacement, making Redis unhealthy caused status to report only a general redis_not_healthy refusal and no line for u. The operator cannot use step 6 to check the damaged tag in this state.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Qualify the statement with 'when status lists versions'."
+    },
+    {
+      "id": "F-T-051-1439",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 52,
+      "title": "The judge still permits a target without a revision",
+      "evidence": "[ordinary mistake] With valid migrations, simulated database lock held and target commit empty, a direct simulated up left bad empty. The real script refuses image_without_commit. No production start was observed. This gap predates the unreadable check.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Check the target revision against the command’s accepted format in the judge."
+    },
+    {
+      "id": "F-T-051-1440",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/scripts/server-command.test.ts",
+      "line": 557,
+      "title": "The alias row covers only target inspection failure",
+      "evidence": "[ordinary mistake] Removing the ID equality guard still passed the new typed-tag row. The independent negative check failed when the other image was blamed with the target alias. This is a test gap only. The actual guard worked.",
+      "test": "data/h17-review2/checks.mts via probes.py",
+      "decision": "Also fail the counting image inspection and assert the diagnostic omits the target alias."
+    }
+  ]
+}
