@@ -181,7 +181,7 @@ DISCOVERY_CURSOR_SECRET=<random, 32 characters or more>
 CONSENT_ERA=1
 INVITATION_REQUIRED=true
 FRIEND_CALLS_ENABLED=false
-ERASING=chats
+ERASING=off
 MIN_CLIENT_VERSION=0.1.0
 LIVEKIT_URL=wss://livekit.example.invalid
 LIVEKIT_API_KEY=<any word>
@@ -194,7 +194,7 @@ LIVEKIT_ROOM_SCOPE=exclusive
 2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path. A setting that already stands in your terminal wins over the file. So start each of these processes cleanly: put `env -i PATH="$PATH" HOME="$HOME"` in front of its command (before `timeout` where there is one), and add `TERM="$TERM"` for the staff command.
 3. From `projects/yaarian`, run `npm ci` and `npm run build -w @yaarian/backend`, then `cd services/backend`.
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
-5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
+5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. Then run `node --env-file=<file> dist/safety/erase/main.js dry-run`: on a new database every count is 0; if one is not, stop. Then a person sets `ERASING=all` in the file (what it erases is gone for good, [read this](#erasing-loop-and-operator-commands-t-052-f6)); stop the server (Ctrl-C), start it again and run `check` again. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
 
 `timeout -k 2 12 node --env-file=<file> dist/staff/waiting.js`, beside the running server, prints one line: how many urgent reports (minor safety, threats or violence, self-harm) nobody has opened, the age in whole hours of the oldest, and how many are about `STAFF_ACCOUNT`, which the first number leaves out. Exit 0: none waits; 1: some wait; 2: it could not look (one fixed word on stderr, unless stderr takes nothing either); `timeout` ends it with 124 or 137. It only reads, takes no argument, and needs no terminal and no `STAFF_NAME`.
 The caller counts 0 only with the whole line ending in `result=ok` and 1 only with the whole line ending in `result=waiting`; everything else, whatever stands on stdout or stderr, means that it could not look.
