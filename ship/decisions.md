@@ -8553,3 +8553,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - With the PASS of Opus 7e4baa82 at the same head, #281 is marked ready for the merge rule (D-261).
 - 1397/1405 and 1407 are a few lines: they go with the guide's slice (H14), whose builder made H16. 1398 and 1406 stay in the backlog.
 - Evidence: ship/reports/review-artifacts/T-051/h16-astra1/. Clean-up list for the user: test database yaarian_t051h16a_test.
+
+### Log entry, 2026-12-30 21:20: the version command's small points are built and under review (T-051 H17, #283)
+- Builder d595b3b8: head 4b0a024d635af76e6a41503f131f6d924c97bf80, three files, 82 added and 9 removed lines. The orchestrator read every line and accepted it; one point changed on the orchestrator's word: the README's look into an image now says --pull never, or a mistyped tag would have been looked for on Docker Hub. The builder tried the README's steps word for word with real containers in two cases.
+- Draft pull request #283. Fresh Opus a883e088 (claude5, ids F-T-051-1413 to 1420) and fresh Astra d3df7335 (codex-personal, ids 1421 to 1428) started. Brief data/deploy-back-rest-review-brief.md.
