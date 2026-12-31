@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "0330206787b837a757c969e6febe8ed0c68e5fec",
+  "base": "fc7f8f26a27c23915630532efff8aa3bfe0283a5",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "4ea4dd96-87ae-425a-8ef8-00ddbb19c77a"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T20:11:31.777960+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1516",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 68,
+      "title": "Asking yaarian.sh is not enough before an older version is started (= F-T-051-1521)",
+      "evidence": "[missing context] Lines 68-69 now send the reader to the guide's section 'A new version, and back' and say that yaarian.sh does not know the ERASING=all rule. This agrees with RUNBOOK.md:218, which forbids such a version also if status offers deploy or back. The section exists under that exact name (RUNBOOK.md:214). yaarian.sh contains no mention of erasing; its verdict() compares migrations and the image's commit label only.",
+      "test": "Read RUNBOOK.md:214-237; grep -i erasing infra/server/yaarian.sh gives nothing.",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1517",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 88,
+      "title": "The waiting line for sign-ins has still to be measured on the real server",
+      "evidence": "[missing context] The row now has 'Measuring it on the real server, once there is one (D-613)' under not started. D-613 says that the measurement of D-612 is repeated on the real server once hosting exists, and D-614 says the numbers are checked again there.",
+      "test": "Read D-613 and D-614 in ship/decisions.md.",
+      "decision": "D-613"
+    },
+    {
+      "id": "F-T-051-1518",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 46,
+      "title": "The rows safety/ and auth/ lacked talk, calls and friends",
+      "evidence": "[ordinary mistake] safety/ now names talk (safety/routes.ts:14). auth/ names calls, friends, talk and delivery for closing an account (auth/close-account.ts:22-30) and safety/erase/ended (auth/small-clean.ts:8). The rows completed in the same way hold too: calls/ uses talk (calls/practice-start.ts:8) and safety/erase/ended (calls/routes.ts:20, calls/terminal.ts:11); rooms/ uses safety/erase/ended (rooms/mint-snapshot.ts:3).",
+      "test": "Listed all relative imports between the backend's parts, test files left out, and compared them with the four changed rows.",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1526",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "docs/project-map.md",
+      "line": 40,
+      "title": "Row friends.ts: safety/erase/ended is missing, though auth/, calls/ and rooms/ now name it",
+      "evidence": "[ordinary mistake] friends.ts:18 imports requestKnownSql from safety/erase/ended and uses it at line 52. The row names only catalog and delivery. Since the other rows now name this file, a reader who changes ended.ts can take the list for complete and miss friend requests. The import and the row were the same at the base, so the class is pre-existing.",
+      "test": "grep -rn 'erase/ended' services/backend/src, test files left out: friends.ts, auth, calls, rooms, staff and safety itself. The staff/ row covers it with safety.",
+      "decision": "Proposed: write `catalog`, `safety/erase/ended`, `delivery` in the friends.ts row. It can wait for the next change of the map."
+    }
+  ]
+}

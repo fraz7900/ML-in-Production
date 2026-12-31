@@ -8775,3 +8775,6 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - Astra 7cc9e903: small points PASS (T-051.149), all four ids settled; map at baab8c38 PASS (T-051.150), new MINOR F-T-051-1521.
 - Opus 0b7ad1eb is still running; its first answer on the map holds MINOR 1516 (= 1521), 1517 and 1518. The orchestrator corrected all of them in one commit, #290 now at 0330206787b837a757c969e6febe8ed0c68e5fec, because following only the map could lead to a forbidden older version.
 - Second look at that difference only: a fresh Opus on claude3 and a fresh Astra on codex-personal, brief data/map-review2-brief.md.
+
+### Log entry, 2026-12-31 15:17: #290 (project map) is ready to merge (T-051)
+- Head 0330206787b837a757c969e6febe8ed0c68e5fec: Astra PASS T-051.151 (871605dd), Opus PASS T-051.152 (4ea4dd96, claude3), GitHub 8 of 8, no conflict, no package. 1516 (= 1521), 1517 and 1518 settled; F-T-051-1526 (MINOR, older: the friends.ts row lacks safety/erase/ended) goes to the backlog for the next change of the map.

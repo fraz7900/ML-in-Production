@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "0330206787b837a757c969e6febe8ed0c68e5fec",
+  "base": "fc7f8f26a27c23915630532efff8aa3bfe0283a5",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "871605dd-17f3-40a0-ac95-5c9b6340dfe4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T20:10:42.566432+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1516",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 68,
+      "title": "Rollback guidance includes the erasing restriction",
+      "evidence": "[ordinary mistake] Lines 68–69 point to the correct runbook section and forbid starting any version older than the one that ran ERASING=all. The migration checks cannot establish that history.",
+      "test": "Compare projects/yaarian/infra/server/RUNBOOK.md:214–226 with infra/server/yaarian.sh:202–250 and 390–392 under projects/yaarian. The restriction applies even when status offers deploy or back.",
+      "decision": "Fixed, including duplicate F-T-051-1521."
+    },
+    {
+      "id": "F-T-051-1517",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 88,
+      "title": "Real-server measurement is listed as outstanding",
+      "evidence": "[ordinary mistake] The map distinguishes the implemented sign-in queue from the measurement due once hosting exists. D-613 and D-614 require that repeat measurement. The T-056 completion note at 651702f5 confirms it remains outstanding.",
+      "test": "Compare the Not started column at line 88 with origin/ship-ledger ship/decisions.md D-613 and D-614. Check projects/yaarian/services/backend/src/admission.ts:88 and auth/sign-in-line.ts:59–85 for the implemented queue.",
+      "decision": "Fixed. Measuring on the real server remains a condition for opening the outside test."
+    },
+    {
+      "id": "F-T-051-1518",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "docs/project-map.md",
+      "line": 46,
+      "title": "Backend dependency rows include talk and erasure helpers",
+      "evidence": "[ordinary mistake] Lines 38, 43, 44 and 46 match production imports. Blocking ends talk requests. Account closure uses calls, friends, talk and delivery. Calls also reads talk facts. Auth, calls and rooms use safety/erase/ended.",
+      "test": "Under projects/yaarian/services/backend/src check safety/routes.ts:14,62, auth/close-account.ts:22–30,110–111,146, auth/small-clean.ts:8,57, calls/practice-start.ts:8,24–25, calls/routes.ts:20,146 and rooms/mint-snapshot.ts:3,26.",
+      "decision": "Fixed across all four rows. The omissions were present on the main base."
+    }
+  ]
+}
