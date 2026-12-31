@@ -1,0 +1,157 @@
+{
+  "slices": [
+    {
+      "slice": "front-door",
+      "head": "61ede16aaebfd54c7909e9c1c617d9d6b509157d",
+      "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+      "verdict": "FAIL",
+      "summary": "Round 2 from b39992a7eb794a4ee1c458e3dab830e8a420c4ff. FAIL for 1255 and 1340. Unchanged try-out (yaarian-backend:t051-h9a), typecheck and eslint scripts exited 0. Both logs read, 42 lines, 20 values searched. A separate local issuer failure kept connection refused visible and triggered the order check. A separate ACME row also failed beside a handshake row. No real order hidden was observed. The substring exception could skip a synthetic combined row. No public issuer, real ports, IPv6, phone or deployment. All review containers removed. No tracked changes.",
+      "findings": [
+        {
+          "id": "F-T-051-1255",
+          "severity": "BLOCKER",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 30,
+          "title": "TLS error can retain part of the caller-supplied name",
+          "evidence": "[ordinary mistake] PROJECT.md yaarian Privacy, door point 11 and fix 1 point 1. Normal names: 30 local handshakes across six names and five protocol lists plus marked HTTP and HTTPS paths. Five challenge rows had only level, ts, logger, msg and error. Whole log search found no address or marker. Removing the filter gave five caller lines and four marker lines. On unchanged head, four whitespace fixtures produced four challenge rows, two containing caller-supplied text in error. No marker was in msg or the removed fields. The identifier regexp does not consume line breaks. README line 38 overstates redaction. Certificate failure remained readable. With synthetic loopback IP text supplied in the name after LF and CRLF, both error fields contained that IP. This is caller-supplied text, not automatic recording of the peer address. There were zero remote_addr fields. Changing only the regexp to cover line breaks in memory produced zero matches in two rows. The isolated scanner receives the same captured log twice as a fixture. Counts above are from the original log.",
+          "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review2/door.mjs whitespace and flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review2/door.mjs verify",
+          "decision": "The in-memory candidate error regexp \"(?s)identifier: .*\" \"identifier: -\" cleared the two cases. Add the marked regression to brokenTls and keep a readable certificate failure control."
+        },
+        {
+          "id": "F-T-051-1256",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 38,
+          "title": "Large refusals may become empty 502 responses",
+          "evidence": "[missing context] README records the possible 502 for a body far above the server limit, consistent with the Fastify observations in round one.",
+          "test": "git diff -U1 b39992a7eb794a4ee1c458e3dab830e8a420c4ff HEAD",
+          "decision": "Documentation complete. Recheck before uploads. No response handling change."
+        },
+        {
+          "id": "F-T-051-1257",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 37,
+          "title": "Smaller HTTP/2 header budget",
+          "evidence": "[ordinary mistake] Comment distinguishes protocols. Unmodified try-out: HTTP/1.1 15000 returned 200 and 17000 returned 431. HTTP/2 11000 returned 200 and 14000 got no answer. One request reached the stand-in per pair.",
+          "test": "flock -w 7000 /tmp/yaarian-tests-b.lock npx --no-install tsx scripts/try-front-door.ts yaarian-backend:t051-h9a",
+          "decision": "Limit unchanged as directed. See 1340 on distinguishing refusal from a transport error."
+        },
+        {
+          "id": "F-T-051-1258",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 34,
+          "title": "Domain setup and verification",
+          "evidence": "[ordinary mistake] README adds door logs door and requires 200 from HTTPS /healthz. The example now explicitly excludes a scheme, path and port.",
+          "test": "git diff -U1 b39992a7eb794a4ee1c458e3dab830e8a420c4ff HEAD",
+          "decision": "Operator guidance complete. No domain validation promised."
+        },
+        {
+          "id": "F-T-051-1259",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 27,
+          "title": "OPTIONS * and the 404 description",
+          "evidence": "[missing context] README now limits the empty 404 to other paths on well-formed requests and explicitly names OPTIONS * as 200.",
+          "test": "git diff -U1 b39992a7eb794a4ee1c458e3dab830e8a420c4ff HEAD",
+          "decision": "Documentation change matches the scope of fix 1."
+        },
+        {
+          "id": "F-T-051-1265",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 114,
+          "title": "One log could mask a missing second log",
+          "evidence": "[ordinary mistake] Both log assertions failed independently on docker logs exit 1 even with startup text, empty ID, and missing startup text in each phase. The two successful reads control passed.",
+          "test": "data/h3b-review2/checks.mjs",
+          "decision": "The two reads now gate both checks."
+        },
+        {
+          "id": "F-T-051-1266",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 467,
+          "title": "A ping used to count as an event",
+          "evidence": "[ordinary mistake] Ping alone, other ID and truncated frame each failed. A fragmented matching event with an intervening ping passed. All sockets were destroyed. Polling is limited to 100 sleeps of 100 ms after the POST.",
+          "test": "data/h3b-review2/checks.mjs",
+          "decision": "Closed for the named cases. See 1341 for a synthetic edge case."
+        },
+        {
+          "id": "F-T-051-1267",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/front-door/Caddyfile",
+          "line": 37,
+          "title": "Smaller HTTP/2 header budget",
+          "evidence": "[ordinary mistake] Comment distinguishes protocols. Unmodified try-out: HTTP/1.1 15000 returned 200 and 17000 returned 431. HTTP/2 11000 returned 200 and 14000 got no answer. One request reached the stand-in per pair.",
+          "test": "flock -w 7000 /tmp/yaarian-tests-b.lock npx --no-install tsx scripts/try-front-door.ts yaarian-backend:t051-h9a",
+          "decision": "Limit unchanged as directed. See 1340 on distinguishing refusal from a transport error."
+        },
+        {
+          "id": "F-T-051-1268",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 314,
+          "title": "Redirect check lacked upstream count",
+          "evidence": "[ordinary mistake] A simulated correct 308 and 404 passed with zero upstream arrivals and failed with one. Both original response checks are retained.",
+          "test": "data/h3b-review2/checks.mjs",
+          "decision": "The check now runs while the stand-in is listening."
+        },
+        {
+          "id": "F-T-051-1269",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 291,
+          "title": "Wrong fault attributed to duplicated POST",
+          "evidence": "[ordinary mistake] Using the pinned image and actual sender, stand-in and assertions, lb_retries 2 gave POST once (ok), GET three (FAIL). With lb_retries 1 and lb_retry_match method POST the POST arrived twice (FAIL), GET once (ok). Each response was 502.",
+          "test": "data/h3b-review2/door.mjs",
+          "decision": "Corrected rows supplied here as requested by fix 1. The original external table still has the old row. The implementer's separate report was not in the supplied artifacts."
+        },
+        {
+          "id": "F-T-051-1340",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 331,
+          "title": "The HTTP/2 limit check passes when the large request never connects",
+          "evidence": "[ordinary mistake] Fix 1 point 5 requires a size that passes and one refused by the door with no arrival of the refused request. The saved test runs the new check and send2 against a local HTTP/2 peer, substituting loopback cleartext for the TLS transport. The peer accepted 11000 and 14000 (check FAIL as expected). When it stopped listening after 11000, ECONNREFUSED became status 0 and the check printed ok. The large request never reached a peer. checks.mjs also shows the aggregate count can mistake /v1/d for /v1/c. In the healthy pinned Caddy run the actual limit works: SETTINGS 12608, GOAWAY 9 and ERR_HTTP2_SESSION_ERROR.",
+          "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review2/h2.mjs",
+          "decision": "Preserve transport errors. Require the negotiated HTTP/2 session and its observed size refusal, and check the sole stand-in URL is /v1/c."
+        },
+        {
+          "id": "F-T-051-1341",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts",
+          "line": 467,
+          "title": "Event search includes pre-POST data and accepts null IDs",
+          "evidence": "[ordinary mistake] With only an already buffered matching event, the check printed ok. It also passed two null ids. The old chunk delta would reject zero new chunks. These are synthetic fixtures, not observed backend behavior. friends.ts:256 generates a fresh opaque ID and the contract requires it.",
+          "test": "data/h3b-review2/checks.mjs",
+          "decision": "Require a valid request ID and a new complete message since just before the POST. Keep events arriving while the POST is in flight."
+        }
+      ]
+    }
+  ]
+}
