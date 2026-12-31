@@ -8607,3 +8607,10 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Builder 260c913a, head c4051ccd30d3daf3db9afa534b2b843998bea5ca: join with main (a5dc13c69) and exactly the two lines. The builder's runs: the cut answer behind the real door is FAIL again, goaway 90 no longer counts, the whole try-out 29 of 29. The orchestrator read it: the change against main is, line for line, what it was before the join, apart from the two lines.
 - Fresh Opus 2431fba9 (claude5, ids F-T-051-1446 to 1450) and fresh Astra 18f0fc52 (codex-work, ids 1451 to 1455). Brief data/front-door-review4-brief.md. A FAIL goes to the user.
 - Next finding id F-T-051-1456.
+
+### Log entry, 2026-12-30 22:38: the front door has both PASS (T-051 H3b, #280, D-641)
+- At c4051ccd30d3daf3db9afa534b2b843998bea5ca: Astra 18f0fc52 (codex-work) PASS, record T-051.141; Opus 2431fba9 (claude5) PASS, record T-051.142. 1357 = 1366 and 1365 closed, with the answer cut behind the real door and with a local peer. The try-out ran whole three more times (both reviewers, the orchestrator): 29 of 29 each. The join with main is exact in both reviews and in the orchestrator's own reading. GitHub's checks are green.
+- New, both MINOR, backlog with F-T-051-1445: F-T-051-1446 (pre-existing: an answer cut by a stream reset with code 0 or 8 still counts as answered) and F-T-051-1447 (a large request that gets a 200 and then GOAWAY 9 passes the header check). Neither was seen from the real door.
+- #280 marked ready for the merge rule (D-261).
+- The guide (H14) is written up to date: head 761958dbd11d36fd2a4144fb24a36117955e81dc. It gets its pull request and its two reviews when #280 is in main.
+- Evidence: ship/reports/review-artifacts/T-051/h3b-astra4/ and h3b-opus4/. Clean-up list for the user: test database yaarian_guide_test.

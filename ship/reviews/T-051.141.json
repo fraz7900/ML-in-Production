@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "c4051ccd30d3daf3db9afa534b2b843998bea5ca",
+  "base": "f0f18f8ad6b78cb63d2600a8df03396743235b21",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "18f0fc52-688a-41fa-ac25-b0b8a7167fe0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T03:34:49.703178+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1357",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 167,
+      "title": "Interrupted HTTP/2 answer counted as successful",
+      "evidence": "[ordinary mistake] In the local peer reproduction shared with 1366, a 200 on /v1/c followed by GOAWAY 2 before client end produced ERR_HTTP2_SESSION_ERROR. Status and result at 61ede16aa, bbbeae36c and head respectively were 0/FAIL, 200/ok, 0/FAIL. No cut behind Caddy attempted by reviewer A. Four body bytes before GOAWAY 2 also gave status 0 at head. In contrast, Node server close(2) after those bytes produced a normal client end without error and all versions passed. That row cannot demonstrate a stream error.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review4/h2.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1365",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 342,
+      "title": "GOAWAY decimal prefix matched code 9",
+      "evidence": "[ordinary mistake] GOAWAY 90 and 91 passed at bbbeae36c and failed at head. Code 9 passed with status 0 and open true. The real 14,000-byte test reported GOAWAY 9, stream and session errors, open session and only /v1/c upstream. No listener and both sizes reaching the peer upstream failed at head. A complete 431 with END_STREAM failed as required. A 431 interrupted by GOAWAY 9 counted as status 0 at head and 61ede16aa, unlike bbbeae36c. This satisfies the stated open-session termination and upstream requirements.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review4/h2.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-051-1366",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "closed",
+      "file": "projects/yaarian/scripts/try-front-door.ts",
+      "line": 167,
+      "title": "Interrupted 200 and 404 replies kept their status",
+      "evidence": "[ordinary mistake] Same as 1357 for the 200. For /readyz the peer sent 404 then GOAWAY 2 with no end. At 61ede16aa and head status 0 failed the empty 404 assertion. bbbeae36c reported 404 and passed. The second forbidden request ended normally at 404 throughout. Client end with status resolves immediately. A flushed 200, END_STREAM 404 and GOAWAY 0 with complete data passed. At 40 ms the completed session was already destroyed. Injecting GOAWAY 2 and a session error just after client end left the completed 200 intact. Calling server end and immediately sending GOAWAY 2 without waiting for flush produced no client end, so that case was an interruption.",
+      "test": "flock -w 7000 /tmp/yaarian-tests-b.lock node data/h3b-review4/h2.mjs",
+      "decision": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "slices": [
+    {
+      "slice": "front-door",
+      "head": "c4051ccd30d3daf3db9afa534b2b843998bea5ca",
+      "base": "bbbeae36cc975ed6247e65b637e87928dedc0957",
+      "verdict": "PASS",
+      "summary": "Both repaired lines do what they had to: 1357 = 1366 and 1365 are closed, each by a run of my own at this head. No good answer was called bad: 14 ways of giving a whole answer (3 undisturbed, 11 with a GOAWAY, a reset or a close around it), 20 times each, and 100 whole answers, 100 refused paths and 50 requests with 11 000 bytes behind the shipped door. No check is weaker than at 61ede16aa in what I ran. The join with main is clean: the branch's change against main is line for line what it was before, plus the two lines; both README sections stand whole and once. Unchanged try-out: 29 checks ok, exit 0, with two other copies beside it. tsc of scripts/tsconfig.json 0, eslint on the file 0. Two new MINOR points, neither gates.",
+      "findings": [
+        {
+          "id": "F-T-051-1357", "severity": "MAJOR", "class": "regression", "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts", "line": 167,
+          "title": "An HTTP/2 answer that breaks off midway counts as a good answer in the try-out (= F-T-051-1366)",
+          "evidence": "[ordinary mistake] Behind the shipped door, the stand-in beginning an answer and cutting it, 10 of 10 each: 61ede16aa status 0, bbbeae36c status 200, this head status 0 with fault `stream ERR_HTTP2_STREAM_ERROR`. In the try-out (slow limits left out, 70 s of silence shortened) with the answer of /v1/catalog cut: this head `FAIL allowed paths pass ... 200 200 200 0`, exit 1; control with only this line undone: `200 200 200 200`, `all checks ok`, exit 0.",
+          "test": "data/h3b-review4/broken-answer.mjs; data/h3b-review4/faults.mjs cut-head cut-line-undone", "decision": "D-641"
+        },
+        {
+          "id": "F-T-051-1366", "severity": "MAJOR", "class": "regression", "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts", "line": 167,
+          "title": "HTTP/2 checks accept interrupted 200 and 404 replies (= F-T-051-1357)",
+          "evidence": "[ordinary mistake] As 1357. With a local peer writing the frames by hand: headers of a 200, then RST 2, GOAWAY 2 or a TCP reset, in one packet or several: 20 of 20 status 0 at this head in each of six orders, 200 at bbbeae36c, 0 at 61ede16aa. I did not cut a 404 after its headers; it goes through the same line.",
+          "test": "data/h3b-review4/peer.mjs", "decision": "D-641"
+        },
+        {
+          "id": "F-T-051-1365", "severity": "MINOR", "class": "new", "status": "closed",
+          "file": "projects/yaarian/scripts/try-front-door.ts", "line": 342,
+          "title": "GOAWAY code comparison accepts a decimal prefix",
+          "evidence": "[ordinary mistake] The check itself against the local peer: GOAWAY 90 and 99 are FAIL at this head and were ok at bbbeae36c; 19, 2 and a stream reset are FAIL; GOAWAY 9 is ok. Behind the shipped door the check was ok 20 of 20, and 14 000 bytes gave status 0, session open, `goaway 9` 50 of 50. No item of the list can hold a comma, so the split is safe.",
+          "test": "data/h3b-review4/peer.mjs; data/h3b-review4/broken-answer.mjs", "decision": "D-641"
+        },
+        {
+          "id": "F-T-051-1446", "severity": "MINOR", "class": "pre-existing", "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts", "line": 175,
+          "title": "An HTTP/2 answer cut by a stream reset with code 0 or 8 also counts as answered",
+          "evidence": "[missing context] Same root as F-T-051-1445: Node reports no error for these two codes, so `end` comes and the status stays. Local peer, 20 of 20 each, status 200 at 61ede16aa, bbbeae36c and this head. Not seen from the real door: when the stand-in cut its answer, the door reset the stream with an error Node reports (10 of 10). Cost: the try-out could miss such a cut; no user is touched. Settle together with 1445.",
+          "test": "data/h3b-review4/peer.mjs", "decision": null
+        },
+        {
+          "id": "F-T-051-1447", "severity": "MINOR", "class": "new", "status": "open",
+          "file": "projects/yaarian/scripts/try-front-door.ts", "line": 342,
+          "title": "A large request that gets a 200 and then GOAWAY 9 passes the header check, and the 200 is not printed",
+          "evidence": "[missing context] Follows from the first repaired line, which forgets the status on any fault. Local peer: ok at this head, FAIL at bbbeae36c, ok at 61ede16aa, so not weaker than before the pass that brought the regression. In the real script it needs the door itself to answer 200 without passing the request on: if /v1/d reached the stand-in, `seen` would make the check FAIL (my peer program leaves /v1/d out of `seen`). Never seen from the real door (50 of 50 without any answer). Cost: practically none. No repair needed now.",
+          "test": "data/h3b-review4/peer.mjs", "decision": null
+        }
+      ]
+    }
+  ]
+}
