@@ -8764,3 +8764,8 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 ### Log entry, 2026-12-31 14:48: the project map is up to date in #290 (T-051, D-647)
 - Written by the orchestrator, one file, no code: branch agent/T-051-yaarian-project-map-2, head baab8c3845f13a9e3616b4d349a4723c8f9cd471, draft. It is reviewed together with the small points (builder 2383183e), one Opus and one Astra for both.
 - Memory was short for a while (about 2,500 MB available, swap full) because of document readers of other sessions; nothing of theirs was stopped. The builder starts a test run only when 5,000 MB are available.
+
+### Log entry, 2026-12-31 14:56: the four small points are in #291 and in review (T-051, T-027, D-647)
+- Branch agent/T-051-yaarian-small-points-2, head 560206cf7bda3608296f7cf0bb7dedfd580668ce, 26 lines added and 15 removed, read line by line by the orchestrator; draft #291. The builder's own proofs are still running; the orchestrator's full run has started.
+- Reviewers for #291 and #290 together: Opus 0b7ad1eb (claude5), Astra 7cc9e903 (codex-personal).
+- Memory is back (about 8,500 MB): the session that read the large documents stopped one of its two runs itself after the orchestrator's message.
