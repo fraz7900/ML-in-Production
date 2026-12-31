@@ -8437,3 +8437,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Built at 049e2e3592c59358952c93f842671ecb3cb6942f. The orchestrator read all of it. Size accepted as it is: script 389 lines (aim 300), table 459 (aim 450), 917 added lines in all, more than half of them tests; it stays one slice, because the command and its table cannot be reviewed apart.
 - Before the two full reviews one small touch (data/deploy-back-last-touch.md): join with main 376914760; the README says what to do with a started image that can no longer be read (remove its mark; going back past a migration that only it had is then refused); `status` gives no promise when Postgres, Redis, the settings or /readyz could not be asked; one fault text.
 - Review brief: data/deploy-back-review3-brief.md. Reserved ids: Opus F-T-051-1275 to 1299, Astra F-T-051-1300 to 1324.
+
+### Log entry, 2026-12-30 19:03: version command, two full reviews started (T-051 H6, D-636)
+- Head edfa284ee81c1e3ef320e1b35a9827d2d6d27c14, base main 376914760: the small touch is in and read (script 393 lines, table 469, 932 added in all). Builder's checks: table 97 of 97, migration test, typecheck, lint, all exit 0.
+- Opus ebb731a8 (claude5), Astra 0a4425d9 (codex-academic), both fresh, brief data/deploy-back-review3-brief.md. The orchestrator's own check runs beside them.
+- Guard: the builder's Python here-document with edits of its own tracked files was refused (dcg code 683909, rule heredoc.posix:substitution-unverified; code not used). The same edits were made with the Edit tool under D-162.
