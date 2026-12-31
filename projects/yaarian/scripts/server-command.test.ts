@@ -332,6 +332,9 @@ const ROWS: [string, Setup, string, number, RegExp, string][] = [
   ["an image that is not here", B, "back zz", 1, /fault: image_missing/, "b b a,b"],
   ["an image without a commit", { ...B, has: "a b z" }, "deploy z", 1, /fault: image_without_commit: z .*Nothing was changed/,
     "b b a,b"],
+  // An image built without its commit carries the Dockerfile's default.
+  ["an image whose commit is unknown", { ...B, has: "a b z", images: { z: { commit: "unknown" } } }, "deploy z", 1,
+    /fault: image_without_commit: z .*Nothing was changed/, "b b a,b"],
 ];
 
 describe("yaarian.sh", { concurrency: 4 }, () => {
@@ -563,11 +566,13 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
     assert.match(out, /^z: refused: image_without_commit: z /m);
   });
   it("the judge forbids a start of an image without a commit", () => { // 1439
-    const at = world({ has: "a z" });
-    const docker = join(at.dir, "docker");
-    execFileSync(docker, ["tag", "yaarian-backend:z", "yaarian-server:live"]);
-    execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
-    assert.ok(at.get().bad.includes(`forbidden ${id("z")}`), at.get().bad.join(", "));
+    for (const commit of ["", "unknown"]) {
+      const at = world({ has: "a z", images: { z: { commit } } });
+      const docker = join(at.dir, "docker");
+      execFileSync(docker, ["tag", "yaarian-backend:z", "yaarian-server:live"]);
+      execFileSync(docker, ["compose", "-", "-", "-", "-", "-", "-", "up", "--no-deps", "backend"]);
+      assert.ok(at.get().bad.includes(`forbidden ${id("z")}`), `"${commit}": ${at.get().bad.join(", ")}`);
+    }
   });
   it("the typed tag is not said of another image whose name could not be asked", async () => { // 1431
     const at = world({ ...B, live: "a", more: { fault: { step: "image-inspect", skip: 1, how: "fail" } } });
