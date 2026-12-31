@@ -293,7 +293,7 @@ export async function world(seed: number) {
     await quiet();
     note(`${name(me)} tries everything towards ${name(other)}`);
     const before = await db.snap();
-    const calls =[...m.calls].filter(([, c]) => c.pair === f).map(([id]) => id);
+    const calls = [...m.calls].filter(([, c]) => c.pair === f).map(([id]) => id);
     const asked = [...before.get("friend_requests")!.values()].filter((r) =>
       [r.sender, r.recipient].sort().join() === [me.accountId, other.accountId].sort().join()).map((r) => r.id as string);
     const chat = `/v1/friendships/${f}/messages`;
