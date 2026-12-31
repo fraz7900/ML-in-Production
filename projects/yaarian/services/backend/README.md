@@ -134,7 +134,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `LIVEKIT_API_SECRET` | staging | local only | under 32 characters: no start; wrong: calls fail at LiveKit | `startup_failed` |
 | `LIVEKIT_WEBHOOK_ENABLED` | staging, `true` | `false` | off: no join is checked | `startup_failed`, `friend_calls_without_webhook` |
 | `LIVEKIT_ROOM_SCOPE` | staging, `exclusive` | `own_calls` | anything else in staging: no start | `startup_failed` |
-| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start; taken: no start | `port_in_use`, `startup_failed` |
+| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start; taken while the webhook is on (`LIVEKIT_WEBHOOK_ENABLED=true`, which staging always has): no start | `port_in_use`, `startup_failed` |
 | `LIVEKIT_SWEEP_ENABLED` | optional | `false` | `true` in staging: no start | `startup_failed` |
 | `LIVEKIT_INVENTORY_INTERVAL_SECONDS` | optional | `15` | 1 to 3600 | `startup_failed` |
 | `LIVEKIT_INVENTORY_ROOMS_PER_PASS` | optional | `50` | 1 to 1000 | `startup_failed` |
