@@ -147,6 +147,21 @@ describe.skipIf(skipDbTests)("T-027 removing a friend (requires compose)", { tim
     expect(await w.stored(id)).toEqual({ removed: false, consents: 2 });
   });
 
+  it("U3 a body is refused, and nothing is touched", async () => {
+    const { caller: x, friendshipId: id, id: callId } = await w.call("accepted");
+    const send = (url: string, payload: string, token?: string) => w.app.inject({ method: "DELETE", url, payload,
+      headers: { "content-type": "application/json", ...(token && { authorization: `Bearer ${token}` }) } });
+    for (const body of [JSON.stringify({ friendshipId: id, extra: 1 }), "{}", "false", "null"]) {
+      const reply = await send(`/v1/friendships/${id}`, body, x.sessionToken);
+      expect([reply.statusCode, reply.json()], body).toEqual([400, { error: "invalid_request" }]);
+    }
+    const [own, beside] = [await send(`/v1/friendships/${id}`, "{}"), await send("/v1/session", "{}")];
+    expect([own.statusCode, own.body]).toEqual([beside.statusCode, beside.body]);
+    expect(await w.stored(id)).toEqual({ removed: false, consents: 2 });
+    expect(await w.callState(callId)).toBe("accepted");
+    expect((await w.remove(x, id)).statusCode).toBe(204);
+  });
+
   it("U6 the messages stay, chat answers 404 to both, and the chat has ended for good at the removal", async () => {
     const { x, y, id } = await w.friends();
     expect((await w.remove(x, id)).statusCode).toBe(204);
