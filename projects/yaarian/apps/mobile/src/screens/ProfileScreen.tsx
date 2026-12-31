@@ -1,4 +1,4 @@
-import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
+import type { AccountId, FriendRequest, Friendship, ProfileCard } from "@yaarian/shared";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 
@@ -109,13 +109,15 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   // An accepted request stays listed after a removal, so only the list of friends says who is one now.
   const friendsRef = useRef(friends);
   friendsRef.current = friends;
-  /** The number of the newest read of the friends when an accepted request was first seen; only a later one can deny it. */
-  const acceptedSeen = useRef<number | null>(null);
+  /** The newest accepted request, and the number of the newest read of the friends when it was first seen: only a later one can deny it. */
+  const acceptedSeen = useRef<{ id: string; at: number } | null>(null);
+  /** The requests of the last good read, to work the screen out again from after a removal. */
+  const lastRead = useRef<{ items: readonly FriendRequest[]; readSeq: number } | null>(null);
   /** The number of the newest read of the requests that held an accepted one, or 0. */
   const [acceptedRead, setAcceptedRead] = useState(0);
   const accepted = acceptedRead > 0;
   const listed = friends?.items?.some((friend) => friend.friend === profile.accountId) === true;
-  const complete = accepted && friends?.items !== undefined && !friends.full && friends.answered > (acceptedSeen.current ?? 0);
+  const complete = accepted && friends?.items !== undefined && !friends.full && friends.answered > (acceptedSeen.current?.at ?? 0);
   const isFriend = listed || (accepted && !complete);
   const notFriend = complete && !listed;
   const friendly = isFriend || (knownFriend && !notFriend);
@@ -166,6 +168,51 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     }
     setNotice(CONFLICT_NEUTRAL_TEXT);
   };
+  /** The one way from a list of requests to what this screen shows; `again` is the kept list after a removal. */
+  const show = (read: readonly FriendRequest[], readSeq: number, forConflict = false, again = false) => {
+    // A request no newer than a friendship I removed was closed when that friendship began.
+    const removed = [...removalsOf(askedKey).values()].filter((removal) => removal.done && removal.friend === profile.accountId);
+    const items = read.filter((r) => !removed.some((removal) => Date.parse(r.createdAt) <= Date.parse(removal.since)));
+    const newest = items
+      .filter((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+    const acceptedNow = newest !== undefined;
+    if (newest === undefined) acceptedSeen.current = null;
+    else if (acceptedSeen.current?.id !== newest.id) {
+      const session = friendsRef.current;
+      acceptedSeen.current = { id: newest.id, at: session?.asked() ?? 0 };
+      // Once for each: an older list cannot deny it, and a listed person may have removed me since.
+      session?.reload();
+    }
+    setAcceptedRead(acceptedNow ? readSeq : 0);
+    if (!acceptedNow && (again || canForgetFriend(askedKey, profile.accountId, readSeq))) forgetFriend(askedKey, profile.accountId);
+    if (forConflict) {
+      applyConflictFromList(items, readSeq);
+      return;
+    }
+    if (items.some((r) => r.from === profile.accountId && r.status === "pending")) {
+      updateListBlocked(true);
+      setAsking(false);
+      setNotice(ASKED_YOU_TEXT);
+      return;
+    }
+    if (items.some((r) => r.to === profile.accountId && r.status === "pending")) {
+      rememberAsked(askedKey, profile.accountId, readSeq);
+      updateListBlocked(true);
+      setAsking(false);
+      setNotice((currentNotice) => (currentNotice === "Friend request sent." ? currentNotice : SENT_REQUEST_TEXT));
+      return;
+    }
+    if (acceptedNow) setNotice((currentNotice) => (currentNotice === CONFLICT_NEUTRAL_TEXT ? currentNotice : FRIENDSHIP_NOTICE));
+    if (!canForgetAsked(askedKey, profile.accountId, readSeq)) return;
+    forgetAsked(askedKey, profile.accountId);
+    updateListBlocked(false);
+    if (acceptedNow) return;
+    setNotice((currentNotice) =>
+      currentNotice === FRIENDSHIP_NOTICE || currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent."
+        ? null : currentNotice,
+    );
+  };
   const checkOutgoing = (forConflict = false) => {
     if (typeof api.listFriendRequests !== "function") {
       if (forConflict) setNotice(CONFLICT_NEUTRAL_TEXT);
@@ -178,45 +225,8 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       .listFriendRequests()
       .then((reply) => {
         if (!stillWanted() || !Array.isArray(reply?.items)) return;
-        // A request no newer than a friendship I removed was that friendship's: it says nothing any more.
-        const removed = [...removalsOf(askedKey).values()].filter((removal) => removal.done && removal.friend === profile.accountId);
-        const items = reply.items.filter((r) => r.status !== "accepted" || !removed.some((removal) => Date.parse(r.createdAt) <= Date.parse(removal.since)));
-        const acceptedNow = items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
-        if (!acceptedNow) acceptedSeen.current = null;
-        else if (acceptedSeen.current === null) {
-          const session = friendsRef.current;
-          acceptedSeen.current = session?.asked() ?? 0;
-          // Once: a list from before the request was accepted cannot deny it, a newer one can.
-          if (session !== undefined && !session.items?.some((friend) => friend.friend === profile.accountId)) session.reload();
-        }
-        setAcceptedRead(acceptedNow ? readSeq : 0);
-        if (!acceptedNow && canForgetFriend(askedKey, profile.accountId, readSeq)) forgetFriend(askedKey, profile.accountId);
-        if (forConflict) {
-          applyConflictFromList(items, readSeq);
-          return;
-        }
-        if (items.some((r) => r.from === profile.accountId && r.status === "pending")) {
-          updateListBlocked(true);
-          setAsking(false);
-          setNotice(ASKED_YOU_TEXT);
-          return;
-        }
-        if (items.some((r) => r.to === profile.accountId && r.status === "pending")) {
-          rememberAsked(askedKey, profile.accountId, readSeq);
-          updateListBlocked(true);
-          setAsking(false);
-          setNotice((currentNotice) => (currentNotice === "Friend request sent." ? currentNotice : SENT_REQUEST_TEXT));
-          return;
-        }
-        if (acceptedNow) setNotice((currentNotice) => (currentNotice === CONFLICT_NEUTRAL_TEXT ? currentNotice : FRIENDSHIP_NOTICE));
-        if (!canForgetAsked(askedKey, profile.accountId, readSeq)) return;
-        forgetAsked(askedKey, profile.accountId);
-        updateListBlocked(false);
-        if (acceptedNow) return;
-        setNotice((currentNotice) =>
-          currentNotice === FRIENDSHIP_NOTICE || currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent."
-            ? null : currentNotice,
-        );
+        lastRead.current = { items: reply.items, readSeq };
+        show(reply.items, readSeq, forConflict);
       })
       .catch(() => {
         if (forConflict && mounted.current && outgoingReads.current.isCurrent(mine)) setNotice(CONFLICT_NEUTRAL_TEXT);
@@ -243,7 +253,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     check();
   }, []);
   useResync(resyncs, check);
-  // My removal of this person succeeded: what this screen held about the friendship is over, and so are reads under way.
+  // My removal of this person succeeded: what belonged to that friendship is over, and so are reads under way.
   const removedCount = useSyncExternalStore(
     (heard) => subscribeRemovals(askedKey, heard),
     () => [...removalsOf(askedKey).values()].filter((removal) => removal.done && removal.friend === profile.accountId).length,
@@ -252,10 +262,10 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   useEffect(() => {
     if (removedCount === removedSeen.current) return;
     removedSeen.current = removedCount;
-    acceptedSeen.current = null;
-    setAcceptedRead(0);
     updateListBlocked(false);
     setNotice(null);
+    if (lastRead.current === null) forgetFriend(askedKey, profile.accountId);
+    else show(lastRead.current.items, lastRead.current.readSeq, false, true);
     checkOutgoing();
   }, [removedCount]);
 
