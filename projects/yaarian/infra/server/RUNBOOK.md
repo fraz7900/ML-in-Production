@@ -90,7 +90,7 @@ server up -d --wait
 df -h "$(docker info --format '{{.DockerRootDir}}')"; docker system df; free -m; docker stats --no-stream
 ```
 
-  Disk: nothing on this machine is safe to delete at night except old `yaarian-backend` images, by their full name: `docker image rm yaarian-backend:<tag>`, and only those for which `bash infra/server/yaarian.sh ~/yaarian/server.env status` says `refused: migration_no_back`. One that was ever started keeps its mark and frees nothing. Else ask.
+  Disk: nothing on this machine is safe to delete at night except old `yaarian-backend` images, by their full name: `docker image rm yaarian-backend:<tag>`, and only those for which `bash infra/server/yaarian.sh ~/yaarian/server.env status` says `refused: migration_no_back`, and not one that `status` says runs or is chosen. One that was ever started keeps its mark and frees nothing. Else ask.
   Memory: see which part takes it, then `server restart <part>` (`postgres`, `redis` or `backend`; not after "left stopped"), and look.
 
 ## An urgent report waits
