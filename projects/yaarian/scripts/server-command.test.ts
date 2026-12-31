@@ -528,6 +528,29 @@ describe("yaarian.sh", { concurrency: 4 }, () => {
       more: { held: "048_new.sql", containers: [container("y", { state: "exited" })] } }).run("status");
     assert.match(out, /^a: back$/m);
   });
+  // The README's "An image that must not count", on the pretended docker: the container goes, and the image's mark and
+  // `:live`. These rows alone also take that image from the judge's lists: a person has removed it by hand.
+  const removeByHand = (at: ReturnType<typeof world>, name: string) => {
+    const { tags, ever, chosen, marked } = at.get();
+    const others = (list: string[]) => list.filter((image) => image !== id(name));
+    at.set({ containers: [], ever: others(ever), chosen: others(chosen), marked: others(marked), tags: Object.fromEntries(
+      Object.entries(tags).filter(([tag, image]) => !(tag.startsWith("yaarian-server:") && image === id(name)))) });
+  };
+  for (const [title, setup, wrong, refusal] of [
+    ["a damaged image that serves", { has: "a u", live: "u", started: "a u", runs: "u" }, "u", /image_not_read: u /],
+    ["a wrong file, the image `:live` and in the stopped container", { has: "a y m", live: "m", started: "y m", db: "y",
+      more: { containers: [container("m", { state: "exited" })] } }, "m", /migration_changed: 048_new.sql/],
+  ] as const) {
+    it(`${title}: refused, and after the steps by hand \`deploy\` starts`, async () => { // 1374, 1386
+      const good = setup.has.split(" ")[1] === "y" ? "y" : "a";
+      const at = world(setup);
+      assert.match((await at.run(`deploy ${good}`)).out, refusal);
+      removeByHand(at, wrong);
+      const { code, out } = await at.run(`deploy ${good}`);
+      assert.equal(code, 0, out);
+      assert.equal(at.get().tags["yaarian-server:live"], id(good));
+    });
+  }
   it("an image that cannot be read is called by the tag that was typed", async () => { // 1282
     const setup = { ...B, has: "a b u" };
     const state = stateOf(setup);
