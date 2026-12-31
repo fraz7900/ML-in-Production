@@ -1,0 +1,253 @@
+{
+  "slices": [
+    {
+      "slice": "deploy-back",
+      "head": "be63e2a3c927ea708807e5bdfbedfb2bd695e1f0",
+      "base": "edfa284ee81c1e3ef320e1b35a9827d2d6d27c14",
+      "verdict": "PASS",
+      "summary": "PASS: all 17 old findings closed, three new MINOR (two in the README's way by hand, one in the table), no open BLOCKER or MAJOR. Every reproduction is broken with the script of edfa284ee and holds at this head. Table 118 of 118, migration-back 2 of 2, typecheck, lint, bash -n: exit 0. Real Docker: a failed deploy that goes back by itself, a never-started container beside the real one with its control, a /readyz that hangs, the 10 s wait for the lock with and without a running server.",
+      "findings": [
+        {
+          "id": "F-T-051-1275",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 358,
+          "title": "a paused server is called not running",
+          "evidence": "[missing context] status says `server: paused` and leaves the `server up -d` line out. Broken with the old script, holds with this one.",
+          "test": "probes.mjs 1275",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1276",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 40,
+          "title": "the way by hand sets no mark",
+          "evidence": "[missing context] Step 4 sets the started mark before the start, with the id as `docker image ls` shows it (12 characters, Docker 29.10).",
+          "test": "README lines 36 to 41, read; real.mjs uses the same id",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1277",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 341,
+          "title": "not known beside a refusal ends with 0",
+          "evidence": "[ordinary mistake] Same as 1300.",
+          "test": "probes.mjs 1300/1277",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1278",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 261,
+          "title": "a stop that was not seen is called not stopped",
+          "evidence": "[ordinary mistake] Now `old_server_not_seen_stopped: it may be stopped; see status`.",
+          "test": "probes.mjs 1278",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1279",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 113,
+          "title": "a /readyz that hangs is called docker_does_not_answer",
+          "evidence": "[missing context] The question ends itself after 5 s with 3.",
+          "test": "probes.mjs 1279; real.mjs, set o1",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1280",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 283,
+          "title": "four planted faults leave the table green",
+          "evidence": "[ordinary mistake] Each of the four planted again: its row turns red.",
+          "test": "faults-known.mjs",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1281",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 250,
+          "title": "`back X` would start it, although X runs",
+          "evidence": "[ordinary mistake] Now `only back X starts it`, true in both states.",
+          "test": "probes.mjs 1281/1282",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1282",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 92,
+          "title": "the answer names another tag than the typed one",
+          "evidence": "[ordinary mistake] `deploy again` ends with `ready: again`.",
+          "test": "probes.mjs 1281/1282",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1300",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 341,
+          "title": "a refusal hides a service that could not be asked",
+          "evidence": "[ordinary mistake] Exit 1 and `redis: not known` beside `postgres_not_healthy`; exit 0 with the old script.",
+          "test": "probes.mjs 1300/1277",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1301",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 78,
+          "title": "a failed name look-up is blank",
+          "evidence": "[ordinary mistake] Every image-inspect call of status, back and deploy failed in turn, also beside a refused precondition: always exit 1, never `(commit )`.",
+          "test": "probes.mjs 1301",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1302",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 375,
+          "title": "status names the wrong image for `server up -d`",
+          "evidence": "[ordinary mistake] The line is left out when the settings name another image.",
+          "test": "probes.mjs 1302",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1303",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 127,
+          "title": "an empty health answer is a refusal",
+          "evidence": "[ordinary mistake] Now `not known`, exit 1.",
+          "test": "probes.mjs 1303",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1304",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 595,
+          "title": "the second cut can miss",
+          "evidence": "[ordinary mistake] Both runs are asserted to have been killed, else the distance is halved from the same state. Read, and green.",
+          "test": "table",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1305",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 105,
+          "title": "a never-started container gives a permission that is gone a moment later",
+          "evidence": "[ordinary mistake] Refused by status and back alike, with `migration_unknown`, also beside a running server; the same container started once does count.",
+          "test": "probes.mjs 1305; real.mjs, set o2",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1306",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 38,
+          "title": "the way by hand skips a migration committed after the refusal",
+          "evidence": "[ordinary mistake] After the stop the same command and status name both files, asked under the lock. What the new text says too much is F-T-051-1373 and 1374.",
+          "test": "probes.mjs 1306",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1307",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 44,
+          "title": "the judge accepts a deploy of what only back may start",
+          "evidence": "[ordinary mistake] The fault planted again: the judge itself says `deploy lacks`. It counts what it started and what :live named, not the script's marks.",
+          "test": "faults-known.mjs",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1308",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/infra/server/yaarian.sh",
+          "line": 271,
+          "title": "the wait sleeps after its deadline",
+          "evidence": "[ordinary mistake] From the first question of the wait to the stop about 4.0 s for a wait of 4 s (5 s before).",
+          "test": "probes.mjs 1308",
+          "decision": "Closed at this head."
+        },
+        {
+          "id": "F-T-051-1373",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 38,
+          "title": "The way by hand says that only `migration_changed` hides files: `image_without_commit` names none at all, and `migration_no_back` hides `migration_mixed`",
+          "evidence": "[ordinary mistake] The rule asks for the commit first and ends there. Real Docker, server stopped, database at 048: `back t051-h1e` says only `image_without_commit: t051-h1e (commit )`; that image ends at 028, so all of 029 to 048 are missing and none is named. Whoever takes that for the complete list starts it by hand without the steps that the later files ask for. In the pretended Docker also: with 048 `no` and a 049 of the image's own, only 048 is named. MINOR and not MAJOR: the command itself refuses and starts nothing; it takes an image built without the README's GIT_COMMIT, which check:image fails, and a person who starts it by hand although no file was named. Such images exist: four of the eight yaarian-backend images on this computer say no commit (first-test, t051-h1d, t051-h1dr, t051-h1e). Not worse than before this repair, when the README had the same gap without saying \"only\".",
+          "test": "real.mjs, set o2 (`back t051-h1e`); probes.mjs Q1 and Q2",
+          "decision": "One README sentence: `image_without_commit` names no file, so do not start such an image by hand, build it again with its commit; and `migration_mixed` shows only once nothing else is refused."
+        },
+        {
+          "id": "F-T-051-1374",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/README.md",
+          "line": 38,
+          "title": "Two places of the way by hand cannot be finished when the other image is the chosen one: `migration_changed` never goes away, and a damaged image sends the reader in a circle",
+          "evidence": "[missing context] (1) Step 2 says: remove the wrong mark and run the command again until `migration_changed` is no longer named. Where the wrong image is `:live` and in the stopped container, which is the usual place after a start by hand, it still counts without its mark: the same refusal comes again, however often. Seen on real Docker (`deploy m`, stop, again, `docker rmi ...:started-<id of y>`, again: three times the same line) and the other way round in the pretended Docker. (2) Line 33 sends a damaged image that `:live` or a container holds to this way by hand, and step 3 there says not to go on at `image_not_read`. MINOR: nothing wrong is started and no data are touched; it costs a person time while the server is stopped (step 1 has stopped it), and going on to steps 4 and 5 anyway, or a new file name, ends it.",
+          "test": "real.mjs, set o2 (`deploy ~m` three times); probes.mjs Q3, Q3b, Q4",
+          "decision": "README: an image also counts while it is `:live` or in a container, so for these two cases set `:live` to the wanted image and `docker rm` the stopped container first, then run the command again."
+        },
+        {
+          "id": "F-T-051-1375",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/scripts/server-command.test.ts",
+          "line": 423,
+          "title": "Four of my four planted faults leave the whole table green",
+          "evidence": "[ordinary mistake] Whole table, one fault at a time: (1) a started mark that Docker refused is passed over; (2) a failed new server that still runs after its stop is not noticed; (3) status does not count that the running image's name could not be asked (exit 0 beside a refused precondition); (4) status does not wait for the lock of a start that was cut off. The script is right in all four (rows.mjs: each row holds with the script and breaks with its fault); the table would not notice if a later change broke them. (2) and (4) belong to lines of this repair (stop_server, psql_in_set). No existing row is weaker than at edfa284ee: rows, their commands and expectations are unchanged, one row added with \"between the two\" is left out of the status rows. The judge: I found no start that the rule forbids and it passes.",
+          "test": "faults.mjs; rows.mjs has one ready row for each",
+          "decision": "Take over the four rows of rows.mjs. No change of the script."
+        }
+      ]
+    }
+  ]
+}
