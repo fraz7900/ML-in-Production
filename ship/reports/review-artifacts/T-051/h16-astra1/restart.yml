@@ -1,0 +1,20 @@
+services:
+  check:
+    image: sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+    pull_policy: never
+    network_mode: host
+    read_only: true
+    mem_limit: 512m
+    working_dir: /work
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?}
+      PORT: "29191"
+      LIVEKIT_WEBHOOK_ENABLED: "true"
+      LIVEKIT_WEBHOOK_PORT: "29192"
+      DEPLOY_ENV: test
+    volumes:
+      - ./dist:/work/dist:ro
+      - ../../projects/yaarian/services/backend/migrations:/work/migrations:ro
+      - ../../projects/yaarian/node_modules:/work/node_modules:ro
+      - ../../projects/yaarian/packages/shared:/work/packages/shared:ro
+    command: ["node","dist/index.js"]

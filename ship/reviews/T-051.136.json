@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "1e833397bdf5fb1149bb4662c476087f9d88aeb6",
+  "base": "376914760194a32fe97be0fbc382c8ca44a74008",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "12c1f45a-2b08-4b45-98e5-f248ef8c80e0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T02:19:16.223920+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1405",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.test.ts",
+      "line": 215,
+      "title": "The API case can pass on a webhook collision alone",
+      "evidence": "[ordinary mistake] The PORT row now enables the webhook and inherits LIVEKIT_WEBHOOK_PORT or defaults to 3001. app.ts opens the webhook before the API. If that port is taken, the expected word appears without trying the API. The previous PORT row ran with the webhook off by default.",
+      "test": "In index.ts:35 add && (of as { port?: number }).port !== Number(process.env.PORT) to the listen condition. The PORT row failed with startup_failed, then passed against the same mutant via data/h16-review/held.mjs with the webhook port held.",
+      "decision": "Keep the webhook off in the PORT row. Use PORT=0 in the webhook row to avoid releasing a probe."
+    },
+    {
+      "id": "F-T-051-1406",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.test.ts",
+      "line": 212,
+      "title": "The new startup cases exercise source only",
+      "evidence": "[ordinary mistake] The acceptance text asks for the built program. The new rows use entryArgs from line 12, which loads src/index.ts through tsx. They cannot detect a failure specific to dist/index.js.",
+      "test": "The separate compiled check in data/h16-review/check.mjs passed for both listeners, dual stack, repeat start, and recovery.",
+      "decision": "Run the held-port cases against a freshly built entry point in a build check."
+    },
+    {
+      "id": "F-T-051-1407",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 137,
+      "title": "A taken webhook port prevents startup only when the webhook is enabled",
+      "evidence": "[ordinary mistake] The new table text says 'taken: no start' unconditionally. In test and development the webhook defaults to disabled. app.ts:388 skips the bind in that case. The built server started with the webhook disabled while another process held its configured port.",
+      "test": "data/h16-review/check.mjs, disabled webhook with port taken, passed with the port occupied on IPv4 wildcard.",
+      "decision": "Qualify the taken-port statement with 'when enabled'. Staging and production require the webhook."
+    }
+  ]
+}

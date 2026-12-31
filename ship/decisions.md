@@ -8547,3 +8547,9 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 ### Log entry, 2026-12-30 21:13: the version command's small points: four done, the way for a damaged image chosen (T-051 H17)
 - Builder d595b3b8, head 6e7c89e630f637518174fd67f5f082dd335695f3 on agent/T-051-version-command-rest: 1282, 1373, 1375, 1385 done; table 124 of 124 by the builder's run. The orchestrator read the change and accepted these four.
 - 1374 and 1386: the orchestrator's own proposal (set :live by hand) was wrong. The builder showed on the pretended Docker that it lets a start through that the rule forbids, and stopped as the brief asked. Chosen instead: nothing is set by hand; container, mark and :live of the wrong image are removed, then deploy. The README says the limit: afterwards the removed image's "no" does not count any more, so no back past what it had applied. Two real runs follow.
+
+### Log entry, 2026-12-30 21:19: the clearer signals have both PASS (T-051 H16, #281)
+- Astra 12c1f45a (codex-personal) at 1e833397bdf5fb1149bb4662c476087f9d88aeb6: PASS; the built server also tried in a container with two restarts. Open, all MINOR: F-T-051-1405 (the same as 1397: the PORT row can pass by the webhook port alone), F-T-051-1406 (the new rows start the source, not the built program; the reviewer's own check of the built program was good), F-T-051-1407 (backend README line 137: a taken webhook port stops the start only when the webhook is switched on).
+- With the PASS of Opus 7e4baa82 at the same head, #281 is marked ready for the merge rule (D-261).
+- 1397/1405 and 1407 are a few lines: they go with the guide's slice (H14), whose builder made H16. 1398 and 1406 stay in the backlog.
+- Evidence: ship/reports/review-artifacts/T-051/h16-astra1/. Clean-up list for the user: test database yaarian_t051h16a_test.
