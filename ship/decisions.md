@@ -8602,3 +8602,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - The orchestrator tried the proposed line first with a small local server (data/h3b-check/cuts.mjs): an answer ended by GOAWAY 2 or by a reset connection is bad again, as before the last repair. Seen as well: a connection that is simply closed in mid answer counts as answered, in every version of the script since the first. That is older than the last repair and outside the two lines; it goes to the backlog as F-T-051-1445 (MINOR, pre-existing). Its rst rows prove nothing (Node's server ends the answer before it resets the stream).
 - dcg refused one command of the orchestrator (code 111964, rule heredoc.posix:inline-launcher-unverified: this scratch script written with a heredoc). Written with the Write tool instead (D-583: own untracked scratch file). No allow-once.
 - Next question 104, next decision D-642, next finding id F-T-051-1446.
+
+### Log entry, 2026-12-30 22:28: the two lines are repaired, the last look has started (T-051 H3b, #280, D-641)
+- Builder 260c913a, head c4051ccd30d3daf3db9afa534b2b843998bea5ca: join with main (a5dc13c69) and exactly the two lines. The builder's runs: the cut answer behind the real door is FAIL again, goaway 90 no longer counts, the whole try-out 29 of 29. The orchestrator read it: the change against main is, line for line, what it was before the join, apart from the two lines.
+- Fresh Opus 2431fba9 (claude5, ids F-T-051-1446 to 1450) and fresh Astra 18f0fc52 (codex-work, ids 1451 to 1455). Brief data/front-door-review4-brief.md. A FAIL goes to the user.
+- Next finding id F-T-051-1456.
