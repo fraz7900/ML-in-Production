@@ -8665,3 +8665,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - #285 marked ready for the merge rule (D-261).
 - Backlog of the server set: 1398, 1406, 1445, 1446, 1447, 1500, 1501. Next finding id F-T-051-1516.
 - Evidence: ship/reports/review-artifacts/T-051/h18-astra1/ and h18-opus1/. Clean-up list for the user: empty lock files /run/lock/yaarian-small-b1-look.lock and yaarian-small-b1-command.lock.
+
+### Log entry, 2026-12-30 23:35: the small points are merged; the server set is complete for this computer (T-051 H18)
+- #285 merged by the standing merge rule (the operator session's message) at b34ba4d16b8f6e69fd628062876e73d700190466; main is bcc3633a8c4858bb0d69de24da83bdb90e32e82b.
+- Left of the server set: H8, which waits for the hosting choice, and the backlog 1398, 1406, 1445, 1446, 1447, 1500, 1501.
