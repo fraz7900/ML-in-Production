@@ -1,0 +1,202 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "ca78fb8064d4ef97387528213da1e51118d06c33",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "The original 368, 382 and 383 cases pass. A pre-acceptance list can falsely confirm removal after a 503 (441). Other findings concern a remount, profile state and tests. The conflict wording in the stack starts with the memory change already at the merge.",
+      "findings": [
+        {
+          "id": "F-T-027-368",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 75,
+          "title": "A message can erase a definitive history 404 during removal",
+          "evidence": "[ordinary mistake] Back and reopen after history 404 with failed reads suppressed the delayed message. A 503 closed the chat and a refusal used the generic notice.",
+          "test": "extra.test.ts 404, chatReview.test.ts 368, zzProbe2O.test.ts P7",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-382",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 248,
+          "title": "\"We don't know if ... was removed. Please try again.\" stays on Friends after the list has shown that the friend is gone",
+          "evidence": "[ordinary mistake] After Back and 503, a complete list without the friendship replaced the failure once.",
+          "test": "zzProbe2O.test.ts P3, unfriend.test.ts 382",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-383",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 104,
+          "title": "A 204 that comes after the time limit forgets a request that was sent since",
+          "evidence": "[ordinary mistake] Both a remembered request and a real profile send survived the old 204 without a duplicate offer.",
+          "test": "zzProbeO.test.ts late 204, unfriend.test.ts 383, zzProbe2O.test.ts P2",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-441",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 248,
+          "title": "Friends reports a removal on a pre-acceptance list after a 503",
+          "evidence": "[ordinary mistake] Breaks the app brief point 5 and fix2 382, which requires a whole newer list. Accept a question into the chat while friends reads fail, request removal, return to Friends and let DELETE fail with 503. The cached list predates acceptance. Its omission turns uncertainty into “calm_fox is not your friend any more.” This even stays beside calm_fox when the delayed refresh returns the same friendship. Both variants pass on b29fe31a9 and fail on ca78fb806. Uncommon, requires direct landing, no intervening good list and leaving before failure. The user can believe a still-active friendship ended.",
+          "test": "first/apps/mobile/__tests__/delta.test.ts — a cached list before accepting a question",
+          "decision": "Record the friends read number at removal and require a later successful complete server snapshot omitting that ID before changing the failure or marking it said."
+        },
+        {
+          "id": "F-T-027-442",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 243,
+          "title": "A remount resets the read counter beneath the saved history 404",
+          "evidence": "[ordinary mistake] The removal retains overAt in the session, but friendsAsked starts at zero on every mount. After history 404, Back, refusal, scope suspension and remount, a new list contains the friend. Opening still bounces to Friends with the chat unavailable notice. Green on b29fe31a9, red on ca78fb806. Rare, requires remount of the same scope and a temporarily unavailable friend. Enough later reads recover.",
+          "test": "first/apps/mobile/__tests__/delta.test.ts — same scope remount",
+          "decision": "Keep read numbering in the session alongside overAt or compare mount and sequence together."
+        },
+        {
+          "id": "F-T-027-443",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 103,
+          "title": "Revisiting after a late success can retain the old friend",
+          "evidence": "[ordinary mistake] Open the profile during removal, read the original acceptance and leave before 204. The read stamps the old friend after startedAt. Even with a fresh negative friends list the next visit lacks Send if the requests read fails. Green on b29fe31a9, red on ca78fb806 and the stack. Rare and recovers on a good requests read.",
+          "test": "first/apps/mobile/__tests__/delta.test.ts — revisit after profile unmount",
+          "decision": "Identify remembered friendships by ID or acceptance date so re-reading the old one does not protect it as a new friendship."
+        },
+        {
+          "id": "F-T-027-444",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 104,
+          "title": "A refused request can be described as sent after a late 204",
+          "evidence": "[ordinary mistake] In the stack, send from the profile while DELETE is pending, after a complete list has dropped the friend. Return 409, fail the request rereads, then release 204. The neutral notice becomes “You've sent a request” even though the send failed. The new memory guard retains a 409 as if confirmed, and the profile clears its notice. Already present at merge 1fd77a7c3. Before both fixes, 53306a527 exposed Send instead. Rare. Distinct from deferred 384.",
+          "test": "second/apps/mobile/__tests__/delta.test.ts — a conflict during removal",
+          "decision": "Keep a conflict distinct from a confirmed send, and retain the neutral notice until newer evidence resolves it."
+        },
+        {
+          "id": "F-T-027-445",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 237,
+          "title": "The success fixture no longer checks forgetting a positive read number",
+          "evidence": "[ordinary mistake] Using zero still catches removing forgetFriend entirely. It lets a hard-coded cutoff of 1 pass. The old fabricated 1 collides with the first allocated sequence and fails even without the mutation. Allocating a real positive sequence passes on current code and catches both mutations.",
+          "test": "mutations.py — original, current, allocated",
+          "decision": "Use nextAskedReadSeq(a.own) for the two remembered values before removal."
+        },
+        {
+          "id": "F-T-027-446",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 571,
+          "title": "The restored chat test never sends a message",
+          "evidence": "[ordinary mistake] Every 368 test passed when send was disabled for any removal entry. The named test verifies loading and receiving only. A real send and a retry passed in the scratch probe on the unchanged head.",
+          "test": "mutations.py — closed.current || removal, delta.test.ts — a restored friend",
+          "decision": "Type, press Send and assert one messages POST after recovery."
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "1ca328f4e15dcccc1d2dba654343b5a8a9acf87a",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "381/391, 392 and 393 pass. 384 remains deferred. 447 is a test coverage gap only. No new gating finding in this delta.",
+      "findings": [
+        {
+          "id": "F-T-027-381",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 182,
+          "title": "A friend who has just accepted again is offered \"Send friend request\", and Block does not warn about the chat, when an older accepted request is still listed",
+          "evidence": "[ordinary mistake] Sending again and reconnecting after acceptance with a slow or failed friends read kept the offer hidden and preserved the Block warning.",
+          "test": "zzProbe2O.test.ts P1",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-391",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 182,
+          "title": "An earlier negative list denies a later acceptance",
+          "evidence": "[ordinary mistake] Same defect as 381. Pending changed to accepted alongside the old acceptance with a failed refresh. No offer and Block still warned.",
+          "test": "extra.test.ts 391",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-392",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 186,
+          "title": "Cached membership prevents asking again after a remote removal until resync",
+          "evidence": "[ordinary mistake] Visiting after a remote removal refreshed the cached membership and offered a request. No repeated reloads in P11.",
+          "test": "extra.test.ts remote removal, zzProbe2O.test.ts P11",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-393",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 269,
+          "title": "Late success for the old friendship reopens the offer over newer requests",
+          "evidence": "[ordinary mistake] All three newer states survived the late 204 and a failed requests read. Block still warned for the accepted request.",
+          "test": "extra.test.ts 393, zzProbe2O.test.ts P2",
+          "decision": "No further change for this reproduction."
+        },
+        {
+          "id": "F-T-027-384",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 207,
+          "title": "After a 409 the line \"You're already connected, or a request is open\" can stand beside the offer",
+          "evidence": "[ordinary mistake] Still red after conflict and reconnect. The neutral line stands beside Send. The brief explicitly leaves it for later and f9ProfileLines expects the line.",
+          "test": "zzProbeO.test.ts 409 beside",
+          "decision": "Leave for later per D-644 brief."
+        },
+        {
+          "id": "F-T-027-447",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+          "line": 235,
+          "title": "392 checks for a refresh but misses duplicate reads for listed friends",
+          "evidence": "[ordinary mistake] Skipping the listed refresh fails 392. Adding a second reload just for a currently listed friend passes all 23 tests in unfriendAskAgain. The test says once but checks only the offer.",
+          "test": "mutations.py — listed extra reload",
+          "decision": "Assert exactly two total list calls including the initial read, then check that the same accepted ID adds none on resync."
+        }
+      ]
+    }
+  ]
+}

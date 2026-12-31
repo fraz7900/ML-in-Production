@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "1ca328f4e15dcccc1d2dba654343b5a8a9acf87a",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b38a6c0e-b2a6-4023-9f47-52c52a8f288d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T07:12:57.076257+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-381",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 182,
+      "title": "A friend who has just accepted again is offered \"Send friend request\", and Block does not warn about the chat, when an older accepted request is still listed",
+      "evidence": "[ordinary mistake] Sending again and reconnecting after acceptance with a slow or failed friends read kept the offer hidden and preserved the Block warning.",
+      "test": "zzProbe2O.test.ts P1",
+      "decision": "No further change for this reproduction."
+    },
+    {
+      "id": "F-T-027-391",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 182,
+      "title": "An earlier negative list denies a later acceptance",
+      "evidence": "[ordinary mistake] Same defect as 381. Pending changed to accepted alongside the old acceptance with a failed refresh. No offer and Block still warned.",
+      "test": "extra.test.ts 391",
+      "decision": "No further change for this reproduction."
+    },
+    {
+      "id": "F-T-027-392",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 186,
+      "title": "Cached membership prevents asking again after a remote removal until resync",
+      "evidence": "[ordinary mistake] Visiting after a remote removal refreshed the cached membership and offered a request. No repeated reloads in P11.",
+      "test": "extra.test.ts remote removal, zzProbe2O.test.ts P11",
+      "decision": "No further change for this reproduction."
+    },
+    {
+      "id": "F-T-027-393",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 269,
+      "title": "Late success for the old friendship reopens the offer over newer requests",
+      "evidence": "[ordinary mistake] All three newer states survived the late 204 and a failed requests read. Block still warned for the accepted request.",
+      "test": "extra.test.ts 393, zzProbe2O.test.ts P2",
+      "decision": "No further change for this reproduction."
+    },
+    {
+      "id": "F-T-027-384",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 207,
+      "title": "After a 409 the line \"You're already connected, or a request is open\" can stand beside the offer",
+      "evidence": "[ordinary mistake] Still red after conflict and reconnect. The neutral line stands beside Send. The brief explicitly leaves it for later and f9ProfileLines expects the line.",
+      "test": "zzProbeO.test.ts 409 beside",
+      "decision": "Leave for later per D-644 brief."
+    },
+    {
+      "id": "F-T-027-447",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 235,
+      "title": "392 checks for a refresh but misses duplicate reads for listed friends",
+      "evidence": "[ordinary mistake] Skipping the listed refresh fails 392. Adding a second reload just for a currently listed friend passes all 23 tests in unfriendAskAgain. The test says once but checks only the offer.",
+      "test": "mutations.py — listed extra reload",
+      "decision": "Assert exactly two total list calls including the initial read, then check that the same accepted ID adds none on resync."
+    }
+  ]
+}
