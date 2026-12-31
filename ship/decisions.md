@@ -8490,3 +8490,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - F-T-051-1356 (MINOR, pre-existing): a server port held by another program says only startup_failed.
 - New slice H16, brief data/clear-words-brief.md, branch agent/T-051-clear-words, builder 1ee68515: the word port_in_use, and the alarm sees waiting_for_clock=true (F-T-051-1355, taken out of the backlog).
 - Test sets use ports below 32768 from now on: above that Linux hands them to any program.
+
+### Log entry, 2026-12-30 20:19: last look at the front door launched (T-051 H3b, #280, D-640)
+- Builder 260c913a finished the narrow extra pass: head bbbeae36cc975ed6247e65b637e87928dedc0957, three files, 79 added and 21 removed lines against 61ede16aa. The orchestrator read every changed line; every changed check is stricter than before. The size is above the 60 lines the brief aimed at; accepted by the orchestrator.
+- Fresh reviewers, brief data/front-door-review3-brief.md: Opus 767052a8-1860-4758-955d-0544368afcf9 (claude4), Astra 7d361f73-d2f9-4356-8ac4-9cb60530c4d2 (codex-work). New ids F-T-051-1357 to 1364 (Opus), 1365 to 1372 (Astra). A FAIL goes to the user; there is no further pass.
