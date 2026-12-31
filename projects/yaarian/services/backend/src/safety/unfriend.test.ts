@@ -126,13 +126,16 @@ describe.skipIf(skipDbTests)("T-027 removing a friend (requires compose)", { tim
     expect(await w.stored(id)).toEqual({ removed: true, consents: 0 });
   });
 
-  it("U3 unknown or foreign 404, malformed 400, suspended and unsigned callers as on the neighbouring routes", async () => {
-    const { x, y, id } = await w.friends();
+  it("U3 unknown or foreign 204, malformed 400, suspended and unsigned callers as on the neighbouring routes", async () => {
+    const { caller: x, callee: y, friendshipId: id, id: callId } = await w.call("accepted");
     const stranger = await w.people.person();
+    // As for an erased row, which must not tell a deletion from a block (D-643).
     for (const [by, target] of [[x, newOpaqueId("fshp")], [stranger, id]] as const) {
       const reply = await w.remove(by, target);
-      expect([reply.statusCode, reply.json()]).toEqual([404, { error: "not_found" }]);
+      expect([reply.statusCode, reply.body]).toEqual([204, ""]);
     }
+    expect(await w.stored(id)).toEqual({ removed: false, consents: 2 });
+    expect(await w.callState(callId)).toBe("accepted");
     const malformed = await w.remove(x, "not-an-id");
     expect([malformed.statusCode, malformed.json()]).toEqual([400, { error: "invalid_request" }]);
     expect((await w.people.send("DELETE", `/v1/friendships/${id}`)).statusCode).toBe(401);
@@ -140,6 +143,7 @@ describe.skipIf(skipDbTests)("T-027 removing a friend (requires compose)", { tim
     const [own, beside] = [await w.remove(y, id), await w.people.send("GET", `/v1/friendships/${id}/messages`, y)];
     expect([own.statusCode, own.json()]).toEqual([403, { error: "suspended" }]);
     expect([beside.statusCode, beside.json()]).toEqual([403, { error: "suspended" }]);
+    expect((await w.remove(y, newOpaqueId("fshp"))).statusCode).toBe(403);
     expect(await w.stored(id)).toEqual({ removed: false, consents: 2 });
   });
 

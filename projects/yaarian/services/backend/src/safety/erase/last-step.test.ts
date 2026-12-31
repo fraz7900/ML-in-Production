@@ -160,8 +160,8 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
       holder.go();
       const [step, done] = first === "step" ? await Promise.all([running, waiting]) : await Promise.all([waiting, running]);
       expect(step).toBe("deleted");
-      // An unfriending that comes after the row is gone finds no such friendship.
-      expect(done).toBe(kind === "unfriending" && first === "step" ? 404 : 204);
+      // 204 also for an unfriending that finds the row gone: a 404 would tell a deletion from a block (D-643).
+      expect(done).toBe(204);
       expect(await rowThere(id)).toBe(false);
     });
 
