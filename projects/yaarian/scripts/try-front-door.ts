@@ -164,7 +164,7 @@ const send2 = (path: string, more: Record<string, string> = {}): Promise<Reply2>
     resolve({ status: Number(headers[":status"] ?? 0), headers, body, ms: 0, open, fault: faults.join(", ") });
   };
   // A GOAWAY may be told after the stream's own error: it is waited for.
-  const failed = (what: string) => { faults.push(what); setTimeout(done, 300); };
+  const failed = (what: string) => { headers = {}; faults.push(what); setTimeout(done, 300); };
   session.on("remoteSettings", () => { open = true; });
   session.on("goaway", (code: number) => { faults.push(`goaway ${code}`); });
   session.on("error", (error: NodeJS.ErrnoException) => failed(`session ${error.code}`));
@@ -339,7 +339,7 @@ async function limits(): Promise<void> {
     const [under, over] = [await send2("/v1/c", { "x-own": "a".repeat(11_000) }),
       await send2("/v1/d", { "x-own": "a".repeat(14_000) })];
     // Code 9 (COMPRESSION_ERROR) is how the door ends a session over a header far too large.
-    return [under.status === 200 && over.status === 0 && over.open && over.fault.includes("goaway 9")
+    return [under.status === 200 && over.status === 0 && over.open && over.fault.split(", ").includes("goaway 9")
       && seen.length === 1 && seen[0]?.url === "/v1/c",
       `11 000 bytes ${under.status}, 14 000 bytes ${over.status || over.fault || "no answer"}, `
       + `${over.open ? "session was open" : "session never opened"}, reached: ${seen.map((one) => one.url).join(" ")}`];
