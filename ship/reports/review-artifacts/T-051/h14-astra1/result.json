@@ -1,0 +1,193 @@
+{
+  "slices": [
+    {
+      "slice": "runbook",
+      "head": "476c91ad7f0d78175ec5bea9e909e43da1164376",
+      "base": "4cc65fc9f021632c27315336da7e0b7be10d5b88",
+      "verdict": "FAIL",
+      "summary": "FAIL at 476c91ad. Two new MAJOR false success conditions reproduced in operations.py (see data/h14-review/observations.md). Three H16 IDs closed. All 29 links resolve. Port controls and planted faults, version recovery, erasing, reader filtering, key changes and local door trials completed. Persistent volumes and destructive final steps excluded.",
+      "findings": [
+        {
+          "id": "F-T-051-1397",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/app.test.ts",
+          "line": 216,
+          "title": "Default webhook port could satisfy PORT assertion",
+          "evidence": "[ordinary mistake] Two simultaneous probes and the blocker have distinct ports. Both settings override inherited values.",
+          "test": "ports.py held 27740 as inherited default for both. Controls passed, both unblocked mutants failed after 15s (expected +0 to be 1). Removing explicit overrides restored both false passes.",
+          "decision": "Retain correction."
+        },
+        {
+          "id": "F-T-051-1405",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/src/app.test.ts",
+          "line": 216,
+          "title": "Default webhook port could satisfy PORT assertion",
+          "evidence": "[ordinary mistake] Two simultaneous probes and the blocker have distinct ports. Both settings override inherited values.",
+          "test": "ports.py held 27740 as inherited default for both. Controls passed, both unblocked mutants failed after 15s (expected +0 to be 1). Removing explicit overrides restored both false passes.",
+          "decision": "Retain correction."
+        },
+        {
+          "id": "F-T-051-1407",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "closed",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 137,
+          "title": "Occupied webhook port when disabled",
+          "evidence": "[ordinary mistake] README now conditions occupied port on enabled webhook.",
+          "test": "config.ts:126-135 and webhook startup. ports.py built entry, disabled webhook port held on 27740, /readyz 200.",
+          "decision": "Retain correction."
+        },
+        {
+          "id": "F-T-051-1470",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 170,
+          "title": "Unqualified webhook claim remains beside corrected row",
+          "evidence": "[ordinary mistake] The summary still says a taken webhook port always ends startup. app.ts:388 skips the listener when disabled. This sentence predates the change.",
+          "test": "Compare README.md:137,170 with src/app.ts:388 and src/config.ts:126-135. ports.py built entry, disabled webhook port held on 27740, /readyz 200.",
+          "decision": "Qualify the summary and the equal-port condition with the webhook switch."
+        },
+        {
+          "id": "F-T-051-1471",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/services/backend/README.md",
+          "line": 193,
+          "title": "SQL fallback puts a literal password in query text",
+          "evidence": "[ordinary mistake] An interactive SQL client with statement history can save CREATE ROLE ... PASSWORD '<password>'. This defeats the hidden prompt used by the first procedure.",
+          "test": "Read README.md:193. No secret entered into history.",
+          "decision": "Keep the prerequisite for client tools and the prompt, or specify a client with a protected credential prompt."
+        },
+        {
+          "id": "F-T-051-1472",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 115,
+          "title": "First-start success criteria accept a stalled eraser",
+          "evidence": "[ordinary mistake] The first-start instructions and backend README step 5 accept zero counts and result=ok. On an empty set with erase_line 96h old, check exited 0, dry-run exited 1 with status=erase_waits_for_clock, after_go_on and all counts zero. Switching to all returned erasing=all result=ok but waiting_for_clock=true and look.sh exited 1 with erasing not ok. A person following the first-start criteria could issue invitations with erasing stopped. This breaks the brief's first-day erasure and verification requirement.",
+          "test": "data/h14-review/operations.py lines 3-15. Set erase_line.line=now()-interval '96 hours' in an empty test database and follow RUNBOOK.md:110-115. Also see services/backend/README.md:197. See data/h14-review/observations.md.",
+          "decision": "Require successful exits, complete ordinary counts, waiting_for_clock=false and result=ok before and after activation. Stop on a failed dry run or after_go_on and follow the clock instructions before issuing invitations."
+        },
+        {
+          "id": "F-T-051-1473",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 214,
+          "title": "Automatic rollback depends on the prior server and database",
+          "evidence": "[ordinary mistake] yaarian.sh change() records the previous image only if serving succeeds and returns to it only when verdict still permits it and it starts. First deploy of a non-starting image instead printed left stopped. A retry can also say is running already.",
+          "test": "versions.py with unreadable dist on a first deploy printed it did not become ready and left stopped. Normal failed upgrade went back. See yaarian.sh change().",
+          "decision": "Say it attempts to restore a previously healthy version when still allowed. Describe is running already and keep the left stopped branch."
+        },
+        {
+          "id": "F-T-051-1474",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 100,
+          "title": "An urgent report about the reader passes the stated all-clear",
+          "evidence": "[ordinary mistake] The brief requires a way to tell that nothing waits. A profile self_harm report targeting STAFF_ACCOUNT gave waiting.js exit 0 and urgent_unopened=0 oldest_hours=none about_reader=1 result=ok. The reader could not open it. One report was still unopened and look.sh gave urgent not ok. The ellipsis at line 100 hides the distinguishing field. Line 46 also calls exit 0 none waits.",
+          "test": "data/h14-review/operations.py lines 28-46. Create a report through POST /v1/reports, set STAFF_ACCOUNT to its target, recreate the backend, run the two commands on lines 94-95 and look.sh. Compare staff/urgent.ts and look.sh urgent(). See data/h14-review/observations.md.",
+          "decision": "Require the complete zero line including about_reader=0 and an urgent ok recheck. With about_reader positive a different authorized reader must review it. Repeat for every unopened report, including grouped reports via m."
+        },
+        {
+          "id": "F-T-051-1475",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 158,
+          "title": "An old discovery cursor fails repeatedly after rotation",
+          "evidence": "[ordinary mistake] After rotating DISCOVERY_CURSOR_SECRET the same existing session got 400 on both retries with the old nextCursor and 200 for a fresh search. DiscoveryScreen.tsx keeps the old cursor on failure. The guide says an open list fails once.",
+          "test": "rotation.py, path with languages=en and limit=1 on three registered accounts. Request page two before and twice after rotation.",
+          "decision": "Tell people to start a fresh search. An account replacement in progress may need confirmation again."
+        },
+        {
+          "id": "F-T-051-1476",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 117,
+          "title": "erase_failed does not diagnose a database outage",
+          "evidence": "[ordinary mistake] Without SELECT on erase_line, check returned erase_failed and exit 1 while SELECT 1 succeeded and /readyz returned 200. main.ts catches all report errors under this word. Missing erase_line row separately produces result=late without overdue work. erase_timed_out is another exit 1 missing from line 47.",
+          "test": "rotation.py after the door trial. Also src/safety/erase/main.ts, report.ts:120-155 and backend README Erasing loop.",
+          "decision": "Say check could not complete. Check reachability, permissions and migrations. Stop for missing_line, timeouts or incomplete output and seek help if repeated."
+        },
+        {
+          "id": "F-T-051-1477",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 59,
+          "title": "Recovery copy block precedes its safety conditions",
+          "evidence": "[ordinary mistake] After an intentional door stop and backend outage, the block returned the site to HTTPS 200. Line 63 excludes this case explicitly, but only after the copyable commands. A different operator may also have closed the door.",
+          "test": "rotation.py, second door stop followed by incident steps using loopback-only internal TLS.",
+          "decision": "Put both exceptions above the commands. Separate diagnostics from each start, check intentional closure by anyone, and resolve a cut-off version command first."
+        },
+        {
+          "id": "F-T-051-1478",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 215,
+          "title": "A cut-off deployment can already serve requests",
+          "evidence": "[ordinary mistake] After interruption following the live tag move, status reported running and ready yes before a ready: message existed. The guide says to count on nobody getting in until ready:. This is unsafe as an access assumption.",
+          "test": "versions.py sends TERM on tag change. status showed healthy no, ready yes before the retry started.",
+          "decision": "Assume service may be interrupted or already reachable. Use door stop if access must be prevented."
+        },
+        {
+          "id": "F-T-051-1479",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 187,
+          "title": "New machine needs door settings before its first door command",
+          "evidence": "[ordinary mistake] Step 2 calls door up before step 3 creates settings files. On a replacement machine the helper already requires an existing door.env and DOOR_DOMAIN. A missing file prevents the promised quick error response.",
+          "test": "Read RUNBOOK.md:11,186-188 and front-door/docker-compose.yml environment.",
+          "decision": "Create the new door.env and define the helpers before starting the door. Link to README The front door and verify HTTPS."
+        },
+        {
+          "id": "F-T-051-1480",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 39,
+          "title": "An unavailable alarm lock can look like a busy job",
+          "evidence": "[ordinary mistake] look.sh also emits lock not ok if the project lock cannot be created or opened. A minute of waiting cannot repair an access problem. The linked README includes that case.",
+          "test": "Read look.sh main and README The alarm job.",
+          "decision": "If it persists, check the lock file and access with the README. Describe restarts and log checks as potentially unreadable too."
+        },
+        {
+          "id": "F-T-051-1481",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/infra/server/RUNBOOK.md",
+          "line": 98,
+          "title": "Report screen does not accept q to leave",
+          "evidence": "[ordinary mistake] The report action prompt accepts b, m if grouped, and the currently available decisions. q repeats that prompt. It only exits the top menu. Availability of s, x, p and e depends on the report and account.",
+          "test": "staff/menu.ts:293-304,342-352,426-436 and staff/decisions.ts:317-324. operations.py returned with b twice before q.",
+          "decision": "Say to use b back to the main menu, then q, and choose among actions shown."
+        }
+      ]
+    }
+  ]
+}

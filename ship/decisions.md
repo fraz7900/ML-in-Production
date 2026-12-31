@@ -8620,3 +8620,12 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - The guide: draft #284, branch agent/T-051-runbook, head 476c91ad7f0d78175ec5bea9e909e43da1164376. Its last commit is only the join with main and changes no file (the branch already held the front door's reviewed head).
 - Round 1, full review, at that head: fresh Opus (claude5, reviewer O, ids F-T-051-1456 to 1469) and fresh Astra (codex-work, reviewer A, ids 1470 to 1483). Brief data/runbook-review-brief.md.
 - Next finding id F-T-051-1484.
+
+### Log entry, 2026-12-30 22:57: the guide's first review: one PASS, one FAIL (T-051 H14, #284)
+- At 476c91ad7f0d78175ec5bea9e909e43da1164376: Opus 517d2cd4 (claude5) PASS, record T-051.143, ten MINOR (F-T-051-1456 to 1465); Astra 6785a611 (codex-work) FAIL, record T-051.144, two MAJOR (1472, 1474) and ten MINOR (1470, 1471, 1473, 1475 to 1481; 1470 is pre-existing). 1397 = 1405 and 1407 closed by both.
+- The orchestrator holds both MAJOR findings for right. 1472: on an empty server that stood still for days, the guide's signs for "erasing works" are there although erasing stands still. 1474: an urgent report about the reader's own account passes the guide's sign for "nothing waits". In both cases the alarm itself is right; only the guide's words are too short.
+- Same point twice: 1462 = 1479, 1463 = 1477, 1464 = 1471.
+- The orchestrator's check at that head: app.test.ts and settings-list.test.ts pass, typecheck and eslint 0, all links lead to headings.
+- The one repair pass: builder 1ee68515, brief data/runbook-fix-brief.md, all findings, words only (the guide and the backend README). Then a fresh delta round 2. A further FAIL goes to the user as a numbered question.
+- Evidence: ship/reports/review-artifacts/T-051/h14-opus1/ and h14-astra1/.
+- Next finding id F-T-051-1484.

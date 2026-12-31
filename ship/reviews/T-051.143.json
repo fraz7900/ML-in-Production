@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "476c91ad7f0d78175ec5bea9e909e43da1164376",
+  "base": "4cc65fc9f021632c27315336da7e0b7be10d5b88",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "517d2cd4-a609-457b-8851-a17d7225eeee"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T03:51:59.888068+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-051-1397",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/app.test.ts",
+      "line": 206,
+      "title": "The PORT row could pass by the default webhook port",
+      "evidence": "[ordinary mistake] Both rows now get two free ports of their own, and the blocker is opened before those two are given back, so the three numbers differ. A held 3001 no longer matters to either row. 15 of 15 passed.",
+      "test": "data/h14-review/checks.sh",
+      "decision": "Closed. The planted fault was not tried by me (reviewer A)."
+    },
+    {
+      "id": "F-T-051-1405",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/src/app.test.ts",
+      "line": 206,
+      "title": "Same as 1397",
+      "evidence": "[ordinary mistake] See 1397.",
+      "test": "data/h14-review/checks.sh",
+      "decision": "Closed with 1397."
+    },
+    {
+      "id": "F-T-051-1407",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "closed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 137,
+      "title": "LIVEKIT_WEBHOOK_PORT taken: only while the webhook is on",
+      "evidence": "[ordinary mistake] The row now says so. app.ts:388 returns before listening when LIVEKIT_WEBHOOK_ENABLED is off, and config.ts:131 requires it in staging. With the port held in my staging set the server said port_in_use.",
+      "test": "data/h14-review/run5.sh",
+      "decision": "Closed."
+    },
+    {
+      "id": "F-T-051-1456",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 229,
+      "title": "Stopping the alarm timer does not keep the alarm quiet",
+      "evidence": "[ordinary mistake] 'Stop the alarm timer too, or it will report a stopped server.' The alarm service writes when a call is MISSING (README, 'The alarm job'). With the set stopped look.sh made 0 calls; with the timer stopped there are 0 calls too. For the service both are the same, so it alarms all the same after the test has ended.",
+      "test": "data/h14-review/run6.sh",
+      "decision": "Write: 'First pause the three checks at the alarm service, then stop the timer: the service writes when calls stay away.'"
+    },
+    {
+      "id": "F-T-051-1457",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 28,
+      "title": "An alarm came and every line is ok, or the machine does not answer: no row",
+      "evidence": "[ordinary mistake] The table begins with a 'not ok'. If the timer or its job has died, the look by hand is all ok (exit 0) and itself makes the three calls, so the service turns quiet and the person believes that it is over, until the grace time has run out again. Line 24 says that a look by hand calls, not what follows from it. For a machine that cannot be reached there is no row either.",
+      "test": "data/h14-review/run1.sh (all ok, exit 0, three calls)",
+      "decision": "Two rows: 'every line ok: the trouble is over, or the timer does not run. Your look has just called, so wait one grace time and see whether the calls go on by themselves'; 'you cannot get onto the machine: start it where you rent it, then the machine started anew; if it is gone, The server is lost for good'."
+    },
+    {
+      "id": "F-T-051-1458",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 28,
+      "title": "Several lines not ok at once: nothing says where to begin",
+      "evidence": "[ordinary mistake] With only the server stopped, look.sh said not ok for ready, urgent, call_urgent, erasing, call_erasing, backend and call_well, in a changing order; in other runs urgent came first. A person who follows the urgent or erasing row gets 'service \"backend\" is not running' with exit 1, which neither section nor the exit numbers (line 47) name.",
+      "test": "data/h14-review/run3.sh",
+      "decision": "One sentence above the table: 'Several at once: take the topmost row of this table first; urgent and erasing cannot look while a part is down.' Add to the exit numbers: 1 also when the server does not run (service \"backend\" is not running)."
+    },
+    {
+      "id": "F-T-051-1459",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 67,
+      "title": "Redis down: much more fails than sending a message",
+      "evidence": "[ordinary mistake] 'Redis: reading works, sending a message fails (503).' With Redis stopped, discovery, another person's profile, the account status and a REPORT also answered 503; the friends list and the friend requests answered 200, as did one's own chat in run3. Every route with a limit fails (limits.ts), sign-up among them.",
+      "test": "data/h14-review/run6.sh with more.mjs; data/h14-review/run3.sh",
+      "decision": "Write: 'Redis: the lists of friends and chats can be read; nearly everything else fails (503): sending, browsing, opening a profile, reporting, signing up.' Sign-up is read in the code, not tried."
+    },
+    {
+      "id": "F-T-051-1460",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 34,
+      "title": "log not ok: the bad words are not named",
+      "evidence": "[ordinary mistake] The row sends to a log of many request lines without saying what to look for. look.sh counts startup_failed, port_in_use, room_cleanup_stuck, call_must_end_failed, talk_insert_met_row and more than three lines internal. The section then explains only the first two. After a short stop of Redis it was internal alone (15 lines), which stands nowhere in the guide or in 'The alarm job'.",
+      "test": "data/h14-review/run3.sh, run6.sh; look.sh:72-76",
+      "decision": "In the row: 'startup_failed, port_in_use, or more than three internal (a part was away: it goes by itself in 10 minutes); any other word: keep the log and ask'."
+    },
+    {
+      "id": "F-T-051-1461",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 79,
+      "title": "Disk full, memory short: the person sees it and then has nothing to do",
+      "evidence": "[ordinary mistake] The bullet ends at 'see what takes it' and the next sentence only forbids things. The section has no step and no 'then'. Also, df -h / shows the disk of /, while look.sh measures the disk of Docker's folder; here both are one disk, on another machine they need not be.",
+      "test": "look.sh:59-64 against RUNBOOK.md:79-85; run6.sh prints both disks",
+      "decision": "Use df -h / /var/lib/docker, and say one safe step for each: what may go (old yaarian-backend images by full name, never yaarian-server ones or a volume), or 'nothing here is safe to remove at night: ask'. For memory: which part, then server restart of that part."
+    },
+    {
+      "id": "F-T-051-1462",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 187,
+      "title": "The server is lost: step 2 needs a file that step 3 makes",
+      "evidence": "[ordinary mistake] Step 2 says 'door up -d' on the new machine; door.env is made only in step 3. Typed in this order: couldn't find env file, exit 1. The person sees the failure, but the step is there so that phones get an answer at once.",
+      "test": "data/h14-review/run6.sh, last part",
+      "decision": "Step 2: 'make door.env (README, The front door), point the name at the new machine, door up -d'. Step 3: 'make server.env and look.env …'."
+    },
+    {
+      "id": "F-T-051-1463",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 56,
+      "title": "The two warnings stand below the commands that they forbid",
+      "evidence": "[ordinary mistake] The Do block of 'A part is down' ends with 'server up -d --wait' and 'door up -d'. That a door closed on purpose must stay closed, and that a version left stopped must not be started, comes only after the block. Who copies the block whole opens the door. door up -d after door stop does open it (tried).",
+      "test": "data/h14-review/run3.sh (door stop, door up -d, phones answered again)",
+      "decision": "Put the Not lines above the block, and take door up -d out of it: 'If door ps -a does not say Up and you did not close it: door up -d'."
+    },
+    {
+      "id": "F-T-051-1464",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 193,
+      "title": "The new CREATE ROLE sentence leaves the password in a history file",
+      "evidence": "[ordinary mistake] The branch adds CREATE ROLE outside_test_role LOGIN PASSWORD '<password>' for 'any SQL client'. Typed at psql of Postgres 16 with a made-up password, ~/.psql_history held the password afterwards. The way before it (createuser --pwprompt) does not do that.",
+      "test": "data/h14-review/history.mjs",
+      "decision": "CREATE ROLE outside_test_role LOGIN; then in psql \\password outside_test_role (hidden prompt). For another client: say that its history keeps the statement."
+    },
+    {
+      "id": "F-T-051-1465",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/infra/server/RUNBOOK.md",
+      "line": 237,
+      "title": "The final step asks only for preserved reports, not for open ones",
+      "evidence": "[missing context] In my set an urgent report (self harm) was still open, nobody had decided whether to preserve it, and the guide's statement answered 0: 'If it is 0' goes on to down -v, which destroys it without a word. MINOR because the step is marked final and what happens with reports at the end is decided outside the guide.",
+      "test": "data/h14-review/run6.sh, first statement (after run2.sh and run4.sh)",
+      "decision": "Also count reports WHERE closed_at IS NULL, and: 'if this is not 0, open and close them first (An urgent report waits), or ask'. If a person wants no such stop, one sentence that open reports go too."
+    }
+  ]
+}
