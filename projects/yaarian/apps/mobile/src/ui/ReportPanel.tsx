@@ -131,6 +131,7 @@ export function SafetyPanel({
   blockReady,
   place,
   onOpenChange,
+  onBlockQuestionChange,
   openOnly = false,
   losesChat = false,
   now = elapsed,
@@ -156,6 +157,8 @@ export function SafetyPanel({
   place?: string;
   /** Told whether the report form is open. */
   onOpenChange?: (open: boolean) => void;
+  /** Told whether "Block …?" is up. */
+  onBlockQuestionChange?: (up: boolean) => void;
   /** Shows the report form open without a "Report" toggle button; "Block" stays offered. */
   openOnly?: boolean;
   losesChat?: boolean;
@@ -168,6 +171,10 @@ export function SafetyPanel({
   const [confirmingBlock, setConfirmingBlock] = useState(false);
   const showingBlockConfirmation = useRef(confirmingBlock);
   showingBlockConfirmation.current = confirmingBlock;
+  // In braces, as below.
+  useEffect(() => {
+    onBlockQuestionChange?.(confirmingBlock);
+  }, [confirmingBlock]);
   const blockSending = useRef(false);
   const blockCame = useRef(Number.NEGATIVE_INFINITY);
   const confirmGuard = useTapGuard(now, blockCame, CALL_TAP_GUARD_MS);

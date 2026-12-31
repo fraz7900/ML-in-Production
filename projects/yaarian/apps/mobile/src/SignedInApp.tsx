@@ -1,4 +1,4 @@
-import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
+import type { AccountId, Friendship, FriendshipId, ProfileCard } from "@yaarian/shared";
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -40,7 +40,8 @@ import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
-import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
+import { cancelSendingAsked, clearAskedRequests, forgetAsked, forgetFriend } from "./viewmodel/askedRequests";
+import { removedText, type RemovalStep } from "./viewmodel/unfriend";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -219,8 +220,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       }),
     [joined],
   );
-  /** The open chat closed because its person is not there any more; said on "Friends" until the person moves on. */
-  const [chatGone, setChatGone] = useState(false);
+  /** Why a chat or a friend went; said on "Friends" until the person moves on. */
+  const [goneText, setGoneText] = useState<string | null>(null);
+  // A removed friendship never comes back under the same id, so no read, however old, can bring it back.
+  const [removed, setRemoved] = useState<ReadonlySet<FriendshipId>>(new Set());
+  /** Friendships that I asked to remove and was not refused: how one of them goes is my doing. */
+  const removalTried = useRef<ReadonlySet<FriendshipId>>(new Set());
+  const shownFriends: typeof friends =
+    friends.data === null ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removed.has(item.id)) } };
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
@@ -285,7 +292,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   );
   // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
   const callLayer =
-    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} unreachable={callsOut} {...callOptions} />;
+    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={shownFriends.data?.items ?? []} notices={notices} unreachable={callsOut} {...callOptions} />;
 
   // The card's "Report or block". `of`: a panel never outlives the session it was opened in.
   const [panelFor, setPanelFor] = useState<(Reported & { of: unknown }) | null>(null);
@@ -362,7 +369,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
   const openChat = (friendship: Friendship, fromAnswer = false) => {
     chatOpenedAt.current = fromAnswer ? friendsAsked.current : 0;
-    setChatGone(false);
+    setGoneText(null);
     setChatWith(friendship);
   };
   const tabRef = useRef(tab);
@@ -399,7 +406,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       if (!friends.loading) pendingLanding.current = null;
       return;
     }
-    const created = friends.data.items.find((item) => item.friend === target.from);
+    const created = shownFriends.data?.items.find((item) => item.friend === target.from);
     if (created !== undefined) {
       pendingLanding.current = null;
       openChat(created);
@@ -411,8 +418,32 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
     setTab("friends");
-    setChatGone(true);
+    setGoneText(chatWith !== null && removalTried.current.has(chatWith.id) ? removedText(chatWith.friendHandle) : CHAT_GONE_TEXT);
     leaveChat();
+  };
+  /** Also heard after the chat was left: only the refs say what is shown now. */
+  const onRemoval = (friendship: Friendship, step: RemovalStep) => {
+    if (step === "sent" || step === "refused") {
+      const tried = new Set(removalTried.current);
+      if (step === "sent") tried.add(friendship.id);
+      else tried.delete(friendship.id);
+      removalTried.current = tried;
+      return;
+    }
+    if (step === "unknown") return reloadFriends();
+    setRemoved((ids) => new Set(ids).add(friendship.id));
+    forgetFriend(scope ?? api, friendship.friend);
+    forgetAsked(scope ?? api, friendship.friend);
+    const open = chatWithRef.current;
+    if (open !== null && open.id !== friendship.id) return reloadFriends();
+    if (open !== null) {
+      setTab("friends");
+      leaveChat();
+    } else {
+      reloadFriends();
+      if (tabRef.current !== "friends") return;
+    }
+    setGoneText(removedText(friendship.friendHandle));
   };
   // Only a list asked for after the chat opened (or the accept), and short enough to be whole, shows that a friendship is over.
   const listed = friends.data?.items;
@@ -505,6 +536,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             resyncs={catchUps}
             unlisted={unlisted}
             onGone={closeGoneChat}
+            onRemoval={onRemoval}
             onBlocked={leaveChat}
             outbox={outbox}
             {...(blockPeer === undefined ? {} : { blockPeer })}
@@ -523,7 +555,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     <Root follows={follows}>
       <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {updateLine}
-        {tab === "friends" ? <FriendsScreen friends={friends} onOpen={openChat} gone={chatGone ? CHAT_GONE_TEXT : null} /> : null}
+        {tab === "friends" ? <FriendsScreen friends={shownFriends} onOpen={openChat} gone={goneText} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
@@ -587,7 +619,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
                   setPendingTab(item.key);
                   return;
                 }
-                setChatGone(false);
+                setGoneText(null);
                 closeEditProfile();
                 setTab(item.key);
               }}

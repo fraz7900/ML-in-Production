@@ -448,6 +448,12 @@ export class ApiClient {
     return await this.request({ method: "GET", path: PATHS.friendships, response: FriendshipList });
   }
 
+  /** Waited for only as long as a Block; `onLate` hears a success that comes after that. */
+  async unfriend(friendshipId: FriendshipId, onLate: () => void): Promise<void> {
+    const sending = this.request<void>({ method: "DELETE", path: PATHS.friendship(friendshipId), response: null });
+    return await answeredInTime(sending, onLate);
+  }
+
   async listMessages(friendshipId: FriendshipId): Promise<MessageList> {
     return await this.request({ method: "GET", path: PATHS.messages(friendshipId), response: MessageList });
   }
