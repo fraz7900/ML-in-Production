@@ -287,12 +287,13 @@ export async function world(seed: number) {
 
   // What the probes truly sent: before or after the chat of the pair was erased, the method and the route.
   const sent = new Set<string>();
+  let unmarked = 0;
   // §2 to §5: after an end nothing new is written between the two, except a block and a report (479).
   async function probe(me: Person, other: Person, f: string, receipt = `cr1_${"A".repeat(342)}`) {
     await quiet();
     note(`${name(me)} tries everything towards ${name(other)}`);
     const before = await db.snap();
-    const calls = [...m.calls].filter(([, c]) => c.pair === f).map(([id]) => id);
+    const calls =[...m.calls].filter(([, c]) => c.pair === f).map(([id]) => id);
     const asked = [...before.get("friend_requests")!.values()].filter((r) =>
       [r.sender, r.recipient].sort().join() === [me.accountId, other.accountId].sort().join()).map((r) => r.id as string);
     const chat = `/v1/friendships/${f}/messages`;
@@ -389,9 +390,18 @@ export async function world(seed: number) {
       });
     }
     tried("DELETE", `/v1/friendships/${f}`);
-    await only("friendships", async () => expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204));
     tried("POST", "/v1/blocks");
-    await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
+    const acts = [
+      () => only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId })),
+      () => only("friendships", async () => expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204)),
+    ];
+    // Only the first of the two meets a row that is not marked yet, so they take turns there.
+    if (before.get("friendships")!.get(f)?.removed_at === null) {
+      const removalFirst = unmarked++ % 2;
+      if (removalFirst) acts.reverse();
+      sent.add(`unmarked: ${removalFirst ? "removal" : "block"} first`);
+    } else acts.reverse();
+    for (const act of acts) await act();
   }
   // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
   const close = async (first?: unknown) => {
