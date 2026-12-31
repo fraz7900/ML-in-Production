@@ -214,7 +214,7 @@ async function story(how: "blocks" | "deletes") {
         { requestId: `treq_${"a".repeat(22)}`, action: "cancel" });
       // A block hides what lies behind it: G early, so that its effect is seen on every later day, the rest at the end.
       if (day === DAYS.at(-1)) await ask("DELETE /v1/friendships/:id", `/v1/friendships/${d}`);
-      for(const who of day === DAYS.at(-1) ? [D, E, F, G, H] : [G]) {
+      for (const who of day === DAYS.at(-1) ? [D, E, F, G, H] : [G]) {
         await ask("POST /v1/blocks", "/v1/blocks", { accountId: who.accountId });
       }
     }
