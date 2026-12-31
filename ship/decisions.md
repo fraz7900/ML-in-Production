@@ -8614,3 +8614,9 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - #280 marked ready for the merge rule (D-261).
 - The guide (H14) is written up to date: head 761958dbd11d36fd2a4144fb24a36117955e81dc. It gets its pull request and its two reviews when #280 is in main.
 - Evidence: ship/reports/review-artifacts/T-051/h3b-astra4/ and h3b-opus4/. Clean-up list for the user: test database yaarian_guide_test.
+
+### Log entry, 2026-12-30 22:42: the front door is merged; the guide's reviews have started (T-051 H3b, H14)
+- #280 merged by the standing merge rule at c4051ccd30d3daf3db9afa534b2b843998bea5ca; main is 4cc65fc9f021632c27315336da7e0b7be10d5b88, with the same tree as the reviewed head.
+- The guide: draft #284, branch agent/T-051-runbook, head 476c91ad7f0d78175ec5bea9e909e43da1164376. Its last commit is only the join with main and changes no file (the branch already held the front door's reviewed head).
+- Round 1, full review, at that head: fresh Opus (claude5, reviewer O, ids F-T-051-1456 to 1469) and fresh Astra (codex-work, reviewer A, ids 1470 to 1483). Brief data/runbook-review-brief.md.
+- Next finding id F-T-051-1484.
