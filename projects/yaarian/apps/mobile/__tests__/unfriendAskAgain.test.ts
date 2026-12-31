@@ -2,8 +2,12 @@
 import { mount } from "../test-support/realApp/mount"; // first: it settles which React the rest gets
 import * as React from "react";
 
+import type { Friendship } from "@yaarian/shared";
+
 import type { ApiClient } from "../src/api/client";
 import { MAX_LIST_ITEMS } from "../src/api/endpoints";
+import { useLoader } from "../src/hooks/useLoader";
+import { BLOCK_CHAT_TEXT } from "../src/viewmodel/block";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { FRIEND, FRIENDSHIP, ME, makeRequest } from "../test-support/fixtures";
@@ -15,6 +19,8 @@ const THEY_ASKED = "They've already asked you. Answer under Requests.";
 const I_ASKED = "You've sent a request. You'll be friends when they accept.";
 const FOX = { id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" };
 
+const EVENT = { nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined };
+
 // One fake clock for the whole file: React's scheduler keeps the first one that it saw.
 beforeAll(() => void jest.useFakeTimers());
 
@@ -23,13 +29,30 @@ async function profile(requests: unknown[], friends: () => Promise<{ items: unkn
   const api = {
     getProfile: () => Promise.resolve(CARD),
     listFriendRequests: () => Promise.resolve({ items: requests }),
-    listFriends,
   } as unknown as ApiClient;
   let resync: () => void = () => undefined;
+  /** The session's friends as SignedInApp keeps and numbers them. */
   function Host() {
     const [resyncs, setResyncs] = React.useState(0);
-    resync = () => setResyncs((n) => n + 1);
-    return React.createElement(ProfileScreen, { api, profile: CARD as never, own: CARD as never, onBack: jest.fn(), resyncs });
+    const asked = React.useRef(0);
+    const answered = React.useRef(0);
+    const list = useLoader(() => {
+      const at = ++asked.current;
+      return listFriends().then((reply) => {
+        if (at > answered.current) answered.current = at;
+        return reply;
+      });
+    });
+    resync = () => {
+      setResyncs((n) => n + 1);
+      list.reload({ silent: true });
+    };
+    const items = list.data?.items as Friendship[] | undefined;
+    const session = {
+      items, full: (items?.length ?? 0) >= MAX_LIST_ITEMS, asked: () => asked.current, answered: answered.current,
+      reload: () => list.reload({ silent: true }),
+    };
+    return React.createElement(ProfileScreen, { api, profile: CARD as never, own: CARD as never, onBack: jest.fn(), resyncs, friends: session });
   }
   const shown = mount(React.createElement(Host));
   await shown.pass(50);
@@ -111,9 +134,76 @@ describe("an accepted request of a removed friendship", () => {
     a.shown.unmount();
   });
 
-  it("reads the friends list only when there is an accepted request", async () => {
-    const a = await profile([], none);
-    expect(a.listFriends).not.toHaveBeenCalled();
+  it("reads the friends list again only when there is an accepted request", async () => {
+    for (const [requests, reads] of [[[], 1], [[OLD], 2]] as const) {
+      const a = await profile([...requests], none);
+      expect(a.listFriends).toHaveBeenCalledTimes(reads);
+      a.shown.unmount();
+    }
+  });
+
+  // Round 1 of the review.
+  const hanging = () => new Promise<{ items: unknown[] }>(() => undefined);
+
+  it("345: offers nothing and warns about the chat while the list is not known", async () => {
+    const a = await profile([OLD], hanging);
+    expect(a.offered()).toBe(false);
+    expect(a.text()).toContain(CONNECTED);
+    a.shown.drawn().find((one) => one.words === "Block" && typeof one.props["onClick"] === "function")!.props["onClick"]!(EVENT as never);
+    await a.shown.pass(50);
+    expect(a.text()).toContain(BLOCK_CHAT_TEXT);
+    a.shown.unmount();
+  });
+
+  it("345: says their waiting request at once", async () => {
+    const a = await profile([OLD, makeRequest({ id: "freq_FFFFFFFFFFFFFFFFFFFFFF" })], hanging);
+    expect(a.text()).toContain(THEY_ASKED);
+    a.shown.unmount();
+  });
+
+  it("offers as before while the list is loading and nothing says they are a friend", async () => {
+    const a = await profile([], hanging);
+    expect(a.offered()).toBe(true);
+    a.shown.unmount();
+  });
+
+  it("does not believe a read that began before the accepted request was seen", async () => {
+    let release!: () => void;
+    let reads = 0;
+    const a = await profile([OLD], () => {
+      reads += 1;
+      return reads > 1 ? hanging() : new Promise((resolve) => (release = () => resolve({ items: [] })));
+    });
+    release();
+    await a.shown.pass(50);
+    expect(a.offered()).toBe(false);
+    a.shown.unmount();
+  });
+
+  it.each([
+    ["cannot be read", () => Promise.reject(new Error("no"))],
+    ["is full", () => Promise.resolve({ items: Array.from({ length: MAX_LIST_ITEMS }, () => ({ ...FOX, friend: ME })) })],
+  ])("asks for the list once more, not again and again, when it %s", async (_, friends) => {
+    const a = await profile([OLD], friends);
+    await a.shown.pass(60_000);
+    expect(a.listFriends).toHaveBeenCalledTimes(2);
+    a.shown.unmount();
+  });
+
+  it("367: does not offer to a friend whose accepted request is no longer listed", async () => {
+    const a = await profile([], () => Promise.resolve({ items: [FOX] }));
+    expect(a.offered()).toBe(false);
+    expect(a.text()).toContain(CONNECTED);
+    a.shown.unmount();
+  });
+
+  it.each([
+    [makeRequest({ from: ME, to: FRIEND, status: "accepted" }), makeRequest({ id: "freq_FFFFFFFFFFFFFFFFFFFFFF", from: ME, to: FRIEND }), I_ASKED],
+    [OLD, makeRequest({ id: "freq_FFFFFFFFFFFFFFFFFFFFFF" }), THEY_ASKED],
+  ])("347: an older accepted request listed first hides no newer one", async (old, pending, said) => {
+    const a = await profile([old, pending], none);
+    expect(a.text()).toContain(said);
+    expect(a.offered()).toBe(false);
     a.shown.unmount();
   });
 });
