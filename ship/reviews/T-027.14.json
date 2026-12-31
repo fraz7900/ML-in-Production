@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "b29fe31a9576e09ebf7dc0aa93d341be8c849b50",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "c7b5e39a-4cf3-4b4d-96b0-1a4899cb34e3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:52:13.481303+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-341",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A failed removal is not said in a chat whose messages could not be loaded",
+      "evidence": "[ordinary mistake] Both cases of the round 1 probe (503 and 409) are green at both heads.",
+      "test": "zzProbeO.test.ts; unfriend.test.ts 341, 342, 362",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-342",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A failed removal is not spoken, and its line stands far from the link",
+      "evidence": "[ordinary mistake] Round 1 probe green for ios and android; SaidError stands directly above the link.",
+      "test": "zzProbeO.test.ts; unfriend.test.ts 341, 342, 362",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-343",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 454,
+      "title": "A removal that fails after leaving the chat is said nowhere",
+      "evidence": "[ordinary mistake] Round 1 probe green. With another chat open the failure waits for its own chat (P4). What is left is F-T-027-382.",
+      "test": "zzProbeO.test.ts; zzProbe2O.test.ts P4; unfriend.test.ts 343 (two)",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-344",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 245,
+      "title": "No test holds that the list is read again after a success, nor the readers of the filtered list",
+      "evidence": "[ordinary mistake] The read after a success in the open chat and the landing are held: using the whole list for the landing turns 344 red. Dropping the read after a success that comes with another screen shown stays green; the filter hides the friend anyway. The call layer is accepted by the brief.",
+      "test": "mutants.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-361",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 86,
+      "title": "Reopening the chat resets the in-flight removal guard",
+      "evidence": "[ordinary mistake] Round 1 reproduction green. It also holds when SignedInApp is mounted again, with and without a scope (P6).",
+      "test": "chatReview.test.ts 361; zzProbe2O.test.ts P6",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-362",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 214,
+      "title": "A chat history error hides the removal outcome (= 341)",
+      "evidence": "[ordinary mistake] Round 1 reproduction green at both heads.",
+      "test": "chatReview.test.ts 362",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-363",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 243,
+      "title": "Friends denies a new friendship while displaying it",
+      "evidence": "[ordinary mistake] Round 1 reproduction green; the other order (words first, then the new friendship) is green in P5.",
+      "test": "chatReview.test.ts 363; zzProbe2O.test.ts P5",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-364",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 94,
+      "title": "A late 204 repeats an already dismissed success",
+      "evidence": "[ordinary mistake] Round 1 reproduction green, and crossing tries end once (P8). The words come once; the forgetting of the sent request does not, see F-T-027-383.",
+      "test": "chatReview.test.ts 364; zzProbe2O.test.ts P8",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-368",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 70,
+      "title": "A message can erase a definitive history 404 during removal",
+      "evidence": "[ordinary mistake] Round 1 reproduction green. After the end is known nothing more is sent, and a 403 or a 503 then closes the chat with the right words (P7).",
+      "test": "chatReview.test.ts 368; zzProbe2O.test.ts P7",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-369",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 129,
+      "title": "A queued confirmation can send after a call takes over",
+      "evidence": "[ordinary mistake] Round 1 reproduction green; without the question to covered() the builder's test is red, so its client now really can send.",
+      "test": "chatReview.test.ts 369; mutants.mjs",
+      "decision": ""
+    },
+    {
+      "id": "F-T-027-382",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 455,
+      "title": "\"We don't know if ... was removed. Please try again.\" stays on Friends after the list has shown that the friend is gone",
+      "evidence": "[ordinary mistake] Confirm the removal, go Back to Friends, the DELETE ends in 503 (or the time limit) although the server did it. The app reads the list at once, the friend goes from it, and the sentence still asks to try again with somebody who is not there. In the open chat the same case says \"... is not your friend any more.\". It goes when the person taps a tab or opens a chat, or with a late 204.",
+      "test": "zzProbe2O.test.ts P3",
+      "decision": "When a whole, newer list no longer holds the friendship that the failure is about, say removedText instead and mark it as said. Tried in the copy: green with the slice tests (repair.mjs)."
+    },
+    {
+      "id": "F-T-027-383",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 97,
+      "title": "A 204 that comes after the time limit forgets a request that was sent since",
+      "evidence": "[ordinary mistake] The removal has no answer for 30 s, the list shows that it happened, I ask the same person again, then the old 204 arrives: forgetAsked runs, and at the second head an open profile is reset and offers \"Send friend request\" beside my waiting request. The next good read of the requests puts it right; if that read fails the offer stays until the one after. A tap there should get a 409. In round 1 the memory was forgotten too, but the open profile kept its line, so the visible part comes with the fixes. Very rare.",
+      "test": "zzProbe2O.test.ts P2; zzProbeO.test.ts 'a late 204 does not forget a request'",
+      "decision": "Forget the friend and the asked request only when the end of this friendship was not already said (entry.said false); the open profile then keeps a request that is newer than the friendship. Not tried."
+    }
+  ]
+}
