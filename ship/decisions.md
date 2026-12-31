@@ -8449,3 +8449,8 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - The README of infra/server will need joining by hand between the front door and the version command (rehearsed: one conflict, that file only). Whichever is merged second takes main into its branch.
 - Version command: the orchestrator's own check at edfa284ee is green (table 97 of 97, typecheck, migration test; eslint on scripts, backend and shared; a full lint in that folder is red only for old scratch files of a former reviewer).
 - Guard: one command of the orchestrator that would have made a new file of its own in data/ was refused (dcg code 984249, rule core.filesystem:redirect-truncate-root-home; code not used); the file was made with the file tool under D-583.
+
+### Log entry, 2026-12-30 19:27: running guide, second step read (T-051 H14, D-639)
+- Head c6ad73dabca86e9c0ac0fcd58f53fc5390f93718: erasing by the server itself from the first day (`off`, check, dry run, then a person sets `all`); no hand erasing and no SQL for it. The orchestrator read all of it. Third step started (data/runbook-brief3.md): the section about versions, and two small repairs.
+- F-T-051-1355 (MINOR, pre-existing, backlog; found by the builder by trying it): the alarm does not see `erase_waits_for_clock`. `erase check` says `result=ok` with `waiting_for_clock=true`, so nobody is told that erasing stands still until something becomes late; then the third call stays away. The guide says so. Repair later: the look counts `waiting_for_clock=true` as not ok.
+- The guide's branch stands on the front door's branch, so its pull request comes after #280.
