@@ -1,4 +1,8 @@
+import type { AccountId, Friendship, FriendshipId } from "@yaarian/shared";
+
+import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
+import { forgetAsked, forgetFriend } from "./askedRequests";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "./block";
 import { errorText } from "./errorText";
 
@@ -20,5 +24,82 @@ export const removeRefused = (error: unknown): boolean => error instanceof ApiEr
 export const removeFailureText = (name: string, error: unknown): string =>
   error instanceof ApiError && removeRefused(error) ? errorText(error.code) : `We don't know if ${name} was removed. Please try again.`;
 
-/** `sent`: the request is out. The other three are what became of it. */
-export type RemovalStep = "sent" | "removed" | "refused" | "unknown";
+/** What became of my removal of one friendship. It belongs to the sign-in, not to the screen that asked. */
+export interface Removal {
+  friend: AccountId;
+  running: boolean;
+  done: boolean;
+  /** Asked and not refused: how this friendship goes is my doing. */
+  tried: boolean;
+  /** "… is not your friend any more." was said. */
+  said: boolean;
+  failure: string | null;
+}
+export type RemovalOutcome = "done" | "refused" | "unknown";
+
+interface Store {
+  entries: ReadonlyMap<FriendshipId, Removal>;
+  readonly watching: Set<() => void>;
+  readonly settled: Set<(friendship: Friendship, outcome: RemovalOutcome) => void>;
+}
+const stores = new WeakMap<object, Store>();
+const storeOf = (key: object): Store => {
+  const known = stores.get(key);
+  if (known !== undefined) return known;
+  const made: Store = { entries: new Map(), watching: new Set(), settled: new Set() };
+  stores.set(key, made);
+  return made;
+};
+const publish = (store: Store, entries: Store["entries"]): void => {
+  store.entries = entries;
+  for (const heard of [...store.watching]) heard();
+};
+const change = (key: object, id: FriendshipId, patch: Partial<Removal>): void => {
+  const store = storeOf(key);
+  const now = store.entries.get(id);
+  if (now !== undefined) publish(store, new Map(store.entries).set(id, { ...now, ...patch }));
+};
+
+export const removalsOf = (key: object): Store["entries"] => storeOf(key).entries;
+export const subscribeRemovals = (key: object, heard: () => void): (() => void) => {
+  const { watching } = storeOf(key);
+  watching.add(heard);
+  return () => void watching.delete(heard);
+};
+export const onRemovalSettled = (key: object, heard: (friendship: Friendship, outcome: RemovalOutcome) => void): (() => void) => {
+  const { settled } = storeOf(key);
+  settled.add(heard);
+  return () => void settled.delete(heard);
+};
+export const markRemovalSaid = (key: object, id: FriendshipId): void => change(key, id, { said: true });
+export const dismissRemovalFailure = (key: object, id: FriendshipId): void => {
+  if (removalsOf(key).get(id)?.failure) change(key, id, { failure: null });
+};
+/** With the sign-in. A later answer finds no entry, so it changes and says nothing. */
+export const clearRemovals = (key: object): void => publish(storeOf(key), new Map());
+
+/** One request at a time for a friendship, and one success, whatever is on screen. */
+export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, friendship: Friendship): void {
+  const { id, friend, friendHandle } = friendship;
+  const before = removalsOf(key).get(id);
+  if (before?.running || before?.done) return;
+  const store = storeOf(key);
+  publish(store, new Map(store.entries).set(id, { friend, running: true, done: false, tried: true, said: before?.said ?? false, failure: null }));
+  const open = () => removalsOf(key).get(id)?.done === false;
+  const tell = (outcome: RemovalOutcome) => {
+    for (const heard of [...store.settled]) heard(friendship, outcome);
+  };
+  const succeeded = () => {
+    if (!open()) return;
+    change(key, id, { running: false, done: true, failure: null });
+    forgetFriend(key, friend);
+    forgetAsked(key, friend);
+    tell("done");
+  };
+  void api.unfriend(id, succeeded).then(succeeded, (error: unknown) => {
+    if (!open()) return;
+    const refused = removeRefused(error);
+    change(key, id, { running: false, tried: !refused, failure: removeFailureText(friendHandle, error) });
+    tell(refused ? "refused" : "unknown");
+  });
+}
