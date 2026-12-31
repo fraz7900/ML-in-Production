@@ -178,7 +178,9 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       .listFriendRequests()
       .then((reply) => {
         if (!stillWanted() || !Array.isArray(reply?.items)) return;
-        const items = reply.items;
+        // A request no newer than a friendship I removed was that friendship's: it says nothing any more.
+        const removed = [...removalsOf(askedKey).values()].filter((removal) => removal.done && removal.friend === profile.accountId);
+        const items = reply.items.filter((r) => r.status !== "accepted" || !removed.some((removal) => Date.parse(r.createdAt) <= Date.parse(removal.since)));
         const acceptedNow = items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
         if (!acceptedNow) acceptedSeen.current = null;
         else if (acceptedSeen.current === null) {

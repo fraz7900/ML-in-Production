@@ -530,7 +530,8 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     const card = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
     a.good("GET /v1/discovery", { items: [card], nextCursor: null });
     a.good(`GET /v1/profiles/${FRIEND}`, card);
-    a.good("GET /v1/friend-requests", { items: [makeRequest({ status: "accepted" })] });
+    // Asked before the friendship began, as on the server.
+    a.good("GET /v1/friend-requests", { items: [makeRequest({ status: "accepted", createdAt: "2026-11-30T10:00:00.000Z" })] });
     const offered = () => a.shown.drawn().some(({ props }) => props["label"] === DISCOVERY_LABELS.sendRequest);
     await a.open();
     const answer = a.held(REMOVE, ok);
