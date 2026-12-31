@@ -212,8 +212,8 @@ bash infra/server/yaarian.sh ~/yaarian/server.env back <tag>
 
 **Then** `ready: <tag> (commit …)`. On a test computer with an empty database, nobody was answered for about 2 seconds.
 
-- **The new one is not ready:** it goes back by itself and says `not deployed. Back in service: <tag> (commit …)`. There it took 4 seconds. On a very busy computer a good version failed too: try once more.
-- **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. Until `ready:` count on nobody getting in. A version that hangs took 3 minutes to give up.
+- **The new one is not ready:** it goes back by itself and says `not deployed. Back in service: <tag> (commit …)`. There it took 4 seconds.
+- **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. A start also fails when another program holds one of the server's ports: while the server is stopped, `ss -ltnp` shows nothing on 3000 and 3001. Free them, then run the same command again. (Once a good version did not start on a test computer; we do not know why.) Until `ready:` count on nobody getting in. A version that hangs took 3 minutes to give up.
 - **"Nothing was changed":** refused. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
 
 **Do not** start a version older than the one that ran `ERASING=all` on this database, **also if `status` offers `deploy` or `back`**: the command knows nothing about erasing. Do not remove `yaarian-server:started-…` tags. Do not run `server up -d` while a command is under way.
