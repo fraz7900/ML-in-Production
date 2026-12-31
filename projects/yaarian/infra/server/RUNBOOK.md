@@ -34,7 +34,7 @@ Run the look above. Then:
 | `log not ok` | bad words in the server's last 10 minutes: `server logs --since 10m backend` | [A part is down](#a-part-is-down-or-does-not-start) |
 | `disk not ok`, `memory not ok` | disk 80 % full or more; little free memory | [A part is down](#a-part-is-down-or-does-not-start) |
 | `urgent not ok` | an urgent report waits, or it could not look | [An urgent report](#an-urgent-report-waits) |
-| `erasing not ok` | something is overdue, or it could not look | [Erasing](#erasing) |
+| `erasing not ok` | something is overdue, erasing stands still, or it could not look | [Erasing](#erasing) |
 | `settings not ok` | `look.env` is wrong or others can read it | [the alarm job](README.md#the-alarm-job) |
 | `lock not ok` | another look is running: wait a minute | [the alarm job](README.md#the-alarm-job) |
 | `call_…` `not ok`, all its own lines `ok` | only the call failed: the address, the network or the alarm service | [the alarm job](README.md#the-alarm-job) |
@@ -73,6 +73,7 @@ server exec postgres psql -U postgres -c '\password yaarian_server'
 server up -d --wait
 ```
 
+- **Server says `port_in_use`**: another program holds port 3000 or 3001; `ss -ltnp` shows which is taken. Stop that program; a server that Docker keeps restarting then starts by itself (not tried).
 - Other start failures: [when something is wrong](README.md#when-something-is-wrong), [settings](../../services/backend/README.md#settings).
 - **The machine started anew** (not tried): Docker starts the parts again, if Docker itself starts with the machine. Do the look.
 - **Disk full** (not tried) or **memory short** (not tried): see what takes it.
@@ -113,7 +114,7 @@ server exec backend node dist/safety/erase/main.js dry-run
 
 **Then** `check` ends with `result=ok`, and on an empty server every count of the dry run is 0 (`due_chats=0 due_messages=0`, `rows=0`, `accounts=0`). Any other number: **stop**, do not switch on, ask. All 0: a person decides to write `ERASING=all` in `server.env`. Then `server up -d --wait`, and `check` again: `erasing=all`, `result=ok`.
 
-**When `erasing not ok`. Do** the `check` above and `server logs --since 10m backend`. `result=late` means that something is past its time and still there; `late=` above 0 names the kind (first line: chats). `old_hashes=` above 0 counts too. **Then** look again after 10 minutes: a small backlog goes by itself. Words in the log:
+**When `erasing not ok`. Do** the `check` above and `server logs --since 10m backend`. If the first line of `check` says `waiting_for_clock=true`, erasing stands still, **also with `result=ok`**: go to the row `erase_waits_for_clock` below. If `check` says `erase_failed`, the database is down. `result=late` means that something is past its time and still there; `late=` above 0 names the kind (first line: chats). `old_hashes=` above 0 counts too. **Then** look again after 10 minutes: a small backlog goes by itself. Words in the log:
 
 | Word | Do |
 | --- | --- |
@@ -121,8 +122,6 @@ server exec backend node dist/safety/erase/main.js dry-run
 | `erase_failed` (a step did not work; it is tried again) | check the database and the disk: [a part is down](#a-part-is-down-or-does-not-start); if it keeps coming, keep the log and ask |
 | `erase_waits_for_room` (a call is held; calls are off, not tried) | [operator recovery](../../services/backend/README.md#operator-recovery) |
 | `erase_waits_for_clock` (erasing stopped: the clock jumped, or the server was down over a day) | compare `date -u` with another clock, then preview with `server exec backend node dist/safety/erase/main.js go-on`; `would_move_hours=0.0` means the clock went back: correct it (not tried) |
-
-The alarm does **not** see `erase_waits_for_clock`: `check` says `result=ok` (with `waiting_for_clock=true`) until something becomes late. After a long stop, look for it. If `check` itself says `erase_failed`, the database is down.
 
 **Something is being erased that should not be. Do:** write `ERASING=off` in `server.env`, then `server up -d --wait`. **Then** `check` says `erasing=off` and nothing more is erased, apart from the [small clean-ups](../../services/backend/README.md#erasing-loop-and-operator-commands-t-052-f6). It brings nothing back. The alarm will come when something is overdue.
 
@@ -213,10 +212,10 @@ bash infra/server/yaarian.sh ~/yaarian/server.env back <tag>
 **Then** `ready: <tag> (commit …)`. On a test computer with an empty database, nobody was answered for about 2 seconds.
 
 - **The new one is not ready:** it goes back by itself and says `not deployed. Back in service: <tag> (commit …)`. There it took 4 seconds.
-- **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. A start also fails when another program holds one of the server's ports: while the server is stopped, `ss -ltnp` shows nothing on 3000 and 3001. Free them, then run the same command again. (Once a good version did not start on a test computer; we do not know why.) Until `ready:` count on nobody getting in. A version that hangs took 3 minutes to give up.
-- **"Nothing was changed":** refused. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
+- **"left stopped" or "cut off":** `status`, then the same command again, or another version that it offers. A start also fails when another program holds one of the server's ports: the server's log then says `port_in_use`, and while the server is stopped `ss -ltnp` should show nothing on 3000 and 3001. Free them, then run the same command again. (Once a good version did not start on a test computer; we do not know why.) Until `ready:` count on nobody getting in. A version that hangs took 3 minutes to give up.
+- **"Nothing was changed":** refused. On `image_not_read`, run the same command again first; if it stays, see "An image that must not count" below. `migration_no_back` is right: the database does not go back. If you still want that version: [the way by hand](README.md#a-new-version-back-status), not at night and not alone.
 
-**Do not** start a version older than the one that ran `ERASING=all` on this database, **also if `status` offers `deploy` or `back`**: the command knows nothing about erasing. Do not remove `yaarian-server:started-…` tags. Do not run `server up -d` while a command is under way.
+**Do not** start a version older than the one that ran `ERASING=all` on this database, **also if `status` offers `deploy` or `back`**: the command knows nothing about erasing. Do not remove `yaarian-server:started-…` tags; the one exception is a wrong or damaged image: README, ["An image that must not count"](README.md#a-new-version-back-status). Do not run `server up -d` while a command is under way.
 
 ## The test ends
 
