@@ -2,7 +2,7 @@ import type { AccountId, Friendship, FriendshipId } from "@yaarian/shared";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
-import { forgetAsked, forgetFriend } from "./askedRequests";
+import { canForgetAsked, canForgetFriend, forgetAsked, forgetFriend, nextAskedReadSeq } from "./askedRequests";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "./block";
 import { errorText } from "./errorText";
 
@@ -34,6 +34,8 @@ export interface Removal {
   /** "… is not your friend any more." was said. */
   said: boolean;
   failure: string | null;
+  /** The chat learned that it is over while this ran: the number of the newest read of the friends then. */
+  overAt?: number | undefined;
 }
 export type RemovalOutcome = "done" | "refused" | "unknown";
 
@@ -75,6 +77,11 @@ export const markRemovalSaid = (key: object, id: FriendshipId): void => change(k
 export const dismissRemovalFailure = (key: object, id: FriendshipId): void => {
   if (removalsOf(key).get(id)?.failure) change(key, id, { failure: null });
 };
+export const markRemovalOver = (key: object, id: FriendshipId, readsAsked: number): void => {
+  if (removalsOf(key).get(id)?.running) change(key, id, { overAt: readsAsked });
+};
+/** A newer list holds the friendship: it was not over for good. */
+export const unmarkRemovalOver = (key: object, id: FriendshipId): void => change(key, id, { overAt: undefined });
 /** With the sign-in. A later answer finds no entry, so it changes and says nothing. */
 export const clearRemovals = (key: object): void => publish(storeOf(key), new Map());
 
@@ -86,14 +93,15 @@ export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, frie
   const store = storeOf(key);
   publish(store, new Map(store.entries).set(id, { friend, running: true, done: false, tried: true, said: before?.said ?? false, failure: null }));
   const open = () => removalsOf(key).get(id)?.done === false;
+  const startedAt = nextAskedReadSeq(key); // what is remembered after this is newer than the friendship
   const tell = (outcome: RemovalOutcome) => {
     for (const heard of [...store.settled]) heard(friendship, outcome);
   };
   const succeeded = () => {
     if (!open()) return;
     change(key, id, { running: false, done: true, failure: null });
-    forgetFriend(key, friend);
-    forgetAsked(key, friend);
+    if (canForgetFriend(key, friend, startedAt)) forgetFriend(key, friend);
+    if (canForgetAsked(key, friend, startedAt)) forgetAsked(key, friend);
     tell("done");
   };
   void api.unfriend(id, succeeded).then(succeeded, (error: unknown) => {

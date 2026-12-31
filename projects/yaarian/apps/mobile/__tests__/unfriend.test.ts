@@ -234,8 +234,8 @@ describe("the question", () => {
 describe("after the removal", () => {
   it("closes the chat, drops the friend and the half-written words at once, and says it once", async () => {
     const a = await app();
-    rememberFriend(a.own, FRIEND as never, 1);
-    rememberAsked(a.own, FRIEND as never, 1);
+    rememberFriend(a.own, FRIEND as never, 0);
+    rememberAsked(a.own, FRIEND as never, 0);
     await a.open();
     await a.type("half a sentence");
     a.held(LIST, () => jsonResponse({ items: [OWL] })); // the read that follows is not waited for
