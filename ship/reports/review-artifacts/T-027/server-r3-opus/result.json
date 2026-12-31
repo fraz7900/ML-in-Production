@@ -1,0 +1,46 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-server",
+      "head": "6f2a25addb193d8b2281c2871f5269fbb3b1574d",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "F-T-027-411 is settled. A block, and a removal, that writes too much on the unmarked friendship of a closed account turns s7-model.test.ts red. Both orders are certain: the four unmarked probes (B to A, F to E, G to H, L to K) all stand in the fixed steps, before the random part, and take the orders block, removal, block, removal. No new finding. One consequence of taking turns, noted and not a finding: the pairs E-F (a room still to be closed) and K-L now meet the removal first, so a block that writes too much only for a pair with a held room is not seen, as it was when the block came first; the block has no branch for that, and the pass was told to take turns.",
+      "findings": [
+        {
+          "id": "F-T-027-411",
+          "severity": "MAJOR",
+          "class": "pre-existing",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+          "line": 399,
+          "title": "The erasing model never put a block to an unmarked friendship of a closed account",
+          "evidence": "[ordinary mistake] Planted on the repaired files: a block that moves `since` (block-since) and one that changes a message (block-words) are red at the first closed pair, 'wrote outside blocks'; a removal that does the same (remove-since, remove-words) is red at the second, 'wrote outside friendships'. With only one order, or with no unmarked friendship recognised, the test is red at line 233, 'never sent'. As built it is green in every run.",
+          "test": "data/unfriend-review3/vitest.config.mjs, EACH=block-since,block-words,remove-since,remove-words,only-block,only-removal,never-unmarked,print on src/safety/erase/s7-model.test.ts",
+          "decision": "D-646"
+        }
+      ]
+    },
+    {
+      "slice": "unfriend-tests",
+      "head": "61c1beb2d03d0d0c80bebf97013b84202ae6bc45",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "F-T-027-412 is settled. Each of the 14 answers about the old friendship and the 6 about the old call, made wrong in the same way after a removal and after a block, turns the privacy test red. The six exact answers follow from the contract and the code. All 22 questions of the old list are still asked, in the same order. No new finding.",
+      "findings": [
+        {
+          "id": "F-T-027-412",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+          "line": 119,
+          "title": "A count of 404 answers let up to three answers pass that were wrong alike on both sides",
+          "evidence": "[ordinary mistake] 20 of 20 questions red with a wrong answer on both sides (27 planted runs, 27 red; four of them changed only the error word, two only the status, two only added a key to a 200). The test before the pass stays green with two of the same faults (v1 GET of the consent answering 200; a repeated end with one key more). The 404s: friends.ts, 'Unfriend' (chat, consent and call creation answer 404 not_found). The call: calls.ts (accept and decline are the callee's, cancel the caller's), README line 82 (a finished call: 409 conflict), terminal.ts lines 34 to 37, refuseEndedCall in rooms/eligibility.ts (403 not_accepted).",
+          "test": "data/unfriend-review3/vitest.config.mjs with wrong-answer.mjs, EACH=q0-ok to q19-ok, q2-ok+old, q18-field+old on src/safety/unfriend-privacy.test.ts",
+          "decision": "D-646"
+        }
+      ]
+    }
+  ]
+}

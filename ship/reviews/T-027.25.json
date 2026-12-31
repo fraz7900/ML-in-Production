@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "61c1beb2d03d0d0c80bebf97013b84202ae6bc45",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "da67b3a1-bcff-4920-9c7f-a231e09e6a45"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend-races.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T08:28:34.851382+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-412",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/unfriend-privacy.test.ts",
+      "line": 119,
+      "title": "Counting 404s masked equally wrong replies after removal and block",
+      "evidence": "[ordinary mistake] The test compares both worlds, requires every old friendship reply to be 404 not_found, and checks the ended call for the callee. The shared Friendship and Call contracts, calls/routes.ts and rooms/eligibility.ts support 200 ended, 409 conflict twice, 404 not_found for caller-only cancel, 200 ended for repeat end and 403 not_accepted for token. Shared-schema 200 replies for v1 consent GET and v2 confirm both failed at the exact 404 check.",
+      "test": "data/unfriend-review3/prepare.py and mutation-evidence.txt (privacy cases); checks.py and control-evidence.txt",
+      "decision": "Close F-T-027-412."
+    }
+  ]
+}

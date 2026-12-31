@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "6f2a25addb193d8b2281c2871f5269fbb3b1574d",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "da67b3a1-bcff-4920-9c7f-a231e09e6a45"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/last-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-model.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/s7-worlds.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+    "projects/yaarian/services/backend/src/safety/test-unfriend.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.test.ts",
+    "projects/yaarian/services/backend/src/safety/unfriend.ts"
+  ],
+  "written_at": "2026-12-31T08:28:34.762087+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-411",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 398,
+      "title": "DELETE used to mask block writes on unmarked friendships of closed accounts",
+      "evidence": "[ordinary mistake] Before the first random step, B→A and G→H block first, F→E and L→K remove first. Only unmarked rows advance the turn. Separate journal and 204 checks remain. The two block triggers that moved since or changed a message failed at step 29 (wrote outside blocks), and a removal moving since failed at step 31 (wrote outside friendships). No other probe check from main was lost.",
+      "test": "data/unfriend-review3/prepare.py, mutation-evidence.txt, checks.py and trace-normal.txt",
+      "decision": "Close F-T-027-411 (also 401)."
+    },
+    {
+      "id": "F-T-027-466",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-s7-world.ts",
+      "line": 402,
+      "title": "The order check records the counter even if the operations run in a different order",
+      "evidence": "[ordinary mistake] Freezing unmarked++ % 2 at 0 or 1 failed as expected at s7-model.test.ts:233. Keeping it alternating but dropping the reverse or making it unconditional passed all three tests in each copy. The order label comes from removalFirst before either operation runs. This needs a later change to the scheduling code to matter. Both orders are guaranteed at the reviewed head and the required write faults are caught.",
+      "test": "data/unfriend-review3/prepare.py (model-block-actual and model-removal-actual), checks.py (observe-always-delete) and trace-always-delete.txt. See control-evidence.txt for the passing model tests.",
+      "decision": "Record the first operation from inside the first executed callback on an unmarked row, or derive the label from the first function in the final ordered array."
+    }
+  ]
+}

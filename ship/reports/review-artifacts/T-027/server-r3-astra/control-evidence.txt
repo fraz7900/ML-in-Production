@@ -1,0 +1,74 @@
+flock -w 7000 /tmp/yaarian-tests-b.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_DB_TESTS=1 DEPLOY_ENV=test YAARIAN_TEST_DATABASE=yaarian_unfriend_r3_a_test ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 src/safety/erase/observe-normal.test.ts src/safety/erase/observe-always-delete.test.ts src/safety/schema-read.test.ts src/safety/schema-confirm.test.ts
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/unfriend-review3/projects/yaarian/services/backend
+
+ ❯ src/safety/schema-confirm.test.ts (1 test | 1 failed) 17561ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 16796ms
+ ❯ src/safety/schema-read.test.ts (1 test | 1 failed) 17570ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 16814ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/schema-confirm.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+
+- Expected
++ Received
+
+@@ -8,9 +8,9 @@
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "200 {\"revision\":1}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/schema-confirm.test.ts:122:37
+    120|     // Not equal because both are wrong alike: the list is empty, the …
+    121|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    122|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    123|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    124|       + '"createdAt":"time","ringExpiresAt":"time"}';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/schema-read.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "200 {\"friendshipId\":\"F\",\"mine\":false,\"mutual\":false,\"warmedUp\":false}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+
+ ❯ src/safety/schema-read.test.ts:122:37
+    120|     // Not equal because both are wrong alike: the list is empty, the …
+    121|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    122|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    123|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    124|       + '"createdAt":"time","ringExpiresAt":"time"}';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 6 passed (8)
+   Start at  03:24:53
+   Duration  85.85s (tests 98%, transform 1%, import 1%)

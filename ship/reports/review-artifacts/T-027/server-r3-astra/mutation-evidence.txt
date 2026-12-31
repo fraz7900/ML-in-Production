@@ -1,0 +1,392 @@
+Initial scratch run. The base tsconfig was absent in the copy. Repeated Vite warnings and blank lines omitted. The next checks include the base tsconfig.
+flock -w 7000 /tmp/yaarian-tests-b.lock env DATABASE_URL=postgresql://yaarian:yaarian_dev_only@127.0.0.1:5433/yaarian YAARIAN_DB_TESTS=1 DEPLOY_ENV=test YAARIAN_TEST_DATABASE=yaarian_unfriend_r3_a_test ../../node_modules/.bin/vitest run --no-fsModuleCache --maxWorkers 2 src/safety/erase/model-block-since.test.ts src/safety/erase/model-block-message.test.ts src/safety/erase/model-delete-since.test.ts src/safety/erase/model-block-only.test.ts src/safety/erase/model-removal-only.test.ts src/safety/erase/model-block-actual.test.ts src/safety/erase/model-removal-actual.test.ts src/safety/privacy-v1.test.ts src/safety/privacy-confirm.test.ts src/safety/privacy-messages.test.ts src/safety/privacy-create.test.ts src/safety/privacy-get.test.ts src/safety/privacy-accept.test.ts src/safety/privacy-decline.test.ts src/safety/privacy-cancel.test.ts src/safety/privacy-end.test.ts src/safety/privacy-token.test.ts
+ ❯ src/safety/erase/model-block-message.test.ts (3 tests | 1 failed) 31140ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 17101ms
+ ❯ src/safety/erase/model-delete-since.test.ts (3 tests | 1 failed) 26193ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 17757ms
+ ❯ src/safety/erase/model-block-since.test.ts (3 tests | 1 failed) 28398ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 15496ms
+ ❯ src/safety/erase/model-removal-only.test.ts (3 tests | 1 failed) 81833ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 64713ms
+stdout | src/safety/privacy-v1.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+v1 404 to 200
+stdout | src/safety/privacy-v1.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+v1 404 to 200
+ ❯ src/safety/privacy-v1.test.ts (1 test | 1 failed) 19395ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17658ms
+stdout | src/safety/privacy-accept.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+accept 409 to 409
+stdout | src/safety/privacy-accept.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+accept 409 to 409
+ ❯ src/safety/privacy-accept.test.ts (1 test | 1 failed) 18143ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17031ms
+ ❯ src/safety/erase/model-block-only.test.ts (3 tests | 1 failed) 87288ms
+   ❯ T-052 S7: the model of the erasing job (3)
+     × seed 1 keeps what must stay and erases what is due, and no earlier 74568ms
+stdout | src/safety/privacy-cancel.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+cancel 404 to 409
+stdout | src/safety/privacy-cancel.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+cancel 404 to 409
+ ❯ src/safety/privacy-cancel.test.ts (1 test | 1 failed) 17986ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17265ms
+stdout | src/safety/privacy-create.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+create 404 to 409
+stdout | src/safety/privacy-create.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+create 404 to 409
+ ❯ src/safety/privacy-create.test.ts (1 test | 1 failed) 17626ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17047ms
+stdout | src/safety/privacy-messages.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+messages 404 to 404
+stdout | src/safety/privacy-messages.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+messages 404 to 404
+ ❯ src/safety/privacy-messages.test.ts (1 test | 1 failed) 17734ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 16950ms
+stdout | src/safety/privacy-get.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+get 200 to 404
+stdout | src/safety/privacy-get.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+get 200 to 404
+ ❯ src/safety/privacy-get.test.ts (1 test | 1 failed) 18304ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17171ms
+stdout | src/safety/privacy-token.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+token 403 to 403
+stdout | src/safety/privacy-token.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+token 403 to 403
+ ❯ src/safety/privacy-token.test.ts (1 test | 1 failed) 17501ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 16884ms
+stdout | src/safety/privacy-confirm.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+confirm 404 to 200
+stdout | src/safety/privacy-confirm.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+confirm 404 to 200
+ ❯ src/safety/privacy-confirm.test.ts (1 test | 1 failed) 18115ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17154ms
+stdout | src/safety/privacy-decline.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+decline 409 to 200
+stdout | src/safety/privacy-decline.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+decline 409 to 200
+ ❯ src/safety/privacy-decline.test.ts (1 test | 1 failed) 17943ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17075ms
+stdout | src/safety/privacy-end.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+end 200 to 204
+stdout | src/safety/privacy-end.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+end 200 to 204
+ ❯ src/safety/privacy-end.test.ts (1 test | 1 failed) 17877ms
+   ❯ T-027 a removal and a block read the same (requires compose) (1)
+     × U5 every answer, frame and push 17165ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/safety/privacy-accept.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+  [
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+-   "409 {\"error\":\"conflict\"}",
++   "409 {\"error\":\"not_accepted\"}",
+    "409 {\"error\":\"conflict\"}",
+    "404 {\"error\":\"not_found\"}",
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "403 {\"error\":\"not_accepted\"}",
+  ]
+ ❯ src/safety/privacy-accept.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+ FAIL  src/safety/privacy-cancel.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+  [
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "409 {\"error\":\"conflict\"}",
+    "409 {\"error\":\"conflict\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "409 {\"error\":\"conflict\"}",
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "403 {\"error\":\"not_accepted\"}",
+  ]
+ ❯ src/safety/privacy-cancel.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+ FAIL  src/safety/privacy-confirm.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+- Expected
++ Received
+@@ -8,9 +8,9 @@
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "200 {}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+  ]
+ ❯ src/safety/privacy-confirm.test.ts:123:37
+    121|     // Not equal because both are wrong alike: the list is empty, the …
+    122|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    123|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    124|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+ FAIL  src/safety/privacy-create.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+- Expected
++ Received
+@@ -10,7 +10,7 @@
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "409 {\"error\":\"conflict\"}",
+  ]
+ ❯ src/safety/privacy-create.test.ts:123:37
+    121|     // Not equal because both are wrong alike: the list is empty, the …
+    122|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    123|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    124|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+ FAIL  src/safety/privacy-decline.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+  [
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "409 {\"error\":\"conflict\"}",
+-   "409 {\"error\":\"conflict\"}",
++   "200 {}",
+    "404 {\"error\":\"not_found\"}",
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "403 {\"error\":\"not_accepted\"}",
+  ]
+ ❯ src/safety/privacy-decline.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+ FAIL  src/safety/privacy-end.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+  [
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "409 {\"error\":\"conflict\"}",
+    "409 {\"error\":\"conflict\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
++   "204 ",
+    "403 {\"error\":\"not_accepted\"}",
+  ]
+ ❯ src/safety/privacy-end.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+ FAIL  src/safety/privacy-get.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(5) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+@@ -1,7 +1,7 @@
+  [
+-   "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
++   "404 {\"error\":\"not_found\"}",
+    "409 {\"error\":\"conflict\"}",
+    "409 {\"error\":\"conflict\"}",
+    "404 {\"error\":\"not_found\"}",
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "403 {\"error\":\"not_accepted\"}",
+ ❯ src/safety/privacy-get.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+ FAIL  src/safety/privacy-messages.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"missing"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+- Expected
++ Received
+@@ -1,7 +1,7 @@
+  [
+-   "404 {\"error\":\"not_found\"}",
++   "404 {\"error\":\"missing\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+ ❯ src/safety/privacy-messages.test.ts:123:37
+    121|     // Not equal because both are wrong alike: the list is empty, the …
+    122|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    123|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    124|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+ FAIL  src/safety/privacy-token.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+@@ -2,7 +2,7 @@
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+    "409 {\"error\":\"conflict\"}",
+    "409 {\"error\":\"conflict\"}",
+    "404 {\"error\":\"not_found\"}",
+    "200 {\"id\":\"C\",\"friendshipId\":\"F\",\"caller\":\"X\",\"callee\":\"Y\",\"state\":\"ended\",\"createdAt\":\"time\",\"ringExpiresAt\":\"time\"}",
+-   "403 {\"error\":\"not_accepted\"}",
++   "403 {\"error\":\"blocked\"}",
+  ]
+ ❯ src/safety/privacy-token.test.ts:127:31
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+    126|     const conflict = '409 {"error":"conflict"}';
+    127|     expect(afterRemoval.call).toEqual([ended, conflict, conflict, '404…
+       |                               ^
+    128|       '403 {"error":"not_accepted"}']);
+    129|     await pause(); // nothing comes
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+ FAIL  src/safety/privacy-v1.test.ts > T-027 a removal and a block read the same (requires compose) > U5 every answer, frame and push
+AssertionError: expected [ '404 {"error":"not_found"}', …(13) ] to deeply equal [ '404 {"error":"not_found"}', …(13) ]
+- Expected
++ Received
+@@ -1,9 +1,9 @@
+  [
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+-   "404 {\"error\":\"not_found\"}",
++   "200 {\"friendshipId\":\"F\",\"enabled\":false,\"mutual\":false,\"warmedUp\":false}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+    "404 {\"error\":\"not_found\"}",
+ ❯ src/safety/privacy-v1.test.ts:123:37
+    121|     // Not equal because both are wrong alike: the list is empty, the …
+    122|     expect([afterRemoval.list, afterRemoval.report]).toEqual([['200 {"…
+    123|     expect(afterRemoval.friendship).toEqual(afterRemoval.friendship.ma…
+       |                                     ^
+    124|     const ended = '200 {"id":"C","friendshipId":"F","caller":"X","call…
+    125|       + '"createdAt":"time","ringExpiresAt":"time"}';
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+ FAIL  src/safety/erase/model-block-message.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=29 last=[h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "messages UPDATE {\"id\":\"msg_3akvpxNG9Qg8ukz2pGZDkLjF\",\"text\":\"hello\",\"sender\":\"acct_ApcYmftUvnh0H0-0rJh-NZTe\",\"sent_at\":\"2026-12-31T04:11:30.799+00:00\",\"friendship_id\":\"fshp_4Exz4kiSyrtR4re7q48D72WC\"} -> {\"id\":\"msg_3akvpxNG9Qg8ukz2pGZDkLjF\",\"text\":\"wrong\",\"sender\":\"acct_ApcYmftUvnh0H0-0rJh-NZTe\",\"sent_at\":\"2026-12-31T04:11:30.799+00:00\",\"friendship_id\":\"fshp_4Exz4kiSyrtR4re7q48D72WC\"}",
++ ]
+ ❯ only src/safety/erase/world-block-message.ts:391:113
+    389|       const allowed = (w: Write) => (w.t === table && w.op === "INSERT…
+    390|         || (table !== "reports" && removal(w));
+    391|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    392|     };
+    393|     if (reported) {
+ ❯ Object.probe src/safety/erase/world-block-message.ts:413:29
+ ❯ src/safety/erase/model-block-message.test.ts:89:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+ FAIL  src/safety/erase/model-block-only.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=140 last=[h987.6 clock 18; h988.6 clock 1; h1011.6 clock 23; h1031.1 clock 19.499999999999886; h1032.1 clock 1; h1055.1 clock 23; h1078.1 clock 23; h1079.1 clock 1; h1080.1 clock 1; h1080.1 G tries everything towards H] never sent: expected [ 'unmarked: removal first' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "unmarked: removal first",
++ ]
+ ❯ src/safety/erase/model-block-only.test.ts:233:76
+    231|           route.replace(":callId", ":id")}`));
+    232|       due.push("unmarked: block first", "unmarked: removal first");
+    233|       expect(due.filter((one) => !w.sent.has(one)), `${say()} never se…
+       |                                                                            ^
+    234|     } catch (error) {
+    235|       if (error instanceof Error && !error.message.includes("seed=")) …
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+ FAIL  src/safety/erase/model-block-since.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=29 last=[h2.1 B asks D decline; h2.1 E asks G cancel; h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A] wrote outside blocks: expected [ Array(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "friendships UPDATE {\"id\":\"fshp_7rEn_v3Jw5pwvmnfQHEGYHok\",\"since\":\"2026-12-31T04:13:18.097+00:00\",\"account_a\":\"acct_B5TBLEjS9yVZjfTguzI4bZit\",\"account_b\":\"acct_zuyVdwbaMyh5MC6ZFXxnoNSd\",\"removed_at\":null,\"warmed_up_at\":\"2026-12-31T04:13:18.233+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":\"acct_B5TBLEjS9yVZjfTguzI4bZit\",\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":\"ask_song\",\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null} -> {\"id\":\"fshp_7rEn_v3Jw5pwvmnfQHEGYHok\",\"since\":\"2026-12-31T03:13:18.097+00:00\",\"account_a\":\"acct_B5TBLEjS9yVZjfTguzI4bZit\",\"account_b\":\"acct_zuyVdwbaMyh5MC6ZFXxnoNSd\",\"removed_at\":null,\"warmed_up_at\":\"2026-12-31T04:13:18.233+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":\"acct_B5TBLEjS9yVZjfTguzI4bZit\",\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":\"ask_song\",\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null}",
++ ]
+ ❯ only src/safety/erase/world-block-since.ts:391:113
+    389|       const allowed = (w: Write) => (w.t === table && w.op === "INSERT…
+    390|         || (table !== "reports" && removal(w));
+    391|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    392|     };
+    393|     if (reported) {
+ ❯ Object.probe src/safety/erase/world-block-since.ts:413:29
+ ❯ src/safety/erase/model-block-since.test.ts:89:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+ FAIL  src/safety/erase/model-delete-since.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=31 last=[h3.1 clock 1; h3.1 D calls C: block (201); h3.1 C blocks D; h3.1 C tries everything towards D; h3.1 D tries everything towards C; h4.1 clock 1; h4.1 A deletes; h4.1 B tries everything towards A; h4.1 E deletes; h4.1 F tries everything towards E] wrote outside friendships: expected [ Array(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "friendships UPDATE {\"id\":\"fshp_-eOg_FkRL4cwPz_T86fsCK8J\",\"since\":\"2026-12-31T04:12:55.762+00:00\",\"account_a\":\"acct_BsFSxbtVZvYHmopV6bBTuGyu\",\"account_b\":\"acct_eBQMmBJ3xMxxf4mZYAClWHec\",\"removed_at\":null,\"warmed_up_at\":\"2026-12-31T04:12:55.881+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null} -> {\"id\":\"fshp_-eOg_FkRL4cwPz_T86fsCK8J\",\"since\":\"2026-12-31T03:12:55.762+00:00\",\"account_a\":\"acct_BsFSxbtVZvYHmopV6bBTuGyu\",\"account_b\":\"acct_eBQMmBJ3xMxxf4mZYAClWHec\",\"removed_at\":\"2026-12-31T08:20:20.201716+00:00\",\"warmed_up_at\":\"2026-12-31T04:12:55.881+00:00\",\"chat_erased_at\":null,\"opener_asked_by\":null,\"opener_interest\":null,\"opener_language\":null,\"opener_prompt_id\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null}",
++ ]
+ ❯ only src/safety/erase/world-delete-since.ts:393:113
+    391|       const allowed = (w: Write) => (w.t === table && w.op === "INSERT…
+    392|         || (table !== "reports" && removal(w));
+    393|       expect(written((await writes.since(from)).filter((w) => !allowed…
+       |                                                                                                                 ^
+    394|     };
+    395|     if (reported) {
+ ❯ Object.probe src/safety/erase/world-delete-since.ts:415:29
+ ❯ src/safety/erase/model-delete-since.test.ts:91:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+ FAIL  src/safety/erase/model-removal-only.test.ts > T-052 S7: the model of the erasing job > seed 1 keeps what must stay and erases what is due, and no earlier
+AssertionError: seed=1 step=140 last=[h987.6 clock 18; h988.6 clock 1; h1011.6 clock 23; h1031.1 clock 19.499999999999886; h1032.1 clock 1; h1055.1 clock 23; h1078.1 clock 23; h1079.1 clock 1; h1080.1 clock 1; h1080.1 G tries everything towards H] never sent: expected [ 'unmarked: block first' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "unmarked: block first",
++ ]
+ ❯ src/safety/erase/model-removal-only.test.ts:233:76
+    231|           route.replace(":callId", ":id")}`));
+    232|       due.push("unmarked: block first", "unmarked: removal first");
+    233|       expect(due.filter((one) => !w.sent.has(one)), `${say()} never se…
+       |                                                                            ^
+    234|     } catch (error) {
+    235|       if (error instanceof Error && !error.message.includes("seed=")) …
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+ Test Files  15 failed | 2 passed (17)
+      Tests  15 failed | 16 passed (31)
+   Start at  03:18:40
+   Duration  297.89s (tests 99%, import 1%)
