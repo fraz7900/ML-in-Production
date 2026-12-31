@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "2bff42b2226c0005913ff021de642af8d68185b0",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "03742df0-9c73-454e-b680-320890b08efc"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-31T06:16:05.193177+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-345",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 278,
+      "title": "While the friends list is being read, a friend is offered to ask, and a waiting request of theirs is not said",
+      "evidence": "[ordinary mistake] The second read starts only after the first has answered, and until it answers the profile keeps its first state, the offer. With the friends list held back: at 58ae7fadc a friend sees \"already connected\", at 2bff42b22 \"Send friend request\". The same wait hides \"They've already asked you\" when an old accepted request stands beside the new one. The read has no time limit, so on a hanging connection it stays so. Only the first visit in a sign-in is concerned; a tap should end in a 409 and the neutral line.",
+      "test": "zzProbeO.test.ts: \"a friend is not offered to ask while the friends list is still being read\" (green on 58ae7fadc, red on 2bff42b22) and \"a waiting request of theirs is said while the friends list is still being read\"",
+      "decision": "Judge the pending requests before waiting for the friends list, and keep the offer closed while an accepted request waits for its answer."
+    },
+    {
+      "id": "F-T-027-346",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 285,
+      "title": "A profile that is open when the removal succeeds goes on saying \"already connected\"",
+      "evidence": "[missing context] Confirm, Back, open the person's profile while the DELETE runs, then the 204: the session's memory is cleared, but the screen's own listBlocked and notice stay, so there is no offer until the profile is opened again (tried: then it is offered) or the socket reopens.",
+      "test": "zzProbeO.test.ts: \"opened while the removal runs: after the 204 it offers to ask again\" (red); \"... closed and opened again: it offers to ask\" (green)",
+      "decision": "Run checkOutgoing() when knownFriend turns from true to false; or leave it, it needs a removal slower than the way to the profile."
+    },
+    {
+      "id": "F-T-027-347",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 56,
+      "title": "The test of a newer pending request passes also when the old accepted one hides it",
+      "evidence": "[ordinary mistake] Both cases list the pending request first. With `items.find` turned back into `reply.items.find` for my own request all 22 tests stay green, though an old accepted request of mine that is listed first would then hide my newer one. The code is right today.",
+      "test": "data/unfriend-app-review/mutants.mjs: \"old accepted request hides my newer one\"",
+      "decision": "Add a case with [an accepted request from ME, the pending one from ME], in this order."
+    }
+  ]
+}

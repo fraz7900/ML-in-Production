@@ -1,0 +1,106 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "The request, the question, the guards, the friends list and the session ends hold under every probe. One MAJOR: in a chat whose messages could not be loaded, a refused or unclear removal is not said at all, because the old loading error takes the only line. The repair is one line and was tried in a copy. Three MINOR.",
+      "findings": [
+        {
+          "id": "F-T-027-341",
+          "severity": "MAJOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 189,
+          "title": "A failed removal is not said in a chat whose messages could not be loaded",
+          "evidence": "[ordinary mistake] Acceptance point 5 of data/unfriend-app-brief.md: a 4xx shows the usual text of its code, anything else shows \"We don't know if {name} was removed. Please try again.\" remove() puts both texts into `notice`, but the only line draws `history.error ?? notice`. Reproduced on both heads: the first read of the messages fails, the chat shows \"Can't reach Yaarian. Check your connection.\"; Remove friend, confirm; DELETE is sent once and answered 503 (or 409); the screen is unchanged and the required text is nowhere. It is most likely on a weak connection, where an unclear answer is likely too. Limit: if the removal did happen and the list can be read, the chat still closes with the right words. The line itself is older and hides a failed message in the same way (pre-existing).",
+          "test": "data/unfriend-app-review/s2/projects/yaarian/apps/mobile/__tests__/zzProbeO.test.ts: \"an unclear answer is said also in a chat whose messages could not be read\" and \"a refusal is said also in a chat whose messages could not be read\" (red on 58ae7fadc and 2bff42b22)",
+          "decision": "Draw two lines: <Notice text={history.error} tone=\"error\" /> and <Notice text={notice} tone=\"error\" />. Tried in a copy: both tests turn green, and unfriend, openChatGone and walk stay green."
+        },
+        {
+          "id": "F-T-027-342",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 139,
+          "title": "A failed removal is not spoken to a screen reader, and its line stands far from the link",
+          "evidence": "[missing context] The question is spoken; the failure is drawn in a Notice that is not live and is not announced, on iOS and Android (probe red for both). A failed Block is announced (say() in ReportPanel.tsx). The line is at the top of the scrolled chat and the link at its very bottom, so in a long chat a sighted person may not see it either; that part is read from the code, the test harness has no layout.",
+          "test": "zzProbeO.test.ts: \"a failure is said to a screen reader (ios)\" and \"(android)\"",
+          "decision": "Show the failure of the removal in a SaidError beside the link \"Remove friend\"; this repairs 341 as well."
+        },
+        {
+          "id": "F-T-027-343",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 433,
+          "title": "A removal that fails after the person has left the chat is said nowhere",
+          "evidence": "[missing context] Confirm, Back, then the 503: \"Friends\" shows the friend again without a word. The person confirmed and may believe that it worked. The brief only says that such an answer changes nothing on another chat's screen. A failed Block in the same place is told by the session's box.",
+          "test": "zzProbeO.test.ts: \"a failure that comes after leaving the chat is said somewhere\"",
+          "decision": "On `refused` or `unknown` with no chat open and the tab \"Friends\" shown, put the same failure text where the success text goes; or accept it by a logged decision."
+        },
+        {
+          "id": "F-T-027-344",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 223,
+          "title": "No test holds that the list is read again after a success, nor the two other readers of the filtered list",
+          "evidence": "[ordinary mistake] Planted in a copy, each with all 22 new tests green: no reload after a success (acceptance point 4 asks for it), the call layer given the raw list, the landing after an accepted request given the raw list. The code is right today.",
+          "test": "data/unfriend-app-review/mutants.mjs: \"success does not read the list again\", \"call layer gets the raw list\", \"landing reads the raw list\"",
+          "decision": "Count the GET /v1/friendships after a success in the test \"closes the chat, drops the friend ...\"; the other two are optional."
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "2bff42b2226c0005913ff021de642af8d68185b0",
+      "base": "58ae7fadc7bd7db17ea54d6ba4809e8b7ee4e938",
+      "verdict": "PASS",
+      "summary": "A removed friend can be asked again, a friend is recognised, and unreadable, full and late lists behave as decided. The changed older tests are as strong as before. Three MINOR, all of which pass by themselves with the next read or visit. It stands on the first slice, which needs its repair first.",
+      "findings": [
+        {
+          "id": "F-T-027-345",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 278,
+          "title": "While the friends list is being read, a friend is offered to ask, and a waiting request of theirs is not said",
+          "evidence": "[ordinary mistake] The second read starts only after the first has answered, and until it answers the profile keeps its first state, the offer. With the friends list held back: at 58ae7fadc a friend sees \"already connected\", at 2bff42b22 \"Send friend request\". The same wait hides \"They've already asked you\" when an old accepted request stands beside the new one. The read has no time limit, so on a hanging connection it stays so. Only the first visit in a sign-in is concerned; a tap should end in a 409 and the neutral line.",
+          "test": "zzProbeO.test.ts: \"a friend is not offered to ask while the friends list is still being read\" (green on 58ae7fadc, red on 2bff42b22) and \"a waiting request of theirs is said while the friends list is still being read\"",
+          "decision": "Judge the pending requests before waiting for the friends list, and keep the offer closed while an accepted request waits for its answer."
+        },
+        {
+          "id": "F-T-027-346",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 285,
+          "title": "A profile that is open when the removal succeeds goes on saying \"already connected\"",
+          "evidence": "[missing context] Confirm, Back, open the person's profile while the DELETE runs, then the 204: the session's memory is cleared, but the screen's own listBlocked and notice stay, so there is no offer until the profile is opened again (tried: then it is offered) or the socket reopens.",
+          "test": "zzProbeO.test.ts: \"opened while the removal runs: after the 204 it offers to ask again\" (red); \"... closed and opened again: it offers to ask\" (green)",
+          "decision": "Run checkOutgoing() when knownFriend turns from true to false; or leave it, it needs a removal slower than the way to the profile."
+        },
+        {
+          "id": "F-T-027-347",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+          "line": 56,
+          "title": "The test of a newer pending request passes also when the old accepted one hides it",
+          "evidence": "[ordinary mistake] Both cases list the pending request first. With `items.find` turned back into `reply.items.find` for my own request all 22 tests stay green, though an old accepted request of mine that is listed first would then hide my newer one. The code is right today.",
+          "test": "data/unfriend-app-review/mutants.mjs: \"old accepted request hides my newer one\"",
+          "decision": "Add a case with [an accepted request from ME, the pending one from ME], in this order."
+        }
+      ]
+    }
+  ]
+}
