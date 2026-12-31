@@ -8,7 +8,7 @@ import { ChatScreen } from "../src/screens/ChatScreen";
 import { SignedInApp } from "../src/SignedInApp";
 import { Underneath } from "../src/ui/Underneath";
 import { EventBus } from "../src/events/bus";
-import { isKnownFriend, rememberAsked, rememberFriend, wasAsked } from "../src/viewmodel/askedRequests";
+import { finishSendingAsked, isKnownFriend, rememberAsked, rememberFriend, startSendingAsked, wasAsked } from "../src/viewmodel/askedRequests";
 import { BLOCK_CONFIRM_TEXT } from "../src/ui/ReportPanel";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
@@ -521,6 +521,96 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     await a.shown.pass(200);
     expect(a.sent(`POST /v1/friend-requests/${asked.id}/actions`)).toHaveLength(1);
     expect(a.text()).not.toContain("hello abc");
+    a.shown.unmount();
+  });
+
+  // Round 2 of the review.
+  const late = () => mockSockets.at(-1)!.onEvent({ type: "chat.message", message: makeMessage("late", "2026-12-25T00:00:00.000Z", FRIEND) });
+  /** The chat learns that it is over while the removal runs, and is left. */
+  const overThenBack = async (a: Awaited<ReturnType<typeof app>>, answer: () => Response) => {
+    await a.open();
+    const release = a.held(REMOVE, answer);
+    await a.remove();
+    a.no(HISTORY, 404);
+    a.no(LIST, 503);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    await a.press("Back");
+    return release;
+  };
+
+  it("368: a chat opened again starts as over and takes no message", async () => {
+    const a = await app();
+    const answer = await overThenBack(a, failed);
+    a.no(HISTORY, 503);
+    await a.open();
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).not.toContain("hello late");
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("368: a newer list with the friendship takes that back, also in the chat that is open again", async () => {
+    const a = await app();
+    await overThenBack(a, ok);
+    a.no(HISTORY, 503);
+    await a.open();
+    a.good(LIST, { items: [FOX, OWL] });
+    a.good(HISTORY, { items: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)] });
+    await a.catchUp();
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).toContain("hello abc");
+    expect(a.text()).toContain("hello late");
+    a.shown.unmount();
+  });
+
+  it("368: a friend who was suspended for a while can be written to again", async () => {
+    const a = await app();
+    const answer = await overThenBack(a, () => jsonResponse({ error: "conflict" }, 409));
+    answer();
+    await a.shown.pass(100);
+    a.good(LIST, { items: [FOX, OWL] });
+    a.good(HISTORY, { items: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)] });
+    await a.catchUp();
+    await a.open();
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).toContain("hello abc");
+    expect(a.text()).toContain("hello late");
+    a.shown.unmount();
+  });
+
+  it("383: a late success keeps a request that was sent since", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, ok);
+    await a.remove();
+    startSendingAsked(a.own, FRIEND as never); // sent while the removal still runs
+    finishSendingAsked(a.own, FRIEND as never, true);
+    answer();
+    await a.shown.pass(100);
+    expect(wasAsked(a.own, FRIEND as never)).toBe(true);
+    a.shown.unmount();
+  });
+
+  it("382: a list without the friend turns the failure on Friends into the plain words, once", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    expect(a.text()).not.toContain(UNKNOWN);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    expect(a.text()).not.toContain(REMOVED);
     a.shown.unmount();
   });
 
