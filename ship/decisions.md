@@ -8591,3 +8591,7 @@ Astra 0f4d278b at b39992a7eb794a4ee1c458e3dab830e8a420c4ff: FAIL, record T-051.1
 - Backlog of the version command, for one later small slice: README 1414, 1429, 1430, 1437, 1438; test table 1431/1440, 1432/1439. None lets a forbidden version start.
 - Evidence: ship/reports/review-artifacts/T-051/h17-opus2/. Clean-up list for the user: empty lock files /run/lock/yaarian-set-rev15-a-, -o1-, -o2-, -o3-command.lock.
 - Next finding id F-T-051-1445.
+
+### Log entry, 2026-12-30 22:06: the version command's small points are merged (T-051 H17)
+- #283 merged by the standing merge rule (the operator session's message) at b7643a0be538f31ad369d3d9921f4b575051907f; main is f0f18f8ad6b78cb63d2600a8df03396743235b21.
+- Open now: question 103 (D-641, the user's own answer) for the front door #280; the guide (H14) waits for it.
