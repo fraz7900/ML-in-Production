@@ -81,7 +81,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   }, [seenOver, removing]);
   const wasKept = useRef(keptOver);
   useEffect(() => {
-    if (wasKept.current && !keptOver && !seenOver) void reload({ silent: true });
+    if (wasKept.current && !keptOver && !seenOver) void reload();
     wasKept.current = keptOver;
   }, [keptOver]);
   /** While my own removal is on its way, its answer says how this chat ends: only the words wait. */

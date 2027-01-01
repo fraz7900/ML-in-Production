@@ -42,7 +42,7 @@ import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
 import {
-  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, subscribeRemovals, unmarkRemovalOver, type RemovalOutcome,
+  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, restartRemovalOver, subscribeRemovals, unmarkRemovalOver, type RemovalOutcome,
 } from "./viewmodel/unfriend";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -223,7 +223,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     [joined],
   );
   /** Why a chat or a friend went, or did not; said on "Friends" until the person moves on. */
-  const [said, setSaid] = useState<{ text: string; about?: Friendship } | null>(null);
+  const [said, setSaid] = useState<{ text: string; about?: Friendship; asked?: number } | null>(null);
   const removalKey = scope ?? api;
   const removals = useSyncExternalStore(
     (heard) => subscribeRemovals(removalKey, heard),
@@ -239,11 +239,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     answered: friendsAnsweredAt.current,
     reload: () => reloadFriends({ silent: true }),
   };
-  // Words about an old friendship do not stand beside a new one with the same person.
-  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && item.id !== said?.about?.id) === true;
+  // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one.
+  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id || said?.text === removedText(item.friendHandle))) === true;
   useEffect(() => {
     if (replaced) setSaid(null);
   }, [replaced]);
+  useEffect(() => restartRemovalOver(removalKey), [removalKey]);
   // A list asked for after a chat learned it was over, and holding it, takes that back.
   useEffect(() => {
     for (const [id, { overAt }] of removals) {
@@ -253,6 +254,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // "Please try again" about somebody a whole list no longer holds becomes the plain words.
   const failedFor = said?.about;
   const endedAfterAll = failedFor !== undefined && said?.text !== removedText(failedFor.friendHandle) && removals.get(failedFor.id)?.tried === true &&
+    friendsAnsweredAt.current > (said?.asked ?? 0) && // asked for after the failure
     friends.data?.items !== undefined && friends.data.items.length < MAX_LIST_ITEMS && !friends.data.items.some((item) => item.id === failedFor.id);
   useEffect(() => {
     if (!endedAfterAll || failedFor === undefined) return;
@@ -463,11 +465,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     const entry = removalsOf(removalKey).get(friendship.id);
     const open = chatWithRef.current;
     const onFriends = open === null && tabRef.current === "friends";
+    const asked = friendsAsked.current; // before the read below: only a list asked for after the failure counts
     if (outcome !== "done") {
       if (outcome === "unknown") reloadFriends();
       // With no chat open and "Friends" shown it is said there; else it waits in its own chat.
       if (onFriends && entry?.failure) {
-        setSaid({ text: entry.failure, about: friendship });
+        setSaid({ text: entry.failure, about: friendship, asked });
         dismissRemovalFailure(removalKey, friendship.id);
       }
       return;

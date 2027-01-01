@@ -2,7 +2,7 @@ import type { AccountId, Friendship, FriendshipId } from "@yaarian/shared";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
-import { canForgetAsked, canForgetFriend, forgetAsked, forgetFriend, nextAskedReadSeq } from "./askedRequests";
+import { canForgetAsked, forgetAsked, forgetFriend, nextAskedReadSeq } from "./askedRequests";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "./block";
 import { errorText } from "./errorText";
 
@@ -83,6 +83,10 @@ export const markRemovalOver = (key: object, id: FriendshipId, readsAsked: numbe
 };
 /** A newer list holds the friendship: it was not over for good. */
 export const unmarkRemovalOver = (key: object, id: FriendshipId): void => change(key, id, { overAt: undefined });
+/** The screens were built again and number their reads from 1. */
+export const restartRemovalOver = (key: object): void => {
+  for (const [id, { overAt }] of removalsOf(key)) if (overAt !== undefined) change(key, id, { overAt: 0 });
+};
 /** With the sign-in. A later answer finds no entry, so it changes and says nothing. */
 export const clearRemovals = (key: object): void => publish(storeOf(key), new Map());
 
@@ -101,7 +105,7 @@ export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, frie
   const succeeded = () => {
     if (!open()) return;
     change(key, id, { running: false, done: true, failure: null });
-    if (canForgetFriend(key, friend, startedAt)) forgetFriend(key, friend);
+    forgetFriend(key, friend);
     if (canForgetAsked(key, friend, startedAt)) forgetAsked(key, friend);
     tell("done");
   };
