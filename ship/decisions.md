@@ -8857,3 +8857,13 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 ### Note, 2027-01-01 18:14: #289 merged; Codex checks main after batch 8 (T-027, D-628, D-648)
 - #289 merged at 8c38938e859a3e55b77b94ac22105f1d156aa527 by the standing merge rule (operator); main 6db4e3651b56a425ce9ea8e8fc09ce4f3eee63d3 has exactly the tree of the reviewed head. With it question 107 (D-648) is carried out: remove a friend and ask again stand on main, app and server.
 - One Codex agent (codex-work) checks main for batch 8 (#286, #287, #290, #291, #288, #289), brief data/main-check8-brief.md; new in it: the app's own code against the real server.
+
+## D-649 (PENDING, 18:19, 2027-01-01): question 108: what is built next, now that removing a friend is in main?
+- Facts: app and server of T-027 are in main; a Codex agent is checking main. Small points of the app's chat and profile are on the backlog, all MINOR: a message that could not be sent is hidden when the chat itself could not be loaded; "... is not your friend any more." can vanish or not be said a second time (F-T-027-471, 491); a friend request that met a conflict is described as sent (444); a neutral notice stands beside the offer to ask (384); two tests say less than they should (472, 492).
+- a) (recommended) One small pull request for these points, app and its tests only, at most about 250 lines, with two reviews. People in the first test would see the first four. b) Only the lost message, the rest stays in the backlog. c) Nothing new until the hosting is chosen.
+- No package, no new rule, no cost, nothing switched on in any of the three.
+
+## D-650 (PENDING, for the USER, 18:19, 2027-01-01): question 109: which languages can people choose in the first test?
+- Facts: the launch languages decided in D-247 are English, Hindi, Urdu, Punjabi, Spanish, Arabic and Chinese. The app and the server offer English, Urdu, Punjabi, Arabic, Spanish, French, Hindi and Bengali: Chinese is missing, French and Bengali are extra. It was never decided whether "Chinese" means Mandarin.
+- a) (recommended) Add Chinese, shown as "Chinese (Mandarin)", and keep French and Bengali. b) Exactly the seven of D-247: add Chinese (Mandarin), take out French and Bengali. c) Leave the list as it is for the first test.
+- Why a: nobody is left out, and nothing that exists is taken away. A small change in app and server; no package.
