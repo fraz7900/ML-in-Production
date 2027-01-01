@@ -8852,3 +8852,4 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 ### Note, 2027-01-01 18:08: the merge of main into #289 is reviewed (T-027, D-648)
 - Head 8c38938e859a3e55b77b94ac22105f1d156aa527 on main ce82f742f70b3c0d2c982cd25e3fc092b368a65b: Opus PASS T-027.36 (731c50e1), Astra PASS T-027.37 (aaddddc5), no finding; ids F-T-027-508 to 515 unused. Both compared the patches byte for byte and ran the five app suites (127 tests) and the typecheck. The Opus reviewer ran one git fetch before it had read that the brief forbids it; no branch or head moved.
 - #289 is marked ready once GitHub's 8 checks are green. The Codex check of main for batch 8 (D-628) is prepared: data/main-check8-brief.md.
+- 2027-01-01 18:13 GitHub 8 of 8 green at 8c38938e859a3e55b77b94ac22105f1d156aa527; #289 marked ready; the operator is told.
