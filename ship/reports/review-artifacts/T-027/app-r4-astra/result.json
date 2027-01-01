@@ -1,0 +1,190 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "59219163a87faf9b95a10e84b1f5fd984403a7cf",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "FAIL",
+      "summary": "441/433 and recovery cases pass. 434/443 clears the old friend and the offer works with #289. But unconditional forgetting regresses the Block warning and duplicate offer for a newer accepted request on profile revisit (482).",
+      "findings": [
+        {
+          "id": "F-T-027-441",
+          "severity": "MAJOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 250,
+          "title": "Cached list falsely confirms removal",
+          "test": "delta.test.ts cached list x2 and zzProbe3O.test.ts Q4",
+          "evidence": "[ordinary mistake] After accepting into chat, failing reads and DELETE 503 leave uncertainty. A later list containing the ID removes the confirmation. The two 382 mutations (full list and missing markRemovalSaid) both fail their new tests.",
+          "decision": "Settled.",
+          "class": "regression"
+        },
+        {
+          "id": "F-T-027-433",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 250,
+          "title": "Cached list falsely confirms removal",
+          "test": "delta.test.ts cached list x2 and zzProbe3O.test.ts Q4",
+          "evidence": "[ordinary mistake] After accepting into chat, failing reads and DELETE 503 leave uncertainty. A later list containing the ID removes the confirmation. The two 382 mutations (full list and missing markRemovalSaid) both fail their new tests.",
+          "decision": "Settled.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-431",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 240,
+          "title": "Stale history mark on remount",
+          "test": "zzProbe3O.test.ts Q2 and delta.test.ts same scope",
+          "evidence": "[ordinary mistake] The first new list permits opening in one tap after refused and unclear removals, also after twelve earlier returns.",
+          "decision": "Settled.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-442",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 240,
+          "title": "Stale history mark on remount",
+          "test": "zzProbe3O.test.ts Q2 and delta.test.ts same scope",
+          "evidence": "[ordinary mistake] The first new list permits opening in one tap after refused and unclear removals, also after twelve earlier returns.",
+          "decision": "Settled.",
+          "class": "regression"
+        },
+        {
+          "id": "F-T-027-432",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 84,
+          "title": "Silent history failure after recovery",
+          "test": "zzProbe3O.test.ts Q3 and unfriend.test.ts 432",
+          "evidence": "[ordinary mistake] A 503 displays an error and a good read restores messages.",
+          "decision": "Settled.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-434",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 107,
+          "title": "Profile remembers old friendship after success",
+          "test": "delta.test.ts revisit and zzProbe3O.test.ts Q5 visited and left",
+          "evidence": "[ordinary mistake] Success clears known friend even after a newer read. On #288 alone revisit is still red because ProfileScreen also remembers the old acceptance as asked at line 151. Both actual revisit probes pass in the planned stack including failed rereads.",
+          "decision": "Memory fix verified. Actual offer requires the stacked profile work. Preserve this test when addressing 482.",
+          "class": "regression"
+        },
+        {
+          "id": "F-T-027-443",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 107,
+          "title": "Profile remembers old friendship after success",
+          "test": "delta.test.ts revisit and zzProbe3O.test.ts Q5 visited and left",
+          "evidence": "[ordinary mistake] Success clears known friend even after a newer read. On #288 alone revisit is still red because ProfileScreen also remembers the old acceptance as asked at line 151. Both actual revisit probes pass in the planned stack including failed rereads.",
+          "decision": "Memory fix verified. Actual offer requires the stacked profile work. Preserve this test when addressing 482.",
+          "class": "regression"
+        },
+        {
+          "id": "F-T-027-445",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 246,
+          "title": "Unallocated success fixture",
+          "test": "unfriend.test.ts closes the chat, drops",
+          "evidence": "[ordinary mistake] Both memories receive allocated positive numbers before removal. Fixed cutoff 1 fails.",
+          "decision": "Settled.",
+          "class": "regression"
+        },
+        {
+          "id": "F-T-027-446",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 593,
+          "title": "Missing send on recovery",
+          "test": "unfriend.test.ts 368 and delta.test.ts restored friend",
+          "evidence": "[ordinary mistake] A real tap issues one messages POST. Disabling Send for any removal entry fails.",
+          "decision": "Settled.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-481",
+          "severity": "MINOR",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 632,
+          "title": "Failure test misses an already pending list",
+          "test": "mutations.py last two cases, extra4.test.ts 481",
+          "evidence": "[ordinary mistake] All 35 tests pass both >= instead of > and using the last answered number. Back can start a read which omits this friendship and answers after DELETE fails. Neither mutant requires a post-failure read to confirm removal. Both mutants fail the new pending-read probe in equal.txt and answered.txt.",
+          "decision": "Hold the read on Back, release it before the failure's own read and assert uncertainty until that newer answer.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-482",
+          "severity": "MAJOR",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 107,
+          "title": "Late removal discards a later acceptance after leaving the profile",
+          "test": "second/apps/mobile/__tests__/extra4.test.ts 482: send again on this phone. Compare before/apps/mobile at 1ca328f4e.",
+          "evidence": "[ordinary mistake] After a removal times out and a short list shows the friend gone, send again on this phone. Read the new acceptance while friends reads are slow, leave the profile, receive the first DELETE 204, reopen before reads resolve. Success now forgets by account even though the accepted request is newer. Send appears and Block omits the chat-erasure warning. Both correct themselves on a good read. Green before, red now. Very rare, requires the first reply to lag behind re-friending, Back and reopening before good reads. Violates fix 345/365 (no offer while uncertain and Block warns) and fix2 383 (keep newer friendship memory). The unconditional forget required by fix3 434 creates this conflict. #288 alone loses the warning too. #289 has only test changes since merge. Both first-head warning cases pass at ca78fb806 and fail at 59219163a. On the stack, restoring just canForgetFriend fixes all three replacement cases but brings back 434/443. See current.txt and priorGuard.txt.",
+          "decision": "Keep the identity or creation date of the acceptance with remembered membership. Forget the removed friendship even on a later reread, preserve a genuinely newer acceptance. Ask whether to accept this rare window.",
+          "class": "regression"
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "45facc108faa353f3795fd7eeaa39da76d6babb9",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "Both parent deltas preserved. Counts and revisit pass. 444 and 384 remain backlog. Q5 closing a still-mounted scope starts reads both before and after this pass.",
+      "findings": [
+        {
+          "id": "F-T-027-447",
+          "severity": "MINOR",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+          "line": 243,
+          "title": "Duplicate reads missed",
+          "test": "unfriendAskAgain.test.ts 392 and zzProbe3O.test.ts Q5 read once",
+          "evidence": "[ordinary mistake] Counts are two including mount, three after resync. Both duplicate reads for a listed person and another refresh on unchanged acceptance fail 392.",
+          "decision": "Settled.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-444",
+          "severity": "MINOR",
+          "status": "accepted",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 269,
+          "title": "Conflict described as sent",
+          "test": "delta.test.ts conflict and zzProbe3O.test.ts Q5 refused",
+          "evidence": "[ordinary mistake] Both probes still reproduce a sent line after conflict, late success and failed rereads.",
+          "decision": "Backlog per D-645 review brief.",
+          "class": "new"
+        },
+        {
+          "id": "F-T-027-384",
+          "severity": "MINOR",
+          "status": "accepted",
+          "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+          "line": 212,
+          "title": "Neutral notice beside offer",
+          "test": "Round 3 review record only",
+          "evidence": "[ordinary mistake] Excluded from this pass.",
+          "decision": "Backlog per D-644.",
+          "class": "pre-existing"
+        }
+      ]
+    }
+  ]
+}

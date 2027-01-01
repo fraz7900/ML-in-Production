@@ -8816,3 +8816,17 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - Builder 84897d92: whole mobile suite at both heads green (4322 and 4347 passed, 10 todo each), typecheck of the app and lint clean, every planted fault of the brief seen red. The orchestrator's own full run at the second head has started.
 - New, MINOR, seen by the builder and by reading: F-T-027-491: after "… is not your friend any more." was said once for a removal, a second removal of the same friendship that succeeds says no words. Backlog, with 384 and 444.
 - Reviewers, fresh, difference only (data/unfriend-app-review4-brief.md): Opus 9fbe7b75 (claude2, week reset, 3 %), Astra d617d4a3 (codex-personal).
+
+### Log entry, 2027-01-01 04:48: reviews of the last pass of #288 and #289 (T-027, D-645)
+- #289 at 45facc108faa353f3795fd7eeaa39da76d6babb9: Astra PASS T-027.29 (d617d4a3), Opus PASS T-027.31 (9fbe7b75, claude2).
+- #288 at 59219163a87faf9b95a10e84b1f5fd984403a7cf: Astra FAIL T-027.28, Opus PASS T-027.30. All points of the pass are settled. Open: F-T-027-482 MAJOR (Astra, regression), and MINOR 471 (an older list can take the words away), 472 = 481 (our tests leave the exact number and the restart of the mark open), 491.
+- The two do not contradict each other on 482: Opus tried the friend who is a friend again with reads that answer or fail, not with reads that are still under way.
+- 482 comes from the orchestrator's own brief (row 434: "at a success the friend is always forgotten"), not from the builder.
+- The orchestrator's full mobile run at 45facc108: 295 suites, 4347 passed, 10 todo, lint and typecheck clean. GitHub 8 of 8 on both. Both stay drafts.
+- Evidence: ship/reports/review-artifacts/T-027/app-r4-astra and app-r4-opus.
+
+## D-648 (PENDING, 2027-01-01 04:48 EST): question 107, USER ONLY: one larger point is open on "remove a friend" in the app (#288)
+- Question: The app part of removing a friend is ready except for one very rare case. You remove a friend, the answer does not come, you ask the same person again and they accept, and only then the first answer arrives. The app then forgets the new friendship until it has read a list again. If you open their profile in that moment, it offers "Send friend request", and the question before a block does not warn that the chat will be erased. What shall we do?
+- a) (recommended) Take back the one line that causes it. An older, harmless point returns instead (434): a profile that was opened while the removal ran can say "already connected" after the removal, until the requests can be read. Change: that line, and one test for each case. Then a fresh Opus and a fresh Astra look at this line only, and #288 and #289 can be merged.
+- b) Leave it as it is and merge. One of the two reviews of #288 is a FAIL, so the user has to merge it personally.
+- c) Repair both: the app remembers from when a friendship is. More code, and a full new round of reviews.

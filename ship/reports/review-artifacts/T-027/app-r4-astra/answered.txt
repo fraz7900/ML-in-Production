@@ -1,0 +1,48 @@
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath __tests__/extra4.test.ts -t 481:
+
+FAIL __tests__/extra4.test.ts
+  ● 481: an earlier omission cannot prove the failure (old first)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "We don't know if calm_fox was removed. Please try again."
+    Received string:    "Friendscalm_fox is not your friend any more.quiet_owlFriendsFind friendsRequestsSettings"
+
+      177 |     if(order==="new first") fresh(); else old();
+      178 |     await a.pass(200);
+    > 179 |     expect(a.text()).toContain(UNKNOWN);
+          |                      ^
+      180 |     expect(a.text()).not.toContain(REMOVED);
+      181 |     if(order==="new first") old(); else fresh();
+      182 |     await a.pass(200);
+
+      at toContain (__tests__/extra4.test.ts:179:22)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 481: an earlier omission cannot prove the failure (new fails)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "We don't know if calm_fox was removed. Please try again."
+    Received string:    "Friendscalm_fox is not your friend any more.quiet_owlFriendsFind friendsRequestsSettings"
+
+      177 |     if(order==="new first") fresh(); else old();
+      178 |     await a.pass(200);
+    > 179 |     expect(a.text()).toContain(UNKNOWN);
+          |                      ^
+      180 |     expect(a.text()).not.toContain(REMOVED);
+      181 |     if(order==="new first") old(); else fresh();
+      182 |     await a.pass(200);
+
+      at toContain (__tests__/extra4.test.ts:179:22)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 6 skipped, 1 passed, 9 total
+Snapshots:   0 total
+Time:        1.584 s, estimated 2 s
+Ran all test suites within paths "__tests__/extra4.test.ts".

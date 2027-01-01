@@ -1,0 +1,83 @@
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath __tests__/extra4.test.ts __tests__/delta.test.ts __tests__/zzProbe3O.test.ts -t 482:|481:|revisit|visited and left|491:|two remounts|fresh omission
+
+FAIL __tests__/extra4.test.ts
+  ● 482: remembered later acceptance survives old success when profile was closed, listed false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "offered": false,
+    -   "warns": true,
+    +   "offered": true,
+    +   "warns": false,
+      }
+
+      249 |     await a.press("Block");
+      250 |     const warns=a.text().includes(BLOCK_CHAT_TEXT);
+    > 251 |     expect({offered,warns}).toEqual({offered:false,warns:true});
+          |                             ^
+      252 |   } finally {a.end();}
+      253 | });
+      254 | it("482: send again on this phone, read acceptance, Back, late success, reopen during slow reads",async()=>{
+
+      at toEqual (__tests__/extra4.test.ts:251:29)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 482: send again on this phone, read acceptance, Back, late success, reopen during slow reads
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "later": true,
+    -   "offered": false,
+    -   "warns": true,
+    +   "offered": true,
+    +   "warns": false,
+      }
+
+      290 |     await a.pass(500);
+      291 |     const later=a.text().includes(BLOCK_CHAT_TEXT);
+    > 292 |     expect({offered,warns,later}).toEqual({offered:false,warns:true,later:true});
+          |                                   ^
+      293 |   } finally {a.end();}
+      294 | });
+      295 | it("491: another removal succeeds after the friendship reappears",async()=>{
+
+      at Object.toEqual (__tests__/extra4.test.ts:292:35)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 491: another removal succeeds after the friendship reappears
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "calm_fox is not your friend any more."
+    Received string:    "Friendsquiet_owlFriendsFind friendsRequestsSettings"
+
+      309 |     expect(a.sent(REMOVE)).toBe(2);
+      310 |     expect(a.buttons("calm_fox")).toHaveLength(0);
+    > 311 |     expect(a.text()).toContain(REMOVED);
+          |                      ^
+      312 |   } finally {a.end();}
+      313 | });
+      314 |
+
+      at Object.toContain (__tests__/extra4.test.ts:311:22)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       3 failed, 34 skipped, 9 passed, 46 total
+Snapshots:   0 total
+Time:        2.117 s, estimated 4 s
+Ran all test suites within paths "__tests__/extra4.test.ts", "__tests__/delta.test.ts", "__tests__/zzProbe3O.test.ts".

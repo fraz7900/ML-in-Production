@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "59219163a87faf9b95a10e84b1f5fd984403a7cf",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d617d4a3-0194-433b-8cf1-f06c4a032a51"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-01T09:47:24.376643+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-441",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 250,
+      "title": "Cached list falsely confirms removal",
+      "evidence": "[ordinary mistake] After accepting into chat, failing reads and DELETE 503 leave uncertainty. A later list containing the ID removes the confirmation. The two 382 mutations (full list and missing markRemovalSaid) both fail their new tests.",
+      "test": "delta.test.ts cached list x2 and zzProbe3O.test.ts Q4",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-433",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 250,
+      "title": "Cached list falsely confirms removal",
+      "evidence": "[ordinary mistake] After accepting into chat, failing reads and DELETE 503 leave uncertainty. A later list containing the ID removes the confirmation. The two 382 mutations (full list and missing markRemovalSaid) both fail their new tests.",
+      "test": "delta.test.ts cached list x2 and zzProbe3O.test.ts Q4",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-431",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 240,
+      "title": "Stale history mark on remount",
+      "evidence": "[ordinary mistake] The first new list permits opening in one tap after refused and unclear removals, also after twelve earlier returns.",
+      "test": "zzProbe3O.test.ts Q2 and delta.test.ts same scope",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-442",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 240,
+      "title": "Stale history mark on remount",
+      "evidence": "[ordinary mistake] The first new list permits opening in one tap after refused and unclear removals, also after twelve earlier returns.",
+      "test": "zzProbe3O.test.ts Q2 and delta.test.ts same scope",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-432",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 84,
+      "title": "Silent history failure after recovery",
+      "evidence": "[ordinary mistake] A 503 displays an error and a good read restores messages.",
+      "test": "zzProbe3O.test.ts Q3 and unfriend.test.ts 432",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-434",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 107,
+      "title": "Profile remembers old friendship after success",
+      "evidence": "[ordinary mistake] Success clears known friend even after a newer read. On #288 alone revisit is still red because ProfileScreen also remembers the old acceptance as asked at line 151. Both actual revisit probes pass in the planned stack including failed rereads.",
+      "test": "delta.test.ts revisit and zzProbe3O.test.ts Q5 visited and left",
+      "decision": "Memory fix verified. Actual offer requires the stacked profile work. Preserve this test when addressing 482."
+    },
+    {
+      "id": "F-T-027-443",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 107,
+      "title": "Profile remembers old friendship after success",
+      "evidence": "[ordinary mistake] Success clears known friend even after a newer read. On #288 alone revisit is still red because ProfileScreen also remembers the old acceptance as asked at line 151. Both actual revisit probes pass in the planned stack including failed rereads.",
+      "test": "delta.test.ts revisit and zzProbe3O.test.ts Q5 visited and left",
+      "decision": "Memory fix verified. Actual offer requires the stacked profile work. Preserve this test when addressing 482."
+    },
+    {
+      "id": "F-T-027-445",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 246,
+      "title": "Unallocated success fixture",
+      "evidence": "[ordinary mistake] Both memories receive allocated positive numbers before removal. Fixed cutoff 1 fails.",
+      "test": "unfriend.test.ts closes the chat, drops",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-446",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 593,
+      "title": "Missing send on recovery",
+      "evidence": "[ordinary mistake] A real tap issues one messages POST. Disabling Send for any removal entry fails.",
+      "test": "unfriend.test.ts 368 and delta.test.ts restored friend",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-481",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 632,
+      "title": "Failure test misses an already pending list",
+      "evidence": "[ordinary mistake] All 35 tests pass both >= instead of > and using the last answered number. Back can start a read which omits this friendship and answers after DELETE fails. Neither mutant requires a post-failure read to confirm removal. Both mutants fail the new pending-read probe in equal.txt and answered.txt.",
+      "test": "mutations.py last two cases, extra4.test.ts 481",
+      "decision": "Hold the read on Back, release it before the failure's own read and assert uncertainty until that newer answer."
+    },
+    {
+      "id": "F-T-027-482",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 107,
+      "title": "Late removal discards a later acceptance after leaving the profile",
+      "evidence": "[ordinary mistake] After a removal times out and a short list shows the friend gone, send again on this phone. Read the new acceptance while friends reads are slow, leave the profile, receive the first DELETE 204, reopen before reads resolve. Success now forgets by account even though the accepted request is newer. Send appears and Block omits the chat-erasure warning. Both correct themselves on a good read. Green before, red now. Very rare, requires the first reply to lag behind re-friending, Back and reopening before good reads. Violates fix 345/365 (no offer while uncertain and Block warns) and fix2 383 (keep newer friendship memory). The unconditional forget required by fix3 434 creates this conflict. #288 alone loses the warning too. #289 has only test changes since merge. Both first-head warning cases pass at ca78fb806 and fail at 59219163a. On the stack, restoring just canForgetFriend fixes all three replacement cases but brings back 434/443. See current.txt and priorGuard.txt.",
+      "test": "second/apps/mobile/__tests__/extra4.test.ts 482: send again on this phone. Compare before/apps/mobile at 1ca328f4e.",
+      "decision": "Keep the identity or creation date of the acceptance with remembered membership. Forget the removed friendship even on a later reread, preserve a genuinely newer acceptance. Ask whether to accept this rare window."
+    }
+  ]
+}

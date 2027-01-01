@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "45facc108faa353f3795fd7eeaa39da76d6babb9",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "d617d4a3-0194-433b-8cf1-f06c4a032a51"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-01T09:47:24.451513+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-447",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 243,
+      "title": "Duplicate reads missed",
+      "evidence": "[ordinary mistake] Counts are two including mount, three after resync. Both duplicate reads for a listed person and another refresh on unchanged acceptance fail 392.",
+      "test": "unfriendAskAgain.test.ts 392 and zzProbe3O.test.ts Q5 read once",
+      "decision": "Settled."
+    },
+    {
+      "id": "F-T-027-444",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "accepted",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 269,
+      "title": "Conflict described as sent",
+      "evidence": "[ordinary mistake] Both probes still reproduce a sent line after conflict, late success and failed rereads.",
+      "test": "delta.test.ts conflict and zzProbe3O.test.ts Q5 refused",
+      "decision": "Backlog per D-645 review brief."
+    },
+    {
+      "id": "F-T-027-384",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "accepted",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 212,
+      "title": "Neutral notice beside offer",
+      "evidence": "[ordinary mistake] Excluded from this pass.",
+      "test": "Round 3 review record only",
+      "decision": "Backlog per D-644."
+    }
+  ]
+}

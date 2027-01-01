@@ -1,0 +1,57 @@
+
+> test
+> jest --passWithNoTests --runInBand --runTestsByPath __tests__/extra4.test.ts __tests__/delta.test.ts __tests__/zzProbe3O.test.ts -t 482:|revisit|visited and left
+
+FAIL __tests__/zzProbe3O.test.ts
+  ● Q5 the profile › visited and left while the removal runs, opened again after the success: the offer is there (the read of the requests fails)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "connected": false,
+    +   "connected": true,
+        "later": true,
+    -   "offered": true,
+    +   "offered": false,
+      }
+
+      386 |     const later = a.offered();
+      387 |     a.end();
+    > 388 |     expect({ offered, connected, later }).toEqual({ offered: true, connected: false, later: true });
+          |                                           ^
+      389 |   });
+      390 |
+      391 |   it("a request sent from the open profile while the removal runs stays, with its line, when the success comes and every read fails", async () => {
+
+      at toEqual (__tests__/zzProbe3O.test.ts:388:43)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/delta.test.ts
+  ● revisit after profile unmount before success forgets the original friendship
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      279 |     await a.press("calm_fox");
+      280 |     await a.pass(700);
+    > 281 |     expect(a.offered()).toBe(true);
+          |                         ^
+      282 |   } finally {a.end();}
+      283 | });
+      284 | it("a send from the profile during removal stays after success with no requests reread",async()=>{
+
+      at Object.toBe (__tests__/delta.test.ts:281:25)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 40 skipped, 4 passed, 46 total
+Snapshots:   0 total
+Time:        1.98 s, estimated 2 s
+Ran all test suites within paths "__tests__/extra4.test.ts", "__tests__/delta.test.ts", "__tests__/zzProbe3O.test.ts".
