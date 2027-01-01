@@ -8843,3 +8843,8 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - F-T-027-482 settled. F-T-027-434 accepted by the user (D-648); by both reviewers no larger than described: it ends at the first good read of the requests, and the question before a block errs on the safe side.
 - The orchestrator's full mobile run at e8eac759: 295 suites, 4349 passed, 10 todo, lint and typecheck clean.
 - Backlog, MINOR: F-T-027-492 = 500 (the test of the accepted limit uses a request newer than the friendship, so its title says more than is true and it misses one broken way back), 471, 472 = 481, 491, 444, 384.
+
+### Log entry, 2027-01-01 18:06: #288 merged; main is merged into #289 (T-027, D-648)
+- #288 merged at 7e985235f1e1d68977fdc47a93952b7dccd0fece by the standing merge rule (operator), main ce82f742f.
+- The squash made a conflict on paper in #289. The orchestrator merged main in without editing by hand: df7ec34ee normally (4c34f6e68), then ce82f742f with "-s ours" (new head 8c38938e859a3e55b77b94ac22105f1d156aa527), because the tree of ce82f742f is exactly df7ec34ee merged with the head of #288. The diff of #289 against main is byte for byte the reviewed one (same hash); the app's files are those of e8eac759, so the full run there holds.
+- A new head never inherits a PASS: one fresh Opus (claude2) and one fresh Astra (codex-personal) look at the merge only, brief data/unfriend-app-merge-brief.md.
