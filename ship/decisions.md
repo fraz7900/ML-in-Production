@@ -8805,3 +8805,8 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - From 16:42 the orchestrator itself was stuck in a call to archive fcc5d721, about 11 hours and 50 minutes. The operator session asked the user: "Do you want me to interrupt the Yaarian orchestrator's stuck step and tell it to carry on from where it stopped?"; the user answered "Yes". fcc5d721 is closed and not archived; the call is not tried again.
 - Nothing is lost but time: #288 is at ca78fb806, #289 at 1ca328f4e, folder clean, main df7ec34ee green.
 - The same brief (data/unfriend-app-fix3-brief.md) is now with a new builder, 84897d92-daf6-42a2-b3eb-a8c8352601f0 (claude4, Sonnet 5.6 medium), same folder. It stops if it sees a change it did not make.
+
+### Log entry, 2027-01-01 04:36: the last pass of #288 is longer than planned, in tests (T-027, D-645)
+- Builder 84897d92 stopped at its line limit: part 1 adds 130 lines (15 in the app, 115 in tests). The question to the user said about 60 lines with tests, the brief at most 110.
+- The orchestrator read every line and accepts it: nothing outside the table is changed, the length is in tests, and shorter tests would be weaker. To stay small, F-T-027-444 (MINOR, the brief had it only as "if it is small") is left out and goes to the backlog; part 2 is the merge and 447 only, both parts together at most 150 lines. The user is told.
+- One request of the builder was refused for its form (a commit, an inline script and a test run in one command); it then did the steps apart.
