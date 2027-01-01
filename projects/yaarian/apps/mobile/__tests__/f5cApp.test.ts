@@ -110,8 +110,12 @@ async function phoneApp() {
   return { app, owner, sent, answers, data, online: async () => { Socket.current.onopen?.(); await app.pass(); } };
 }
 
-async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+// An accepted request alone is not a friendship: the friends list has to hold the person too (T-027).
+const befriend = (q: Awaited<ReturnType<typeof phoneApp>>) =>
   q.data("GET /v1/friendships", { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: CARD.handle, since: "2026-12-01T10:00:00.000Z" }] });
+
+async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+  befriend(q);
   q.data(`GET /v1/friendships/${FRIENDSHIP}/messages`, { items: ["m1", "m2", "m3"].map((id) => makeMessage(id, "2026-12-24T00:00:00.000Z", FRIEND)) });
   await q.online();
   const tile = q.app.find("friend tile", ({ type, props, words }) => typeof type === "string" && typeof props.onClick === "function" && words.includes(CARD.handle));
@@ -266,6 +270,7 @@ test("F-T-048-750: covered profile form clears its old failure line and closes s
 test("F-T-052-700/f12: a stranger is not treated as a known friend after visiting a friend", async () => {
   const q = await phoneApp();
   try {
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await press(q.app, "Find friends");
     await press(q.app, "Music");
@@ -313,6 +318,7 @@ test("F-T-052-700/m11: report accepted in time stays remembered when reopening t
 test("F-T-052-700/f10: a suspension does not empty the friend memory", async () => {
   const q = await phoneApp();
   try {
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await press(q.app, "Find friends");
     await press(q.app, "Music");

@@ -121,8 +121,12 @@ async function phoneApp() {
   return { app, owner, sent, answers, data, browse, visit, online: async () => { Socket.current.onopen?.(); await app.pass(); } };
 }
 
-async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+// An accepted request alone is not a friendship: the friends list has to hold the person too (T-027).
+const befriend = (q: Awaited<ReturnType<typeof phoneApp>>) =>
   q.data("GET /v1/friendships", { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: CARD.handle, since: "2026-12-01T10:00:00.000Z" }] });
+
+async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+  befriend(q);
   q.data(`GET /v1/friendships/${FRIENDSHIP}/messages`, { items: ["m1", "m2", "m3"].map((id) => makeMessage(id, "2026-12-24T00:00:00.000Z", FRIEND)) });
   await q.online();
   const tile = q.app.find("friend tile", ({ type, props, words }) => typeof type === "string" && typeof props.onClick === "function" && words.includes(CARD.handle));
@@ -189,6 +193,7 @@ test.each([
 ] as const)("F-T-052-671/662: known friend (%s) revisit with %s list keeps chat warning and neutral line", async (who, mode) => {
   const q = await phoneApp();
   try {
+    befriend(q);
     q.data(LIST, { items: [who === "mine" ? request(ME, FRIEND, "accepted") : request(FRIEND, ME, "accepted")] });
     await q.browse();
     await q.visit();
@@ -359,6 +364,7 @@ test("F-T-052-671/662: friend memory clears on sign-out and resists older or fai
   const older = deferred<{ items: [] }>();
   let listCalls = 0;
   try {
+    befriend(q);
     q.answers.set(LIST, () => {
       listCalls += 1;
       if (listCalls === 1) return jsonResponse({ items: [] });
@@ -389,9 +395,11 @@ test("F-T-052-671/662: friend memory clears on sign-out and resists older or fai
     expect(isKnownFriend(scope, FRIEND)).toBe(true);
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(true);
+    q.data("GET /v1/friendships", { items: [] });
     q.answers.set(LIST, () => jsonResponse({ items: [] }));
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(false);
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await q.online();
     expect(isKnownFriend(scope, FRIEND)).toBe(true);
@@ -418,6 +426,7 @@ test("F-T-054-190/201: failed send keeps incoming request line; accepted replace
     post.reject(new Error("offline"));
     await q.app.pass();
     expect(q.app.text()).toContain(ASKED_YOU_LINE);
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await q.online();
     expect(q.app.text()).not.toContain(ASKED_YOU_LINE);

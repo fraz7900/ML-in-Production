@@ -27,6 +27,7 @@ export const removeFailureText = (name: string, error: unknown): string =>
 /** What became of my removal of one friendship. It belongs to the sign-in, not to the screen that asked. */
 export interface Removal {
   friend: AccountId;
+  since: string;
   running: boolean;
   done: boolean;
   /** Asked and not refused: how this friendship goes is my doing. */
@@ -91,11 +92,11 @@ export const clearRemovals = (key: object): void => publish(storeOf(key), new Ma
 
 /** One request at a time for a friendship, and one success, whatever is on screen. */
 export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, friendship: Friendship): void {
-  const { id, friend, friendHandle } = friendship;
+  const { id, friend, friendHandle, since } = friendship;
   const before = removalsOf(key).get(id);
   if (before?.running || before?.done) return;
   const store = storeOf(key);
-  publish(store, new Map(store.entries).set(id, { friend, running: true, done: false, tried: true, said: before?.said ?? false, failure: null }));
+  publish(store, new Map(store.entries).set(id, { friend, since, running: true, done: false, tried: true, said: before?.said ?? false, failure: null }));
   const open = () => removalsOf(key).get(id)?.done === false;
   const startedAt = nextAskedReadSeq(key); // what is remembered after this is newer than the friendship
   const tell = (outcome: RemovalOutcome) => {

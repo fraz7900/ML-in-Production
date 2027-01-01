@@ -147,8 +147,12 @@ async function phoneApp() {
   return { app, owner, sent, answers, data, browse, visit, online: async () => { Socket.current.onopen?.(); await app.pass(); } };
 }
 
-async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+// An accepted request alone is not a friendship: the friends list has to hold the person too (T-027).
+const befriend = (q: Awaited<ReturnType<typeof phoneApp>>) =>
   q.data("GET /v1/friendships", { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: CARD.handle, since: "2026-12-01T10:00:00.000Z" }] });
+
+async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+  befriend(q);
   q.data(`GET /v1/friendships/${FRIENDSHIP}/messages`, { items: ["m1", "m2", "m3"].map((id) => makeMessage(id, "2026-12-24T00:00:00.000Z", FRIEND)) });
   await q.online();
   const tile = q.app.find("friend tile", ({ type, props, words }) => typeof type === "string" && typeof props.onClick === "function" && words.includes(CARD.handle));
@@ -241,6 +245,7 @@ test("170: a list naming the request wins over the lost POST, including at the n
 test.each([[FRIEND, ME], [ME, FRIEND]])("147: no hello after an accepted request from %s to %s or on revisit", async (from, to) => {
   const q = await phoneApp();
   try {
+    befriend(q);
     q.data(LIST, { items: [request(from, to, "accepted")] });
     q.answers.set(SEND, () => jsonResponse({ error: "conflict" }, 409));
     await q.browse();
@@ -356,6 +361,7 @@ test.each(["chat", "unsent message report", "sent message report", "gone chat"] 
 test.each(["incoming", "outgoing", "non-friend", "loading", "failed"] as const)("block profile warning: %s", async (status) => {
   const q = await phoneApp();
   try {
+    if (status === "incoming" || status === "outgoing") befriend(q);
     if (status === "incoming") q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     if (status === "outgoing") q.data(LIST, { items: [request(ME, FRIEND, "accepted")] });
     if (status === "loading") q.answers.set(LIST, () => deferred<Response>().promise);
@@ -376,6 +382,7 @@ test("an open Block question keeps the known chat warning through a failed list 
   const q = await phoneApp();
   const refresh = deferred<Response>();
   try {
+    befriend(q);
     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
     await q.browse();
     await q.visit();

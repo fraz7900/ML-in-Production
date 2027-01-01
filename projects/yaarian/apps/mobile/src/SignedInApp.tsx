@@ -232,6 +232,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // A removed friendship never comes back under the same id, so no read, however old, can bring it back.
   const shownFriends: typeof friends =
     friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removals.get(item.id)?.done) } };
+  const sessionFriends = {
+    items: shownFriends.data?.items,
+    full: (friends.data?.items?.length ?? 0) >= MAX_LIST_ITEMS,
+    asked: () => friendsAsked.current,
+    answered: friendsAnsweredAt.current,
+    reload: () => reloadFriends({ silent: true }),
+  };
   // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one.
   const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id || said?.text === removedText(item.friendHandle))) === true;
   useEffect(() => {
@@ -598,7 +605,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} scope={scope} resyncs={resyncs} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
+            <DiscoveryScreen friends={sessionFriends} api={api} scope={scope} resyncs={resyncs}catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} onAcceptedQuestion={acceptedQuestion} scope={scope} /> : null}

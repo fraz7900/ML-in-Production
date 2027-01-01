@@ -13,6 +13,7 @@ import { MAX_LIST_ITEMS } from "../src/api/endpoints";
 import { BLOCK_CONFIRM_TEXT } from "../src/ui/ReportPanel";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
+import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { CHAT_GONE_TEXT } from "../src/viewmodel/goneTexts";
 import { SessionScope } from "../src/sync/sessionScope";
 import { removalsOf } from "../src/viewmodel/unfriend";
@@ -530,6 +531,37 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     await a.shown.pass(200);
     expect(a.sent(`POST /v1/friend-requests/${asked.id}/actions`)).toHaveLength(1);
     expect(a.text()).not.toContain("hello abc");
+    a.shown.unmount();
+  });
+
+  it.each([false, true])("346, 366: an open profile offers to ask again once the removal succeeds, and an older read cannot undo it (the next read fails: %s)", async (fails) => {
+    const a = await app();
+    const card = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
+    a.good("GET /v1/discovery", { items: [card], nextCursor: null });
+    a.good(`GET /v1/profiles/${FRIEND}`, card);
+    // Asked before the friendship began, as on the server.
+    a.good("GET /v1/friend-requests", { items: [makeRequest({ status: "accepted", createdAt: "2026-11-30T10:00:00.000Z" })] });
+    const offered = () => a.shown.drawn().some(({ props }) => props["label"] === DISCOVERY_LABELS.sendRequest);
+    await a.open();
+    const answer = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    await a.tab("Find friends");
+    await a.press("Music");
+    await a.press("Browse");
+    await a.press("calm_fox");
+    await a.shown.pass(200);
+    expect(offered()).toBe(false);
+    const old = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
+    await a.catchUp();
+    if (fails) a.no(LIST, 500);
+    else a.good(LIST, { items: [OWL] });
+    answer();
+    await a.shown.pass(200);
+    expect(offered()).toBe(true);
+    old();
+    await a.shown.pass(200);
+    expect(offered()).toBe(true);
     a.shown.unmount();
   });
 
