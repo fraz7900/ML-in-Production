@@ -246,7 +246,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   }, [friends.data, removals]);
   // "Please try again" about somebody a whole list no longer holds becomes the plain words.
   const failedFor = said?.about;
-  const endedAfterAll = failedFor !== undefined && friendsAnsweredAt.current > (said?.asked ?? 0) &&said?.text !== removedText(failedFor.friendHandle) && removals.get(failedFor.id)?.tried === true &&
+  const endedAfterAll = failedFor !== undefined && said?.text !== removedText(failedFor.friendHandle) && removals.get(failedFor.id)?.tried === true &&
+    friendsAnsweredAt.current > (said?.asked ?? 0) && // asked for after the failure
     friends.data?.items !== undefined && friends.data.items.length < MAX_LIST_ITEMS && !friends.data.items.some((item) => item.id === failedFor.id);
   useEffect(() => {
     if (!endedAfterAll || failedFor === undefined) return;
