@@ -2,10 +2,10 @@
 import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
-import { lockMembership, transact } from "../../db.js";
 import { readReport } from "../../staff/report.js";
 import type { Person } from "../../test-call-ends.js";
 import { skipDbTests } from "../../test-db.js";
+import { logged } from "../test-unfriend.js";
 import { eraseChatStep } from "./chat-step.js";
 import { eraseConsentStep } from "./consent-step.js";
 import { bareEraseWorkSql, eraseBarePairStep } from "./last-step.js";
@@ -136,22 +136,15 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
   const waitsFor = (pid: number) => expect.poll(async () => (await sql(
     "SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid])).length, { interval: 5 }).toBe(1);
 
-  // What L can do to the pair meanwhile. Each gives 204, or for the unfriending the number of rows it ended.
-  async function act(kind: string, pool: Pool, l: Person, d: Person, id: string): Promise<number | null> {
-    // T-027 has a contract for unfriending and no route: this is the block's statement under the block's keys.
-    if (kind === "unfriending") {
-      return transact(pool, async (db) => {
-        await lockMembership(db, l.accountId, d.accountId);
-        return (await db.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1 AND removed_at IS NULL",
-          [id])).rowCount;
-      });
-    }
+  // What L can do to the pair meanwhile.
+  async function act(kind: string, pool: Pool, l: Person, d: Person, id: string): Promise<number> {
     const on = appOn(pool);
     try {
-      const [url, payload] = kind === "block" ? ["/v1/blocks", { accountId: d.accountId }]
-        : ["/v1/reports", { targetAccountId: d.accountId, context: "profile", category: "other" }];
-      return (await on.inject({ method: "POST", url, payload, headers: { authorization: `Bearer ${l.sessionToken}` } }))
-        .statusCode;
+      const request = kind === "unfriending" ? { method: "DELETE" as const, url: `/v1/friendships/${id}` }
+        : kind === "block" ? { method: "POST" as const, url: "/v1/blocks", payload: { accountId: d.accountId } }
+          : { method: "POST" as const, url: "/v1/reports",
+            payload: { targetAccountId: d.accountId, context: "profile", category: "other" } };
+      return (await on.inject({ ...request, headers: { authorization: `Bearer ${l.sessionToken}` } })).statusCode;
     } finally {
       await on.close();
     }
@@ -160,17 +153,21 @@ describe.skipIf(skipDbTests)("the bare friendship row (T-052 S6a1)", { timeout: 
   it.each(["block", "report", "unfriending"].flatMap((kind) => [[kind, "action"], [kind, "step"]] as const))(
     "a %s of the other person and the step, the %s holding first", async (kind, first) => {
       const { d, l, id } = await ready();
-      const holder = gate(first === "step" ? /DELETE FROM friendships/ : /pg_advisory_xact_lock(_shared)?\(\$1, \$2\)/);
-      const running = first === "step" ? eraseBarePairStep(holder.pool, id) : act(kind, holder.pool, l, d, id);
-      const pid = await holder.held;
-      const waiting = first === "step" ? act(kind, world.pool, l, d, id) : bare(id);
-      await waitsFor(pid);
-      holder.go();
-      const [step, done] = first === "step" ? await Promise.all([running, waiting]) : await Promise.all([waiting, running]);
-      expect(step).toBe("deleted");
-      // An unfriending that comes after the row is gone finds nothing to end.
-      expect(done).toBe(kind !== "unfriending" ? 204 : Number(first === "action"));
-      expect(await rowThere(id)).toBe(false);
+      const marked = "UPDATE OF removed_at ON friendships FOR EACH ROW WHEN (OLD.removed_at IS NULL AND NEW.removed_at IS NOT NULL)";
+      // The answer is 204 either way, so the removals that the database took are counted.
+      const removals = await logged(world.pool, marked, "NEW.id", async () => {
+        const holder = gate(first === "step" ? /DELETE FROM friendships/ : /pg_advisory_xact_lock(_shared)?\(\$1, \$2\)/);
+        const running = first === "step" ? eraseBarePairStep(holder.pool, id) : act(kind, holder.pool, l, d, id);
+        const pid = await holder.held;
+        const waiting = first === "step" ? act(kind, world.pool, l, d, id) : bare(id);
+        await waitsFor(pid).finally(holder.go);
+        const [step, done] = first === "step" ? await Promise.all([running, waiting]) : await Promise.all([waiting, running]);
+        expect(step).toBe("deleted");
+        // 204 also for an unfriending that finds the row gone: a 404 would tell a deletion from a block (D-643).
+        expect(done).toBe(204);
+        expect(await rowThere(id)).toBe(false);
+      });
+      if (kind === "unfriending") expect(removals).toEqual(first === "action" ? [id] : []);
     });
 
   it("twice at once: once deleted, once nothing there", async () => {

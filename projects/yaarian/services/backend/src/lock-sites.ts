@@ -17,7 +17,7 @@ const PATTERNS: Array<[LockKind, RegExp]> = [
   ["implicit-update", /\bUPDATE (?:friendships|accounts)\b/],
 ];
 // Request create, request respond and block (the membership transitions of design section 3).
-const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS"];
+const MEMBERSHIP = ["POST /V1/FRIEND-REQUESTS", "POST /V1/FRIEND-REQUESTS/:ID/ACTIONS", "POST /V1/BLOCKS", "removeFriendship"];
 const ACCOUNT_FU = /\bFROM accounts\b[^`;]*FOR (?:NO KEY )?UPDATE/;
 // Every helper that locks account rows, in any mode, and the statements that lock them without a FOR clause (S0-9, S5c-1, S5d-2).
 const DELETED_ACCOUNT_HELPERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "shareAccountRows"];

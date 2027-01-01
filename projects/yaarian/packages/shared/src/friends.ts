@@ -152,8 +152,9 @@ export type FriendshipOpener = z.infer<typeof FriendshipOpener>;
  *   unfriender's other sessions. No friendship, consent or request event is sent to anyone (DQ-3 (a)); the
  *   unfriender's other sessions drop the friendship on their next REST resync.
  * - Idempotent: either party unfriending a friendship that is already removed (by either side's unfriend or by a block
- *   from either side) also answers `204` and changes nothing. An unknown well-formed id, or a friendship the caller was
- *   never part of, answers `404 not_found`; an inactive caller answers `401`.
+ *   from either side) also answers `204` and changes nothing. So does any other well-formed id that is no friendship of
+ *   the caller (D-643): once an erased account's friendships are gone, a `404` would tell a deletion from a block. A
+ *   malformed id, and a caller who is signed out, closed or suspended, are answered as on the other friendship routes.
  * - The ex-friend is not told: no event or push about the friendship or consent (consent stays private, consent.ts).
  *   Apart from the end of a call that was live at the moment of the unfriend (above), everything the ex-friend can
  *   observe about the old friendship is the same as after a block (D-080): it disappears from their next

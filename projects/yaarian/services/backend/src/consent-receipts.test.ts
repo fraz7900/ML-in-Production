@@ -728,8 +728,7 @@ describe.skipIf(skipDbTests)("T-028 receipt-confirmed consent", () => {
       if (kind === "block") {
         expect((await send("POST", "/v1/blocks", friend, { accountId: viewer.accountId })).statusCode).toBe(204);
       } else {
-        // Pre-existing backend has no unfriend endpoint. Exercise its persisted retirement marker.
-        await db.pool.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [id]);
+        expect((await send("DELETE", `/v1/friendships/${id}`, friend)).statusCode).toBe(204);
       }
     } finally { gate.release(); }
     await fence(viewer);

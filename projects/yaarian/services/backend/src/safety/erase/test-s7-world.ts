@@ -287,6 +287,7 @@ export async function world(seed: number) {
 
   // What the probes truly sent: before or after the chat of the pair was erased, the method and the route.
   const sent = new Set<string>();
+  let unmarked = 0;
   // §2 to §5: after an end nothing new is written between the two, except a block and a report (479).
   async function probe(me: Person, other: Person, f: string, receipt = `cr1_${"A".repeat(342)}`) {
     await quiet();
@@ -364,18 +365,20 @@ export async function world(seed: number) {
     await nothing("");
     // The two that §5 lets through. A report adds rows to its own table and writes nothing else, and takes a message only
     // within the 48 h; a block writes its own table and what a block removes of the two: the friendship is marked removed
-    // and their consent rows go.
+    // and their consent rows go. A removal of the friendship (T-027) may write that second part and nothing else: a pair
+    // ended by an account that closed still has its row unmarked. In the row, removed_at is the one column that changes.
     const reported = [...before.get("messages")!.values()].find((row) => row.friendship_id === f && row.sender === other.accountId);
     const removal = (w: Write) => w.t === "consents" ? w.op === "DELETE" && w.was.friendship_id === f
-      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null;
-    const only = async (table: "reports" | "blocks", what: () => Promise<unknown>) => {
+      : w.t === "friendships" && w.op === "UPDATE" && w.was.id === f && w.was.removed_at === null && w.became.removed_at !== null
+        && JSON.stringify({ ...w.became, removed_at: null }) === JSON.stringify(w.was);
+    const only = async (table: "reports" | "blocks" | "friendships", what: () => Promise<unknown>) => {
       const from = await writes.mark();
       await what();
       await quiet();
       // F-T-052-2316: the block that goes in is the block of this call.
       const block = (w: Write) => w.became.blocker === me.accountId && w.became.target === other.accountId;
       const allowed = (w: Write) => (w.t === table && w.op === "INSERT" && (table === "reports" || block(w)))
-        || (table === "blocks" && removal(w));
+        || (table !== "reports" && removal(w));
       expect(written((await writes.since(from)).filter((w) => !allowed(w))), `${say()} wrote outside ${table}`).toEqual([]);
     };
     if (reported) {
@@ -386,8 +389,24 @@ export async function world(seed: number) {
         expect(reply.statusCode, `${say()} reporting a message by the line`).toBe(m.pairs.get(f)!.ended! >= m.line ? 204 : 404);
       });
     }
+    tried("DELETE", `/v1/friendships/${f}`);
     tried("POST", "/v1/blocks");
-    await only("blocks", () => send("POST", "/v1/blocks", me, { accountId: other.accountId }));
+    // Only the first of the two meets a row that is not marked yet, so they take turns there. What is noted is what ran.
+    const stillUnmarked = before.get("friendships")!.get(f)?.removed_at === null;
+    let noted = !stillUnmarked;
+    const ran = (act: "block" | "removal") => {
+      if (!noted) sent.add(`unmarked: ${act} first`);
+      noted = true;
+    };
+    const acts = [
+      () => only("blocks", () => { ran("block"); return send("POST", "/v1/blocks", me, { accountId: other.accountId }); }),
+      () => only("friendships", async () => {
+        ran("removal");
+        expect((await send("DELETE", `/v1/friendships/${f}`, me)).statusCode, say()).toBe(204);
+      }),
+    ];
+    if (!stillUnmarked || unmarked++ % 2) acts.reverse();
+    for (const act of acts) await act();
   }
   // `first` is what stopped the run, if anything did: a clean-up that fails too must not take its place.
   const close = async (first?: unknown) => {
