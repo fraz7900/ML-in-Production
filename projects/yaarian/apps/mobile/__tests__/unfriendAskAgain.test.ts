@@ -239,6 +239,10 @@ describe("an accepted request of a removed friendship", () => {
       api.listFriendRequests = () => new Promise((resolve) => setTimeout(() => resolve({ items: [OLD] }), 10));
     });
     expect(a.offered()).toBe(true);
+    await a.shown.pass(60_000);
+    expect(a.listFriends).toHaveBeenCalledTimes(2); // 447: once for the request, the first read included
+    await a.again(); // the Host's own reload is the third; the same accepted request adds none
+    expect(a.listFriends).toHaveBeenCalledTimes(3);
     a.shown.unmount();
   });
 
