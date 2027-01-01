@@ -8830,3 +8830,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - a) (recommended) Take back the one line that causes it. An older, harmless point returns instead (434): a profile that was opened while the removal ran can say "already connected" after the removal, until the requests can be read. Change: that line, and one test for each case. Then a fresh Opus and a fresh Astra look at this line only, and #288 and #289 can be merged.
 - b) Leave it as it is and merge. One of the two reviews of #288 is a FAIL, so the user has to merge it personally.
 - c) Repair both: the app remembers from when a friendship is. More code, and a full new round of reviews.
+
+**D-648 ANSWERED, 17:54, 2027-01-01: question 107 = a, the user.** Relayed by the operator session, which quotes the user's own words: "a". What the user was shown for a: "remove the one line that causes the rare 'remove a friend' fault (an older, harmless 'already connected' quirk returns), have Opus and Astra check that line, then merge Yaarian pull requests 288 and 289 once it passes."
+- Limits, relayed with it: nothing beyond that is approved. If either look does not pass, neither is merged and it goes back to the user as a new question.
+- What it changes: in viewmodel/unfriend.ts a success forgets the friend only if nothing newer was remembered (as at ca78fb806); tests for both cases. F-T-027-434 returns as an accepted MINOR. 471, 472 = 481, 444, 491 and 384 stay in the backlog.
