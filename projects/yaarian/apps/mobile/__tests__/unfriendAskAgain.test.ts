@@ -25,12 +25,13 @@ const EVENT = { nativeEvent: {}, persist: () => undefined, stopPropagation: () =
 // One fake clock for the whole file: React's scheduler keeps the first one that it saw.
 beforeAll(() => void jest.useFakeTimers());
 
-async function profile(requests: unknown[], friends: () => Promise<{ items: unknown[] }>, before: (api: ApiClient) => void = () => undefined) {
+/** `shared` is the api of an earlier visit: what the app remembers is kept under it. */
+async function profile(requests: unknown[], friends: () => Promise<{ items: unknown[] }>, before: (api: ApiClient) => void = () => undefined, shared?: ApiClient) {
   const listFriends = jest.fn(friends);
-  const api = {
+  const api = shared ?? ({
     getProfile: () => Promise.resolve(CARD),
     listFriendRequests: () => Promise.resolve({ items: requests }),
-  } as unknown as ApiClient;
+  } as unknown as ApiClient);
   before(api);
   let resync: () => void = () => undefined;
   /** The session's friends as SignedInApp keeps and numbers them. */
@@ -264,5 +265,41 @@ describe("an accepted request of a removed friendship", () => {
     expect(a.offered()).toBe(row === OLD_ONE);
     expect(a.text()).toContain(said);
     a.shown.unmount();
+  });
+
+  // Round 4 of the review (D-648).
+  /** My removal is asked and not answered, the profile sees an accepted request, is closed, and then the 204 arrives. */
+  async function lateSuccess(friends: () => Promise<{ items: unknown[] }>) {
+    let release!: () => void;
+    const a = await profile([OLD], friends, (api) => {
+      api.unfriend = () => new Promise<void>((done) => (release = done));
+      removeFriend(api, api, FOX as never);
+    });
+    a.shown.unmount();
+    release();
+    await a.shown.pass(50);
+    return a.api;
+  }
+
+  it("482: a late success keeps a friendship seen since the removal began", async () => {
+    const api = await lateSuccess(hanging);
+    api.listFriendRequests = () => new Promise(() => undefined);
+    const b = await profile([], hanging, undefined, api);
+    expect(b.offered()).toBe(false);
+    await b.block();
+    expect(b.text()).toContain(BLOCK_CHAT_TEXT);
+    b.shown.unmount();
+  });
+
+  it("434, a known and accepted limit: after a late success they still count as connected until both lists are read", async () => {
+    const api = await lateSuccess(() => Promise.resolve({ items: [FOX] }));
+    api.listFriendRequests = down;
+    const b = await profile([], none, undefined, api);
+    expect(b.offered()).toBe(false);
+    expect(b.text()).toContain(CONNECTED);
+    api.listFriendRequests = () => Promise.resolve({ items: [OLD] as never });
+    await b.again();
+    expect(b.offered()).toBe(true);
+    b.shown.unmount();
   });
 });
