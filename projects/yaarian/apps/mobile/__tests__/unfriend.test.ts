@@ -8,7 +8,8 @@ import { ChatScreen } from "../src/screens/ChatScreen";
 import { SignedInApp } from "../src/SignedInApp";
 import { Underneath } from "../src/ui/Underneath";
 import { EventBus } from "../src/events/bus";
-import { finishSendingAsked, isKnownFriend, rememberAsked, rememberFriend, startSendingAsked, wasAsked } from "../src/viewmodel/askedRequests";
+import { finishSendingAsked, isKnownFriend, nextAskedReadSeq, rememberAsked, rememberFriend, startSendingAsked, wasAsked } from "../src/viewmodel/askedRequests";
+import { MAX_LIST_ITEMS } from "../src/api/endpoints";
 import { BLOCK_CONFIRM_TEXT } from "../src/ui/ReportPanel";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
@@ -97,15 +98,17 @@ const tap = (shown: Shown, label: string) => {
   found.props.onClick!(EVENT);
 };
 
-async function app(withScope = false) {
+async function app(withScope = false, prepare?: (s: ReturnType<typeof server>) => void) {
   const s = server();
+  prepare?.(s);
   const session = sessionOf("A");
   const own = s.api.forSession(session.sessionToken);
   const scoped = jest.spyOn(s.api, "forSession").mockReturnValue(own);
   const scope = withScope ? new SessionScope({ api: own, bus: new EventBus() }) : undefined;
-  const shown = mount(React.createElement(SignedInApp, {
+  const start = () => mount(React.createElement(SignedInApp, {
     api: s.api, session, wsOrigin: "wss://api.example.test", onSignOut: () => undefined, ...(scope === undefined ? {} : { scope }),
   }));
+  let shown = start();
   await shown.pass(100);
   scoped.mockRestore();
   const buttons = (label: string) => reachable(shown, label);
@@ -130,7 +133,13 @@ async function app(withScope = false) {
   };
   const open = async (name = "calm_fox") => press(name);
   const text = () => shown.text();
-  return { ...s, shown, buttons, press, tab, remove, type, catchUp, open, text, own, scope };
+  /** The signed-in screens are built again in the same sign-in (only with a scope). */
+  const again = async () => {
+    shown.unmount();
+    shown = start();
+    await shown.pass(100);
+  };
+  return { ...s, again, get shown() { return shown; }, buttons, press, tab, remove, type, catchUp, open, text, own, scope };
 }
 
 describe("the question", () => {
@@ -234,8 +243,8 @@ describe("the question", () => {
 describe("after the removal", () => {
   it("closes the chat, drops the friend and the half-written words at once, and says it once", async () => {
     const a = await app();
-    rememberFriend(a.own, FRIEND as never, 0);
-    rememberAsked(a.own, FRIEND as never, 0);
+    rememberFriend(a.own, FRIEND as never, nextAskedReadSeq(a.own));
+    rememberAsked(a.own, FRIEND as never, nextAskedReadSeq(a.own));
     await a.open();
     await a.type("half a sentence");
     a.held(LIST, () => jsonResponse({ items: [OWL] })); // the read that follows is not waited for
@@ -581,6 +590,9 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     await a.shown.pass(100);
     expect(a.text()).toContain("hello abc");
     expect(a.text()).toContain("hello late");
+    await a.type("are you there?");
+    await a.press("Send");
+    expect(a.sent(`POST /v1/friendships/${FRIENDSHIP}/messages`)).toHaveLength(1);
     a.shown.unmount();
   });
 
@@ -591,9 +603,11 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     await a.remove();
     startSendingAsked(a.own, FRIEND as never); // sent while the removal still runs
     finishSendingAsked(a.own, FRIEND as never, true);
+    rememberFriend(a.own, FRIEND as never, nextAskedReadSeq(a.own)); // 434: a profile saw them meanwhile
     answer();
     await a.shown.pass(100);
     expect(wasAsked(a.own, FRIEND as never)).toBe(true);
+    expect(isKnownFriend(a.own, FRIEND as never)).toBe(false);
     a.shown.unmount();
   });
 
@@ -610,6 +624,101 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     expect(a.text()).not.toContain(UNKNOWN);
     await a.tab("Settings");
     await a.tab("Friends");
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  // Round 3 of the review.
+  it("441: words about a failure become the plain words only by a list asked for after it", async () => {
+    const asked = makeRequest({ introPromptId: "ask_song" });
+    const a = await app(false, (s) => {
+      s.good(LIST, { items: [OWL] });
+      s.good("GET /v1/friend-requests", { items: [asked] });
+    });
+    a.good(`POST /v1/friend-requests/${asked.id}/actions`, { ...asked, status: "accepted", friendship: FOX });
+    a.no(LIST, 503);
+    await a.tab("Requests");
+    await a.press("Accept");
+    await a.shown.pass(200);
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    await a.tab("Friends");
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(UNKNOWN);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("441: the plain words go when the list holds that same friendship", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("431: a mark from the screens before does not outlast the first newer list", async () => {
+    const a = await app(true);
+    const answer = await overThenBack(a, failed);
+    answer();
+    await a.shown.pass(100);
+    a.good(LIST, { items: [FOX, OWL] });
+    a.good(HISTORY, { items: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)] });
+    await a.again();
+    await a.open();
+    expect(a.text()).toContain("hello abc");
+    a.shown.unmount();
+  });
+
+  it("432: after a take-back, a read that fails says so", async () => {
+    const a = await app();
+    await overThenBack(a, ok);
+    a.good(HISTORY, { items: [] });
+    await a.open();
+    a.no(HISTORY, 503);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.text()).toContain(errorText("internal"));
+    a.shown.unmount();
+  });
+
+  it("382: a full list proves nothing", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: Array.from({ length: MAX_LIST_ITEMS }, (_, at) => ({ ...OWL, id: `fshp_${String(at).padStart(22, "0")}` })) });
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(UNKNOWN);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("382: a late success after the plain words says nothing again", async () => {
+    const a = await app();
+    await a.open();
+    const late = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(a.text()).toContain(REMOVED);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    late();
+    await a.shown.pass(200);
     expect(a.text()).not.toContain(REMOVED);
     a.shown.unmount();
   });
