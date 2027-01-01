@@ -8848,3 +8848,7 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - #288 merged at 7e985235f1e1d68977fdc47a93952b7dccd0fece by the standing merge rule (operator), main ce82f742f.
 - The squash made a conflict on paper in #289. The orchestrator merged main in without editing by hand: df7ec34ee normally (4c34f6e68), then ce82f742f with "-s ours" (new head 8c38938e859a3e55b77b94ac22105f1d156aa527), because the tree of ce82f742f is exactly df7ec34ee merged with the head of #288. The diff of #289 against main is byte for byte the reviewed one (same hash); the app's files are those of e8eac759, so the full run there holds.
 - A new head never inherits a PASS: one fresh Opus (claude2) and one fresh Astra (codex-personal) look at the merge only, brief data/unfriend-app-merge-brief.md.
+
+### Note, 2027-01-01 18:08: the merge of main into #289 is reviewed (T-027, D-648)
+- Head 8c38938e859a3e55b77b94ac22105f1d156aa527 on main ce82f742f70b3c0d2c982cd25e3fc092b368a65b: Opus PASS T-027.36 (731c50e1), Astra PASS T-027.37 (aaddddc5), no finding; ids F-T-027-508 to 515 unused. Both compared the patches byte for byte and ran the five app suites (127 tests) and the typecheck. The Opus reviewer ran one git fetch before it had read that the brief forbids it; no branch or head moved.
+- #289 is marked ready once GitHub's 8 checks are green. The Codex check of main for batch 8 (D-628) is prepared: data/main-check8-brief.md.

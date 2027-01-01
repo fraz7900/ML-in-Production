@@ -1,0 +1,12 @@
+{
+  "slices": [
+    {
+      "slice": "ask-again-app",
+      "head": "8c38938e859a3e55b77b94ac22105f1d156aa527",
+      "base": "ce82f742f70b3c0d2c982cd25e3fc092b368a65b",
+      "verdict": "PASS",
+      "summary": "The 12-file #288 patch from bcc3633a8 to 7e985235f exactly matches df7ec34ee to ce82f742f. The 9-file reviewed #289 patch from 7e985235f to e8eac759e exactly matches ce82f742f to HEAD. All 26 main changes from bcc3633a8 to df7ec34ee match both 7e985235f to ce82f742f and e8eac759e to HEAD by path, mode and full blob IDs. HEAD and 4c34f6e68 share tree b6c82d23f124da55e6c572f4d5771c18a263dc84. Used read-only comparisons because git merge-tree --write-tree df7ec34ee 7e985235f failed on a read-only filesystem. No integration issue. The bodyless DELETE already expects 204 and marks the requested friendship ID done even if already absent. No dependency on a 404 for an unknown ID. All five targeted mobile suites passed (127 tests) and mobile typecheck passed.",
+      "findings": []
+    }
+  ]
+}
