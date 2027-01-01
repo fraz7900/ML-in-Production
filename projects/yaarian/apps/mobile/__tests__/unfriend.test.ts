@@ -628,18 +628,18 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     a.shown.unmount();
   });
 
-  it("383: a late success keeps a request that was sent since", async () => {
+  it("383, 482: a late success keeps a request that was sent and a friend remembered since", async () => {
     const a = await app();
     await a.open();
     const answer = a.held(REMOVE, ok);
     await a.remove();
     startSendingAsked(a.own, FRIEND as never); // sent while the removal still runs
     finishSendingAsked(a.own, FRIEND as never, true);
-    rememberFriend(a.own, FRIEND as never, nextAskedReadSeq(a.own)); // 434: a profile saw them meanwhile
+    rememberFriend(a.own, FRIEND as never, nextAskedReadSeq(a.own)); // 482: remembered since, it may be a new friendship
     answer();
     await a.shown.pass(100);
     expect(wasAsked(a.own, FRIEND as never)).toBe(true);
-    expect(isKnownFriend(a.own, FRIEND as never)).toBe(false);
+    expect(isKnownFriend(a.own, FRIEND as never)).toBe(true);
     a.shown.unmount();
   });
 

@@ -2,7 +2,7 @@ import type { AccountId, Friendship, FriendshipId } from "@yaarian/shared";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
-import { canForgetAsked, forgetAsked, forgetFriend, nextAskedReadSeq } from "./askedRequests";
+import { canForgetAsked, canForgetFriend, forgetAsked, forgetFriend, nextAskedReadSeq } from "./askedRequests";
 import { BLOCK_CHAT_TEXT, BLOCK_REPORT_FIRST_TEXT } from "./block";
 import { errorText } from "./errorText";
 
@@ -105,7 +105,7 @@ export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, frie
   const succeeded = () => {
     if (!open()) return;
     change(key, id, { running: false, done: true, failure: null });
-    forgetFriend(key, friend);
+    if (canForgetFriend(key, friend, startedAt)) forgetFriend(key, friend);
     if (canForgetAsked(key, friend, startedAt)) forgetAsked(key, friend);
     tell("done");
   };
