@@ -8799,3 +8799,9 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 **D-645 ANSWERED, 16:05, 2026-12-31: question 105 = a, the user.** Relayed by the operator session, which quotes the user's own reply: "a". As asked: one small last repair of this point and the small ones beside it (about 60 lines with tests), then a fresh Opus and a fresh Astra look at the difference only.
 - What it changes: #288 gets one last narrow pass (F-T-027-441 = 433, and 431, 432, 434, 444 to 447), builder fcc5d721 (claude-default). #289 is rebased onto it by a merge and follows.
 - 16:06: brief data/unfriend-app-fix3-brief.md is with builder fcc5d721 (claude-default, Sonnet 5.6 medium). Main point: the words change only by a whole list asked for after the failure. After it no further repair pass: what a reviewer still finds larger goes to the user.
+
+### Log entry, 2027-01-01 04:33: the last pass of #288 starts only now (T-027, D-645); correction
+- Correction of "16:06: brief is with builder fcc5d721": it never was. The agent was closed; the message of 16:06 and a second one at about 16:41 (2026-12-31) did not start it. The orchestrator saw this only at about 16:40.
+- From 16:42 the orchestrator itself was stuck in a call to archive fcc5d721, about 11 hours and 50 minutes. The operator session asked the user: "Do you want me to interrupt the Yaarian orchestrator's stuck step and tell it to carry on from where it stopped?"; the user answered "Yes". fcc5d721 is closed and not archived; the call is not tried again.
+- Nothing is lost but time: #288 is at ca78fb806, #289 at 1ca328f4e, folder clean, main df7ec34ee green.
+- The same brief (data/unfriend-app-fix3-brief.md) is now with a new builder, 84897d92-daf6-42a2-b3eb-a8c8352601f0 (claude4, Sonnet 5.6 medium), same folder. It stops if it sees a change it did not make.
