@@ -1,0 +1,58 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "7e985235f1e1d68977fdc47a93952b7dccd0fece",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "The guard matches ca78fb806. All 42 selected checks passed on #288, including the two remembered-acceptance cases. The Friends notices, restart of overAt and chat reload after a take-back still passed. No new finding.",
+      "findings": [
+        {
+          "id": "F-T-027-482",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 107,
+          "title": "Late removal discarded a later acceptance after leaving the profile",
+          "evidence": "[ordinary mistake] At #289 all three unchanged 482 cases passed. During slow reads after a new acceptance and the old 204, Send stayed hidden and Block warned about chat loss. Removing the guard failed 383/482 and both remembered-acceptance cases on #288. On #289 it failed 383/482, the new 482 and 434 tests, and the unlisted and same-phone cases. A listed replacement protected the third case.",
+          "test": "extra4.test.ts 482 cases, unfriend.test.ts 383/482, unfriendAskAgain.test.ts 482 and 434. See fault.py, first-fault.txt and second-fault.txt.",
+          "decision": "D-648 restored canForgetFriend and accepted 434."
+        },
+        {
+          "id": "F-T-027-434",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "accepted",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 107,
+          "title": "Reopening after visiting during removal can still show already connected until requests refresh",
+          "evidence": "[ordinary mistake] The guard preserves a later observation of the original friendship too. With a request predating the friendship and a failed requests read after reopening, Block warned and Send stayed hidden. On #289 one successful requests read cleared the memory and restored the offer even with Friends still failing. The removed friendship's request is filtered by its creation date.",
+          "test": "cases.ts via probe.py, second/apps/mobile/__tests__/recovery.test.ts, both Friends outcomes.",
+          "decision": "D-648 accepts the temporary message."
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "Merge 7bc54eb7f exactly combines both sides. Replaying the five replacements on 45facc108 matched the merged files byte for byte. All 107 selected checks passed at this head. One MINOR gap in the new 434 test.",
+      "findings": [
+        {
+          "id": "F-T-027-500",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+          "line": 300,
+          "title": "The 434 test can pass when the original friendship never clears",
+          "evidence": "[ordinary mistake] OLD defaults to Dec 16, after FOX began Dec 1. ProfileScreen treats that request as a later acceptance, so a fresh empty Friends list clears it. The original request would be filtered and must clear via the no-acceptance branch. Disabling that branch for ordinary reads left all 62 committed slice tests green while both signed-in recovery probes failed. Using OLD_ONE for 434 made its offer assertion fail too. All 64 passed with that fixture and restored production code.",
+          "test": "recovery_fault.py, recovery-committed.txt, recovery-earlier.txt and recovery-restored.txt. The changed test fails at line 302 with OLD_ONE and the planted fault.",
+          "decision": "Use OLD_ONE for both visits in 434, keep the later acceptance for 482, and describe recovery on the first good requests read."
+        }
+      ]
+    }
+  ]
+}

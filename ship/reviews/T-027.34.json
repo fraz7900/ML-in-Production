@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "7e985235f1e1d68977fdc47a93952b7dccd0fece",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7f11cfec-8569-46d7-8a1f-8f9da7d133e2"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-01T23:03:37.855363+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-482",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 107,
+      "title": "Late removal discarded a later acceptance after leaving the profile",
+      "evidence": "[ordinary mistake] At #289 all three unchanged 482 cases passed. During slow reads after a new acceptance and the old 204, Send stayed hidden and Block warned about chat loss. Removing the guard failed 383/482 and both remembered-acceptance cases on #288. On #289 it failed 383/482, the new 482 and 434 tests, and the unlisted and same-phone cases. A listed replacement protected the third case.",
+      "test": "extra4.test.ts 482 cases, unfriend.test.ts 383/482, unfriendAskAgain.test.ts 482 and 434. See fault.py, first-fault.txt and second-fault.txt.",
+      "decision": "D-648 restored canForgetFriend and accepted 434."
+    },
+    {
+      "id": "F-T-027-434",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "accepted",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 107,
+      "title": "Reopening after visiting during removal can still show already connected until requests refresh",
+      "evidence": "[ordinary mistake] The guard preserves a later observation of the original friendship too. With a request predating the friendship and a failed requests read after reopening, Block warned and Send stayed hidden. On #289 one successful requests read cleared the memory and restored the offer even with Friends still failing. The removed friendship's request is filtered by its creation date.",
+      "test": "cases.ts via probe.py, second/apps/mobile/__tests__/recovery.test.ts, both Friends outcomes.",
+      "decision": "D-648 accepts the temporary message."
+    }
+  ]
+}

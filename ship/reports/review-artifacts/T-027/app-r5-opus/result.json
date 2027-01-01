@@ -1,0 +1,58 @@
+{
+  "slices": [
+    {
+      "slice": "unfriend-app",
+      "head": "7e985235f1e1d68977fdc47a93952b7dccd0fece",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "The condition and its import are those of ca78fb806; the only other difference in unfriend.ts since then is restartRemovalOver, which does not touch the friend memory. 482 is settled. The changed test is red without the condition, and an older test is red when a success never forgets. No new finding in this slice.",
+      "findings": [
+        {
+          "id": "F-T-027-482",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "fixed",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 108,
+          "title": "A late success of an old removal forgets a newer friendship with the same person",
+          "evidence": "[missing context] All three '482:' cases of extra4.test.ts, assertions unchanged, are green at the second head. With the condition taken out, 482 cases are red at both heads. At the first head alone the two 'remembered' cases are green; the third stops at its precondition (the offer after the removal), which comes with the second slice, and it stops there without the condition too. Also green at the second head: the late success on Friends says nothing beside the new friend and the row stays; the friend is kept when the screens were built again in between; removing the new friendship too does forget the friend.",
+          "test": "extra4.test.ts '482:' (three); probe5O.test.ts '482 with what came in since' (three); r4Opus.test.ts W5 (four); unfriend.test.ts '383, 482'",
+          "decision": "D-648 a"
+        }
+      ]
+    },
+    {
+      "slice": "ask-again-app",
+      "head": "e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a",
+      "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+      "verdict": "PASS",
+      "summary": "The tree of merge 7bc54eb7f is the one git makes by itself from 45facc108 and 7e985235f (3e3c0fd8), so it holds exactly both sides. Both new tests are red without the condition. 434 is no larger than D-648 says. One new MINOR: the 434 test describes the limit larger than it is.",
+      "findings": [
+        {
+          "id": "F-T-027-434",
+          "severity": "MINOR",
+          "class": "regression",
+          "status": "accepted",
+          "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+          "line": 108,
+          "title": "A profile that was visited while the removal ran still says \"already connected\" after the success (= 443)",
+          "evidence": "[missing context] Back as decided; both round 3 reproductions are red again. It ends at the first good read of the requests alone, also when the list of friends fails or is still loading, and stays ended on later visits and in rebuilt screens. With slow requests it shows until they answer. It does not happen when the profile is still open at the success, nor when it was visited only before the removal. Until it ends, the question before a block warns about the chat, which is the safe side.",
+          "test": "probe5O.test.ts '434, how large' (five); askAgain5O.test.ts '5O-a' (three); r3Opus.test.ts Q5 'visited and left'; r3Astra.test.ts 'revisit'",
+          "decision": "D-648 a: accepted limit"
+        },
+        {
+          "id": "F-T-027-492",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+          "line": 294,
+          "title": "The test of the accepted limit 434 describes another, larger one: \"until both lists are read\"",
+          "evidence": "[missing context] D-648 accepted 'until the requests can be read', and that is what the app does. The test uses OLD, created 2026-12-16, for a friendship since 2026-12-01: a request newer than the friendship, so the app rightly waits for the list of friends as well. The request behind the removed friendship is OLD_ONE in the same file; with it the limit ends at the requests alone, even with the list of friends failing. The test does see the condition (red without it); only its title and data mislead, and a change that made the real limit last until both lists are read would leave it green. The line brief asked for 'one good read of both lists'.",
+          "test": "askAgain5O.test.ts '5O-a' (three) and '5O-b'",
+          "decision": "Backlog, no reason to hold the merge. Repair: OLD_ONE in the first visit and the last read, `down` instead of `none` for the friends, and 'until the requests are read' in the title."
+        }
+      ]
+    }
+  ]
+}

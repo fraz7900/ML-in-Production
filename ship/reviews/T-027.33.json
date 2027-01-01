@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "b4fecf00-c63c-4a12-80e1-cf9cde78242d"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-01T23:02:31.041301+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-434",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "accepted",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/unfriend.ts",
+      "line": 108,
+      "title": "A profile that was visited while the removal ran still says \"already connected\" after the success (= 443)",
+      "evidence": "[missing context] Back as decided; both round 3 reproductions are red again. It ends at the first good read of the requests alone, also when the list of friends fails or is still loading, and stays ended on later visits and in rebuilt screens. With slow requests it shows until they answer. It does not happen when the profile is still open at the success, nor when it was visited only before the removal. Until it ends, the question before a block warns about the chat, which is the safe side.",
+      "test": "probe5O.test.ts '434, how large' (five); askAgain5O.test.ts '5O-a' (three); r3Opus.test.ts Q5 'visited and left'; r3Astra.test.ts 'revisit'",
+      "decision": "D-648 a: accepted limit"
+    },
+    {
+      "id": "F-T-027-492",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 294,
+      "title": "The test of the accepted limit 434 describes another, larger one: \"until both lists are read\"",
+      "evidence": "[missing context] D-648 accepted 'until the requests can be read', and that is what the app does. The test uses OLD, created 2026-12-16, for a friendship since 2026-12-01: a request newer than the friendship, so the app rightly waits for the list of friends as well. The request behind the removed friendship is OLD_ONE in the same file; with it the limit ends at the requests alone, even with the list of friends failing. The test does see the condition (red without it); only its title and data mislead, and a change that made the real limit last until both lists are read would leave it green. The line brief asked for 'one good read of both lists'.",
+      "test": "askAgain5O.test.ts '5O-a' (three) and '5O-b'",
+      "decision": "Backlog, no reason to hold the merge. Repair: OLD_ONE in the first visit and the last read, `down` instead of `none` for the friends, and 'until the requests are read' in the title."
+    }
+  ]
+}

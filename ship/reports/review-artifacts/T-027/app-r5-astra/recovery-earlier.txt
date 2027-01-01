@@ -1,0 +1,64 @@
+FAIL __tests__/recovery.test.ts
+  ● 434 original request: warning and recovery on one good request read, friends down false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      187 |     expect(a.sent(REQUESTS)).toBe(before+2);
+      188 |     expect(a.sent(LIST)).toBe(reads+1);
+    > 189 |     expect(isKnownFriend(a.scope!,FRIEND)).toBe(false);
+          |                                            ^
+      190 |     expect(a.text()).not.toContain(CONNECTED);
+      191 |     expect(a.offered()).toBe(true);
+      192 |   } finally {a.end();}
+
+      at toBe (__tests__/recovery.test.ts:189:44)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 434 original request: warning and recovery on one good request read, friends down true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      187 |     expect(a.sent(REQUESTS)).toBe(before+2);
+      188 |     expect(a.sent(LIST)).toBe(reads+1);
+    > 189 |     expect(isKnownFriend(a.scope!,FRIEND)).toBe(false);
+          |                                            ^
+      190 |     expect(a.text()).not.toContain(CONNECTED);
+      191 |     expect(a.offered()).toBe(true);
+      192 |   } finally {a.end();}
+
+      at toBe (__tests__/recovery.test.ts:189:44)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/unfriendAskAgain.test.ts
+  ● an accepted request of a removed friendship › 434, a known and accepted limit: after a late success they still count as connected until both lists are read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      300 |     api.listFriendRequests = () => Promise.resolve({ items: [OLD_ONE] as never });
+      301 |     await b.again();
+    > 302 |     expect(b.offered()).toBe(true);
+          |                         ^
+      303 |     b.shown.unmount();
+      304 |   });
+      305 | });
+
+      at Object.toBe (__tests__/unfriendAskAgain.test.ts:302:25)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       3 failed, 61 passed, 64 total
+Snapshots:   0 total
+Time:        2.198 s, estimated 3 s
+Ran all test suites within paths "__tests__/unfriendAskAgain.test.ts", "__tests__/unfriend.test.ts", "__tests__/recovery.test.ts".

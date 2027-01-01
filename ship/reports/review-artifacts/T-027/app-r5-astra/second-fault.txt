@@ -1,0 +1,118 @@
+FAIL __tests__/unfriend.test.ts (6.362 s)
+  ● the removal belongs to the sign-in (round 1 of the review) › 383, 482: a late success keeps a request that was sent and a friend remembered since
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      640 |     await a.shown.pass(100);
+      641 |     expect(wasAsked(a.own, FRIEND as never)).toBe(true);
+    > 642 |     expect(isKnownFriend(a.own, FRIEND as never)).toBe(true);
+          |                                                   ^
+      643 |     a.shown.unmount();
+      644 |   });
+      645 |
+
+      at Object.toBe (__tests__/unfriend.test.ts:642:51)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/unfriendAskAgain.test.ts
+  ● an accepted request of a removed friendship › 482: a late success keeps a friendship seen since the removal began
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      286 |     api.listFriendRequests = () => new Promise(() => undefined);
+      287 |     const b = await profile([], hanging, undefined, api);
+    > 288 |     expect(b.offered()).toBe(false);
+          |                         ^
+      289 |     await b.block();
+      290 |     expect(b.text()).toContain(BLOCK_CHAT_TEXT);
+      291 |     b.shown.unmount();
+
+      at Object.toBe (__tests__/unfriendAskAgain.test.ts:288:25)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● an accepted request of a removed friendship › 434, a known and accepted limit: after a late success they still count as connected until both lists are read
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      296 |     api.listFriendRequests = down;
+      297 |     const b = await profile([], none, undefined, api);
+    > 298 |     expect(b.offered()).toBe(false);
+          |                         ^
+      299 |     expect(b.text()).toContain(CONNECTED);
+      300 |     api.listFriendRequests = () => Promise.resolve({ items: [OLD] as never });
+      301 |     await b.again();
+
+      at Object.toBe (__tests__/unfriendAskAgain.test.ts:298:25)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/extra4.test.ts
+  ● 482: remembered later acceptance survives old success when profile was closed, listed false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "offered": false,
+    -   "warns": true,
+    +   "offered": true,
+    +   "warns": false,
+      }
+
+      249 |     await a.press("Block");
+      250 |     const warns=a.text().includes(BLOCK_CHAT_TEXT);
+    > 251 |     expect({offered,warns}).toEqual({offered:false,warns:true});
+          |                             ^
+      252 |   } finally {a.end();}
+      253 | });
+      254 | it("482: send again on this phone, read acceptance, Back, late success, reopen during slow reads",async()=>{
+
+      at toEqual (__tests__/extra4.test.ts:251:29)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 482: send again on this phone, read acceptance, Back, late success, reopen during slow reads
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "later": true,
+    -   "offered": false,
+    -   "warns": true,
+    +   "offered": true,
+    +   "warns": false,
+      }
+
+      290 |     await a.pass(500);
+      291 |     const later=a.text().includes(BLOCK_CHAT_TEXT);
+    > 292 |     expect({offered,warns,later}).toEqual({offered:false,warns:true,later:true});
+          |                                   ^
+      293 |   } finally {a.end();}
+      294 | });
+      295 | it("491: another removal succeeds after the friendship reappears",async()=>{
+
+      at Object.toEqual (__tests__/extra4.test.ts:292:35)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 3 failed, 3 total
+Tests:       5 failed, 1 skipped, 65 passed, 71 total
+Snapshots:   0 total
+Time:        7.23 s
+Ran all test suites within paths "__tests__/unfriend.test.ts", "__tests__/extra4.test.ts", "__tests__/unfriendAskAgain.test.ts".

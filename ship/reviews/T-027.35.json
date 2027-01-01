@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "PASS",
+  "reviewed_head": "e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a",
+  "base": "bcc3633a8c4858bb0d69de24da83bdb90e32e82b",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7f11cfec-8569-46d7-8a1f-8f9da7d133e2"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-01T23:03:37.995156+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-500",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriendAskAgain.test.ts",
+      "line": 300,
+      "title": "The 434 test can pass when the original friendship never clears",
+      "evidence": "[ordinary mistake] OLD defaults to Dec 16, after FOX began Dec 1. ProfileScreen treats that request as a later acceptance, so a fresh empty Friends list clears it. The original request would be filtered and must clear via the no-acceptance branch. Disabling that branch for ordinary reads left all 62 committed slice tests green while both signed-in recovery probes failed. Using OLD_ONE for 434 made its offer assertion fail too. All 64 passed with that fixture and restored production code.",
+      "test": "recovery_fault.py, recovery-committed.txt, recovery-earlier.txt and recovery-restored.txt. The changed test fails at line 302 with OLD_ONE and the planted fault.",
+      "decision": "Use OLD_ONE for both visits in 434, keep the later acceptance for 482, and describe recovery on the first good requests read."
+    }
+  ]
+}

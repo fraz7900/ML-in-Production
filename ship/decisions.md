@@ -8836,3 +8836,10 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - What it changes: in viewmodel/unfriend.ts a success forgets the friend only if nothing newer was remembered (as at ca78fb806); tests for both cases. F-T-027-434 returns as an accepted MINOR. 471, 472 = 481, 444, 491 and 384 stay in the backlog.
 - 17:55: brief data/unfriend-app-line-brief.md is with builder 1fdbd0d0-7c00-444f-a8d8-18ff76c5e503 (claude4, Sonnet 5.6 medium).
 - 17:58: built: #288 head 7e985235f1e1d68977fdc47a93952b7dccd0fece, #289 head e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a (merge 7bc54eb7f, clean). Read line by line by the orchestrator: the one condition of ca78fb806 is back, 45 lines added and 8 removed in all, the rest is tests. Whole mobile suite of the builder green (4349). Fresh reviewers on this difference only (data/unfriend-app-review5-brief.md): Opus on claude2, Astra on codex-personal; the orchestrator's full run has started.
+
+### Log entry, 2027-01-01 18:03: #288 is ready to merge, #289 follows (T-027, D-648)
+- #288, head 7e985235f1e1d68977fdc47a93952b7dccd0fece: Opus PASS T-027.32 (b4fecf00, claude2), Astra PASS T-027.34 (7f11cfec, codex-personal), GitHub 8 of 8, no conflict, no package. Marked ready.
+- #289, head e8eac759eea2dab8a014b9cbd6bee8ec3ceb919a: Opus PASS T-027.33, Astra PASS T-027.35; GitHub still runs; it stays a draft until #288 is merged.
+- F-T-027-482 settled. F-T-027-434 accepted by the user (D-648); by both reviewers no larger than described: it ends at the first good read of the requests, and the question before a block errs on the safe side.
+- The orchestrator's full mobile run at e8eac759: 295 suites, 4349 passed, 10 todo, lint and typecheck clean.
+- Backlog, MINOR: F-T-027-492 = 500 (the test of the accepted limit uses a request newer than the friendship, so its title says more than is true and it misses one broken way back), 471, 472 = 481, 491, 444, 384.

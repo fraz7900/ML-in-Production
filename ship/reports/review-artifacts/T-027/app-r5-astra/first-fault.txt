@@ -1,0 +1,76 @@
+FAIL __tests__/unfriend.test.ts
+  ● the removal belongs to the sign-in (round 1 of the review) › 383, 482: a late success keeps a request that was sent and a friend remembered since
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      608 |     await a.shown.pass(100);
+      609 |     expect(wasAsked(a.own, FRIEND as never)).toBe(true);
+    > 610 |     expect(isKnownFriend(a.own, FRIEND as never)).toBe(true);
+          |                                                   ^
+      611 |     a.shown.unmount();
+      612 |   });
+      613 |
+
+      at Object.toBe (__tests__/unfriend.test.ts:610:51)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/extra4.test.ts
+  ● 482: remembered later acceptance survives old success when profile was closed, listed false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "offered": false,
+    -   "warns": true,
+    +   "warns": false,
+      }
+
+      249 |     await a.press("Block");
+      250 |     const warns=a.text().includes(BLOCK_CHAT_TEXT);
+    > 251 |     expect({offered,warns}).toEqual({offered:false,warns:true});
+          |                             ^
+      252 |   } finally {a.end();}
+      253 | });
+      254 | it("482: send again on this phone, read acceptance, Back, late success, reopen during slow reads",async()=>{
+
+      at toEqual (__tests__/extra4.test.ts:251:29)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 482: remembered later acceptance survives old success when profile was closed, listed true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "offered": false,
+    -   "warns": true,
+    +   "warns": false,
+      }
+
+      249 |     await a.press("Block");
+      250 |     const warns=a.text().includes(BLOCK_CHAT_TEXT);
+    > 251 |     expect({offered,warns}).toEqual({offered:false,warns:true});
+          |                             ^
+      252 |   } finally {a.end();}
+      253 | });
+      254 | it("482: send again on this phone, read acceptance, Back, late success, reopen during slow reads",async()=>{
+
+      at toEqual (__tests__/extra4.test.ts:251:29)
+      at asyncGeneratorStep (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../../../projects/yaarian/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 2 skipped, 39 passed, 44 total
+Snapshots:   0 total
+Time:        2.083 s, estimated 8 s
+Ran all test suites within paths "__tests__/unfriend.test.ts", "__tests__/extra4.test.ts".
