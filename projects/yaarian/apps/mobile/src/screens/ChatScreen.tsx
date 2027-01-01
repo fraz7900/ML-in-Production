@@ -1,5 +1,5 @@
 import type { AccountId, ChatMessage, Friendship } from "@yaarian/shared";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
@@ -11,12 +11,17 @@ import { Button, Field, Notice, Row, Screen, Tile } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
 import { elapsed, useTapGuard } from "../ui/tapGuard";
+import { CoveredContext } from "../ui/Underneath";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { space, TOUCH_HEIGHT } from "../ui/theme";
 import { themed, useText } from "../ui/useStyles";
 import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, openerLine, validDraft } from "../viewmodel/chat";
+import {
+  KEEP_FRIEND_LABEL, markRemovalOver, REMOVE_FRIEND_LABEL, removalsOf, removeFriend, removeText, removeTitle, subscribeRemovals,
+} from "../viewmodel/unfriend";
+import { ConfirmScreen } from "./ConfirmScreen";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
 
 export interface ChatScreenProps {
@@ -37,9 +42,13 @@ export interface ChatScreenProps {
   unlisted?: boolean;
   /** This chat is over: the friend is not there any more, and no report of it is left to write. */
   onGone?: () => void;
+  /** Whose memory holds the removals: the sign-in's. */
+  removals?: object;
+  /** The number of the newest read of the friends. */
+  readsAsked?: () => number;
 }
 
-export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack }: ChatScreenProps) {
+export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, removals = api, readsAsked = () => 0 }: ChatScreenProps) {
   const closed = useRef(false);
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
@@ -52,17 +61,37 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   const [reporting, setReporting] = useState<Pick<ChatMessage, "id" | "text"> | null>(null);
   const { set, reload } = history;
 
-  // Gone for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
-  const [wasGone, setWasGone] = useState(false);
-  const gone = wasGone || unlisted || history.errorCode === "not_found";
-  if (gone) closed.current = true;
+  const removal = useSyncExternalStore(
+    (heard) => subscribeRemovals(removals, heard),
+    () => removalsOf(removals).get(friendship.id),
+  );
+  const removing = removal?.running === true;
+  // Over for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
+  const [wasOver, setWasOver] = useState(false);
+  const seenOver = wasOver || unlisted || history.errorCode === "not_found";
+  // Seen by an earlier screen while my removal ran; a newer list can take that back, so it is not latched here.
+  const keptOver = removal?.overAt !== undefined;
+  const over = seenOver || keptOver;
+  closed.current = over;
+  useEffect(() => {
+    if (seenOver) setWasOver(true);
+  }, [seenOver]);
+  useEffect(() => {
+    if (seenOver && removing) markRemovalOver(removals, friendship.id, readsAsked());
+  }, [seenOver, removing]);
+  const wasKept = useRef(keptOver);
+  useEffect(() => {
+    if (wasKept.current && !keptOver && !seenOver) void reload();
+    wasKept.current = keptOver;
+  }, [keptOver]);
+  /** While my own removal is on its way, its answer says how this chat ends: only the words wait. */
+  const gone = over && !removing;
   /** Only the report form is left: it was open when the person went, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
-  useResync(resyncs, () => (gone ? undefined : reload({ silent: true })));
+  useResync(resyncs, () => (over ? undefined : reload({ silent: true })));
   useEffect(() => {
     if (!gone) return;
-    setWasGone(true);
     set([]);
     setDraft("");
     setNotice(null);
@@ -99,6 +128,23 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     }
   };
 
+  const [asking, setAsking] = useState(false);
+  const [blockAsked, setBlockAsked] = useState(false);
+  const covered = useContext(CoveredContext);
+  const isCovered = covered();
+  // A call or the like that comes over the question closes it: nothing was sent.
+  useEffect(() => {
+    if (isCovered) setAsking(false);
+  }, [isCovered]);
+  const remove = () => {
+    setAsking(false);
+    // Asked now: a tap can already be on its way when a call takes over.
+    if (covered()) return;
+    setNotice(null);
+    removeFriend(removals, api, friendship);
+  };
+  const questionUp = asking && !gone;
+
   const opener = openerLine(friendship, me);
   const panel = (
     <SafetyPanel
@@ -107,6 +153,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
       onBlocked={onBlocked}
       name={gone ? null : friendship.friendHandle}
       onOpenChange={(open) => (formOpen.current = open)}
+      onBlockQuestionChange={setBlockAsked}
       outbox={outbox}
       openOnly={reporting !== null}
       losesChat={!gone}
@@ -126,9 +173,9 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     <View style={styles.root}>
       {gone && reportingMessage ? null : (
         <View
-          style={reportingMessage ? styles.hidden : styles.root}
-          accessibilityElementsHidden={reportingMessage}
-          importantForAccessibility={reportingMessage ? "no-hide-descendants" : "auto"}
+          style={reportingMessage || questionUp ? styles.hidden : styles.root}
+          accessibilityElementsHidden={reportingMessage || questionUp}
+          importantForAccessibility={reportingMessage || questionUp ? "no-hide-descendants" : "auto"}
         >
           <Screen
             title={gone ? "Report" : friendship.friendHandle}
@@ -177,9 +224,25 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
               </>
             )}
             {reportingMessage ? null : panel}
+            {gone || !removal?.failure ? null : <SaidError text={removal.failure} />}
+            {gone || reportingMessage || blockAsked ? null : (
+              <Row>
+                <Button label={REMOVE_FRIEND_LABEL} kind="link" disabled={removing} onPress={() => setAsking(true)} />
+              </Row>
+            )}
           </Screen>
         </View>
       )}
+      {questionUp ? (
+        <ConfirmScreen
+          title={removeTitle(friendship.friendHandle)}
+          text={removeText(friendship.friendHandle)}
+          keepLabel={KEEP_FRIEND_LABEL}
+          onKeep={() => setAsking(false)}
+          goLabel={REMOVE_FRIEND_LABEL}
+          onGo={remove}
+        />
+      ) : null}
       {reportingMessage ? (
         <Screen
           title="Report"

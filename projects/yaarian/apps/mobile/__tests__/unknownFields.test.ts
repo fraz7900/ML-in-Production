@@ -163,6 +163,7 @@ const REPLIES: Record<string, ReplyCase> = {
 const NO_BODY: Record<string, (client: ApiClient) => Promise<unknown>> = {
   deleteSession: (c) => c.deleteSession(),
   block: (c) => c.block({ accountId: FRIEND }),
+  unfriend: (c) => c.unfriend(FRIENDSHIP as never, () => undefined),
   report: (c) => c.report({ targetAccountId: FRIEND, context: "profile", category: "spam_or_scam" }),
 };
 
