@@ -8810,3 +8810,9 @@ Agent 4ad77025 (codex-academic) at main bcc3633a8c4858bb0d69de24da83bdb90e32e82b
 - Builder 84897d92 stopped at its line limit: part 1 adds 130 lines (15 in the app, 115 in tests). The question to the user said about 60 lines with tests, the brief at most 110.
 - The orchestrator read every line and accepts it: nothing outside the table is changed, the length is in tests, and shorter tests would be weaker. To stay small, F-T-027-444 (MINOR, the brief had it only as "if it is small") is left out and goes to the backlog; part 2 is the merge and 447 only, both parts together at most 150 lines. The user is told.
 - One request of the builder was refused for its form (a commit, an inline script and a test run in one command); it then did the steps apart.
+
+### Log entry, 2027-01-01 04:41: the last pass of #288 and #289 is built and in review (T-027, D-645)
+- #288 head 59219163a87faf9b95a10e84b1f5fd984403a7cf, #289 head 45facc108faa353f3795fd7eeaa39da76d6babb9 (merge 4128c511c holds exactly both sides). 134 lines added in all, 15 of them in the app. Read line by line by the orchestrator.
+- Builder 84897d92: whole mobile suite at both heads green (4322 and 4347 passed, 10 todo each), typecheck of the app and lint clean, every planted fault of the brief seen red. The orchestrator's own full run at the second head has started.
+- New, MINOR, seen by the builder and by reading: F-T-027-491: after "… is not your friend any more." was said once for a removal, a second removal of the same friendship that succeeds says no words. Backlog, with 384 and 444.
+- Reviewers, fresh, difference only (data/unfriend-app-review4-brief.md): Opus 9fbe7b75 (claude2, week reset, 3 %), Astra d617d4a3 (codex-personal).
