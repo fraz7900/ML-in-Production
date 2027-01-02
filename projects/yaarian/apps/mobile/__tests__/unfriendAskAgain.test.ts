@@ -269,9 +269,9 @@ describe("an accepted request of a removed friendship", () => {
 
   // Round 4 of the review (D-648).
   /** My removal is asked and not answered, the profile sees an accepted request, is closed, and then the 204 arrives. */
-  async function lateSuccess(friends: () => Promise<{ items: unknown[] }>) {
+  async function lateSuccess(friends: () => Promise<{ items: unknown[] }>, request: unknown = OLD) {
     let release!: () => void;
-    const a = await profile([OLD], friends, (api) => {
+    const a = await profile([request], friends, (api) => {
       api.unfriend = () => new Promise<void>((done) => (release = done));
       removeFriend(api, api, FOX as never);
     });
@@ -291,13 +291,13 @@ describe("an accepted request of a removed friendship", () => {
     b.shown.unmount();
   });
 
-  it("434, a known and accepted limit: after a late success they still count as connected until both lists are read", async () => {
-    const api = await lateSuccess(() => Promise.resolve({ items: [FOX] }));
+  it("434, a known and accepted limit: after a late success they still count as connected until the requests are read", async () => {
+    const api = await lateSuccess(() => Promise.resolve({ items: [FOX] }), OLD_ONE);
     api.listFriendRequests = down;
-    const b = await profile([], none, undefined, api);
+    const b = await profile([], down, undefined, api);
     expect(b.offered()).toBe(false);
     expect(b.text()).toContain(CONNECTED);
-    api.listFriendRequests = () => Promise.resolve({ items: [OLD] as never });
+    api.listFriendRequests = () => Promise.resolve({ items: [OLD_ONE] as never });
     await b.again();
     expect(b.offered()).toBe(true);
     b.shown.unmount();

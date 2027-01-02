@@ -5,7 +5,8 @@ import type { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { confirmedAsked } from "../src/viewmodel/askedRequests";
-import { FRIEND, ME, makeRequest } from "../test-support/fixtures";
+import { removeFriend } from "../src/viewmodel/unfriend";
+import { FRIEND, FRIENDSHIP, ME, makeRequest } from "../test-support/fixtures";
 import { mount } from "../test-support/realApp/mount";
 import { deferred } from "../test-support/storageFakes";
 
@@ -86,6 +87,40 @@ test("220: a neutral reply to a refused send survives an empty list", async () =
   expect(list).toHaveBeenCalledTimes(3);
   expect(screen.offered()).toBe(true);
   expect(screen.app.text()).toContain(neutral);
+});
+
+test("444: a refused request is not later called a sent one", async () => {
+  let list: () => Promise<List> = async () => { throw new Error("no"); };
+  const api = apiFor(() => list(), async () => { throw new ApiError("conflict", 409); });
+  const first = open(api);
+  await first.app.pass(50);
+  await first.send();
+  const again = open(api);
+  await again.app.pass(50);
+  expect(again.offered()).toBe(false);
+  expect(again.app.text()).toContain(neutral);
+  expect(again.app.text()).not.toContain(sent);
+  list = async () => ({ items: [outgoing] });
+  await again.refresh();
+  expect(again.app.text()).toContain(sent);
+  const third = open(api);
+  await third.app.pass(50);
+  expect(third.app.text()).toContain(sent);
+});
+
+test("444: nor after a removal that succeeds meanwhile", async () => {
+  const removed = deferred<void>();
+  const api = apiFor(async () => { throw new Error("no"); }, async () => { throw new ApiError("conflict", 409); });
+  api.unfriend = () => removed.promise;
+  removeFriend(api, api, { id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" });
+  const screen = open(api);
+  await screen.app.pass(50);
+  await screen.send();
+  removed.resolve();
+  await screen.app.pass(50);
+  expect(screen.offered()).toBe(false);
+  expect(screen.app.text()).toContain(neutral);
+  expect(screen.app.text()).not.toContain(sent);
 });
 
 test("221: an accepted request replaces the failure line of a hello", async () => {
