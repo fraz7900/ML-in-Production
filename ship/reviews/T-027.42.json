@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-027",
+  "verdict": "FAIL",
+  "reviewed_head": "c7c7ff3a85ceca5f3ff4d9868641f61171fd48ef",
+  "base": "28ca1819d8e30b372a4bb7fd7beb86134a39e840",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "091f1c82-9f93-4b4b-b663-456c292fd4de"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-02T03:32:35.569225+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-027-576",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+      "line": 136,
+      "title": "A cleared send failure still prevents a later success from dismissing a fresh error",
+      "evidence": "[ordinary mistake] D-652 point 533 and the D-649 test \"the lines of the history and of the send stand together, and a good send takes only its own\" require a successful later send to clear the send error. Start 1, 2, 3. Fail 3, then clear its line by confirming removal with DELETE pending or by successfully sending 4. Fail 1 with 429, then deliver 2. The screen shows both hello second and Too many tries. The only remaining failure belongs to 1, yet failedSend.current still holds 3. Both cases pass with the base ChatScreen and fail on head. Uncommon, but possible during a burst on a slow connection. The line can persist until another send or navigation.",
+      "test": "zz-older-send.test.ts, cases remove and success, line 195. Compare zz-older-base-send.test.ts and zz-older-proposal.test.ts. The no clear case must keep the notice.",
+      "decision": "Reset failedSend.current whenever the notice is cleared by a qualifying success, confirmation of removal or a gone chat. Keep sends monotonic and retain Math.max while failures remain outstanding. This passed all four cases in a test-only copy."
+    },
+    {
+      "id": "F-T-027-577",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+      "line": 100,
+      "title": "A silent not_found leaves a gone chat eligible for another history read",
+      "evidence": "[ordinary mistake] A refused history followed by a live message leaves refusedAsOld set. With Report message open, a silent 404 changes errorCode and visibly switches to the gone-chat report screen. The screen stays mounted. When the update notice goes, the app requests that history a third time (base two). The result is discarded. Rare, costs one unnecessary request and did not restore messages.",
+      "test": "zz-older-notice.test.ts, gone case, line 175. Compare zz-older-base-notice.test.ts. A silent 503 in the failed case correctly preserves the retry on head.",
+      "decision": "Clear the flag when publishing the terminal not_found code, or suppress retries for a gone chat. Keep silent transient failures eligible."
+    },
+    {
+      "id": "F-T-027-578",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+      "line": 114,
+      "title": "The update notice can trigger a second concurrent request for the same history",
+      "evidence": "[ordinary mistake] After an old-version refusal and a live message, hold a successful reconnect refresh. Clear the notice while the refresh is still out. reloadRefused immediately starts another read. Three GETs total on head versus two with the base loader. If the refresh completes before notice dismissal, both make two. Occasional on a slow reconnect during update recovery. No visible data loss observed.",
+      "test": "zz-older-notice.test.ts, pending and good cases, line 175. Compare zz-older-base-notice.test.ts.",
+      "decision": "Consider coalescing the retry with a pending refresh. Preserve a deferred retry if that refresh fails silently, and discard it on success, another displayed error or disposal."
+    }
+  ]
+}

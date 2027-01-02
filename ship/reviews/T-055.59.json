@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "3be4fedc1a158d5201b948bc1ac49326297bb925",
+  "base": "28ca1819d8e30b372a4bb7fd7beb86134a39e840",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f442fd79-cc4a-4a04-bb77-5330fe62bde3"
+  },
+  "critical_files": [],
+  "written_at": "2027-01-02T03:28:06.475920+00:00",
+  "gate": null,
+  "findings": [
+    {
+      "id": "F-T-055-911",
+      "severity": "MINOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+      "line": 100,
+      "title": "Staff report displays zh as a stored code",
+      "evidence": "[ordinary mistake] staff/report.ts:74 wraps stored codes unchanged. reportedLines joins them verbatim and menu.ts:418 displays the result. The 80-column report for a profile with English and Mandarin printed 'en, zh'. This occurs every time staff open a report on such an unerased profile. Ordinary app users do not see it. The same renderer already prints codes for all older languages.",
+      "test": "staff.mts beside result.json reproduces the output using reportScreen. See checks.md for the command and output.",
+      "decision": "Backlog for the staff terminal. Render known language names at the presentation step, preserving the stored values, terminal framing and fallback for unknown codes."
+    }
+  ]
+}
