@@ -100,7 +100,7 @@ it("says the server's five words as errorText does, with the name where there is
 
 it.each([
   ["en", "English"], ["ur", "Urdu"], ["pa", "Punjabi"], ["ar", "Arabic"],
-  ["es", "Spanish"], ["fr", "French"], ["hi", "Hindi"], ["bn", "Bengali"],
+  ["es", "Spanish"], ["fr", "French"], ["hi", "Hindi"], ["bn", "Bengali"], ["zh", "Chinese (Mandarin)"],
 ])("names the language %s", (code, name) => {
   expect(texts.languageName(LanguageCode.parse(code))).toBe(name);
 });

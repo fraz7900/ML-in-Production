@@ -14,6 +14,7 @@ export const SOMEONE = UNKNOWN_HANDLE;
 
 const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   en: "English", ur: "Urdu", pa: "Punjabi", ar: "Arabic", es: "Spanish", fr: "French", hi: "Hindi", bn: "Bengali",
+  zh: "Chinese (Mandarin)",
 };
 
 /** A code this app does not know stays as it is. */

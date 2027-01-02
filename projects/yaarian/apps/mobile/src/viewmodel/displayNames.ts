@@ -10,6 +10,7 @@ export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   fr: "French",
   hi: "Hindi",
   bn: "Bengali",
+  zh: "Chinese (Mandarin)",
 };
 
 /** Display name for a language code; falls back to the code itself when unknown. */
@@ -23,7 +24,10 @@ export function interestName(slug: string): string {
   return words === "" ? slug : words[0]!.toUpperCase() + words.slice(1);
 }
 
-const LANGUAGE_WORD_MAP = Object.values(LANGUAGE_NAMES).map((name) => [new RegExp(`\\b${name.toLowerCase()}\\b`, "g"), name] as const);
+// Inside a sentence only the language's word is matched: a bracketed part never gets into a pattern.
+const LANGUAGE_WORD_MAP = Object.values(LANGUAGE_NAMES)
+  .map((full) => full.split(" (")[0]!)
+  .map((name) => [new RegExp(`\\b${name.toLowerCase()}\\b`, "g"), name] as const);
 
 /** Lowercase interest slug for use inside a sentence, keeping language names capitalised: "urdu_poetry" -> "Urdu poetry". */
 export function interestInSentence(slug: string): string {

@@ -19,8 +19,8 @@ later decisions win over earlier ones. How sources are named:
 ## 2. Launch languages
 
 English, Hindi, Urdu, Punjabi, Spanish, Arabic and Chinese (D-247).
-- The code does not match yet: `services/backend/src/catalog.ts` has no Chinese, and has French and Bengali as extras.
-- Not decided: whether Chinese means Mandarin, the Arabic dialect, the Punjabi script (Plan 8, question 15).
+- The code offers all seven, Chinese as Mandarin (D-650), and French and Bengali on top of them.
+- Not decided: the Arabic dialect, the Punjabi script (Plan 8, question 15).
 - Not decided: separate "I speak" and "I am learning" lists with levels (Plan 1.1). Today a profile has one flat list.
 
 ## 3. Modules and what depends on what
@@ -72,14 +72,14 @@ in the guide: `yaarian.sh` knows the migrations, but not that a version older th
 workers report through `shipctl report` and never edit `ship/status.json`; only the orchestrator writes the decision log;
 nobody pushes to `main` (`PROJECT.md`, "Handoff protocol" and "Human decisions").
 
-## 4. Where the project is now (2026-12-31)
+## 4. Where the project is now (2027-01-01)
 
 Next goal: a first small outside test, by invitation only, with friends and chat, and without any calls (D-505, D-516).
 
 | Feature | In `main` | Being built | Not started |
 |---|---|---|---|
 | Profiles, discovery, friends, chat, block | Server and app (T-009, T-010, T-032, T-034, T-045); the new look, light and dark (T-054) | | |
-| Remove a friend without blocking | Server (T-027) | App: the menu in the chat, and asking again (T-027) | |
+| Remove a friend without blocking | Server and app, with asking the same person again (T-027) | | |
 | Bio, and a friend request with a ready-made question | Server and app (T-055, D-544) | | |
 | Invitation codes | Server and app; needed to join (T-051) | | |
 | Deleting one's own account | Server and app; the erasing job with its check, dry run and tests. It is **off**: `ERASING=all` is set by a person on the server, after a dry run there and before the first person joins (T-052, D-639) | | |
@@ -120,6 +120,6 @@ The rest of the order is **not decided**, proposed in `plan-v2/execution-plan.md
 | Voice rooms hosted by members | Legal advice (D-250) |
 | Creating a club | Confirmed email (D-252) and enough followers (D-249), at most 25 (D-250). Neither exists; the percentage and minimum are not decided (D-249) |
 | Images or links in posts; recording; polls about named people | Posts are text only at first; no recording at launch; polls never name people (D-250) |
-| New token at renewal, maximum sign-in age | Decided together with email recovery, before the first outside tester (D-269) |
+| New token at renewal, maximum sign-in age | Recovery by email; the first outside test goes without both (D-651) |
 | Longer practice calls | Not in the first version (D-276) |
 | Events that survive a restart | T-017, before beta (Rules, "M1 delivery model") |
