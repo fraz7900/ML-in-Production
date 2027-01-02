@@ -229,9 +229,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     (heard) => subscribeRemovals(removalKey, heard),
     () => removalsOf(removalKey),
   );
-  // A removed friendship never comes back under the same id, so no read, however old, can bring it back.
+  /** Chats that closed as gone, each with the number of the newest read of the friends then. */
+  const [closedAt, setClosedAt] = useState<ReadonlyMap<Friendship["id"], number>>(new Map());
+  // A removed friendship never comes back under the same id, so no read, however old, can bring it back. One whose chat
+  // closed as gone comes back only with a list asked for after that.
   const shownFriends: typeof friends =
-    friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removals.get(item.id)?.done) } };
+    friends.data?.items === undefined ? friends : { ...friends, data: { ...friends.data, items: friends.data.items.filter((item) => !removals.get(item.id)?.done && friendsAnsweredAt.current > (closedAt.get(item.id) ?? -1)) } };
   const sessionFriends = {
     items: shownFriends.data?.items,
     full: (friends.data?.items?.length ?? 0) >= MAX_LIST_ITEMS,
@@ -239,10 +242,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     answered: friendsAnsweredAt.current,
     reload: () => reloadFriends({ silent: true }),
   };
-  // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one
-  // in a list asked for after the words.
-  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id ||
-    (said?.text === removedText(item.friendHandle) && friendsAnsweredAt.current > (said?.asked ?? 0)))) === true;
+  // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one.
+  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id || said?.text === removedText(item.friendHandle))) === true;
   useEffect(() => {
     if (!replaced) return;
     // Taken back because that same friendship is there again, they were not said: a success can say them.
@@ -460,8 +461,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
     setTab("friends");
+    const asked = friendsAsked.current; // before leaveChat reads again
+    if (chatWith !== null) setClosedAt((current) => new Map(current).set(chatWith.id, asked));
     if (chatWith !== null && removalsOf(removalKey).get(chatWith.id)?.tried === true) {
-      setSaid({ text: removedText(chatWith.friendHandle), about: chatWith, asked: friendsAsked.current });
+      setSaid({ text: removedText(chatWith.friendHandle), about: chatWith });
       markRemovalSaid(removalKey, chatWith.id);
     } else setSaid({ text: CHAT_GONE_TEXT });
     leaveChat();
