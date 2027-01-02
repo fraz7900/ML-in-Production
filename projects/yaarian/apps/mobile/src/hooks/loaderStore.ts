@@ -97,8 +97,10 @@ export class LoaderStore<T> {
         }
         if (options?.silent === true && this.snapshot.data !== null && this.pendingError === null) {
           // A gone chat must still learn `not_found` on a silent refresh (F-T-052-456).
-          if (code === "not_found") this.update({ errorCode: "not_found", loading: false });
-          else this.update({ loading: false });
+          if (code === "not_found") {
+            this.refusedAsOld = false;
+            this.update({ errorCode: "not_found", loading: false });
+          } else this.update({ loading: false });
           return;
         }
         const shown = code === "not_found" ? { error: messageFor(failure), errorCode: code } : (this.pendingError ?? { error: messageFor(failure), errorCode: code });
