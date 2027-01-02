@@ -1,0 +1,37 @@
+{"slices": [{
+  "slice": "app-small-points",
+  "head": "3146d4fd8b3a78deaec2c6c269f1df87a9277046",
+  "base": "6db4e3651b56a425ce9ea8e8fc09ce4f3eee63d3",
+  "verdict": "PASS",
+  "summary": "All six points do what the table asks. At the head the three test files of the slice pass, and so do f5App, f5bApp, f5cApp, l6AskedAlready, openChatGone and walk (117 of 117). Each repair taken out alone turns a test of the slice red, as do the two named mistakes of 472 and 481. Of 20 planted faults, 15 are caught by the tests of the slice and 5 are not: three are real gaps (516, 517), two (the conflict left behind by a good empty read or by a sign-out) changed nothing that my probes could see, because a later send clears it anyway. 28 probes with late and reordered answers (history line, words on Friends, two removals at once, new friendship, screens built again, sign-in over, conflict remembered) found no untrue or doubled words apart from 518 and the isolated case 519. Only the test of 434 changed among the existing tests, and it is not weaker. Full suite, lint, typecheck and a real phone: not run by me.",
+  "findings": [
+    {
+      "id": "F-T-027-516", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts", "line": 785,
+      "title": "No test sees that the line of the history goes after a good read; the last step of the test reads no history",
+      "evidence": "[ordinary mistake] The last step sets a good history and calls catchUp(), but catchUp() sends block.applied, which reads only the friends again. The line that is left is therefore still the one of the history, not 'the send's own, still' as the comment says. With setUnread(null) taken out of the merge in ChatScreen.tsx:58, unfriend, unfriendAskAgain and f9ProfileLines all stay green. The code itself is right: my probes H1 and H5 are green at the head and red with that fault. For a person: nothing today; a later mistake here would leave 'Something went wrong' over a chat that loaded well. Repair: open the socket again (mockSockets.at(-1)!.onStatus('open')) instead of catchUp(), and add H1.",
+      "test": "data/app-small-points-review/appCases.ts (H1, H5); mutate.py A", "decision": ""
+    },
+    {
+      "id": "F-T-027-517", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/f9ProfileLines.test.ts", "line": 108,
+      "title": "Two more mistakes leave the tests green: a number one too high (471), and a conflict that outlasts the confirmed request (444)",
+      "evidence": "[ordinary mistake] (a) SignedInApp.tsx:464 with friendsAsked.current + 1: the very next list that holds the friend would no longer take the words away; all tests of the slice stay green, my W12 goes red. (b) askedRequests.ts:44 without conflicted.delete in rememberAsked: a request that is confirmed later would still get the neutral line; the third profile of test 444 reads a good list, so its line comes from that list and not from the memory. My C4 goes red. The code is right in both. For a person: nothing today. Repair: W12, and list = down before the third profile is opened.",
+      "test": "data/app-small-points-review/appCases.ts (W12), profileCases.ts (C4); mutate.py probes", "decision": ""
+    },
+    {
+      "id": "F-T-027-518", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx", "line": 244,
+      "title": "An older list puts the friend's row back beside 'calm_fox is not your friend any more.'",
+      "evidence": "[missing context] Follows from what 471 asks for: the older list no longer takes the words away, but it still brings the row back, so the screen says both. At the base the words went and the row stood alone. It lasts until the next good read of the friends, which is asked for at once when the chat closes; if that read fails, it stays until the socket opens again or the app comes back. Needs an unclear removal, a chat closed by its history, an older read still out and a slow or failed next read: very rare. The test of 471 does not look at the row, and the description of the pull request does not name it. Repair, if wanted: leave the row of said.about out while friendsAnsweredAt is not above said.asked; otherwise name it as a known limit.",
+      "test": "data/app-small-points-review/appCases.ts (W1, prints 'row beside the words: true true' at the head, 'true false' at the base)", "decision": ""
+    },
+    {
+      "id": "F-T-027-519", "severity": "MINOR", "class": "pre-existing", "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx", "line": 53,
+      "title": "App too old: after a live message the history is not read again when the notice goes, and its line vanishes without a good read",
+      "evidence": "[missing context] History refused with client_too_old, then a live message clears the loader's errorCode, so LoaderStore.reloadRefused reads nothing when the notice goes; Notice hides 'Please update Yaarian.' at the same moment. The chat then shows only the live message and says nothing about the rest. At the base the line was gone already at the live message, so this is no regression, but the new comment 'only a good read ends this' does not hold here. Shown with ChatScreen alone. By reading the code, in the whole app the notice is asked about when the app comes to the front, and the same moment reads the open chat again, so a person should hardly ever see it.",
+      "test": "data/app-small-points-review/appCases.ts (H7, message true: red at the head)", "decision": ""
+    }
+  ]
+}]}
