@@ -1,5 +1,5 @@
 export const INTERESTS = ["cricket", "urdu-poetry", "chess", "cycling", "cooking", "gardening", "music", "reading"];
-export const LANGUAGES = ["en", "ur", "pa", "ar", "es", "fr", "hi", "bn"];
+export const LANGUAGES = ["en", "ur", "pa", "ar", "es", "fr", "hi", "bn", "zh"];
 
 export function usesCatalog(interests: readonly string[], languages: readonly string[]): boolean {
   return interests.every((value) => INTERESTS.includes(value)) && languages.every((value) => LANGUAGES.includes(value));

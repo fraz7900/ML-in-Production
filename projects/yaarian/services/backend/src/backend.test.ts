@@ -488,6 +488,16 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     for (const ignored of [a, b, c, unset]) expect(all.items.map((row) => row.accountId)).not.toContain(ignored.accountId);
   });
 
+  it("offers Chinese (zh), saves it on a profile and finds that person by it", async () => {
+    const viewer = await user();
+    const speaker = await user();
+    expect((await send("GET", "/v1/catalog")).json<{ languages: string[] }>().languages).toContain("zh");
+    expect((await profile(speaker, ["chess"], ["zh"])).statusCode).toBe(200);
+    expect((await send("GET", "/v1/me/profile", speaker)).json()).toMatchObject({ languages: ["zh"] });
+    const found = await send("GET", "/v1/discovery?languages=zh&limit=50", viewer);
+    expect(DiscoveryPage.parse(found.json()).items.map((row) => row.accountId)).toContain(speaker.accountId);
+  });
+
   it("authenticates discovery cursors against the viewer, filters and position", async () => {
     await seedProfiles(db.pool);
     const [a, b] = await Promise.all([user(), user()]);

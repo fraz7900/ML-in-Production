@@ -16,6 +16,7 @@ import { colours, radius, TOUCH_HEIGHT } from "../src/ui/theme";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "../src/screens/NotYet";
 import { commonLines, interestInSentence, interestName, LANGUAGE_NAMES, languageName } from "../src/viewmodel/displayNames";
 import { safeIntroText } from "../src/viewmodel/discovery";
+import { promptSentence } from "../src/viewmodel/practiceTexts";
 import { mountShimmed } from "../test-support/reactShim";
 
 jest.mock("react", () =>
@@ -44,6 +45,16 @@ it("covers every language code in services/backend/src/catalog.ts", () => {
   expect(interestInSentence("old_film_songs")).toBe("old film songs");
   expect(safeIntroText({ introPromptId: "same_language", introLanguage: "ur" })).toBe("We both speak Urdu!");
   expect(safeIntroText({ introPromptId: "shared_interest", introInterest: "old_film_songs" })).toBe("We share an interest in old film songs");
+});
+
+it("shows zh as Chinese (Mandarin) on a chip, a common line, a friend request and a practice sentence", () => {
+  const catalog = { languages: ["zh"], interests: [] };
+  const tree = walk(mountShimmed(DiscoveryScreen, { api: {} as never, catalog, own: { accountId: "me" as never, handle: "me", ...catalog } }).render());
+  expect(tree.filter((n) => n.props.label).map((n) => n.props.label)).toContain("Chinese (Mandarin)");
+  expect(commonLines(catalog, catalog)).toEqual(["You both speak Chinese (Mandarin)"]);
+  expect(safeIntroText({ introPromptId: "same_language", introLanguage: "zh" })).toBe("We both speak Chinese (Mandarin)!");
+  expect(promptSentence("practice_short", "zh")).toBe("Do you have a few minutes to practise Chinese (Mandarin)?");
+  expect(interestInSentence("chinese_cooking")).toBe("Chinese cooking");
 });
 
 it("wraps long chips inside their row at 24 corners", () => {
