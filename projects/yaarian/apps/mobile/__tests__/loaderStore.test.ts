@@ -69,6 +69,39 @@ describe("LoaderStore (B1, M8)", () => {
     expect(store.getSnapshot().data).toBe("new");
   });
 
+  it("F-T-027-536: a live event leaves the refusal of an old app to be asked again; a good answer, another error and dispose end it", async () => {
+    const load = jest.fn<Promise<string>, []>().mockResolvedValue("good");
+    const store = new LoaderStore<string>(load);
+    const read = async (silent = false) => {
+      store.reload({ silent });
+      await flush();
+    };
+    const refused = async () => {
+      load.mockRejectedValueOnce(new ApiError("client_too_old", 403));
+      await read();
+    };
+    const askedAgain = async () => {
+      const before = load.mock.calls.length;
+      store.reloadRefused();
+      await flush();
+      return load.mock.calls.length - before;
+    };
+    await read();
+    await refused();
+    store.set("live");
+    load.mockRejectedValueOnce(new Error("silent"));
+    await read(true);
+    expect(await askedAgain()).toBe(1);
+    expect(await askedAgain()).toBe(0); // the good answer ended it
+    await refused();
+    load.mockRejectedValueOnce(new Error("shown"));
+    await read();
+    expect(await askedAgain()).toBe(0);
+    await refused();
+    store.dispose();
+    expect(await askedAgain()).toBe(0);
+  });
+
   it("turns a failure into friendly text, never the raw error", async () => {
     const store = new LoaderStore<string>(async () => {
       throw new Error("secret detail");
