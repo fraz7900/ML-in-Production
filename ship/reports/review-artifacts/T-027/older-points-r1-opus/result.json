@@ -1,0 +1,30 @@
+{"slices": [{
+  "slice": "app-older-points",
+  "head": "c7c7ff3a85ceca5f3ff4d9868641f61171fd48ef",
+  "base": "28ca1819d8e30b372a4bb7fd7beb86134a39e840",
+  "verdict": "PASS",
+  "summary": "All five points do what the table decided. Review A's earlier reproductions are green. 150 seeded walks over lists, removals, tabs and late answers found no loop, no words said twice, no row beside its words and no friend left hidden after a newer list. No existing test was changed or weakened. 15 of 17 planted faults go red; of the two green ones, one changes nothing (closedAt in the dependencies: it only ever hides rows) and one is a test gap (568). Three MINOR findings; small repairs for 566 and 567 were tried and were green with my probes and the slice's two test files. By the decided way for 535, a friend who is really there and is held only by a list asked for before the words stays hidden until the next list is read.",
+  "findings": [
+    {
+      "id": "F-T-027-566", "severity": "MINOR", "class": "regression", "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx", "line": 136,
+      "title": "The number of a failed send outlives its line, so the line of an older failure can stay after a good send that was started later",
+      "evidence": "[ordinary mistake] failedSend is never lowered when its line goes (a good send at line 136, or a removal at line 157). Four messages on their way: 3 fails, 4 gets through and takes the line, 1 fails late and shows its line, 2 gets through: 2 was started after 1, but 2 > 3 is false, so the line stays until the next good send. It is the only wrong one of all 384 orders and outcomes of four sends; three sends are right in all 48. The same happens with three sends when a removal took the line in between (O3). O3 passes on the base. Very unlikely for a person, and the line says something true about message 1. Repair tried and green: set failedSend.current = 0 where the line is taken, in send and in remove.",
+      "test": "data/app-older-points-review/zz-older-o.test.ts O2, O3", "decision": null
+    },
+    {
+      "id": "F-T-027-567", "severity": "MINOR", "class": "regression", "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts", "line": 100,
+      "title": "A chat that a silent read found gone is read once more when the update notice goes",
+      "evidence": "[missing context] The silent not_found branch sets errorCode but leaves refusedAsOld standing; the brief named only a good answer, another shown error and dispose. History refused as too old, a live message, my removal running, a silent read answers 404, the notice goes: the history is asked for again (2 -> 3 reads) and 'Something went wrong. Please try again.' appears in the chat while the removal runs. On the base: no further read and no line. Nothing of the gone chat comes back. Otherwise the chat closes at once and its store is disposed of, so it needs a running removal or an open report form: very unlikely. Repair tried and green: set refusedAsOld = false in that branch.",
+      "test": "data/app-older-points-review/zz-older-o.test.ts O10, O11", "decision": null
+    },
+    {
+      "id": "F-T-027-568", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts", "line": 998,
+      "title": "No test holds that a list which is held back leaves the mark of the words alone",
+      "evidence": "[ordinary mistake] With friends.data in place of shownFriends.data in the new effect (SignedInApp.tsx, line 254) all 65 tests of unfriend and loaderStore stay green. That fault takes the mark back for a row that is not shown, so a late success would say the words a second time. The code is right today. My O5 goes red with it; one line at the end of test 535 is enough: expect(removalsOf(a.own).get(FRIENDSHIP as never)?.said).toBe(true).",
+      "test": "data/app-older-points-review/zz-older-o.test.ts O5", "decision": null
+    }
+  ]
+}]}
