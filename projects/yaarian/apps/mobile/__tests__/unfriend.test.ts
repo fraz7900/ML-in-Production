@@ -755,6 +755,188 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     a.shown.unmount();
   });
 
+  // D-649: the small points.
+  it("the lines of the history and of the send stand together, and a good send takes only its own", async () => {
+    const a = await app();
+    const POST = `POST /v1/friendships/${FRIENDSHIP}/messages`;
+    const [lost, refused] = [errorText("internal"), errorText("rate_limited")];
+    const answer = (body: unknown, status = 200) => a.held(POST, () => jsonResponse(body, status))();
+    const send = async () => {
+      await a.type("hello sent");
+      await a.press("Send");
+    };
+    a.no(HISTORY, 503);
+    await a.open();
+    answer({ error: "rate_limited" }, 429);
+    await send();
+    expect(a.text()).toContain(lost);
+    expect(a.text()).toContain(refused);
+    answer(makeMessage("sent", "2026-12-27T00:00:00.000Z", ME));
+    await send();
+    late();
+    await a.shown.pass(100);
+    expect(a.text()).toContain("hello late");
+    expect(a.text()).toContain(lost);
+    expect(a.text()).not.toContain(refused);
+    answer({ error: "internal" }, 503);
+    await send();
+    expect(a.text().split(lost)).toHaveLength(2); // the same words stand once
+    answer({ error: "rate_limited" }, 429);
+    await send();
+    expect(a.text()).toContain(lost);
+    a.good(HISTORY, { items: [] });
+    const reads = a.sent(HISTORY).length;
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    expect(a.sent(HISTORY)).toHaveLength(reads + 1);
+    expect(a.text()).not.toContain(lost); // a good read takes the history's line
+    expect(a.text()).toContain(refused); // and only that one
+    a.shown.unmount();
+  });
+
+  /** The chat of an unclear removal closes as gone, while the read of the friends asked for before that is still out. */
+  const closedAsGone = async (late: unknown[]) => {
+    const a = await app();
+    a.no(REMOVE, 503);
+    await a.open();
+    await a.remove();
+    a.no(LIST, 503);
+    const before = a.held(LIST, () => jsonResponse({ items: late }));
+    a.no(HISTORY, 404);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    expect(a.buttons("calm_fox")).toEqual([]);
+    before();
+    await a.shown.pass(200);
+    return a;
+  };
+
+  it("471: words about a closed chat are not taken away by a list asked for before it closed", async () => {
+    const a = await closedAsGone([FOX, OWL]);
+    expect(a.text()).toContain(REMOVED);
+    expect(a.buttons("calm_fox")).toEqual([]); // 531
+    await a.tab("Settings");
+    await a.tab("Friends");
+    expect(a.buttons("calm_fox")).toEqual([]);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("531: a late older list with a new friendship with that person shows it, and the words go", async () => {
+    const a = await closedAsGone([{ ...FOX, id: "fshp_HHHHHHHHHHHHHHHHHHHHHH" }, OWL]);
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("517: the very next list asked for after the closing brings the friend back and takes the words", async () => {
+    const a = await app();
+    a.no(REMOVE, 503);
+    await a.open();
+    await a.remove();
+    a.no(HISTORY, 404);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it.each([false, true])("491: a friend who showed again is removed with words again (the person moved on first: %s)", async (moved) => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    answer();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    if (moved) {
+      await a.tab("Settings");
+      await a.tab("Friends");
+    }
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.text()).not.toContain(REMOVED);
+    await a.open();
+    await a.remove();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("491: words taken back are said again by the late success of the same removal", async () => {
+    const a = await app();
+    await a.open();
+    const success = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(a.text()).toContain(REMOVED);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.text()).not.toContain(REMOVED);
+    success();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("491: words that go for a new friendship stay said, so the old removal's late success is silent", async () => {
+    const a = await app();
+    await a.open();
+    const success = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(a.text()).toContain(REMOVED);
+    a.good(LIST, { items: [{ ...FOX, id: "fshp_HHHHHHHHHHHHHHHHHHHHHH" }, OWL] });
+    await a.catchUp();
+    expect(a.text()).not.toContain(REMOVED);
+    expect(removalsOf(a.own).get(FRIENDSHIP as never)?.said).toBe(true);
+    success();
+    await a.shown.pass(200);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("472: a list asked for just before the failure does not count", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    const before = a.held(LIST, () => jsonResponse({ items: [OWL] }));
+    await a.catchUp();
+    a.no(LIST, 503);
+    answer();
+    await a.shown.pass(200);
+    before();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(UNKNOWN);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("481: a mark is started again in new screens while the removal still runs", async () => {
+    const a = await app(true);
+    for (let reads = 0; reads < 6; reads += 1) await a.catchUp();
+    await overThenBack(a, failed);
+    a.good(LIST, { items: [FOX, OWL] });
+    a.good(HISTORY, { items: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)] });
+    await a.again();
+    await a.open();
+    expect(a.text()).toContain("hello abc");
+    a.shown.unmount();
+  });
+
   it("ends with the sign-in: a late answer changes nothing and says nothing", async () => {
     const a = await app(true);
     await a.open();

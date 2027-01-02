@@ -29,9 +29,11 @@ import {
   finishSendingAsked,
   forgetAsked,
   forgetFriend,
+  isConflictAsked,
   isKnownFriend,
   nextAskedReadSeq,
   rememberAsked,
+  rememberConflict,
   rememberFriend,
   startSendingAsked,
   subscribeAsked,
@@ -100,6 +102,10 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   const knownFriend = useSyncExternalStore(
     (onStoreChange) => subscribeAsked(askedKey, onStoreChange),
     () => isKnownFriend(askedKey, profile.accountId),
+  );
+  const refusedAsked = useSyncExternalStore(
+    (onStoreChange) => subscribeAsked(askedKey, onStoreChange),
+    () => isConflictAsked(askedKey, profile.accountId),
   );
   const [listBlocked, setListBlocked] = useState(false);
   const listBlockedRef = useRef(false);
@@ -296,6 +302,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       if (failure instanceof ApiError && failure.code === "conflict") {
         outgoingReads.current.invalidate();
         finishSendingAsked(askedKey, profile.accountId, true);
+        rememberConflict(askedKey, profile.accountId);
         updateListBlocked(true);
         setNotice(CONFLICT_NEUTRAL_TEXT);
         setAsking(false);
@@ -343,7 +350,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
             </View>
           )}
           {sent ? (
-            <Notice text={noticeText ?? (friendly ? CONFLICT_NEUTRAL_TEXT : SENT_REQUEST_TEXT)} live />
+            <Notice text={noticeText ?? (friendly || refusedAsked ? CONFLICT_NEUTRAL_TEXT : SENT_REQUEST_TEXT)} live />
           ) : (
             <>
               {active === null ? null : (
