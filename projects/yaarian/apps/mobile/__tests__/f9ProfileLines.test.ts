@@ -103,6 +103,7 @@ test("444: a refused request is not later called a sent one", async () => {
   list = async () => ({ items: [outgoing] });
   await again.refresh();
   expect(again.app.text()).toContain(sent);
+  list = async () => { throw new Error("no"); };
   const third = open(api);
   await third.app.pass(50);
   expect(third.app.text()).toContain(sent);

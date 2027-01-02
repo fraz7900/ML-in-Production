@@ -781,27 +781,68 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     answer({ error: "internal" }, 503);
     await send();
     expect(a.text().split(lost)).toHaveLength(2); // the same words stand once
+    answer({ error: "rate_limited" }, 429);
+    await send();
+    expect(a.text()).toContain(lost);
     a.good(HISTORY, { items: [] });
-    await a.catchUp();
-    await a.type("");
-    expect(a.text().split(lost)).toHaveLength(2); // the send's own, still
+    const reads = a.sent(HISTORY).length;
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    expect(a.sent(HISTORY)).toHaveLength(reads + 1);
+    expect(a.text()).not.toContain(lost); // a good read takes the history's line
+    expect(a.text()).toContain(refused); // and only that one
     a.shown.unmount();
   });
 
-  it("471: words about a closed chat are not taken away by a list asked for before it closed", async () => {
+  /** The chat of an unclear removal closes as gone, while the read of the friends asked for before that is still out. */
+  const closedAsGone = async (late: unknown[]) => {
     const a = await app();
     a.no(REMOVE, 503);
     await a.open();
     await a.remove();
     a.no(LIST, 503);
-    const before = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
+    const before = a.held(LIST, () => jsonResponse({ items: late }));
     a.no(HISTORY, 404);
     mockSockets.at(-1)!.onStatus("open");
     await a.shown.pass(200);
     expect(a.text()).toContain(REMOVED);
+    expect(a.buttons("calm_fox")).toEqual([]);
     before();
     await a.shown.pass(200);
+    return a;
+  };
+
+  it("471: words about a closed chat are not taken away by a list asked for before it closed", async () => {
+    const a = await closedAsGone([FOX, OWL]);
     expect(a.text()).toContain(REMOVED);
+    expect(a.buttons("calm_fox")).toEqual([]); // 531
+    await a.tab("Settings");
+    await a.tab("Friends");
+    expect(a.buttons("calm_fox")).toEqual([]);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("531: a late older list with a new friendship with that person shows it, and the words go", async () => {
+    const a = await closedAsGone([{ ...FOX, id: "fshp_HHHHHHHHHHHHHHHHHHHHHH" }, OWL]);
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  it("517: the very next list asked for after the closing brings the friend back and takes the words", async () => {
+    const a = await app();
+    a.no(REMOVE, 503);
+    await a.open();
+    await a.remove();
+    a.no(HISTORY, 404);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    expect(a.text()).not.toContain(REMOVED);
     a.shown.unmount();
   });
 
