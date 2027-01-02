@@ -66,7 +66,8 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   const look = useText();
   const styles = useStyles();
   const [draft, setDraft] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
+  /** The line of a failed send and the number of the newest send that failed under it: they go together. */
+  const [notice, setNotice] = useState<{ text: string; send: number } | null>(null);
   const [reporting, setReporting] = useState<Pick<ChatMessage, "id" | "text"> | null>(null);
   const { set, reload } = history;
 
@@ -120,19 +121,22 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   );
 
   const text = validDraft(draft);
+  const sends = useRef(0);
   const send = async () => {
     if (text === null || closed.current) return;
     const draftAtSend = draft;
+    const number = ++sends.current;
     try {
       const sent = await api.sendMessage({ friendshipId: friendship.id, text });
       if (closed.current) return;
       set((current) => mergeMessages(current ?? [], [sent]));
       // Clear the box only if the user has not typed something newer while the message was sending.
       setDraft((current) => (current === draftAtSend ? "" : current));
-      setNotice(null);
+      // Only a send started after the failed one takes its line.
+      setNotice((current) => (current !== null && number > current.send ? null : current));
     } catch (failure) {
       if (closed.current) return;
-      setNotice(messageFor(failure));
+      setNotice((current) => ({ text: messageFor(failure), send: Math.max(current?.send ?? 0, number) }));
       if (failure instanceof ApiError && failure.code === "not_found") reload();
     }
   };
@@ -197,7 +201,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
               <>
                 <Text style={look.small}>{FRIEND_CALLS_NOT_YET_TEXT}</Text>
                 <Notice text={historyLine} tone="error" />
-                <Notice text={notice === historyLine ? null : notice} tone="error" />
+                <Notice text={notice === null || notice.text === historyLine ? null : notice.text} tone="error" />
                 {opener === null ? null : (
                   <View style={styles.opener}>
                     <Tile>

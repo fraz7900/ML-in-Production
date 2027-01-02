@@ -952,4 +952,152 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     expect(a.text()).not.toContain(REMOVED);
     a.shown.unmount();
   });
+
+  // D-652: older small faults.
+  it.each([false, true])("533: a good send started earlier leaves the line of a later failed one (history failed: %s)", async (down) => {
+    const a = await app();
+    const POST = `POST /v1/friendships/${FRIENDSHIP}/messages`;
+    if (down) a.no(HISTORY, 503);
+    await a.open();
+    const send = async (words: string) => {
+      await a.type(words);
+      await a.press("Send");
+    };
+    const older = a.held(POST, () => jsonResponse({ error: "not_friends" }, 409));
+    await send("hello older");
+    const first = a.held(POST, () => jsonResponse(makeMessage("first", "2026-12-27T00:00:00.000Z", ME)));
+    await send("hello first");
+    a.held(POST, () => jsonResponse({ error: "rate_limited" }, 429))();
+    await send("second");
+    expect(a.text()).toContain(errorText("rate_limited"));
+    older(); // fails late: it does not make the newer failure any older
+    await a.shown.pass(100);
+    first();
+    await a.shown.pass(100);
+    expect(a.text()).toContain("hello first");
+    expect(a.text()).toContain(errorText("not_friends"));
+    a.shown.unmount();
+  });
+
+  it("535: a list asked for before the plain words does not take them back", async () => {
+    const a = await app();
+    await a.open();
+    const answer = a.held(REMOVE, failed);
+    await a.remove();
+    await a.press("Back");
+    const missing = a.held(LIST, () => jsonResponse({ items: [OWL] }));
+    answer();
+    await a.shown.pass(100);
+    const older = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
+    await a.catchUp();
+    missing();
+    await a.shown.pass(100);
+    expect(a.text()).toContain(REMOVED);
+    older();
+    await a.shown.pass(100);
+    expect(a.text()).toContain(REMOVED);
+    expect(removalsOf(a.own).get(FRIENDSHIP as never)?.said).toBe(true); // a row that is not shown unsays nothing
+    a.shown.unmount();
+  });
+
+  it.each(["a fourth message", "a confirmed removal", "nothing"])("576: a line taken away by %s takes the number of its send with it", async (by) => {
+    const a = await app();
+    const POST = `POST /v1/friendships/${FRIENDSHIP}/messages`;
+    await a.open();
+    const good = (words: string) => () => jsonResponse(makeMessage(words, "2026-12-27T00:00:00.000Z", ME));
+    const send = async (words: string, answer: () => Response) => {
+      const settle = a.held(POST, answer);
+      await a.type(words);
+      await a.press("Send");
+      return async () => {
+        settle();
+        await a.shown.pass(100);
+      };
+    };
+    const first = await send("hello first", () => jsonResponse({ error: "rate_limited" }, 429));
+    const second = await send("hello second", good("second"));
+    await (await send("third", () => jsonResponse({ error: "not_friends" }, 409)))();
+    expect(a.text()).toContain(errorText("not_friends"));
+    if (by === "a fourth message") await (await send("fourth", good("fourth")))();
+    if (by === "a confirmed removal") {
+      a.held(REMOVE, ok);
+      await a.remove();
+    }
+    if (by !== "nothing") expect(a.text()).not.toContain(errorText("not_friends"));
+    await first();
+    expect(a.text()).toContain(errorText("rate_limited"));
+    await second();
+    expect(a.text()).toContain("hello second");
+    if (by === "nothing") expect(a.text()).toContain(errorText("rate_limited"));
+    else expect(a.text()).not.toContain(errorText("rate_limited"));
+    a.shown.unmount();
+  });
+
+  it("537: a late success says it for a friend who showed again, though the person had moved on", async () => {
+    const a = await app();
+    await a.open();
+    const success = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(a.text()).toContain(REMOVED);
+    await a.tab("Settings");
+    await a.tab("Friends");
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    await a.open();
+    success();
+    await a.shown.pass(200);
+    expect(a.text()).toContain(REMOVED);
+    a.shown.unmount();
+  });
+
+  /** The open chat closes as gone by its history; an older read of the friends stays out and the next ones fail. */
+  const closeWithOlder = async (a: Awaited<ReturnType<typeof app>>) => {
+    a.no(LIST, 503);
+    const older = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
+    a.no(HISTORY, 404);
+    mockSockets.at(-1)!.onStatus("open");
+    await a.shown.pass(200);
+    return async () => {
+      older();
+      await a.shown.pass(200);
+    };
+  };
+
+  it("546: an older list does not bring back the row of a friend who removed me", async () => {
+    const a = await app();
+    await a.open();
+    const older = await closeWithOlder(a);
+    expect(a.text()).toContain(CHAT_GONE_TEXT);
+    await older();
+    expect(a.buttons("calm_fox")).toEqual([]);
+    expect(a.buttons("quiet_owl")).toHaveLength(1);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(a.buttons("calm_fox")).toHaveLength(1);
+    a.shown.unmount();
+  });
+
+  it("546: two chats closed, one older list from before both: neither row comes back, a newer one brings both", async () => {
+    const a = await app();
+    const rows = () => [a.buttons("calm_fox").length, a.buttons("quiet_owl").length];
+    const older = a.held(LIST, () => jsonResponse({ items: [FOX, OWL] }));
+    await a.catchUp();
+    a.no(LIST, 503);
+    a.no(HISTORY, 404);
+    a.no(`GET /v1/friendships/${SECOND}/messages`, 404);
+    for (const name of ["calm_fox", "quiet_owl"]) {
+      await a.open(name);
+      await a.shown.pass(200);
+    }
+    older();
+    await a.shown.pass(200);
+    expect(rows()).toEqual([0, 0]);
+    a.good(LIST, { items: [FOX, OWL] });
+    await a.catchUp();
+    expect(rows()).toEqual([1, 1]);
+    a.shown.unmount();
+  });
 });

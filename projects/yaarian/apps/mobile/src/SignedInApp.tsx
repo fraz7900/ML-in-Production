@@ -245,12 +245,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one.
   const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id || said?.text === removedText(item.friendHandle))) === true;
   useEffect(() => {
-    if (!replaced) return;
-    // Taken back because that same friendship is there again, they were not said: a success can say them.
-    const back = shownFriends.data?.items?.find((item) => item.id === said?.about?.id);
-    if (back !== undefined) unmarkRemovalSaid(removalKey, back.id);
-    setSaid(null);
+    if (replaced) setSaid(null);
   }, [replaced]);
+  // A friendship that is shown was not removed, so nothing was said of it, whether the words still stand or not:
+  // a success can say it. A new friendship with the same person leaves the old one's mark.
+  useEffect(() => {
+    for (const [id, removal] of removals) {
+      if (removal.said && shownFriends.data?.items?.some((item) => item.id === id)) unmarkRemovalSaid(removalKey, id);
+    }
+  }, [friends.data, removals, closedAt]);
   useEffect(() => restartRemovalOver(removalKey), [removalKey]);
   // A list asked for after a chat learned it was over, and holding it, takes that back.
   useEffect(() => {
@@ -267,6 +270,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     if (!endedAfterAll || failedFor === undefined) return;
     setSaid({ text: removedText(failedFor.friendHandle), about: failedFor });
     markRemovalSaid(removalKey, failedFor.id);
+    const asked = friendsAsked.current; // as for a chat that closed: an older list does not bring the friend back
+    setClosedAt((current) => new Map(current).set(failedFor.id, asked));
   }, [endedAfterAll]);
   const openId = chatWith?.id;
   // A failure that was seen in its chat goes when the person leaves that chat.
