@@ -245,8 +245,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     (said?.text === removedText(item.friendHandle) && friendsAnsweredAt.current > (said?.asked ?? 0)))) === true;
   useEffect(() => {
     if (!replaced) return;
-    // Words that are taken back were not said: a success can say them again.
-    if (said?.about !== undefined) unmarkRemovalSaid(removalKey, said.about.id);
+    // Taken back because that same friendship is there again, they were not said: a success can say them.
+    const back = shownFriends.data?.items?.find((item) => item.id === said?.about?.id);
+    if (back !== undefined) unmarkRemovalSaid(removalKey, back.id);
     setSaid(null);
   }, [replaced]);
   useEffect(() => restartRemovalOver(removalKey), [removalKey]);

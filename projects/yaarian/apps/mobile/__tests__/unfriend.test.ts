@@ -847,6 +847,25 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     a.shown.unmount();
   });
 
+  it("491: words that go for a new friendship stay said, so the old removal's late success is silent", async () => {
+    const a = await app();
+    await a.open();
+    const success = a.held(REMOVE, ok);
+    await a.remove();
+    await a.press("Back");
+    a.good(LIST, { items: [OWL] });
+    await a.shown.pass(SAFETY_ANSWER_LIMIT_MS);
+    expect(a.text()).toContain(REMOVED);
+    a.good(LIST, { items: [{ ...FOX, id: "fshp_HHHHHHHHHHHHHHHHHHHHHH" }, OWL] });
+    await a.catchUp();
+    expect(a.text()).not.toContain(REMOVED);
+    expect(removalsOf(a.own).get(FRIENDSHIP as never)?.said).toBe(true);
+    success();
+    await a.shown.pass(200);
+    expect(a.text()).not.toContain(REMOVED);
+    a.shown.unmount();
+  });
+
   it("472: a list asked for just before the failure does not count", async () => {
     const a = await app();
     await a.open();
