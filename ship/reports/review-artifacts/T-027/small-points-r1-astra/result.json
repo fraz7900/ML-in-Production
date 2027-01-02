@@ -1,0 +1,97 @@
+{
+  "slices": [
+    {
+      "slice": "app-small-points",
+      "head": "3146d4fd8b3a78deaec2c6c269f1df87a9277046",
+      "base": "6db4e3651b56a425ce9ea8e8fc09ce4f3eee63d3",
+      "verdict": "FAIL",
+      "summary": "One open MAJOR regression and six MINOR findings. In case 471 an old list restores a tappable friend beside the removal notice, violating the base's documented display rule. All 198 tests in nine named suites passed. Each point caught its primary mutation. Two secondary mutations survived. Only case 434 changed among existing tests. Base comparison used the git diff. A Node git subprocess reported EPERM, so no historical subprocess comparisons were run. See README.md for the commands and probes.",
+      "findings": [
+        {
+          "id": "F-T-027-531",
+          "severity": "MAJOR",
+          "class": "regression",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 245,
+          "title": "An older list restores a tappable friend beside the notice that they are gone",
+          "evidence": "[ordinary mistake] The base comment above replaced explicitly rules out showing ‘… any more’ beside the old friendship. In the exact 471 sequence, DELETE returns 503, history returns 404, the post-close list fails, and the pre-close list arrives holding FOX. The notice correctly stays, but the count of actionable calm_fox rows goes from zero to one. The base hid the notice in that state. The new condition changes only the notice, while shownFriends still accepts the stale row. Uncommon but plausible on a flaky reconnect, and the contradiction can last until another refresh.",
+          "test": "data/app-small-points-review/chat.ts, review A 531. The notice checks pass and the last row count is 1 instead of 0.",
+          "decision": "Keep the 471 notice. Suppress the closed friendship ID in stale results until a list requested after closure confirms it. Allow a different ID immediately. Assert both the notice and the row."
+        },
+        {
+          "id": "F-T-027-532",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+          "line": 785,
+          "title": "The history test never issues the recovery read",
+          "evidence": "[ordinary mistake] catchUp emits block.applied, which only reloads friends. Counting GETs gives one, and deleting setUnread(null) leaves the new test green. The two identical errors also make the surviving line ambiguous. This is a deterministic test gap with no failure on an actual successful read.",
+          "test": "data/app-small-points-review/check.cjs A-count and A-persist. chat.ts, review A 532 and 538 pass on head.",
+          "decision": "Trigger socket open, count two history reads and use different errors to check that only the send error remains. Keep the identical-text check separately."
+        },
+        {
+          "id": "F-T-027-533",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+          "line": 132,
+          "title": "A delayed successful send erases a later draft’s failure",
+          "evidence": "[ordinary mistake] With the first POST pending, a second message gets 429. The refusal is visible until the first POST succeeds, then vanishes even though the second message still failed. Reproduced both with and without a history failure. The unconditional setNotice(null) predates this diff. Plausible when sending quickly over a slow connection.",
+          "test": "data/app-small-points-review/chat.ts, review A 533, both variants.",
+          "decision": "Associate send feedback with the draft or attempt and stop older successes from clearing a newer failure."
+        },
+        {
+          "id": "F-T-027-534",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/f9ProfileLines.test.ts",
+          "line": 106,
+          "title": "The third profile visit masks an uncleared conflict",
+          "evidence": "[ordinary mistake] The third visit reads outgoing again and sets explicit sent text, bypassing the remembered fallback. Removing conflict clearing from rememberAsked leaves both 444 tests green. A deterministic coverage gap. The current code passed a reopening with reads down.",
+          "test": "data/app-small-points-review/check.cjs 444-clear and profile.ts, read after conflict followed by a failed read.",
+          "decision": "Make listFriendRequests fail again before the third visit and verify the sent line survives."
+        },
+        {
+          "id": "F-T-027-535",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 267,
+          "title": "An already pending list can retract the removal notice produced on Friends",
+          "evidence": "[ordinary mistake] After an unclear answer on Friends, start two reads. The first lacks the friend and converts the failure into the removal notice. The second holds the friend and retracts that notice even though it started before the notice. This unchanged path omits asked and falls back to zero. Rare, requires overlapping refreshes with different results. The chat-close path in 471 does record asked.",
+          "test": "data/app-small-points-review/chat.ts, review A 535.",
+          "decision": "Stamp the conversion with friendsAsked.current too, and apply the same stale-row handling."
+        },
+        {
+          "id": "F-T-027-536",
+          "severity": "MINOR",
+          "class": "out-of-diff",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+          "line": 108,
+          "title": "A live message can cancel the history retry when an update notice clears",
+          "evidence": "[ordinary mistake] After client_too_old a live message calls set, clearing errorCode. Notice correctly hides the update text when the refusal lifts, but reloadRefused skips the GET. The isolated chat received one read instead of two. Rare in the app because foreground sync can independently refresh history.",
+          "test": "data/app-small-points-review/chat.ts, review A 536, isolated UpdateContext recovery.",
+          "decision": "Track whether a refused read still needs retry independently of live data, or verify the other resync always covers this case."
+        },
+        {
+          "id": "F-T-027-537",
+          "severity": "MINOR",
+          "class": "pre-existing",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+          "line": 491,
+          "title": "A late success can silently close a restored chat after a tab change",
+          "evidence": "[ordinary mistake] After timeout and a list without FOX, leave Friends, return, refresh with FOX present, then open the restored chat. A late 204 closes it without explanation. Changing tabs clears said before the same-ID check runs, leaving entry.said true. There was no second removal attempt. Rare because restoration and reopening must precede the delayed response.",
+          "test": "data/app-small-points-review/chat.ts, review A 537.",
+          "decision": "Consider recording a confirmed same-ID restoration independently of the visible notice so a late success can explain why the reopened chat closed. Preserve silence for replacement IDs."
+        }
+      ]
+    }
+  ]
+}
