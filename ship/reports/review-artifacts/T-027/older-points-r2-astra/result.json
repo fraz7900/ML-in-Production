@@ -1,0 +1,25 @@
+{
+  "slices": [
+    {
+      "slice": "app-older-points-delta",
+      "head": "278269261388db68becda855b7bdccd20873ec60",
+      "base": "28ca1819d8e30b372a4bb7fd7beb86134a39e840",
+      "verdict": "PASS",
+      "summary": "566 = 576 closed. All three- and four-send orders passed, as did same-turn settlements, identical history and send errors, removal, gone chat and remount. Both clearing cases failed against the old screen. Dropping Math.max failed the no-clear case. 567 = 577 closed. Silent 404 stopped the retry and silent 503 preserved it. 568 closed. Using friends.data failed the new 535 assertion while the old test passed. No assertion was weakened. 187 selected tests and nine additional cases passed at head. The accepted 578 case and unrelated O7 were excluded.",
+      "findings": [
+        {
+          "id": "F-T-027-591",
+          "severity": "MINOR",
+          "class": "new",
+          "status": "open",
+          "file": "projects/yaarian/apps/mobile/__tests__/loaderStore.test.ts",
+          "line": 106,
+          "title": "Test 577 exhausts its mock before it can report the unexpected third read",
+          "evidence": "[ordinary mistake] Restoring the prior loader calls load a third time at reloadRefused. The mock has only two replies, so the third call returns undefined and .then throws before the count assertion. With a fallback promise the same assertion reports three calls instead of two on the old loader and passes on head. The test detects the regression either way. No user impact, reproducible every time the fault is restored.",
+          "test": "data/app-older-points-delta/README.md gives the commands for zz-older-red577.test.ts and the zz-older-old577.test.ts and zz-older-head577.test.ts controls.",
+          "decision": "Give the mock a default resolved value as in test 536 so the count assertion identifies the extra read."
+        }
+      ]
+    }
+  ]
+}
