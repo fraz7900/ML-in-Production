@@ -40,6 +40,8 @@ Runtime: Node 24 LTS (`.nvmrc`; we have v24.21.0 locally), npm 11. Expo 58 requi
   e2e joins a local LiveKit room from Node, publishes and subscribes audio and reads remote participant metadata;
   it ships prebuilt native binaries) and `expo-crypto` 58.0.9 (mobile: native CSPRNG `randomUUID` and
   `getRandomValues` for the install id on Hermes; the SDK-58 line).
+- **`ws`** is not a package of our own manifests: `@fastify/websocket`, Expo, React Native and jsdom bring it. The
+  lockfile holds its security releases 8.23.4 and 7.5.16 since 2027-01-01 (T-051, D-653).
 - `pino` 10.4.0 satisfies Fastify 5.12's own `pino ^9.14.0 || ^10.1.0`, so the two share one copy.
 - **Yaarian amendment (friends-first consent calls):** no package changes for Phase 0 or M1, which uses
   the in-app WebSocket for rings. Push is planned for a later milestone and needs its own manifest PR
