@@ -75,6 +75,7 @@ export const onRemovalSettled = (key: object, heard: (friendship: Friendship, ou
   return () => void settled.delete(heard);
 };
 export const markRemovalSaid = (key: object, id: FriendshipId): void => change(key, id, { said: true });
+export const unmarkRemovalSaid = (key: object, id: FriendshipId): void => change(key, id, { said: false });
 export const dismissRemovalFailure = (key: object, id: FriendshipId): void => {
   if (removalsOf(key).get(id)?.failure) change(key, id, { failure: null });
 };
@@ -96,7 +97,8 @@ export function removeFriend(key: object, api: Pick<ApiClient, "unfriend">, frie
   const before = removalsOf(key).get(id);
   if (before?.running || before?.done) return;
   const store = storeOf(key);
-  publish(store, new Map(store.entries).set(id, { friend, since, running: true, done: false, tried: true, said: before?.said ?? false, failure: null }));
+  // A new try is answered with its own words, whatever an earlier one said.
+  publish(store, new Map(store.entries).set(id, { friend, since, running: true, done: false, tried: true, said: false, failure: null }));
   const open = () => removalsOf(key).get(id)?.done === false;
   const startedAt = nextAskedReadSeq(key); // what is remembered after this is newer than the friendship
   const tell = (outcome: RemovalOutcome) => {

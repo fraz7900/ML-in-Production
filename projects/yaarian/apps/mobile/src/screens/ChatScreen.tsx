@@ -50,10 +50,19 @@ export interface ChatScreenProps {
 
 export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack, removals = api, readsAsked = () => 0 }: ChatScreenProps) {
   const closed = useRef(false);
+  /** The history could not be read. A send or a live message clears the loader's error; only a good read ends this. */
+  const [unread, setUnread] = useState<string | null>(null);
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
     // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
-    merge: (loaded, current) => (closed.current ? [] : mergeMessages(loaded, current ?? [])),
+    merge: (loaded, current) => {
+      setUnread(null);
+      return closed.current ? [] : mergeMessages(loaded, current ?? []);
+    },
   });
+  useEffect(() => {
+    if (history.error !== null) setUnread(history.error);
+  }, [history.error]);
+  const historyLine = history.error ?? unread;
   const look = useText();
   const styles = useStyles();
   const [draft, setDraft] = useState("");
@@ -187,7 +196,8 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
             ) : (
               <>
                 <Text style={look.small}>{FRIEND_CALLS_NOT_YET_TEXT}</Text>
-                <Notice text={history.error ?? notice} tone="error" />
+                <Notice text={historyLine} tone="error" />
+                <Notice text={notice === historyLine ? null : notice} tone="error" />
                 {opener === null ? null : (
                   <View style={styles.opener}>
                     <Tile>

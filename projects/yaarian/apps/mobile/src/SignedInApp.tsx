@@ -42,7 +42,7 @@ import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
 import {
-  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, restartRemovalOver, subscribeRemovals, unmarkRemovalOver, type RemovalOutcome,
+  clearRemovals, dismissRemovalFailure, markRemovalSaid, onRemovalSettled, removalsOf, removedText, restartRemovalOver, subscribeRemovals, unmarkRemovalOver, unmarkRemovalSaid, type RemovalOutcome,
 } from "./viewmodel/unfriend";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -239,10 +239,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     answered: friendsAnsweredAt.current,
     reload: () => reloadFriends({ silent: true }),
   };
-  // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one.
-  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id || said?.text === removedText(item.friendHandle))) === true;
+  // Words about an old friendship do not stand beside a new one with the same person, nor "… any more" beside the old one
+  // in a list asked for after the words.
+  const replaced = shownFriends.data?.items?.some((item) => item.friend === said?.about?.friend && (item.id !== said?.about?.id ||
+    (said?.text === removedText(item.friendHandle) && friendsAnsweredAt.current > (said?.asked ?? 0)))) === true;
   useEffect(() => {
-    if (replaced) setSaid(null);
+    if (!replaced) return;
+    // Words that are taken back were not said: a success can say them again.
+    if (said?.about !== undefined) unmarkRemovalSaid(removalKey, said.about.id);
+    setSaid(null);
   }, [replaced]);
   useEffect(() => restartRemovalOver(removalKey), [removalKey]);
   // A list asked for after a chat learned it was over, and holding it, takes that back.
@@ -455,7 +460,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
     setTab("friends");
     if (chatWith !== null && removalsOf(removalKey).get(chatWith.id)?.tried === true) {
-      setSaid({ text: removedText(chatWith.friendHandle), about: chatWith });
+      setSaid({ text: removedText(chatWith.friendHandle), about: chatWith, asked: friendsAsked.current });
       markRemovalSaid(removalKey, chatWith.id);
     } else setSaid({ text: CHAT_GONE_TEXT });
     leaveChat();
