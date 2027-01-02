@@ -963,14 +963,19 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
       await a.type(words);
       await a.press("Send");
     };
+    const older = a.held(POST, () => jsonResponse({ error: "not_friends" }, 409));
+    await send("hello older");
     const first = a.held(POST, () => jsonResponse(makeMessage("first", "2026-12-27T00:00:00.000Z", ME)));
     await send("hello first");
     a.held(POST, () => jsonResponse({ error: "rate_limited" }, 429))();
     await send("second");
+    expect(a.text()).toContain(errorText("rate_limited"));
+    older(); // fails late: it does not make the newer failure any older
+    await a.shown.pass(100);
     first();
     await a.shown.pass(100);
     expect(a.text()).toContain("hello first");
-    expect(a.text()).toContain(errorText("rate_limited"));
+    expect(a.text()).toContain(errorText("not_friends"));
     a.shown.unmount();
   });
 

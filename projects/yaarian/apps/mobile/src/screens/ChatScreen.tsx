@@ -120,18 +120,23 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   );
 
   const text = validDraft(draft);
+  const sends = useRef(0);
+  /** The newest send that failed: only one started after it takes the line of a failure. */
+  const failedSend = useRef(0);
   const send = async () => {
     if (text === null || closed.current) return;
     const draftAtSend = draft;
+    const number = ++sends.current;
     try {
       const sent = await api.sendMessage({ friendshipId: friendship.id, text });
       if (closed.current) return;
       set((current) => mergeMessages(current ?? [], [sent]));
       // Clear the box only if the user has not typed something newer while the message was sending.
       setDraft((current) => (current === draftAtSend ? "" : current));
-      setNotice(null);
+      if (number > failedSend.current) setNotice(null);
     } catch (failure) {
       if (closed.current) return;
+      failedSend.current = Math.max(failedSend.current, number);
       setNotice(messageFor(failure));
       if (failure instanceof ApiError && failure.code === "not_found") reload();
     }

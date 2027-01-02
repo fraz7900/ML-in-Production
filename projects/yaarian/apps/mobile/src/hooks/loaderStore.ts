@@ -31,6 +31,9 @@ export class LoaderStore<T> {
   /** Non-silent failure while another read is still out: a later silent failure must not hide it (F-T-052-519). */
   private pendingError: { error: string; errorCode: ApiErrorCode } | null = null;
 
+  /** The newest error that was shown was `client_too_old`. `set` takes the error from the screen but not this. */
+  private refusedAsOld = false;
+
   constructor(
     private load: () => Promise<T>,
     private merge?: Merge<T>,
@@ -72,6 +75,7 @@ export class LoaderStore<T> {
         }
         this.answered = request;
         this.pendingError = null;
+        this.refusedAsOld = false;
         this.update({
           data: this.merge === undefined ? value : this.merge(value, this.snapshot.data),
           error: null,
@@ -99,6 +103,7 @@ export class LoaderStore<T> {
         }
         const shown = code === "not_found" ? { error: messageFor(failure), errorCode: code } : (this.pendingError ?? { error: messageFor(failure), errorCode: code });
         this.pendingError = null;
+        this.refusedAsOld = shown.errorCode === "client_too_old";
         this.update({ ...shown, loading: false });
       },
     );
@@ -106,7 +111,7 @@ export class LoaderStore<T> {
 
   /** Asks again for what the server refused because the app was too old (F-T-051-41). */
   reloadRefused = (): void => {
-    if (this.snapshot.errorCode === "client_too_old") this.reload();
+    if (this.refusedAsOld) this.reload();
   };
 
   set = (next: T | ((current: T | null) => T)): void => {
@@ -120,5 +125,6 @@ export class LoaderStore<T> {
     this.latest += 1;
     this.inFlight.clear();
     this.pendingError = null;
+    this.refusedAsOld = false;
   };
 }
