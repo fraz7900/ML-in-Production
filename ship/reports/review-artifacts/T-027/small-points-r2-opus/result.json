@@ -1,0 +1,21 @@
+{"slices": [{
+  "slice": "app-small-points-delta",
+  "head": "f9d7977b2d39313ae7398f57fe860ab2305460ab",
+  "base": "6db4e3651b56a425ce9ea8e8fc09ce4f3eee63d3",
+  "verdict": "PASS",
+  "summary": "516 closed, 517 closed (both parts), 518 closed, 531 closed, 532 closed, 534 closed. Astra's own case 'review A 531' is green at the head; with the repair out the slice's test 471 goes red. 17 cases of my own on the repair are green: closed without a removal of mine, two chats, closing three times, many failed reads, screens built again, a full list, an accepted new request with and without the friendship in the answer, Find friends, an open report form, a removal answered while the chat is over. No real friend stays hidden once a list asked for after the closing answers, and I found no new way for the old row to come back. The 'asked' number on the plain words is without effect now: the closed row is only shown when answered > closedAt, which is the same number taken at the same moment; the other two places that say those words never set it. The old condition planted beside the new one never decided differently in the slice's tests and my probes, and a control with a number one too high went red. No assertion is weakened: the send's identical-text check stays, 471 keeps both of its checks and has more. Still red, as expected, only the backlog: 519 = 536, 533 (two variants), 535, 537. Runs at the head: the slice's three files and the probes 134 of 140 green (the six red ones are that backlog), openChatGone, l6AskedAlready, f5App, f5bApp, f5cApp 105 of 105, walk 12 of 12. Not run by me: the full suite, lint, typecheck. One new MINOR, a test gap.",
+  "findings": [
+    {
+      "id": "F-T-027-546",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/unfriend.test.ts",
+      "line": 814,
+      "title": "Two mistakes in the repair leave the slice's tests green: the row kept out only after a removal of mine, and only the last closed chat remembered",
+      "evidence": "[ordinary mistake] The repair brief asks for both branches of closeGoneChat, but every test of the row goes through an unclear removal. (a) With setClosedAt moved into the branch of a tried removal, unfriend and f9ProfileLines stay green (58 of 58); then a friend who removed me would come back as a row beside 'This chat is no longer available.' after an older list. My D1 goes red. (b) With new Map() for new Map(current) they stay green too; my D2 and D2b go red. The code is right in both. For a person: nothing today.",
+      "test": "data/app-small-points-delta/deltaCases.ts (D1, D2, D2b); mutate.py, 'only after a removal of mine' and 'only the last closed chat is kept'",
+      "decision": "Backlog, or take D1 and D2b over when this file is next changed."
+    }
+  ]
+}]}

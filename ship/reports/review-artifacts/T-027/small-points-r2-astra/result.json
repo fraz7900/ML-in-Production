@@ -1,0 +1,12 @@
+{
+  "slices": [
+    {
+      "slice": "app-small-points-delta",
+      "head": "f9d7977b2d39313ae7398f57fe860ab2305460ab",
+      "base": "6db4e3651b56a425ce9ea8e8fc09ce4f3eee63d3",
+      "verdict": "PASS",
+      "summary": "516 closed, 532 closed. A real history refresh clears only the history error. 517 closed on both counts, 534 closed. The first new list restores the row and clears the notice, and a confirmed request survives a failed third read. 518 closed, 531 closed. Astra's original case and 471 passed at head and failed with the exact round-1 SignedInApp. All named mutations went red. No weakened assertion or new regression found. The closure cutoff now protects the notice through shownFriends. A completed removal filters its own ID, and the failure conversion retains its original timing. 207 tests passed in ten named suites and nine additional ordering and integration probes passed.",
+      "findings": []
+    }
+  ]
+}
