@@ -996,6 +996,40 @@ describe("the removal belongs to the sign-in (round 1 of the review)", () => {
     older();
     await a.shown.pass(100);
     expect(a.text()).toContain(REMOVED);
+    expect(removalsOf(a.own).get(FRIENDSHIP as never)?.said).toBe(true); // a row that is not shown unsays nothing
+    a.shown.unmount();
+  });
+
+  it.each(["a fourth message", "a confirmed removal", "nothing"])("576: a line taken away by %s takes the number of its send with it", async (by) => {
+    const a = await app();
+    const POST = `POST /v1/friendships/${FRIENDSHIP}/messages`;
+    await a.open();
+    const good = (words: string) => () => jsonResponse(makeMessage(words, "2026-12-27T00:00:00.000Z", ME));
+    const send = async (words: string, answer: () => Response) => {
+      const settle = a.held(POST, answer);
+      await a.type(words);
+      await a.press("Send");
+      return async () => {
+        settle();
+        await a.shown.pass(100);
+      };
+    };
+    const first = await send("hello first", () => jsonResponse({ error: "rate_limited" }, 429));
+    const second = await send("hello second", good("second"));
+    await (await send("third", () => jsonResponse({ error: "not_friends" }, 409)))();
+    expect(a.text()).toContain(errorText("not_friends"));
+    if (by === "a fourth message") await (await send("fourth", good("fourth")))();
+    if (by === "a confirmed removal") {
+      a.held(REMOVE, ok);
+      await a.remove();
+    }
+    if (by !== "nothing") expect(a.text()).not.toContain(errorText("not_friends"));
+    await first();
+    expect(a.text()).toContain(errorText("rate_limited"));
+    await second();
+    expect(a.text()).toContain("hello second");
+    if (by === "nothing") expect(a.text()).toContain(errorText("rate_limited"));
+    else expect(a.text()).not.toContain(errorText("rate_limited"));
     a.shown.unmount();
   });
 

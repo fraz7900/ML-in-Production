@@ -102,6 +102,19 @@ describe("LoaderStore (B1, M8)", () => {
     expect(await askedAgain()).toBe(0);
   });
 
+  it("F-T-027-577: a silent read that finds it gone leaves nothing to ask again", async () => {
+    const load = jest.fn<Promise<string>, []>().mockRejectedValueOnce(new ApiError("client_too_old", 403)).mockRejectedValueOnce(new ApiError("not_found", 404));
+    const store = new LoaderStore<string>(load);
+    store.reload();
+    await flush();
+    store.set("live");
+    store.reload({ silent: true });
+    await flush();
+    expect(store.getSnapshot().errorCode).toBe("not_found");
+    store.reloadRefused();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it("turns a failure into friendly text, never the raw error", async () => {
     const store = new LoaderStore<string>(async () => {
       throw new Error("secret detail");
